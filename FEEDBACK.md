@@ -39,3 +39,16 @@ Rückmeldungen von Nico, Stand der App: `index.html` auf `main` (f1948b4).
 - Den Erklärtext der Chronik ebenfalls hinter ein Info-Symbol legen. Die Chronik selbst bleibt und kann dann die ganze Breite nutzen.
 
 **Zu beachten:** Auf Handys gibt es kein Darüberfahren mit der Maus. Das Fenster sollte sich deshalb auch per Antippen und Tastatur öffnen lassen.
+
+## 4. Eigenen Namen für das Konto festlegen
+
+Stand der App: ae87f40 (Version mit Anmeldung).
+
+**Wunsch:** Man soll für sein Konto einen Namen festlegen können. Oben in der Leiste steht dann dieser Name statt der E-Mail-Adresse.
+
+**Aktuell:** Nach dem Anmelden zeigt der Konto-Knopf die vollständige E-Mail-Adresse. Sie ist lang und für alle sichtbar, die auf den Bildschirm schauen. Ein Namensfeld gibt es beim Konto nicht.
+
+**Vorschlag:**
+- Unter „Konto und Synchronisierung“ in den Einstellungen ein Feld „Dein Name“ ergänzen, optional auch beim Erstellen des Kontos.
+- Im Konto-Knopf (`accountPaint`) den Namen anzeigen und nur ohne Namen auf die E-Mail-Adresse zurückgreifen.
+- Für die Nachbarn gibt es schon ein Feld „Dein Name“ (`S.nbName`). Am einfachsten wäre es, denselben Namen für beides zu verwenden.
