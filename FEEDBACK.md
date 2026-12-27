@@ -15,6 +15,7 @@ Nach Durchsicht des Codes, noch nicht alles in der App ausprobiert.
 | 5 | „PlayDo“ und „Heute“ überlappen | umgesetzt (Logo schrumpft nicht mehr, Name statt E-Mail-Adresse) |
 | 6 | Hinweistexte auf der Startseite | umgesetzt (Sperrhinweis entfernt, kurze Karte mit Link zum Tutorial) |
 | 7 | API mit Token am Konto | im Code umgesetzt, Verbindung noch nicht getestet |
+| 8 | Freundschaftsanfragen per Name | neu |
 
 ## 1. Arbeitsfenster direkt im Zeitstrahl löschen
 
@@ -123,3 +124,24 @@ Für die neue Lösung müssen beide **nicht** eingerichtet werden.
 - Aufgaben über die API ändern und löschen, nicht nur anlegen, abhaken und wieder öffnen.
 - Termine über die API anlegen. Bisher kann man sie nur lesen.
 - Den nicht verwendeten Entwurf in `functions/` entfernen, damit klar ist, welcher Weg gilt.
+
+## 8. Freundschaftsanfragen per Name senden und annehmen
+
+Stand der App: 1da95be.
+
+**Wunsch:** Man soll Freunde über ihren Namen finden, ihnen eine Anfrage schicken und Anfragen von anderen annehmen können.
+
+**Aktuell:** Unter „Nachbarn“ muss man einen langen Code oder eine Live-ID außerhalb der App verschicken, und die andere Person fügt sie von Hand ein. Damit sich beide sehen, müssen es beide tun. Anfragen gibt es nicht.
+
+**Vorschlag:**
+- Feld „Freund hinzufügen“: Namen eingeben, Anfrage senden.
+- Eingegangene Anfragen unter „Nachbarn“ mit „Annehmen“ und „Ablehnen“ zeigen, dazu ein kleiner Hinweis am Reiter.
+- Nach dem Annehmen sind beide automatisch verbunden und sehen das Grundstück des anderen.
+- Gesendete Anfragen zurückziehen und Freunde wieder entfernen können.
+- Code und Live-ID können für Leute ohne Konto bleiben.
+
+**Zu beachten:**
+- **Eindeutige Namen:** Der Profilname ist frei wählbar, zwei Leute können also gleich heißen. Es braucht zusätzlich einen eindeutigen Benutzernamen, zum Beispiel `@alex`, der in Firestore reserviert wird.
+- **Datenschutz:** Nur nach dem genauen Benutzernamen suchen lassen, keine Liste aller Nutzer und keine E-Mail-Adressen zeigen.
+- **Zugriff:** Laut `firestore.rules` darf jeder Angemeldete, der die ID kennt, ein geteiltes Grundstück unter `plots` lesen. Damit das Annehmen wirklich schützt, sollten nur bestätigte Freunde Zugriff haben. Das muss mit den bisherigen Live-IDs abgestimmt werden.
+- Das müsste ohne Cloud Function gehen, mit Anfragen als Firestore-Dokumenten und passenden Regeln.
