@@ -117,8 +117,9 @@ function vzPic(r, cls) {
 }
 const vzUse = (r, ex) => { const m = vzM(r), u = '<use href="#' + (vzNt(r) ? 'nz' : 'vz') + (vzI(r) + 1) + '" ' + ex + '/>'; return m ? '<g filter="url(#vz-m' + m + ')">' + u + '</g>' : u; };
 function vzTab() {
-  const b = document.querySelector('.tabs [data-v=haus]'), tx = [S.vz.u.length ? 'neues Sammelstück' : '', fwAny() ? 'Feuerwerk wartet' : ''].filter(Boolean).join(', '); if (!b || (b.dataset.due || '') === tx) return;
-  b.dataset.due = tx; b.classList.toggle('due', !!tx); const l = b.querySelector('.tl'); if (l) l.innerHTML = 'Grundstück' + (tx ? '<span class="vh">, ' + tx + '</span>' : '');
+  homeBadges();
+  const b = document.querySelector('.tabs [data-v=heute]');
+  b.classList.toggle('plot-due', !!S.vz.u.length || fwAny());
 }
 // Die letzten beiden Stücke der laufenden Serie, dahinter als Umriss, was als Nächstes kommt
 function vzTrack(k, nt) {

@@ -17,7 +17,7 @@ function bind() {
     if (!e.target.closest('nav.tabs')) mehrZu();
     document.querySelectorAll('details.menu[open]').forEach(m => { if (!m.contains(e.target) || e.target.closest('[data-act]')) m.open = false; });
     const b = e.target.closest('[data-act],[data-v]'); if (!b) { if (ui.gs && view === 'haus' && e.target.closest('#gsstage')) { ui.fso = false; gsOff(); } return; }
-    if (b.dataset.v) { if(b.closest('#dlg')) closeDlg(); if (b.dataset.v === 'rueck' && view !== 'rueck') rvFx = 'all'; ui.gs = ''; ui.in = ''; ui.vo = false; view = b.dataset.v; S.tab = view; save(); render(); const h = document.getElementById('top').offsetHeight; if (window.scrollY > h) window.scrollTo(0, h); return; }
+    if (b.dataset.v) { if (b.dataset.v==='heute' && view==='haus' && !b.closest('#dlg')) {backToToday();return;} HO.origin=null; if(b.closest('#dlg')) closeDlg(); if (b.dataset.v === 'rueck' && view !== 'rueck') rvFx = 'all'; ui.gs = ''; ui.in = ''; ui.vo = false; view = b.dataset.v; S.tab = view; save(); render(); const h = view === 'heute' ? 0 : document.getElementById('top').offsetHeight; if (window.scrollY > h) window.scrollTo(0, h); return; }
     const act = b.dataset.act, host = b.closest('[data-id]'), id = b.dataset.id || (host && host.dataset.id);
     const x = id ? S.tasks.find(t => t.id === id) : null, d = day();
     // Aktion im kleinen Fenster unter dem Zeitstrahl: erst schließen, dann ausführen
@@ -49,7 +49,8 @@ function bind() {
         dlg('<h2 id="dlg-h">Wann kann ich starten?</h2>'+lockHtml(mode(),d)+'<div class="dacts"><button type="button" class="btn" data-act="close">Schließen</button></div>');
       }else startUnit(id);
     }
-    else if(act==='hgo') {ui.returnHome=true;ui.in='';ui.arr=ui.vo=false;ui.hv='mine';view='haus';fsSet(true);}
+    else if (['hgo','hbuild','hdetails','hbalance','hcity','hcollection','hfriends'].includes(act)) homePlot(act,b);
+    else if (act === 'htoday') backToToday();
     else if (act === 'dayx') dayTog();
     else if (act === 'tagauf') tagAuf();
     else if (act === 'mehr') { const o = document.querySelector('nav.tabs').classList.toggle('more'); b.setAttribute('aria-expanded', o); if (o) { const f = document.querySelector('.msub button'); if (e.detail === 0) f.focus(); } }

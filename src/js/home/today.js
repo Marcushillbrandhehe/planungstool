@@ -9,7 +9,7 @@ function navTausch() {
   if (HO.nav.matches === (k.parentNode.id === 'msub')) return;
   const a = document.createComment(''); k.replaceWith(a); h.replaceWith(k); a.replaceWith(h);
 }
-navTausch(); HO.nav.addEventListener('change', navTausch);
+navTausch(); HO.nav.addEventListener('change', () => { navTausch(); if (hoOn()) hoHead(); });
 // Abendritual (v71): Nach dem letzten Schritt steht kurz „fertig“ da, dann klappt die Karte zu und bleibt bis morgen weg
 const RITZU = 1700;
 const ritFertig = d => ritLi(d).every(e => e.ok);
@@ -28,10 +28,10 @@ const navEnd = () => { const n = document.querySelector('nav.tabs').getBoundingC
 const PLAYI = '<svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2Z" fill="currentColor"/></svg>', CHEV = LI('<path d="m6 9 6 6 6-6"/>');
 function heroPic() {
   const m = mode(), k = m === 'sleep' ? 'night' : m === 'shutdown' ? 'dusk' : m === 'free' ? 'eve' : 'day', Pa = Object.assign({}, S.plot, {vz: vzShown(), vp: S.vz.p}), P = voEig() ? voVorn(Pa) : Pa, se = seasonOf(today());
-  const key = JSON.stringify([k, se, P.wall, P.roof, P.st, Object.keys(P.own).sort(), P.ho, P.mh, P.vz, P.vp, stUmK(), P.eig || 0]), el = g$('hero'); if (HO.k === key) return; HO.k = key;
+  const key = JSON.stringify([HO.nav.matches,k, se, P.wall, P.roof, P.st, Object.keys(P.own).sort(), P.ho, P.mh, P.vz, P.vp, stUmK(), P.eig || 0]), el = g$('hero'); if (HO.k === key) return; HO.k = key;
   const q = gsCtx(P, k, se, {}), sky = gsSky(q); el.dataset.k = k; el.setAttribute('aria-label', 'Grundstück im Vollbild öffnen. ' + gsLabel(q));
   g$('hero-p').style.background = 'linear-gradient(' + sky[0] + ',' + sky[1] + ' 48%,' + sky[2] + ' 76%)';
-  g$('hero-p').innerHTML = ('<svg viewBox="0 10 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" font-family="Figtree,system-ui,sans-serif">' + gsDefs(q) + gsHeaven(q) + gsAir(q, ['rainbow', 'balloon', 'dragon'].filter(id => q.o(id))) + gsBack(q, stUm(q, stHofE())) + (q.o('aurora') && q.lit ? '<defs>' + GAUD + '</defs>' + gsAurora(q, true) : '') + gsLand(q, true) + '</svg>').replace(/hg-/g, 'ho-');
+  g$('hero-p').innerHTML = ('<svg viewBox="0 10 800 450" preserveAspectRatio="xMidYMax ' + (HO.nav.matches ? 'slice' : 'meet') + '" aria-hidden="true" focusable="false" font-family="Figtree,system-ui,sans-serif">' + gsDefs(q) + gsHeaven(q) + gsAir(q, ['rainbow', 'balloon', 'dragon'].filter(id => q.o(id))) + gsBack(q, stUm(q, stHofE())) + (q.o('aurora') && q.lit ? '<defs>' + GAUD + '</defs>' + gsAurora(q, true) : '') + gsLand(q, true) + '</svg>').replace(/hg-/g, 'ho-');
 }
 // Begrüßung nach der Uhrzeit, darunter in einem kurzen Satz, was gerade gilt
 function hoSay() {
@@ -40,7 +40,7 @@ function hoSay() {
   let p = m === 'work' ? fn(ph.w) + ' läuft noch ' + bis(ph.w.e) : m === 'morning' ? fn(ph.next) + ' beginnt in ' + bis(ph.next.s) : m === 'pause' ? 'Pause, weiter um ' + ph.next.s : m === 'free' ? (eveSoon() ? 'Abschaltzeit in ' + dur(rel(shutdown()) - rel(nm)) : !ws.length?'Heute ist frei':first?'Feierabend bis morgen '+first.s:'Morgen ist frei') : m === 'shutdown' ? 'Abschaltzeit, Schlafen um ' + S.set.bed : first?'Morgen geht es um ' + first.s + ' weiter':'Morgen ist frei';
   if (extraActive()) p = 'Zusatzzeit läuft noch ' + dur(day().extraUntil - nm); else if (cb && m !== 'shutdown' && m !== 'sleep') p = cb[2].s ? calQ(cb[2]) + ' bis ' + cb[2].e : calQ(cb[2]) + ', ganztägig';
   const set = (id, t) => { const e = g$(id); if (e.textContent !== t) e.textContent = t; };
-  set('hi-d', DAYS[nd.getDay()] + ', ' + nd.getDate() + '. ' + MONTHS[nd.getMonth()] + (S.set.demo ? ', Demo-Uhr' : '')); set('hi-h', h); set('hi-p', p);
+  set('hi-d', DAYS[nd.getDay()] + ', ' + nd.getDate() + '. ' + MONTHS[nd.getMonth()] + (S.set.demo ? ', Demo-Uhr' : '')); set('hi-h', h + (S.nbName && !HO.nav.matches && !focusOn() ? ', ' + S.nbName : '')); set('hi-p', p);
 }
 function hoStrip() {
   const t = today(), d = S.days[t], pt = d ? +d.prod || 0 : 0, sum = Math.floor(prodMins(d) + (S.timer ? Math.max(0, (Date.now() - S.timer.ts) / 60000) : 0)), x = dayX(), nx = calNext(180), b = g$('dayx');
@@ -50,7 +50,7 @@ function hoStrip() {
   g$('ds-b').innerHTML = laneSegs(t, null).replace(/<span class="s[lx]"[^>]*><\/span>/g, '') + '<span class="mnow" style="left:' + laneGeo().pc(rel(nowMin())) + '"></span>';
   g$('ds-n').textContent = nx && !calNowB() ? 'Um ' + nx.e.s + ' beginnt ' + calQ(nx.e) + '.' : ''; g$('ds-n').hidden = !g$('ds-n').textContent;
 }
-function hoHead() { const o = hoOn(); g$('top').classList.toggle('home', o); g$('top').classList.toggle('lauf', o && focusOn()); if (!o) { g$('dayw').hidden = false; if (HO.k) { HO.k = ''; g$('hero-p').innerHTML = ''; } return; } heroPic(); hoSay(); hoStrip(); }
+function hoHead() { const o = hoOn(); g$('top').classList.toggle('home', o); g$('top').classList.toggle('lauf', o && focusOn()); if (!o) { g$('dayw').hidden = false; if (HO.k) { HO.k = ''; g$('hero-p').innerHTML = ''; } return; } heroPic(); hoSay(); hoStrip(); homeProgress(); }
 // Zeitstrahl auf und zu. auto: nur solange ein kleines Fenster darin offen ist
 function dayOpen(auto) { if (!hoOn() || dayX()) return; if (auto) ui.dayA = 1; else { S.set.dayx = true; save(); } dsKey = ''; renderHead(); }
 function dayTog() { const x = dayX(); ui.dayA = 0; if (x) { delete S.set.dayx; ui.dk = ''; } else S.set.dayx = true; dsKey = ''; save(); render(); g$('dayx').focus({preventScroll: true}); if (x) g$('dstrip').scrollIntoView({behavior: rm(), block: 'nearest'}); else dayHin(); }
@@ -79,9 +79,9 @@ function hoHtml(p) { // p: die Teile aus vHeute
   if (focusOn()) { g$('top').classList.remove('leer'); g$('hunt').innerHTML = ''; g$('hnext').innerHTML = p.karte; return ''; }
   const rows = (p.schlaf ? '<details class="hdue" data-ui="hslp"' + (ui.hslp ? ' open' : '') + '><summary><b>Wie war die letzte Nacht?</b><span>eintragen</span>' + CHEV + '</summary>' + p.schlaf + '</details>' : '') + p.scrc;
   // Alle Aufgaben stehen gemeinsam unter dem Zeitstrahl. Die laufende Uhr bleibt oben.
-  const h=g$('hnext'); h.innerHTML=p.oben+p.karte; g$('hunt').innerHTML='';
+  const h=g$('hnext'); h.innerHTML=(p.eveq?ritKarte(p.d):'')+p.oben+p.karte; g$('hunt').innerHTML='';
   g$('top').classList.toggle('leer', !h.textContent.trim());
-  return (p.n?'<h2 class="sec">Danach <span class="n">'+p.n+'</span></h2>':'')+'<div class="hli">'+p.side+p.addt+'</div><div class="home-extras">'+(p.eveq?ritKarte(p.d):'')+rows+(p.start&&S.es?'<details class="first-guide"><summary class="disc">Deine ersten Schritte</summary>'+p.start+'</details>':p.start)+'</div>';
+  return (p.n?'<h2 class="sec">Danach <span class="n">'+p.n+'</span></h2>':'')+'<div class="hli">'+p.side+p.addt+'</div><div class="home-extras">'+rows+(p.start&&S.es?'<details class="first-guide"><summary class="disc">Deine ersten Schritte</summary>'+p.start+'</details>':p.start)+'</div>';
 }
 function mehrZu() { document.querySelector('nav.tabs').classList.remove('more'); g$('mbtn').setAttribute('aria-expanded', 'false'); }
 function vHeute() {

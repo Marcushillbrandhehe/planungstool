@@ -6,7 +6,7 @@ const FSA = LI('<path d="M15 3h6v6M21 3l-7 7M3 21l7-7M9 21H3v-6"/>'), FSZ = LI('
 const fsBtn = () => '<button type="button" class="nightbtn gsfsb" data-act="gsfs" title="' + (ui.fs ? 'Vollbild verlassen' : 'Vollbild') + '" aria-label="' + (ui.fs ? 'Vollbild verlassen' : 'Grundstück im Vollbild ansehen') + '">' + (ui.fs ? FSZ : FSA) + '</button>';
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
 function fsExit() { const f = document.exitFullscreen || document.webkitExitFullscreen; if (f && fsEl()) { const p = f.call(document); if (p && p.catch) p.catch(() => {}); } }
-function fsOff() { ui.returnHome=false; ui.fs = ui.fsd = ui.fso = false; document.documentElement.classList.remove('gsfs'); fsVp(false); fsExit(); }
+function fsOff() { fsSo(false); ui.returnHome=false; ui.fs = ui.fsd = ui.fso = false; document.documentElement.classList.remove('gsfs'); fsVp(false); fsExit(); }
 function fsVoll() { // echtes Vollbild, wo der Browser es erlaubt. Über den Knopf bleibt der Schirm quer, beim Drehen folgt er dem Handy
   const r = document.documentElement, f = r.requestFullscreen || r.webkitRequestFullscreen, o = screen.orientation; if (!f) return;
   try {
@@ -21,7 +21,7 @@ function fsSet(on, dreh) {
   } else { ui.fsn = fsLiegt(); if (ui.fsd && !ui.fsn) ui.fsy = fsHy; const back=ui.returnHome;fsOff();if(back){view=S.tab='heute';ui.in='';ui.vo=false;save();} }
   render();
   if (!on && ui.fsy != null) scrollTo(0, ui.fsy);
-  if(!on&&view==='heute')g$('hero').focus({preventScroll:true});
+  if(!on&&view==='heute')homeRestore();
   const b = document.querySelector('[data-act="gsfs"]'); if (b && !dreh) b.focus({preventScroll: true});
 }
 // Esc, die Zurück-Geste und F11 beenden das Vollbild am Tool vorbei

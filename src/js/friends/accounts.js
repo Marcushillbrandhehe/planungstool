@@ -39,6 +39,7 @@ function friendPanel(){
 function friendPaint(s){
   if(!acCurrent(s))return;
   paintInbox();
+  homeBadges();
   const badge=g$('fr-badge');
   if(badge){badge.hidden=!friendCount();badge.textContent=friendCount()||'';}
   const el=g$('friend-panel');if(!el)return;

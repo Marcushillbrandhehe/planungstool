@@ -1,0 +1,56 @@
+.home-expand,.home-dock,.home-build{display:none}
+.top.home{overflow-anchor:none}
+.top.home .hero{min-height:0;height:clamp(390px,52svh,510px);isolation:isolate}
+.top.home .hero svg{bottom:0;height:calc(100% - 34px)}
+.top.home .hi{max-width:60%;overflow-wrap:anywhere}
+.top.home .hi h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top.home .home-dock,.top.home .home-expand{grid-area:1/1;z-index:2;display:flex;background:rgba(255,255,255,.94);color:#182a49;box-shadow:0 3px 14px #10264826;border:1px solid #ffffffa8;align-items:center;justify-content:center;backdrop-filter:blur(12px)}
+.top.home .home-dock{align-self:end;justify-self:center;gap:4px;padding:5px;border-radius:20px;margin-bottom:14px;max-width:100%}
+.home-dock button,.home-expand,.home-build,.home-return{border:0;cursor:pointer;background:transparent;color:inherit}
+.home-dock button,.home-return{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:650;position:relative;min-height:44px;padding:0 18px;border-radius:15px}
+.home-dock svg,.home-expand svg{height:21px;width:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.home-dock svg{color:#3834a0}
+.home-dock button:hover,.home-return:hover,.home-build:hover{background:#eeeefe;color:#3834a0}
+.home-dock i:not([hidden]),.tabs .plot-due::after{border-radius:16px;background:#b63242;position:absolute;right:4px;top:3px;box-shadow:0 0 0 2px white;display:block;font:700 11px/16px system-ui;color:#fff;min-width:16px}
+#home-gem,.tabs .plot-due::after{content:"";min-width:8px;height:8px;background:#e96524}
+.top.home .home-expand{width:42px;height:42px;border-radius:50%;align-self:end;justify-self:end;margin:0 18px 20px 0}
+.top.home .home-expand:hover{background:white;color:var(--pri)}
+.top.home .home-build{margin:8px 0 0;padding:6px 10px;display:flex;gap:12px;align-items:center;color:var(--mute);font-size:14px;font-weight:600;min-height:36px;border-radius:10px}
+.home-build progress{appearance:none;flex:1;min-width:0;width:0;height:7px;overflow:hidden;border:0;border-radius:10px;background:#e8eef5;accent-color:#218852}
+.home-build progress::-webkit-progress-bar{background:#e8eef5}
+.home-build progress::-webkit-progress-value{background:#218852;border-radius:10px}
+.home-build progress::-moz-progress-bar{background:#218852}
+.home-detail-label{font-size:13px;color:var(--pri)}
+.home-build span:last-child{font-size:22px;line-height:1}
+.home-return{color:var(--pri);padding:0 8px;margin-bottom:10px}
+.home-return span{font-size:21px}
+.top.home .hnext{margin-top:8px}
+.top.home.lauf .hero{height:140px;border-radius:18px}
+.top.home.lauf .hero svg{height:100%;width:330px;left:auto;right:0;mask-image:linear-gradient(to right,transparent,#000 27%);overflow:hidden}
+.top.home.lauf :is(.home-build,.home-dock,.home-expand,.tophead){display:none}
+.top.home.lauf .hi{max-width:50%;align-self:center;padding-block:0}
+@media(prefers-reduced-motion:no-preference){
+ .top.home .hero{transition:height .38s ease}
+ .top.home:not(.lauf) .home-dock{animation:dock-in .35s ease-out}
+ @keyframes dock-in{from{opacity:0;transform:translateY(8px)}}
+}
+@media(max-width:699px){
+ .tabs.more .msub{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .top.home .hero{height:clamp(350px,max(46svh,68vw),480px)}
+ .top.home .hero svg{height:calc(100% - 94px);bottom:20px}
+ .top.home .hi{max-width:calc(100% - 138px)}
+ .top.home .hi h2{font-size:clamp(18px,5.6vw,26px)}
+ .top.home .hi p{font-size:13px}
+ .top.home .home-dock{width:100%;padding:4px;gap:0;margin-bottom:10px}
+ .home-dock button{flex:1;flex-direction:column;gap:3px;padding:4px 0;font-size:12px;min-height:49px}
+ .home-dock svg{width:20px;height:20px}
+ .top.home .home-expand{align-self:start;margin:118px 0 0;width:39px;height:39px}
+ .top.home .home-build{font-size:13px;padding:4px 0;gap:8px}
+ .top.home.lauf .hero{margin:0;height:106px}
+ .top.home.lauf .hero svg{width:53%;height:100%;bottom:0}
+ .top.home.lauf .hi{padding:0 0 0 10px;max-width:52%}
+ .top.home.lauf .hi h2{font-size:18px}
+ .top.home.lauf .hi #hi-d{display:none}
+}
+@media(max-width:365px){.home-detail-label{display:none}.tabs > .wrap > button,.tabs #acct-chip-text{font-size:10px}}
+@media(max-width:699px){.top.home .hi #hi-p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}

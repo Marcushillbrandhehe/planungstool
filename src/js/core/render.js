@@ -55,7 +55,7 @@ function render() {
   document.getElementById('top').classList.toggle('compact', view !== 'heute' || (fo && !hoOn()));
   document.getElementById('v-heute').classList.toggle('focus', fo);
   renderHead();
-  document.querySelectorAll('.tabs [data-v]').forEach(b => b.setAttribute('aria-current', b.dataset.v === view ? 'page' : 'false')); mehrZu(); g$('mbtn').classList.toggle('on', ['schlaf', 'kal', 'wissen', 'set'].includes(view));
+  document.querySelectorAll('.tabs [data-v]').forEach(b => b.setAttribute('aria-current', b.dataset.v === (view==='haus'?'heute':view) ? 'page' : 'false')); mehrZu(); g$('mbtn').classList.toggle('on', ['kal', 'wissen', 'set'].includes(view));
   scrTab();
   if (view !== 'heute') g$('hnext').innerHTML = g$('home-clock').innerHTML = g$('hunt').innerHTML = '';
   for (const v of VIEWS) { const e = document.getElementById('v-' + v); e.hidden = v !== view; if (v !== view && ['heute', 'schlaf', 'handy', 'rueck', 'kal', 'haus'].includes(v)) e.innerHTML = ''; }
@@ -65,7 +65,7 @@ function render() {
   else if (view === 'handy') el.innerHTML = vHandy();
   else if (view === 'rueck') { el.innerHTML = vRueck(); rvAfter(el); }
   else if (view === 'kal') { const kp = calKeep(); el.innerHTML = vKal(); calRestore(kp); }
-  else if (view === 'haus') { gsKeep(); el.innerHTML = vHaus(); gsAfter(); fwKick(); }
+  else if (view === 'haus') { gsKeep(); el.innerHTML = (ui.fs ? '' : '<button type="button" class="home-return" data-act="htoday"><span aria-hidden="true">←</span> Zurück zu Heute</button>') + vHaus(); gsAfter(); fwKick(); }
   else if (view === 'set') fillSet();
   if(view==='wissen')g$('earning-rules').innerHTML=earningRules();
   visitRefresh();
@@ -93,7 +93,7 @@ function startUnit(id, o) {
   if (!d.first) d.first = t;
   S.timer = Object.assign({id, ts: Date.now(), start: t}, o && o.m ? {m: o.m} : {}, o && o.rw ? {rw: o.rw} : {}); delete S.brk;
   ui.focusOff = false; ui.dk = '';
-  save(); render(); if(hoOn())g$('home-clock').scrollIntoView({block:'start',behavior:rm()});
+  save(); render(); if(hoOn())window.scrollTo({top:0,behavior:rm()});
   const nx = calNext(Math.max(5, tmU()));
   if (nx) toast('Achtung: In ' + dur(nx.m) + ' beginnt ' + calQ(nx.e) + '. Beende die Einheit rechtzeitig.');
   return true;

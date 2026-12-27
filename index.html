@@ -75,9 +75,18 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid rgb
     <div class="hi"><p id="hi-d"></p><h2 id="hi-h"></h2><p id="hi-p" aria-live="polite"></p></div>
     <div class="tophead">
       <h1>PlayDo</h1>
-      <div class="tright"><span class="today" id="today"></span><button type="button" class="acctchip" id="acctchip" data-act="acopen" aria-label="Konto und Synchronisierung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="acct-chip-text">Anmelden</span></button><button type="button" class="stkchip" id="stkchip" data-act="streak" aria-label="Lernserie"><svg class="flame" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.6 2.2c.5 2.6-.6 4.4-2 6C9 10 7 11.9 7 15.1 7 18.4 9.3 21 12.5 21s5.5-2.4 5.5-5.8c0-2.6-1.3-4.4-2.6-5.7.1 1.6-.4 2.8-1.4 3.4.6-3.7-.3-7.1-1.4-9.7z" fill="currentColor"/><path class="fi" d="M12.4 13c.8 1.2 2.1 2.2 2.1 3.9 0 1.4-.9 2.4-2.1 2.4s-2.2-1-2.2-2.3c0-1.5.9-2.5 2.2-4z"/></svg><b id="stkn">0</b><span class="ct" id="stkt">Tage</span><span class="stkm" id="stkm" hidden></span></button><button type="button" class="celbtn" id="celbtn" data-act="celplay"></button><button type="button" class="coinchip" id="coinchip" data-v="haus" aria-label="0 Taler und 0 Nachttaler, zum Grundstück"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="#f5b301" stroke="#b7791f" stroke-width="1.5"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="#fde68a" stroke-width="1.4"/><path d="M8.6 9.2h6.8M12 9.2v6.6" stroke="#8a5a00" stroke-width="2" stroke-linecap="round"/></svg><b id="coins">0</b><span class="ct">Taler</span><i class="csep" aria-hidden="true"></i><svg class="coin ncoin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="#3730a3" stroke="#1e1b4b" stroke-width="1.5"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="#6366f1" stroke-width="1.1"/><path d="M11.07 6.8A5.2 5.2 0 1 0 15.67 14.28A4.4 4.4 0 0 1 11.07 6.8z" fill="#fde68a"/><circle cx="16.6" cy="8" r="1.05" fill="#fef3c7"/></svg><b id="ncoins" class="nb">0</b><span class="ct">Nachttaler</span></button></div>
+      <div class="tright"><span class="today" id="today"></span><button type="button" class="acctchip" id="acctchip" data-act="acopen" aria-label="Konto und Synchronisierung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="acct-chip-text">Anmelden</span></button><button type="button" class="stkchip" id="stkchip" data-act="streak" aria-label="Lernserie"><svg class="flame" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.6 2.2c.5 2.6-.6 4.4-2 6C9 10 7 11.9 7 15.1 7 18.4 9.3 21 12.5 21s5.5-2.4 5.5-5.8c0-2.6-1.3-4.4-2.6-5.7.1 1.6-.4 2.8-1.4 3.4.6-3.7-.3-7.1-1.4-9.7z" fill="currentColor"/><path class="fi" d="M12.4 13c.8 1.2 2.1 2.2 2.1 3.9 0 1.4-.9 2.4-2.1 2.4s-2.2-1-2.2-2.3c0-1.5.9-2.5 2.2-4z"/></svg><b id="stkn">0</b><span class="ct" id="stkt">Tage</span><span class="stkm" id="stkm" hidden></span></button><button type="button" class="celbtn" id="celbtn" data-act="celplay"></button><button type="button" class="coinchip" id="coinchip" data-act="hbalance" aria-label="0 Taler und 0 Nachttaler, zum Grundstück"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="#f5b301" stroke="#b7791f" stroke-width="1.5"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="#fde68a" stroke-width="1.4"/><path d="M8.6 9.2h6.8M12 9.2v6.6" stroke="#8a5a00" stroke-width="2" stroke-linecap="round"/></svg><b id="coins">0</b><span class="ct">Taler</span><i class="csep" aria-hidden="true"></i><svg class="coin ncoin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="#3730a3" stroke="#1e1b4b" stroke-width="1.5"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="#6366f1" stroke-width="1.1"/><path d="M11.07 6.8A5.2 5.2 0 1 0 15.67 14.28A4.4 4.4 0 0 1 11.07 6.8z" fill="#fde68a"/><circle cx="16.6" cy="8" r="1.05" fill="#fef3c7"/></svg><b id="ncoins" class="nb">0</b><span class="ct">Nachttaler</span></button></div>
     </div>
+    <button class="home-expand" type="button" data-act="hgo" aria-label="Grundstück vergrößern" title="Grundstück vergrößern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M21 3l-7 7M3 21l7-7M9 21H3v-6"/></svg></button>
+    <div class="home-dock" role="group" aria-label="Mein Grundstück">
+      <button type="button" data-act="hbuild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 18 10-10 3 3L6 21H3zM9 5l3-3 5 1 5 5-4 4z"/></svg>Bauen</button>
+      <button type="button" data-act="hcity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M3 21V10h6v11m0-11V3h8v18m0-8h4v8M12 7h2m-2 4h2m-2 4h2"/></svg>Stadt</button>
+      <button type="button" data-act="hcollection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 4-5h10l4 5-9 12zM3 9h18M12 4 9 9l3 12 3-12z"/></svg>Vitrine<i id="home-gem" hidden></i></button>
+      <button type="button" data-act="hfriends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 5 0 0 1 14 0v1M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg>Freunde<i id="home-friends" hidden></i></button>
+    </div>
+    <button type="button" class="home-build" data-act="hdetails" title="Grundstück, Chronik und Talerverlauf"><span id="home-progress-title">Baufortschritt</span><progress id="home-progress" aria-labelledby="home-progress-title"></progress><b id="home-parts"></b><span class="home-detail-label">Details</span><span aria-hidden="true">›</span></button>
     <div id="home-clock"></div>
+    <div class="hnext" id="hnext"></div>
     <div class="dstrip" id="dstrip"><button type="button" id="dayx" data-act="dayx" aria-controls="dayw"><span class="dsr"><b>Dein Tag</b><em id="ds-action">Öffnen</em><span id="ds-t"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span><span class="dsb2" aria-hidden="true"><span class="mtrack" id="ds-b" style="display:block"></span></span></button><p id="ds-n" hidden></p></div>
     <div id="dayw">
     <div class="statrow">
@@ -115,7 +124,6 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid rgb
     <div id="win-restore"></div>
     <div class="legend" id="legend" hidden><span data-k="work"><i style="background:var(--work)"></i>Arbeitsfenster</span><span data-k="gap"><i style="background:var(--free);box-shadow:inset 0 0 0 1px var(--field)"></i>Freie Zeit</span><span data-k="eve"><i style="background:var(--eve)"></i>Abschaltzeit, Handy weg</span><span data-k="sleep"><i style="background:var(--sleep)"></i>Schlaf</span><span data-k="cal"><i style="background:#c7d7f8;box-shadow:inset 0 0 0 2px var(--sky)"></i>Termin</span></div>
     </div>
-    <div class="hnext" id="hnext"></div>
     <div class="hunt" id="hunt"></div>
   </div>
 </header>
@@ -125,9 +133,8 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid rgb
     <button type="button" data-v="heute"><svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16 9.6"/></svg>Heute</button>
     <button type="button" data-v="rueck"><svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Rückblick</button>
     <button type="button" class="ico" data-v="kal" title="Kalender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span class="tl">Kalender</span></button>
-    <button type="button" class="ico" data-v="haus" title="Grundstück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="tl">Grundstück</span></button>
-    <div class="msub" id="msub">
     <button type="button" data-v="schlaf"><svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7Z"/></svg>Schlaf</button>
+    <div class="msub" id="msub">
     <button type="button" data-v="handy"><svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><span class="hdl">Handy</span></button>
     <button type="button" class="ico" data-v="wissen" title="Wissen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span class="tl">Wissen</span></button>
     <button type="button" class="ico" data-v="set" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="tl">Einstellungen</span></button>
@@ -4448,11 +4455,8 @@ html.gsfs.gsso .toast{left:calc((100vw - clamp(340px,27vw,470px))/2);max-width:c
 .home-extras>*{margin:0}
 #home-clock{scroll-margin-top:65px}
 #home-clock:empty{display:none}
-#home-clock:not(:empty){grid-row:1;grid-column:1;z-index:4;align-self:start;margin:12px}
-.top.home:has(#timer) :is(.hero,.tophead,.hi){display:none}
-.top.home:has(#timer) #home-clock{position:relative;margin:16px 0 0}
+#home-clock:not(:empty){position:relative;margin:14px 0 0;grid-column:1/-1}
 @media(max-width:699px){
-.top.home:not(:has(#timer)) .dstrip{margin:-22px calc(-1*max(16px,4vw)) 0;padding:16px max(16px,4vw) 0;background:white;border-radius:22px 22px 0 0}
 .tabs>.wrap{grid-template-columns:repeat(6,minmax(0,1fr))}
 .tabs .wrap #acctchip{height:62px;padding:6px 0;border:0;background:none;color:var(--mute)}
 .tabs #acctchip svg{width:23px;height:23px}
@@ -4533,6 +4537,62 @@ html:has(#visit[open]){overflow:hidden}
 .fr-legacy-invite select{width:100%;min-width:0;padding:9px;font:inherit;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
 .fr-target{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
 .fr-invite[data-status="new"]>*{width:100%;text-align:center;justify-content:center}
+.home-expand,.home-dock,.home-build{display:none}
+.top.home{overflow-anchor:none}
+.top.home .hero{min-height:0;height:clamp(390px,52svh,510px);isolation:isolate}
+.top.home .hero svg{bottom:0;height:calc(100% - 34px)}
+.top.home .hi{max-width:60%;overflow-wrap:anywhere}
+.top.home .hi h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top.home .home-dock,.top.home .home-expand{grid-area:1/1;z-index:2;display:flex;background:rgba(255,255,255,.94);color:#182a49;box-shadow:0 3px 14px #10264826;border:1px solid #ffffffa8;align-items:center;justify-content:center;backdrop-filter:blur(12px)}
+.top.home .home-dock{align-self:end;justify-self:center;gap:4px;padding:5px;border-radius:20px;margin-bottom:14px;max-width:100%}
+.home-dock button,.home-expand,.home-build,.home-return{border:0;cursor:pointer;background:transparent;color:inherit}
+.home-dock button,.home-return{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:650;position:relative;min-height:44px;padding:0 18px;border-radius:15px}
+.home-dock svg,.home-expand svg{height:21px;width:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.home-dock svg{color:#3834a0}
+.home-dock button:hover,.home-return:hover,.home-build:hover{background:#eeeefe;color:#3834a0}
+.home-dock i:not([hidden]),.tabs .plot-due::after{border-radius:16px;background:#b63242;position:absolute;right:4px;top:3px;box-shadow:0 0 0 2px white;display:block;font:700 11px/16px system-ui;color:#fff;min-width:16px}
+#home-gem,.tabs .plot-due::after{content:"";min-width:8px;height:8px;background:#e96524}
+.top.home .home-expand{width:42px;height:42px;border-radius:50%;align-self:end;justify-self:end;margin:0 18px 20px 0}
+.top.home .home-expand:hover{background:white;color:var(--pri)}
+.top.home .home-build{margin:8px 0 0;padding:6px 10px;display:flex;gap:12px;align-items:center;color:var(--mute);font-size:14px;font-weight:600;min-height:36px;border-radius:10px}
+.home-build progress{appearance:none;flex:1;min-width:0;width:0;height:7px;overflow:hidden;border:0;border-radius:10px;background:#e8eef5;accent-color:#218852}
+.home-build progress::-webkit-progress-bar{background:#e8eef5}
+.home-build progress::-webkit-progress-value{background:#218852;border-radius:10px}
+.home-build progress::-moz-progress-bar{background:#218852}
+.home-detail-label{font-size:13px;color:var(--pri)}
+.home-build span:last-child{font-size:22px;line-height:1}
+.home-return{color:var(--pri);padding:0 8px;margin-bottom:10px}
+.home-return span{font-size:21px}
+.top.home .hnext{margin-top:8px}
+.top.home.lauf .hero{height:140px;border-radius:18px}
+.top.home.lauf .hero svg{height:100%;width:330px;left:auto;right:0;mask-image:linear-gradient(to right,transparent,#000 27%);overflow:hidden}
+.top.home.lauf :is(.home-build,.home-dock,.home-expand,.tophead){display:none}
+.top.home.lauf .hi{max-width:50%;align-self:center;padding-block:0}
+@media(prefers-reduced-motion:no-preference){
+ .top.home .hero{transition:height .38s ease}
+ .top.home:not(.lauf) .home-dock{animation:dock-in .35s ease-out}
+ @keyframes dock-in{from{opacity:0;transform:translateY(8px)}}
+}
+@media(max-width:699px){
+ .tabs.more .msub{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .top.home .hero{height:clamp(350px,max(46svh,68vw),480px)}
+ .top.home .hero svg{height:calc(100% - 94px);bottom:20px}
+ .top.home .hi{max-width:calc(100% - 138px)}
+ .top.home .hi h2{font-size:clamp(18px,5.6vw,26px)}
+ .top.home .hi p{font-size:13px}
+ .top.home .home-dock{width:100%;padding:4px;gap:0;margin-bottom:10px}
+ .home-dock button{flex:1;flex-direction:column;gap:3px;padding:4px 0;font-size:12px;min-height:49px}
+ .home-dock svg{width:20px;height:20px}
+ .top.home .home-expand{align-self:start;margin:118px 0 0;width:39px;height:39px}
+ .top.home .home-build{font-size:13px;padding:4px 0;gap:8px}
+ .top.home.lauf .hero{margin:0;height:106px}
+ .top.home.lauf .hero svg{width:53%;height:100%;bottom:0}
+ .top.home.lauf .hi{padding:0 0 0 10px;max-width:52%}
+ .top.home.lauf .hi h2{font-size:18px}
+ .top.home.lauf .hi #hi-d{display:none}
+}
+@media(max-width:365px){.home-detail-label{display:none}.tabs > .wrap > button,.tabs #acct-chip-text{font-size:10px}}
+@media(max-width:699px){.top.home .hi #hi-p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
 </style>
 <footer>
   <div class="wrap"><p>Begleit-App zur Hausarbeit „Mir selbst im Weg: Prokrastination bei der Klausurvorbereitung und beim Zubettgehen“, Universität Münster, Wintersemester 2026/27. Ohne Konto bleiben deine Daten in diesem Browser, sofern du keine Freigabe aktivierst. Mit Konto synchronisiert PlayDo deine Daten über Firebase.</p><p>Fassung 83 vom 27. Dezember 2026</p></div>
@@ -5339,7 +5399,7 @@ function renderCoins() {
   const chip = document.getElementById('coinchip'); if (!chip) return;
   document.getElementById('coins').textContent = talK(S.coins);
   document.getElementById('ncoins').textContent = tsd(S.ncoins);
-  chip.setAttribute('aria-label', tsd(S.coins) + ' Taler und ' + tsd(S.ncoins) + ' Nachttaler, zum Grundstück');
+  chip.setAttribute('aria-label', tsd(S.coins) + ' Taler und ' + tsd(S.ncoins) + ' Nachttaler, Verlauf öffnen');
   const mc = document.getElementById('mini-c'); if (mc) { mc.querySelector('.mt').textContent = talK(S.coins); mc.querySelector('.mn').textContent = tsd(S.ncoins); }
   if (!coinFx) return;
   const f = coinFx; coinFx = null;
@@ -8016,7 +8076,7 @@ const FSA = LI('<path d="M15 3h6v6M21 3l-7 7M3 21l7-7M9 21H3v-6"/>'), FSZ = LI('
 const fsBtn = () => '<button type="button" class="nightbtn gsfsb" data-act="gsfs" title="' + (ui.fs ? 'Vollbild verlassen' : 'Vollbild') + '" aria-label="' + (ui.fs ? 'Vollbild verlassen' : 'Grundstück im Vollbild ansehen') + '">' + (ui.fs ? FSZ : FSA) + '</button>';
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
 function fsExit() { const f = document.exitFullscreen || document.webkitExitFullscreen; if (f && fsEl()) { const p = f.call(document); if (p && p.catch) p.catch(() => {}); } }
-function fsOff() { ui.returnHome=false; ui.fs = ui.fsd = ui.fso = false; document.documentElement.classList.remove('gsfs'); fsVp(false); fsExit(); }
+function fsOff() { fsSo(false); ui.returnHome=false; ui.fs = ui.fsd = ui.fso = false; document.documentElement.classList.remove('gsfs'); fsVp(false); fsExit(); }
 function fsVoll() { // echtes Vollbild, wo der Browser es erlaubt. Über den Knopf bleibt der Schirm quer, beim Drehen folgt er dem Handy
   const r = document.documentElement, f = r.requestFullscreen || r.webkitRequestFullscreen, o = screen.orientation; if (!f) return;
   try {
@@ -8031,7 +8091,7 @@ function fsSet(on, dreh) {
   } else { ui.fsn = fsLiegt(); if (ui.fsd && !ui.fsn) ui.fsy = fsHy; const back=ui.returnHome;fsOff();if(back){view=S.tab='heute';ui.in='';ui.vo=false;save();} }
   render();
   if (!on && ui.fsy != null) scrollTo(0, ui.fsy);
-  if(!on&&view==='heute')g$('hero').focus({preventScroll:true});
+  if(!on&&view==='heute')homeRestore();
   const b = document.querySelector('[data-act="gsfs"]'); if (b && !dreh) b.focus({preventScroll: true});
 }
 // Esc, die Zurück-Geste und F11 beenden das Vollbild am Tool vorbei
@@ -12988,8 +13048,9 @@ function vzPic(r, cls) {
 }
 const vzUse = (r, ex) => { const m = vzM(r), u = '<use href="#' + (vzNt(r) ? 'nz' : 'vz') + (vzI(r) + 1) + '" ' + ex + '/>'; return m ? '<g filter="url(#vz-m' + m + ')">' + u + '</g>' : u; };
 function vzTab() {
-  const b = document.querySelector('.tabs [data-v=haus]'), tx = [S.vz.u.length ? 'neues Sammelstück' : '', fwAny() ? 'Feuerwerk wartet' : ''].filter(Boolean).join(', '); if (!b || (b.dataset.due || '') === tx) return;
-  b.dataset.due = tx; b.classList.toggle('due', !!tx); const l = b.querySelector('.tl'); if (l) l.innerHTML = 'Grundstück' + (tx ? '<span class="vh">, ' + tx + '</span>' : '');
+  homeBadges();
+  const b = document.querySelector('.tabs [data-v=heute]');
+  b.classList.toggle('plot-due', !!S.vz.u.length || fwAny());
 }
 // Die letzten beiden Stücke der laufenden Serie, dahinter als Umriss, was als Nächstes kommt
 function vzTrack(k, nt) {
@@ -13704,6 +13765,7 @@ function friendPanel(){
 function friendPaint(s){
   if(!acCurrent(s))return;
   paintInbox();
+  homeBadges();
   const badge=g$('fr-badge');
   if(badge){badge.hidden=!friendCount();badge.textContent=friendCount()||'';}
   const el=g$('friend-panel');if(!el)return;
@@ -16231,6 +16293,57 @@ function card(x, kind) {
   h += '</div>' + (slim ? bor : '') + (hm ? '<details class="hmo" data-ui="hmo"' + (ui.hmo ? ' open' : '') + '><summary><span>Einzelheiten</span>' + CHEV + '</summary>' + hd + '</details>' : '') + '</article>';
   return h;
 }
+// Heute bleibt der Ausgangspunkt für die Detailansichten und das Vollbild.
+function homeBadges() {
+  const count = friendCount(), friends = g$('home-friends'), gem = g$('home-gem');
+  friends.hidden = !count;
+  friends.textContent = count || '';
+  friends.parentElement.setAttribute('aria-label', count ? 'Freunde, offene Nachrichten und Anfragen: ' + count : 'Freunde');
+  gem.hidden = !S.vz.u.length;
+  gem.parentElement.setAttribute('aria-label', gem.hidden ? 'Vitrine' : 'Vitrine, neue Sammelstücke');
+}
+function homeProgress() {
+  const built = SHOP.filter(item => owns(item.id)).length;
+  const more = built === SHOP.length && XSHOP.some(item => owns(item.id));
+  const n = more ? XSHOP.filter(item => owns(item.id)).length : built;
+  const total = more ? XSHOP.length : SHOP.length;
+  g$('home-progress-title').textContent = more ? 'Ausbau' : 'Baufortschritt';
+  g$('home-progress').max = total;
+  g$('home-progress').value = n;
+  g$('home-parts').textContent = n + ' / ' + total;
+  homeBadges();
+}
+function homePlot(act, button) {
+  HO.origin = view === 'heute' ? {button,y:window.scrollY} : null;
+  ui.gs = ui.in = ''; ui.arr = ui.vo = false;
+  if (act === 'hgo' || act === 'hbuild') {
+    ui.returnHome = true; ui.hv = 'mine'; view = 'haus';
+    fsSet(true);
+    if (act === 'hbuild') fsShop(true);
+    return;
+  }
+  if (act === 'hcity') stGo();
+  else if (act === 'hcollection') goVz(false);
+  else if (act === 'hfriends') goNb();
+  else {
+    if (act === 'hbalance') ui.clog = true;
+    goHaus();
+  }
+  if (act === 'hbalance') {
+    const log = document.querySelector('#v-haus [data-ui="clog"]');
+    log?.scrollIntoView({block:'center'});
+    log?.querySelector('summary')?.focus({preventScroll:true});
+  } else window.scrollTo(0,0);
+}
+function homeRestore() {
+  const back = HO.origin; HO.origin = null;
+  window.scrollTo(0,back?.y || 0);
+  (back?.button || g$('hero')).focus({preventScroll:true});
+}
+function backToToday() {
+  ui.in = ui.gs = ''; ui.arr = ui.vo = false;
+  view = S.tab = 'heute'; save(); render(); homeRestore();
+}
 // --- Startseite (v41): oben das eigene Haus mit Begrüßung, darunter eine Sache mit einem großen Knopf, der Tag in einer Zeile und eine schlanke Liste.
 // Der große Zeitstrahl klappt auf Tippen auf (S.set.dayx merkt es sich). Während einer Einheit stehen darunter nur Uhr und Aufgabe.
 const hoOn = () => view === 'heute';
@@ -16242,7 +16355,7 @@ function navTausch() {
   if (HO.nav.matches === (k.parentNode.id === 'msub')) return;
   const a = document.createComment(''); k.replaceWith(a); h.replaceWith(k); a.replaceWith(h);
 }
-navTausch(); HO.nav.addEventListener('change', navTausch);
+navTausch(); HO.nav.addEventListener('change', () => { navTausch(); if (hoOn()) hoHead(); });
 // Abendritual (v71): Nach dem letzten Schritt steht kurz „fertig“ da, dann klappt die Karte zu und bleibt bis morgen weg
 const RITZU = 1700;
 const ritFertig = d => ritLi(d).every(e => e.ok);
@@ -16261,10 +16374,10 @@ const navEnd = () => { const n = document.querySelector('nav.tabs').getBoundingC
 const PLAYI = '<svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2Z" fill="currentColor"/></svg>', CHEV = LI('<path d="m6 9 6 6 6-6"/>');
 function heroPic() {
   const m = mode(), k = m === 'sleep' ? 'night' : m === 'shutdown' ? 'dusk' : m === 'free' ? 'eve' : 'day', Pa = Object.assign({}, S.plot, {vz: vzShown(), vp: S.vz.p}), P = voEig() ? voVorn(Pa) : Pa, se = seasonOf(today());
-  const key = JSON.stringify([k, se, P.wall, P.roof, P.st, Object.keys(P.own).sort(), P.ho, P.mh, P.vz, P.vp, stUmK(), P.eig || 0]), el = g$('hero'); if (HO.k === key) return; HO.k = key;
+  const key = JSON.stringify([HO.nav.matches,k, se, P.wall, P.roof, P.st, Object.keys(P.own).sort(), P.ho, P.mh, P.vz, P.vp, stUmK(), P.eig || 0]), el = g$('hero'); if (HO.k === key) return; HO.k = key;
   const q = gsCtx(P, k, se, {}), sky = gsSky(q); el.dataset.k = k; el.setAttribute('aria-label', 'Grundstück im Vollbild öffnen. ' + gsLabel(q));
   g$('hero-p').style.background = 'linear-gradient(' + sky[0] + ',' + sky[1] + ' 48%,' + sky[2] + ' 76%)';
-  g$('hero-p').innerHTML = ('<svg viewBox="0 10 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" font-family="Figtree,system-ui,sans-serif">' + gsDefs(q) + gsHeaven(q) + gsAir(q, ['rainbow', 'balloon', 'dragon'].filter(id => q.o(id))) + gsBack(q, stUm(q, stHofE())) + (q.o('aurora') && q.lit ? '<defs>' + GAUD + '</defs>' + gsAurora(q, true) : '') + gsLand(q, true) + '</svg>').replace(/hg-/g, 'ho-');
+  g$('hero-p').innerHTML = ('<svg viewBox="0 10 800 450" preserveAspectRatio="xMidYMax ' + (HO.nav.matches ? 'slice' : 'meet') + '" aria-hidden="true" focusable="false" font-family="Figtree,system-ui,sans-serif">' + gsDefs(q) + gsHeaven(q) + gsAir(q, ['rainbow', 'balloon', 'dragon'].filter(id => q.o(id))) + gsBack(q, stUm(q, stHofE())) + (q.o('aurora') && q.lit ? '<defs>' + GAUD + '</defs>' + gsAurora(q, true) : '') + gsLand(q, true) + '</svg>').replace(/hg-/g, 'ho-');
 }
 // Begrüßung nach der Uhrzeit, darunter in einem kurzen Satz, was gerade gilt
 function hoSay() {
@@ -16273,7 +16386,7 @@ function hoSay() {
   let p = m === 'work' ? fn(ph.w) + ' läuft noch ' + bis(ph.w.e) : m === 'morning' ? fn(ph.next) + ' beginnt in ' + bis(ph.next.s) : m === 'pause' ? 'Pause, weiter um ' + ph.next.s : m === 'free' ? (eveSoon() ? 'Abschaltzeit in ' + dur(rel(shutdown()) - rel(nm)) : !ws.length?'Heute ist frei':first?'Feierabend bis morgen '+first.s:'Morgen ist frei') : m === 'shutdown' ? 'Abschaltzeit, Schlafen um ' + S.set.bed : first?'Morgen geht es um ' + first.s + ' weiter':'Morgen ist frei';
   if (extraActive()) p = 'Zusatzzeit läuft noch ' + dur(day().extraUntil - nm); else if (cb && m !== 'shutdown' && m !== 'sleep') p = cb[2].s ? calQ(cb[2]) + ' bis ' + cb[2].e : calQ(cb[2]) + ', ganztägig';
   const set = (id, t) => { const e = g$(id); if (e.textContent !== t) e.textContent = t; };
-  set('hi-d', DAYS[nd.getDay()] + ', ' + nd.getDate() + '. ' + MONTHS[nd.getMonth()] + (S.set.demo ? ', Demo-Uhr' : '')); set('hi-h', h); set('hi-p', p);
+  set('hi-d', DAYS[nd.getDay()] + ', ' + nd.getDate() + '. ' + MONTHS[nd.getMonth()] + (S.set.demo ? ', Demo-Uhr' : '')); set('hi-h', h + (S.nbName && !HO.nav.matches && !focusOn() ? ', ' + S.nbName : '')); set('hi-p', p);
 }
 function hoStrip() {
   const t = today(), d = S.days[t], pt = d ? +d.prod || 0 : 0, sum = Math.floor(prodMins(d) + (S.timer ? Math.max(0, (Date.now() - S.timer.ts) / 60000) : 0)), x = dayX(), nx = calNext(180), b = g$('dayx');
@@ -16283,7 +16396,7 @@ function hoStrip() {
   g$('ds-b').innerHTML = laneSegs(t, null).replace(/<span class="s[lx]"[^>]*><\/span>/g, '') + '<span class="mnow" style="left:' + laneGeo().pc(rel(nowMin())) + '"></span>';
   g$('ds-n').textContent = nx && !calNowB() ? 'Um ' + nx.e.s + ' beginnt ' + calQ(nx.e) + '.' : ''; g$('ds-n').hidden = !g$('ds-n').textContent;
 }
-function hoHead() { const o = hoOn(); g$('top').classList.toggle('home', o); g$('top').classList.toggle('lauf', o && focusOn()); if (!o) { g$('dayw').hidden = false; if (HO.k) { HO.k = ''; g$('hero-p').innerHTML = ''; } return; } heroPic(); hoSay(); hoStrip(); }
+function hoHead() { const o = hoOn(); g$('top').classList.toggle('home', o); g$('top').classList.toggle('lauf', o && focusOn()); if (!o) { g$('dayw').hidden = false; if (HO.k) { HO.k = ''; g$('hero-p').innerHTML = ''; } return; } heroPic(); hoSay(); hoStrip(); homeProgress(); }
 // Zeitstrahl auf und zu. auto: nur solange ein kleines Fenster darin offen ist
 function dayOpen(auto) { if (!hoOn() || dayX()) return; if (auto) ui.dayA = 1; else { S.set.dayx = true; save(); } dsKey = ''; renderHead(); }
 function dayTog() { const x = dayX(); ui.dayA = 0; if (x) { delete S.set.dayx; ui.dk = ''; } else S.set.dayx = true; dsKey = ''; save(); render(); g$('dayx').focus({preventScroll: true}); if (x) g$('dstrip').scrollIntoView({behavior: rm(), block: 'nearest'}); else dayHin(); }
@@ -16312,9 +16425,9 @@ function hoHtml(p) { // p: die Teile aus vHeute
   if (focusOn()) { g$('top').classList.remove('leer'); g$('hunt').innerHTML = ''; g$('hnext').innerHTML = p.karte; return ''; }
   const rows = (p.schlaf ? '<details class="hdue" data-ui="hslp"' + (ui.hslp ? ' open' : '') + '><summary><b>Wie war die letzte Nacht?</b><span>eintragen</span>' + CHEV + '</summary>' + p.schlaf + '</details>' : '') + p.scrc;
   // Alle Aufgaben stehen gemeinsam unter dem Zeitstrahl. Die laufende Uhr bleibt oben.
-  const h=g$('hnext'); h.innerHTML=p.oben+p.karte; g$('hunt').innerHTML='';
+  const h=g$('hnext'); h.innerHTML=(p.eveq?ritKarte(p.d):'')+p.oben+p.karte; g$('hunt').innerHTML='';
   g$('top').classList.toggle('leer', !h.textContent.trim());
-  return (p.n?'<h2 class="sec">Danach <span class="n">'+p.n+'</span></h2>':'')+'<div class="hli">'+p.side+p.addt+'</div><div class="home-extras">'+(p.eveq?ritKarte(p.d):'')+rows+(p.start&&S.es?'<details class="first-guide"><summary class="disc">Deine ersten Schritte</summary>'+p.start+'</details>':p.start)+'</div>';
+  return (p.n?'<h2 class="sec">Danach <span class="n">'+p.n+'</span></h2>':'')+'<div class="hli">'+p.side+p.addt+'</div><div class="home-extras">'+rows+(p.start&&S.es?'<details class="first-guide"><summary class="disc">Deine ersten Schritte</summary>'+p.start+'</details>':p.start)+'</div>';
 }
 function mehrZu() { document.querySelector('nav.tabs').classList.remove('more'); g$('mbtn').setAttribute('aria-expanded', 'false'); }
 function vHeute() {
@@ -18036,7 +18149,7 @@ function render() {
   document.getElementById('top').classList.toggle('compact', view !== 'heute' || (fo && !hoOn()));
   document.getElementById('v-heute').classList.toggle('focus', fo);
   renderHead();
-  document.querySelectorAll('.tabs [data-v]').forEach(b => b.setAttribute('aria-current', b.dataset.v === view ? 'page' : 'false')); mehrZu(); g$('mbtn').classList.toggle('on', ['schlaf', 'kal', 'wissen', 'set'].includes(view));
+  document.querySelectorAll('.tabs [data-v]').forEach(b => b.setAttribute('aria-current', b.dataset.v === (view==='haus'?'heute':view) ? 'page' : 'false')); mehrZu(); g$('mbtn').classList.toggle('on', ['kal', 'wissen', 'set'].includes(view));
   scrTab();
   if (view !== 'heute') g$('hnext').innerHTML = g$('home-clock').innerHTML = g$('hunt').innerHTML = '';
   for (const v of VIEWS) { const e = document.getElementById('v-' + v); e.hidden = v !== view; if (v !== view && ['heute', 'schlaf', 'handy', 'rueck', 'kal', 'haus'].includes(v)) e.innerHTML = ''; }
@@ -18046,7 +18159,7 @@ function render() {
   else if (view === 'handy') el.innerHTML = vHandy();
   else if (view === 'rueck') { el.innerHTML = vRueck(); rvAfter(el); }
   else if (view === 'kal') { const kp = calKeep(); el.innerHTML = vKal(); calRestore(kp); }
-  else if (view === 'haus') { gsKeep(); el.innerHTML = vHaus(); gsAfter(); fwKick(); }
+  else if (view === 'haus') { gsKeep(); el.innerHTML = (ui.fs ? '' : '<button type="button" class="home-return" data-act="htoday"><span aria-hidden="true">←</span> Zurück zu Heute</button>') + vHaus(); gsAfter(); fwKick(); }
   else if (view === 'set') fillSet();
   if(view==='wissen')g$('earning-rules').innerHTML=earningRules();
   visitRefresh();
@@ -18074,7 +18187,7 @@ function startUnit(id, o) {
   if (!d.first) d.first = t;
   S.timer = Object.assign({id, ts: Date.now(), start: t}, o && o.m ? {m: o.m} : {}, o && o.rw ? {rw: o.rw} : {}); delete S.brk;
   ui.focusOff = false; ui.dk = '';
-  save(); render(); if(hoOn())g$('home-clock').scrollIntoView({block:'start',behavior:rm()});
+  save(); render(); if(hoOn())window.scrollTo({top:0,behavior:rm()});
   const nx = calNext(Math.max(5, tmU()));
   if (nx) toast('Achtung: In ' + dur(nx.m) + ' beginnt ' + calQ(nx.e) + '. Beende die Einheit rechtzeitig.');
   return true;
@@ -18091,6 +18204,7 @@ function unitStop() {
 }
 function endUnit() {
   if (!S.timer) return;
+  if (hoOn()) window.scrollTo(0,0);
   const r = unitStop(), cb = payBack(), bo = payBonus(), br = brkStart(r); save(); render();
   let msg = 'Einheit gespeichert: ' + r.min + ' Min.' + (br ? ' Jetzt ' + br + ' Minuten Pause.' : '') + (r.hit ? ' Dein Tagesziel ist geschafft.' : '');
   // der Tag zählt ab jetzt für die Lernserie: einmal am Tag feiern (2026-12-20)
@@ -18431,7 +18545,7 @@ function bind() {
     if (!e.target.closest('nav.tabs')) mehrZu();
     document.querySelectorAll('details.menu[open]').forEach(m => { if (!m.contains(e.target) || e.target.closest('[data-act]')) m.open = false; });
     const b = e.target.closest('[data-act],[data-v]'); if (!b) { if (ui.gs && view === 'haus' && e.target.closest('#gsstage')) { ui.fso = false; gsOff(); } return; }
-    if (b.dataset.v) { if(b.closest('#dlg')) closeDlg(); if (b.dataset.v === 'rueck' && view !== 'rueck') rvFx = 'all'; ui.gs = ''; ui.in = ''; ui.vo = false; view = b.dataset.v; S.tab = view; save(); render(); const h = document.getElementById('top').offsetHeight; if (window.scrollY > h) window.scrollTo(0, h); return; }
+    if (b.dataset.v) { if (b.dataset.v==='heute' && view==='haus' && !b.closest('#dlg')) {backToToday();return;} HO.origin=null; if(b.closest('#dlg')) closeDlg(); if (b.dataset.v === 'rueck' && view !== 'rueck') rvFx = 'all'; ui.gs = ''; ui.in = ''; ui.vo = false; view = b.dataset.v; S.tab = view; save(); render(); const h = view === 'heute' ? 0 : document.getElementById('top').offsetHeight; if (window.scrollY > h) window.scrollTo(0, h); return; }
     const act = b.dataset.act, host = b.closest('[data-id]'), id = b.dataset.id || (host && host.dataset.id);
     const x = id ? S.tasks.find(t => t.id === id) : null, d = day();
     // Aktion im kleinen Fenster unter dem Zeitstrahl: erst schließen, dann ausführen
@@ -18463,7 +18577,8 @@ function bind() {
         dlg('<h2 id="dlg-h">Wann kann ich starten?</h2>'+lockHtml(mode(),d)+'<div class="dacts"><button type="button" class="btn" data-act="close">Schließen</button></div>');
       }else startUnit(id);
     }
-    else if(act==='hgo') {ui.returnHome=true;ui.in='';ui.arr=ui.vo=false;ui.hv='mine';view='haus';fsSet(true);}
+    else if (['hgo','hbuild','hdetails','hbalance','hcity','hcollection','hfriends'].includes(act)) homePlot(act,b);
+    else if (act === 'htoday') backToToday();
     else if (act === 'dayx') dayTog();
     else if (act === 'tagauf') tagAuf();
     else if (act === 'mehr') { const o = document.querySelector('nav.tabs').classList.toggle('more'); b.setAttribute('aria-expanded', o); if (o) { const f = document.querySelector('.msub button'); if (e.detail === 0) f.focus(); } }

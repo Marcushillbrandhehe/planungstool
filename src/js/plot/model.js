@@ -37,7 +37,7 @@ function renderCoins() {
   const chip = document.getElementById('coinchip'); if (!chip) return;
   document.getElementById('coins').textContent = talK(S.coins);
   document.getElementById('ncoins').textContent = tsd(S.ncoins);
-  chip.setAttribute('aria-label', tsd(S.coins) + ' Taler und ' + tsd(S.ncoins) + ' Nachttaler, zum Grundstück');
+  chip.setAttribute('aria-label', tsd(S.coins) + ' Taler und ' + tsd(S.ncoins) + ' Nachttaler, Verlauf öffnen');
   const mc = document.getElementById('mini-c'); if (mc) { mc.querySelector('.mt').textContent = talK(S.coins); mc.querySelector('.mn').textContent = tsd(S.ncoins); }
   if (!coinFx) return;
   const f = coinFx; coinFx = null;

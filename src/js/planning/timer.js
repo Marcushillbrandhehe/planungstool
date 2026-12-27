@@ -10,6 +10,7 @@ function unitStop() {
 }
 function endUnit() {
   if (!S.timer) return;
+  if (hoOn()) window.scrollTo(0,0);
   const r = unitStop(), cb = payBack(), bo = payBonus(), br = brkStart(r); save(); render();
   let msg = 'Einheit gespeichert: ' + r.min + ' Min.' + (br ? ' Jetzt ' + br + ' Minuten Pause.' : '') + (r.hit ? ' Dein Tagesziel ist geschafft.' : '');
   // der Tag zählt ab jetzt für die Lernserie: einmal am Tag feiern (2026-12-20)
