@@ -16,5 +16,19 @@ service cloud.firestore {
     match /users/{uid}/playdo/{doc} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+    match /users/{uid}/apiTokens/{tokenId} {
+      allow read, list, delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['hash', 'name', 'createdAt', 'v'])
+        && request.resource.data.hash is string
+        && request.resource.data.hash.matches('^[a-f0-9]{64}$')
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.createdAt is string
+        && request.resource.data.v == 1;
+      allow update: if false;
+    }
   }
 }
