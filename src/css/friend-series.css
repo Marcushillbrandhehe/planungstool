@@ -18,3 +18,9 @@
 .fr-inbox{background:#eef9f1;color:#15462d;border:1px solid #b9e5c7;padding:12px 16px;border-radius:16px;margin-bottom:16px}
 .fr-inbox p+p{margin-top:6px}
 @media(max-width:440px){.fr-run .fr-poke{grid-column:1/-1;grid-row:auto}.fr-run>div{grid-column:1/-1}}
+.fr-invite{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:15px}
+.fr-invite .btn{font-size:15px;padding:8px 13px}
+.fr-invite[data-status="incoming"]{background:#edf9ef;color:#174e30;padding:12px;border-radius:14px}
+.fr-invite[data-status="incoming"] b{flex-basis:100%}
+.fr-invite strong{color:var(--ink);font-size:14px}
+.fr-invite[data-status="sent"]{justify-content:space-between}

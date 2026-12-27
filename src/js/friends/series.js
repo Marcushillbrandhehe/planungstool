@@ -41,5 +41,5 @@ function friendRows(nb, peer) {
       (k ? '<p class="small">'+esc(k.txt)+'</p>'+friendBonusLabel(k,night) : '') +
       (done ? '' : pokeButton(peer,night,nb?.n))+'</div>';
   }).join('');
-  return '<div class="fr-runs">'+(!active ? '<p class="small mute">'+(sharedSince()?'Dein Gegenüber hat noch keine Serien freigegeben.':'Aktiviere gemeinsame Serien, um zusammen Boni zu sammeln.')+'</p>' : '')+rows+'</div>';
+  return '<div class="fr-runs">'+inviteRow(nb)+rows+'</div>';
 }

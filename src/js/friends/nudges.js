@@ -39,6 +39,7 @@ async function pokeAction(s,b,act) {
   }
   if (!s.handle || AC.conflict || !navigator.onLine) return toast('Bitte prüfe deine Verbindung und Kontosynchronisierung.');
   if (act === 'series') {
+    if(sharedSince()) S.seriesInvites=myInvites().filter(x=>x.no);
     S.friendSeries = sharedSince() ? null : {uid:s.uid,since:today()};
     save(); render();
     return;
@@ -68,7 +69,7 @@ function paintInbox() {
   const el = g$('friend-inbox');
   if (!el) return;
   const messages = unreadPokes();
-  const html = messages.length ? '<aside class="fr-inbox"><div>'+messages.map(p=>'<p>'+(p.night?NMOON:FLAME)+'<span>'+esc(p.body)+(p.d===today()?'':' (gestern)')+'</span></p>').join('')+'</div><button type="button" class="btn ghost" data-act="fr-read">Gelesen</button></aside>' : '';
+  const html = inviteBanner() + (messages.length ? '<aside class="fr-inbox"><div>'+messages.map(p=>'<p>'+(p.night?NMOON:FLAME)+'<span>'+esc(p.body)+(p.d===today()?'':' (gestern)')+'</span></p>').join('')+'</div><button type="button" class="btn ghost" data-act="fr-read">Gelesen</button></aside>' : '');
   if (el.innerHTML !== html) el.innerHTML = html;
 }
 async function notifyPoke(body,tag) {

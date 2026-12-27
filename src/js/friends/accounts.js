@@ -1,8 +1,8 @@
 // Freiwillige, kontogebundene Freundschaften. Namen sind exakt abrufbar, die Liste ist privat.
-const friendCount=()=>(AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0)+unreadPokes().length;
+const friendCount=()=>(AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0)+unreadPokes().length+pendingSeries().length;
 function friendPlot(){
   const p=S.plot, own=Object.keys(p.own).filter(k=>ITEM[k]&&!NBNEU.includes(k)||/^(wall|roof)-/.test(k));
-  return JSON.stringify({k:'ptg',v:1,id:AC.user.uid,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p,...sharedProgress(),pokes:outgoingPokes()});
+  return JSON.stringify({k:'ptg',v:1,id:AC.user.uid,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p,...sharedProgress(),pokes:outgoingPokes(),invites:inviteWire()});
 }
 function friendPublish(s){
   if(!acCurrent(s)||!s.handle||AC.conflict||s.dirty)return;
@@ -69,7 +69,7 @@ function friendBoot(s){
       s[field]=snap.docs.map(d=>({...d.data(),id:d.id}));
       s.links=s.sender.concat(s.recipient);
       const active=new Set(s.links.filter(x=>x.accepted).map(x=>x.sender===s.uid?x.recipient:x.sender));
-      for(const [id,off] of s.watch)if(!active.has(id)){off();s.watch.delete(id);s.pics.delete(id);}
+      for(const [id,off] of s.watch)if(!active.has(id)){off();s.watch.delete(id);s.pics.delete(id);forgetInvite(id);}
       for(const id of active)if(!s.watch.has(id)){
         const clear=()=>{s.pics.set(id,null);friendPaint(s);};
         s.watch.set(id,F.onSnapshot(F.doc(db,'friendPlots',id),{includeMetadataChanges:true},doc=>{
@@ -80,10 +80,15 @@ function friendBoot(s){
             const row=s.links.find(x=>x.accepted&&(x.sender===id||x.recipient===id));
             if(!nb||!row)return clear();
             nb.id='user:'+id;nb.peer=id;nb.n='@'+(row.sender===id?row.fromName:row.toName);
+            nb.invites=s.pics.get(id)?.invites||[];
             nb.inbox=s.pics.get(id)?.inbox||[];
             s.pics.set(id,nb);
+            if(inviteStatus(nb)==='active')forgetInvite(id);
             if(vzCheck()){save();renderCoins();vzTab();vzPlan();}
             friendPaint(s);
+            if(raw.invites?.length || nb.invites.length) readInvites(s,nb,raw.invites).catch(()=>{
+              if(acCurrent(s))toast('Serieneinladungen konnten nicht geladen werden.');
+            });
             if(raw.pokes?.length || nb.inbox.length) receivePokes(s,nb,raw.pokes).catch(()=>{
               if(acCurrent(s))toast('Anstupser konnten nicht geladen werden.');
             });
@@ -99,6 +104,7 @@ async function friendAction(b){
   const {F,db}=AC.core,act=b.dataset.act.slice(3),input=g$('fr-name'),name=input?.value.trim().toLowerCase().replace(/^@/,'');
   s.friendBusy=true;b.disabled=true;
   try{
+    if(act.startsWith('invite-'))return await inviteAction(s,b,act.slice(7));
     if(['poke','alerts','read','series'].includes(act))return await pokeAction(s,b,act);
     if(act==='claim'||act==='send'){
       if(!/^[a-z][a-z0-9_]{2,19}$/.test(name)){toast('Nutze 3–20 Zeichen, beginnend mit a–z.');input?.focus();return;}

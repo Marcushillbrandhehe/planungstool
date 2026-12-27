@@ -4519,6 +4519,12 @@ html:has(#visit[open]){overflow:hidden}
 .fr-inbox{background:#eef9f1;color:#15462d;border:1px solid #b9e5c7;padding:12px 16px;border-radius:16px;margin-bottom:16px}
 .fr-inbox p+p{margin-top:6px}
 @media(max-width:440px){.fr-run .fr-poke{grid-column:1/-1;grid-row:auto}.fr-run>div{grid-column:1/-1}}
+.fr-invite{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:15px}
+.fr-invite .btn{font-size:15px;padding:8px 13px}
+.fr-invite[data-status="incoming"]{background:#edf9ef;color:#174e30;padding:12px;border-radius:14px}
+.fr-invite[data-status="incoming"] b{flex-basis:100%}
+.fr-invite strong{color:var(--ink);font-size:14px}
+.fr-invite[data-status="sent"]{justify-content:space-between}
 </style>
 <footer>
   <div class="wrap"><p>Begleit-App zur Hausarbeit „Mir selbst im Weg: Prokrastination bei der Klausurvorbereitung und beim Zubettgehen“, Universität Münster, Wintersemester 2026/27. Ohne Konto bleiben deine Daten in diesem Browser, sofern du keine Freigabe aktivierst. Mit Konto synchronisiert PlayDo deine Daten über Firebase.</p><p>Fassung 83 vom 27. Dezember 2026</p></div>
@@ -13419,7 +13425,7 @@ function friendRows(nb, peer) {
       (k ? '<p class="small">'+esc(k.txt)+'</p>'+friendBonusLabel(k,night) : '') +
       (done ? '' : pokeButton(peer,night,nb?.n))+'</div>';
   }).join('');
-  return '<div class="fr-runs">'+(!active ? '<p class="small mute">'+(sharedSince()?'Dein Gegenüber hat noch keine Serien freigegeben.':'Aktiviere gemeinsame Serien, um zusammen Boni zu sammeln.')+'</p>' : '')+rows+'</div>';
+  return '<div class="fr-runs">'+inviteRow(nb)+rows+'</div>';
 }
 // Im geteilten Grundstück stehen keine Empfängernamen oder fremden Konto-IDs.
 // Die Tagesmarke ist pro Richtung und Serie eindeutig. Zugriff auf das Grundstück
@@ -13462,6 +13468,7 @@ async function pokeAction(s,b,act) {
   }
   if (!s.handle || AC.conflict || !navigator.onLine) return toast('Bitte prüfe deine Verbindung und Kontosynchronisierung.');
   if (act === 'series') {
+    if(sharedSince()) S.seriesInvites=myInvites().filter(x=>x.no);
     S.friendSeries = sharedSince() ? null : {uid:s.uid,since:today()};
     save(); render();
     return;
@@ -13491,7 +13498,7 @@ function paintInbox() {
   const el = g$('friend-inbox');
   if (!el) return;
   const messages = unreadPokes();
-  const html = messages.length ? '<aside class="fr-inbox"><div>'+messages.map(p=>'<p>'+(p.night?NMOON:FLAME)+'<span>'+esc(p.body)+(p.d===today()?'':' (gestern)')+'</span></p>').join('')+'</div><button type="button" class="btn ghost" data-act="fr-read">Gelesen</button></aside>' : '';
+  const html = inviteBanner() + (messages.length ? '<aside class="fr-inbox"><div>'+messages.map(p=>'<p>'+(p.night?NMOON:FLAME)+'<span>'+esc(p.body)+(p.d===today()?'':' (gestern)')+'</span></p>').join('')+'</div><button type="button" class="btn ghost" data-act="fr-read">Gelesen</button></aside>' : '');
   if (el.innerHTML !== html) el.innerHTML = html;
 }
 async function notifyPoke(body,tag) {
@@ -13524,11 +13531,109 @@ async function receivePokes(s,nb,pokes) {
   }
   if (acCurrent(s) && s.pics.get(nb.peer)===nb) {nb.inbox=inbox;friendPaint(s);}
 }
+// Einladungen und Absagen werden getrennt von den täglichen Anstupsern verarbeitet.
+// Die Gegenrichtung bekommt eine eigene Marke, damit eine Antwort nicht über die
+// ursprüngliche Marke mit einem anderen Grundstück verknüpft wird.
+function recentInvites(items) {
+  const end=today(), start=addD(end,-6);
+  return (Array.isArray(items)?items:[]).filter(x=>x && okD(x.d) && x.d>=start && x.d<=end &&
+    typeof x.tag==='string' && /^[a-f0-9]{32}$/.test(x.tag)).slice(-80);
+}
+function myInvites() {
+  return recentInvites(S.seriesInvites).filter(x=>x.owner===AC.session?.uid && (x.no || sharedSince()));
+}
+function forgetInvite(peer) {
+  if (AC.conflict || !myInvites().some(x=>x.peer===peer)) return;
+  S.seriesInvites=myInvites().filter(x=>x.peer!==peer);
+  save();
+}
+function inviteWire() {
+  return myInvites().map(({d,tag})=>({d,tag}));
+}
+function inviteStatus(nb) {
+  if (!nb) return '';
+  const mine=myInvites().find(x=>x.peer===nb.peer);
+  const remote=recentInvites(nb.invites);
+  if (sharedSince() && nb.ls && nb.ns && nb.le) return 'active';
+  if (!sharedSince() && nb.ls && nb.ns && nb.le) {
+    const offer=remote.find(x=>!x.no);
+    if (offer && !(mine?.no && mine.d===offer.d)) return 'incoming';
+    return 'join';
+  }
+  if (mine && !mine.no) return remote.some(x=>x.no && x.d===mine.d)?'declined':'sent';
+  return 'new';
+}
+function pendingSeries() {
+  const s=AC.session;
+  if (!s?.pics || !acCurrent(s)) return [];
+  return [...s.pics.values()].filter(nb=>inviteStatus(nb)==='incoming');
+}
+function inviteBanner() {
+  const list=pendingSeries();
+  if (!list.length) return '';
+  return '<aside class="fr-inbox"><div>'+list.map(nb=>'<p><b>'+esc(nb.n)+'</b> lädt dich zur Lern- und Nachtserie ein.</p>').join('')+
+    '</div><button type="button" class="btn" data-act="fr-invite-show">Einladung ansehen</button></aside>';
+}
+function inviteRow(nb) {
+  if (!nb) return '';
+  const btn=(act,label,style='pri')=>'<button type="button" class="btn '+style+'" data-act="fr-invite-'+act+'" data-peer="'+esc(nb.peer)+'">'+label+'</button>';
+  const content={
+    active:'<strong>Gemeinsame Serien aktiv ✓</strong>',
+    incoming:'<b>Einladung zur Lern- und Nachtserie</b>'+btn('accept','Annehmen')+btn('decline','Ablehnen','ghost'),
+    sent:'<b>Einladung gesendet</b>'+btn('cancel','Zurückziehen','ghost'),
+    declined:'<span>Einladung abgelehnt</span>',
+    join:btn('join','Gemeinsame Serien starten'),
+    new:btn('send','Serieneinladung senden')+'<span class="small mute">Für Lern- und Nachtserie · 7 Tage gültig</span>'
+  };
+  return '<div class="fr-invite" data-status="'+inviteStatus(nb)+'">'+content[inviteStatus(nb)]+'</div>';
+}
+async function readInvites(s,nb,wire) {
+  const list=recentInvites(wire), matches=[];
+  for (const d of new Set(list.map(x=>x.d))) {
+    for (const no of [false,true]) {
+      const tag=await pokeTag(nb.peer,s.uid,d,no?'series-decline':'series-invite');
+      if (list.some(x=>x.tag===tag)) matches.push({d,tag,no});
+    }
+  }
+  if (!acCurrent(s) || s.pics.get(nb.peer)!==nb) return;
+  nb.invites=matches;
+  friendPaint(s);
+}
+async function inviteAction(s,b,act) {
+  if (act==='show') {
+    closeDlg();goHaus();ui.hv='nb';render();
+    const card=document.querySelector('.fr-invite[data-status="incoming"]');
+    card?.scrollIntoView({block:'center'});
+    card?.querySelector('button')?.focus({preventScroll:true});
+    return;
+  }
+  if (!s.handle || AC.conflict || !navigator.onLine) return toast('Bitte prüfe deine Verbindung und Kontosynchronisierung.');
+  const peer=b.dataset.peer,nb=s.pics.get(peer), expected={send:'new',cancel:'sent',accept:'incoming',decline:'incoming',join:'join'};
+  if (!nb || inviteStatus(nb)!==expected[act]) return;
+  const no=act==='decline', d=no?nb.invites.find(x=>!x.no).d:today();
+  const write=no || act==='send';
+  const tag=write?await pokeTag(s.uid,peer,d,no?'series-decline':'series-invite'):'';
+  if (!acCurrent(s) || s.pics.get(peer)!==nb || inviteStatus(nb)!==expected[act]) return;
+  const rest=myInvites().filter(x=>x.peer!==peer);
+  if (write && rest.length>=80) return toast('Bitte warte, bis ältere Einladungen abgelaufen sind.');
+  if (!sharedSince() && !no && act!=='cancel') {
+    if (!confirm('Gemeinsame Serien aktivieren? Ab heute sehen alle bestätigten Freunde für bis zu 100 Tage deinen Lern- und Nachtserienstatus einschließlich geschützter Lerntage. Aufgaben und Uhrzeiten bleiben privat.')) return;
+    S.friendSeries={uid:s.uid,since:today()};
+  }
+  S.seriesInvites=write?[...rest,{owner:s.uid,peer,d,tag,no}]:rest;
+  save();render();
+  const synced=await acFlush(s);
+  if (!acCurrent(s)) return;
+  const posted=synced && await friendPublish(s);
+  if (!acCurrent(s)) return;
+  const msg={send:'Serieneinladung gesendet.',accept:'Einladung angenommen. Eure Serien sind aktiv.',decline:'Einladung abgelehnt.',cancel:'Einladung zurückgezogen.',join:'Eure Serien sind aktiv.'};
+  toast(posted?msg[act]:'Änderung noch nicht bestätigt. Bitte Synchronisierung prüfen.');
+}
 // Freiwillige, kontogebundene Freundschaften. Namen sind exakt abrufbar, die Liste ist privat.
-const friendCount=()=>(AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0)+unreadPokes().length;
+const friendCount=()=>(AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0)+unreadPokes().length+pendingSeries().length;
 function friendPlot(){
   const p=S.plot, own=Object.keys(p.own).filter(k=>ITEM[k]&&!NBNEU.includes(k)||/^(wall|roof)-/.test(k));
-  return JSON.stringify({k:'ptg',v:1,id:AC.user.uid,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p,...sharedProgress(),pokes:outgoingPokes()});
+  return JSON.stringify({k:'ptg',v:1,id:AC.user.uid,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p,...sharedProgress(),pokes:outgoingPokes(),invites:inviteWire()});
 }
 function friendPublish(s){
   if(!acCurrent(s)||!s.handle||AC.conflict||s.dirty)return;
@@ -13595,7 +13700,7 @@ function friendBoot(s){
       s[field]=snap.docs.map(d=>({...d.data(),id:d.id}));
       s.links=s.sender.concat(s.recipient);
       const active=new Set(s.links.filter(x=>x.accepted).map(x=>x.sender===s.uid?x.recipient:x.sender));
-      for(const [id,off] of s.watch)if(!active.has(id)){off();s.watch.delete(id);s.pics.delete(id);}
+      for(const [id,off] of s.watch)if(!active.has(id)){off();s.watch.delete(id);s.pics.delete(id);forgetInvite(id);}
       for(const id of active)if(!s.watch.has(id)){
         const clear=()=>{s.pics.set(id,null);friendPaint(s);};
         s.watch.set(id,F.onSnapshot(F.doc(db,'friendPlots',id),{includeMetadataChanges:true},doc=>{
@@ -13606,10 +13711,15 @@ function friendBoot(s){
             const row=s.links.find(x=>x.accepted&&(x.sender===id||x.recipient===id));
             if(!nb||!row)return clear();
             nb.id='user:'+id;nb.peer=id;nb.n='@'+(row.sender===id?row.fromName:row.toName);
+            nb.invites=s.pics.get(id)?.invites||[];
             nb.inbox=s.pics.get(id)?.inbox||[];
             s.pics.set(id,nb);
+            if(inviteStatus(nb)==='active')forgetInvite(id);
             if(vzCheck()){save();renderCoins();vzTab();vzPlan();}
             friendPaint(s);
+            if(raw.invites?.length || nb.invites.length) readInvites(s,nb,raw.invites).catch(()=>{
+              if(acCurrent(s))toast('Serieneinladungen konnten nicht geladen werden.');
+            });
             if(raw.pokes?.length || nb.inbox.length) receivePokes(s,nb,raw.pokes).catch(()=>{
               if(acCurrent(s))toast('Anstupser konnten nicht geladen werden.');
             });
@@ -13625,6 +13735,7 @@ async function friendAction(b){
   const {F,db}=AC.core,act=b.dataset.act.slice(3),input=g$('fr-name'),name=input?.value.trim().toLowerCase().replace(/^@/,'');
   s.friendBusy=true;b.disabled=true;
   try{
+    if(act.startsWith('invite-'))return await inviteAction(s,b,act.slice(7));
     if(['poke','alerts','read','series'].includes(act))return await pokeAction(s,b,act);
     if(act==='claim'||act==='send'){
       if(!/^[a-z][a-z0-9_]{2,19}$/.test(name)){toast('Nutze 3–20 Zeichen, beginnend mit a–z.');input?.focus();return;}
