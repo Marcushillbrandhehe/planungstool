@@ -8,7 +8,7 @@ Nach Durchsicht des Codes, noch nicht alles in der App ausprobiert.
 
 | Punkt | Thema | Stand |
 |---|---|---|
-| 1 | Arbeitsfenster im Zeitstrahl löschen | offen |
+| 1 | Arbeitsfenster im Zeitstrahl löschen | **offen, erneut gemeldet** |
 | 2 | „Wie war die letzte Nacht?“ unter das Bild | umgesetzt |
 | 3 | Lange Erklärtexte beim Grundstück | offen |
 | 4 | Eigener Name für das Konto | umgesetzt |
@@ -26,6 +26,8 @@ Nach Durchsicht des Codes, noch nicht alles in der App ausprobiert.
 - Das letzte verbleibende Fenster lässt sich gar nicht entfernen.
 
 **Vorschlag:** Im Dialog zum Arbeitsfenster einen Knopf „Entfernen“ ergänzen. Die vorhandene Aktion `delwin` kann schon entfernen, Aufgaben vom Fenster lösen und „Rückgängig“ anbieten.
+
+**Erneut geprüft (27.12.2026, 1da95be):** Geht weiterhin nicht. Ein Klick auf „Arbeitsfenster 2“ im Zeitstrahl öffnet den Dialog, dort gibt es aber nur „Neuer Beginn“ und „Verschieben“. Genau hier wird der Knopf „Entfernen“ erwartet, zum Beispiel neben „Verschieben“.
 
 **Offene Fragen:**
 - Soll das Löschen nur für den einen Tag gelten, für jeden Tag, oder soll man wählen können? Verschieben gilt bisher nur für den einen Tag. Für einen einzelnen Tag gibt es noch keine Löschfunktion.
