@@ -1031,6 +1031,19 @@ p.tprog{display:block}
 .acctchip{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:600;cursor:pointer}.acctchip svg{width:15px;height:15px}.acctchip:hover{background:var(--panel)}.acctcard{display:grid;gap:8px}.acctcard h2{margin:0}.acctrow{display:flex;gap:8px;flex-wrap:wrap}.acctrow input{min-width:0;flex:1}.acctstatus{margin:0}.acctform{display:grid;gap:12px}.acctform label{display:grid;gap:5px;margin:0;color:var(--ink);font-size:13px;font-weight:700}.acctform input{width:100%;margin-top:0;min-height:48px;border-radius:12px}.acctmodal{display:grid;gap:14px;width:100%}.accttitle{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:2px 12px}.acctmark{grid-row:1/3;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#eaf5ee;color:var(--pri)}.acctmark svg{width:22px;height:22px}.accttitle h2{font-size:23px;letter-spacing:-.02em}.accttitle p{grid-column:2;margin:0!important;font-size:14px}.aclinks{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.aclinks button,.acclose{border:0;background:none;color:var(--pri);font-size:14px;font-weight:700;cursor:pointer;padding:4px}.aclinks span{color:var(--field)}.acctmodal .acsubmit,.acctmodal .acgoogle{width:100%;justify-content:center}.acctmodal .acgoogle{display:flex;align-items:center;gap:9px;border-color:var(--line);background:#fff}.acgoogle-mark{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);font-size:14px;font-weight:800;color:#4285f4}.acctmodal .acclose{justify-self:center;color:var(--mute)}.acctdlg{width:min(430px,calc(100vw - 32px));padding:24px!important;gap:0!important}
 .tabs .acctchip{order:99;align-self:center;flex:none;margin-left:auto;padding:3px 8px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);height:30px;min-height:30px;font:inherit;font-size:12px;font-weight:600}.tabs .acctchip:hover{background:var(--panel)}#acct-chip-text{display:inline-block;max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
 .actokens{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}.actokens h3{font-size:17px}.actokenlist{display:grid;gap:6px}.actoken{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:1px solid var(--line);border-radius:12px}.actoken small{display:block;color:var(--mute);font-size:12px}.actokens code{overflow-wrap:anywhere;font-size:12px}
+.acctmodal .ac-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;gap:8px;flex-wrap:wrap}
+.acctmodal .ac-remove{color:#ae2939}
+.ac-delete .acctmark{color:#ae2939;background:#fff0f1}
+.ac-delete p{margin:0;line-height:1.45}
+.ac-delete .ac-confirm{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;cursor:pointer}
+.ac-delete .ac-confirm input{flex:none;width:18px;height:18px;min-height:0;margin:1px 0;accent-color:#b02637}
+.ac-delete-actions{display:grid;gap:8px}
+.ac-delete .ac-danger{background:#b02637;border-color:#b02637;color:white;justify-content:center;white-space:normal}
+.ac-delete .ac-danger:hover:enabled{background:#911d2b}
+.ac-delete .ac-danger:disabled{opacity:.5;cursor:not-allowed}
+#ac-delete-status{font-size:14px;color:#a21c30}
+#ac-delete-status:empty{display:none}
+.ac-delete[aria-busy=true] #ac-delete-status{color:var(--mute)}
 .acctmodal,.accttitle p,.actoken span{min-width:0;overflow-wrap:anywhere}
 details.actokens{display:block}details.actokens summary{cursor:pointer;color:var(--pri);font-weight:700}
 .actokens[open]>:not(summary){margin:12px 0 0}.actoken button{flex:none}.actokens .link{font-size:14px}
@@ -1752,10 +1765,10 @@ h2 + .qday{flex:none}
 .gs-tw{animation:gstw 3.6s ease-in-out infinite}
 @keyframes gstw{50%{opacity:.25}}
 /* Teile: Vorschau, gerade gebaut */
-.gs-ghost{opacity:.7;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 2.5px #15803d);animation:gsgh 1.9s ease-in-out 3}
+.gs-ghost{opacity:.96;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 2.5px #15803d);animation:gsgh 1.9s ease-in-out 3}
 [data-k=night] .gs-ghost,[data-k=dusk] .gs-ghost{filter:drop-shadow(0 0 1px #fff3c4) drop-shadow(0 0 3px #fcd34d)}
 .gs-au .gs-ghost{filter:none!important}
-@keyframes gsgh{0%,100%{opacity:.7}50%{opacity:.42}}
+@keyframes gsgh{0%,100%{opacity:.96}50%{opacity:.84}}
 .gs-ld,.gs-an,.gs-mi{transform:translateZ(0)}
 .gs-new{transform-box:fill-box;transform-origin:50% 100%}
 .gs-new.gs-grow{animation:gsgrow .95s cubic-bezier(.25,1.25,.4,1) both}
@@ -1992,7 +2005,7 @@ h2 + .qday{flex:none}
 }
 @media(max-width:699px) and (min-height:560px){.gsstick{position:sticky;top:var(--gst,96px)}}
 @media(max-width:350px){.gssea button{width:27px}.gssea svg{width:15px;height:15px}.gsctl{gap:4px}.gsctl .nightbtn{width:32px}.gstop .hvswitch button{font-size:14.5px;white-space:nowrap;padding-inline:4px}.gstiles{grid-template-columns:repeat(2,minmax(0,1fr))}.gstabs button{font-size:11.5px}}
-@media(prefers-reduced-motion:reduce){.gs-fx,.gs-pf{display:none}.gsw,.gspin{transition:none}.gs-cl:nth-child(1){transform:translateX(9cqw)}.gs-cl:nth-child(2){transform:translateX(47cqw)}.gs-cl:nth-child(3){transform:translateX(27cqw)}.gs-cl:nth-child(4){transform:translateX(78cqw)}.gs-cl:nth-child(5){transform:translateX(60cqw)}.gs-ghost{opacity:.7}}
+@media(prefers-reduced-motion:reduce){.gs-fx,.gs-pf{display:none}.gsw,.gspin{transition:none}.gs-cl:nth-child(1){transform:translateX(9cqw)}.gs-cl:nth-child(2){transform:translateX(47cqw)}.gs-cl:nth-child(3){transform:translateX(27cqw)}.gs-cl:nth-child(4){transform:translateX(78cqw)}.gs-cl:nth-child(5){transform:translateX(60cqw)}.gs-ghost{opacity:.96}}
 .nbcard .scene *{animation:none}
 /* Serienbonus, Sammelstücke und Vitrine (v26) */
 .chip.bon{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
@@ -3186,7 +3199,7 @@ html.gsfs .toast{left:16px;top:50%;bottom:auto;max-width:min(600px,calc(100vh - 
 .gscard.inn.fs .intool .indot{width:31px;height:31px}
 .gscard.inn.fs .intool .intls{grid-auto-flow:row;grid-template-columns:1fr 1fr;margin:0}
 }
-/* Von außen: die Haustür ist ein Knopf. Bis zum ersten Besuch zeigt ein Zeichen darauf */
+/* Die gezeichnete Haustür bleibt selbst die Schaltfläche. */
 .gspin.indoor{width:calc(44*var(--u));height:calc(94*var(--u));min-width:44px;min-height:44px;margin:0;transform:translate(-50%,-50%)}
 .gspin.indoor:not(.neu) i{display:none}
 .gspin.indoor:not(.neu)::after{content:"";position:absolute;inset:0;border-radius:calc(20*var(--u)) calc(20*var(--u)) 4px 4px;transition:box-shadow .15s}
@@ -3284,7 +3297,7 @@ html.gsfs .toast{left:16px;top:50%;bottom:auto;max-width:min(600px,calc(100vh - 
 .rqc .chk{width:18px;height:18px}
 @media(max-width:359px){.rqc .kic{display:none}.rq{gap:4px 8px;padding:8px 9px}.rq .kic{width:30px;height:30px}.rqn b{font-size:15px}.rq .link{font-size:13px}}
 /* v38: Ortsschild vor dem Grundstück und Stadt von schräg oben */
-.gsort{position:absolute;z-index:2;right:max(2px,calc(50cqw - 472*var(--u)));bottom:calc(2*var(--u) - min(14px,1.5*max(0px,44px - 74*var(--u))));width:max(calc(74*var(--u)),44px);padding:0;border:0;background:none;color:inherit;transform-origin:100% 100%;-webkit-tap-highlight-color:transparent}
+.gsort{position:absolute;z-index:2;right:max(7px,calc(50cqw - 472*var(--u)));bottom:max(4px,calc(5*var(--u)));width:max(calc(74*var(--u)),44px);padding:0;border:0;background:none;color:inherit;transform-origin:100% 100%;-webkit-tap-highlight-color:transparent}
 button.gsort{cursor:pointer}
 button.gsort::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,46px);height:max(100%,46px);transform:translate(-50%,-50%)}
 .gsort svg{position:relative;display:block;width:100%;height:auto;overflow:visible;transition:transform .15s}
@@ -4033,7 +4046,31 @@ html.gsfs.gsso .toast{left:calc((100vw - clamp(340px,27vw,470px))/2);max-width:c
 .kgaus{min-height:38px;margin-top:4px;border:1px solid var(--field);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14.500px;font-weight:600;cursor:pointer}
 .kgaus:hover{background:var(--panel)}
 @media(max-width:699px){.gsctl .kgb{width:36px}}
-@media(max-width:350px){.gsctl .kgb{width:32px}.gscard:not(.fs) .gsctl:not(.inctl) .kgb{margin-left:36px}}
+@media(max-width:350px){.gsctl .kgb{width:32px}}
+.gsctl .gs-city{display:none}
+/* Wenn kein Platz neben dem Zaun bleibt, den Stadtzugang in die Bildleiste holen. */
+@container (max-aspect-ratio: 11/5) {
+  .gscard:not(.inn,.fs,.arr) .gsort{display:none}
+  .gscard:not(.inn,.fs,.arr) .gsctl .gs-city{display:inline-flex;color:var(--pri);order:8}
+  .gsctl .gs-city svg{width:18px;height:18px}
+}
+/* Platz über dem Dach für die Bildsteuerung. Unten bleibt die gleiche SVG-Grundlinie. */
+@media(max-width:899px){
+  .gscard:not(.inn,.fs,.arr) .gsstage{height:clamp(210px,calc(55.8cqw + 38px),52svh)}
+  .gscard:not(.inn,.fs,.arr) .gsctl:not(.fwctl){left:8px;right:8px;max-width:none;align-items:center;gap:6px}
+  .gscard:not(.inn,.fs,.arr) .gsctl .gsfsb{order:10;margin-left:auto}
+  .gscard:not(.inn,.fs,.arr) .gsctl .kgb{order:9}
+  .gscard:not(.inn,.fs,.arr) .gsctl .nightbtn{flex:none}
+  .gscard:not(.inn,.fs) .gsw.zoomed .gsort{visibility:hidden}
+}
+@media(max-width:399px){
+  .gscard:not(.inn,.fs,.arr) .gsctl:not(.fwctl){gap:4px}
+  .gscard:not(.inn,.fs,.arr) .gssea button{width:28px}
+  .gscard:not(.inn,.fs,.arr) .gsctl .nightbtn{width:32px;min-height:34px}
+}
+@media(max-width:480px){
+  .gscard:not(.inn,.fs) .gspin:not(.indoor,.fix) i{width:26px;height:26px}
+}
 /* Wischen im gedrehten Vollbild macht roZug, der Browser soll nicht dazwischenkommen */
 @media(orientation:portrait) and (pointer:coarse){.gscard.fs .gsshop,.gscard.fs .gsshop *,.gscard.fs .gsbuy,.gscard.fs .gsbuy *,.gscard.fs .inrooms,.gscard.fs .inrooms *,html.gsfs .ov,html.gsfs .ov *{touch-action:none}}
 /* Am Computer zeigt ein schmaler Balken, dass es im Shop weiter unten noch mehr gibt */
@@ -4452,7 +4489,7 @@ const LIVEID = /^[A-Za-z0-9]{20,40}$/;
 const liveEmu = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]emu=1(&|$)/.test(location.search);
 const LIVE_GAP = (liveEmu && +(/[?&]gap=(\d+)/.exec(location.search) || [])[1] * 1000) || 30000;
 const live = {st: 'off', ready: null, k: null, fs: null, db: null, uid: '', timer: 0, lastKey: '', lastAt: 0, err: '', subs: {}, nst: {}};
-const AC = {user:null, busy:false, timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:''};
+const AC = {user:null, busy:false, removing:'', timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:''};
 function acSigned() { return !!(AC.user && !AC.user.isAnonymous); }
 function acErr(e) { const c = e && e.code || ''; return ({'auth/invalid-email':'Diese E-Mail-Adresse ist ungültig.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto. Melde dich an.','auth/weak-password':'Wähle ein Passwort mit mindestens 6 Zeichen.','auth/invalid-credential':'E-Mail-Adresse oder Passwort stimmt nicht.','auth/popup-closed-by-user':'Google-Anmeldung wurde geschlossen.','auth/popup-blocked':'Der Browser hat das Google-Anmeldefenster blockiert. Erlaube Pop-ups für PlayDo.','auth/unauthorized-domain':'Diese PlayDo-Adresse ist in Firebase noch nicht für die Google-Anmeldung freigeschaltet.','auth/operation-not-allowed':'Google-Anmeldung ist in Firebase nicht aktiviert.','auth/account-exists-with-different-credential':'Diese E-Mail nutzt bereits eine andere Anmeldemethode. Melde dich damit an.','permission-denied':'Firebase hat den Zugriff verweigert. Die Kontoregeln müssen veröffentlicht sein.','unavailable':'Firebase ist gerade nicht erreichbar.'})[c] || 'Anmeldung fehlgeschlagen. Bitte versuche es erneut.'; }
 async function acCore() {
@@ -4476,6 +4513,133 @@ function accountPaint() {
   const chip=document.getElementById('acct-chip-text'); if(chip) { const email=AC.user && AC.user.email || ''; chip.textContent=acSigned()?(S.nbName||AC.user.displayName||email.split('@')[0]||'Profil'):'Anmelden'; const b=document.getElementById('acctchip'); if(b) b.setAttribute('aria-label',acSigned()?'Profil: '+chip.textContent:'Anmelden'); }
   const card=document.getElementById('acctcard'); if(card && view==='set') card.innerHTML=accountCard();
 }
+function acDeleteModal() {
+  const user=AC.user;
+  if(!acSigned()||AC.removing) return;
+  if(AC.session && !AC.session.ready && !AC.apiError){toast('Dein Konto wird noch geladen.');return;}
+  if(AC.creating) {toast('Warte kurz, bis der API-Zugang angelegt ist.');return;}
+  const providers=user.providerData.map(p=>p.providerId);
+  const password=providers.includes('password'), google=providers.includes('google.com');
+  const control=(provider,label)=>'<button type="button" class="btn ac-danger" data-act="acdeleteconfirm" data-provider="'+provider+'" disabled>'+label+'</button>';
+  dlg('<section class="acctmodal ac-delete" data-acmode="delete">'+
+    '<header class="accttitle"><span class="acctmark" aria-hidden="true">'+LI('<path d="M3 6h18M9 6V3h6v3m4 0-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6m5 4v7m4-7v7"/>')+'</span><h2 id="dlg-h">Konto löschen?</h2><p class="mute">'+esc(user.email||'Dein PlayDo-Konto')+'</p></header>'+
+    '<p>Du löschst dein PlayDo-Konto mit allen Aufgaben, Protokollen, Talern und deinem Grundstück. Die Live-Freigabe und alle API-Zugänge werden entfernt.</p>'+
+    '<p class="mute small">Auch die aktuellen PlayDo-Daten in diesem Browser werden gelöscht. Exporte und Kopien auf anderen Geräten können erhalten bleiben.'+(google?' Dein Google-Konto bleibt bestehen.':'')+'</p>'+
+    (password?'<div class="acctform"><label>Aktuelles Passwort<input type="password" id="ac-delete-pass" autocomplete="current-password"></label></div>':'')+
+    (password||google?'<label class="ac-confirm"><input type="checkbox" id="ac-delete-check"><span>Ich verstehe, dass ich das nicht rückgängig machen kann.</span></label>':'')+
+    '<p id="ac-delete-status" role="status" aria-live="polite">'+(password||google?'':'Bitte melde dich erneut mit Google oder E-Mail an.')+'</p>'+
+    '<div class="ac-delete-actions"><button class="btn ghost" type="button" data-act="acprofile">Abbrechen</button>'+
+    (password?control('password','Konto endgültig löschen'):'')+(google?control('google.com','Mit Google bestätigen und löschen'):'')+'</div></section>');
+  const d=document.getElementById('dlg');
+  d.classList.add('acctdlg');
+  const check=d.querySelector('#ac-delete-check');
+  check?.addEventListener('change',()=>{
+    d.querySelectorAll('[data-act=acdeleteconfirm]').forEach(b=>b.disabled=!check.checked);
+  });
+}
+function acDeleteNotice(msg,locked) {
+  const d=document.querySelector('[data-acmode="delete"]');
+  if(!d)return;
+  d.querySelector('#ac-delete-status').textContent=msg;
+  d.setAttribute('aria-busy',String(locked));
+  const check=d.querySelector('#ac-delete-check');
+  if(!locked && check) check.checked=false;
+  d.querySelectorAll('input,button').forEach(el=>el.disabled=locked||el.dataset.act==='acdeleteconfirm');
+}
+function acHaltSync() {
+  acDisconnect();
+  clearTimeout(live.timer); live.timer=0;
+  Object.values(live.subs).forEach(stop=>stop());live.subs={};
+  live.st='off';live.ready=null;live.uid='';
+  API.off.forEach(stop=>stop());API.off=[];clearTimeout(API.timer);API.timer=0;
+}
+function acClearBrowser(uid) {
+  // Clear only PlayDo's own state for this account, never the entire origin.
+  try {
+    const linked=localStorage.getItem(KEY+'-owner');
+    if(linked===uid) {
+      localStorage.removeItem(KEY);
+      localStorage.removeItem(KEY+'-owner');
+    }
+    if(LV.uid===uid) localStorage.removeItem(LKEY);
+    if(LA.uid===uid) localStorage.removeItem(AKEY);
+    // An unrelated guest backup is not part of this account.
+    if(localStorage.getItem(KEY+'-backup-owner')===uid) {
+      localStorage.removeItem(KEY+'-before-account');
+      localStorage.removeItem(KEY+'-backup-owner');
+    }
+    localStorage.removeItem(KEY+'-removing-'+uid);
+  } catch(e) {}
+}
+async function acRemoveData(uid,user) {
+  const {F,db,au}=AC.core, owner=F.doc(db,'users',uid);
+  const assertOwner=()=>{if(au.currentUser?.uid!==uid||user.isAnonymous) throw Error('account-changed');};
+  // Subcollections are independent in Firestore. Revoke access before clearing the queue.
+  for(const name of ['apiTokens','apiJobs','playdo']) {
+    const page=F.query(F.collection(owner,name),F.limit(200));
+    for(;;) {
+      assertOwner();
+      const docs=await F.getDocsFromServer(page);
+      assertOwner();
+      const batch=F.writeBatch(db);
+      docs.forEach(doc=>batch.delete(doc.ref));
+      if(name==='playdo' && docs.size<200) {
+        batch.delete(F.doc(owner,'api','stand'));
+        batch.delete(F.doc(db,'plots',uid));
+      }
+      if(!docs.empty||name==='playdo') await batch.commit();
+      if(docs.size<200) break;
+    }
+  }
+  assertOwner();
+}
+function acPendingRemoval(uid) {
+  try {return localStorage.getItem(KEY+'-removing-'+uid)==='1';} catch(e) {return false;}
+}
+async function acDeleteConfirm(provider) {
+  const panel=document.querySelector('[data-acmode="delete"]'), user=AC.user;
+  if(!panel?.querySelector('#ac-delete-check')?.checked||!acSigned()||AC.removing||AC.creating) return;
+  const {B,au}=AC.core, uid=user.uid;
+  if(au.currentUser?.uid!==uid||!user.providerData.some(p=>p.providerId===provider))return;
+  const input=panel.querySelector('#ac-delete-pass');
+  if(provider==='password'&&!input?.value){panel.querySelector('#ac-delete-status').textContent='Gib dein aktuelles Passwort ein.'; input?.focus();return;}
+  AC.removing='auth';
+  acDeleteNotice('Identität wird bestätigt …',true);
+  let progress=false;
+  try {
+    if(provider==='password') {
+      const credential=B.EmailAuthProvider.credential(user.email,input.value);
+      input.value='';
+      await B.reauthenticateWithCredential(user,credential);
+    } else if(provider==='google.com') {
+      const p=new B.GoogleAuthProvider();
+      p.setCustomParameters({login_hint:user.email||'',prompt:'select_account'});
+      await B.reauthenticateWithPopup(user,p);
+    } else throw Error('provider');
+    if(au.currentUser?.uid!==uid||!panel.isConnected)throw Error('account-changed');
+    progress=true;AC.removing='data';
+    try {localStorage.setItem(KEY+'-removing-'+uid,'1');} catch(e){}
+    acDeleteNotice('Kontodaten werden gelöscht. Lass das Fenster bitte geöffnet.',true);
+    acHaltSync();
+    await acRemoveData(uid,user);
+    acDeleteNotice('Anmeldung wird entfernt …',true);
+    await B.deleteUser(user);
+    acClearBrowser(uid);
+    try {sessionStorage.setItem(KEY+'-removed','1');} catch(e){}
+    location.reload();
+  } catch(e) {
+    AC.removing='';
+    if(progress) AC.status='Löschung unvollständig. Bitte im Profil erneut starten.';
+    const msg=progress?'Die Löschung wurde unterbrochen. Einzelne Daten können schon gelöscht sein. Prüfe die Verbindung und starte die Löschung erneut.':
+      e.code==='auth/user-mismatch'?'Wähle das Google-Konto, mit dem du angemeldet bist.':
+      ['auth/invalid-credential','auth/wrong-password'].includes(e.code)?'Das Passwort stimmt nicht. Dein Konto bleibt bestehen.':
+      e.code==='auth/popup-closed-by-user'?'Abgebrochen. Dein Konto bleibt bestehen.':
+      e.code==='auth/popup-blocked'?'Erlaube Pop-ups für die Google-Bestätigung.':
+      'Bestätigung fehlgeschlagen. Dein Konto bleibt bestehen. Bitte versuche es erneut.';
+    acDeleteNotice(msg,false);accountPaint();
+    if(au.currentUser?.uid!==uid){closeDlg();acUserChanged(au.currentUser);}
+  }
+}
 function acProfileModal() {
   if (!acSigned()) return;
   const name=S.nbName||AC.user.displayName||'';
@@ -4485,7 +4649,7 @@ function acProfileModal() {
     '<details class="actokens" id="ac-api"><summary>API für andere Programme</summary><p class="mute small">Ein verbundenes Programm kann Aufgaben und Termine lesen und Aufgaben anlegen, abhaken oder wieder öffnen. Bei geschlossenem PlayDo sieht es den letzten Stand. Neue Aufträge warten bis zum nächsten Öffnen.</p>'+
     '<div id="actokenarea" aria-live="polite"></div><div class="acctform"><label for="ac-token-name">Name des Programms<input id="ac-token-name" maxlength="40" placeholder="Zum Beispiel Kalender"></label><button type="button" class="btn" data-act="accreatetoken">Token erstellen</button></div>'+
     '<a class="link" href="https://github.com/Marcushillbrandhehe/planungstool/blob/main/API.md" target="_blank" rel="noopener noreferrer">Anleitung und Beispiele</a></details>'+
-    '<button class="acclose" type="button" data-act="acclose">Schließen</button></section>');
+    '<div class="ac-foot"><button type="button" class="acclose ac-remove" data-act="acdelete">Konto löschen</button><button class="acclose" type="button" data-act="acclose">Schließen</button></div></section>');
   document.getElementById('dlg').classList.add('acctdlg');
   acTokenRender();
 }
@@ -4576,6 +4740,7 @@ function acDisconnect() {
   Object.assign(AC,{session:null,tokens:[],jobs:[],loaded:false,creating:false,apiError:'',lastState:'',conflict:'',status:''});
 }
 function acUserChanged(user) {
+  if(AC.removing==='data')return;
   const next=user&&!user.isAnonymous?user.uid:'';
   if(next && LA.on) { API.off.forEach(stop=>stop()); API.off=[]; API.q={}; }
   if(AC.session && AC.session.uid!==next) {
@@ -4583,7 +4748,10 @@ function acUserChanged(user) {
     if(document.querySelector('[data-acmode="profile"]')) closeDlg();
   }
   AC.user=user;
-  if(next && !AC.session) acHydrate();
+  if(next && acPendingRemoval(next)) {
+    acHaltSync();
+    AC.status=AC.apiError='Löschung unvollständig. Bitte im Profil erneut starten.';
+  } else if(next && !AC.session) acHydrate();
   accountPaint(); apiCardUp();
 }
 function acApplyState(raw) {
@@ -4607,7 +4775,7 @@ function acReceive(s,raw) {
   acApplyState(raw); AC.status='Synchronisiert.'; render(); acSchedule(s);
 }
 async function acHydrate() {
-  if(!acSigned()||AC.session||!AC.core) return;
+  if(!acSigned()||AC.session||!AC.core||AC.removing||acPendingRemoval(AC.user.uid)) return;
   const {F,db}=AC.core, uid=AC.user.uid, root=F.doc(db,'users',uid);
   const s=AC.session={uid,off:[],state:F.doc(root,'playdo','state'),grants:F.collection(root,'apiTokens'),
     queue:F.collection(root,'apiJobs'),stand:F.doc(root,'api','stand'),local:JSON.stringify(S),dirty:false};
@@ -4617,6 +4785,9 @@ async function acHydrate() {
       const snap=await tx.get(s.state);
       if(!acCurrent(s)) throw Error('stale');
       if(snap.exists()) return snap.data().state;
+      // A stale login on another device must not recreate a deleted account's document.
+      await AC.core.B.reload(AC.user);
+      if(!acCurrent(s)||acPendingRemoval(uid)) throw Error('stale');
       let previous='';
       try { previous=localStorage.getItem(KEY+'-owner')||''; } catch(e){}
       const state=JSON.stringify(previous&&previous!==uid?fresh():S);
@@ -4626,13 +4797,24 @@ async function acHydrate() {
     if(s.dirty && JSON.stringify(S)!==initial && JSON.stringify(S)!==s.local) {
       AC.conflict=initial; AC.lastState=initial;
     } else {
-      try {if(JSON.stringify(S)!==initial) localStorage.setItem(KEY+'-before-account',JSON.stringify(S));} catch(e){}
+      try {
+        if(JSON.stringify(S)!==initial) {
+          localStorage.setItem(KEY+'-backup-owner',localStorage.getItem(KEY+'-owner')||'');
+          localStorage.setItem(KEY+'-before-account',JSON.stringify(S));
+        }
+      } catch(e){}
       acApplyState(initial); s.dirty=false;
     }
     try {localStorage.setItem(KEY+'-owner',uid);} catch(e){}
     AC.status='Synchronisiert.'; s.ready=true; render();
     s.off.push(F.onSnapshot(s.state,{includeMetadataChanges:true},snap=>{
       if(!acCurrent(s)||snap.metadata.hasPendingWrites||snap.metadata.fromCache) return;
+      if(!snap.exists()) {
+        acHaltSync();
+        AC.status='Die Kontodaten wurden auf einem anderen Gerät entfernt.';
+        AC.core.B.signOut(AC.core.au).catch(()=>accountPaint());
+        return;
+      }
       acReceive(s,snap.data()?.state);
     },()=>acSyncFailed(s)));
     const unavailable=()=>{
@@ -4800,6 +4982,10 @@ function acConflictResolve(useCloud) {
 }
 async function acSignOut() {
   const s=AC.session;
+  if(!s&&acSigned()&&!AC.removing) {
+    try {await AC.core.B.signOut(AC.core.au);closeDlg();} catch(e){toast(acErr(e));}
+    return;
+  }
   if(!acCurrent(s)) return;
   if((AC.conflict||s.dirty||s.writing)&&!await acFlush(s)) {
     toast('Vor dem Abmelden bitte in den Einstellungen die Synchronisierung prüfen.');return;
@@ -5198,9 +5384,9 @@ function gsWorld(q) {
   lit += [-5, 13].map(x => gR(kx + x - 1, ky - 8, 2, 4, '#ffd27a')).join('') + gC(kx + 5, ky - 19, 2, '#fff0b8');
   // naher Hügel und die Gärten nebenan
   s += gP(gHill(gH3, 340, -600, 1400), 'url(#hg-h3)');
-  const n1 = gsHouse2(-196, 336, 0.62, '#f0dcc0', '#8a4b3c', q), n2 = gsHouse2(888, 334, 0.62, '#dfe6ea', '#59636f', q);
-  s += n1.w + n2.w; lit += n1.lit + n2.lit;
-  s += gR(-600, 312, 2000, 150, 'url(#hg-nb)');
+  const n1 = gsHouse2(-196, 314, 0.62, '#f0dcc0', '#8a4b3c', q), n2 = gsHouse2(888, 314, 0.62, '#dfe6ea', '#59636f', q);
+  s += gR(-600, 312, 2000, 150, 'url(#hg-nb)') + n1.w + n2.w;
+  lit += n1.lit + n2.lit;
   // Büsche am hinteren Rand
   let bu = '', bh = '', bs = ''; const rb = gRnd(19);
   for (let x = -600; x < 1400; x += 17 + rb() * 9) { const z = 9 + rb() * 6; bu += gBlob(x, 314 - z * 0.45, z * 1.35, z, 8, x + 700); bh += gBlob(x + 3, 311 - z * 0.75, z * 0.8, z * 0.5, 7, x + 300); if (W) bs += gCap(x - z, x + z, 314 - z * 1.05, z * 0.42, x + 800); }
@@ -5212,7 +5398,16 @@ function gsFrame(q) {
   const c = q.c, W = q.win; let s = '';
   const fir = (x, y, h, k) => {
     let f = gE(x - h * 0.16, y, h * 0.42, h * 0.05, 'url(#hg-sh)', gO(0.9)) + gR(x - h * 0.022, y - h * 0.12, h * 0.044, h * 0.13, '#6d4c33');
-    for (let i = 0; i < 5; i++) { const yy = y - h * 0.08 - i * h * 0.17, w = h * (0.3 - i * 0.05), hh = h * 0.29; f += gP('M' + gn(x) + ' ' + gn(yy - hh) + 'C' + gn(x + w * 0.3) + ' ' + gn(yy - hh * 0.5) + ' ' + gn(x + w * 0.7) + ' ' + gn(yy - hh * 0.2) + ' ' + gn(x + w) + ' ' + gn(yy) + 'q' + gn(-w * 0.25) + ' ' + gn(h * 0.03) + ' ' + gn(-w * 0.5) + ' ' + gn(-h * 0.004) + 'q' + gn(-w * 0.25) + ' ' + gn(h * 0.04) + ' ' + gn(-w * 0.5) + ' ' + gn(h * 0.006) + 'q' + gn(-w * 0.25) + ' ' + gn(h * 0.03) + ' ' + gn(-w * 0.5) + ' ' + gn(-h * 0.006) + 'q' + gn(-w * 0.25) + ' ' + gn(h * 0.03) + ' ' + gn(-w * 0.5) + ' ' + gn(h * 0.004) + 'C' + gn(x - w * 0.7) + ' ' + gn(yy - hh * 0.2) + ' ' + gn(x - w * 0.3) + ' ' + gn(yy - hh * 0.5) + ' ' + gn(x) + ' ' + gn(yy - hh) + 'Z', mix(k, '#ffffff', i * 0.035)) + gP('M' + gn(x) + ' ' + gn(yy - hh) + 'C' + gn(x + w * 0.3) + ' ' + gn(yy - hh * 0.5) + ' ' + gn(x + w * 0.7) + ' ' + gn(yy - hh * 0.2) + ' ' + gn(x + w) + ' ' + gn(yy) + 'C' + gn(x + w * 0.55) + ' ' + gn(yy - hh * 0.12) + ' ' + gn(x + w * 0.2) + ' ' + gn(yy - hh * 0.4) + ' ' + gn(x) + ' ' + gn(yy - hh) + 'Z', W ? '#fff' : mix(k, '#d9f0a8', 0.32), gO(W ? 0.92 : 0.7)) + (W ? gP('M' + gn(x) + ' ' + gn(yy - hh) + 'C' + gn(x - w * 0.3) + ' ' + gn(yy - hh * 0.5) + ' ' + gn(x - w * 0.6) + ' ' + gn(yy - hh * 0.3) + ' ' + gn(x - w * 0.86) + ' ' + gn(yy - hh * 0.08) + 'C' + gn(x - w * 0.5) + ' ' + gn(yy - hh * 0.2) + ' ' + gn(x - w * 0.2) + ' ' + gn(yy - hh * 0.5) + ' ' + gn(x) + ' ' + gn(yy - hh) + 'Z', '#dfe9f4', gO(0.9)) : ''); }
+    for (let i = 0; i < 5; i++) {
+      const yy = y - h * (0.08 + i * 0.17), w = h * (0.3 - i * 0.05), hh = h * 0.29;
+      // Eine gemeinsame Silhouette für Nadelzweige, Licht und Schnee.
+      const tip = 'M0 -100C-27 -57 -60 -23 -100 0Q-75 7 -50 0Q-23 10 0 1Q25 9 50 0Q76 8 100 0C60 -23 27 -57 0 -100Z';
+      const light = 'M0 -100C27 -57 60 -23 100 0Q64 -3 39 -24Q16 -54 0 -100Z';
+      const cap = 'M0 -100C-24 -62 -49 -33 -78 -14Q-58 -11 -37 -24Q-17 -17 0 -30Q19 -18 36 -24Q53 -15 78 -14C49 -33 24 -62 0 -100Z';
+      f += '<g transform="translate(' + gn(x) + ' ' + gn(yy) + ') scale(' + (w / 100) + ' ' + (hh / 100) + ')">' +
+        gP(tip, mix(k, '#ffffff', i * 0.035)) + gP(light, mix(k, '#d9f0a8', 0.32), gO(0.7)) +
+        (W ? gP(cap, '#e1ecf7') + gP('M0 -100C17 -70 43 -40 65 -24Q43 -26 26 -39Q8 -34 -8 -44Q-25 -37 -43 -37Q-15 -68 0 -100Z', '#fff') : '') + '</g>';
+    }
     return f;
   };
   const dec = (x, y, h, seed) => {
@@ -7023,9 +7218,13 @@ function gsDefs(q) {
   return '<defs>' + gsTint(tinted, q.k) + raw + '</defs>';
 }
 // Mitte jedes Teils: dort steht das Plus oder das Warnzeichen
-const GPIN = {wurf: [734, 306], heck: [40, 390], dog2: [640, 388], fund: [284, 322], walls: [410, 268], roof: [398, 168], door: [410, 298], win: [342, 262], chim: [478, 114], solar: [372, 166], grass: [300, 430], path: [406, 398], hedge: [676, 306], tree: [128, 224], veg: [672, 384], pond: [174, 394], fence: [64, 420], flowers: [530, 372], boxes: [342, 296], bench: [314, 372], lamp: [462, 338], bird: [197, 268], fly: [640, 352], moonfl: [332, 326], cat: [214, 330], lights: [410, 234], owl: [160, 250], scope: [566, 300], fount: [60, 372], aurora: [552, 64], gnome: [259, 326], arch: [400, 338], ducks: [186, 384], dog: [704, 386], dormer: [503, 184], rainbow: [516, 60], treeh: [118, 234], mill: [42, 286], balloon: [606, 56], tower: [563, 250], castle: [697, 188], dragon: [748, 86]};
+const GPIN = {wurf: [734, 306], heck: [40, 390], dog2: [640, 388], fund: [242, 322], walls: [410, 268], roof: [398, 168], door: [410, 298], win: [326, 256], chim: [484, 100], solar: [372, 166], grass: [300, 430], path: [406, 398], hedge: [676, 306], tree: [128, 224], veg: [672, 384], pond: [174, 394], fence: [64, 420], flowers: [530, 372], boxes: [342, 296], bench: [314, 372], lamp: [462, 338], bird: [197, 268], fly: [640, 352], moonfl: [332, 326], cat: [214, 330], lights: [410, 234], owl: [160, 250], scope: [566, 300], fount: [60, 372], aurora: [552, 64], gnome: [259, 326], arch: [400, 338], ducks: [186, 384], dog: [704, 386], dormer: [503, 184], rainbow: [516, 60], treeh: [118, 234], mill: [42, 286], balloon: [606, 56], tower: [563, 250], castle: [697, 188], dragon: [748, 86]};
+// Mit Hund steht das Beet vor der Hecke, hinter den Tieren und links der Hütte.
+const raisedBed = {x:235, y:120, scale:0.6};
+const bedPoint = (x,y) => [raisedBed.x + x * raisedBed.scale, raisedBed.y + y * raisedBed.scale];
+function bedBounds(l,t,r,b) { return [...bedPoint(l,t), ...bedPoint(r,b)]; }
 // Rahmen jedes Teils: links, oben, rechts, unten
-const GBOX = {get wurf() { return owns('dog2') ? [664, 280, 759, 411] : [698, 280, 772, 411]; }, heck: [-24, 250, 345, 458], dog2: [576, 340, 782, 420], fund: [222, 312, 536, 341], walls: [230, 198, 528, 326], roof: [211, 105, 547, 227], door: [372, 238, 448, 342], win: [303, 238, 517, 294], chim: [449, 58, 491, 147], solar: [293, 134, 450, 196], grass: [180, 400, 420, 452], path: [361, 342, 446, 455], hedge: [602, 270, 752, 341], tree: [60, 166, 194, 346], veg: [588, 346, 754, 405], pond: [86, 330, 262, 424], fence: [0, 404, 345, 456], flowers: [478, 350, 584, 392], boxes: [314, 280, 506, 304], bench: [268, 350, 360, 401], lamp: [450, 303, 474, 418], bird: [182, 238, 213, 287], fly: [560, 300, 720, 400], moonfl: [296, 310, 522, 345], cat: [196, 294, 244, 354], lights: [277, 226, 547, 242], owl: [146, 232, 178, 268], scope: [530, 250, 606, 345], fount: [28, 328, 92, 408], aurora: [120, 30, 560, 150], gnome: [246, 298, 280, 350], arch: [340, 326, 460, 456], ducks: [142, 364, 232, 398], dog: [688, 348, 794, 412], dormer: [466, 144, 533, 210], rainbow: [84, 16, 716, 250], treeh: [48, 200, 132, 348], mill: [1, 220, 56, 310], balloon: [573, 16, 631, 102], tower: [526, 58, 598, 336], castle: [606, 114, 790, 268], dragon: [690, 42, 800, 126]};
+const GBOX = {get wurf() { return owns('dog2') ? [664, 280, 759, 411] : [698, 280, 772, 411]; }, heck: [-24, 250, 345, 458], dog2: [576, 340, 782, 420], fund: [222, 312, 536, 341], walls: [230, 198, 528, 326], roof: [211, 105, 547, 227], door: [372, 238, 448, 342], win: [303, 238, 517, 294], chim: [449, 58, 491, 147], solar: [293, 134, 450, 196], grass: [180, 400, 420, 452], path: [361, 342, 446, 455], hedge: [602, 270, 752, 341], tree: [60, 166, 194, 346], get veg() { return owns('dog') ? bedBounds(588, 346, 754, 405) : [588, 346, 754, 405]; }, pond: [86, 330, 262, 424], fence: [0, 404, 345, 456], flowers: [478, 350, 584, 392], boxes: [314, 280, 506, 304], bench: [268, 350, 360, 401], lamp: [450, 303, 474, 418], bird: [182, 238, 213, 287], fly: [560, 300, 720, 400], moonfl: [296, 310, 522, 345], cat: [196, 294, 244, 354], lights: [277, 226, 547, 242], owl: [146, 232, 178, 268], scope: [530, 250, 606, 345], fount: [28, 328, 92, 408], aurora: [120, 30, 560, 150], gnome: [246, 298, 280, 350], arch: [340, 326, 460, 456], ducks: [142, 364, 232, 398], dog: [688, 348, 794, 412], dormer: [466, 144, 533, 210], rainbow: [84, 16, 716, 250], treeh: [48, 200, 132, 348], mill: [1, 220, 56, 310], balloon: [573, 16, 631, 102], tower: [526, 58, 598, 336], castle: [606, 114, 790, 268], dragon: [690, 42, 800, 126]};
 // So wird ein neues Teil aufgebaut
 const GANI = {wurf: 'grow', heck: 'grow', dog2: 'pop', fund: 'grow', walls: 'grow', roof: 'drop', door: 'pop', win: 'pop', chim: 'drop', solar: 'pop', grass: 'fade', path: 'fade', hedge: 'grow', tree: 'grow', veg: 'grow', pond: 'wide', fence: 'grow', flowers: 'grow', boxes: 'pop', bench: 'drop', lamp: 'grow', bird: 'drop', fly: 'fade', moonfl: 'grow', cat: 'pop', lights: 'fade', owl: 'pop', scope: 'drop', fount: 'grow', aurora: 'fade', gnome: 'pop', arch: 'grow', ducks: 'pop', dog: 'pop', dormer: 'drop', rainbow: 'fade', treeh: 'drop', mill: 'grow', balloon: 'rise', tower: 'grow', castle: 'grow', dragon: 'fly'};
 // Kontext für eine Zeichnung: P Grundstück, k Tageszeit, se Jahreszeit, gh Vorschau, nw gerade gebaut
@@ -7037,6 +7236,7 @@ function gsCtx(P, k, se, o) {
 // Tiere, Lichterkette und Glühwürmchen bewegen sich: im großen Bild liegen sie in einer eigenen, leichten Ebene
 const GMOV = ['cat', 'lights', 'ducks', 'fly'];
 function gsPart(id, q, s) {
+  if (id === 'veg' && q.o('dog')) s = '<g transform="translate(' + raisedBed.x + ' ' + raisedBed.y + ') scale(' + raisedBed.scale + ')">' + s + '</g>';
   return '<g data-p="' + id + '" class="gs-p' + (q.own(id) ? (q.nw === id ? ' gs-new gs-' + (GANI[id] || 'pop') : '') : ' gs-ghost') + '">' + s + '</g>';
 }
 function gsLit(id, q) { return GLIT[id] && (q.lit || (q.k === 'eve' && ['lamp', 'lights', 'fly', 'balloon', 'gnome'].includes(id))) ? GLIT[id](q) : ''; }
@@ -7374,24 +7574,32 @@ function gsLabel(q) {
   return (q.who ? 'Grundstück von ' + q.who : 'Dein Grundstück') + ' ' + {day: 'am Tag', eve: 'am Abend', dusk: 'zur Abschaltzeit', night: 'in der Nacht'}[q.k] + (names.length ? ': ' + names.join(', ') : ', noch leer') + '. Jahreszeit: ' + SEAN[q.se] + '.' + (vzOk(q.P.vz) ? ' Auf dem Sockel: ' + vzName(q.P.vz) + '.' : '') + (vpList(q).length ? ' Aufgestellt: ' + listDe([...new Set(vpList(q).map(e => e.r))].map(r => { const n = vpList(q).filter(e => e.r === r).length; return vzName(r) + (n > 1 ? ' (' + n + '-mal)' : ''); })) + '.' : '') + (nh ? ' Ein Wildschwein hat ' + cntH(nh) + ' in den ' + (q.own('grass') ? 'Rasen' : 'Boden') + ' gewühlt.' + (q.own('dog') ? ' Dein Hund bellt es an.' : '') : '') + (!q.who && hills(q.P).length ? ' Ein Maulwurf mit einer Kerze auf dem Kopf hat ' + cntM(hills(q.P).length) + ' aufgeworfen.' : '') + (q.gh.length ? ' Vorschau: ' + listDe(q.gh.map(id => ITEM[id].n)) + '.' : '') + (q.fw ? ' Über dem Haus steigt ein Feuerwerk auf.' : '');
 }
 const gsVB = 'viewBox="' + [GSV.x, GSV.y, GSV.w, GSV.h].join(' ') + '" preserveAspectRatio="xMidYMax meet" focusable="false"';
-// Der Hintergrund ändert sich nur mit Jahres- und Tageszeit, deshalb wird er gemerkt
+// Die Stadt liegt hinter den Randbäumen. Nur die beiden statischen Ebenen teilen sich den Cache.
 const gsMemo = {};
-function gsBack(q) {
-  const key = q.se + q.k; if (gsMemo[key]) return gsMemo[key];
-  const w = gsWorld(q), T = s => gsTint(s, q.k);
-  return (gsMemo[key] = T(w.w) + (q.k !== 'day' ? '<g' + gO(q.k === 'eve' ? 0.55 : 1) + '>' + w.lit + '</g>' : '') + T(gsFrame(q)));
+function gsBackdrop(q) {
+  const key = q.se + q.k;
+  if (!gsMemo[key]) {
+    const w = gsWorld(q);
+    const lights = q.k === 'day' ? '' : '<g' + gO(q.k === 'eve' ? 0.55 : 1) + '>' + w.lit + '</g>';
+    gsMemo[key] = {far: gsTint(w.w, q.k) + lights, near: gsTint(gsFrame(q), q.k)};
+  }
+  return gsMemo[key];
+}
+function gsBack(q, city = '') {
+  const layers = gsBackdrop(q);
+  return layers.far + city + layers.near;
 }
 // Nachbarn: ein ruhiges Bild in einem Stück. Landschaft und Himmel liegen einmal in gsShare und werden nur verwiesen.
 // Läuft bei jemandem ein Feuerwerk, liegt daneben noch einmal alles bei Nacht (nbn-).
 function gsShare() { const k = gsK(); return S.nbs.length ? gsShareK(k, 'nbw-') + (k !== 'night' && S.nbs.some(nb => fwNb(nb)) ? gsShareK('night', 'nbn-') : '') : ''; }
 function gsShareK(k, pre) {
   const q = gsCtx({own: {}, wall: PAINT.wall[0][0], roof: PAINT.roof[0][0]}, k, seasonOf(today()), {}), sky = gsSky(q);
-  return '<svg class="gsshare" width="0" height="0" aria-hidden="true" focusable="false">' + (gsDefs(q) + '<defs><linearGradient id="hg-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sky[0] + '"/><stop offset=".36" stop-color="' + sky[1] + '"/><stop offset=".64" stop-color="' + sky[2] + '"/></linearGradient><g id="hg-air">' + gR(-40, 0, 880, 470, 'url(#hg-sky)') + gsHeaven(q) + [[60, 36, 0.62, 0], [392, 24, 0.5, 1], [560, 108, 0.42, 2]].map(c => '<g transform="translate(' + c[0] + ' ' + c[1] + ') scale(' + c[2] + ')"' + gO(q.lit ? 0.55 : 0.95) + '>' + gsCloud(c[3], q) + '</g>').join('') + '</g><g id="hg-back">' + gsBack(q) + '</g></defs>').replace(/hg-/g, pre) + '</svg>';
+  return '<svg class="gsshare" width="0" height="0" aria-hidden="true" focusable="false">' + (gsDefs(q) + '<defs><linearGradient id="hg-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sky[0] + '"/><stop offset=".36" stop-color="' + sky[1] + '"/><stop offset=".64" stop-color="' + sky[2] + '"/></linearGradient><g id="hg-air">' + gR(-40, 0, 880, 470, 'url(#hg-sky)') + gsHeaven(q) + [[60, 36, 0.62, 0], [392, 24, 0.5, 1], [560, 108, 0.42, 2]].map(c => '<g transform="translate(' + c[0] + ' ' + c[1] + ') scale(' + c[2] + ')"' + gO(q.lit ? 0.55 : 0.95) + '>' + gsCloud(c[3], q) + '</g>').join('') + '</g><g id="hg-back">' + gsBackdrop(q).far + '</g><g id="hg-frame">' + gsBackdrop(q).near + '</g></defs>').replace(/hg-/g, pre) + '</svg>';
 }
 function scene(P, pre, who, e) {
   if (P.eig) P = voVorn(P);
   const q = gsCtx(P, gsK(), seasonOf(today()), {who});
-  return '<svg viewBox="0 10 800 450" role="img" aria-label="@@L@@" font-family="Figtree,system-ui,sans-serif"><use href="#nbw-air"/>'.replace('@@L@@', esc(gsLabel(q))) + (gsDefs(q) + gsAir(q, ['rainbow', 'balloon', 'dragon']) + '<use href="#nbw-back"/>' + stUm(q, e) + (q.o('aurora') && q.lit ? '<defs>' + GAUD + '</defs>' + gsAurora(q, true) : '') + gsLand(q, true)).replace(/hg-/g, pre + '-') + '</svg>';
+  return '<svg viewBox="0 10 800 450" role="img" aria-label="@@L@@" font-family="Figtree,system-ui,sans-serif"><use href="#nbw-air"/>'.replace('@@L@@', esc(gsLabel(q))) + (gsDefs(q) + gsAir(q, ['rainbow', 'balloon', 'dragon']) + '<use href="#nbw-back"/>' + stUm(q, e) + '<use href="#nbw-frame"/>' + (q.o('aurora') && q.lit ? '<defs>' + GAUD + '</defs>' + gsAurora(q, true) : '') + gsLand(q, true)).replace(/hg-/g, pre + '-') + '</svg>';
 }
 function itemRow(it) {
   const own = owns(it.id), lock = !own && it.req && !owns(it.req), short = it.p - balOf(it), ic = it.night ? MOON : COIN;
@@ -7578,7 +7786,7 @@ function gsBuyBox() {
 const GPINH = {a: {heck: [660, 290], pond: [202, 398], ducks: [206, 384], fence: [752, 344], fount: [58, 346]}, b: {grass: [556, 352], bench: [276, 346]}, c: {flowers: [560, 364], dog2: [540, 350]}, d: {dog2: [540, 350], veg: [624, 354], fly: [628, 334], dog: [728, 350]}};
 // Dasselbe neben einem Maulwurfshügel. Mit 1 fällt das Plus auf dem Handy weg, dort ist zu wenig Platz (im Shop steht es weiter)
 const GPINM = {r: {dog2: [540, 350, 1]}, l: {pond: [230, 394, 1], ducks: [232, 384, 1], grass: [322, 430]}, b: {dog2: [540, 350, 1], veg: [688, 386, 1], fly: [668, 350, 1], hedge: [728, 300], grass: [540, 356]}};
-const pinAt = id => { const m = hills(S.plot).find(k => GPINM[k] && GPINM[k][id]), z = holes(S.plot).find(k => GPINH[k][id]); return m ? GPINM[m][id] : z ? GPINH[z][id] : (hsFl() && HSPIN[id]) || GPIN[id]; };
+const pinAt = id => { const m = hills(S.plot).find(k => GPINM[k] && GPINM[k][id]), z = holes(S.plot).find(k => GPINH[k][id]); return m ? GPINM[m][id] : z ? GPINH[z][id] : id === 'veg' && owns('dog') ? bedPoint(672,384) : (hsFl() && HSPIN[id]) || GPIN[id]; };
 // Steht ein Maulwurf neben dem Loch, sitzt die Schaufel für das Loch darüber statt daneben
 const HPINM = {a: ['l', 12, -33], d: ['r', -12, -33]}, hoPin = z => { const k = BZ[z], m = HPINM[z], b = m && S.plot.mh[m[0]]; return b ? [k.h[0] + m[1], k.h[1] + m[2], ' hm'] : z === 'd' ? [682, 397, ' hm'] : [k.h[0] + k.d * 46, k.h[1] - 16, '']; };
 // Knöpfe im Bild: ein Plus je freier Stelle des offenen Reiters, eine Schaufel je Loch im Rasen und je Maulwurfshügel
@@ -7648,7 +7856,7 @@ function gsStage() {
   return '<div class="gsw' + (fw ? ' fwon' : '') + '"' + (q.bin || q.bout || q.min || q.mout ? ' style="' + boVar(q) + moVar(q) + '"' : '') + ' data-key="' + (P.eig ? 'eig' : '') + q.k + q.se + P.wall + P.roof + HSK.map(p => (P.st && P.st[p]) || '').join('') + '" data-k="' + q.k + '" data-se="' + q.se + '"><div class="gs-sky" style="background:linear-gradient(' + sky[0] + ',' + sky[1] + ' 36%,' + sky[2] + ' 64%)"></div>' +
     lay('gs-hv', () => gsHeaven(q)) + (q.o('aurora') && q.lit ? lay('gs-au', () => '<defs>' + GAUD + '</defs>' + gsAurora(q)) : '') + (q.o('rainbow') ? lay('gs-rb', () => gsAir(q, ['rainbow'])) : '') + '<div class="gs-cls" aria-hidden="true">' + cl + '</div>' + (q.o('balloon') || q.o('dragon') ? lay('gs-sy', () => gsAir(q, ['balloon', 'dragon'])) : '') +
     // Beim Feuerwerk liegen die Berge in einer eigenen Ebene, damit die Raketen dahinter und vor dem Himmel, aber hinter dem Haus aufsteigen
-    (fw ? lay('gs-bk', () => gsDefs(q) + gsBack(q) + stUm(q, stHofE())) + (same ? '<i class="gs-keep" data-l="fwc"></i>' : fwCv('me')) : '') + lay('gs-ld', () => gsDefs(q) + (fw ? '' : gsBack(q) + stUm(q, stHofE())) + gsLand(q), 'role="img" aria-label="' + esc(gsLabel(q)) + '" font-family="Figtree,system-ui,sans-serif"') + mo[0] + klLay(q) + wuLay(q) + hu[0] + kaLay(q) + ((huTop(q) || kaTop(q)) && (q.o('lamp') || vpList(q).some(e => e.slot === 96 || e.slot === 97)) ? lay('gs-mi', () => gsMid(q)) : '') + lay('gs-an', () => gsLiv(q)) + (gsTop(q) ? lay('gs-fr', () => gsFront(q)) : '') + mo[1] + hu[1] +
+    (fw ? lay('gs-bk', () => gsDefs(q) + gsBack(q, stUm(q, stHofE()))) + (same ? '<i class="gs-keep" data-l="fwc"></i>' : fwCv('me')) : '') + lay('gs-ld', () => gsDefs(q) + (fw ? '' : gsBack(q, stUm(q, stHofE()))) + gsLand(q), 'role="img" aria-label="' + esc(gsLabel(q)) + '" font-family="Figtree,system-ui,sans-serif"') + mo[0] + klLay(q) + wuLay(q) + hu[0] + kaLay(q) + ((huTop(q) || kaTop(q)) && (q.o('lamp') || vpList(q).some(e => e.slot === 96 || e.slot === 97)) ? lay('gs-mi', () => gsMid(q)) : '') + lay('gs-an', () => gsLiv(q)) + (gsTop(q) ? lay('gs-fr', () => gsFront(q)) : '') + mo[1] + hu[1] +
     (fw ? '<i class="fwg" aria-hidden="true"></i>' : '') + '<div class="gs-fx" aria-hidden="true">' + gsFx(q, t) + '</div>' + (ui.gnew && GPIN[ui.gnew] ? '<div class="gs-pf" aria-hidden="true" style="--x:' + GPIN[ui.gnew][0] + ';--y:' + GPIN[ui.gnew][1] + '">' + [...Array(10)].map((_, i) => '<i style="--a:' + i * 36 + 'deg;--r:' + (i % 2 ? 46 : 64) + '"></i>').join('') + '</div>' : '') + (ui.arr ? '<div class="vppad" data-act="vpat"></div><div class="gspins">' + stPin(q) + gsVzBtn(vzShown()) + vpBtns() + '</div>' : gsPins(sel)) + '</div>';
 }
 // --- Vollbild (v32): nur das Bild. Wo der Browser es erlaubt, echtes Vollbild, sonst füllt das Bild das ganze Fenster.
@@ -8071,7 +8279,8 @@ function seaSw() { const now = seasonOf(today()), se = gsSea(); return '<div cla
 function gsCtl() {
   // Solange das Feuerwerk läuft, bleibt nur der Knopf fürs Vollbild
   if (fwMe()) return '<div class="gsctl fwctl">' + kgBtn() + fsBtn() + '</div>';
-  return '<div class="gsctl">' + seaSw() + nightBtn() + inBtnOut() + fsBtn() + fwBtn() + (vzOwn().length && !ui.fs ? '<button type="button" class="nightbtn vpbtn" data-act="arr" title="Sammelstücke beim Haus aufstellen">' + GEMI + '<span>Sammelstücke</span></button>' : '') + kgBtn() + '</div>';
+  const city = ui.fs || ui.arr ? '' : '<button type="button" class="nightbtn gs-city" data-act="c-go" title="Zur Stadt" aria-label="Zur Stadt ' + esc(S.st.n) + '">' + LI('<path d="M3 21V9h6V3h8v9h4v9H3ZM9 9v12m8-9v9M12 7h2m-2 4h2m-2 4h2"/>') + '<span>Zur Stadt</span></button>';
+  return '<div class="gsctl">' + seaSw() + nightBtn() + inBtnOut() + city + fsBtn() + fwBtn() + (vzOwn().length && !ui.fs ? '<button type="button" class="nightbtn vpbtn" data-act="arr" title="Sammelstücke beim Haus aufstellen">' + GEMI + '<span>Sammelstücke</span></button>' : '') + kgBtn() + '</div>';
 }
 // Kacheln: Bild, Name und Preis oder Stand
 function gsTile(it) {
@@ -9408,7 +9617,7 @@ function inAfter(w, o) {
   if (a) { o.classList.add('ino-' + a); w.classList.add('inn-' + a); }
 }
 // --- Von außen: Knopf im Bild und Klick auf die Haustür. Bis zum ersten Besuch macht ein Zeichen an der Tür darauf aufmerksam
-const inPin = () => (inOk() ? '<button type="button" class="gspin indoor' + (S.hm.g ? '' : ' can neu') + '" data-act="ingo" style="--x:410;--y:' + (S.hm.g || gsTab() === 'nacht' ? 300 : 268) + '" aria-label="Ins Haus gehen"><i>' + inIc.door + '</i><span aria-hidden="true">Ins Haus gehen</span></button>' : '');
+const inPin = () => (inOk() ? '<button type="button" class="gspin indoor" data-act="ingo" style="--x:410;--y:300" aria-label="Ins Haus gehen"><i>' + inIc.door + '</i><span aria-hidden="true">Ins Haus gehen</span></button>' : '');
 const inBtnOut = cls => (inOk() ? '<button type="button" class="' + (cls || 'nightbtn') + ' ingo" data-act="ingo" title="Ins Haus gehen" aria-label="Ins Haus gehen">' + inIc.door + '<span>Ins Haus</span></button>' : '');
 // --- Tiere im Haus (v54, 2026-12-24): Gehen Hunde oder Katze durch die Klappe, sieht man sie drinnen weiter, jedes in seinem Zimmer: die Hunde dort,
 // wo der Hundekorb steht, die Katze dort, wo der Kratzbaum steht, sonst im Wohnzimmer. Ist man in einem anderen Zimmer, kommen sie auch dorthin.
@@ -10191,7 +10400,7 @@ function stUm(q, e) {
   const F = {k: '', w: '', f: '', s: ''}; let s = '', wege = '';
   if (y0 > 0) {
     for (let y = 0; y < y0; y++) for (let x = 0; x < STN; x++) { const [a, b] = um([x, y]), c = stAt(a, b), r = stRd(c), M = art => { const m = stLang(stMask(a, b, art)); return g ? [m[1], m[0], m[3], m[2]] : m; }, arm = (z, h, m) => { if (m[0] || m[2]) F[z] += feld(m[0] ? x : x + 0.5 - h, m[2] ? x + 1 : x + 0.5 + h, y + 0.5 - h, y + 0.5 + h); if (m[1] || m[3]) F[z] += feld(x + 0.5 - h, x + 0.5 + h, m[1] ? y : y + 0.5 - h, m[3] ? y + 1 : y + 0.5 + h); }; if (stKa(c)) arm('k', 0.36, M('k')); if (r) arm(r, r === 'w' ? 0.15 : 0.32, M(r)); }
-    wege = gP(feld(0, STN, 0, y0), Q.c.gr) + (F.k ? gP(F.k, W ? '#b4d4e3' : '#6bb3d0') : '') + (F.w ? gP(F.w, W ? '#d8d3c8' : '#dccda6') : '') + (F.f ? gP(F.f, W ? '#b4695e' : '#bb5a4b') : '') + (F.s ? gP(F.s, W ? '#7d8794' : '#7c8492') : '');
+    wege = (F.k ? gP(F.k, W ? '#b4d4e3' : '#6bb3d0') : '') + (F.w ? gP(F.w, W ? '#d8d3c8' : '#dccda6') : '') + (F.f ? gP(F.f, W ? '#b4695e' : '#bb5a4b') : '') + (F.s ? gP(F.s, W ? '#7d8794' : '#7c8492') : '');
   }
   const L = S.st.p.filter(o => o[0] !== e[0]).map(p => { const o = p.slice(), it = stIt(o[0]), [w, h] = um(stWh(it, o[3])); [o[1], o[2]] = um([o[1], o[2]]); o[3] = g ? o[3] ^ 1 : o[3]; return {o, it, w, h, d: Math.max(0, y0 - o[2] - h), da: o[2] < y0 + 2}; }).filter(l => l.da).sort((a, b) => b.d - a.d || Math.abs(b.o[1] - e[1]) - Math.abs(a.o[1] - e[1]));
   L.forEach(l => {
@@ -11835,7 +12044,7 @@ function stRot() { // Vorschau oder gewähltes Bauwerk drehen
 function stOff() { const id = ui.sg && ui.sg.i == null ? ui.sg.id : ui.sb || ui.sl; stClear(); render(); if (!id || !inFoc('.gstiles [data-it="' + id + '"]')) stFoc(); }
 const stAny = () => !!(ui.sb || ui.sg || ui.sq || ui.sl || ui.sp >= 0);
 function stGo() { closeDlg(); stMass(); const po = stPopTag(), er = erTag(); if (!ui.szg && STN > 17) ui.sz = true; ui.szg = 1; ui.vo = false; view = 'haus'; ui.hv = 'st'; ui.gs = ''; ui.arr = false; ui.in = ''; ui.inA = 'st'; stClear(); ui.sxy = null; const neu = stGift(), da = Object.keys(S.plot.own).filter(k => ITEM[k]), dazu = S.st.h ? da.filter(k => !S.st.h.includes(k)) : []; S.st.h = da; if (dazu.length) ui.snew = S.st.p.findIndex(q => q[0] === 'hof'); S.tab = view; save(); render(); inFoc('#sth'); if (S.st.nu) { const u = S.st.nu; delete S.st.nu; save(); paNews(u); } else if (neu) toast('Willkommen in ' + S.st.n + '! ' + (paE() ? 'Dein Parlament und eine Straße bis zu deinem Haus stehen schon.' : 'Zum Start führt schon eine Straße bis zu deinem Haus.')); else if (dazu.length) toast('Neu auf deinem Grundstück: ' + listDe(dazu.length > 4 ? [...dazu.slice(0, 3).map(k => ITEM[k].n), (dazu.length - 3) + ' weitere Teile'] : dazu.map(k => ITEM[k].n)) + '.'); else if (po > 0) toast('Viele sind unzufrieden: Der Populismus ist auf ' + stPop() + ' Prozent gestiegen.', 'Was hilft?', stMoodDlg); else if (er) { const H = erHeut(); toast(H.length === 1 && er === 1 ? 'Neu erfunden: ' + STM[H[0][1]].n + '. Kostenlos im Bauhof.' : er + ' neue Erfindungen in ' + S.st.n + '.', 'Ansehen', erDlg); } }
-function stOut() { ui.hv = 'mine'; ui.inA = 'stx'; stClear(); render(); inFoc('.gsort'); }
+function stOut() { ui.hv = 'mine'; ui.inA = 'stx'; stClear(); render(); inFoc(document.querySelector('.gsctl .gs-city')?.offsetWidth ? '.gsctl .gs-city' : '.gsort'); }
 function stNameDlg() { dlg('<p class="kick">Ortsschild</p><h2 id="dlg-h">Wie heißt dein Ort?</h2><form id="stnf"><p><label for="st-n">Ortsname</label><input id="st-n" maxlength="24" autocomplete="off" value="' + esc(S.st.n) + '"></p><p class="mute small">Der Name steht auf dem Ortsschild vor deinem Grundstück und an der Einfahrt zur Stadt.</p><div class="dacts"><button type="submit" class="btn pri">Speichern</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div></form>'); const f = document.getElementById('st-n'); if (f) f.select(); }
 function stNameOk() { const f = document.getElementById('st-n'), n = stName(f && f.value); if (!n) { toast('Trag einen Namen ein.'); if (f) f.focus(); return; } S.st.n = n; closeDlg(); save(); render(); inFoc('[data-act=c-name]'); toast('Dein Ort heißt jetzt ' + n + '.'); }
 // --- Karte zur Auswahl, unten im Bild oder als Leiste darunter
@@ -12326,12 +12535,13 @@ function gsZoom(anim) {
   const sel = gsSel(), zu = !sel && ui.bout && !gsCalm() && performance.now() - ui.bout.t < BOUT ? ui.bout.z : '', zm = !sel && !zu && ui.mout && !gsCalm() && performance.now() - ui.mout.t < MOUT ? ui.mout.z : '', b0 = zu ? holeBox(zu) : zm ? hillBox(zm) : sel ? gsBoxOf(sel) : null, pan = fsPan(), b = ui.fs ? null : b0, W = st.clientWidth, H = st.clientHeight, u = Math.min(W / GSV.w, H / GSV.h); let z = {s: 1, x: 0, y: 0};
   if (pan && b0) fsPlace((b0[0] + b0[2]) / 2);
   if (b && W < 700) {
-    const bw = (b[2] - b[0]) * u, bh = (b[3] - b[1]) * u, s = Math.max(1, Math.min(1.9, W * 0.72 / bw, H * 0.78 / bh)), cx = W / 2 + ((b[0] + b[2]) / 2 - 400) * u, cy = H - (460 - (b[1] + b[3]) / 2) * u;
-    z = {s, x: Math.max(W - W * s, Math.min(0, W / 2 - cx * s)), y: Math.max(H - H * s, Math.min(0, H / 2 - cy * s))};
+    const tools = st.querySelector('.gsctl'), top = tools ? tools.offsetTop + tools.offsetHeight + 4 : 0, room = Math.max(H * 0.62, H - top);
+    const bw = (b[2] - b[0]) * u, bh = (b[3] - b[1]) * u, s = Math.max(1, Math.min(1.9, W * 0.72 / bw, room * 0.84 / bh)), cx = W / 2 + ((b[0] + b[2]) / 2 - 400) * u, cy = H - (460 - (b[1] + b[3]) / 2) * u;
+    z = {s, x: Math.max(W - W * s, Math.min(0, W / 2 - cx * s)), y: Math.max(H - H * s, Math.min(0, H - room / 2 - cy * s))};
   }
   const css = v => 'translate(' + v.x.toFixed(1) + 'px,' + v.y.toFixed(1) + 'px) scale(' + v.s.toFixed(3) + ')', p = ui.gz || {s: 1, x: 0, y: 0};
   if (anim && !gsCalm() && (p.s !== z.s || p.x !== z.x || p.y !== z.y)) { w.style.transition = 'none'; w.style.transform = css(p); w.style.setProperty('--zs', p.s); void w.offsetWidth; w.style.transition = ''; }
-  w.style.transform = z.s === 1 ? '' : css(z); w.style.setProperty('--zs', z.s); ui.gz = z;
+  w.style.transform = z.s === 1 ? '' : css(z); w.style.setProperty('--zs', z.s); w.classList.toggle('zoomed', z.s > 1); ui.gz = z;
 }
 function gsFit(anim) {
   if (stNow()) { stFit(); return; }
@@ -12665,7 +12875,7 @@ const VPO = {
   hedge: [341, [604, 272, 750, 340, 1]], tower: [340, [536, 130, 590, 339, 1]], fund: [342, [284, 312, 536, 341, 1]], walls: [342, [292, 212, 528, 341, 1], [230, 200, 292, 330, 0.95]],
   tree: [346, [112, 262, 150, 345, 1]], treeh: [347, [77, 266, 94, 347, 0.45]], scope: [344, [546, 300, 588, 344, 0.3]], gnome: [348.5, [247, 298, 277, 348, 0.85]], cat: [354, [198, 296, 242, 354, 0.85]],
   fount: [406, [44, 330, 76, 388, 0.75], [28, 386, 92, 406, 0.95]], ducks: [391, [144, 372, 232, 392, 0.5]], bench: [401, [272, 350, 356, 388, 0.95], [276, 388, 356, 400, 0.12]], flowers: [388, [484, 348, 576, 390, 0.7]],
-  lamp: [418, [450, 305, 474, 346, 0.8], [458, 346, 467, 418, 1]], veg: [406, [600, 380, 754, 405, 1], [596, 350, 746, 380, 0.5]], dog: [409, [730, 352, 786, 409, 1], [718, 372, 730, 406, 0.8]], dogs: [409, [698, 352, 774, 409, 1], [686, 366, 698, 406, 0.8]]
+  lamp: [418, [450, 305, 474, 346, 0.8], [458, 346, 467, 418, 1]], vegBack: [bedPoint(0,406)[1], [...bedBounds(600,380,754,405),1], [...bedBounds(596,350,746,380),0.5]], veg: [406, [600, 380, 754, 405, 1], [596, 350, 746, 380, 0.5]], dog: [409, [730, 352, 786, 409, 1], [718, 372, 730, 406, 0.8]], dogs: [409, [698, 352, 774, 409, 1], [686, 366, 698, 406, 0.8]]
 };
 // Höhen, auf denen ein Stück bei x am Boden stehen kann: der Rasen ohne Haus, Hecke, Stamm, Bank, Beet, Brunnen und Zaun
 function vpGr(x, s, own) {
@@ -12680,7 +12890,11 @@ function vpGr(x, s, own) {
   if (own('bench') && on(266, 361)) cut(389, 402);
   if (own('fount') && on(24, 96)) cut(387, 407.5);
   if (own('dog') && (own('dog2') ? on(676, 786) : on(716, 792))) cut(own('dog2') ? 346 : 352, 410);
-  if (own('veg') && on(587, 756)) cut(x < 612 ? 362 : 379, x < 600 ? 389 : x < 612 ? 404 : 407);
+  if (own('veg')) {
+    const back = own('dog'), local = back ? (x - raisedBed.x) / raisedBed.scale : x;
+    const Y = y => back ? bedPoint(0,y)[1] : y;
+    if (local > 587 && local < 756) cut(Y(local < 612 ? 362 : 379), Y(local < 600 ? 389 : local < 612 ? 404 : 407));
+  }
   if (own('fence')) { if (x < 353 || x > 447) cut(410 + s * 0.6, 454.5); else if (x < 377 || x > 423) cut(418, 453); }
   return a;
 }
@@ -12702,8 +12916,8 @@ function vpRest(r, x, y, own, vz) {
   }
   s = vpSz(r, y);
   if (vz && y > 440 && Math.abs(x - GVZ.x) < 21 + s * 0.34) x = GVZ.x + (x < GVZ.x ? -1 : 1) * (22 + s * 0.34);
-  const bed = own('veg') && vpIn(x, y, 'veg'), wet = own('pond') && vpIn(x, y, 'pond');
-  return {x, y, z: bed ? 406.5 : y, w: bed ? 'im Gemüsebeet' : wet ? 'im Teich' : own('fence') && y > 452 ? 'vor dem Zaun' : own('path') && vpIn(x, y) ? 'auf dem Gartenweg' : 'im Garten', f: '', s, wet, bed};
+  const bed = own('veg') && (own('dog') ? vpIn((x-raisedBed.x)/raisedBed.scale, (y-raisedBed.y)/raisedBed.scale, 'veg') : vpIn(x,y,'veg')), wet = own('pond') && vpIn(x, y, 'pond');
+  return {x, y, z: bed ? (own('dog') ? bedPoint(0,406.5)[1] : 406.5) : y, w: bed ? 'im Gemüsebeet' : wet ? 'im Teich' : own('fence') && y > 452 ? 'vor dem Zaun' : own('path') && vpIn(x, y) ? 'auf dem Gartenweg' : 'im Garten', f: '', s, wet, bed};
 }
 const vpBox = e => [e.x - e.s * 0.42, e.y - e.s * 0.9, e.x + e.s * 0.42, e.y], vpOv = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
 // Alle Stücke eines Bildes mit ihrer Ebene: slot ist die Stelle in GORD, vor der das Stück gezeichnet wird, 96 und 97 vor dem Hund,
@@ -12713,7 +12927,7 @@ function vpList(q) {
   if (q.vps) return q.vps;
   const hu = huTop(q), L = (q.P.vp || []).map((e, i) => Object.assign({i, r: e[0]}, hsSitz(vpRest(e[0], e[1], e[2], q.own, vzOk(q.P.vz)), q.rf, q.own('chim')))).sort((a, b) => a.z - b.z || a.x - b.x), n = GORD.length;
   L.forEach(e => {
-    const b = vpBox(e), ar = (b[2] - b[0]) * (b[3] - b[1]), vo = id => VPO[id === 'dog' && q.o('dog2') ? 'dogs' : id], cov = id => vo(id).slice(1).reduce((t, k) => t + vpOv(b, k) * k[4], 0) / ar;
+    const b = vpBox(e), ar = (b[2] - b[0]) * (b[3] - b[1]), vo = id => VPO[id === 'dog' && q.o('dog2') ? 'dogs' : id === 'veg' && q.o('dog') ? 'vegBack' : id], cov = id => vo(id).slice(1).reduce((t, k) => t + vpOv(b, k) * k[4], 0) / ar;
     e.slot = n;
     if (e.y > 452) { e.slot = 99; return; }
     GORD.forEach((id, i) => { const o = vo(id); if (!o || !q.o(id) || GMOV.includes(id) || o[0] <= e.z || (hu && id === 'lamp' && e.z >= GHU.y)) return; const c = cov(id); if (c > 0.02 && c < 0.5) e.slot = Math.min(e.slot, i); });
@@ -13799,7 +14013,7 @@ const inArtifact = !!(window.claude && typeof window.claude.use === 'function');
 
 function fresh() { return {v:1, set:normSet({}), tasks:[], days:{}, sleep:{}, timer:null, tab:'heute', sampled:false, coins:0, ncoins:0, coinLog:[], plot:{own:{}, wall:'weiss', roof:'rot', ho:{}, mh:{}}, nbs:[], scr:{plan:60, d:{}, apps:{}, h:{}, ev:{}}, stk:{frz:0, fd:[], chk:'', spent:0, cel:'', fa:{d:'', t:[], x:0}, cb:{d:'', g:'', x:''}}, cal:[], vz:{f:{}, fn:{}, g:{}, u:[], s:0, p:[]}, wm:[], fwn:{}, hm: normHm({}).hm, st: normSt({}).st}; }
 function load() { try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch (e) { return mem; } }
-function save() { try { daySnap(); } catch (e) {} try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { mem = JSON.parse(JSON.stringify(S)); } liveTouch(); apiTouch(); acTouch(); }
+function save() { if(AC.removing==='data') return; try { daySnap(); } catch (e) {} try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { mem = JSON.parse(JSON.stringify(S)); } liveTouch(); apiTouch(); acTouch(); }
 
 function nowDate() { const d = new Date(); if (S && S.set.demo) { const m = tMin(S.set.demo); d.setHours(Math.floor(m / 60), m % 60, 0, 0); } return d; }
 function nowMin() { const d = nowDate(); return d.getHours() * 60 + d.getMinutes(); }
@@ -14635,8 +14849,9 @@ function toast(msg, label, fn) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, (label ? 7000 : 3500) + Math.max(0, msg.length - 90) * 45);
 }
-function dlg(html) { document.getElementById('dlg').classList.remove('vzdlg', 'smdlg', 'hdlg', 'acctdlg'); document.getElementById('dlg').innerHTML = html; document.getElementById('ov').hidden = false; const f = document.querySelector('#dlg input, #dlg button'); if (f) f.focus(); }
+function dlg(html) { if(AC.removing)return; document.getElementById('dlg').classList.remove('vzdlg', 'smdlg', 'hdlg', 'acctdlg'); document.getElementById('dlg').innerHTML = html; document.getElementById('ov').hidden = false; const f = document.querySelector('#dlg input, #dlg button'); if (f) f.focus(); }
 function closeDlg() {
+  if(AC.removing)return;
   const ov = document.getElementById('ov'), d = document.getElementById('dlg'), sb = d.classList.contains('smdlg') ? ui.smBack : '', hw = d.classList.contains('hdlg') ? hdlgOff() : null;
   if (sb) smHold();
   ov.hidden = true; d.innerHTML = ''; d.classList.remove('vzdlg', 'smdlg', 'hdlg');
@@ -15351,7 +15566,7 @@ function heroPic() {
   const key = JSON.stringify([k, se, P.wall, P.roof, P.st, Object.keys(P.own).sort(), P.ho, P.mh, P.vz, P.vp, stUmK(), P.eig || 0]), el = g$('hero'); if (HO.k === key) return; HO.k = key;
   const q = gsCtx(P, k, se, {}), sky = gsSky(q); el.dataset.k = k; el.setAttribute('aria-label', 'Zum Grundstück. ' + gsLabel(q));
   g$('hero-p').style.background = 'linear-gradient(' + sky[0] + ',' + sky[1] + ' 48%,' + sky[2] + ' 76%)';
-  g$('hero-p').innerHTML = ('<svg viewBox="0 10 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" font-family="Figtree,system-ui,sans-serif">' + gsDefs(q) + gsHeaven(q) + gsAir(q, ['rainbow', 'balloon', 'dragon'].filter(id => q.o(id))) + gsBack(q) + stUm(q, stHofE()) + (q.o('aurora') && q.lit ? '<defs>' + GAUD + '</defs>' + gsAurora(q, true) : '') + gsLand(q, true) + '</svg>').replace(/hg-/g, 'ho-');
+  g$('hero-p').innerHTML = ('<svg viewBox="0 10 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" font-family="Figtree,system-ui,sans-serif">' + gsDefs(q) + gsHeaven(q) + gsAir(q, ['rainbow', 'balloon', 'dragon'].filter(id => q.o(id))) + gsBack(q, stUm(q, stHofE())) + (q.o('aurora') && q.lit ? '<defs>' + GAUD + '</defs>' + gsAurora(q, true) : '') + gsLand(q, true) + '</svg>').replace(/hg-/g, 'ho-');
 }
 // Begrüßung nach der Uhrzeit, darunter in einem kurzen Satz, was gerade gilt
 function hoSay() {
@@ -17512,6 +17727,8 @@ function bind() {
     else if (act === 'accloud') acConflictResolve(true);
     else if (act === 'acdevice') acConflictResolve(false);
     else if (act === 'acsaveprofile') acSaveProfile();
+    else if (act === 'acdelete') acDeleteModal();
+    else if (act === 'acdeleteconfirm') acDeleteConfirm(b.dataset.provider);
     else if (act === 'accreatetoken') acTokenCreate();
     else if (act === 'acrevoketoken') acTokenRevoke(b.dataset.id);
     else if (act === 'accopytoken') acTokenCopy();
@@ -18255,6 +18472,7 @@ function liveTouch(soon) {
   live.timer = setTimeout(livePush, Math.max(soon ? 200 : 2000, live.lastAt + LIVE_GAP - Date.now()));
 }
 async function livePush() {
+  if(AC.removing==='data'||acPendingRemoval(live.uid)) return;
   live.timer = 0;
   if (!LV.on || live.st !== 'ready') return;
   const o = nbObj(); delete o.at;
@@ -20197,12 +20415,15 @@ function importJson(txt) {
 
 function start(hot) {
   S = (hot && Array.isArray(hot.tasks) && !hot.sampled) ? hot : load();
-  if (!S || !Array.isArray(S.tasks)) { S = fresh(); tutErst(); save(); }
+  let removed=false;
+  try {removed=sessionStorage.getItem(KEY+'-removed')==='1';sessionStorage.removeItem(KEY+'-removed');} catch(e){}
+  if (!S || !Array.isArray(S.tasks)) { S = fresh(); if(!removed)tutErst(); save(); }
   tutNorm(S);
   S.set = normSet(S.set); S.sleep = S.sleep || {}; normDays(S); normCoins(S); normRep(S); normNb(S); normTasks(S); normStk(S); normScr(S); normCal(S); normVz(S); normHm(S); normVo(S); normSt(S); normWm(S); normFw(S); normBrk(S);
   view = VIEWS.includes(S.tab) ? S.tab : 'heute';
   const acct = document.getElementById('acctchip'), navwrap = document.querySelector('.tabs .wrap'); if (acct && navwrap) navwrap.appendChild(acct);
   liveBoot(); apiBoot(); acBoot();
+  if(removed) toast('Dein PlayDo-Konto wurde gelöscht.');
   if (view === 'rueck') rvFx = 'all';
   if (stkProcess()) save();
   const cb = payBack(); if (cb) { save(); setTimeout(() => toast(cbSay(cb)), 500); }
