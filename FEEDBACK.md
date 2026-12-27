@@ -16,6 +16,7 @@ Nach Durchsicht des Codes, noch nicht alles in der App ausprobiert.
 | 6 | Hinweistexte auf der Startseite | umgesetzt (Sperrhinweis entfernt, kurze Karte mit Link zum Tutorial) |
 | 7 | API mit Token am Konto | im Code umgesetzt, Verbindung noch nicht getestet |
 | 8 | Freundschaftsanfragen per Name | neu |
+| 9 | Startseite: Haus, kleiner Zeitstrahl, Aufgaben | neu |
 
 ## 1. Arbeitsfenster direkt im Zeitstrahl löschen
 
@@ -145,3 +146,26 @@ Stand der App: 1da95be.
 - **Datenschutz:** Nur nach dem genauen Benutzernamen suchen lassen, keine Liste aller Nutzer und keine E-Mail-Adressen zeigen.
 - **Zugriff:** Laut `firestore.rules` darf jeder Angemeldete, der die ID kennt, ein geteiltes Grundstück unter `plots` lesen. Damit das Annehmen wirklich schützt, sollten nur bestätigte Freunde Zugriff haben. Das muss mit den bisherigen Live-IDs abgestimmt werden.
 - Das müsste ohne Cloud Function gehen, mit Anfragen als Firestore-Dokumenten und passenden Regeln.
+
+## 9. Startseite in drei Teilen: Haus, kleiner Zeitstrahl, Aufgaben
+
+Stand der App: 1da95be.
+
+**Wunsch:** Die Hauptseite soll von oben nach unten so aufgebaut sein:
+
+1. **Das Haus.** Ein Klick darauf öffnet es im Vollbild.
+2. **Der kleine Zeitstrahl**, so wie er jetzt oben auf der Seite „Grundstück“ zu sehen ist. Ein Klick darauf klappt den großen, bearbeitbaren Zeitstrahl auf.
+3. **Die Aufgaben.**
+
+**Aktuell:**
+- Ein Klick auf das Bild wechselt zur Seite „Grundstück“ (`hgo`). Das Vollbild braucht dort einen weiteren Klick (`gsfs`).
+- Unter dem Bild stehen zuerst Karten wie die nächste Aufgabe oder „Wie war die letzte Nacht?“ (`#hnext`), erst danach kommt „Dein Tag“ mit dem kleinen Zeitstrahl. Das Aufklappen gibt es dort schon (`dayx`).
+- Die Aufgaben sind geteilt: die nächste steht meist über dem Zeitstrahl, die übrigen darunter.
+
+**Vorschlag:**
+- Ein Klick auf das Haus öffnet direkt das Vollbild. Beim Schließen kommt man zurück zur Startseite.
+- Den kleinen Zeitstrahl direkt unter das Haus setzen und beim Klick an derselben Stelle aufklappen, mit gut sichtbarem Knopf zum Zuklappen.
+- Alle Aufgaben zusammen darunter zeigen, die nächste zuerst.
+- „Wie war die letzte Nacht?“ unter den Zeitstrahl verschieben. Das ergänzt Punkt 2, damit nichts zwischen Haus und Zeitstrahl steht.
+
+**Zu klären:** Wo steht der laufende Timer? Er sollte ohne Scrollen sichtbar bleiben.
