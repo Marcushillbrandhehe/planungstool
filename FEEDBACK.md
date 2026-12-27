@@ -26,3 +26,16 @@ Rückmeldungen von Nico, Stand der App: `index.html` auf `main` (f1948b4).
 **Vorschlag:** Die Karte unter das Bild setzen, vor „Dein Tag“. Die Spalten stehen im CSS bei `.top.home > .wrap` und `.top.home .hnext`. Auf schmalen Bildschirmen liegt der Bereich schon unter dem Bild.
 
 **Zu beachten:** In `#hnext` stehen je nach Situation auch der laufende Timer und die Karte für die nächste Aufgabe. Sie können rechts bleiben. Ist die rechte Spalte sonst leer, sollte das Bild die ganze Breite nutzen.
+
+## 3. Lange Erklärtexte auf der Grundstück-Seite nicht dauerhaft anzeigen
+
+**Wunsch:** Erklärungen wie „So verdienst du Taler und Nachttaler“ sollen nicht als langer Text unten auf der Seite stehen. Besser wäre eine Infoseite oder ein kleines Fenster, das sich direkt am passenden Element öffnet, etwa beim Darüberfahren mit der Maus.
+
+**Aktuell:** Unter dem Grundstück steht rechts die vollständige Liste aller Taler-Regeln. Links daneben erklärt ein Absatz die Chronik. Solange die Chronik leer ist, bleibt unter ihr viel leerer Platz.
+
+**Vorschlag:**
+- Die Taler-Regeln in ein Fenster verschieben, das sich über die Taler- und Nachttaler-Anzeige oder ein Info-Symbol daneben öffnet. Das Fenster hinter „Warum?“ (`openWhy`) gibt es schon und ließe sich dafür nutzen.
+- Die vollständigen Regeln zusätzlich auf der Seite „Wissen“ zeigen.
+- Den Erklärtext der Chronik ebenfalls hinter ein Info-Symbol legen. Die Chronik selbst bleibt und kann dann die ganze Breite nutzen.
+
+**Zu beachten:** Auf Handys gibt es kein Darüberfahren mit der Maus. Das Fenster sollte sich deshalb auch per Antippen und Tastatur öffnen lassen.
