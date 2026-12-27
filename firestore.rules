@@ -2,10 +2,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /plots/{uid} {
-      allow get: if request.auth != null;
+      allow get: if request.auth != null && !exists(/databases/$(database)/documents/members/$(uid));
       allow create, update: if request.auth != null
         && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['v', 'p', 'at'])
+        && !exists(/databases/$(database)/documents/members/$(uid))
         && request.resource.data.v is number
         && request.resource.data.p is string
         && request.resource.data.p.size() <= 20000
@@ -19,6 +20,63 @@ service cloud.firestore {
     function owner(uid) {
       return request.auth != null && request.auth.uid == uid
         && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function member() {
+      return request.auth != null && owner(request.auth.uid);
+    }
+    function profile(uid) {
+      return /databases/$(database)/documents/members/$(uid);
+    }
+    function handle(name) {
+      return /databases/$(database)/documents/handles/$(name);
+    }
+    match /handles/{name} {
+      allow get: if member() && name.matches('^[a-z][a-z0-9_]{2,19}$');
+      allow create: if member() && name.matches('^[a-z][a-z0-9_]{2,19}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(profile(request.auth.uid)).data.name == name;
+      allow delete: if owner(resource.data.uid) && !existsAfter(profile(request.auth.uid));
+    }
+    match /members/{uid} {
+      allow get: if owner(uid);
+      allow create: if owner(uid) && request.resource.data.keys().hasOnly(['name'])
+        && request.resource.data.name.matches('^[a-z][a-z0-9_]{2,19}$')
+        && getAfter(handle(request.resource.data.name)).data.uid == uid;
+      allow delete: if owner(uid) && !existsAfter(handle(resource.data.name));
+    }
+    function link(a,b) {
+      return /databases/$(database)/documents/friendships/$(a + '_' + b);
+    }
+    function friends(a,b) {
+      return exists(link(a,b)) && get(link(a,b)).data.accepted == true;
+    }
+    match /friendships/{pair} {
+      function party() {
+        return owner(resource.data.sender) || owner(resource.data.recipient);
+      }
+      function valid(d) {
+        return owner(d.sender) && d.sender != d.recipient
+          && d.sender.matches('^[a-zA-Z0-9-]{1,128}$') && d.recipient.matches('^[a-zA-Z0-9-]{1,128}$')
+          && pair == d.sender + '_' + d.recipient
+          && d.keys().hasOnly(['sender','recipient','fromName','toName','accepted'])
+          && d.accepted == false && !exists(link(d.recipient,d.sender))
+          && get(profile(d.sender)).data.name == d.fromName
+          && get(profile(d.recipient)).data.name == d.toName;
+      }
+      allow create: if valid(request.resource.data);
+      allow read, delete: if party();
+      allow update: if owner(resource.data.recipient) && resource.data.accepted == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['accepted'])
+        && request.resource.data.accepted == true;
+    }
+    match /friendPlots/{uid} {
+      allow get: if owner(uid) || (member() && exists(profile(uid))
+        && (friends(uid,request.auth.uid) || friends(request.auth.uid,uid)));
+      allow create, update: if owner(uid) && existsAfter(profile(uid))
+        && request.resource.data.keys().hasOnly(['plot'])
+        && request.resource.data.plot is string && request.resource.data.plot.size() <= 20000;
+      allow delete: if owner(uid);
     }
     function connected(uid) {
       return request.auth != null
@@ -37,12 +95,21 @@ service cloud.firestore {
     match /users/{uid}/api/stand {
       allow get: if owner(uid) || connected(uid);
       allow write: if owner(uid);
+      allow update: if connected(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['external','last','changedAt'])
+        && request.resource.data.external is string && request.resource.data.external.size() <= 450000
+        && request.resource.data.changedAt == request.time
+        && request.resource.data.last.matches('^[a-f0-9]{32}$')
+        && getAfter(/databases/$(database)/documents/users/$(uid)/apiJobs/$(request.resource.data.last)).data.queuedAt == request.time;
     }
     match /users/{uid}/apiJobs/{job} {
       allow list, update, delete: if owner(uid);
       allow get: if owner(uid) || (connected(uid) && resource.data.client == request.auth.uid);
       allow create: if connected(uid) && job.matches('^[a-f0-9]{32}$')
-        && request.resource.data.keys().hasOnly(['client','payload','queuedAt'])
+        && (request.resource.data.keys().hasOnly(['client','payload','queuedAt'])
+          || (request.resource.data.keys().hasOnly(['client','payload','queuedAt','result'])
+            && request.resource.data.result is string && request.resource.data.result.size() <= 1024
+            && getAfter(/databases/$(database)/documents/users/$(uid)/api/stand).data.last == job))
         && request.resource.data.client == request.auth.uid
         && request.resource.data.payload is string
         && request.resource.data.payload.size() <= 12000
@@ -50,3 +117,4 @@ service cloud.firestore {
     }
   }
 }
+
