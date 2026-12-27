@@ -61,5 +61,5 @@ function nbCard(nb, i) {
 }
 function nbStkHtml(nb) {
   const k = nbStk(nb); if (!k) return '';
-  return '<div class="nbstk' + (k.n ? ' on' : '') + '">' + FLAME + '<p><b>' + tage(k.n) + ' gemeinsame Serie.</b> ' + esc(k.txt) + (faOf(nb) ? ' ' + faBtn(nb, 'link') : '') + (nb.sn != null ? '<span class="mute small"> ' + esc(nb.n) + ' allein: ' + tage(nb.sn) + ' am Stück.</span>' : '') + '</p>' + vzTrack(k) + '</div>';
+  return '<div class="nbstk' + (k.n ? ' on' : '') + '">' + FLAME + '<p><b>' + tage(k.n) + ' gemeinsame Serie.</b> ' + esc(k.txt) + (faOf(nb) ? ' ' + faBtn(nb, 'link') : '') + (nb.sn != null ? '<span class="mute small"> ' + esc(nb.n) + ' allein: ' + tage(nb.sn) + ' am Stück.</span>' : '') + '</p>' + friendBonusLabel(k,false) + vzTrack(k) + '</div>';
 }

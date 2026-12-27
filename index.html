@@ -224,6 +224,7 @@ aside{display:grid;gap:16px}
 .card p{margin:0}
 </style>
 <main class="wrap" id="main">
+  <div id="friend-inbox" aria-live="polite"></div>
   <section id="v-heute" class="view"></section>
   <section id="v-schlaf" class="view" hidden></section>
   <section id="v-handy" class="view" hidden></section>
@@ -4498,6 +4499,26 @@ html:has(#visit[open]){overflow:hidden}
   #visit button{width:36px;height:36px;background:white}
   #visit button:disabled{opacity:.75}
 }
+.fr-options,.fr-inbox{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fr-options{border-top:1px solid var(--line);padding-top:14px}
+.fr-options>div,.fr-inbox>div{flex:1 1 270px;min-width:0}
+.fr-options h3,.fr-options p,.fr-inbox p,.fr-runs p{margin:0}
+.fr-options p{margin-top:5px}
+.fr-runs{display:grid;gap:10px;padding:0 16px 16px}
+.fr-run{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 8px;padding:12px;border-radius:14px;background:#fff6e9;color:#793c11;font-size:15px}
+.fr-run.night{background:#f1f1ff;color:#373587}
+.fr-run>div,.fr-inbox p{display:flex;align-items:center;gap:7px;overflow-wrap:anywhere}
+.fr-run svg,.fr-inbox svg{width:20px;height:20px;flex:none}
+.fr-run p,.fr-run .fr-amount{grid-column:1/-1}
+.fr-amount{display:block;font-weight:650;font-size:14px}
+.nbstk .fr-amount{flex-basis:100%}
+.fr-run .fr-poke{grid-column:2;grid-row:1}
+.fr-poke.btn{font-size:14px;min-height:34px;padding:6px 10px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.fr-poke:disabled{opacity:.7}
+.frl .fr-amount,.frl .fr-poke{grid-column:2/-1;justify-self:start;margin:3px 0}
+.fr-inbox{background:#eef9f1;color:#15462d;border:1px solid #b9e5c7;padding:12px 16px;border-radius:16px;margin-bottom:16px}
+.fr-inbox p+p{margin-top:6px}
+@media(max-width:440px){.fr-run .fr-poke{grid-column:1/-1;grid-row:auto}.fr-run>div{grid-column:1/-1}}
 </style>
 <footer>
   <div class="wrap"><p>Begleit-App zur Hausarbeit „Mir selbst im Weg: Prokrastination bei der Klausurvorbereitung und beim Zubettgehen“, Universität Münster, Wintersemester 2026/27. Ohne Konto bleiben deine Daten in diesem Browser, sofern du keine Freigabe aktivierst. Mit Konto synchronisiert PlayDo deine Daten über Firebase.</p><p>Fassung 83 vom 27. Dezember 2026</p></div>
@@ -4832,6 +4853,7 @@ function acDisconnect() {
   if(s) { s.off.forEach(stop=>stop()); clearTimeout(s.work); }
   clearTimeout(AC.timer);
   Object.assign(AC,{session:null,tokens:[],jobs:[],loaded:false,creating:false,apiError:'',lastState:'',conflict:'',status:''});
+  paintInbox();
 }
 function acUserChanged(user) {
   if(AC.removing==='data')return;
@@ -5121,7 +5143,7 @@ function grouped(list) {
   return '<div class="tlist">' + [...gs.entries()].map(([p, xs]) => '<div class="tgroup"><span class="pdot" style="background:' + pcol(p) + '"></span><span class="tgn">' + (p ? esc(p) : 'Ohne Projekt') + '</span><span class="n">' + xs.length + '</span></div>' + xs.map(x => card(x)).join('')).join('') + '</div>';
 }
 function whyBtn(w, label) { return '<button type="button" class="why" data-act="why" data-w="' + w + '">' + (label || 'Warum?') + '</button>'; }
-function earningRules(){ const sd=shutdown(); return '<ul><li><b>10 Taler</b> je 20 Minuten Aufgabenzeit, die du beim Planen festlegst (ohne Angabe 10), <b>5 mehr</b>, wenn du die Frist einhältst</li><li><b>Serienbonus</b> für die erste erledigte Aufgabe des Tages: ' + BONP + ' Taler extra an Tag 1 deiner <button type="button" class="link" data-act="streak">Lernserie</button>, an Tag 2 doppelt so viel, an Tag 7 schon ' + bonOf(7) + ' und danach jeden Tag 1,5-mal so viel wie am Tag davor. Ab ' + tsd(BONMAX) + ' Talern kommen jeden Tag ' + BONPL + ' dazu. Er kommt, sobald du auch ' + stkThr() + ' Minuten mit dem Timer gelernt hast.</li><li><b>' + STP + ' Taler</b> für jeden kleinen Schritt, den du abhakst, höchstens ' + STPMAX + '-mal je Aufgabe</li><li><b>' + CBP + ' Taler</b> Comeback-Bonus, wenn du nach einem verpassten Tag wieder lernst, und <b>' + CBG + ' Taler</b>, wenn du danach ' + CBN + ' Tage am Stück schaffst. Beides höchstens einmal in sieben Tagen.</li><li><b>10 Nachttaler</b> fürs weggelegte Handy ab ' + hm(sd - 60) + ', <b>15</b>, wenn es bis ' + hm(sd + 10) + ' weg ist. Einmal pro Abend, im Abendritual unter „Heute“. Damit kaufst du die <button type="button" class="link" data-act="tonight">Nachtschätze</button> und trägst Maulwurfshügel ab. Die gibt es, wenn das Handy nach der Abschaltzeit noch an war und du das unter „Handy“ prüfen lässt.</li><li><b>Nachtbonus</b> in Nachttalern, wenn das Handy mehrere Abende am Stück bis ' + hm(sd + 10) + ' weg ist: ' + BONP + ' am ersten Abend deiner <button type="button" class="link" data-act="nstreak">Nachtserie</button>, dann steigt er wie der Serienbonus.</li><li><b>20 Taler</b> für jeden Tag unter deinem Social-Media-Plan, den du unter <button type="button" class="link" data-v="handy">Handy</button> einträgst. Darüber oder ohne Eintrag wühlt ein Wildschwein ein Loch in deinen Rasen.</li></ul>'; }
+function earningRules(){ const sd=shutdown(); return '<ul><li><b>10 Taler</b> je 20 Minuten Aufgabenzeit, die du beim Planen festlegst (ohne Angabe 10), <b>5 mehr</b>, wenn du die Frist einhältst</li><li><b>Serienbonus</b> für die erste erledigte Aufgabe des Tages: ' + BONP + ' Taler extra an Tag 1 deiner <button type="button" class="link" data-act="streak">Lernserie</button>, an Tag 2 doppelt so viel, an Tag 7 schon ' + bonOf(7) + ' und danach jeden Tag 1,5-mal so viel wie am Tag davor. Ab ' + tsd(BONMAX) + ' Talern kommen jeden Tag ' + BONPL + ' dazu. Er kommt, sobald du auch ' + stkThr() + ' Minuten mit dem Timer gelernt hast.</li><li><b>' + STP + ' Taler</b> für jeden kleinen Schritt, den du abhakst, höchstens ' + STPMAX + '-mal je Aufgabe</li><li><b>' + CBP + ' Taler</b> Comeback-Bonus, wenn du nach einem verpassten Tag wieder lernst, und <b>' + CBG + ' Taler</b>, wenn du danach ' + CBN + ' Tage am Stück schaffst. Beides höchstens einmal in sieben Tagen.</li><li><b>10 Nachttaler</b> fürs weggelegte Handy ab ' + hm(sd - 60) + ', <b>15</b>, wenn es bis ' + hm(sd + 10) + ' weg ist. Einmal pro Abend, im Abendritual unter „Heute“. Damit kaufst du die <button type="button" class="link" data-act="tonight">Nachtschätze</button> und trägst Maulwurfshügel ab. Die gibt es, wenn das Handy nach der Abschaltzeit noch an war und du das unter „Handy“ prüfen lässt.</li><li><b>Nachtbonus</b> in Nachttalern, wenn das Handy mehrere Abende am Stück bis ' + hm(sd + 10) + ' weg ist: ' + BONP + ' am ersten Abend deiner <button type="button" class="link" data-act="nstreak">Nachtserie</button>, dann steigt er wie der Serienbonus.</li><li><b>Freundesserien</b> bringen pro gemeinsamem Tag ein Sammelstück und den doppelten Bonus der gleichen Serienstufe. An Tag 14 gibt es 7.000 Taler, danach täglich 1.000 mehr. Gemeinsame Nachtserien bringen genauso viele Nachttaler.</li><li><b>20 Taler</b> für jeden Tag unter deinem Social-Media-Plan, den du unter <button type="button" class="link" data-v="handy">Handy</button> einträgst. Darüber oder ohne Eintrag wühlt ein Wildschwein ein Loch in deinen Rasen.</li></ul>'; }
 function whyBody(a) { if(a.id==='w-earn')return earningRules(); return [...a.querySelectorAll('p')].map(p => '<p' + (p.classList.contains('src') ? ' class="src"' : '') + '>' + p.innerHTML + '</p>').join(''); }
 function whyInline(id) { const a = document.getElementById(id); return a ? '<div class="whyb"><h3>' + esc(a.querySelector('h4').textContent) + '</h3>' + whyBody(a) + '</div>' : ''; }
 function openWhy(id) {
@@ -12883,9 +12905,9 @@ let vzNews = [], vzTm = 0, vzDrawn = false;
 const vpNorm = a => (Array.isArray(a) ? a : []).slice(0, VPMAX).filter(e => Array.isArray(e) && vzOk(e[0]) && Number.isFinite(e[1]) && Number.isFinite(e[2])).map(e => [e[0], Math.max(0, Math.min(800, vpNum(e[1]))), Math.max(0, Math.min(460, vpNum(e[2])))]);
 function normVz(o) {
   const v = o.vz && typeof o.vz === 'object' ? o.vz : {}, ob = x => Object.entries(x && typeof x === 'object' && !Array.isArray(x) ? x : {}), int = (x, max) => Math.max(0, Math.min(max, Math.floor(+x || 0))), f = {}, g = {};
-  ob(v.f).slice(0, 90).forEach(([k, e]) => { if (/^[a-z0-9]{4,40}$/i.test(k) && e && okD(e.d)) f[k] = {d: e.d, n: int(e.n, 1e5)}; });
+  ob(v.f).forEach(([k, e]) => { if (/^(?:[a-z0-9]{4,40}|user:[a-z0-9-]{1,128})$/i.test(k) && e && okD(e.d)) f[k] = {d: e.d, n: int(e.n, 1e5)}; });
   ob(v.g).forEach(([r, e]) => { if (vzOk(+r) && Array.isArray(e) && int(e[0], 9999)) g[+r] = [int(e[0], 9999), okD(e[1]) ? e[1] : '', String(e[2] == null ? '' : e[2]).slice(0, 30)]; });
-  const fn = {}; ob(v.fn).slice(0, 90).forEach(([k, e]) => { if (/^[a-z0-9]{4,40}$/i.test(k) && e && okD(e.d)) fn[k] = {d: e.d, n: int(e.n, 1e5)}; });
+  const fn = {}; ob(v.fn).forEach(([k, e]) => { if (/^(?:[a-z0-9]{4,40}|user:[a-z0-9-]{1,128})$/i.test(k) && e && okD(e.d)) fn[k] = {d: e.d, n: int(e.n, 1e5)}; });
   o.vz = {f, fn, g, u: [...new Set((Array.isArray(v.u) ? v.u : []).map(Number))].filter(r => g[r]), s: +v.s === -1 ? -1 : g[+v.s] ? +v.s : 0, p: []};
   vpNorm(v.p).forEach(e => { if (g[e[0]] && o.vz.p.filter(k => k[0] === e[0]).length < g[e[0]][0]) o.vz.p.push(e); });
   return o;
@@ -12895,9 +12917,11 @@ function normVz(o) {
 function vzCheck() { const a = vzLauf(false), b = vzLauf(true); return a || b; }
 function vzLauf(nt) {
   const t = today(), f = nt ? S.vz.fn : S.vz.f, rec = id => (Object.prototype.hasOwnProperty.call(f, id) ? f[id] : null); let ch = false;
-  S.nbs.forEach(nb => {
+  const friends = seriesFriends();
+  friends.forEach(nb => {
     if (!(nt ? nb.ns : nb.ls) || !okD(nb.le)) return;
-    const r = rec(nb.id), lo = addD(nb.le, -100), end = nb.le < t ? nb.le : t; let d = r ? r.d : lo, n = r ? r.n : 0, got = [];
+    const min = nb.peer ? addD(sharedSince(), -1) : '', oldest = addD(nb.le, -100);
+    const r = rec(nb.id), lo = min > oldest ? min : oldest, end = nb.le < t ? nb.le : t; let d = r ? r.d : lo, n = r ? r.n : 0, got = [];
     if (d < lo) { d = lo; n = 0; }
     for (let k = addD(d, 1); k <= end; k = addD(k, 1)) {
       const a = nt ? nMe(k) : stkMe(k), b = nt ? nFr(nb, k) : stkFr(nb, k);
@@ -12911,10 +12935,12 @@ function vzLauf(nt) {
     got.forEach(q => {
       const k = vzRank(q[0], nt), e = S.vz.g[k]; S.vz.g[k] = [Math.min(9999, (e ? e[0] : 0) + 1), q[1], nb.n];
       if (!e) S.vz.u.push(k);
-      vzNews.push({r: k, n: q[0], d: q[1], w: nb.n, neu: !e});
+      const bonus = friendBonus(q[0]);
+      (nt ? earnN : earn)(bonus, (nt ? "Nachtserie" : "Lernserie") + " mit " + nb.n + " · " + (nt ? "Abend " : "Tag ") + q[0]);
+      vzNews.push({bonus, r: k, n: q[0], d: q[1], w: nb.n, neu: !e});
     });
   });
-  const ks = Object.keys(f); if (ks.length > 80) ks.filter(k => !S.nbs.some(nb => nb.id === k)).sort((a, b) => f[a].d.localeCompare(f[b].d)).slice(0, ks.length - 80).forEach(k => delete f[k]);
+  const ks = Object.keys(f); if (ks.length > 80) ks.filter(k => !k.startsWith("user:") && !friends.some(nb => nb.id === k)).sort((a, b) => f[a].d.localeCompare(f[b].d)).slice(0, ks.length - 80).forEach(k => delete f[k]);
   return ch;
 }
 // Vitrine neu zeichnen, ohne dass die Tastatur ihren Platz verliert
@@ -12930,12 +12956,12 @@ function vzTell() {
   const l = vzNews, p = l[0]; vzNews = [];
   if (view === 'haus' && ui.hv === 'vz') { if (l.some(q => !q.s)) vzRedraw(); if (l.length > 1) return; } // dort stehen sie schon mit „Neu“ im Fach
   if (l.length > 1) { toast(l.length + ' neue Sammelstücke aus ' + (new Set(l.map(q => q.w)).size > 1 || new Set(l.map(q => vzNt(q.r))).size > 1 ? 'euren gemeinsamen Serien.' : (vzNt(p.r) ? 'deiner Nachtserie mit ' : 'deiner Serie mit ') + p.w + '.'), 'Ansehen', () => goVz(l.every(q => vzNt(q.r)))); document.getElementById('toast').dataset.vz = '1'; }
-  else toast((p.neu ? 'Neues Sammelstück: ' + vzName(p.r) : 'Sammelstück: ' + vzName(p.r) + ', jetzt ' + S.vz.g[p.r][0] + '-mal') + (vzNt(p.r) ? '. Abend ' : '. Tag ') + p.n + ' mit ' + p.w + '.', 'Ansehen', () => vzOpen(p.r, p.neu));
+  else toast((p.neu ? 'Neues Sammelstück: ' + vzName(p.r) : 'Sammelstück: ' + vzName(p.r) + ', jetzt ' + S.vz.g[p.r][0] + '-mal') + (vzNt(p.r) ? '. Abend ' : '. Tag ') + p.n + ' mit ' + p.w + ' · +' + talK(p.bonus) + (vzNt(p.r) ? ' Nachttaler' : ' Taler'), 'Ansehen', () => vzOpen(p.r, p.neu));
 }
 // Zeile für die Feier: das beste Stück von heute, dazu die gemeinsamen Tage
 function vzCel(a) {
   const p = a[0]; if (!p) return '';
-  return '<div class="celvz">' + vzPic(p.r) + '<div><b>' + (p.neu ? 'Neues Sammelstück: ' : 'Sammelstück: ') + vzName(p.r) + '</b><p class="celfr">' + (vzNt(p.r) ? NMOON : FLAME) + '<span>' + (vzNt(p.r) ? (p.n === 1 ? 'Erster gemeinsamer Abend' : p.n + ' gemeinsame Abende') : p.n === 1 ? 'Erster gemeinsamer Tag' : p.n + ' gemeinsame Tage') + ' mit ' + esc(p.w) + '</span></p>' + (a.length > 1 ? '<span>Dazu ' + (a.length === 2 ? 'ein Stück mit ' + esc(a[1].w) : (a.length - 1) + ' weitere Stücke') + '</span>' : '') + '</div></div>';
+  return '<div class="celvz">' + vzPic(p.r) + '<div><b>' + (p.neu ? 'Neues Sammelstück: ' : 'Sammelstück: ') + vzName(p.r) + '</b><p class="celfr">' + (vzNt(p.r) ? NMOON : FLAME) + '<span>' + (vzNt(p.r) ? (p.n === 1 ? 'Erster gemeinsamer Abend' : p.n + ' gemeinsame Abende') : p.n === 1 ? 'Erster gemeinsamer Tag' : p.n + ' gemeinsame Tage') + ' mit ' + esc(p.w) + ' · +' + talK(p.bonus) + (vzNt(p.r) ? ' Nachttaler' : ' Taler') + '</span></p>' + (a.length > 1 ? '<span>Dazu ' + (a.length === 2 ? 'ein Stück mit ' + esc(a[1].w) : (a.length - 1) + ' weitere Stücke') + '</span>' : '') + '</div></div>';
 }
 const vzPlan = () => { if (vzNews.length && !vzTm) vzTm = setTimeout(vzTell, 700); };
 // die Stücke von heute für die Feier, das beste zuerst
@@ -13142,7 +13168,7 @@ function vpBar() {
 }
 function vpTray() {
   const own = vzOwn().reverse(), sh = vzShown();
-  return '<div class="vptray" id="vptray"><div class="vphd"><h3>Aus deiner Vitrine</h3><p>Tipp ein Stück an, dann stellt es sich ins Bild.' + (S.nbs.length ? ' Deine Freunde sehen es bei dir.' : '') + '</p>' + (S.vz.p.length > 1 ? '<button type="button" class="link" data-act="vpclear">Alle zurücklegen</button>' : '') + '</div><div class="vzcab vpcab"><div class="vzf"><ol class="vzs">' + own.map(r => {
+  return '<div class="vptray" id="vptray"><div class="vphd"><h3>Aus deiner Vitrine</h3><p>Tipp ein Stück an, dann stellt es sich ins Bild.' + (seriesFriends().length ? ' Deine Freunde sehen es bei dir.' : '') + '</p>' + (S.vz.p.length > 1 ? '<button type="button" class="link" data-act="vpclear">Alle zurücklegen</button>' : '') + '</div><div class="vzcab vpcab"><div class="vzf"><ol class="vzs">' + own.map(r => {
     const n = S.vz.g[r][0], c = vpCnt(r), h = inCnt('v' + r), f = n - c - h, on = ui.vp >= 0 && S.vz.p[ui.vp] && S.vz.p[ui.vp][0] === r;
     return '<li class="vzc on' + (vzNt(r) ? ' nz' : '') + (f < 1 ? ' out' : '') + (on ? ' sel' : '') + (r === sh && f > 0 ? ' sh' : '') + (c || (h && f < 1) ? ' at' : '') + '"><button type="button" data-act="vpput" data-r="' + r + '" title="' + vzName(r) + '">' + vzPic(r) + '<span class="vh">' + vzName(r) + (f < 1 && !c ? ', steht im Haus' : f < 1 ? (c > 1 ? ', alle ' + c + ' stehen' : ', steht') + ' beim Haus, auswählen' : (c ? ', ' + c + ' von ' + n + ' beim Haus' : r === sh ? ', auf dem Sockel' : '') + ', beim Haus aufstellen') + '</span>' + (f > 1 ? '<i class="vzx" aria-hidden="true">×' + f + '</i>' : '') + '</button><b class="vzn" aria-hidden="true">' + (c ? GTAB[0][3] : h && f < 1 ? inIc.sofa : (vzNt(r) ? NMOON : '') + vzTag(r)) + '</b></li>';
   }).join('') + '</ol></div></div></div>';
@@ -13251,9 +13277,9 @@ function vVitrine() {
   const cnt = own.filter(r => vzM(r) === m).length, tabs = sets.length > 1 || m ? '<div class="rvswitch vzsets" role="group" aria-label="Ausgabe">' + [0, 1, 2, 3].filter(k => k === 0 || sets.includes(k)).map(k => '<button type="button" data-act="vzset" data-m="' + k + '" aria-pressed="' + (k === m) + '">' + (k ? VZM[k][1] : 'Erste Runde') + ' <i>' + own.filter(r => vzM(r) === k).length + '/' + VZN + '</i></button>').join('') + '</div>' : '';
   const art = '<div class="rvswitch vzart" role="group" aria-label="Welche Serie">' + [0, 1].map(k => '<button type="button" data-act="vznt" data-nt="' + k + '" aria-pressed="' + (!!k === nt) + '">' + (k ? NMOON + 'Nachtserie' : FLAME + 'Lernserie') + ' <i>' + new Set(all.filter(r => vzNt(r) === !!k).map(vzI)).size + '/' + VZN + '</i>' + (nw.some(r => vzNt(r) === !!k) && !!k !== nt ? '<span class="vzpt"><span class="vh">neue Stücke</span></span>' : '') + '</button>').join('') + '</div>';
   const cab = '<section class="vzcab m' + m + (nt ? ' nz' : '') + '" aria-label="' + (nt ? 'Nachtstücke' : 'Sammelstücke') + (m ? ' ' + VZM[m][0] : '') + '">' + VZT.map((t, k) => '<div class="vzf" style="--tc:' + t[1] + '"><h3>' + t[0] + '</h3><ol class="vzs">' + [1, 2, 3, 4, 5, 6].map(i => cell((nt ? NZ0 : 0) + m * VZN + k * 6 + i)).join('') + '</ol></div>').join('') + '</section>';
-  const lead = own.length ? '' : nt ? '<p class="vzlead">Noch ist die Nachtvitrine leer. ' + (S.nbs.length ? 'Legt an einem Abend beide das Handy rechtzeitig weg, dann liegt hier euer erstes Stück.' : 'Hol zuerst einen Freund in deine Nachbarschaft. Legt ihr am selben Abend beide das Handy rechtzeitig weg, liegt hier euer erstes Stück.') + '</p>' : '<p class="vzlead">Noch ist alles leer. ' + (S.nbs.length ? 'Lernt an einem Tag beide mindestens ' + stkThr() + ' Minuten mit dem Timer, dann liegt hier euer erstes Stück.' : 'Hol zuerst einen Freund in deine Nachbarschaft. Lernt ihr am selben Tag, liegt hier euer erstes Stück.') + '</p>';
+  const lead = own.length ? '' : nt ? '<p class="vzlead">Noch ist die Nachtvitrine leer. ' + (seriesFriends().length ? 'Legt an einem Abend beide das Handy rechtzeitig weg, dann liegt hier euer erstes Stück.' : 'Verbinde dich zuerst unter „Freunde“. Legt ihr am selben Abend beide das Handy rechtzeitig weg, liegt hier euer erstes Stück.') + '</p>' : '<p class="vzlead">Noch ist alles leer. ' + (seriesFriends().length ? 'Lernt an einem Tag beide mindestens ' + stkThr() + ' Minuten mit dem Timer, dann liegt hier euer erstes Stück.' : 'Verbinde dich zuerst unter „Freunde“. Lernt ihr am selben Tag, liegt hier euer erstes Stück.') + '</p>';
   const fr = '<section class="card vzfr"><h2>' + (nt ? 'Eure gemeinsamen Nachtserien' : 'Eure gemeinsamen Serien') + '</h2>' + (nt ? nfrList() : frList()) + '</section>';
-  const how = nt ? nHow() : '<section class="card earn vzhow"><div class="earnh"><h2>So füllt sich die Vitrine</h2>' + whyBtn('w-streak', 'Warum gemeinsam?') + '</div><ul><li><b>Ein Stück pro gemeinsamem Tag.</b> Es zählt, wenn du und dein Freund am selben Tag beide mindestens ' + stkThr() + ' Minuten mit dem Timer gelernt habt. Ihr bekommt es beide.</li><li><b>Jeden Tag ein schöneres.</b> Tag 1 eurer Serie bringt einen Kieselstein. Was an Tag ' + VZN + ' wartet, seht ihr erst dort.</li><li><b>Reißt die Serie,</b> geht es wieder bei Tag 1 los. Deine Stücke bleiben, doppelte werden gezählt. Ein Serienschutz hält die Serie, bringt aber kein Stück.</li><li><b>Ab Tag ' + (VZN + 1) + '</b> kommen alle Stücke noch einmal aus Gold, ab Tag ' + (2 * VZN + 1) + ' aus Kristall und ab Tag ' + (3 * VZN + 1) + ' aus Sternenlicht.</li><li><b>Stell sie beim Haus auf.</b> Jedes Stück darf ins Bild von deinem Grundstück, doppelte auch mehrmals. Deine Freunde sehen sie dort. Oder stell sie drinnen in ein Zimmer, dort siehst nur du sie.</li></ul></section>';
+  const how = nt ? nHow() : '<section class="card earn vzhow"><div class="earnh"><h2>So füllt sich die Vitrine</h2>' + whyBtn('w-streak', 'Warum gemeinsam?') + '</div><ul><li><b>Ein Stück pro gemeinsamem Tag.</b> Es zählt, wenn du und dein Freund am selben Tag beide mindestens ' + stkThr() + ' Minuten mit dem Timer gelernt habt. Ihr bekommt beide zusätzlich den doppelten Serienbonus in Talern. An Tag 14 gibt es 7.000, danach jeden Tag 1.000 mehr.</li><li><b>Jeden Tag ein schöneres.</b> Tag 1 eurer Serie bringt einen Kieselstein. Was an Tag ' + VZN + ' wartet, seht ihr erst dort.</li><li><b>Reißt die Serie,</b> geht es wieder bei Tag 1 los. Deine Stücke bleiben, doppelte werden gezählt. Ein Serienschutz hält die Serie, bringt aber kein Stück.</li><li><b>Ab Tag ' + (VZN + 1) + '</b> kommen alle Stücke noch einmal aus Gold, ab Tag ' + (2 * VZN + 1) + ' aus Kristall und ab Tag ' + (3 * VZN + 1) + ' aus Sternenlicht.</li><li><b>Stell sie beim Haus auf.</b> Jedes Stück darf ins Bild von deinem Grundstück, doppelte auch mehrmals. Deine Freunde sehen sie dort. Oder stell sie drinnen in ein Zimmer, dort siehst nur du sie.</li></ul></section>';
   return {top: '<div class="gsprog"><h2>' + (nt ? 'Deine Nachtvitrine' : 'Deine Vitrine') + '</h2><div class="pbar" role="progressbar" aria-label="Gefundene Sammelstücke" aria-valuemin="0" aria-valuemax="' + VZN + '" aria-valuenow="' + cnt + '"><i style="width:' + Math.round(cnt / VZN * 100) + '%"></i></div><p class="prow">' + cnt + ' von ' + VZN + ' Stücken' + (m ? ' ' + VZM[m][0] : '') + '</p></div>', body: art + (tabs || own.length ? '<div class="vztop">' + tabs + (own.length ? '<button type="button" class="btn vpgo" data-act="vpgo">' + GTAB[0][3] + '<span>Beim Haus aufstellen</span></button>' : '') + '</div>' : '') + lead + cab + '<div class="haus vzbelow"><div class="plotcol">' + fr + '</div><div class="shop">' + how + '</div></div>'};
 }
 // Chronik: erledigte Aufgaben mit Zeitpunkt, Talern und erfasster Lernzeit
@@ -13348,21 +13374,173 @@ function nbCard(nb, i) {
 }
 function nbStkHtml(nb) {
   const k = nbStk(nb); if (!k) return '';
-  return '<div class="nbstk' + (k.n ? ' on' : '') + '">' + FLAME + '<p><b>' + tage(k.n) + ' gemeinsame Serie.</b> ' + esc(k.txt) + (faOf(nb) ? ' ' + faBtn(nb, 'link') : '') + (nb.sn != null ? '<span class="mute small"> ' + esc(nb.n) + ' allein: ' + tage(nb.sn) + ' am Stück.</span>' : '') + '</p>' + vzTrack(k) + '</div>';
+  return '<div class="nbstk' + (k.n ? ' on' : '') + '">' + FLAME + '<p><b>' + tage(k.n) + ' gemeinsame Serie.</b> ' + esc(k.txt) + (faOf(nb) ? ' ' + faBtn(nb, 'link') : '') + (nb.sn != null ? '<span class="mute small"> ' + esc(nb.n) + ' allein: ' + tage(nb.sn) + ' am Stück.</span>' : '') + '</p>' + friendBonusLabel(k,false) + vzTrack(k) + '</div>';
+}
+// Derselbe Tageszähler wie bei den Sammelstücken, getrennt je Freund und Währung.
+function friendBonus(n) {
+  return n >= 14 ? 7000 + (n - 14) * 1000 : 2 * bonOf(n);
+}
+function friendBonusLabel(k, night) {
+  if (!k || k.st) return '';
+  const n = k.n + (k.on ? 0 : 1);
+  return '<span class="fr-amount">' + (k.on ? 'Heute erreicht' : 'Nächster Bonus') +
+    ' · +' + talK(friendBonus(n)) + (night ? ' Nachttaler' : ' Taler') + '</span>';
+}
+function sharedSince() {
+  return S.friendSeries?.uid === AC.session?.uid && okD(S.friendSeries?.since) ? S.friendSeries.since : '';
+}
+// Nur Status ab der Freigabe. Keine Aufgaben, Uhrzeiten oder Kalenderdaten.
+function sharedProgress() {
+  const since = sharedSince(), le = today();
+  if (!since || since > le) return {};
+  const length = Math.min(100, 1 + Math.round((pYmd(le) - pYmd(since)) / 864e5));
+  return {le, ls:lsStr().slice(0,length), ns:nsStr().slice(0,length)};
+}
+function seriesFriends() {
+  const s = AC.session;
+  if (!s?.pics || !sharedSince() || !acCurrent(s) || AC.conflict) return S.nbs;
+  return S.nbs.concat([...s.pics.values()].filter(nb => nb?.ls && nb.ns && nb.le));
+}
+function friendSettings() {
+  const enabled = sharedSince();
+  return '<section class="fr-options"><div><h3>Gemeinsame Serien</h3>' +
+    '<p class="small">Für jeden gemeinsamen Lerntag und Abend bekommt ihr je ein Sammelstück und den doppelten Einzelbonus in Talern oder Nachttalern. Ab 7.000 steigt er je Freundschaft um 1.000 pro weiterem Tag.</p>' +
+    '<p class="small mute">Wenn ihr beide mitmacht, zählen eure Serien ab der Freigabe. Alle bestätigten Freunde sehen für bis zu 100 Tage, ob Lernen und Handyweglegen geklappt haben. Auch geschützte Lerntage sind erkennbar. Aufgaben und Uhrzeiten bleiben privat.</p></div>' +
+    '<button type="button" class="btn '+(enabled?'ghost':'pri')+'" data-act="fr-series">'+(enabled?'Freigabe beenden':'Serien aktivieren')+'</button></section>' + pokeSettings();
+}
+function friendRows(nb, peer) {
+  const active = sharedSince() && nb?.ls && nb.ns && nb.le;
+  const rows = [false,true].map(night => {
+    const k = active ? (night ? nbNst(nb) : nbStk(nb)) : null;
+    const label = night ? 'Nachtserie' : 'Lernserie';
+    const done = nb?.le === today() && (night ? nb.ns?.[0] === '1' : ['1','2'].includes(nb.ls?.[0]));
+    const count = k ? ' · ' + (night ? abende(k.n) : tage(k.n)) : '';
+    return '<div class="fr-run'+(night?' night':'')+'"><div>'+(night?NMOON:FLAME)+'<b>'+label+count+'</b></div>' +
+      (k ? '<p class="small">'+esc(k.txt)+'</p>'+friendBonusLabel(k,night) : '') +
+      (done ? '' : pokeButton(peer,night,nb?.n))+'</div>';
+  }).join('');
+  return '<div class="fr-runs">'+(!active ? '<p class="small mute">'+(sharedSince()?'Dein Gegenüber hat noch keine Serien freigegeben.':'Aktiviere gemeinsame Serien, um zusammen Boni zu sammeln.')+'</p>' : '')+rows+'</div>';
+}
+// Im geteilten Grundstück stehen keine Empfängernamen oder fremden Konto-IDs.
+// Die Tagesmarke ist pro Richtung und Serie eindeutig. Zugriff auf das Grundstück
+// haben wie bisher nur bestätigte Freunde.
+async function pokeTag(from, to, day, night) {
+  const bytes = new TextEncoder().encode(JSON.stringify(['PlayDo',from,to,day,night]));
+  const hash = await crypto.subtle.digest('SHA-256',bytes);
+  return Array.from(new Uint8Array(hash,0,16), b => b.toString(16).padStart(2,'0')).join('');
+}
+function recentPokes(list) {
+  const t = today(), y = addD(t,-1);
+  return (Array.isArray(list) ? list : []).filter(p => p && (p.d === t || p.d === y) && /^[a-f0-9]{32}$/.test(p.tag)).slice(-160);
+}
+function outgoingPokes() {
+  return recentPokes(S.pokes).map(({d,tag}) => ({d,tag}));
+}
+function pokeSettings() {
+  const supported = window.isSecureContext && 'Notification' in window;
+  const on = supported && Notification.permission === 'granted' && S.pokeAlerts;
+  return '<div class="fr-options"><div><h3>Anstupser</h3><p class="small mute">Du kannst jeden Freund einmal pro Serie und Tag erinnern. Anstupser erscheinen in PlayDo auch beim nächsten Öffnen bis zum Folgetag.' +
+    (supported ? ' Browserhinweise funktionieren bei geöffnetem PlayDo.' : '') + '</p></div>' +
+    (supported ? '<button class="btn ghost" type="button" data-act="fr-alerts">'+(on?'Browserhinweise aus':'Browserhinweise aktivieren')+'</button>' : '')+'</div>';
+}
+function pokeButton(peer,night,name) {
+  const sent = recentPokes(S.pokes).some(p => p.d === today() && p.to === peer && p.night === night);
+  return '<button type="button" class="btn fr-poke" data-act="fr-poke" data-peer="'+esc(peer)+'" data-night="'+Number(night)+'" aria-label="'+esc(name||'Freund')+' für die '+(night?'Nachtserie':'Lernserie')+' anstupsen"'+(sent?' disabled':'')+'>'+(sent?'Angestupst ✓':'Anstupsen')+'</button>';
+}
+async function pokeAction(s,b,act) {
+  if (act === 'read') {
+    S.pokeRead = recentPokes(S.pokeRead).concat(unreadPokes().map(({d,tag})=>({d,tag})));
+    save(); friendPaint(s); return;
+  }
+  if (act === 'alerts') {
+    if (Notification.permission !== 'granted' && await Notification.requestPermission() !== 'granted') {
+      toast('Browserhinweise sind blockiert. Anstupser siehst du weiterhin in PlayDo.');return;
+    }
+    if (!acCurrent(s)) return;
+    S.pokeAlerts = !S.pokeAlerts;
+    save(); friendPaint(s);return;
+  }
+  if (!s.handle || AC.conflict || !navigator.onLine) return toast('Bitte prüfe deine Verbindung und Kontosynchronisierung.');
+  if (act === 'series') {
+    S.friendSeries = sharedSince() ? null : {uid:s.uid,since:today()};
+    save(); render();
+    return;
+  }
+  const to = b.dataset.peer, night = b.dataset.night === '1', d = today();
+  const tag = await pokeTag(s.uid,to,d,night);
+  if (!acCurrent(s) || !s.links.some(x=>x.accepted && (x.sender===to||x.recipient===to))) return;
+  const list = recentPokes(S.pokes);
+  if (list.length >= 160) return toast('Du hast das Limit für Anstupser erreicht.');
+  if (list.some(p=>p.tag===tag)) return;
+  S.pokes = [...list,{d,tag,to,night}];
+  save();
+  if (b.closest('#dlg')) closeDlg();
+  if (view==='haus' && ui.hv==='vz') render();
+  friendPaint(s);
+  const ok = await acFlush(s);
+  if (!acCurrent(s)) return;
+  const published = ok && await friendPublish(s);
+  if (acCurrent(s)) toast(published?'Anstupser gesendet.':'Versand noch nicht bestätigt. Bitte Synchronisierung prüfen.');
+}
+function unreadPokes() {
+  const s = AC.session, read = new Set(recentPokes(S?.pokeRead).map(p=>p.tag));
+  if (!s?.pics || !acCurrent(s)) return [];
+  return [...s.pics.values()].flatMap(nb=>recentPokes(nb?.inbox)).filter(p=>!read.has(p.tag));
+}
+function paintInbox() {
+  const el = g$('friend-inbox');
+  if (!el) return;
+  const messages = unreadPokes();
+  const html = messages.length ? '<aside class="fr-inbox"><div>'+messages.map(p=>'<p>'+(p.night?NMOON:FLAME)+'<span>'+esc(p.body)+(p.d===today()?'':' (gestern)')+'</span></p>').join('')+'</div><button type="button" class="btn ghost" data-act="fr-read">Gelesen</button></aside>' : '';
+  if (el.innerHTML !== html) el.innerHTML = html;
+}
+async function notifyPoke(body,tag) {
+  try {
+    const note = new Notification('PlayDo',{body,tag});
+    note.onclick = () => {window.focus();note.close();};
+  } catch {
+    // Mobile Browser benötigen für Systemhinweise oft einen Service Worker.
+    if (!navigator.serviceWorker) return;
+    await navigator.serviceWorker.register('./playdo-notifications.js');
+    const worker = await navigator.serviceWorker.ready;
+    await worker.showNotification('PlayDo',{body,tag});
+  }
+}
+async function receivePokes(s,nb,pokes) {
+  const list = recentPokes(pokes), inbox = [];
+  for (const d of new Set(list.map(p=>p.d))) {
+    for (const night of [false,true]) {
+      const tag = await pokeTag(nb.peer,s.uid,d,night);
+      if (!acCurrent(s) || s.pics.get(nb.peer)!==nb) return;
+      if (!list.some(p=>p.tag===tag)) continue;
+      const body = nb.n+' hat dich für eure '+(night?'Nachtserie':'Lernserie')+' angestupst.';
+      inbox.push({tag,d,night,body});
+      if (s.notified.has(tag) || recentPokes(S.pokeRead).some(p=>p.tag===tag)) continue;
+      s.notified.add(tag);
+      if (S.pokeAlerts && window.Notification?.permission === 'granted') {
+        notifyPoke(body,tag).catch(()=>{ /* Der Hinweis bleibt in PlayDo sichtbar. */ });
+      }
+    }
+  }
+  if (acCurrent(s) && s.pics.get(nb.peer)===nb) {nb.inbox=inbox;friendPaint(s);}
 }
 // Freiwillige, kontogebundene Freundschaften. Namen sind exakt abrufbar, die Liste ist privat.
-const friendCount=()=>AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0;
+const friendCount=()=>(AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0)+unreadPokes().length;
 function friendPlot(){
   const p=S.plot, own=Object.keys(p.own).filter(k=>ITEM[k]&&!NBNEU.includes(k)||/^(wall|roof)-/.test(k));
-  return JSON.stringify({k:'ptg',v:1,id:AC.user.uid,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p});
+  return JSON.stringify({k:'ptg',v:1,id:AC.user.uid,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p,...sharedProgress(),pokes:outgoingPokes()});
 }
 function friendPublish(s){
   if(!acCurrent(s)||!s.handle||AC.conflict||s.dirty)return;
   const plot=friendPlot();
-  if(s.plotKey===plot)return;
+  if(s.plotKey===plot)return s.plotWrite || true;
   s.plotKey=plot;
   const {F,db}=AC.core;
-  F.setDoc(F.doc(db,'friendPlots',s.uid),{plot}).catch(()=>{s.plotKey='';if(acCurrent(s))toast('Grundstück konnte nicht aktualisiert werden.');});
+  return s.plotWrite=F.setDoc(F.doc(db,'friendPlots',s.uid),{plot}).then(()=>true).catch(()=>{
+    if(s.plotKey===plot)s.plotKey='';
+    if(acCurrent(s))toast('Grundstück konnte nicht aktualisiert werden.');
+    return false;
+  });
 }
 function friendPanel(){
   const s=AC.session;
@@ -13373,18 +13551,20 @@ function friendPanel(){
   const pending=links.filter(x=>!x.accepted), requests=pending.filter(x=>x.recipient===s.uid), sent=pending.filter(x=>x.sender===s.uid);
   const cards=links.filter(x=>x.accepted).map((x,i)=>{
     const peer=x.sender===s.uid?x.recipient:x.sender, nb=s.pics.get(peer);
-    return '<article class="card nbcard">'+(nb?nbPic(nb,'friend'+i,peer,'@'+(x.sender===s.uid?x.toName:x.fromName)):'<p class="mute">'+(s.pics.has(peer)?'Grundstück ist gerade nicht verfügbar.':'Grundstück wird geladen …')+'</p>')+line(x,[['remove','Freund entfernen']])+'</article>';
+    return '<article class="card nbcard">'+(nb?nbPic(nb,'friend'+i,peer,'@'+(x.sender===s.uid?x.toName:x.fromName)):'<p class="mute">'+(s.pics.has(peer)?'Grundstück ist gerade nicht verfügbar.':'Grundstück wird geladen …')+'</p>')+line(x,[['remove','Freund entfernen']])+friendRows(nb,peer)+'</article>';
   });
   return '<section class="card friends"><h2>'+(me?'Freund hinzufügen':'Dein Benutzername')+'</h2>'+
     '<p class="mute">'+(me?'Du bist <b>@'+esc(me)+'</b>. Gib den genauen Benutzernamen ein.':'Wähle einmalig einen eindeutigen Namen mit 3 bis 20 Zeichen. Beginne mit einem Buchstaben und nutze a–z, Zahlen oder _. Die bisherige Live-ID wird dadurch deaktiviert.')+'</p>'+
     '<div class="frline"><input id="fr-name" aria-label="'+(me?'Benutzername des Freundes':'Dein Benutzername')+'" maxlength="21" placeholder="@alex" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn pri" type="button" data-act="fr-'+(me?'send':'claim')+'">'+(me?'Anfrage senden':'Namen reservieren')+'</button></div>'+
     '<p class="small mute">Nach dem Annehmen seht ihr gegenseitig eure Grundstücke und ausgestellten Sammelstücke. Aufgaben und Chronik bleiben privat.</p>'+
+    (me?friendSettings():'')+
     (requests.length?'<h3>Erhaltene Anfragen</h3>'+requests.map(x=>line(x,[['accept','Annehmen'],['decline','Ablehnen']])).join(''):'')+
     (sent.length?'<h3>Gesendete Anfragen</h3>'+sent.map(x=>line(x,[['cancel','Zurückziehen']])).join(''):'')+'</section>'+
     (cards.length?'<h2 class="sec">Deine Freunde <span class="n">'+cards.length+'</span></h2><div class="nbgrid">'+cards.join('')+'</div>':'');
 }
 function friendPaint(s){
   if(!acCurrent(s))return;
+  paintInbox();
   const badge=g$('fr-badge');
   if(badge){badge.hidden=!friendCount();badge.textContent=friendCount()||'';}
   const el=g$('friend-panel');if(!el)return;
@@ -13396,7 +13576,7 @@ function friendPaint(s){
 }
 function friendBoot(s){
   const {F,db}=AC.core;
-  s.pics=new Map();s.watch=new Map();s.links=[];s.sender=[];s.recipient=[];
+  s.notified=new Set();s.pics=new Map();s.watch=new Map();s.links=[];s.sender=[];s.recipient=[];
   const fail=()=>{s.friendError=true;friendPaint(s);};
   s.off.push(()=>{for(const stop of s.watch.values())stop();});
   s.off.push(F.onSnapshot(F.doc(db,'members',s.uid),{includeMetadataChanges:true},doc=>{
@@ -13421,9 +13601,18 @@ function friendBoot(s){
         s.watch.set(id,F.onSnapshot(F.doc(db,'friendPlots',id),{includeMetadataChanges:true},doc=>{
           if(!acCurrent(s)||!s.watch.has(id)||doc.metadata.fromCache)return;
           try{
-            const nb=normNbOne({...JSON.parse(doc.data().plot),id:id.replace(/[^a-z0-9]/gi,'').slice(0,40)});
-            if(!nb)return clear();
-            nb.n='Grundstück eines Freundes';s.pics.set(id,nb);friendPaint(s);
+            const raw=JSON.parse(doc.data().plot);
+            const nb=normNbOne({...raw,id:'friend'});
+            const row=s.links.find(x=>x.accepted&&(x.sender===id||x.recipient===id));
+            if(!nb||!row)return clear();
+            nb.id='user:'+id;nb.peer=id;nb.n='@'+(row.sender===id?row.fromName:row.toName);
+            nb.inbox=s.pics.get(id)?.inbox||[];
+            s.pics.set(id,nb);
+            if(vzCheck()){save();renderCoins();vzTab();vzPlan();}
+            friendPaint(s);
+            if(raw.pokes?.length || nb.inbox.length) receivePokes(s,nb,raw.pokes).catch(()=>{
+              if(acCurrent(s))toast('Anstupser konnten nicht geladen werden.');
+            });
           }catch(e){clear(e);}
         },clear));
       }
@@ -13436,6 +13625,7 @@ async function friendAction(b){
   const {F,db}=AC.core,act=b.dataset.act.slice(3),input=g$('fr-name'),name=input?.value.trim().toLowerCase().replace(/^@/,'');
   s.friendBusy=true;b.disabled=true;
   try{
+    if(['poke','alerts','read','series'].includes(act))return await pokeAction(s,b,act);
     if(act==='claim'||act==='send'){
       if(!/^[a-z][a-z0-9_]{2,19}$/.test(name)){toast('Nutze 3–20 Zeichen, beginnend mit a–z.');input?.focus();return;}
       const ref=F.doc(db,'handles',name);
@@ -13910,7 +14100,7 @@ function renderStk() {
 }
 // Gemeinsame Serie mit einem Nachbarn: Tage, an denen ihr beide gelernt habt, bis heute oder gestern
 const stkMe = k => (lday(k) ? '1' : frozen(k) || calOffS(k) ? '2' : '0');
-const stkFr = (nb, k) => { const i = Math.round((pYmd(nb.le) - pYmd(k)) / 864e5); return i >= 0 && i < nb.ls.length ? nb.ls[i] : '0'; };
+const stkFr = (nb, k) => { if (nb.peer && k < sharedSince()) return '0'; const i = Math.round((pYmd(nb.le) - pYmd(k)) / 864e5); return i >= 0 && i < nb.ls.length ? nb.ls[i] : '0'; };
 function nbStk(nb) {
   if (!nb.ls || !okD(nb.le)) return null;
   const t = today(), y = addD(t, -1), fr = k => stkFr(nb, k), me = stkMe, both = k => me(k) === '1' && fr(k) === '1', kept = k => me(k) !== '0' && fr(k) !== '0', rec = vzRec(nb.id);
@@ -13921,7 +14111,8 @@ function nbStk(nb) {
   n = Math.max(n, all);
   const meOn = lday(t), frOn = !stale && fr(t) === '1';
   let txt;
-  if (stale) txt = 'Stand vom ' + dLabel(nb.le) + '. Neuere Tage zeigt ' + (nb.lid ? 'die Live-Verbindung, sobald ' + nb.n + ' PlayDo wieder öffnet.' : 'erst ein neuer Code.');
+  if (stale && nb.peer) txt = 'Stand vom ' + dLabel(nb.le) + '. Wartet auf Aktualisierung.';
+  else if (stale) txt = 'Stand vom ' + dLabel(nb.le) + '. Neuere Tage zeigt ' + (nb.lid ? 'die Live-Verbindung, sobald ' + nb.n + ' PlayDo wieder öffnet.' : 'erst ein neuer Code.');
   else if (!n) txt = 'Lernt beide am selben Tag, dann startet eure Serie.';
   else if (meOn && frOn) txt = 'Heute habt ihr beide gelernt.';
   else txt = 'Heute noch offen bei ' + (!meOn && !frOn ? 'euch beiden' : !meOn ? 'dir' : nb.n) + '.';
@@ -13929,8 +14120,8 @@ function nbStk(nb) {
 }
 const tage = n => n + (n === 1 ? ' Tag' : ' Tage');
 function frList() {
-  if (!S.nbs.length) return '<p class="small mute">Füg unter „Grundstück“ bei „Freunde“ die Codes deiner Freunde ein. Dann seht ihr hier, wie viele Tage am Stück ihr beide gelernt habt, und bekommt für jeden davon ein Sammelstück.</p><p><button type="button" class="btn" data-act="tonb">Zu Freunden</button></p>';
-  return '<ul class="frl">' + S.nbs.map(nb => { const k = nbStk(nb); return '<li class="' + (k && k.n ? 'on' : '') + '">' + FLAME + '<span class="fn">' + esc(nb.n) + '</span><b>' + (k ? tage(k.n) : '') + '</b><span class="fs">' + esc(k ? k.txt : 'Für eure Serie braucht ' + nb.n + ' die neue Version und einen neuen Code.') + '</span>' + faBtn(nb, 'btn frbt') + (k ? vzTrack(k) : '') + '</li>'; }).join('') + '</ul>';
+  if (!seriesFriends().length) return '<p class="small mute">Füg unter „Grundstück“ bei „Freunde“ Freunde hinzu. Dann seht ihr hier, wie viele Tage am Stück ihr beide gelernt habt, und bekommt für jeden davon ein Sammelstück und Taler.</p><p><button type="button" class="btn" data-act="tonb">Zu Freunden</button></p>';
+  return '<ul class="frl">' + seriesFriends().map(nb => { const k = nbStk(nb); return '<li class="' + (k && k.n ? 'on' : '') + '">' + FLAME + '<span class="fn">' + esc(nb.n) + '</span><b>' + (k ? tage(k.n) : '') + '</b><span class="fs">' + esc(k ? k.txt : 'Für eure Serie braucht ' + nb.n + ' die neue Version und einen neuen Code.') + '</span>' + friendBonusLabel(k,false) + (nb.peer ? (stkFr(nb,today())==='0' ? pokeButton(nb.peer,false,nb.n) : '') : faBtn(nb, 'btn frbt')) + (k ? vzTrack(k) : '') + '</li>'; }).join('') + '</ul>';
 }
 function stkWeek() {
   const t = today(), m = monOf(t), lab = {fut: 'kommt noch', ok: 'gelernt', frz: 'Serienschutz eingesetzt', off: 'ganztägiger Termin, Serie pausiert', open: 'heute noch offen', miss: 'nicht gelernt'};
@@ -13946,7 +14137,7 @@ function openStreak(focusSel) {
   dlg('<p class="kick">Lernserie</p><div class="stkhero' + (on ? ' on' : '') + '">' + FLAME + '<div><h2 id="dlg-h">' + (neu ? 'Bereit für den Neustart' : tage(n) + ' am Stück') + '</h2><p>' + esc(td) + '</p></div></div>' + stkWeek() + '<p class="celre"><button type="button" class="link" data-act="celre">' + (on && st.cel === t ? 'Feier noch einmal ansehen' : 'Animation ansehen') + '</button></p>' +
     '<p class="mute small">' + (best > n ? 'Deine längste Serie: ' + tage(best) + '. ' : n > 1 ? 'Das ist deine längste Serie bisher. ' : '') + 'Ein Tag zählt, sobald du an ihm mindestens ' + thr + ' Minuten mit dem Timer gelernt hast. Er beginnt mit deiner Aufstehzeit um ' + esc(S.set.wake) + '. Ganztägige Termine, die du vorher in den Kalender einträgst, unterbrechen die Serie nicht.</p>' +
     cbSec() + bonSec() + nSec() + '<section class="stksec"><h3>Serienschutz</h3><p class="small">Verpasst du einen Tag, rettet ein Serienschutz deine Serie. Er wird dann von selbst eingesetzt. Du kannst zwei auf Vorrat haben. Reißt die Serie doch, gibt es für den Neustart ' + CBP + ' Taler, höchstens einmal in sieben Tagen.</p><div class="frzrow"><span class="frzn">' + shields + st.frz + ' von ' + FRZMAX + ' auf Vorrat</span>' + (st.frz < FRZMAX ? '<button type="button" class="btn" data-act="frzbuy">' + COIN + 'Für ' + FRZP + ' Taler kaufen</button>' : '') + '</div>' + (st.fd.length ? '<p class="mute small">Zuletzt eingesetzt am ' + dLabel(st.fd[st.fd.length - 1]) + '.</p>' : '') + '</section>' +
-    '<section class="stksec"><h3>Freundesserien</h3>' + (S.nbs.length ? '<p class="small">Für jeden Tag, an dem ihr beide lernt, bekommt ihr ein Stück in eure <button type="button" class="link" data-act="vzgo">Vitrine</button>. Je länger die Serie läuft, desto schöner wird es.</p>' : '') + frList() + '</section>' +
+    '<section class="stksec"><h3>Freundesserien</h3>' + (seriesFriends().length ? '<p class="small">Für jeden Tag, an dem ihr beide lernt, bekommt ihr ein Stück in eure <button type="button" class="link" data-act="vzgo">Vitrine</button>. Dazu gibt es den doppelten Serienbonus in Talern. Ab 7.000 steigt er jeden weiteren Lerntag um 1.000.</p>' : '') + frList() + '</section>' +
     '<div class="dacts"><button type="button" class="btn pri" data-act="close">Schließen</button>' + whyBtn('w-streak', 'Warum eine Serie?') + '</div>');
   const f = (focusSel && document.querySelector('#dlg ' + focusSel)) || document.querySelector('#dlg [data-act=close]'); if (f) f.focus({preventScroll: !focusSel}); if (!focusSel) g$('dlg').scrollTop = 0;
 }
@@ -14188,7 +14379,7 @@ function celebrate(n, b0, o) {
   const bi = bonInfo(), vz = re ? o.vz : vzTake(); celFx = (o && o.c) || 0;
   if (!re) ui.celR = {d: t, b0, cb: o && o.cb, vz};
   const thr = stkThr(), ms = MILES.includes(n), rec = n >= 3 && n > (b0 || 0);
-  const fr = S.nbs.map(nb => [nb, nbStk(nb)]).filter(p => p[1] && p[1].on && p[1].n > 0).sort((a, b) => b[1].n - a[1].n);
+  const fr = seriesFriends().map(nb => [nb, nbStk(nb)]).filter(p => p[1] && p[1].on && p[1].n > 0).sort((a, b) => b[1].n - a[1].n);
   const cb = o && o.cb, neu = n === 1 && !vs && cbInfo().re, goal = !!cb && cb.k === 'g';
   const head = neu ? 'Wieder dabei!' : vs && da === 1 ? '<span class="vh">1 </span>Tag geschafft!' : n === 1 ? 'Deine Lernserie startet!' : '<span class="vh">' + n + ' </span>Tage am Stück!';
   const nx = MILES.find(m => m > n);
@@ -14291,7 +14482,7 @@ const celZiel = el => el.querySelector('.stkweek .today.ok .dot') || [...el.quer
 // --- Gemeinsame Nachtserie mit Nachbarn (v70): Abende, an denen beide das Handy rechtzeitig weggelegt haben. Aufgebaut wie die Freundesserie,
 // aber ohne Serienschutz und ohne freie Tage. Geteilt wird nur ns: 1 rechtzeitig, 0 nicht, Stelle 0 ist heute. Keine Uhrzeiten.
 const nMe = k => (nOk(k) ? '1' : '0');
-const nFr = (nb, k) => { const i = Math.round((pYmd(nb.le) - pYmd(k)) / 864e5); return i >= 0 && i < nb.ns.length ? nb.ns[i] : '0'; };
+const nFr = (nb, k) => { if (nb.peer && k < sharedSince()) return '0'; const i = Math.round((pYmd(nb.le) - pYmd(k)) / 864e5); return i >= 0 && i < nb.ns.length ? nb.ns[i] : '0'; };
 function nsStr() { const t = today(); let r = ''; for (let i = 0; i < 100; i++) r += nMe(addD(t, -i)); return r.replace(/0+$/, '') || '0'; }
 function nbNst(nb) {
   if (!nb.ns || !okD(nb.le)) return null;
@@ -14300,23 +14491,23 @@ function nbNst(nb) {
   for (let i = 0; i < 400; i++) { if (rec && k === rec.d) all = n + rec.n; if (!both(k)) break; n++; k = addD(k, -1); }
   n = Math.max(n, all);
   const me = nOk(t), fr = !stale && nFr(nb, t) === '1', zu = !me && nInfo().zu;
-  const txt = stale ? 'Stand vom ' + dLabel(nb.le) + '. Neuere Abende zeigt ' + (nb.lid ? 'die Live-Verbindung, sobald ' + nb.n + ' PlayDo wieder öffnet.' : 'erst ein neuer Code.')
+  const txt = stale && nb.peer ? 'Stand vom ' + dLabel(nb.le) + '. Wartet auf Aktualisierung.' : stale ? 'Stand vom ' + dLabel(nb.le) + '. Neuere Abende zeigt ' + (nb.lid ? 'die Live-Verbindung, sobald ' + nb.n + ' PlayDo wieder öffnet.' : 'erst ein neuer Code.')
     : me && fr ? 'Heute habt ihr beide das Handy rechtzeitig weggelegt.' : zu ? 'Bei dir war es heute zu spät. Morgen könnt ihr neu anfangen.'
       : !n && !me && !fr ? 'Legt am selben Abend beide das Handy rechtzeitig weg, dann startet eure Nachtserie.' : 'Heute noch offen bei ' + (!me && !fr ? 'euch beiden' : !me ? 'dir' : nb.n) + '.';
   return {n, txt, on: me && fr, st: stale};
 }
 function nfrList() {
-  if (!S.nbs.length) return '<p class="small mute">Mit Freunden über Code oder Live-ID zählt PlayDo auch eure gemeinsamen Abende. Für jeden bekommt ihr ein Nachtstück.</p><p><button type="button" class="btn" data-act="tonb">Zu Freunden</button></p>';
-  return '<ul class="frl nfrl">' + S.nbs.map(nb => { const k = nbNst(nb); return '<li class="' + (k && k.n ? 'on' : '') + '">' + NMOON + '<span class="fn">' + esc(nb.n) + '</span><b>' + (k ? abende(k.n) : '') + '</b><span class="fs">' + esc(k ? k.txt : 'Für eure Nachtserie braucht ' + nb.n + ' die neue Version von PlayDo' + (nb.lid ? '.' : ' und einen neuen Code.')) + '</span>' + (k ? vzTrack(k, true) : '') + '</li>'; }).join('') + '</ul>';
+  if (!seriesFriends().length) return '<p class="small mute">Mit Freunden zählt PlayDo auch eure gemeinsamen Abende. Für jeden bekommt ihr ein Nachtstück und Nachttaler.</p><p><button type="button" class="btn" data-act="tonb">Zu Freunden</button></p>';
+  return '<ul class="frl nfrl">' + seriesFriends().map(nb => { const k = nbNst(nb); return '<li class="' + (k && k.n ? 'on' : '') + '">' + NMOON + '<span class="fn">' + esc(nb.n) + '</span><b>' + (k ? abende(k.n) : '') + '</b><span class="fs">' + esc(k ? k.txt : 'Für eure Nachtserie braucht ' + nb.n + ' die neue Version von PlayDo' + (nb.lid ? '.' : ' und einen neuen Code.')) + '</span>' + friendBonusLabel(k,true) + (nb.peer && nFr(nb,today())==='0' ? pokeButton(nb.peer,true,nb.n) : '') + (k ? vzTrack(k, true) : '') + '</li>'; }).join('') + '</ul>';
 }
-const nfrSec = () => '<div class="nfr"><h4>Mit Freunden</h4>' + (S.nbs.length ? '<p class="small">Für jeden Abend, an dem ihr beide das Handy rechtzeitig weglegt, bekommt ihr ein Stück in eure <button type="button" class="link" data-act="vzgo" data-nt="1">Nachtvitrine</button>.</p>' : '') + nfrList() + '</div>';
+const nfrSec = () => '<div class="nfr"><h4>Mit Freunden</h4>' + (seriesFriends().length ? '<p class="small">Für jeden Abend, an dem ihr beide das Handy rechtzeitig weglegt, bekommt ihr ein Stück in eure <button type="button" class="link" data-act="vzgo" data-nt="1">Nachtvitrine</button> und den doppelten Bonus in Nachttalern. Ab 7.000 steigt er je Abend um 1.000.</p>' : '') + nfrList() + '</div>';
 function nbNstHtml(nb) {
   const k = nbNst(nb); if (!k) return '';
-  return '<div class="nbstk nbnst' + (k.n ? ' on' : '') + '">' + NMOON + '<p><b>' + abende(k.n) + ' gemeinsame Nachtserie.</b> ' + esc(k.txt) + (nb.nn != null ? '<span class="small"> ' + esc(nb.n) + ' allein: ' + abende(nb.nn) + ' am Stück.</span>' : '') + '</p>' + vzTrack(k, true) + '</div>';
+  return '<div class="nbstk nbnst' + (k.n ? ' on' : '') + '">' + NMOON + '<p><b>' + abende(k.n) + ' gemeinsame Nachtserie.</b> ' + esc(k.txt) + (nb.nn != null ? '<span class="small"> ' + esc(nb.n) + ' allein: ' + abende(nb.nn) + ' am Stück.</span>' : '') + '</p>' + friendBonusLabel(k,true) + vzTrack(k, true) + '</div>';
 }
 function nHow() {
   const sd = shutdown();
-  return '<section class="card earn vzhow"><div class="earnh"><h2>So füllt sich die Nachtvitrine</h2>' + whyBtn('w-night', 'Warum früh weglegen?') + '</div><ul><li><b>Ein Stück pro gemeinsamem Abend.</b> Es zählt, wenn du und dein Freund am selben Abend beide das Handy rechtzeitig weglegt, bei dir zwischen ' + hm(sd - 60) + ' und ' + hm(sd + 10) + '. Bei deinem Freund gilt die eigene Abschaltzeit. Ihr bekommt das Stück beide.</li>' +
+  return '<section class="card earn vzhow"><div class="earnh"><h2>So füllt sich die Nachtvitrine</h2>' + whyBtn('w-night', 'Warum früh weglegen?') + '</div><ul><li>Zusätzlich zum Nachtstück bekommt ihr je den doppelten Nachtbonus. Ab 7.000 Nachttalern steigt er je Abend um 1.000.</li><li><b>Ein Stück pro gemeinsamem Abend.</b> Es zählt, wenn du und dein Freund am selben Abend beide das Handy rechtzeitig weglegt, bei dir zwischen ' + hm(sd - 60) + ' und ' + hm(sd + 10) + '. Bei deinem Freund gilt die eigene Abschaltzeit. Ihr bekommt das Stück beide.</li>' +
     '<li><b>Das Handy darf liegen bleiben.</b> Legt dein Freund das Handy nach dir weg, liegt das Stück am nächsten Tag in deiner Vitrine.</li><li><b>Jeden Abend ein schöneres.</b> Abend 1 bringt einen Kerzenstummel. Was am Abend ' + VZN + ' wartet, seht ihr erst dort.</li><li><b>Reißt die Nachtserie,</b> geht es wieder bei Abend 1 los. Deine Stücke bleiben, doppelte werden gezählt.</li>' +
     '<li><b>Ab Abend ' + (VZN + 1) + '</b> kommen alle Stücke noch einmal aus Gold, ab Abend ' + (2 * VZN + 1) + ' aus Kristall und ab Abend ' + (3 * VZN + 1) + ' aus Sternenlicht.</li><li><b>Stell sie auf.</b> Nachtstücke passen beim Haus, auf den Sockel und in jedes Zimmer. Draußen leuchten sie, sobald es dunkel wird.</li></ul></section>';
 }
@@ -17659,6 +17850,7 @@ function fillSet(force) {
 function stateKey() { const p = phase(), c = calNow(); return p.k + (p.w ? p.w.i : '') + '|' + extraActive() + '|' + eveSoon() + '|' + today() + '|' + (c ? c.id : '') + '|' + jtKey() + (S.brk && brkLeft() < -1800 ? 'p' : ''); }
 function render() {
   accountPaint();
+  paintInbox();
   if (kgIv) setTimeout(kgSync, 0);
   if (brkTidy()) save();
   fwLeave();

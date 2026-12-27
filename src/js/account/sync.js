@@ -7,6 +7,7 @@ function acDisconnect() {
   if(s) { s.off.forEach(stop=>stop()); clearTimeout(s.work); }
   clearTimeout(AC.timer);
   Object.assign(AC,{session:null,tokens:[],jobs:[],loaded:false,creating:false,apiError:'',lastState:'',conflict:'',status:''});
+  paintInbox();
 }
 function acUserChanged(user) {
   if(AC.removing==='data')return;

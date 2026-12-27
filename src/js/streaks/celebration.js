@@ -140,7 +140,7 @@ function celebrate(n, b0, o) {
   const bi = bonInfo(), vz = re ? o.vz : vzTake(); celFx = (o && o.c) || 0;
   if (!re) ui.celR = {d: t, b0, cb: o && o.cb, vz};
   const thr = stkThr(), ms = MILES.includes(n), rec = n >= 3 && n > (b0 || 0);
-  const fr = S.nbs.map(nb => [nb, nbStk(nb)]).filter(p => p[1] && p[1].on && p[1].n > 0).sort((a, b) => b[1].n - a[1].n);
+  const fr = seriesFriends().map(nb => [nb, nbStk(nb)]).filter(p => p[1] && p[1].on && p[1].n > 0).sort((a, b) => b[1].n - a[1].n);
   const cb = o && o.cb, neu = n === 1 && !vs && cbInfo().re, goal = !!cb && cb.k === 'g';
   const head = neu ? 'Wieder dabei!' : vs && da === 1 ? '<span class="vh">1 </span>Tag geschafft!' : n === 1 ? 'Deine Lernserie startet!' : '<span class="vh">' + n + ' </span>Tage am Stück!';
   const nx = MILES.find(m => m > n);

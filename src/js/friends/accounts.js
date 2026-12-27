@@ -1,16 +1,20 @@
 // Freiwillige, kontogebundene Freundschaften. Namen sind exakt abrufbar, die Liste ist privat.
-const friendCount=()=>AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0;
+const friendCount=()=>(AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0)+unreadPokes().length;
 function friendPlot(){
   const p=S.plot, own=Object.keys(p.own).filter(k=>ITEM[k]&&!NBNEU.includes(k)||/^(wall|roof)-/.test(k));
-  return JSON.stringify({k:'ptg',v:1,id:AC.user.uid,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p});
+  return JSON.stringify({k:'ptg',v:1,id:AC.user.uid,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p,...sharedProgress(),pokes:outgoingPokes()});
 }
 function friendPublish(s){
   if(!acCurrent(s)||!s.handle||AC.conflict||s.dirty)return;
   const plot=friendPlot();
-  if(s.plotKey===plot)return;
+  if(s.plotKey===plot)return s.plotWrite || true;
   s.plotKey=plot;
   const {F,db}=AC.core;
-  F.setDoc(F.doc(db,'friendPlots',s.uid),{plot}).catch(()=>{s.plotKey='';if(acCurrent(s))toast('Grundstück konnte nicht aktualisiert werden.');});
+  return s.plotWrite=F.setDoc(F.doc(db,'friendPlots',s.uid),{plot}).then(()=>true).catch(()=>{
+    if(s.plotKey===plot)s.plotKey='';
+    if(acCurrent(s))toast('Grundstück konnte nicht aktualisiert werden.');
+    return false;
+  });
 }
 function friendPanel(){
   const s=AC.session;
@@ -21,18 +25,20 @@ function friendPanel(){
   const pending=links.filter(x=>!x.accepted), requests=pending.filter(x=>x.recipient===s.uid), sent=pending.filter(x=>x.sender===s.uid);
   const cards=links.filter(x=>x.accepted).map((x,i)=>{
     const peer=x.sender===s.uid?x.recipient:x.sender, nb=s.pics.get(peer);
-    return '<article class="card nbcard">'+(nb?nbPic(nb,'friend'+i,peer,'@'+(x.sender===s.uid?x.toName:x.fromName)):'<p class="mute">'+(s.pics.has(peer)?'Grundstück ist gerade nicht verfügbar.':'Grundstück wird geladen …')+'</p>')+line(x,[['remove','Freund entfernen']])+'</article>';
+    return '<article class="card nbcard">'+(nb?nbPic(nb,'friend'+i,peer,'@'+(x.sender===s.uid?x.toName:x.fromName)):'<p class="mute">'+(s.pics.has(peer)?'Grundstück ist gerade nicht verfügbar.':'Grundstück wird geladen …')+'</p>')+line(x,[['remove','Freund entfernen']])+friendRows(nb,peer)+'</article>';
   });
   return '<section class="card friends"><h2>'+(me?'Freund hinzufügen':'Dein Benutzername')+'</h2>'+
     '<p class="mute">'+(me?'Du bist <b>@'+esc(me)+'</b>. Gib den genauen Benutzernamen ein.':'Wähle einmalig einen eindeutigen Namen mit 3 bis 20 Zeichen. Beginne mit einem Buchstaben und nutze a–z, Zahlen oder _. Die bisherige Live-ID wird dadurch deaktiviert.')+'</p>'+
     '<div class="frline"><input id="fr-name" aria-label="'+(me?'Benutzername des Freundes':'Dein Benutzername')+'" maxlength="21" placeholder="@alex" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn pri" type="button" data-act="fr-'+(me?'send':'claim')+'">'+(me?'Anfrage senden':'Namen reservieren')+'</button></div>'+
     '<p class="small mute">Nach dem Annehmen seht ihr gegenseitig eure Grundstücke und ausgestellten Sammelstücke. Aufgaben und Chronik bleiben privat.</p>'+
+    (me?friendSettings():'')+
     (requests.length?'<h3>Erhaltene Anfragen</h3>'+requests.map(x=>line(x,[['accept','Annehmen'],['decline','Ablehnen']])).join(''):'')+
     (sent.length?'<h3>Gesendete Anfragen</h3>'+sent.map(x=>line(x,[['cancel','Zurückziehen']])).join(''):'')+'</section>'+
     (cards.length?'<h2 class="sec">Deine Freunde <span class="n">'+cards.length+'</span></h2><div class="nbgrid">'+cards.join('')+'</div>':'');
 }
 function friendPaint(s){
   if(!acCurrent(s))return;
+  paintInbox();
   const badge=g$('fr-badge');
   if(badge){badge.hidden=!friendCount();badge.textContent=friendCount()||'';}
   const el=g$('friend-panel');if(!el)return;
@@ -44,7 +50,7 @@ function friendPaint(s){
 }
 function friendBoot(s){
   const {F,db}=AC.core;
-  s.pics=new Map();s.watch=new Map();s.links=[];s.sender=[];s.recipient=[];
+  s.notified=new Set();s.pics=new Map();s.watch=new Map();s.links=[];s.sender=[];s.recipient=[];
   const fail=()=>{s.friendError=true;friendPaint(s);};
   s.off.push(()=>{for(const stop of s.watch.values())stop();});
   s.off.push(F.onSnapshot(F.doc(db,'members',s.uid),{includeMetadataChanges:true},doc=>{
@@ -69,9 +75,18 @@ function friendBoot(s){
         s.watch.set(id,F.onSnapshot(F.doc(db,'friendPlots',id),{includeMetadataChanges:true},doc=>{
           if(!acCurrent(s)||!s.watch.has(id)||doc.metadata.fromCache)return;
           try{
-            const nb=normNbOne({...JSON.parse(doc.data().plot),id:id.replace(/[^a-z0-9]/gi,'').slice(0,40)});
-            if(!nb)return clear();
-            nb.n='Grundstück eines Freundes';s.pics.set(id,nb);friendPaint(s);
+            const raw=JSON.parse(doc.data().plot);
+            const nb=normNbOne({...raw,id:'friend'});
+            const row=s.links.find(x=>x.accepted&&(x.sender===id||x.recipient===id));
+            if(!nb||!row)return clear();
+            nb.id='user:'+id;nb.peer=id;nb.n='@'+(row.sender===id?row.fromName:row.toName);
+            nb.inbox=s.pics.get(id)?.inbox||[];
+            s.pics.set(id,nb);
+            if(vzCheck()){save();renderCoins();vzTab();vzPlan();}
+            friendPaint(s);
+            if(raw.pokes?.length || nb.inbox.length) receivePokes(s,nb,raw.pokes).catch(()=>{
+              if(acCurrent(s))toast('Anstupser konnten nicht geladen werden.');
+            });
           }catch(e){clear(e);}
         },clear));
       }
@@ -84,6 +99,7 @@ async function friendAction(b){
   const {F,db}=AC.core,act=b.dataset.act.slice(3),input=g$('fr-name'),name=input?.value.trim().toLowerCase().replace(/^@/,'');
   s.friendBusy=true;b.disabled=true;
   try{
+    if(['poke','alerts','read','series'].includes(act))return await pokeAction(s,b,act);
     if(act==='claim'||act==='send'){
       if(!/^[a-z][a-z0-9_]{2,19}$/.test(name)){toast('Nutze 3–20 Zeichen, beginnend mit a–z.');input?.focus();return;}
       const ref=F.doc(db,'handles',name);

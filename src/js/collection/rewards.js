@@ -48,9 +48,9 @@ let vzNews = [], vzTm = 0, vzDrawn = false;
 const vpNorm = a => (Array.isArray(a) ? a : []).slice(0, VPMAX).filter(e => Array.isArray(e) && vzOk(e[0]) && Number.isFinite(e[1]) && Number.isFinite(e[2])).map(e => [e[0], Math.max(0, Math.min(800, vpNum(e[1]))), Math.max(0, Math.min(460, vpNum(e[2])))]);
 function normVz(o) {
   const v = o.vz && typeof o.vz === 'object' ? o.vz : {}, ob = x => Object.entries(x && typeof x === 'object' && !Array.isArray(x) ? x : {}), int = (x, max) => Math.max(0, Math.min(max, Math.floor(+x || 0))), f = {}, g = {};
-  ob(v.f).slice(0, 90).forEach(([k, e]) => { if (/^[a-z0-9]{4,40}$/i.test(k) && e && okD(e.d)) f[k] = {d: e.d, n: int(e.n, 1e5)}; });
+  ob(v.f).forEach(([k, e]) => { if (/^(?:[a-z0-9]{4,40}|user:[a-z0-9-]{1,128})$/i.test(k) && e && okD(e.d)) f[k] = {d: e.d, n: int(e.n, 1e5)}; });
   ob(v.g).forEach(([r, e]) => { if (vzOk(+r) && Array.isArray(e) && int(e[0], 9999)) g[+r] = [int(e[0], 9999), okD(e[1]) ? e[1] : '', String(e[2] == null ? '' : e[2]).slice(0, 30)]; });
-  const fn = {}; ob(v.fn).slice(0, 90).forEach(([k, e]) => { if (/^[a-z0-9]{4,40}$/i.test(k) && e && okD(e.d)) fn[k] = {d: e.d, n: int(e.n, 1e5)}; });
+  const fn = {}; ob(v.fn).forEach(([k, e]) => { if (/^(?:[a-z0-9]{4,40}|user:[a-z0-9-]{1,128})$/i.test(k) && e && okD(e.d)) fn[k] = {d: e.d, n: int(e.n, 1e5)}; });
   o.vz = {f, fn, g, u: [...new Set((Array.isArray(v.u) ? v.u : []).map(Number))].filter(r => g[r]), s: +v.s === -1 ? -1 : g[+v.s] ? +v.s : 0, p: []};
   vpNorm(v.p).forEach(e => { if (g[e[0]] && o.vz.p.filter(k => k[0] === e[0]).length < g[e[0]][0]) o.vz.p.push(e); });
   return o;
@@ -60,9 +60,11 @@ function normVz(o) {
 function vzCheck() { const a = vzLauf(false), b = vzLauf(true); return a || b; }
 function vzLauf(nt) {
   const t = today(), f = nt ? S.vz.fn : S.vz.f, rec = id => (Object.prototype.hasOwnProperty.call(f, id) ? f[id] : null); let ch = false;
-  S.nbs.forEach(nb => {
+  const friends = seriesFriends();
+  friends.forEach(nb => {
     if (!(nt ? nb.ns : nb.ls) || !okD(nb.le)) return;
-    const r = rec(nb.id), lo = addD(nb.le, -100), end = nb.le < t ? nb.le : t; let d = r ? r.d : lo, n = r ? r.n : 0, got = [];
+    const min = nb.peer ? addD(sharedSince(), -1) : '', oldest = addD(nb.le, -100);
+    const r = rec(nb.id), lo = min > oldest ? min : oldest, end = nb.le < t ? nb.le : t; let d = r ? r.d : lo, n = r ? r.n : 0, got = [];
     if (d < lo) { d = lo; n = 0; }
     for (let k = addD(d, 1); k <= end; k = addD(k, 1)) {
       const a = nt ? nMe(k) : stkMe(k), b = nt ? nFr(nb, k) : stkFr(nb, k);
@@ -76,10 +78,12 @@ function vzLauf(nt) {
     got.forEach(q => {
       const k = vzRank(q[0], nt), e = S.vz.g[k]; S.vz.g[k] = [Math.min(9999, (e ? e[0] : 0) + 1), q[1], nb.n];
       if (!e) S.vz.u.push(k);
-      vzNews.push({r: k, n: q[0], d: q[1], w: nb.n, neu: !e});
+      const bonus = friendBonus(q[0]);
+      (nt ? earnN : earn)(bonus, (nt ? "Nachtserie" : "Lernserie") + " mit " + nb.n + " · " + (nt ? "Abend " : "Tag ") + q[0]);
+      vzNews.push({bonus, r: k, n: q[0], d: q[1], w: nb.n, neu: !e});
     });
   });
-  const ks = Object.keys(f); if (ks.length > 80) ks.filter(k => !S.nbs.some(nb => nb.id === k)).sort((a, b) => f[a].d.localeCompare(f[b].d)).slice(0, ks.length - 80).forEach(k => delete f[k]);
+  const ks = Object.keys(f); if (ks.length > 80) ks.filter(k => !k.startsWith("user:") && !friends.some(nb => nb.id === k)).sort((a, b) => f[a].d.localeCompare(f[b].d)).slice(0, ks.length - 80).forEach(k => delete f[k]);
   return ch;
 }
 // Vitrine neu zeichnen, ohne dass die Tastatur ihren Platz verliert
@@ -95,12 +99,12 @@ function vzTell() {
   const l = vzNews, p = l[0]; vzNews = [];
   if (view === 'haus' && ui.hv === 'vz') { if (l.some(q => !q.s)) vzRedraw(); if (l.length > 1) return; } // dort stehen sie schon mit „Neu“ im Fach
   if (l.length > 1) { toast(l.length + ' neue Sammelstücke aus ' + (new Set(l.map(q => q.w)).size > 1 || new Set(l.map(q => vzNt(q.r))).size > 1 ? 'euren gemeinsamen Serien.' : (vzNt(p.r) ? 'deiner Nachtserie mit ' : 'deiner Serie mit ') + p.w + '.'), 'Ansehen', () => goVz(l.every(q => vzNt(q.r)))); document.getElementById('toast').dataset.vz = '1'; }
-  else toast((p.neu ? 'Neues Sammelstück: ' + vzName(p.r) : 'Sammelstück: ' + vzName(p.r) + ', jetzt ' + S.vz.g[p.r][0] + '-mal') + (vzNt(p.r) ? '. Abend ' : '. Tag ') + p.n + ' mit ' + p.w + '.', 'Ansehen', () => vzOpen(p.r, p.neu));
+  else toast((p.neu ? 'Neues Sammelstück: ' + vzName(p.r) : 'Sammelstück: ' + vzName(p.r) + ', jetzt ' + S.vz.g[p.r][0] + '-mal') + (vzNt(p.r) ? '. Abend ' : '. Tag ') + p.n + ' mit ' + p.w + ' · +' + talK(p.bonus) + (vzNt(p.r) ? ' Nachttaler' : ' Taler'), 'Ansehen', () => vzOpen(p.r, p.neu));
 }
 // Zeile für die Feier: das beste Stück von heute, dazu die gemeinsamen Tage
 function vzCel(a) {
   const p = a[0]; if (!p) return '';
-  return '<div class="celvz">' + vzPic(p.r) + '<div><b>' + (p.neu ? 'Neues Sammelstück: ' : 'Sammelstück: ') + vzName(p.r) + '</b><p class="celfr">' + (vzNt(p.r) ? NMOON : FLAME) + '<span>' + (vzNt(p.r) ? (p.n === 1 ? 'Erster gemeinsamer Abend' : p.n + ' gemeinsame Abende') : p.n === 1 ? 'Erster gemeinsamer Tag' : p.n + ' gemeinsame Tage') + ' mit ' + esc(p.w) + '</span></p>' + (a.length > 1 ? '<span>Dazu ' + (a.length === 2 ? 'ein Stück mit ' + esc(a[1].w) : (a.length - 1) + ' weitere Stücke') + '</span>' : '') + '</div></div>';
+  return '<div class="celvz">' + vzPic(p.r) + '<div><b>' + (p.neu ? 'Neues Sammelstück: ' : 'Sammelstück: ') + vzName(p.r) + '</b><p class="celfr">' + (vzNt(p.r) ? NMOON : FLAME) + '<span>' + (vzNt(p.r) ? (p.n === 1 ? 'Erster gemeinsamer Abend' : p.n + ' gemeinsame Abende') : p.n === 1 ? 'Erster gemeinsamer Tag' : p.n + ' gemeinsame Tage') + ' mit ' + esc(p.w) + ' · +' + talK(p.bonus) + (vzNt(p.r) ? ' Nachttaler' : ' Taler') + '</span></p>' + (a.length > 1 ? '<span>Dazu ' + (a.length === 2 ? 'ein Stück mit ' + esc(a[1].w) : (a.length - 1) + ' weitere Stücke') + '</span>' : '') + '</div></div>';
 }
 const vzPlan = () => { if (vzNews.length && !vzTm) vzTm = setTimeout(vzTell, 700); };
 // die Stücke von heute für die Feier, das beste zuerst

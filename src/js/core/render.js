@@ -26,6 +26,7 @@ function fillSet(force) {
 function stateKey() { const p = phase(), c = calNow(); return p.k + (p.w ? p.w.i : '') + '|' + extraActive() + '|' + eveSoon() + '|' + today() + '|' + (c ? c.id : '') + '|' + jtKey() + (S.brk && brkLeft() < -1800 ? 'p' : ''); }
 function render() {
   accountPaint();
+  paintInbox();
   if (kgIv) setTimeout(kgSync, 0);
   if (brkTidy()) save();
   fwLeave();

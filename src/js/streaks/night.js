@@ -79,7 +79,7 @@ const celZiel = el => el.querySelector('.stkweek .today.ok .dot') || [...el.quer
 // --- Gemeinsame Nachtserie mit Nachbarn (v70): Abende, an denen beide das Handy rechtzeitig weggelegt haben. Aufgebaut wie die Freundesserie,
 // aber ohne Serienschutz und ohne freie Tage. Geteilt wird nur ns: 1 rechtzeitig, 0 nicht, Stelle 0 ist heute. Keine Uhrzeiten.
 const nMe = k => (nOk(k) ? '1' : '0');
-const nFr = (nb, k) => { const i = Math.round((pYmd(nb.le) - pYmd(k)) / 864e5); return i >= 0 && i < nb.ns.length ? nb.ns[i] : '0'; };
+const nFr = (nb, k) => { if (nb.peer && k < sharedSince()) return '0'; const i = Math.round((pYmd(nb.le) - pYmd(k)) / 864e5); return i >= 0 && i < nb.ns.length ? nb.ns[i] : '0'; };
 function nsStr() { const t = today(); let r = ''; for (let i = 0; i < 100; i++) r += nMe(addD(t, -i)); return r.replace(/0+$/, '') || '0'; }
 function nbNst(nb) {
   if (!nb.ns || !okD(nb.le)) return null;
@@ -88,23 +88,23 @@ function nbNst(nb) {
   for (let i = 0; i < 400; i++) { if (rec && k === rec.d) all = n + rec.n; if (!both(k)) break; n++; k = addD(k, -1); }
   n = Math.max(n, all);
   const me = nOk(t), fr = !stale && nFr(nb, t) === '1', zu = !me && nInfo().zu;
-  const txt = stale ? 'Stand vom ' + dLabel(nb.le) + '. Neuere Abende zeigt ' + (nb.lid ? 'die Live-Verbindung, sobald ' + nb.n + ' PlayDo wieder öffnet.' : 'erst ein neuer Code.')
+  const txt = stale && nb.peer ? 'Stand vom ' + dLabel(nb.le) + '. Wartet auf Aktualisierung.' : stale ? 'Stand vom ' + dLabel(nb.le) + '. Neuere Abende zeigt ' + (nb.lid ? 'die Live-Verbindung, sobald ' + nb.n + ' PlayDo wieder öffnet.' : 'erst ein neuer Code.')
     : me && fr ? 'Heute habt ihr beide das Handy rechtzeitig weggelegt.' : zu ? 'Bei dir war es heute zu spät. Morgen könnt ihr neu anfangen.'
       : !n && !me && !fr ? 'Legt am selben Abend beide das Handy rechtzeitig weg, dann startet eure Nachtserie.' : 'Heute noch offen bei ' + (!me && !fr ? 'euch beiden' : !me ? 'dir' : nb.n) + '.';
   return {n, txt, on: me && fr, st: stale};
 }
 function nfrList() {
-  if (!S.nbs.length) return '<p class="small mute">Mit Freunden über Code oder Live-ID zählt PlayDo auch eure gemeinsamen Abende. Für jeden bekommt ihr ein Nachtstück.</p><p><button type="button" class="btn" data-act="tonb">Zu Freunden</button></p>';
-  return '<ul class="frl nfrl">' + S.nbs.map(nb => { const k = nbNst(nb); return '<li class="' + (k && k.n ? 'on' : '') + '">' + NMOON + '<span class="fn">' + esc(nb.n) + '</span><b>' + (k ? abende(k.n) : '') + '</b><span class="fs">' + esc(k ? k.txt : 'Für eure Nachtserie braucht ' + nb.n + ' die neue Version von PlayDo' + (nb.lid ? '.' : ' und einen neuen Code.')) + '</span>' + (k ? vzTrack(k, true) : '') + '</li>'; }).join('') + '</ul>';
+  if (!seriesFriends().length) return '<p class="small mute">Mit Freunden zählt PlayDo auch eure gemeinsamen Abende. Für jeden bekommt ihr ein Nachtstück und Nachttaler.</p><p><button type="button" class="btn" data-act="tonb">Zu Freunden</button></p>';
+  return '<ul class="frl nfrl">' + seriesFriends().map(nb => { const k = nbNst(nb); return '<li class="' + (k && k.n ? 'on' : '') + '">' + NMOON + '<span class="fn">' + esc(nb.n) + '</span><b>' + (k ? abende(k.n) : '') + '</b><span class="fs">' + esc(k ? k.txt : 'Für eure Nachtserie braucht ' + nb.n + ' die neue Version von PlayDo' + (nb.lid ? '.' : ' und einen neuen Code.')) + '</span>' + friendBonusLabel(k,true) + (nb.peer && nFr(nb,today())==='0' ? pokeButton(nb.peer,true,nb.n) : '') + (k ? vzTrack(k, true) : '') + '</li>'; }).join('') + '</ul>';
 }
-const nfrSec = () => '<div class="nfr"><h4>Mit Freunden</h4>' + (S.nbs.length ? '<p class="small">Für jeden Abend, an dem ihr beide das Handy rechtzeitig weglegt, bekommt ihr ein Stück in eure <button type="button" class="link" data-act="vzgo" data-nt="1">Nachtvitrine</button>.</p>' : '') + nfrList() + '</div>';
+const nfrSec = () => '<div class="nfr"><h4>Mit Freunden</h4>' + (seriesFriends().length ? '<p class="small">Für jeden Abend, an dem ihr beide das Handy rechtzeitig weglegt, bekommt ihr ein Stück in eure <button type="button" class="link" data-act="vzgo" data-nt="1">Nachtvitrine</button> und den doppelten Bonus in Nachttalern. Ab 7.000 steigt er je Abend um 1.000.</p>' : '') + nfrList() + '</div>';
 function nbNstHtml(nb) {
   const k = nbNst(nb); if (!k) return '';
-  return '<div class="nbstk nbnst' + (k.n ? ' on' : '') + '">' + NMOON + '<p><b>' + abende(k.n) + ' gemeinsame Nachtserie.</b> ' + esc(k.txt) + (nb.nn != null ? '<span class="small"> ' + esc(nb.n) + ' allein: ' + abende(nb.nn) + ' am Stück.</span>' : '') + '</p>' + vzTrack(k, true) + '</div>';
+  return '<div class="nbstk nbnst' + (k.n ? ' on' : '') + '">' + NMOON + '<p><b>' + abende(k.n) + ' gemeinsame Nachtserie.</b> ' + esc(k.txt) + (nb.nn != null ? '<span class="small"> ' + esc(nb.n) + ' allein: ' + abende(nb.nn) + ' am Stück.</span>' : '') + '</p>' + friendBonusLabel(k,true) + vzTrack(k, true) + '</div>';
 }
 function nHow() {
   const sd = shutdown();
-  return '<section class="card earn vzhow"><div class="earnh"><h2>So füllt sich die Nachtvitrine</h2>' + whyBtn('w-night', 'Warum früh weglegen?') + '</div><ul><li><b>Ein Stück pro gemeinsamem Abend.</b> Es zählt, wenn du und dein Freund am selben Abend beide das Handy rechtzeitig weglegt, bei dir zwischen ' + hm(sd - 60) + ' und ' + hm(sd + 10) + '. Bei deinem Freund gilt die eigene Abschaltzeit. Ihr bekommt das Stück beide.</li>' +
+  return '<section class="card earn vzhow"><div class="earnh"><h2>So füllt sich die Nachtvitrine</h2>' + whyBtn('w-night', 'Warum früh weglegen?') + '</div><ul><li>Zusätzlich zum Nachtstück bekommt ihr je den doppelten Nachtbonus. Ab 7.000 Nachttalern steigt er je Abend um 1.000.</li><li><b>Ein Stück pro gemeinsamem Abend.</b> Es zählt, wenn du und dein Freund am selben Abend beide das Handy rechtzeitig weglegt, bei dir zwischen ' + hm(sd - 60) + ' und ' + hm(sd + 10) + '. Bei deinem Freund gilt die eigene Abschaltzeit. Ihr bekommt das Stück beide.</li>' +
     '<li><b>Das Handy darf liegen bleiben.</b> Legt dein Freund das Handy nach dir weg, liegt das Stück am nächsten Tag in deiner Vitrine.</li><li><b>Jeden Abend ein schöneres.</b> Abend 1 bringt einen Kerzenstummel. Was am Abend ' + VZN + ' wartet, seht ihr erst dort.</li><li><b>Reißt die Nachtserie,</b> geht es wieder bei Abend 1 los. Deine Stücke bleiben, doppelte werden gezählt.</li>' +
     '<li><b>Ab Abend ' + (VZN + 1) + '</b> kommen alle Stücke noch einmal aus Gold, ab Abend ' + (2 * VZN + 1) + ' aus Kristall und ab Abend ' + (3 * VZN + 1) + ' aus Sternenlicht.</li><li><b>Stell sie auf.</b> Nachtstücke passen beim Haus, auf den Sockel und in jedes Zimmer. Draußen leuchten sie, sobald es dunkel wird.</li></ul></section>';
 }

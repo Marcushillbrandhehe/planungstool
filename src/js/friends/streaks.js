@@ -1,6 +1,6 @@
 // Gemeinsame Serie mit einem Nachbarn: Tage, an denen ihr beide gelernt habt, bis heute oder gestern
 const stkMe = k => (lday(k) ? '1' : frozen(k) || calOffS(k) ? '2' : '0');
-const stkFr = (nb, k) => { const i = Math.round((pYmd(nb.le) - pYmd(k)) / 864e5); return i >= 0 && i < nb.ls.length ? nb.ls[i] : '0'; };
+const stkFr = (nb, k) => { if (nb.peer && k < sharedSince()) return '0'; const i = Math.round((pYmd(nb.le) - pYmd(k)) / 864e5); return i >= 0 && i < nb.ls.length ? nb.ls[i] : '0'; };
 function nbStk(nb) {
   if (!nb.ls || !okD(nb.le)) return null;
   const t = today(), y = addD(t, -1), fr = k => stkFr(nb, k), me = stkMe, both = k => me(k) === '1' && fr(k) === '1', kept = k => me(k) !== '0' && fr(k) !== '0', rec = vzRec(nb.id);
@@ -11,7 +11,8 @@ function nbStk(nb) {
   n = Math.max(n, all);
   const meOn = lday(t), frOn = !stale && fr(t) === '1';
   let txt;
-  if (stale) txt = 'Stand vom ' + dLabel(nb.le) + '. Neuere Tage zeigt ' + (nb.lid ? 'die Live-Verbindung, sobald ' + nb.n + ' PlayDo wieder öffnet.' : 'erst ein neuer Code.');
+  if (stale && nb.peer) txt = 'Stand vom ' + dLabel(nb.le) + '. Wartet auf Aktualisierung.';
+  else if (stale) txt = 'Stand vom ' + dLabel(nb.le) + '. Neuere Tage zeigt ' + (nb.lid ? 'die Live-Verbindung, sobald ' + nb.n + ' PlayDo wieder öffnet.' : 'erst ein neuer Code.');
   else if (!n) txt = 'Lernt beide am selben Tag, dann startet eure Serie.';
   else if (meOn && frOn) txt = 'Heute habt ihr beide gelernt.';
   else txt = 'Heute noch offen bei ' + (!meOn && !frOn ? 'euch beiden' : !meOn ? 'dir' : nb.n) + '.';
@@ -19,8 +20,8 @@ function nbStk(nb) {
 }
 const tage = n => n + (n === 1 ? ' Tag' : ' Tage');
 function frList() {
-  if (!S.nbs.length) return '<p class="small mute">Füg unter „Grundstück“ bei „Freunde“ die Codes deiner Freunde ein. Dann seht ihr hier, wie viele Tage am Stück ihr beide gelernt habt, und bekommt für jeden davon ein Sammelstück.</p><p><button type="button" class="btn" data-act="tonb">Zu Freunden</button></p>';
-  return '<ul class="frl">' + S.nbs.map(nb => { const k = nbStk(nb); return '<li class="' + (k && k.n ? 'on' : '') + '">' + FLAME + '<span class="fn">' + esc(nb.n) + '</span><b>' + (k ? tage(k.n) : '') + '</b><span class="fs">' + esc(k ? k.txt : 'Für eure Serie braucht ' + nb.n + ' die neue Version und einen neuen Code.') + '</span>' + faBtn(nb, 'btn frbt') + (k ? vzTrack(k) : '') + '</li>'; }).join('') + '</ul>';
+  if (!seriesFriends().length) return '<p class="small mute">Füg unter „Grundstück“ bei „Freunde“ Freunde hinzu. Dann seht ihr hier, wie viele Tage am Stück ihr beide gelernt habt, und bekommt für jeden davon ein Sammelstück und Taler.</p><p><button type="button" class="btn" data-act="tonb">Zu Freunden</button></p>';
+  return '<ul class="frl">' + seriesFriends().map(nb => { const k = nbStk(nb); return '<li class="' + (k && k.n ? 'on' : '') + '">' + FLAME + '<span class="fn">' + esc(nb.n) + '</span><b>' + (k ? tage(k.n) : '') + '</b><span class="fs">' + esc(k ? k.txt : 'Für eure Serie braucht ' + nb.n + ' die neue Version und einen neuen Code.') + '</span>' + friendBonusLabel(k,false) + (nb.peer ? (stkFr(nb,today())==='0' ? pokeButton(nb.peer,false,nb.n) : '') : faBtn(nb, 'btn frbt')) + (k ? vzTrack(k) : '') + '</li>'; }).join('') + '</ul>';
 }
 function stkWeek() {
   const t = today(), m = monOf(t), lab = {fut: 'kommt noch', ok: 'gelernt', frz: 'Serienschutz eingesetzt', off: 'ganztägiger Termin, Serie pausiert', open: 'heute noch offen', miss: 'nicht gelernt'};
@@ -36,7 +37,7 @@ function openStreak(focusSel) {
   dlg('<p class="kick">Lernserie</p><div class="stkhero' + (on ? ' on' : '') + '">' + FLAME + '<div><h2 id="dlg-h">' + (neu ? 'Bereit für den Neustart' : tage(n) + ' am Stück') + '</h2><p>' + esc(td) + '</p></div></div>' + stkWeek() + '<p class="celre"><button type="button" class="link" data-act="celre">' + (on && st.cel === t ? 'Feier noch einmal ansehen' : 'Animation ansehen') + '</button></p>' +
     '<p class="mute small">' + (best > n ? 'Deine längste Serie: ' + tage(best) + '. ' : n > 1 ? 'Das ist deine längste Serie bisher. ' : '') + 'Ein Tag zählt, sobald du an ihm mindestens ' + thr + ' Minuten mit dem Timer gelernt hast. Er beginnt mit deiner Aufstehzeit um ' + esc(S.set.wake) + '. Ganztägige Termine, die du vorher in den Kalender einträgst, unterbrechen die Serie nicht.</p>' +
     cbSec() + bonSec() + nSec() + '<section class="stksec"><h3>Serienschutz</h3><p class="small">Verpasst du einen Tag, rettet ein Serienschutz deine Serie. Er wird dann von selbst eingesetzt. Du kannst zwei auf Vorrat haben. Reißt die Serie doch, gibt es für den Neustart ' + CBP + ' Taler, höchstens einmal in sieben Tagen.</p><div class="frzrow"><span class="frzn">' + shields + st.frz + ' von ' + FRZMAX + ' auf Vorrat</span>' + (st.frz < FRZMAX ? '<button type="button" class="btn" data-act="frzbuy">' + COIN + 'Für ' + FRZP + ' Taler kaufen</button>' : '') + '</div>' + (st.fd.length ? '<p class="mute small">Zuletzt eingesetzt am ' + dLabel(st.fd[st.fd.length - 1]) + '.</p>' : '') + '</section>' +
-    '<section class="stksec"><h3>Freundesserien</h3>' + (S.nbs.length ? '<p class="small">Für jeden Tag, an dem ihr beide lernt, bekommt ihr ein Stück in eure <button type="button" class="link" data-act="vzgo">Vitrine</button>. Je länger die Serie läuft, desto schöner wird es.</p>' : '') + frList() + '</section>' +
+    '<section class="stksec"><h3>Freundesserien</h3>' + (seriesFriends().length ? '<p class="small">Für jeden Tag, an dem ihr beide lernt, bekommt ihr ein Stück in eure <button type="button" class="link" data-act="vzgo">Vitrine</button>. Dazu gibt es den doppelten Serienbonus in Talern. Ab 7.000 steigt er jeden weiteren Lerntag um 1.000.</p>' : '') + frList() + '</section>' +
     '<div class="dacts"><button type="button" class="btn pri" data-act="close">Schließen</button>' + whyBtn('w-streak', 'Warum eine Serie?') + '</div>');
   const f = (focusSel && document.querySelector('#dlg ' + focusSel)) || document.querySelector('#dlg [data-act=close]'); if (f) f.focus({preventScroll: !focusSel}); if (!focusSel) g$('dlg').scrollTop = 0;
 }
