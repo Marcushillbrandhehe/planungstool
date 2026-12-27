@@ -52,3 +52,22 @@ Stand der App: ae87f40 (Version mit Anmeldung).
 - Unter „Konto und Synchronisierung“ in den Einstellungen ein Feld „Dein Name“ ergänzen, optional auch beim Erstellen des Kontos.
 - Im Konto-Knopf (`accountPaint`) den Namen anzeigen und nur ohne Namen auf die E-Mail-Adresse zurückgreifen.
 - Für die Nachbarn gibt es schon ein Feld „Dein Name“ (`S.nbName`). Am einfachsten wäre es, denselben Namen für beides zu verwenden.
+
+## 5. Fehler: „PlayDo“ und „Heute“ überlappen in der oberen Leiste
+
+Stand der App: ae87f40 (Version mit Anmeldung).
+
+**Problem:** Nach dem Anmelden liegt der Schriftzug „PlayDo“ oben links über dem Reiter „Heute“, und das farbige Logo daneben verschwindet.
+
+**Ursache:** Der Konto-Knopf mit der langen E-Mail-Adresse braucht so viel Platz, dass die Leiste das Logo (`.brand`) auf Breite 0 zusammendrückt. Nachgestellt mit einer Beispieladresse mit 28 Zeichen bei 1200, 1300 und 1536 px Fensterbreite. Mit dem kurzen Text „Anmelden“ überlappt nichts.
+
+**Vorschlag:**
+
+```css
+.brand{flex:none}
+#acct-chip-text{max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+```
+
+Im Test war die Überlappung damit bei allen drei Breiten weg. Bei 1200 und 1536 px war die Leiste mit der Beispieladresse aber noch etwas zu breit (64 und 18 px). Dort braucht es zusätzlich weniger Abstand oder nur das Symbol ohne Text.
+
+Ein kurzer Name statt der E-Mail-Adresse (Punkt 4) würde ebenfalls helfen.
