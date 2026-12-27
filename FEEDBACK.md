@@ -87,3 +87,25 @@ Stand der App: ae87f40. Gleiches Thema wie Punkt 3, hier auf der Seite „Heute�
 - **„So startest du“:** durch einen kleinen Link „So funktioniert’s“ ersetzen, der die Schritte aufklappt oder das vorhandene Tutorial startet. Die ausführliche Fassung passt auf die Seite „Wissen“.
 
 **Nebenbei aufgefallen:** Der Serienbonus wird unterschiedlich beschrieben. Unter „So startest du“ steht „jeden Tag 10 Taler mehr“. In den Taler-Regeln steht dagegen: an Tag 2 doppelt so viel, an Tag 7 schon 279, danach jeden Tag 1,5-mal so viel.
+
+## 7. API an das Konto binden, mit Token aus den Einstellungen
+
+Stand der App: ae87f40.
+
+**Wunsch:** Die API soll zum Konto gehören. In den Einstellungen erstellt man einen Token, und andere Programme melden sich damit an.
+
+**Aktuell:**
+- Die API gehört zum einzelnen Browser, nicht zum Konto. Schalter und geheime Adresse liegen nur in dessen lokalem Speicher (`playdo-api-v1`) und werden nicht mit dem Konto synchronisiert. Ein zweites Gerät braucht eine eigene Adresse.
+- Der Schlüssel steckt in der Adresse selbst und kann so leicht in Protokollen oder Verläufen landen.
+- Aufträge führt der Browser aus. Ist PlayDo nirgends geöffnet, bleiben sie liegen.
+
+**Vorschlag:**
+- In den Einstellungen unter „Konto“ Tokens erstellen, benennen und einzeln widerrufen. Ein Token wird nur einmal angezeigt und nur als Hash gespeichert.
+- Eine feste Adresse für alle, der Token kommt in den Header: `Authorization: Bearer <Token>`.
+- Aufträge auf dem Server ausführen, direkt auf den Daten des Kontos. Dann funktioniert die API auch, wenn PlayDo geschlossen ist.
+
+**Zu beachten:**
+- Dafür braucht es einen kleinen Serverteil, zum Beispiel Firebase Cloud Functions. GitHub Pages allein kann keine Tokens prüfen.
+- Der Stand des Kontos liegt bisher als ein einziger JSON-Text in `users/{uid}/playdo/state`. Ein geöffneter Browser lädt ihn nur beim Start oder Anmelden und überschreibt ihn danach bei jeder Änderung ganz. Änderungen über die API oder von einem zweiten Gerät könnten so verloren gehen. Besser wären einzelne Aufgaben als eigene Dokumente und eine laufende Synchronisierung.
+
+**Kleinerer Zwischenschritt:** Schalter und Adresse der vorhandenen API mit dem Konto synchronisieren. Dann gilt auf allen Geräten dieselbe Adresse, ausgeführt wird aber weiter nur bei geöffnetem PlayDo. Dabei muss verhindert werden, dass zwei offene Geräte denselben Auftrag doppelt ausführen.
