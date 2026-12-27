@@ -1028,8 +1028,13 @@ p.tprog{display:block}
 .task,.drow{transition:background .3s,box-shadow .3s}
 /* Lernserie */
 .stkchip{position:relative;display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:4px 12px 4px 7px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--mute);font-weight:800;font-size:15px;line-height:1;cursor:pointer;font-variant-numeric:tabular-nums;transition:background .15s,border-color .15s}
-.acctchip{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:600 12px inherit;cursor:pointer}.acctchip svg{width:15px;height:15px}.acctchip:hover{background:var(--panel)}.acctcard{display:grid;gap:8px}.acctcard h2{margin:0}.acctrow{display:flex;gap:8px;flex-wrap:wrap}.acctrow input{min-width:0;flex:1}.acctstatus{margin:0}.acctform{display:grid;gap:10px}.acctform label{display:grid;gap:4px}.acctform input{width:100%}.acctmodal{width:min(440px,calc(100vw - 32px))}
-.tabs .acctchip{order:99;align-self:center;flex:none;margin-left:auto;padding:3px 8px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);height:30px;min-height:30px;font:600 12px inherit}.tabs .acctchip:hover{background:var(--panel)}
+.acctchip{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:600;cursor:pointer}.acctchip svg{width:15px;height:15px}.acctchip:hover{background:var(--panel)}.acctcard{display:grid;gap:8px}.acctcard h2{margin:0}.acctrow{display:flex;gap:8px;flex-wrap:wrap}.acctrow input{min-width:0;flex:1}.acctstatus{margin:0}.acctform{display:grid;gap:12px}.acctform label{display:grid;gap:5px;margin:0;color:var(--ink);font-size:13px;font-weight:700}.acctform input{width:100%;margin-top:0;min-height:48px;border-radius:12px}.acctmodal{display:grid;gap:14px;width:100%}.accttitle{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:2px 12px}.acctmark{grid-row:1/3;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#eaf5ee;color:var(--pri)}.acctmark svg{width:22px;height:22px}.accttitle h2{font-size:23px;letter-spacing:-.02em}.accttitle p{grid-column:2;margin:0!important;font-size:14px}.aclinks{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.aclinks button,.acclose{border:0;background:none;color:var(--pri);font-size:14px;font-weight:700;cursor:pointer;padding:4px}.aclinks span{color:var(--field)}.acctmodal .acsubmit,.acctmodal .acgoogle{width:100%;justify-content:center}.acctmodal .acgoogle{display:flex;align-items:center;gap:9px;border-color:var(--line);background:#fff}.acgoogle-mark{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);font-size:14px;font-weight:800;color:#4285f4}.acctmodal .acclose{justify-self:center;color:var(--mute)}.acctdlg{width:min(430px,calc(100vw - 32px));padding:24px!important;gap:0!important}
+.tabs .acctchip{order:99;align-self:center;flex:none;margin-left:auto;padding:3px 8px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);height:30px;min-height:30px;font:inherit;font-size:12px;font-weight:600}.tabs .acctchip:hover{background:var(--panel)}#acct-chip-text{display:inline-block;max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+.actokens{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}.actokens h3{font-size:17px}.actokenlist{display:grid;gap:6px}.actoken{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:1px solid var(--line);border-radius:12px}.actoken small{display:block;color:var(--mute);font-size:12px}.actokens code{overflow-wrap:anywhere;font-size:12px}
+.acctmodal,.accttitle p,.actoken span{min-width:0;overflow-wrap:anywhere}
+details.actokens{display:block}details.actokens summary{cursor:pointer;color:var(--pri);font-weight:700}
+.actokens[open]>:not(summary){margin:12px 0 0}.actoken button{flex:none}.actokens .link{font-size:14px}
+#ac-once{background:#eaf5ee;border-radius:12px;padding:12px}.actokenlist:empty{display:none}
 @media(min-width:900px){#v-heute.home .hnext .hdue{display:none}}
 .stkchip::after{content:"";position:absolute;inset:-4px -2px}
 .stkchip:hover{background:var(--panel)}
@@ -3528,7 +3533,7 @@ body > header,body > main,body > footer,body > .tabs{width:100%}
 .top.home .hnext{grid-area:auto;margin:18px 0 0;align-self:stretch}
 .top.home .dstrip,.top.home #dayw{grid-column:1/-1}
 }
-@media(min-width:1000px){.brand{display:flex;align-items:center;gap:9px;margin-right:16px;font-size:18px;font-weight:800;letter-spacing:-.01em}.brand::before{content:"";width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--work) 0 34%,var(--pri) 34% 66%,var(--sleep) 66%)}.top h1{display:none}.top.compact .tophead{justify-content:flex-end}
+@media(min-width:1000px){.brand{display:flex;align-items:center;gap:9px;flex:none;margin-right:16px;font-size:18px;font-weight:800;letter-spacing:-.01em}.brand::before{content:"";width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--work) 0 34%,var(--pri) 34% 66%,var(--sleep) 66%)}.top h1{display:none}.top.compact .tophead{justify-content:flex-end}
 .hli{grid-template-columns:minmax(0,1fr)}}
 .tabs .msub{display:contents}
 .tabs [data-v=heute]{order:0}.tabs [data-v=schlaf]{order:1}.tabs [data-v=handy]{order:2}.tabs [data-v=rueck]{order:3}.tabs [data-v=kal]{order:4}.tabs [data-v=haus]{order:5}.tabs [data-v=wissen]{order:6}.tabs [data-v=set]{order:7}.brand{order:-1}
@@ -4447,9 +4452,9 @@ const LIVEID = /^[A-Za-z0-9]{20,40}$/;
 const liveEmu = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]emu=1(&|$)/.test(location.search);
 const LIVE_GAP = (liveEmu && +(/[?&]gap=(\d+)/.exec(location.search) || [])[1] * 1000) || 30000;
 const live = {st: 'off', ready: null, k: null, fs: null, db: null, uid: '', timer: 0, lastKey: '', lastAt: 0, err: '', subs: {}, nst: {}};
-const AC = {user: null, busy: false, timer: 0, status: '', hydrating: false, core: null};
+const AC = {user:null, busy:false, timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:''};
 function acSigned() { return !!(AC.user && !AC.user.isAnonymous); }
-function acErr(e) { const c = e && e.code || ''; return ({'auth/invalid-email':'Diese E-Mail-Adresse ist ungültig.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto. Melde dich an.','auth/weak-password':'Wähle ein Passwort mit mindestens 6 Zeichen.','auth/invalid-credential':'E-Mail-Adresse oder Passwort stimmt nicht.','auth/popup-closed-by-user':'Google-Anmeldung wurde geschlossen.','auth/popup-blocked':'Der Browser hat das Anmeldefenster blockiert. Erlaube Pop-ups für PlayDo.','auth/account-exists-with-different-credential':'Diese E-Mail nutzt bereits eine andere Anmeldemethode. Melde dich damit an.','permission-denied':'Firebase hat den Zugriff verweigert. Die Kontoregeln müssen veröffentlicht sein.','unavailable':'Firebase ist gerade nicht erreichbar.'})[c] || 'Anmeldung fehlgeschlagen. Bitte versuche es erneut.'; }
+function acErr(e) { const c = e && e.code || ''; return ({'auth/invalid-email':'Diese E-Mail-Adresse ist ungültig.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto. Melde dich an.','auth/weak-password':'Wähle ein Passwort mit mindestens 6 Zeichen.','auth/invalid-credential':'E-Mail-Adresse oder Passwort stimmt nicht.','auth/popup-closed-by-user':'Google-Anmeldung wurde geschlossen.','auth/popup-blocked':'Der Browser hat das Google-Anmeldefenster blockiert. Erlaube Pop-ups für PlayDo.','auth/unauthorized-domain':'Diese PlayDo-Adresse ist in Firebase noch nicht für die Google-Anmeldung freigeschaltet.','auth/operation-not-allowed':'Google-Anmeldung ist in Firebase nicht aktiviert.','auth/account-exists-with-different-credential':'Diese E-Mail nutzt bereits eine andere Anmeldemethode. Melde dich damit an.','permission-denied':'Firebase hat den Zugriff verweigert. Die Kontoregeln müssen veröffentlicht sein.','unavailable':'Firebase ist gerade nicht erreichbar.'})[c] || 'Anmeldung fehlgeschlagen. Bitte versuche es erneut.'; }
 async function acCore() {
   if (AC.core) return AC.core;
   const [A,B,F] = await Promise.all(['app','auth','firestore'].map(n => import(FB_URL+n+'.js')));
@@ -4461,33 +4466,351 @@ async function acCore() {
 }
 function acBoot() {
   if (!liveHost()) { AC.status = 'Anmeldung ist auf der veröffentlichten PlayDo-Seite verfügbar. Diese lokale Datei kann Firebase nicht erreichen.'; accountPaint(); return; }
-  acCore().then(async c => { await c.au.authStateReady(); AC.user = c.au.currentUser; c.au.onAuthStateChanged(u => { AC.user=u; accountPaint(); if (acSigned()) acHydrate(); }); accountPaint(); if (acSigned()) acHydrate(); }).catch(() => { AC.status='Firebase konnte nicht geladen werden.'; accountPaint(); });
+  acCore().then(c=>c.au.onAuthStateChanged(acUserChanged)).catch(()=>{AC.status='Firebase konnte nicht geladen werden.';accountPaint();});
 }
 function accountCard() {
-  const email = acSigned() ? (AC.user.email || 'Angemeldet') : '';
   const msg = AC.status || (acSigned() ? 'Deine PlayDo-Daten werden privat mit deinem Konto synchronisiert.' : 'Melde dich an, damit deine Aufgaben, Einstellungen und dein Fortschritt mit deinem Konto verbunden sind.');
-  return '<h2>Konto und Synchronisierung</h2><p class="acctstatus mute" role="status">'+esc(msg)+'</p>'+(acSigned()?'<div class="acctrow"><strong>'+esc(email)+'</strong><button class="btn ghost" type="button" data-act="acsignout">Abmelden</button></div>':(liveHost()?'<div class="acctrow"><button class="btn" type="button" data-act="acopen">Anmelden oder Konto erstellen</button></div>':''))+'<p class="mute small">Deine persönlichen PlayDo-Daten sind nur für dieses Konto zugänglich. Live-Grundstücke und die optionale API bleiben eigene Funktionen.</p>';
+  return '<h2>Konto und Synchronisierung</h2><p class="acctstatus mute" role="status">'+esc(AC.conflict?'Ein anderes Gerät oder die API hat gleichzeitig Daten geändert. Wähle, welche Version gelten soll.':msg)+'</p>'+(AC.conflict?'<div class="acctrow"><button class="btn" type="button" data-act="accloud">Cloud-Version laden</button><button class="btn ghost" type="button" data-act="acdevice">Dieses Gerät behalten</button></div>':'')+(acSigned()?'<div class="acctrow"><strong>'+esc(AC.user.email||'Angemeldet')+'</strong><button class="btn ghost" type="button" data-act="acprofile">Profil anpassen</button><button class="btn ghost" type="button" data-act="acsignout">Abmelden</button></div>':(liveHost()?'<div class="acctrow"><button class="btn" type="button" data-act="acopen">Anmelden oder Konto erstellen</button></div>':''))+'<p class="mute small">In deinem Profil bestimmst du, welche Programme auf Aufgaben und Termine zugreifen dürfen.</p>';
 }
 function accountPaint() {
-  const chip=document.getElementById('acct-chip-text'); if(chip) chip.textContent=acSigned()?(AC.user.email||'Konto'):'Anmelden';
+  const chip=document.getElementById('acct-chip-text'); if(chip) { const email=AC.user && AC.user.email || ''; chip.textContent=acSigned()?(S.nbName||AC.user.displayName||email.split('@')[0]||'Profil'):'Anmelden'; const b=document.getElementById('acctchip'); if(b) b.setAttribute('aria-label',acSigned()?'Profil: '+chip.textContent:'Anmelden'); }
   const card=document.getElementById('acctcard'); if(card && view==='set') card.innerHTML=accountCard();
+}
+function acProfileModal() {
+  if (!acSigned()) return;
+  const name=S.nbName||AC.user.displayName||'';
+  dlg('<section class="acctmodal" data-acmode="profile"><header class="accttitle"><span class="acctmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><h2>Dein Profil</h2><p class="mute">'+esc(AC.user.email||'')+'</p></header>'+
+    '<div class="acctform"><label for="ac-profile-name">Dein Name<input id="ac-profile-name" maxlength="30" autocomplete="nickname" value="'+esc(name)+'" placeholder="Zum Beispiel Alex"></label><p class="mute small">Dieser Name erscheint oben in PlayDo und bei deinen Nachbarn.</p>'+
+    '<div class="acctrow"><button class="btn pri" type="button" data-act="acsaveprofile">Name speichern</button><button class="btn ghost" type="button" data-act="acsignout">Abmelden</button></div></div>'+
+    '<details class="actokens" id="ac-api"><summary>API für andere Programme</summary><p class="mute small">Ein verbundenes Programm kann Aufgaben und Termine lesen und Aufgaben anlegen, abhaken oder wieder öffnen. Bei geschlossenem PlayDo sieht es den letzten Stand. Neue Aufträge warten bis zum nächsten Öffnen.</p>'+
+    '<div id="actokenarea" aria-live="polite"></div><div class="acctform"><label for="ac-token-name">Name des Programms<input id="ac-token-name" maxlength="40" placeholder="Zum Beispiel Kalender"></label><button type="button" class="btn" data-act="accreatetoken">Token erstellen</button></div>'+
+    '<a class="link" href="https://github.com/Marcushillbrandhehe/planungstool/blob/main/API.md" target="_blank" rel="noopener noreferrer">Anleitung und Beispiele</a></details>'+
+    '<button class="acclose" type="button" data-act="acclose">Schließen</button></section>');
+  document.getElementById('dlg').classList.add('acctdlg');
+  acTokenRender();
+}
+async function acSaveProfile() {
+  const input=document.getElementById('ac-profile-name'), name=(input?.value||'').trim().slice(0,30);
+  if(!name){toast('Gib einen Namen ein.');input?.focus();return;}
+  S.nbName=name; save();
+  try { if(AC.user && AC.core) await AC.core.B.updateProfile(AC.user,{displayName:name}); } catch(e) { AC.status='Der Name ist lokal gespeichert; Firebase-Profil konnte nicht aktualisiert werden.'; }
+  closeDlg(); accountPaint(); toast('Profilname gespeichert.');
+}
+function acTokenRender() {
+  const box=document.getElementById('actokenarea');
+  if(!box) return;
+  const rows=AC.tokens.map(t=>'<div class="actoken"><span><b>'+esc(t.name)+'</b><small>'+esc(t.createdAt?.toDate?.().toLocaleDateString('de-DE')||'')+'</small></span><button type="button" class="link" data-act="acrevoketoken" data-id="'+esc(t.id)+'">Widerrufen</button></div>').join('');
+  const n=AC.jobs.length;
+  box.innerHTML='<p class="mute small">'+esc(AC.apiError||(!AC.loaded?'Verbindung wird hergestellt …':n?'Wartende Aufträge: '+n+'. Schließe das Profil, damit PlayDo sie übernehmen kann.':rows?'Keine offenen Aufträge.':'Noch keine Programme verbunden.'))+'</p><div class="actokenlist">'+rows+'</div>';
+  if(AC.apiError) box.innerHTML+='<button type="button" class="link" data-act="acretry">Erneut verbinden</button>';
+  document.querySelector('[data-act="accreatetoken"]').disabled=!AC.loaded||AC.creating||!!AC.conflict||!!AC.apiError;
+}
+function acShowToken(value) {
+  const box=document.getElementById('actokenarea');
+  if(!box) return;
+  const once=document.createElement('div');
+  once.className='acctform'; once.id='ac-once';
+  once.innerHTML='<label>Nur einmal sichtbar. Kopiere den Token jetzt.<input id="ac-token-once" readonly autocomplete="off"></label><button type="button" class="btn ghost" data-act="accopytoken">Token kopieren</button>';
+  box.before(once);
+  const input=once.querySelector('input'); input.value=value; input.focus(); input.select();
+}
+async function acTokenCreate() {
+  const field=document.getElementById('ac-token-name'), name=field?.value.trim().slice(0,40);
+  if(!name){toast('Gib dem Programm einen Namen.');field?.focus();return;}
+  if(!acSigned()||AC.creating||!AC.loaded||AC.conflict||AC.apiError) return;
+  if(document.getElementById('ac-once')&&!confirm('Hast du den letzten Token kopiert? Er wird beim Erstellen ausgeblendet.')) return;
+  const s=AC.session, {F,db}=AC.core;
+  AC.creating=true; acTokenRender();
+  try {
+    if(!await acFlush(s)) throw Error('sync');
+    // Separate Firebase identity. The browser's own login never leaves the app.
+    const host=liveEmu?'http://127.0.0.1:9099/identitytoolkit.googleapis.com':'https://identitytoolkit.googleapis.com';
+    const response=await fetch(host+'/v1/accounts:signUp?key='+encodeURIComponent(FB_CFG.apiKey),{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})
+    });
+    const data=await response.json();
+    if(!response.ok||!data.localId||!data.refreshToken) throw Error('signup');
+    if(!acCurrent(s)||!field.isConnected) return;
+    const grant=F.doc(s.grants,data.localId);
+    const snapshot=JSON.stringify(apiStand()), base=AC.lastState;
+    await F.runTransaction(db,async tx=>{
+      const snap=await tx.get(s.state);
+      if(!acCurrent(s)||!field.isConnected||snap.data()?.state!==base||AC.conflict) throw Error('retry');
+      tx.set(grant,{name,createdAt:F.serverTimestamp()});
+      tx.set(s.stand,{data:snapshot,updatedAt:F.serverTimestamp()});
+    });
+    if(!acCurrent(s)||!field.isConnected) { if(acCurrent(s)) await F.deleteDoc(grant); return; }
+    document.getElementById('ac-once')?.remove();
+    field.value=''; s.once=data.localId;
+    acShowToken('pd1.'+s.uid+'.'+data.refreshToken);
+  } catch(e) { if(acCurrent(s)) toast('Kein Token erstellt. Prüfe die Synchronisierung und versuche es erneut.'); }
+  finally { if(acCurrent(s)){AC.creating=false;acTokenRender();} }
+}
+async function acTokenRevoke(id) {
+  if(!acSigned()||!AC.tokens.some(t=>t.id===id)||!confirm('Zugriff widerrufen? Offene Aufträge dieses Programms werden verworfen.')) return;
+  const s=AC.session, {F}=AC.core;
+  try {
+    await F.deleteDoc(F.doc(s.grants,id));
+    if(!acCurrent(s)) return;
+    if(s.once===id) document.getElementById('ac-once')?.remove();
+    toast('Zugriff widerrufen.');
+  } catch(e){toast('Widerruf fehlgeschlagen. Prüfe deine Verbindung.');}
+}
+async function acTokenCopy() {
+  const i=document.getElementById('ac-token-once'); if(!i)return;
+  try{await navigator.clipboard.writeText(i.value);toast('Token kopiert.');}
+  catch(e){i.select();toast('Der Token ist markiert. Kopiere ihn jetzt.');}
 }
 function acModal(mode) {
   const create=mode==='create';
-  dlg('<div class="acctmodal" data-acmode="'+(create?'create':'login')+'"><h2>'+(create?'PlayDo-Konto erstellen':'Bei PlayDo anmelden')+'</h2><p class="mute">Mit E-Mail und Passwort oder deinem Google-Konto.</p><div class="acctform"><label>E-Mail-Adresse<input id="ac-email" type="email" autocomplete="email" required></label><label>Passwort<input id="ac-pass" type="password" autocomplete="'+(create?'new-password':'current-password')+'" minlength="6"></label><button class="btn" type="button" data-act="acemail">'+(create?'Konto erstellen':'Anmelden')+'</button><button class="btn ghost" type="button" data-act="acgoogle">Mit Google fortfahren</button><button class="btn ghost" type="button" data-act="acreset">Passwort vergessen?</button><button class="btn ghost" type="button" data-act="acmode" data-mode="'+(create?'login':'create')+'">'+(create?'Ich habe schon ein Konto':'Neues Konto erstellen')+'</button><button class="btn ghost" type="button" data-act="acclose">Schließen</button></div></div>');
+  dlg('<section class="acctmodal" data-acmode="'+(create?'create':'login')+'"><header class="accttitle"><span class="acctmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><h2>'+(create?'Konto erstellen':'Willkommen bei PlayDo')+'</h2><p class="mute">Melde dich mit E-Mail oder Google an.</p></header><div class="acctform"><label for="ac-email">E-Mail-Adresse<input id="ac-email" type="email" autocomplete="email" placeholder="name@beispiel.de" required></label><label for="ac-pass">Passwort<input id="ac-pass" type="password" autocomplete="'+(create?'new-password':'current-password')+'" minlength="6" placeholder="Mindestens 6 Zeichen"></label><button class="btn pri acsubmit" type="button" data-act="acemail">'+(create?'Konto erstellen':'Mit E-Mail anmelden')+'</button><button class="btn acgoogle" type="button" data-act="acgoogle"><span class="acgoogle-mark" aria-hidden="true">G</span>Mit Google fortfahren</button><div class="aclinks"><button type="button" data-act="acreset">Passwort vergessen?</button><span aria-hidden="true">·</span><button type="button" data-act="acmode" data-mode="'+(create?'login':'create')+'">'+(create?'Schon ein Konto? Anmelden':'Neues Konto erstellen')+'</button></div></div><button class="acclose" type="button" data-act="acclose">Schließen</button></section>');
+  document.getElementById('dlg').classList.add('acctdlg');
+}
+function acCurrent(s) {
+  return !!s && AC.session===s && AC.core.au.currentUser?.uid===s.uid && acSigned();
+}
+function acDisconnect() {
+  const s=AC.session;
+  if(s) { s.off.forEach(stop=>stop()); clearTimeout(s.work); }
+  clearTimeout(AC.timer);
+  Object.assign(AC,{session:null,tokens:[],jobs:[],loaded:false,creating:false,apiError:'',lastState:'',conflict:'',status:''});
+}
+function acUserChanged(user) {
+  const next=user&&!user.isAnonymous?user.uid:'';
+  if(next && LA.on) { API.off.forEach(stop=>stop()); API.off=[]; API.q={}; }
+  if(AC.session && AC.session.uid!==next) {
+    acDisconnect();
+    if(document.querySelector('[data-acmode="profile"]')) closeDlg();
+  }
+  AC.user=user;
+  if(next && !AC.session) acHydrate();
+  accountPaint(); apiCardUp();
+}
+function acApplyState(raw) {
+  const o=JSON.parse(raw);
+  if(!o||!Array.isArray(o.tasks)||!o.days) throw Error('invalid-state');
+  o.set=normSet(o.set); o.sleep=o.sleep||{};
+  normDays(o); normCoins(o); normRep(o); normNb(o); normTasks(o); normStk(o); normScr(o); normCal(o);
+  normVz(o); normHm(o); normVo(o); normSt(o); normWm(o); normFw(o); normBrk(o); tutNorm(o);
+  S=o; AC.lastState=raw;
+  const local=JSON.stringify(o); AC.session.local=local;
+  try {localStorage.setItem(KEY,local);} catch(e){mem=o;}
+}
+function acReceive(s,raw) {
+  if(!acCurrent(s)||!raw) return;
+  if(raw===AC.lastState) return;
+  if(s.writing) {s.incoming=raw; return;}
+  if(s.dirty && JSON.stringify(S)!==s.local && JSON.stringify(S)!==raw) {
+    AC.conflict=raw; AC.status=''; accountPaint(); acTokenRender(); return;
+  }
+  s.dirty=false; AC.conflict=''; s.published='';
+  acApplyState(raw); AC.status='Synchronisiert.'; render(); acSchedule(s);
 }
 async function acHydrate() {
-  if (!acSigned() || AC.hydrating || !AC.core) return; AC.hydrating=true;
+  if(!acSigned()||AC.session||!AC.core) return;
+  const {F,db}=AC.core, uid=AC.user.uid, root=F.doc(db,'users',uid);
+  const s=AC.session={uid,off:[],state:F.doc(root,'playdo','state'),grants:F.collection(root,'apiTokens'),
+    queue:F.collection(root,'apiJobs'),stand:F.doc(root,'api','stand'),local:JSON.stringify(S),dirty:false};
+  AC.status='Konto wird geladen …';
   try {
-    const {F,db}=AC.core, ref=F.doc(db,'users',AC.user.uid,'playdo','state'), snap=await F.getDoc(ref);
-    if (snap.exists()) { const raw=snap.data().state; if(typeof raw==='string' && raw.length<900000) { const o=JSON.parse(raw); if(o && Array.isArray(o.tasks)) { const had=localStorage.getItem(KEY); if(had) localStorage.setItem(KEY+'-before-account-'+Date.now(),had); o.set=normSet(o.set); o.sleep=o.sleep||{}; normDays(o); normCoins(o); normRep(o); normNb(o); normTasks(o); normStk(o); normScr(o); normCal(o); normVz(o); normHm(o); normVo(o); normSt(o); normWm(o); normFw(o); normBrk(o); S=o; save(); render(); AC.status='Deine PlayDo-Daten wurden aus deinem Konto geladen.'; } } }
-    else { await F.setDoc(ref,{state:JSON.stringify(S),updatedAt:F.serverTimestamp(),v:1}); AC.status='Deine bisherigen Daten wurden mit diesem Konto verknüpft.'; }
-  } catch(e) { AC.status=acErr(e); }
-  AC.hydrating=false; accountPaint();
+    const initial=await F.runTransaction(db,async tx=>{
+      const snap=await tx.get(s.state);
+      if(!acCurrent(s)) throw Error('stale');
+      if(snap.exists()) return snap.data().state;
+      let previous='';
+      try { previous=localStorage.getItem(KEY+'-owner')||''; } catch(e){}
+      const state=JSON.stringify(previous&&previous!==uid?fresh():S);
+      tx.set(s.state,{state,v:1,updatedAt:F.serverTimestamp()}); return state;
+    });
+    if(!acCurrent(s)) return;
+    if(s.dirty && JSON.stringify(S)!==initial && JSON.stringify(S)!==s.local) {
+      AC.conflict=initial; AC.lastState=initial;
+    } else {
+      try {if(JSON.stringify(S)!==initial) localStorage.setItem(KEY+'-before-account',JSON.stringify(S));} catch(e){}
+      acApplyState(initial); s.dirty=false;
+    }
+    try {localStorage.setItem(KEY+'-owner',uid);} catch(e){}
+    AC.status='Synchronisiert.'; s.ready=true; render();
+    s.off.push(F.onSnapshot(s.state,{includeMetadataChanges:true},snap=>{
+      if(!acCurrent(s)||snap.metadata.hasPendingWrites||snap.metadata.fromCache) return;
+      acReceive(s,snap.data()?.state);
+    },()=>acSyncFailed(s)));
+    const unavailable=()=>{
+      if(!acCurrent(s)) return;
+      AC.apiError='Keine Verbindung zur API. Prüfe deine Internetverbindung.'; acTokenRender(); apiCardUp();
+    };
+    s.off.push(F.onSnapshot(s.grants,snap=>{
+      if(!acCurrent(s)) return;
+      const had=AC.tokens.length;
+      AC.tokens=snap.docs.map(d=>({...d.data(),id:d.id})); AC.loaded=true;
+      if(s.once&&!AC.tokens.some(t=>t.id===s.once)) document.getElementById('ac-once')?.remove();
+      if(had&&!AC.tokens.length) acClearStand(s);
+      if(!had&&AC.tokens.length&&!AC.conflict) acRefreshStand(s);
+      acTokenRender(); apiCardUp(); acSchedule(s);
+    },unavailable));
+    s.off.push(F.onSnapshot(F.query(s.queue,F.orderBy('queuedAt'),F.limit(30)),snap=>{
+      if(!acCurrent(s)) return;
+      AC.jobs=snap.docs; acTokenRender(); acSchedule(s);
+    },unavailable));
+    acCleanup(s); acTokenRender(); accountPaint();
+  } catch(e) { acSyncFailed(s); }
 }
-function acTouch() { if(!acSigned() || AC.hydrating || !AC.core) return; clearTimeout(AC.timer); AC.timer=setTimeout(async()=>{try {const {F,db}=AC.core; await F.setDoc(F.doc(db,'users',AC.user.uid,'playdo','state'),{state:JSON.stringify(S),updatedAt:F.serverTimestamp(),v:1}); AC.status='Synchronisiert.'; accountPaint();}catch(e){AC.status=acErr(e);accountPaint();}},1200); }
-async function acEmail() { const email=(document.getElementById('ac-email')?.value||'').trim(), pass=document.getElementById('ac-pass')?.value||'', mode=document.querySelector('.acctmodal')?.dataset.acmode||'login'; if(!email||!pass){toast('Gib E-Mail-Adresse und Passwort ein.');return;} AC.busy=true; try {const {B,au}=await acCore(); if(mode==='create') { const cred=B.EmailAuthProvider.credential(email,pass); if(au.currentUser && au.currentUser.isAnonymous) await B.linkWithCredential(au.currentUser,cred); else await B.createUserWithEmailAndPassword(au,email,pass); } else await B.signInWithEmailAndPassword(au,email,pass); AC.user=au.currentUser; closeDlg(); AC.status='Angemeldet.'; accountPaint(); await acHydrate();} catch(e){toast(acErr(e));} finally{AC.busy=false;} }
-async function acGoogle() { try {const {B,au}=await acCore(), p=new B.GoogleAuthProvider(); if(au.currentUser && au.currentUser.isAnonymous) await B.linkWithPopup(au.currentUser,p); else await B.signInWithPopup(au,p); AC.user=au.currentUser; closeDlg(); AC.status='Mit Google angemeldet.'; accountPaint(); await acHydrate();} catch(e){toast(acErr(e));} }
+function acSyncFailed(s) {
+  if(!acCurrent(s)) return;
+  AC.status='Konto nicht verbunden. Deine Änderungen bleiben auf diesem Gerät.';
+  AC.apiError=AC.status; accountPaint();acTokenRender();
+}
+async function acRefreshStand(s) {
+  const {F,db}=AC.core, base=AC.lastState;
+  try {
+    const snapshot=JSON.stringify(apiStand());
+    await F.runTransaction(db,async tx=>{
+      const current=await tx.get(s.stand);
+      if(!acCurrent(s)||!AC.tokens.length||AC.conflict||s.dirty||s.writing||base!==AC.lastState) return;
+      if(current.data()?.data===snapshot) return;
+      const saved=await tx.get(s.state);
+      if(acCurrent(s)&&saved.data()?.state===base&&AC.tokens.length)
+        tx.set(s.stand,{data:snapshot,updatedAt:F.serverTimestamp()});
+    });
+  } catch(e) { /* The next account update publishes the current plan. */ }
+}
+async function acClearStand(s) {
+  const {F,db}=AC.core;
+  try {
+    const snap=await F.getDocFromServer(s.stand);
+    if(!acCurrent(s)||!snap.exists()||AC.tokens.length) return;
+    await F.runTransaction(db,async tx=>{
+      const current=await tx.get(s.stand);
+      if(acCurrent(s)&&!AC.tokens.length&&current.data()?.updatedAt?.isEqual(snap.data().updatedAt)) tx.delete(s.stand);
+    });
+  } catch(e) { /* Access is already blocked by the grant rule. */ }
+}
+async function acCleanup(s) {
+  const {F,db}=AC.core;
+  try {
+    const stale=await F.getDocs(F.query(s.queue,F.where('finishedAt','<',new Date(Date.now()-7*864e5)),F.limit(100)));
+    if(!acCurrent(s)||stale.empty) return;
+    const batch=F.writeBatch(db); stale.forEach(d=>batch.delete(d.ref)); await batch.commit();
+  } catch(e) { /* Retry at next sign-in. */ }
+}
+function acTouch() {
+  const s=AC.session;
+  if(!acCurrent(s)) return;
+  s.dirty=true; clearTimeout(AC.timer);
+  if(s.ready&&!AC.conflict) AC.timer=setTimeout(()=>acFlush(s),1200);
+}
+function acSchedule(s,delay=300) {
+  if(!acCurrent(s)||!s.ready||s.work||AC.conflict||!AC.jobs.length||!AC.loaded) return;
+  s.work=setTimeout(async()=>{
+    s.work=0;
+    if(!acCurrent(s)||AC.conflict||!AC.jobs.length) return;
+    if(s.writing||s.dirty||apiWait()||document.hidden||navigator.onLine===false) { acSchedule(s,1800); return; }
+    const ok=await acFlush(s,AC.jobs[0]);
+    acSchedule(s,ok?300:15000);
+  },delay);
+}
+function acStage(job) {
+  // Compute synchronously on a copy. Nothing reaches local storage before the transaction commits.
+  const before=S, fx=coinFx, ritual=ui.hrit;
+  try {
+    S=JSON.parse(JSON.stringify(before));
+    const input=JSON.parse(job.data().payload);
+    if(!input||typeof input!=='object'||Array.isArray(input)) throw Error('format');
+    const reply=apiDo(input,job.id,true);
+    if(!reply.ok) return {reply};
+    daySnap();
+    return {reply,state:JSON.stringify(S),stand:JSON.stringify(apiStand())};
+  } catch(e) {return {reply:{ok:false,text:'Ungültiger Auftrag.'}};}
+  finally {S=before; coinFx=fx; ui.hrit=ritual;}
+}
+async function acFlush(s,job=null,override='') {
+  if(!acCurrent(s)||!s.ready||AC.conflict&&!override) return false;
+  if(s.writing) {
+    try {await s.writing;} catch(e){return false;}
+    if(job||override||!acCurrent(s)) return false;
+    return acFlush(s);
+  }
+  clearTimeout(AC.timer);
+  const local=JSON.stringify(S),base=override||AC.lastState;
+  if(!job&&!override&&local===s.local) {s.dirty=false; acSchedule(s);return true;}
+  const {F,db}=AC.core;
+  const staged=job?acStage(job):{state:local};
+  if(!job&&AC.tokens.length) {
+    try {staged.stand=JSON.stringify(apiStand());}
+    catch(e) {AC.apiError='Der Zeitstrahl konnte nicht aktualisiert werden.';acTokenRender();}
+  }
+  s.writing=F.runTransaction(db,async tx=>{
+    const current=(await tx.get(s.state)).data()?.state;
+    if(!acCurrent(s)) throw Error('stale');
+    if(current!==base) return {remote:current};
+    if(job) {
+      const entry=await tx.get(job.ref);
+      if(!entry.data()?.queuedAt) return {skip:true};
+      const token=await tx.get(F.doc(s.grants,entry.data().client));
+      if(!token.exists()) {tx.delete(job.ref);return {skip:true};}
+      tx.set(job.ref,{client:entry.data().client,result:JSON.stringify(staged.reply),finishedAt:F.serverTimestamp()});
+    }
+    if(staged.state && staged.state!==current) {
+      tx.set(s.state,{state:staged.state,updatedAt:F.serverTimestamp(),v:1});
+      if(staged.stand && staged.stand!==s.published)
+        tx.set(s.stand,{data:staged.stand,updatedAt:F.serverTimestamp()});
+    }
+    return {ok:true};
+  });
+  try {
+    const result=await s.writing;
+    if(!acCurrent(s)) return false;
+    if(result.remote) {
+      s.incoming=s.incoming||result.remote;
+      if(override) AC.conflict=result.remote;
+      return false;
+    }
+    if(result.skip) return true;
+    if(job) {
+      if(staged.state) s.incoming=s.incoming||staged.state;
+      if(staged.reply.ok) toast('Über die API übernommen. '+staged.reply.text);
+    } else {
+      AC.lastState=local; s.local=local; AC.conflict='';
+      s.dirty=JSON.stringify(S)!==local;
+    }
+    if(staged.stand) s.published=staged.stand;
+    AC.status='Synchronisiert.'; return true;
+  } catch(e) {
+    if(acCurrent(s)) {
+      AC.status='Synchronisierung pausiert. PlayDo versucht es erneut.';
+      if(!job&&!override) AC.timer=setTimeout(()=>acFlush(s),30000);
+    }
+    return false;
+  } finally {
+    s.writing=null;
+    if(acCurrent(s)) {
+      const raw=s.incoming; s.incoming='';
+      if(raw) acReceive(s,raw);
+      if(s.dirty&&!AC.conflict&&AC.status==='Synchronisiert.') acTouch();
+      accountPaint();acTokenRender();
+      if(!job) acSchedule(s);
+    }
+  }
+}
+function acConflictResolve(useCloud) {
+  if(!AC.conflict||!acCurrent(AC.session)) return;
+  if(!useCloud) {acFlush(AC.session,null,AC.conflict);return;}
+  acApplyState(AC.conflict); AC.conflict=''; AC.session.dirty=false;
+  AC.status='Cloud-Version geladen.'; render(); acSchedule(AC.session);
+}
+async function acSignOut() {
+  const s=AC.session;
+  if(!acCurrent(s)) return;
+  if((AC.conflict||s.dirty||s.writing)&&!await acFlush(s)) {
+    toast('Vor dem Abmelden bitte in den Einstellungen die Synchronisierung prüfen.');return;
+  }
+  try {
+    await AC.core.B.signOut(AC.core.au);
+    acUserChanged(null); AC.status='Abgemeldet.';closeDlg();accountPaint();toast('Du bist abgemeldet.');
+  } catch(e){toast(acErr(e));}
+}
+async function acEmail() { const email=(document.getElementById('ac-email')?.value||'').trim(), pass=document.getElementById('ac-pass')?.value||'', mode=document.querySelector('.acctmodal')?.dataset.acmode||'login'; if(!email||!pass){toast('Gib E-Mail-Adresse und Passwort ein.');return;} AC.busy=true; try {const {B,au}=await acCore(); if(mode==='create') { const cred=B.EmailAuthProvider.credential(email,pass); if(au.currentUser && au.currentUser.isAnonymous) await B.linkWithCredential(au.currentUser,cred); else await B.createUserWithEmailAndPassword(au,email,pass); } else await B.signInWithEmailAndPassword(au,email,pass); closeDlg(); acUserChanged(au.currentUser);} catch(e){toast(acErr(e));} finally{AC.busy=false;} }
+async function acGoogle() { try {const {B,au}=await acCore(), p=new B.GoogleAuthProvider(); if(au.currentUser && au.currentUser.isAnonymous) await B.linkWithPopup(au.currentUser,p); else await B.signInWithPopup(au,p); closeDlg(); acUserChanged(au.currentUser);} catch(e){toast(acErr(e));} }
 async function acReset() { const email=(document.getElementById('ac-email')?.value||'').trim(); if(!email){toast('Trage zuerst deine E-Mail-Adresse ein.');return;} try{const {B,au}=await acCore();await B.sendPasswordResetEmail(au,email);toast('Wenn ein Konto zu dieser Adresse gehört, ist eine E-Mail zum Zurücksetzen unterwegs.');}catch(e){toast(acErr(e));} }
 let LV = {on: false, uid: '', del: false};
 const borOpen = new Set();
@@ -14312,7 +14635,7 @@ function toast(msg, label, fn) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, (label ? 7000 : 3500) + Math.max(0, msg.length - 90) * 45);
 }
-function dlg(html) { document.getElementById('dlg').classList.remove('vzdlg', 'smdlg', 'hdlg'); document.getElementById('dlg').innerHTML = html; document.getElementById('ov').hidden = false; const f = document.querySelector('#dlg input, #dlg button'); if (f) f.focus(); }
+function dlg(html) { document.getElementById('dlg').classList.remove('vzdlg', 'smdlg', 'hdlg', 'acctdlg'); document.getElementById('dlg').innerHTML = html; document.getElementById('ov').hidden = false; const f = document.querySelector('#dlg input, #dlg button'); if (f) f.focus(); }
 function closeDlg() {
   const ov = document.getElementById('ov'), d = document.getElementById('dlg'), sb = d.classList.contains('smdlg') ? ui.smBack : '', hw = d.classList.contains('hdlg') ? hdlgOff() : null;
   if (sb) smHold();
@@ -15098,11 +15421,11 @@ function vHeute() {
   const side = (rest.length ? grouped(rest) : '') +
     (later.length ? '<details class="laterbox" data-ui="later"' + (ui.later ? ' open' : '') + '><summary class="disc">Später geplant (' + later.length + ')</summary>' + grouped(later) + '</details>' : '') +
     (done.length ? '<details class="donebox" data-ui="done"' + (ui.done ? ' open' : '') + '><summary class="disc">Erledigt (' + done.length + ')</summary>' + done.map(x => '<div class="drow"><s>' + esc(x.title) + '</s>' + (tlAuf(x).g ? '<span class="drt">' + COIN + '+' + tsd(tlAuf(x).g) + '<span class="vh"> Taler</span></span>' : '') + '<button type="button" class="link" data-act="undone" data-id="' + x.id + '">Wieder öffnen</button></div>').join('') + '</details>' : '');
-  const start = S.es ? esKarte() : S.tasks.length ? '' : '<section class="card start"><h2>So startest du</h2><ol><li>Prüf unter Einstellungen deine Arbeitsfenster und deine Schlafenszeit.</li><li>Plane deine erste Aufgabe mit „Eintragen“ oder einem Plus im Zeitstrahl. PlayDo fragt dich dabei, womit du genau anfängst.</li><li>Starte im Arbeitsfenster mit „20 Min starten“.</li><li>Für erledigte Aufgaben bekommst du Taler, 10 je 20 Minuten Aufgabenzeit, fürs weggelegte Handy Nachttaler. Damit baust du unter „Grundstück“ ein Haus mit Garten und kaufst Nachtschätze. Wer jeden Tag lernt, baut eine Lernserie auf und bekommt für die erste Aufgabe des Tages jeden Tag 10 Taler mehr.</li></ol></section>', karte = (open.length ? card(open[ni], 'next') : '<div class="card none0"><p>' + (S.tasks.length ? 'Für heute ist nichts offen.' : 'Noch steht keine Aufgabe in deinem Plan.') + '</p><p><button type="button" class="btn" data-act="qnew">Aufgabe planen</button></p></div>'), addt = (open.length && !focusOn() ? '<button type="button" class="addt" id="addt" data-act="qnew" aria-haspopup="dialog">' + PLUSI + '<span>Aufgabe planen</span></button>' : '');
-  if (ho) return hoHtml({start, oben: brkHtml() + jtBar() + '<div id="fabar">' + (ui.fah = faBar()) + '</div>' + cbBar(), eveq: abd, d, ms: !S.timer && !eve && !soon && m === 'morning' && !!nowc, nowc, schlaf: nowc && !eve && !soon ? sleepFields(null, S.set.bed, 'hs') + '<p><button type="button" class="link" data-act="sleeplater">Später</button></p>' : '', scrc, karte, offen: open.length, lock: cs || eve ? '' : lockHtml(m, d), n: rest.length, side, addt});
+  const start = S.es ? esKarte() : S.tasks.length ? '' : '<section class="card start"><h2>Neu bei PlayDo?</h2><p>Die ersten Schritte findest du im kurzen Tutorial.</p><button type="button" class="link" data-act="tutneu">Tutorial ansehen</button></section>', karte = (open.length ? card(open[ni], 'next') : '<div class="card none0"><p>' + (S.tasks.length ? 'Für heute ist nichts offen.' : 'Noch steht keine Aufgabe in deinem Plan.') + '</p><p><button type="button" class="btn" data-act="qnew">Aufgabe planen</button></p></div>'), addt = (open.length && !focusOn() ? '<button type="button" class="addt" id="addt" data-act="qnew" aria-haspopup="dialog">' + PLUSI + '<span>Aufgabe planen</span></button>' : '');
+  if (ho) return hoHtml({start, oben: brkHtml() + jtBar() + '<div id="fabar">' + (ui.fah = faBar()) + '</div>' + cbBar(), eveq: abd, d, ms: !S.timer && !eve && !soon && m === 'morning' && !!nowc, nowc, schlaf: nowc && !eve && !soon ? sleepFields(null, S.set.bed, 'hs') + '<p><button type="button" class="link" data-act="sleeplater">Später</button></p>' : '', scrc, karte, offen: open.length, lock: '', n: rest.length, side, addt});
   g$('hnext').innerHTML = '';
   return start +
-  '<h2 class="sec">Heute dran <span class="n">' + open.length + '</span></h2><div class="cols' + (side ? ' two' : '') + '"><div class="hcl">' + brkHtml() + jtBar() + '<div id="fabar">' + (ui.fah = faBar()) + '</div>' + cbBar() + nowc + scrc + timerHtml() + (cs || eve ? '' : lockHtml(m, d)) +
+  '<h2 class="sec">Heute dran <span class="n">' + open.length + '</span></h2><div class="cols' + (side ? ' two' : '') + '"><div class="hcl">' + brkHtml() + jtBar() + '<div id="fabar">' + (ui.fah = faBar()) + '</div>' + cbBar() + nowc + scrc + timerHtml() +
   karte +
   '</div>' + (side ? '<div class="hcr">' + side + '</div>' : '') + addt + '</div>';
 }
@@ -17184,13 +17507,22 @@ function bind() {
     // Aktion im kleinen Fenster unter dem Zeitstrahl: erst schließen, dann ausführen
     const wb = ui.dq && act === 'why' ? ui.qBack : '', inEv = !!b.closest('#ev');
     if ((ui.tq || ui.q || ui.dq) && b.closest('#dlg') && ['why', 'start', 'end', 'done', 'undone', 'pull', 'pp', 'edit', 'del', 'goto', 'caldel', 'calskip', 'calgo', 'sl'].includes(act)) closeDlg();
-    if (act === 'acopen') { if (!liveHost()) toast(AC.status || 'Anmeldung ist erst auf der veröffentlichten PlayDo-Seite verfügbar.'); else acModal('login'); }
+    if (act === 'acopen') { if (acSigned()) acProfileModal(); else if (!liveHost()) toast(AC.status || 'Anmeldung ist erst auf der veröffentlichten PlayDo-Seite verfügbar.'); else acModal('login'); }
+    else if (act === 'acprofile') acProfileModal();
+    else if (act === 'accloud') acConflictResolve(true);
+    else if (act === 'acdevice') acConflictResolve(false);
+    else if (act === 'acsaveprofile') acSaveProfile();
+    else if (act === 'accreatetoken') acTokenCreate();
+    else if (act === 'acrevoketoken') acTokenRevoke(b.dataset.id);
+    else if (act === 'accopytoken') acTokenCopy();
+    else if (act === 'acapi' && acSigned()) { acProfileModal(); document.getElementById('ac-api').open=true; document.getElementById('ac-token-name').focus(); }
+    else if (act === 'acretry' && acSigned()) { const old=AC.session; if(old?.dirty||AC.conflict) toast('Bitte zuerst die Synchronisierung unter Einstellungen prüfen.'); else { acDisconnect(); acHydrate(); acTokenRender(); } }
     else if (act === 'acmode') acModal(b.dataset.mode || 'create');
     else if (act === 'acclose') closeDlg();
     else if (act === 'acemail') acEmail();
     else if (act === 'acgoogle') acGoogle();
     else if (act === 'acreset') acReset();
-    else if (act === 'acsignout') { if (AC.core) AC.core.B.signOut(AC.core.au).then(() => { AC.user=null; AC.status='Abgemeldet.'; accountPaint(); toast('Du bist abgemeldet.'); }).catch(e => toast(acErr(e))); }
+    else if (act === 'acsignout') acSignOut();
     else if (act === 'start') startUnit(id);
     else if (act === 'hgo') goHaus();
     else if (act === 'dayx') dayTog();
@@ -17655,7 +17987,7 @@ function bind() {
   document.getElementById('cel').addEventListener('click', e => { if (celIntro() && !e.target.closest('button')) celSkip(); else if (e.target.id === 'cel') closeCel(); });
 }
 // eine Aufgabe als erledigt abhaken, über den Knopf und über die API
-function taskDone(x) {
+function taskDone(x, staged=false) {
   // Läuft der Timer dafür, endet zuerst die Einheit. Gefeiert wird nach dem Abhaken, dann gehört der Serienbonus schon dazu.
   const eu = S.timer && S.timer.id === x.id ? unitStop() : null;
   x.done = true; x.doneAt = today(); x.doneT = hm(nowMin()); x.doneTs = Date.now();
@@ -17668,6 +18000,7 @@ function taskDone(x) {
   const nx = x.rep && !(x.rep.next && S.tasks.some(t => t.id === x.rep.next)) ? spawnNext(x) : null;
   if (nx) msg += ' Wieder dran am ' + dLabel(nx.plan);
   if (!lday(today())) { const bi = bonInfo(); msg = msg.replace(/([^.!?])$/, '$1.') + ' Für deine Lernserie fehlen heute noch ' + dur(Math.max(1, stkThr() - prodMins(S.days[today()]))) + ' mit dem Timer' + (bi.b && !bi.paid && !bi.off ? ', dann kommen ' + talK(bi.b) + ' Taler Serienbonus dazu.' : '.'); }
+  if(staged) return;
   save(); render();
   if (eu && eu.sk && !celebrate(streak(), eu.b0, {c: sum, cb})) { stkFx = true; renderStk(); }
   if (eu && eu.hit) { toast(msg.replace(/([^.!?])$/, '$1.') + ' Dein Tagesziel ist geschafft.', 'Feuerwerk ansehen', fwGo); return; }
@@ -17720,7 +18053,7 @@ function apiStand() {
 // Aufträge ausführen. Alles darin kommt von außen: prüfen, kürzen, und beim Zeichnen maskiert esc.
 const apiTxt = (v, n) => (typeof v === 'string' || typeof v === 'number' ? String(v).replace(/\s+/g, ' ').trim().slice(0, n) : '');
 const APIFELD = ['tu', 'titel', 'projekt', 'tag', 'frist', 'dauer', 'start', 'fenster', 'langeweile', 'wiederholen', 'wenn', 'dann', 'schritte'];
-function apiNeu(o, q) {
+function apiNeu(o, q, staged=false) {
   const bad = m => ({ok: false, text: m}), t = today(), has = k => o[k] != null && o[k] !== '';
   const da = S.tasks.find(x => x.api === q); if (da) return {ok: true, id: da.id, text: 'Aufgabe ist eingetragen.'};
   const fr = Object.keys(o).find(k => !APIFELD.includes(k)); if (fr) return bad('Das Feld „' + apiTxt(fr, 40) + '“ gibt es nicht. Möglich sind: ' + APIFELD.join(', ') + '.');
@@ -17744,19 +18077,20 @@ function apiNeu(o, q) {
   const lp = S.lastProj, x = planTask({title, proj: apiTxt(o.projekt, 80), plan: k, dl: o.frist || '', dur: o.dauer, bor: has('langeweile') ? o.langeweile : null, win, at: o.start, rep: APIREP[o.wiederholen], when: apiTxt(o.wenn, 200), then: apiTxt(o.dann, 200)});
   S.lastProj = lp; x.api = q;
   if (has('schritte')) { Object.values(o.schritte).map(s => apiTxt(s, 200)).filter(Boolean).forEach(s => x.steps.push({id: uid(), t: s, done: false})); normSteps(x); }
-  save(); render(); toast('Über die API: ' + planMsg(x).replace(/^Aufgabe/, () => '„' + title + '“'));
+  if(!staged) { save(); render(); toast('Über die API: ' + planMsg(x).replace(/^Aufgabe/, () => '„' + title + '“')); }
   return {ok: true, id: x.id, text: planMsg(x)};
 }
-function apiDo(o, q) {
+function apiDo(o, q, staged=false) {
   if (!o || typeof o !== 'object') return {ok: false, text: 'Der Auftrag muss ein JSON-Objekt sein.'};
-  if (o.tu === 'neu') return apiNeu(o, q);
+  if (o.tu === 'neu') return apiNeu(o, q, staged);
   if (o.tu !== 'erledigt' && o.tu !== 'offen') return {ok: false, text: '„tu“ kann sein: neu, erledigt, offen.'};
+  if (!apiId(o.id)) return {ok:false,text:'Bitte gib eine gültige Aufgaben-ID an.'};
   // id ist die Kennung der Aufgabe oder die des Auftrags, der sie angelegt hat
   const x = S.tasks.find(t => t.id === o.id) || (apiId(o.id) && S.tasks.find(t => t.api === o.id));
   if (!x) return {ok: false, text: 'Es gibt keine Aufgabe mit dieser „id“.'};
-  if (o.tu === 'erledigt') { if (x.done) return {ok: true, id: x.id, text: 'Die Aufgabe war schon erledigt.'}; taskDone(x); return {ok: true, id: x.id, text: 'Die Aufgabe ist erledigt.'}; }
+  if (o.tu === 'erledigt') { if (x.done) return {ok: true, id: x.id, text: 'Die Aufgabe war schon erledigt.'}; taskDone(x, staged); return {ok: true, id: x.id, text: 'Die Aufgabe ist erledigt.'}; }
   if (!x.done) return {ok: true, id: x.id, text: 'Die Aufgabe war schon offen.'};
-  x.done = false; save(); render(); toast('Über die API: „' + x.title + '“ ist wieder offen.');
+  x.done = false; if(!staged) { save(); render(); toast('Über die API: „' + x.title + '“ ist wieder offen.'); }
   return {ok: true, id: x.id, text: 'Die Aufgabe ist wieder offen.'};
 }
 // Beim Tippen, Ziehen und bei offenen Fenstern wartet der Auftrag, damit nichts unter den Händen neu gezeichnet wird
@@ -17765,7 +18099,7 @@ function apiWait() {
   return !!(a && ((a.tagName === 'INPUT' && !['checkbox', 'radio', 'range', 'button'].includes(a.type)) || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT')) || !document.getElementById('ov').hidden || !!ind || !!drag || !!wdrag || !!(c && !c.hidden);
 }
 async function apiRun() {
-  if (API.st !== 'ready' || !LA.on || API.busy) return;
+  if (acSigned() || !AC.core || !LA.uid || LA.uid!==AC.core.au.currentUser?.uid || API.st !== 'ready' || !LA.on || API.busy) return;
   const up = {}, ks = Object.keys(API.q).sort().slice(0, 50), neu = [];
   for (const q of ks) {
     // schon ausgeführt, nur die Antwort kam nicht an: nicht noch einmal ausführen
@@ -17814,7 +18148,7 @@ async function apiInit() {
 }
 async function apiFollow() {
   API.off.forEach(f => f()); API.off = []; API.q = {}; API.last = ''; API.at = 0;
-  if (LA.uid && LA.uid !== live.uid) { LA.key = apiKeyNew(); LA.seen = {}; toast('Dieser Browser wurde neu angemeldet. Deine API hat deshalb einen neuen Schlüssel.'); }
+  if (acSigned() || (LA.uid && LA.uid !== live.uid)) return;
   LA.uid = live.uid; apiSave();
   const key = LA.key;
   await apiRun();
@@ -17846,6 +18180,8 @@ function apiBoot() {
   if (LA.on || LA.del.length) setTimeout(apiInit, 500);
 }
 function apiCard() {
+  if(acSigned()) return '<h2>API für andere Programme</h2><p class="mute small">Verbinde Programme über dein Profil. Neue Aufträge warten, bis du PlayDo öffnest.</p><button class="btn ghost" type="button" data-act="acapi">Zugänge verwalten</button>'+(LA.on?'<p class="mute small">Die bisherige Browser-API pausiert. Alte Adressen können noch den früheren Stand enthalten.</p>':'');
+  if(!LA.on) return '<h2>API für andere Programme</h2><p class="mute small">Melde dich an, um Programme mit deinem Konto zu verbinden.</p><button type="button" class="btn ghost" data-act="acopen">Anmelden</button>';
   if (!liveHost()) return '<h2>API für andere Programme</h2><p class="mute">Damit tragen andere Programme Aufgaben ein, haken sie ab und lesen deinen Zeitstrahl. Das geht nur auf deiner eigenen PlayDo-Seite im Internet, nicht in dieser Ansicht.</p>';
   const bad = API.st === 'fail' || !!API.err || (API.st === 'ready' && !API.on);
   const msg = !LA.on ? '' : API.st === 'fail' ? 'Keine Verbindung. PlayDo versucht es alle 30 Sekunden noch einmal.' : API.err ? API.err : API.st !== 'ready' || !API.last ? (bad ? 'Noch keine Verbindung zur Datenbank.' : 'Verbinde …') : !API.on ? 'Gerade keine Verbindung. Aufträge werden danach nachgeholt.' : 'Verbunden. Zuletzt hochgeladen um ' + hhmm(API.at) + '.';
