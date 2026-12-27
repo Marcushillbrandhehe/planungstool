@@ -1,0 +1,76 @@
+/* 1 Kompakter Kopf, Statuszeile beim Scrollen */
+.top.compact{padding-block:12px 14px}
+.top.compact .status{margin:8px 0 0;flex-wrap:nowrap}
+.top.compact .status h2{font-size:22px;flex:none}
+.top.compact .status p{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top.compact .band{margin-top:12px;padding-block:0}
+.top.compact .track{height:10px}
+.top.compact .lab,.top.compact .seg .sl,.top.compact .legend{display:none!important}
+.top.compact .now{top:-4px;bottom:-4px}
+.top.compact .now::after{width:12px;height:12px;border-width:2px}
+@media(max-width:600px){.top.compact .status{flex-wrap:wrap;gap:2px 12px}.top.compact .status h2{font-size:20px}.top.compact .status p{flex:1 1 100%}}
+.mini{display:none;position:absolute;left:0;right:0;top:100%;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);box-shadow:0 6px 16px rgba(20,26,46,.06)}
+.tabs.scrolled .mini{display:block}
+.mini .wrap{display:block;overflow:visible}
+.mline{margin:0;padding:6px 0 4px;display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.4;white-space:nowrap;overflow:hidden}
+.mline b{flex:none}
+.mline span{color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.mdot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--field)}
+.mini[data-m=work] .mdot{background:var(--work)}
+.mini[data-m=shutdown] .mdot{background:var(--eve)}
+.mini[data-m=sleep] .mdot{background:var(--sleep)}
+.mtrack{position:relative;height:5px;border-radius:999px;background:var(--free);overflow:hidden;margin:0 0 7px}
+.mnow{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--ink)}
+/* 2 Was gerade dran ist */
+.nowcard{margin-bottom:16px}
+.nchead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.nowcard .kick{margin:0;font-size:14px;font-weight:700;color:var(--moon)}
+.card.nowcard{border-color:#dddcfb}
+.evecard{border-radius:20px;padding:18px;background:#fff4ec;border:1px solid #f8d3bd;display:grid;gap:12px}
+.evecard h2{font-size:22px}
+.evecard .rit li{box-shadow:none}
+/* 3 Ruhigere Liste */
+.tgroup{display:flex;align-items:center;gap:8px;padding:12px 18px 2px;font-size:14px;font-weight:700;color:var(--mute)}
+.tlist > .tgroup ~ .tgroup{border-top:1px solid var(--line);margin-top:4px}
+.pdot{flex:none;width:10px;height:10px;border-radius:50%}
+.tgroup .n{font-size:12px;background:var(--panel);border-radius:999px;padding:1px 8px}
+.tgroup + .task.slim{padding-top:8px}
+@media(max-width:520px){.tgroup{padding-inline:14px}}
+.chip.proj::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pc)}
+.task.slim > .meta{grid-column:1/-1}
+.meta{display:flex;flex-wrap:wrap;gap:2px 14px;margin:6px 0 0;font-size:14px;color:var(--mute)}
+.meta .due{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:600}
+.meta .due::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--field)}
+.meta .due.hot::before{background:var(--hot)}.meta .due.warm::before{background:var(--sun)}.meta .due.cool::before{background:var(--moon)}
+.meta .ppn{color:var(--hot);font-weight:600}
+.laterbox{margin-top:20px}
+.laterbox > .tlist{margin:6px 0 0}
+.laterbox + .donebox{margin-top:4px}
+/* 4 Fokusansicht */
+#v-heute.focus .nowcard,#v-heute.focus .lock,#v-heute.focus .add,#v-heute.focus h2.sec,#v-heute.focus .tlist,#v-heute.focus .laterbox,#v-heute.focus .donebox,#v-heute.focus .cols > aside,#v-heute.focus .start{display:none}
+#v-heute.focus .cols{grid-template-columns:minmax(0,1fr);max-width:780px;margin-inline:auto}
+/* 5 Rückblick-Umschalter */
+.rvswitch{display:inline-flex;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:0 0 16px}
+.rvswitch button{border:0;background:none;min-height:44px;padding:8px 20px;border-radius:10px;font-weight:600;color:var(--mute);cursor:pointer}
+.rvswitch button:hover{color:var(--ink)}
+.rvswitch button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(20,26,46,.12),0 1px 6px rgba(20,26,46,.06)}
+@media(max-width:520px){.rvswitch{display:flex}.rvswitch button{flex:1 1 0}}
+.rvsec{margin-top:0;padding-top:0;border-top:0}
+/* 6 Warum? und Wissen */
+.why{position:relative;display:inline-flex;align-items:center;border:0;background:#e7f5ec;color:var(--pri);font-weight:600;font-size:13px;line-height:1.2;border-radius:999px;padding:4px 10px;margin-left:4px;cursor:pointer;vertical-align:1px}
+.why::after{content:"";position:absolute;inset:-10px -4px}
+.why:hover{background:#d3eedb}
+.tfx .why,.nchead .why,.tipw .why{margin-left:0}
+.dlg .kick{margin:0;font-size:14px;font-weight:700;color:var(--pri)}
+.dlg .src{font-size:14px;color:var(--mute);padding-top:10px;border-top:1px solid var(--line)}
+.whyx{border-radius:12px;background:var(--panel);padding:0 12px}
+.whyx > .disc{min-height:40px}
+.whyb{padding:0 0 10px}
+.whyb h3{font-size:16px;margin:4px 0}
+.whyb p{margin:0 0 6px}
+.kgroup{font-size:24px;margin:36px 0 2px}
+.kdesc{margin:0;color:var(--mute)}
+.know{margin-top:14px}
+.know h4{margin:0 0 6px;font-size:18px;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.know article{scroll-margin-top:120px;transition:box-shadow .3s}
+.know article.hl{box-shadow:0 0 0 3px rgba(21,128,61,.4),var(--sh)}

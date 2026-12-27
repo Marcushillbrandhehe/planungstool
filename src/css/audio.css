@@ -1,0 +1,45 @@
+/* Klang (v55): Knopf im Bild und kleines Feld mit zwei Reglern */
+.gsctl .kgb,.inctl .kgb{width:38px;padding:0;justify-content:center;color:var(--ink)}
+.gsctl .kgb svg{width:18px;height:18px}
+.gsctl .kgb[aria-pressed=true]{background:#312e81;color:#fff}
+.kgf{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:264px;max-width:calc(100% - 24px);box-sizing:border-box;padding:6px 14px 12px;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 8px 28px rgba(20,26,46,.24),0 0 0 1px rgba(20,26,46,.08);display:grid;gap:0}
+.kgr{display:grid;grid-template-columns:20px 80px 1fr;align-items:center;gap:8px;min-height:42px;font-size:15px;font-weight:600;cursor:pointer}
+.kgr svg{width:18px;height:18px;color:var(--mute)}
+.kgr input{appearance:none;-webkit-appearance:none;width:100%;min-width:0;height:42px;margin:0;background:none;cursor:pointer;touch-action:none}
+.kgr input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--pri) var(--v),var(--field) var(--v))}
+.kgr input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--pri) var(--v),var(--field) var(--v))}
+.kgr input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:2px solid var(--pri);box-shadow:0 1px 3px rgba(20,26,46,.25)}
+.kgr input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--pri)}
+.kgr input:focus-visible{outline:3px solid var(--sky);outline-offset:-6px;border-radius:12px}
+.kgaus{min-height:38px;margin-top:4px;border:1px solid var(--field);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14.500px;font-weight:600;cursor:pointer}
+.kgaus:hover{background:var(--panel)}
+@media(max-width:699px){.gsctl .kgb{width:36px}}
+@media(max-width:350px){.gsctl .kgb{width:32px}}
+.gsctl .gs-city{display:none}
+/* Wenn kein Platz neben dem Zaun bleibt, den Stadtzugang in die Bildleiste holen. */
+@container (max-aspect-ratio: 11/5) {
+  .gscard:not(.inn,.fs,.arr) .gsort{display:none}
+  .gscard:not(.inn,.fs,.arr) .gsctl .gs-city{display:inline-flex;color:var(--pri);order:8}
+  .gsctl .gs-city svg{width:18px;height:18px}
+}
+/* Platz über dem Dach für die Bildsteuerung. Unten bleibt die gleiche SVG-Grundlinie. */
+@media(max-width:899px){
+  .gscard:not(.inn,.fs,.arr) .gsstage{height:clamp(210px,calc(55.8cqw + 38px),52svh)}
+  .gscard:not(.inn,.fs,.arr) .gsctl:not(.fwctl){left:8px;right:8px;max-width:none;align-items:center;gap:6px}
+  .gscard:not(.inn,.fs,.arr) .gsctl .gsfsb{order:10;margin-left:auto}
+  .gscard:not(.inn,.fs,.arr) .gsctl .kgb{order:9}
+  .gscard:not(.inn,.fs,.arr) .gsctl .nightbtn{flex:none}
+  .gscard:not(.inn,.fs) .gsw.zoomed .gsort{visibility:hidden}
+}
+@media(max-width:399px){
+  .gscard:not(.inn,.fs,.arr) .gsctl:not(.fwctl){gap:4px}
+  .gscard:not(.inn,.fs,.arr) .gssea button{width:28px}
+  .gscard:not(.inn,.fs,.arr) .gsctl .nightbtn{width:32px;min-height:34px}
+}
+@media(max-width:480px){
+  .gscard:not(.inn,.fs) .gspin:not(.indoor,.fix) i{width:26px;height:26px}
+}
+/* Wischen im gedrehten Vollbild macht roZug, der Browser soll nicht dazwischenkommen */
+@media(orientation:portrait) and (pointer:coarse){.gscard.fs .gsshop,.gscard.fs .gsshop *,.gscard.fs .gsbuy,.gscard.fs .gsbuy *,.gscard.fs .inrooms,.gscard.fs .inrooms *,html.gsfs .ov,html.gsfs .ov *{touch-action:none}}
+/* Am Computer zeigt ein schmaler Balken, dass es im Shop weiter unten noch mehr gibt */
+@media(hover:hover) and (pointer:fine){.gscard.fs .gsshop > .gsgrid{scrollbar-width:thin;scrollbar-color:#b3bccb transparent}.gscard.fs.night .gsshop > .gsgrid{scrollbar-color:rgba(255,255,255,.42) transparent}}

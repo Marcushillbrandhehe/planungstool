@@ -1,0 +1,68 @@
+  <section id="v-set" class="view" hidden>
+    <h2 class="finding">Einstellungen</h2>
+    <div class="setgrid">
+      <div style="display:grid;gap:20px">
+      <div class="card">
+        <h2>Dein Tag</h2>
+        <div class="wins" id="s-wins"></div>
+        <p class="hint" id="s-mv"></p>
+        <div class="row"><button type="button" class="btn" id="s-addwin" data-act="addwin">Weiteres Arbeitsfenster hinzufügen</button></div>
+        <p class="hint" id="s-maxwin" hidden>Höchstens fünf Arbeitsfenster pro Tag.</p>
+        <div class="pair">
+          <div><label for="s-wake">Aufstehen</label><input type="time" id="s-wake"></div>
+          <div><label for="s-bed">Geplante Schlafenszeit</label><input type="time" id="s-bed"></div>
+        </div>
+        <div class="pair">
+          <div><label for="s-unit">Mindesteinheit (Min)</label><input type="number" id="s-unit" min="5" max="90" step="5"></div>
+          <div><label for="s-buffer">Startpuffer (Min)</label><input type="number" id="s-buffer" min="0" max="60" step="5"></div>
+        </div>
+        <div><label for="s-extra">Zusatzzeit, wenn die geplante Zeit geschafft ist (Min)</label><input type="number" id="s-extra" min="10" max="120" step="10"></div>
+        <p class="mute" id="s-info"></p>
+        <p class="warn" id="s-warn" hidden>Die Zeiten sollten in dieser Reihenfolge liegen: Aufstehen, Arbeitsfenster ohne Überschneidung, Abschaltzeit, Schlafenszeit.</p>
+      </div>
+        <div class="card">
+          <h2>Hilfen beim Lernen</h2>
+          <div class="helpset">
+            <label class="chk"><input type="checkbox" id="h-pause"> <span>Nach jeder Einheit eine Pause starten</span></label>
+            <p class="hint">Sie dauert ein Viertel der gelernten Zeit, mindestens 3 und höchstens 15 Minuten.</p>
+            <label class="chk"><input type="checkbox" id="h-gong"> <span>Gong, wenn die Pause vorbei ist</span></label>
+            <label class="chk"><input type="checkbox" id="h-wdh"> <span>Neue Wenn-dann-Pläne einmal wiederholen</span></label>
+            <p class="hint">Du liest den Satz und sagst ihn dir einmal in Gedanken vor.</p>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;gap:20px">
+        <div class="card">
+          <h2>Tutorial</h2>
+          <p class="mute">Toni führt dich noch einmal durch alle Bereiche. Deine Daten bleiben, wie sie sind.</p>
+          <div class="row"><button type="button" class="btn" data-act="tutneu">Tutorial starten</button></div>
+        </div>
+        <div class="card">
+          <h2>Demo-Uhr</h2>
+          <p class="mute">Zum Ausprobieren: Stell eine Uhrzeit ein und sieh, wie sich PlayDo über den Tag verändert.</p>
+          <div class="row">
+            <button type="button" class="btn" data-act="preset" data-t="10:15">Arbeitsfenster</button>
+            <button type="button" class="btn" data-act="preset" data-t="17:30">Feierabend</button>
+            <button type="button" class="btn" data-act="preset" data-t="21:45">Abschaltzeit</button>
+            <button type="button" class="btn" data-act="preset" data-t="23:55">Schlafenszeit</button>
+          </div>
+          <div class="pair"><input type="time" id="s-demo" aria-label="Eigene Demo-Uhrzeit"><button type="button" class="btn" data-act="demo">Uhrzeit setzen</button></div>
+          <button type="button" class="btn ghost" data-act="demooff">Echte Uhrzeit verwenden</button>
+        </div>
+        <div class="card nblivec" id="apicard"></div>
+        <div class="card acctcard" id="acctcard"></div>
+        <div class="card">
+          <h2>Daten</h2>
+          <p class="mute">Alle Daten bleiben in diesem Browser, nur ein live geteiltes Grundstück und, wenn du die API einschaltest, deine Aufgaben und Termine liegen zusätzlich bei Firebase. Mit „Daten kopieren“ sicherst du sie, mit „Importieren“ holst du sie zurück.</p>
+          <div class="row">
+            <button type="button" class="btn" data-act="copy">Daten kopieren</button>
+            <button type="button" class="btn" data-act="savefile">Als Datei speichern</button>
+            <button type="button" class="btn" data-act="reset">Alles löschen</button>
+          </div>
+          <label for="s-io">Daten zum Importieren hier einfügen</label>
+          <textarea id="s-io" spellcheck="false"></textarea>
+          <div class="row"><button type="button" class="btn" data-act="import">Importieren</button><label class="btn" for="s-file" style="display:inline-flex;align-items:center;margin:0">Datei wählen</label><input type="file" id="s-file" accept=".json,application/json" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>

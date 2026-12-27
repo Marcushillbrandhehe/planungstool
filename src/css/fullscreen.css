@@ -1,0 +1,48 @@
+/* v32: Vollbild. Alles andere ist währenddessen unsichtbar und nicht erreichbar */
+html.gsfs{overflow:hidden}
+html.gsfs body{visibility:hidden}
+html.gsfs #gscard,html.gsfs .ov,html.gsfs .cel,html.gsfs .toast{visibility:visible}
+.card.gscard.fs{position:fixed;inset:0;z-index:19;width:auto;margin:0;border:0;border-radius:0;box-shadow:none;background:#dcebf8;container-type:normal}
+.fs .gsshop{display:none}
+.gscard.fs .gsstick{position:absolute;inset:0;border-radius:0;background:none}
+.gscard.fs .scene.gsstage{height:100%;border-radius:0}
+.gspan{position:absolute;inset:0;overflow:hidden}
+.fs .gsroom{position:absolute;inset:0;height:auto;min-width:0;aspect-ratio:auto}
+@media(max-aspect-ratio:1/1){
+.gspan{overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none}
+.gspan::-webkit-scrollbar{display:none}
+.fs .gsroom{position:relative;inset:auto;height:100%;width:max(100%,min(179.4vh,280vw))}
+}
+/* Handy im Hochformat: Alles liegt quer und füllt den Schirm, wie ein Video bei YouTube. Karte, Meldung und Fenster drehen sich mit.
+   Dreht sich der Schirm selbst ins Querformat, gilt das nicht mehr. */
+@media(orientation:portrait) and (pointer:coarse){
+.card.gscard.fs,html.gsfs .ov,html.gsfs .cel{inset:0 auto auto 100vw;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}
+html.gsfs .toast{left:16px;top:50%;bottom:auto;max-width:min(600px,calc(100vh - 32px));transform-origin:0 0;transform:rotate(90deg) translate(-50%,-100%)}
+.gspan{overflow:hidden}
+.fs .gsroom{position:absolute;inset:0;width:auto;height:auto}
+}
+/* Knöpfe im Bild: links Jahreszeit und Ansicht, das Vollbild auf breiten Bildern rechts in der Ecke */
+.gsctl{right:12px;pointer-events:none}
+.gsctl > *{pointer-events:auto}
+.gsctl .gsfsb{width:38px;padding:0;justify-content:center;color:var(--ink)}
+.gsctl .gsfsb svg{width:18px;height:18px}
+@media(min-width:900px){.gsctl .gsfsb{position:absolute;right:0;top:0}}
+.fs .gsctl .gsfsb{position:absolute;right:0;top:0}
+@media(max-width:899px){
+.gsctl .nightbtn{width:38px;padding:0;justify-content:center}
+.gsctl .nightbtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media(max-width:699px){
+.gsctl{right:auto;max-width:188px}
+.gsctl .gsfsb{width:36px}
+.gscard.fs .gsctl{left:10px;right:10px;top:10px;max-width:none}
+}
+@media(max-width:350px){.gsctl{max-width:162px}.gsctl .gsfsb{width:32px}}
+/* Im Vollbild geht es ums Ansehen: ohne Plus-Zeichen, nur die Schaufel am Loch bleibt */
+.fs .gspin:not(.fix),.fs .gsbuy.none{display:none}
+@media(max-width:899px),(max-aspect-ratio:1/1){
+.gscard.fs .gsbuy{position:fixed;z-index:6;left:12px;right:12px;top:58px;width:auto;max-width:440px;margin-inline:auto;min-height:0;padding:10px 48px 10px 16px;border:0;border-radius:16px;background:rgba(255,255,255,.97);box-shadow:0 0 0 1px rgba(20,26,46,.08),0 10px 28px rgba(20,26,46,.28)}
+.gscard.fs .gsbuy h3{color:var(--ink)}
+.gscard.fs .gsbuy p{color:#475069}
+.gscard.fs .gsx{color:var(--mute)}
+}

@@ -1,0 +1,9 @@
+{
+  "name": "playdo",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs --check"
+  }
+}

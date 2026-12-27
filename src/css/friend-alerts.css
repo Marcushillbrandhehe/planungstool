@@ -1,0 +1,31 @@
+/* Freunden Bescheid geben (v28) */
+#fabar{display:contents}
+.fapic{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:15px;background:#ffe6cc}
+.fapic .vzp{width:40px;height:40px;filter:brightness(0);opacity:.34}
+.fabar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px 14px;margin-bottom:16px;padding:12px 8px 12px 14px;border:1px solid #fdba74;border-radius:16px;background:#fff7ed}
+.fabar h2{margin:0;font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+.fabar p{margin:2px 0 0;font-size:15px;line-height:1.45;color:#5b4636}
+.fabar .btn{border-color:#fdba74;color:#9a3412;background:#fff}
+.fabar .btn:hover{background:#fff1e0}
+.fabar .qx{margin:-6px 0 0}
+#v-heute.focus .fabar{display:none}
+@media(max-width:620px){.fabar{position:relative;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;padding:14px}.fabar .fapic{align-self:start}.fabar h2{padding-right:34px}.fabar>.btn{grid-column:1/-1;justify-content:center;width:100%}.fabar .qx{position:absolute;right:3px;top:3px;margin:0}}
+.celfa{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 12px;margin:2px 0 0;width:min(380px,100%);text-align:left;border-radius:18px;padding:12px;background:rgba(255,255,255,.82);border:1px solid #fdba74;animation:celup .45s ease 1.55s both}
+.celfa p{margin:0;line-height:1.4}
+.celfa b{display:block;line-height:1.3;overflow-wrap:anywhere}
+.celfa p span{display:block;margin-top:1px;font-size:14px;color:#5b4636}
+.celfa .btn{grid-column:1/-1;justify-content:center;border-color:#fdba74;color:#9a3412;background:#fff}
+.celfa.min{display:block;width:auto;margin:0;padding:0;border:0;background:none;text-align:center;line-height:1.5;color:#5b4636}
+.celfa.ok{display:block;width:auto;padding:8px 16px;border-color:#a7d7b8;background:#f0faf3;animation:none}
+.celfa.ok p{display:flex;align-items:center;gap:8px}
+.celfa.ok .chk{flex:none;width:20px;height:20px;color:var(--pri)}
+.celfa.ok span{color:#14532d;font-weight:600}
+.celfa + .celacts{margin-top:6px}
+@media(max-height:890px){.celc.hasfa #cel-p{display:none}}
+@media(max-height:780px){.celc.hasfa .celfl{width:112px;height:112px}.celc.hasfa .celfl .flame{width:88px;height:88px}}
+@media(max-height:760px){.celc.hasfa .celacts{position:sticky;bottom:-12px;z-index:3;width:100%;padding:8px 0 12px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#fee9d1;border-radius:16px 16px 0 0}.celc.hasfa .celacts .btn.ghost{background:#fff}}
+@media(max-height:700px){.celfa{padding:8px 10px 10px;gap:7px 10px}.celfa .fapic{width:42px;height:42px;border-radius:12px}.celfa .fapic .vzp{width:32px;height:32px}.celfa .btn{min-height:40px;padding-block:6px}}
+@media(max-height:600px){.celc.hasfa .celbs{display:none}.celc.hasfa .celfl{width:72px;height:72px}.celc.hasfa .celfl .flame{width:60px;height:60px}.celc.hasfa .celnum{font-size:48px;height:54px;line-height:54px}}
+.frl li>b{justify-self:end}
+.frl .frbt{grid-column:2/-1;justify-self:start;margin-top:4px;border-color:#fdba74;color:#9a3412}
+@media(min-width:520px){.frl .fs:has(+ .frbt){grid-column:2}.frl .frbt{grid-column:3;justify-self:end;margin-top:2px}}

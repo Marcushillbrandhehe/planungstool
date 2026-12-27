@@ -1,0 +1,18 @@
+let LV = {on: false, uid: '', del: false};
+const borOpen = new Set();
+const PCOL = ['#2456d3', '#d97706', '#11804c', '#7c3aed', '#0e7490', '#be185d'];
+const pcol = p => { if (!p) return 'var(--field)'; let h = 0; for (const c of p) h = (h * 31 + c.codePointAt(0)) >>> 0; return PCOL[h % PCOL.length]; };
+function focusOn() { return view === 'heute' && !!S.timer && !ui.focusOff; }
+function grouped(list) {
+  const gs = new Map();
+  for (const x of list) { const p = projOf(x); if (!gs.has(p)) gs.set(p, []); gs.get(p).push(x); }
+  return '<div class="tlist">' + [...gs.entries()].map(([p, xs]) => '<div class="tgroup"><span class="pdot" style="background:' + pcol(p) + '"></span><span class="tgn">' + (p ? esc(p) : 'Ohne Projekt') + '</span><span class="n">' + xs.length + '</span></div>' + xs.map(x => card(x)).join('')).join('') + '</div>';
+}
+function whyBtn(w, label) { return '<button type="button" class="why" data-act="why" data-w="' + w + '">' + (label || 'Warum?') + '</button>'; }
+function earningRules(){ const sd=shutdown(); return '<ul><li><b>10 Taler</b> je 20 Minuten Aufgabenzeit, die du beim Planen festlegst (ohne Angabe 10), <b>5 mehr</b>, wenn du die Frist einhältst</li><li><b>Serienbonus</b> für die erste erledigte Aufgabe des Tages: ' + BONP + ' Taler extra an Tag 1 deiner <button type="button" class="link" data-act="streak">Lernserie</button>, an Tag 2 doppelt so viel, an Tag 7 schon ' + bonOf(7) + ' und danach jeden Tag 1,5-mal so viel wie am Tag davor. Ab ' + tsd(BONMAX) + ' Talern kommen jeden Tag ' + BONPL + ' dazu. Er kommt, sobald du auch ' + stkThr() + ' Minuten mit dem Timer gelernt hast.</li><li><b>' + STP + ' Taler</b> für jeden kleinen Schritt, den du abhakst, höchstens ' + STPMAX + '-mal je Aufgabe</li><li><b>' + CBP + ' Taler</b> Comeback-Bonus, wenn du nach einem verpassten Tag wieder lernst, und <b>' + CBG + ' Taler</b>, wenn du danach ' + CBN + ' Tage am Stück schaffst. Beides höchstens einmal in sieben Tagen.</li><li><b>10 Nachttaler</b> fürs weggelegte Handy ab ' + hm(sd - 60) + ', <b>15</b>, wenn es bis ' + hm(sd + 10) + ' weg ist. Einmal pro Abend, im Abendritual unter „Heute“. Damit kaufst du die <button type="button" class="link" data-act="tonight">Nachtschätze</button> und trägst Maulwurfshügel ab. Die gibt es, wenn das Handy nach der Abschaltzeit noch an war und du das unter „Handy“ prüfen lässt.</li><li><b>Nachtbonus</b> in Nachttalern, wenn das Handy mehrere Abende am Stück bis ' + hm(sd + 10) + ' weg ist: ' + BONP + ' am ersten Abend deiner <button type="button" class="link" data-act="nstreak">Nachtserie</button>, dann steigt er wie der Serienbonus.</li><li><b>20 Taler</b> für jeden Tag unter deinem Social-Media-Plan, den du unter <button type="button" class="link" data-v="handy">Handy</button> einträgst. Darüber oder ohne Eintrag wühlt ein Wildschwein ein Loch in deinen Rasen.</li></ul>'; }
+function whyBody(a) { if(a.id==='w-earn')return earningRules(); return [...a.querySelectorAll('p')].map(p => '<p' + (p.classList.contains('src') ? ' class="src"' : '') + '>' + p.innerHTML + '</p>').join(''); }
+function whyInline(id) { const a = document.getElementById(id); return a ? '<div class="whyb"><h3>' + esc(a.querySelector('h4').textContent) + '</h3>' + whyBody(a) + '</div>' : ''; }
+function openWhy(id) {
+  const a = document.getElementById(id); if (!a) return;
+  dlg('<p class="kick">Warum das hilft</p><h2 id="dlg-h">' + esc(a.querySelector('h4').textContent) + '</h2>' + whyBody(a) + '<div class="dacts"><button type="button" class="btn" data-act="whyall" data-w="' + id + '">Im Bereich Wissen ansehen</button><button type="button" class="btn ghost" data-act="close">Schließen</button></div>');
+}

@@ -1,0 +1,101 @@
+/* Loch zuschütten (v29): Schaufel, Füllung, neues Gras. --ot ist die Zeit seit dem Klick */
+.hz-s,.hz-l,.hz-f,.hz-c,.hz-g,.hz-p{transform-origin:0 0}
+.hz-s{animation:hzs 2.7s calc(.1s - var(--ot,0s)) ease-in-out both}
+@keyframes hzs{
+0%{transform:translate(30px,-46px) rotate(18deg)}7%{transform:translate(27px,-8px) rotate(18deg)}11%,37%,63%{transform:translate(24px,-3px) rotate(8deg)}
+20%,46%,72%{transform:translate(9px,-21px) rotate(66deg)}25%,51%,77%{transform:translate(-2px,-13px) rotate(34deg)}33%,59%{transform:translate(27px,-9px) rotate(18deg)}
+84%{transform:translate(0,-17px) rotate(5deg)}89%{transform:translate(0,-1px)}93%{transform:translate(2px,-11px) rotate(5deg)}97%,100%{transform:translate(2px,-1px)}}
+.hz-so{animation:hzso 3s calc(.1s - var(--ot,0s)) linear both}
+@keyframes hzso{0%{opacity:0}5%,91%{opacity:1}98%,100%{opacity:0}}
+.hz-l{animation:hzl 2.7s calc(.1s - var(--ot,0s)) linear both}
+@keyframes hzl{0%,11%,26%,37%,52%,63%,78%,100%{opacity:0}13%,24%,39%,50%,65%,76%{opacity:1}}
+.hz-h{transform-origin:18px 1px;animation:hzh 2.7s calc(.1s - var(--ot,0s)) ease-out both}
+@keyframes hzh{0%,11%{transform:none}19%,37%{transform:scale(.92,.72)}45%,63%{transform:scale(.8,.42)}71%,82%{transform:scale(.6,.14);opacity:1}88%,100%{transform:scale(.6,.05);opacity:0}}
+.hz-f{animation:hzf 2.7s calc(.1s - var(--ot,0s)) ease-out both,hzout .5s calc(3s - var(--ot,0s)) linear forwards}
+@keyframes hzf{0%,25%{transform:scale(0)}31%,51%{transform:scale(.62,.72)}57%,77%{transform:scale(.88,.95)}83%,88%{transform:scale(1,1.2)}90%,96%{transform:scale(1.03,.92)}98%,100%{transform:scale(1.05,.8)}}
+.hz-c{opacity:0;animation:hzc .3s calc(var(--d) - var(--ot,0s)) ease-in both}
+@keyframes hzc{0%{opacity:0;transform:translate(-3px,-14px)}15%{opacity:1}90%{opacity:1;transform:translate(var(--x),2px) rotate(160deg)}100%{opacity:0;transform:translate(var(--x),2px) rotate(160deg)}}
+.hz-e{animation:hzout .6s calc(2.95s - var(--ot,0s)) linear both}
+@keyframes hzout{to{opacity:0}}
+.hz-w{animation:hzw 1.3s calc(2.7s - var(--ot,0s)) linear both}
+@keyframes hzw{0%{opacity:0}32%,60%{opacity:1}100%{opacity:0}}
+.hz-g{animation:hzg .45s calc(var(--d) - var(--ot,0s)) cubic-bezier(.3,1.5,.5,1) both,hzout .3s calc(3.68s - var(--ot,0s)) linear forwards}
+@keyframes hzg{from{transform:scale(1,0)}}
+.hz-p{animation:hzp .6s calc(var(--d) - var(--ot,0s)) ease-in-out both}
+@keyframes hzp{0%,100%{transform:scale(0)}45%{transform:scale(1) rotate(20deg)}}
+@media(prefers-reduced-motion:reduce){.bo-ho.zu{display:none}}
+/* Schaufel im Bild; das Loch daneben nimmt den Klick mit an */
+.gspin.fix::before{content:"";position:absolute;left:calc(23px - 80*var(--u));top:calc(23px - 1*var(--u));width:calc(68*var(--u));height:calc(34*var(--u))}
+.gspin.fix.lf::before{left:calc(23px + 12*var(--u))}
+/* schmale Bildschirme: Schaufel kleiner und über dem eigenen Loch, damit sie das Loch daneben nicht verdeckt */
+@media(max-width:700px){.gspin.fix{margin:-35px 0 0 calc(-23px - 22*var(--u))}.gspin.fix.lf{margin-left:calc(-23px + 22*var(--u))}.gspin.fix i{width:27px;height:27px}.gspin.fix svg{width:15px;height:15px}.gspin.fix::before{left:calc(23px - 58*var(--u));top:calc(35px - 1*var(--u))}.gspin.fix.lf::before{left:calc(23px - 10*var(--u))}}
+/* Offene Löcher im Handy-Reiter */
+.item.hole .ithumb{background:#e4f1dd}
+.item.hole .price.fix{gap:7px}
+@media(max-width:420px){.item.hole .price.fix{flex-wrap:wrap;justify-content:center;gap:1px 5px;width:114px;height:auto;padding:6px 8px 7px}.item.hole .price.fix span{flex:1 0 100%}}
+/* v33: Maulwurf mit Kerze. Jeder Hügel hat einen eigenen kleinen Kasten im Bild. --mi hält die Kerze beim Neuzeichnen im Takt,
+   --mt und --ot sind die Zeit seit dem Ankommen und seit dem Abtragen */
+.gs-mo{position:absolute;inset:0;pointer-events:none}
+.mo-p{position:absolute;left:calc(50cqw + (var(--hx) - 400)*var(--u));top:calc(100cqh - (460 - var(--hy))*var(--u));width:0;height:0}
+.mo-p svg{position:absolute;left:calc(var(--l)*var(--u));top:calc(var(--o)*var(--u));width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));overflow:visible}
+.mo-g,.mo-u,.mo-b,.mo-h,.mo-f,.mo-w,.mo-c,.mo-s,.mo-z,.mo-n{transform-origin:0 0}
+.mo-f{animation:mofl 1.2s calc(0s - var(--mi,0s)) steps(6) infinite alternate}
+@keyframes mofl{0%{transform:none}30%{transform:scale(.9,1.1) skewX(4deg)}62%{transform:scale(1.06,.92) skewX(-5deg)}100%{transform:scale(.95,1.06) skewX(2deg)}}
+.mo-l{animation:mogl 1.2s calc(0s - var(--mi,0s)) steps(6) infinite alternate}
+@keyframes mogl{0%{opacity:1}30%{opacity:.86}62%{opacity:.96}100%{opacity:.82}}
+/* Er schaut nach links und rechts, duckt sich und guckt wieder heraus */
+.mo-b{animation:mobo 11s calc(0s - var(--mi,0s)) ease-in-out infinite}
+@keyframes mobo{0%,58%{transform:none}63%,74%{transform:translateY(17px)}79%{transform:translateY(-3px)}83%,100%{transform:none}}
+.mo-h{animation:moho 11s calc(0s - var(--mi,0s)) ease-in-out infinite}
+@keyframes moho{0%,10%{transform:none}15%,24%{transform:translateX(-1.6px) rotate(-5deg)}30%,40%{transform:translateX(1.6px) rotate(5deg)}47%,100%{transform:none}}
+.mo-e{transform-box:fill-box;transform-origin:50% 50%;animation:moey 5.5s calc(0s - var(--mi,0s)) linear infinite}
+@keyframes moey{0%,46%,50%,94%,98%,100%{transform:none}48%,96%{transform:scaleY(.12)}}
+/* Ankommen: Die Erde bebt, der Hügel wächst in drei Schüben, zuerst kommt die Kerze, dann der Maulwurf */
+.mo-p.in .mo-g{animation:mogr 2.4s calc(0s - var(--mt,0s)) cubic-bezier(.3,.8,.4,1) both}
+@keyframes mogr{0%{transform:scale(0)}8%{transform:scale(.3,.14)}11%{transform:translateX(1.4px) scale(.31,.12)}14%{transform:translateX(-1.4px) scale(.3,.15)}17%{transform:translateX(1.2px) scale(.31,.12)}24%{transform:scale(.6,.5)}28%,42%{transform:scale(.56,.44)}45%{transform:translateX(1.2px) scale(.57,.43)}50%{transform:scale(.86,.84)}54%,67%{transform:scale(.81,.76)}76%{transform:scale(1.05,1.1)}84%{transform:scale(.99,.96)}100%{transform:none}}
+.mo-p.in .mo-u,.mo-p.up .mo-u{animation:moup 2.9s calc(2.3s - var(--mt,0s)) cubic-bezier(.35,.1,.3,1) both}
+@keyframes moup{0%{transform:translateY(72px)}20%,38%{transform:translateY(41px)}52%,72%{transform:translateY(20px)}88%{transform:translateY(-5px)}100%{transform:none}}
+.mo-p.in .mo-b,.mo-p.up .mo-b{animation:none}
+.mo-p.in .mo-w,.mo-p.up .mo-w{animation:mopa .45s calc(4.7s - var(--mt,0s)) cubic-bezier(.3,1.5,.5,1) both}
+@keyframes mopa{from{transform:translateY(7px) scale(0)}}
+.mo-p.up .mo-u{animation-delay:calc(2.4s - var(--ot,0s))}.mo-p.up .mo-w{animation-delay:calc(4.8s - var(--ot,0s))}
+.mo-c{opacity:0;animation:mocr .75s calc(var(--d) - var(--mt,0s)) linear both}
+@keyframes mocr{0%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.2,.7,.6,1)}45%{opacity:1;transform:translate(calc(var(--x)*.6),var(--y)) rotate(150deg);animation-timing-function:cubic-bezier(.5,0,.9,.5)}92%{opacity:1;transform:translate(var(--x),9px) rotate(300deg)}100%{opacity:0;transform:translate(var(--x),9px) rotate(300deg)}}
+/* Abtragen: Er duckt sich, die Kerze raucht, Mondlicht fällt auf den Hügel, er sinkt und Gras wächst darüber */
+.mo-p.out .mo-w{animation:mopo .2s calc(0s - var(--ot,0s)) ease-in both}
+@keyframes mopo{to{transform:translateY(5px) scale(0)}}
+.mo-p.out .mo-u{animation:modn .62s calc(.12s - var(--ot,0s)) cubic-bezier(.5,-.3,.8,.6) both}
+@keyframes modn{to{transform:translateY(76px)}}
+.mo-p.out .mo-b,.mo-p.out .mo-h{animation:none}
+.mo-s{opacity:0;animation:morau 1.5s calc(var(--d) - var(--ot,0s)) ease-out both}
+@keyframes morau{0%{opacity:0;transform:scale(.4)}18%{opacity:.75}100%{opacity:0;transform:translate(3px,-34px) scale(1.7)}}
+.mo-m{opacity:0;animation:momo 2.5s calc(.9s - var(--ot,0s)) ease-in-out both}
+@keyframes momo{0%,100%{opacity:0}28%,66%{opacity:1}}
+.mo-p.out .mo-g{animation:mosi 1.5s calc(1.5s - var(--ot,0s)) cubic-bezier(.5,0,.6,1) both}
+@keyframes mosi{0%{transform:none}14%{transform:scale(.98,1.05)}78%{opacity:1}100%{transform:scale(1.12,0);opacity:0}}
+.mo-z{animation:mozz 1.1s calc(var(--d) - var(--ot,0s)) ease-in-out both}
+@keyframes mozz{0%,100%{transform:scale(0) rotate(0)}45%{transform:scale(1) rotate(40deg)}}
+.mo-n{animation:mogs 1.7s calc(var(--d) - var(--ot,0s)) ease-out both}
+@keyframes mogs{0%{transform:scale(0);opacity:1}30%{transform:scale(1.1)}42%{transform:none}80%{opacity:1}100%{opacity:0}}
+.mo-t{animation:mozt 3.6s ease-in-out infinite}.mo-t.b{animation-delay:1.1s}
+@keyframes mozt{0%,100%{opacity:.25;transform:translateY(2px)}50%{opacity:1;transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.gs-mo *,.mosc *{animation:none!important}.mo-p.out{display:none}}
+/* Schaufel und Maulwurf sind Knöpfe */
+.gspin.fix.hil i{color:#3730a3;box-shadow:0 0 0 2.5px #6366f1,0 3px 9px rgba(20,26,46,.34)}
+.gspin.fix.hil::before{display:none}
+.gspin.fix.hm::before{left:calc(23px - 46*var(--u));top:calc(23px + 16*var(--u))}
+.gspin.fix.hm.lf::before{left:calc(23px - 22*var(--u))}
+@media(max-width:700px){.gspin.fix.hm,.gspin.fix.hm.lf{margin:-23px 0 0 -23px}.gspin.fix.hil{margin:-31px 0 0 -10px}.gspin.fix.hil.lf{margin:-31px 0 0 -36px}.gspin.mz{display:none}}
+@media(max-height:520px){.gspin.mz{display:none}}
+.gspin.fix.hil.in i{animation:bopin .45s calc(4.9s - var(--mt,0s)) cubic-bezier(.3,1.5,.5,1) both}
+.gsmole{width:calc(46*var(--ms)*var(--u));height:calc(72*var(--ms)*var(--u));min-width:40px;min-height:44px}
+.gsbuy.nbrk .gsgo:not(:disabled){background:#3730a3;border-color:#3730a3}
+.gsbuy.nbrk .gsgo:not(:disabled):hover{background:#2f2a8c;border-color:#2f2a8c}
+.dmgnote.mole{background:#efeffc;color:#26235e}
+.dmgnote.mole .mopic{width:66px;height:53px;margin:-4px 0 -2px}
+.gsshop .dmgnote + .dmgnote{margin-top:10px}
+.item.hill .ithumb{background:#e4f1dd}
+.item .price.nfix{gap:7px}
+.item .price.nfix.pri{background:#ebebfd;color:#312e81;border-color:#c3c5f5}
+.item .price.nfix.pri:not(:disabled):hover{background:#dedffb;border-color:#a9acf0}
+@media(max-width:420px){.item.hill .price.nfix{flex-wrap:wrap;justify-content:center;gap:1px 5px;width:114px;height:auto;padding:6px 8px 7px}.item.hill .price.nfix span{flex:1 0 100%}}

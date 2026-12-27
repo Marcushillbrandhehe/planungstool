@@ -1,0 +1,136 @@
+/* v38: Ortsschild vor dem Grundstück und Stadt von schräg oben */
+.gsort{position:absolute;z-index:2;right:max(7px,calc(50cqw - 472*var(--u)));bottom:max(4px,calc(5*var(--u)));width:max(calc(74*var(--u)),44px);padding:0;border:0;background:none;color:inherit;transform-origin:100% 100%;-webkit-tap-highlight-color:transparent}
+button.gsort{cursor:pointer}
+button.gsort::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,46px);height:max(100%,46px);transform:translate(-50%,-50%)}
+.gsort svg{position:relative;display:block;width:100%;height:auto;overflow:visible;transition:transform .15s}
+.gsort > span{position:absolute;right:0;bottom:calc(100% + 5px);padding:5px 11px;border-radius:10px;background:var(--ink);color:#fff;font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap;opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .15s,transform .15s}
+.gsort:focus-visible{outline:3px solid #141a2e;outline-offset:3px;border-radius:8px;box-shadow:0 0 0 3px #fff}
+.gsort:focus-visible > span,.gsort.neu > span{opacity:1;transform:none}
+.gsort.neu > span{background:var(--pri)}
+@media(hover:hover){.gsort:hover svg{transform:scale(1.05);transform-origin:50% 100%}.gsort:hover > span{opacity:1;transform:none}}
+@media(max-width:699px){.gsort > span{font-size:12.5px;padding:3px 9px}}
+.stw{--vw:820;--vh:530;--u:min(100cqw/var(--vw),100cqh/var(--vh));transition:none}
+.st-ob .sto{pointer-events:auto}
+.stlbs{position:absolute;inset:0;pointer-events:none}
+.stlb{position:absolute;z-index:1;left:calc(50cqw + (var(--x) - var(--vw)/2)*var(--u));top:calc(50cqh + (var(--y) - var(--vh)/2)*var(--u));transform:translate(-50%,-100%);padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.94);color:var(--ink);font-size:12.5px;font-weight:700;line-height:1.35;white-space:nowrap;box-shadow:0 1px 4px rgba(20,26,46,.3);pointer-events:none}
+.stlb.me{background:var(--pri);color:#fff}
+.stlb.tip{z-index:3;padding:5px 11px;border-radius:10px;background:var(--ink);color:#fff;font-size:14px;font-weight:600}
+.stlb[hidden]{display:none}
+.stpad{position:absolute;inset:0;z-index:2;outline:none}
+.stpad:focus-visible{box-shadow:inset 0 0 0 3px #141a2e,inset 0 0 0 6px #fff}
+.stpad.hit{cursor:pointer}
+.stpad.tool{cursor:crosshair;touch-action:none}
+.dragging .stpad{cursor:grabbing}
+.indrag .stpad.tool{cursor:crosshair}
+.stgh{opacity:.86}
+.stgh.no{opacity:.6;filter:saturate(.4)}
+.st-new{transform-box:fill-box;transform-origin:50% 100%;animation:stnew .7s cubic-bezier(.25,1.35,.45,1)}
+@keyframes stnew{from{transform:translateY(-26px) scale(.7);opacity:0}45%{opacity:1}}
+.st-wr{animation:strot 7s linear infinite}
+.st-rr{animation:strot 46s linear infinite}
+.st-go{animation:strot 46s linear infinite reverse}
+@keyframes strot{to{transform:rotate(360deg)}}
+.stbar .stnm{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:5px 13px;border:2px solid #20242c;border-radius:9px;background:#f8c921;color:#20242c;font-size:15.5px;line-height:1.2;cursor:pointer;box-shadow:0 1px 3px rgba(20,26,46,.22)}
+.stnm b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stnm svg{flex:none;width:15px;height:15px}
+.stnm:hover{background:#ffd749}
+.stprog .stnx{order:4;grid-column:1/-1;margin:0;font-size:13.5px;color:var(--mute)}
+.gsprog.stprog h2{overflow-wrap:anywhere}
+.stn{position:absolute;right:8px;top:8px;min-width:22px;padding:1px 6px;border-radius:999px;background:var(--pri);color:#fff;font-size:12.5px;font-style:normal;font-weight:700;line-height:1.5;z-index:1}
+.stje{font-weight:600;font-size:12.5px}
+.stbuy h3{padding-right:34px}
+.gscard.stc .stbuy p{margin:0}
+.stbuy .gsgo{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px}
+.stbuy .gsgo i{display:inline-flex;align-items:center;gap:4px;font-style:normal}
+.stbuy .gsgo .coin{width:18px;height:18px}
+@media(min-width:900px){
+.gscard.stc .gsbuy.stbuy{left:12px;right:auto;top:auto;bottom:12px;width:292px;gap:11px}
+.gscard.stc .gsbuy.stbuy.rgt{left:auto;right:12px}
+}
+@media(max-width:899px){
+.gscard.stc .stbuy .gsbt{min-height:32px}
+.gscard.stc .stbuy .intls{margin:0}
+.gscard.stc:not(.fs) .stbuy{padding:8px 14px 12px max(16px,4vw)}
+.gscard.stc .stbuy .intl{flex-direction:row;min-height:42px;font-size:14px;gap:7px;padding:6px 8px}
+.gscard.stc .stbuy .gsgo{min-height:46px}
+}
+@media(max-width:430px){.gscard.stc:not(.fs) .stbuy .intl{flex-direction:column;gap:3px;min-height:50px;font-size:12.5px;padding:6px 3px 5px}}
+@media(max-width:699px){.stlb{font-size:10.5px;padding:1px 6px}.stlb.tip{font-size:12.5px;padding:3px 9px}.stbar .stnm{font-size:14.5px}.stprog h2{display:none}}
+.gsw.gsold.ino-st{transform-origin:96% 94%;animation:inoin .6s cubic-bezier(.5,.05,.7,.5) forwards}
+.gsw.inn-st{transform-origin:50% 60%;animation:inin .6s .1s cubic-bezier(.2,.7,.3,1) backwards}
+.gsw.gsold.ino-stx{transform-origin:50% 60%;animation:inoout .4s ease-in forwards}
+.gsw.inn-stx{transform-origin:96% 94%;animation:inout .62s cubic-bezier(.25,.6,.3,1) backwards}
+@media(prefers-reduced-motion:reduce){.st-new,.st-wr,.st-rr,.st-go{animation:none}.gsort svg,.gsort > span{transition:none}}
+@media(max-width:640px){.hvswitch button,.gstop .hvswitch button{flex:1 1 auto;white-space:nowrap;padding-inline:8px}}
+@media(max-width:430px){.hvswitch button,.gstop .hvswitch button{padding-inline:4px}}
+@media(max-width:350px){.hvswitch button,.gstop .hvswitch button{padding-inline:2px;font-size:14px}}
+/* v39: Feuerwerk über der Stadt, Bild des Grundstücks in der Karte */
+.stfw{position:absolute;z-index:1;left:calc(50cqw + (var(--x) - var(--vw)/2)*var(--u));top:calc(50cqh + (var(--y) - var(--vh)/2)*var(--u));width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));transform:translate(-50%,-100%);pointer-events:none}
+.stfw .fwg{-webkit-mask-image:radial-gradient(closest-side,#000 30%,transparent);mask-image:radial-gradient(closest-side,#000 30%,transparent)}
+.stfoto{overflow:hidden;border-radius:10px;border:1px solid var(--line);line-height:0}
+.stfoto > svg:last-child{display:block;width:100%;height:auto}
+.stfl{animation:stfl 7s ease-in-out infinite alternate}
+.stfl.b{animation-duration:5s}
+@keyframes stfl{to{transform:translate(3px,-4px)}}
+@media(max-width:899px){.stfoto{width:min(210px,56%)}.gscard.stc.fs .stfoto{width:100%;max-width:150px}}
+@media(prefers-reduced-motion:reduce){.stfl{animation:none}}
+/* v39: Bauwerke verbessern */
+.ststf{display:flex;align-items:center;gap:7px;margin:0;font-size:13.5px;font-weight:600;color:var(--mute);white-space:nowrap}
+.ststf span{display:inline-flex;gap:1px}
+.ststf svg{width:17px;height:17px;fill:#dfe3ea}
+.ststf svg.on{fill:#eeb422}
+.stvor{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);align-items:center;gap:6px;padding:8px 10px 6px;border-radius:12px;background:#eef5ea}
+.stvor figure{margin:0;display:grid;justify-items:center;gap:3px}
+.stvor figure svg{height:104px;max-width:100%}
+.stvor figcaption{font-size:12.5px;font-weight:600;color:#475069}
+.stvor .pf{width:20px;height:20px;color:#475069}
+.st-up{transform-box:fill-box;transform-origin:50% 100%;animation:stup .8s cubic-bezier(.3,1.4,.5,1)}
+@keyframes stup{0%{transform:scale(1)}30%{transform:scale(1.1,.86)}60%{transform:scale(.96,1.1);filter:brightness(1.35)}100%{transform:none}}
+@media(max-width:899px){.stvor figure svg{height:72px}.stvor{padding:5px 10px}}
+@media(prefers-reduced-motion:reduce){.st-up{animation:none}}
+/* v39: Vollbild wie in einem Aufbauspiel. Oben rechts das Guthaben, der Shop steht bei v51 */
+.gscard.fs .bals{position:fixed;z-index:5;right:12px;top:60px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin:0;pointer-events:none}
+.gscard.fs .bals .bal{display:inline-flex;align-items:center;gap:6px;margin:0;padding:3px 11px 3px 7px;border-radius:999px;background:rgba(255,255,255,.94);color:var(--ink);font-size:14px;box-shadow:0 1px 3px rgba(20,26,46,.22)}
+.gscard.fs .bals .bal b{font-size:15.5px;color:var(--ink)}
+.gscard.fs .bals .bal span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gscard.fs .bals .coin,.gscard.fs .bals svg{width:18px;height:18px}
+.stok{position:absolute;z-index:3;left:calc(50cqw + (var(--x) - var(--vw)/2)*var(--u));top:calc(50cqh + (var(--y) - var(--vh)/2)*var(--u) + 8px);display:flex;gap:12px;transform:translateX(-50%)}
+.stok button{display:grid;place-items:center;width:46px;height:46px;padding:0;border:3px solid #fff;border-radius:50%;color:#fff;cursor:pointer;box-shadow:0 2px 7px rgba(20,26,46,.35)}
+.stok svg{width:22px;height:22px;stroke-width:3}
+.stok .ja{background:var(--pri)}
+.stok .nein{background:#c93a2e}
+.stok .ja:disabled{background:#a9b1bd;cursor:default}
+/* v39: Heute, kleines Feld unter der Aufgabe */
+.addt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:10px 16px;border:1.5px dashed #b9c1cf;border-radius:14px;background:none;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.addt svg{width:18px;height:18px;color:var(--pri)}
+.addt:hover{border-color:var(--pri);background:#fff}
+.cols > .addt{margin-top:14px}
+@media(min-width:900px){#v-heute .cols.two > .hcr{grid-row:1/3;grid-column:2}#v-heute .cols.two{grid-template-rows:auto 1fr}.cols > .addt{grid-column:1}}
+#v-heute.focus .addt{display:none}
+html.gsfs .toast{top:66px;bottom:auto}
+@media(orientation:portrait) and (pointer:coarse){html.gsfs .toast{left:calc(100vw - 62px);top:50%;transform:rotate(90deg) translate(-50%,0)}}
+/* v40: größere Karte, zehn Ausbauten, Stimmung in der Stadt */
+.stc.iz .gsroom{width:var(--iz,190%);height:var(--iz,190%)}
+.ststf.zehn span{gap:3px}
+.ststf.zehn i{width:9px;height:14px;border-radius:3px;background:#dfe3ea}
+.ststf.zehn i.on{background:#eeb422}
+.stmood{position:absolute;z-index:4;left:12px;top:62px;display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 12px 4px 8px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:var(--ink);font-size:14.5px;font-weight:700;line-height:1.2;cursor:pointer;box-shadow:0 1px 3px rgba(20,26,46,.22)}
+.stmood::before{content:"";position:absolute;inset:-5px 0}
+.stmood span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.stmood svg{width:20px;height:20px;flex:none}
+.stmood span + span{padding-left:10px;border-left:1px solid var(--line)}
+.stmood:hover{background:#fff}
+.stmood .po.hoch{color:#b3261e}
+.stgut{color:#157a3f}.stmit{color:#8a5a00}.stbad{color:#b3261e}
+.stsc{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 12px;margin:14px 0 6px}
+.stsc h3{margin:0;font-size:17px}.stsc > svg{width:26px;height:26px}.stsc > b{font-size:20px}
+.stsc .pbar{grid-column:1/-1}
+.stsc .pbar i{background:#1c9a50}.stsc .pbar.mid i{background:#e2a11b}.stsc .pbar.bad i{background:#c93a2e}
+.stbe{list-style:none;display:grid;gap:2px;margin:8px 0 14px;padding:0}
+.stbe button{display:grid;grid-template-columns:minmax(0,1fr) 84px 18px;align-items:center;gap:2px 12px;width:100%;min-height:46px;padding:5px 8px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.stbe button:hover{background:#f2f4f7}
+.stbe b,.stbe small{display:block;font-size:15px;line-height:1.3}.stbe small{font-size:13px;color:var(--mute)}
+.stbe .pbar{margin:0;height:8px}.stbe .pbar i{background:#1c9a50}.stbe .pbar.mid i{background:#e2a11b}.stbe .pbar.bad i{background:#c93a2e}
+.stbe svg{width:18px;height:18px;color:var(--mute)}
+@media(max-width:699px){.stmood{left:8px;top:64px;min-height:30px;padding:2px 9px 2px 6px;gap:7px;font-size:13px}.stmood svg{width:17px;height:17px}.stmood span + span{padding-left:7px}}
+@media(max-width:560px){.gscard.stc:not(.fs) .ststf.zehn i{width:6px;height:12px}.gscard.stc:not(.fs) .ststf.zehn span{gap:2px}.gscard.stc:not(.fs) .ststf.zehn{font-size:13px;margin-right:34px}.gscard.stc:not(.fs) .stbuy .gsbt:has(.zehn){flex-wrap:wrap}}

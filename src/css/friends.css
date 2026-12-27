@@ -1,0 +1,126 @@
+/* Chronik und Nachbarn */
+.plotcol{display:grid;gap:20px;align-content:start}
+.chron{gap:10px}
+.chhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.chhead h2{margin:0}
+.chhead .why{margin-left:0}
+.chsum{margin:0;font-weight:600}
+.chl{list-style:none;margin:0;padding:0}
+.chl li{padding:9px 0;border-top:1px solid var(--line);display:grid;gap:2px}
+.chr1{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.cht{font-weight:600;overflow-wrap:anywhere}
+.chr1 b{flex:none;font-size:14px;font-variant-numeric:tabular-nums}
+.chr1 b.plus{color:var(--ok)}
+.chr2{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:13px}
+.chd{color:var(--mute);font-variant-numeric:tabular-nums}
+.chm{font-weight:600;color:var(--ok)}
+.chm.none{color:#b4441e}
+.hvswitch{margin-bottom:20px}
+.nblead{margin:-8px 0 20px}
+.nbtop{display:grid;gap:16px}
+@media(min-width:900px){.nbtop{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.nbshare,.nbadd{gap:10px}
+#nb-out{min-height:96px;word-break:break-all}
+#nb-in{min-height:96px}
+.nbgrid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-items:start}
+.nbcard{padding:0;gap:0;overflow:hidden}
+.nbbody{padding:14px 18px 16px;display:grid;gap:10px}
+.nbbody h3{font-size:22px;margin:2px 0 0;overflow-wrap:anywhere}
+.nbbody .bal b{font-size:24px}
+.nbact{margin:0;display:flex;justify-content:flex-end}
+/* Live-Nachbarn */
+.nblivec{gap:10px;margin-bottom:16px}
+.nblivec.on{border-color:#86efac;box-shadow:0 0 0 3px rgba(34,197,94,.12),var(--sh)}
+.nblivec p{margin:0;max-width:72ch}
+.lvhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
+.lvhead h2{margin:0}
+.lvid{display:grid;gap:6px}
+.lvrow{display:flex;flex-wrap:wrap;gap:8px}
+.lvrow input{flex:1 1 18em;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;letter-spacing:.02em}
+.lvst{font-weight:600;color:var(--ok)}
+.lvst.bad{color:#b45309}
+.lvpill{display:inline-flex;align-items:center;gap:5px;margin-right:8px;padding:1px 8px 1px 7px;border-radius:999px;background:#dcfce7;color:#166534;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:1px}
+.lvpill::before{content:'';width:7px;height:7px;border-radius:50%;background:#16a34a;animation:lvp 2s ease-in-out infinite}
+@keyframes lvp{50%{opacity:.3}}
+.nblv{margin:0}
+/* Schlaftabelle auf dem Handy als Liste, damit alle fünf Angaben sichtbar bleiben */
+@media(max-width:600px){
+.sleeptbl thead{display:none}
+.sleeptbl,.sleeptbl tbody,.sleeptbl tr,.sleeptbl td{display:block}
+.sleeptbl tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.sleeptbl td,.sleeptbl td.num{border:0;padding:0;text-align:left;white-space:normal}
+.sleeptbl td:first-child,.sleeptbl td[colspan]{grid-column:1/-1}
+.sleeptbl td:first-child{font-weight:700}
+.sleeptbl td[data-l]::before{content:attr(data-l);color:var(--mute);font-size:13px;font-weight:600;margin-right:6px}
+.sleeptbl td:empty{display:none}
+}
+/* Nachttaler und Nachtschätze */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.coinchip .csep{width:1px;align-self:stretch;margin:5px 3px;background:#bfe3c9}
+.coinchip .nb{color:#312e81}
+.mline .mcoin .ncoin{margin-left:6px}
+.mline .mcoin .mn{color:#312e81}
+.cplus.nt{background:#4338ca}
+.cearn.night{color:#3730a3}
+.bals{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 18px}
+.bal.nbal b{color:#312e81}
+.clog b{display:inline-flex;align-items:center;gap:4px}
+.clog b .coin{width:16px;height:16px}
+.scene{position:relative}
+.nightbtn{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 14px 6px 11px;border-radius:999px;border:1px solid rgba(49,46,129,.2);background:rgba(255,255,255,.9);color:#312e81;font-weight:700;font-size:14px;line-height:1;cursor:pointer;box-shadow:0 1px 3px rgba(20,26,46,.18)}
+.nightbtn::after{content:"";position:absolute;inset:-4px -2px}
+.nightbtn svg{width:16px;height:16px;flex:none}
+.nightbtn:hover{background:#fff}
+.nightbtn[aria-pressed=true]{background:#312e81;color:#fff;border-color:#4338ca}
+.nightbtn.inl{position:relative;left:auto;top:auto;box-shadow:none;background:#eef2ff;border-color:#c7d2fe}
+.nightbtn.inl[aria-pressed=true]{background:#312e81;border-color:#4338ca}
+.nbsec{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.nbsec .sec{margin-bottom:0}
+@media(max-width:520px){.nightbtn{left:8px;top:8px;min-height:34px;padding:5px 12px 5px 9px;font-size:13px}}
+.card.nightshop{position:relative;overflow:hidden;gap:12px;background:linear-gradient(180deg,#1b1846 0%,#252163 55%,#2c2876 100%);border-color:#2c2876;color:#e0e7ff;scroll-margin-top:120px}
+.nightshop::before{content:"";position:absolute;inset:0 0 auto;height:16px;pointer-events:none;opacity:.8;background:radial-gradient(circle at 9% 55%,#fff 0 1.1px,transparent 1.6px),radial-gradient(circle at 23% 35%,#fff 0 .9px,transparent 1.4px),radial-gradient(circle at 41% 65%,#fff 0 1.2px,transparent 1.7px),radial-gradient(circle at 58% 40%,#fff 0 .9px,transparent 1.4px),radial-gradient(circle at 74% 60%,#fff 0 1.1px,transparent 1.6px),radial-gradient(circle at 90% 38%,#fff 0 1px,transparent 1.5px)}
+.nightshop > *{position:relative}
+.nightshop h2,.nightshop h3,.nightshop .itxt b,.nightshop .bal b,.nightshop p b{color:#fff}
+.nightshop h2:focus{outline:none}
+.nshead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 16px}
+.nshead .kick{margin:0;font-size:14px;font-weight:700;color:#fcd34d}
+.card.nightshop .nshead h2{font-size:24px;margin:2px 0 0;letter-spacing:-.02em}
+.nightshop .bal{color:#c7d2fe}
+.nsdesc{color:#c7d2fe}
+.nsearn,.nightsw{border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(199,210,254,.2);padding:12px 16px}
+.nsearn h3,.nightsw h3{font-size:16px;margin:0}
+.nsearn .earnh{margin-bottom:4px}
+.nightsw h3{margin-bottom:10px}
+.nightshop .why{background:rgba(252,211,77,.16);color:#fde68a}
+.nightshop .why:hover{background:rgba(252,211,77,.28)}
+.nights{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.nights li{display:grid;justify-items:center;gap:4px;font-size:12px;font-weight:600;color:#c7d2fe}
+.nights i{width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(199,210,254,.4)}
+.nights .ev-on i{border-color:#fcd34d;background:#fcd34d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.07 6.8A5.2 5.2 0 1 0 15.67 14.28A4.4 4.4 0 0 1 11.07 6.8z' fill='%231e1b4b'/%3E%3C/svg%3E") center/18px no-repeat}
+.nights .ev-on{color:#fde68a}
+.nights .ev-now i{border-style:dashed;border-color:#fcd34d}
+.nightshop .small{color:#c7d2fe;font-size:14px}
+.nightshop .item{border-top-color:rgba(199,210,254,.16)}
+.nightshop .itxt span{color:#c7d2fe}
+.nightshop .ithumb{background:#13113a;box-shadow:inset 0 0 0 1px rgba(165,180,252,.22)}
+.nightshop .is-own .ithumb{background:#1d1a52;box-shadow:inset 0 0 0 1.5px #fcd34d}
+.nightshop .is-lock .ithumb{filter:grayscale(.6);opacity:.6}
+.nightshop .price{background:rgba(255,255,255,.06);color:#e0e7ff;border-color:rgba(199,210,254,.35)}
+.nightshop .price.pri{background:#fcd34d;color:#1e1b4b;border-color:#fcd34d;box-shadow:none}
+.nightshop .price.pri:not(:disabled):hover{background:#fde68a;border-color:#fde68a}
+.nightshop .btn:disabled{opacity:.6}
+.nightshop .own{color:#a7f3d0}
+.nightshop .own::before{background-color:#10b981}
+.nightshop .need{background:rgba(255,255,255,.08);color:#c7d2fe}
+.nightshop :focus-visible{outline:3px solid #fcd34d;outline-offset:2px}
+.nsfoot{margin-top:2px}
+.scene .fly{animation:flyb 3.6s ease-in-out infinite}
+@keyframes flyb{0%,100%{opacity:.3;transform:translate(0,0)}50%{opacity:1;transform:translate(3px,-4px)}}
+.scene .aur{animation:aurs 14s ease-in-out infinite alternate}
+@keyframes aurs{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+.scene .twk{animation:twk 2.6s ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:.45}50%{opacity:.15}}
+@media(prefers-reduced-motion:reduce){.scene .fly,.scene .aur,.scene .twk{animation:none}}
+/* schmale Handys: beide Guthaben übereinander, damit die Kopfzeile einzeilig bleibt */
+@media(max-width:420px){.mline .mcoin{gap:3px;font-size:13px}.mline .mcoin .coin{width:14px;height:14px}.mline .mcoin .ncoin{margin-left:4px}}
+@media(max-width:480px){.coinchip{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:4px;row-gap:1px;min-height:40px;padding:3px 10px 3px 8px;border-radius:14px;font-size:13px}.coinchip .coin{width:15px;height:15px}.coinchip .csep{display:none}}

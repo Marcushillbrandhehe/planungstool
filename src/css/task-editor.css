@@ -1,0 +1,34 @@
+/* Aufgabe planen: Fenster, Startuhrzeit, Dauer, Frist, Projekt */
+.q5,.q3{display:grid;gap:12px 14px;grid-template-columns:minmax(0,1.32fr) minmax(0,.95fr) minmax(0,1.05fr)}
+.ov.pop .dlg:has(.qa){width:min(476px,calc(100vw - 24px))}
+.q5{grid-template-areas:"w a d" "f p p"}
+.q3{grid-template-areas:"w a d"}
+.q5 .qw,.q3 .qw{grid-area:w}.q5 .qa,.q3 .qa{grid-area:a}.q5 .qd,.q3 .qd{grid-area:d}.q5 .qf{grid-area:f}.q5 .qp{grid-area:p}
+.qal{display:flex;align-items:baseline;justify-content:space-between;gap:6px}.qal .al{font-size:14px;color:var(--mute)}
+.atx{font-size:14px;line-height:20px;padding:4px 0;margin:-4px 0}
+@media(pointer:coarse){.atx{padding:10px 6px 4px;margin:-10px -6px -4px}}
+.tqi:empty{display:none}
+@media(max-width:480px){.q5,.q3{gap:12px 10px;grid-template-columns:repeat(2,minmax(0,1fr))}.q5{grid-template-areas:"w a" "d f" "p p"}.q3{grid-template-areas:"w a" "d d"}.q2.qew{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:481px){.q2.qew{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}}
+@media(max-width:350px){.q5{grid-template-areas:"w w" "a d" "f f" "p p"}.q3{grid-template-areas:"w w" "a d"}}
+
+.smform{display:grid;gap:14px}
+.smrow{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5em),1fr));align-items:end}
+.smform p{margin:0}
+.smrules{margin:4px 0 0;padding-left:1.2em;display:grid;gap:6px}
+.smbox .vbar{background:var(--moon)}
+.smbox .vbar.over{background:var(--hot)}
+.smbox .vcol.act{background:rgba(67,56,202,.08)}
+.smbox .vx{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));text-align:center}
+.dmgcard .items{margin-top:4px}
+.dmgcard .item:first-child{border-top:0}
+.item .price.fix.pri{background:#fdecea;color:#7f1d1d;border-color:#f3b8ae}
+.item .price.fix.pri:not(:disabled):hover{background:#fbd9d3;border-color:#eb9a8c}
+.dmgnote{display:flex;gap:10px;align-items:center;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#fdecea;color:#7f1d1d;font-size:14px;line-height:1.35}
+.dmgnote .kic{width:28px;height:28px;border-radius:9px;background:#fff}
+.dmgnote .kic svg{width:16px;height:16px}
+.tabs [data-v=handy].due::after{content:"";position:absolute;top:11px;right:2px;width:7px;height:7px;border-radius:50%;background:var(--hot)}
+@media(max-width:420px){.tabs button{padding-inline:7px;font-size:14.5px}.tabs .ico{min-width:38px;padding-inline:8px}}
+@media(max-width:370px){.tabs .wrap{padding-inline:2px}.tabs button{padding-inline:5px;font-size:14px}.tabs .ico{min-width:34px;padding-inline:6px}}
+@media(max-width:340px){.tabs button{padding-inline:4px;font-size:13px}.tabs .ico{min-width:32px;padding-inline:5px}.tabs svg{width:19px;height:19px}}
+

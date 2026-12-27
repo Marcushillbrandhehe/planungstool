@@ -1,0 +1,160 @@
+// --- Haus gestalten: Fenster und Türen. x linke Kante der Scheibe minus 2, wie beim Sprossenfenster (319 und 455)
+// f Rahmen, g Scheibe, b Sprossen, w deren Breite, l Spiegelung, v Vorhang, s Fensterbank, h Höhe der Läden (0 keine)
+const hsRaut = () => { let d = ''; const X0 = 2, X1 = 44, Y0 = 242, Y1 = 286, m = 1.1; for (let k = -44; k <= 88; k += 10.5) { const a = (x0, dir) => { const p = []; [[X0, 0], [X1, 0]].forEach(([x]) => { const y = dir > 0 ? Y0 + (x - x0) * m : Y1 - (x - x0) * m; if (y >= Y0 && y <= Y1) p.push([x, y]); }); [Y0, Y1].forEach(y => { const x = dir > 0 ? x0 + (y - Y0) / m : x0 + (Y1 - y) / m; if (x > X0 && x < X1) p.push([x, y]); }); if (p.length > 1) d += 'M' + gn(p[0][0]) + ' ' + gn(p[0][1]) + 'L' + gn(p[1][0]) + ' ' + gn(p[1][1]); }; a(k, 1); a(k, -1); } return d; };
+const HSW = {
+  bogen: {f: 'M-2 290V253A25 15 0 0 1 48 253V290Z', g: 'M2 286V254A21 11.8 0 0 1 44 254V286Z', b: 'M23 242.4V286M2 258H44M2 272H44', w: 2.4, l: 'M25 246h10L15 284H5z', v: 'M2 254Q5 247 13 244.4Q13 260 2 268ZM44 254Q41 247 33 244.4Q33 260 44 268Z', s: 1, h: 49},
+  raute: {f: 'M-2 238H48V290H-2Z', g: 'M2 242H44V286H2Z', b: hsRaut(), w: 0.9, m: 'M23 242V286', l: 'M26 242h12L16 286H6z', s: 1, h: 49, blei: 1},
+  rund: {f: 'M-2 264a25 25 0 1 0 50 0a25 25 0 1 0-50 0Z', g: 'M2.4 264a20.6 20.6 0 1 0 41.2 0a20.6 20.6 0 1 0-41.2 0Z', b: 'M23 243.4V284.6M2.400 264H43.6', w: 2.6, l: 'M23 247h9L19 281h-6z', h: 0},
+  franz: {f: 'M-2 236H48V303H-2Z', g: 'M2 240H44V299.5H2Z', b: 'M2 258H44M2 279H44', w: 1.8, m: 'M23 240V299.5', mw: 4.6, l: 'M27 240h11L13 299.5H4z', v: 'M2 240H13Q14 274 7 299.5H2ZM44 240H33Q32 274 39 299.5H44Z', h: 63, git: 1},
+  pano: {f: 'M-13 238H59V291H-13Z', g: 'M-10 241H56V288H-10Z', b: 'M10 241V288', w: 2.6, l: 'M30 241h18L22 288H6z', v: 'M56 241H46Q45 266 50 288H56Z', h: 0, dk: '#39414f'}
+};
+const hsAb = (d, x) => '<g transform="translate(' + x + ' 0)">' + d + '</g>';
+// ein Fenster ohne Läden, sei für die Seitenwand
+function hsFen(q, sei) {
+  const o = HSW[q.fe], r = o.dk || '#fffdf8', k = shade(q.wall, 0.68); let s = gP(o.f, r, ' stroke="' + (o.dk ? '#252b36' : k) + '" stroke-width="1"') + gP(o.g, sei ? 'url(#hg-glassS)' : 'url(#hg-glass)');
+  if (o.v && !sei) s += gP(o.v, '#fff7e4', gO(0.92));
+  s += gP(o.l, '#fff', gO(0.26)) + gL(o.b, o.blei ? '#6b7480' : r, o.w, o.blei ? gO(0.85) : '') + (o.m ? gL(o.m, r, o.mw || 2.6) : '');
+  if (o.git) s += gL('M-4 277H50M-4 301.500H50' + [...Array(10)].map((_, i) => 'M' + gn(-2.5 + i * 5.660) + ' 277V301.5').join(''), '#39414f', 1.3);
+  return s;
+}
+const hsBank = (q, sei) => { const o = HSW[q.fe]; return o.git ? '' : o.dk ? gR(-15, 290.4, 76, 3, '#4a5362', ' rx="1"') : gR(-5, 289, 56, 4.4, sei ? '#cfc7b8' : '#e3dccd', ' rx="1.4"') + gR(-5, 292.4, 56, 1.4, '#000', gO(0.14)); };
+// Läden an beiden Seiten
+function hsLad(q, h) {
+  const c = q.ldc; if (!c || !h) return ''; const y0 = h > 50 ? 239 : 240, z = []; for (let y = y0 + 6; y < y0 + h - 7; y += 4) if (Math.abs(y - y0 - h / 2) > 4) z.push(y);
+  return [-13.4, 47.4].map(a => gR(a, y0, 12, h, c, ' rx="1.2"') + gL(z.map(y => 'M' + gn(a + 2.4) + ' ' + y + 'h7.2').join(''), shade(c, 0.72), 1.3) + gR(a, y0, 1.6, h, '#fff', gO(0.22))).join('');
+}
+// Fenster der Vorderwand (vorn) und der Seite. Beim Sprossenfenster bleibt das bisherige Bild
+const hsVorn = q => [319, 455].map(x => hsAb(hsLad(q, HSW[q.fe].h) + hsFen(q) + hsBank(q), x) + (q.win && !q.o('boxes') && !HSW[q.fe].git ? gSnow(x - 5, x + 51, 290, 4.4, x) : '')).join('');
+const hsSeit = (q, inn) => '<g transform="matrix(.62 .14 0 .94 260 260) translate(-23 -264)">' + inn + '</g>';
+const hsOb = (q, s) => (q.o('roof') && q.rf === 'flach' ? '<g transform="translate(0 -80)">' + s + '</g>' : '');
+// Licht in den Scheiben
+function hsLicht(q) {
+  const n = q.k === 'night', b = n ? '#8d7a5a' : '#a89a8a', o = HSW[q.fe], sc = '<g>' + gP(o.g, 'url(#hg-warm)') + (o.v ? gP(o.v, '#fff3d0', gO(0.75)) : '') + gL(o.b, b, o.w) + (o.m ? gL(o.m, b, o.mw || 2.6) : '') + (o.git ? gL('M-4 277H50' + [...Array(10)].map((_, i) => 'M' + gn(-2.5 + i * 5.66) + ' 277V299').join(''), '#2b3040', 1.2) : '') + '</g>';
+  return {s: hsSeit(q, sc), v: [319, 455].map((x, i) => gE(x + 23, 264, 66, 56, 'url(#hg-glow)', gO(n ? 0.62 : 0.34)) + hsAb(sc, x) + (q.win && i === 0 && !o.git ? gL('M' + (x + 7) + ' 284a16 12 0 0 1 32 0', '#6b4a2b', 1.8) + [[7, 280], [13, 274.6], [23, 271.4], [33, 274.6], [39, 280]].map(p => gC(x + p[0], p[1] - 2, 1.5, '#fff7cf') + gC(x + p[0], p[1] - 2, 3.4, '#ffe48a', gO(0.45))).join('') : '')).join('')};
+}
+// Haustüren außer der ersten. g Türfarbe
+function hsTuer(q, g) {
+  const k = shade(q.wall, 0.66), d = shade(g, 0.74), h = mix(g, '#ffffff', 0.22), fe = (x, y, w, z) => gR(x, y, w, z, 'none', ' rx="1" stroke="' + d + '" stroke-width="1.3"') + gL('M' + gn(x + 1.4) + ' ' + gn(y + z - 1.2) + 'h' + gn(w - 2.6), h, 0.8, gO(0.8)), kn = (x, y) => gC(x, y, 2.3, '#f0c04c') + gC(x - 0.6, y - 0.6, 0.8, '#fff', gO(0.9));
+  if (q.ds === 'land') return gR(386, 254, 48, 68, '#fffdf8', ' rx="1.6" stroke="' + k + '" stroke-width="1"') + gR(390.4, 258, 39.2, 64, g) + gR(394.4, 262, 31.2, 23, 'url(#hg-glass)', ' stroke="' + d + '" stroke-width="1.2"') + gL('M410 262V285M394.4 273.500H425.600', '#fffdf8', 1.8) + gL('M390.4 289H429.6', d, 1.4) + fe(394.4, 293, 31.2, 23.500) + gL('M395.4 294L424.600 315.500M424.600 294L395.400 315.500', d, 1.8) + kn(425.6, 290.6) + gR(394, 319.6, 32, 2.6, shade(g, 0.6));
+  if (q.ds === 'doppel') return gP('M382 322V276a28 24 0 0 1 56 0V322Z', '#fffdf8', ' stroke="' + k + '" stroke-width="1"') + gP('M386 272.400V274a24 19 0 0 1 48 0V272.400Z', 'url(#hg-glass)') + gP('M386 272.4a24 18 0 0 1 48 0Z', 'url(#hg-glass)') + gL('M410 254.6V272.400M410 272.400L394.400 259M410 272.400L425.600 259', '#fffdf8', 1.7) + gR(386, 275.4, 48, 46.6, g) + gL('M410 275.4V322', shade(g, 0.55), 1.6) + fe(389.4, 279, 17, 17) + fe(413.6, 279, 17, 17) + fe(389.4, 300.500, 17, 17) + fe(413.6, 300.500, 17, 17) + kn(406.6, 298.400) + kn(413.4, 298.400);
+  return gR(381, 251, 58, 71, '#39414f', ' rx="1"') + gR(384, 254, 38, 68, g) + gL('M384 266H422M384 278H422M384 290H422M384 302H422M384 314H422', d, 0.8, gO(0.7)) + gR(389, 260, 6, 54, 'url(#hg-glass)', ' stroke="' + d + '" stroke-width=".8"') + gR(425, 254, 11, 68, 'url(#hg-glass)') + gL('M425 276.600H436M425 299.300H436', '#39414f', 1.2) + gL('M416.6 272V304', '#dfe4ea', 2.4) + gL('M416 273V303', '#ffffff', 0.8) + gR(384, 320, 38, 2, shade(g, 0.6));
+}
+const hsVordM = q => gR(372, 243.6, 76, 5, '#39414f', ' rx="1"') + gR(372, 243.6, 76, 1.4, '#6d7788', ' rx=".7"') + gR(381, 248.6, 58, 4, '#000', gO(0.2)) + (q.win ? gP(gCap(372, 448, 244, 4.4, 8), '#fff') : '');
+function hsTLicht(q) {
+  const n = q.k === 'night', c = n ? '#ffd877' : '#ffe6a6', b = '#5a4a33', gl = gE(410, 336, 46, 12, 'url(#hg-glow)', gO(0.35));
+  if (q.ds === 'land') return gR(394.4, 262, 31.2, 23, c) + gL('M410 262V285M394.4 273.5H425.6', b, 1.4) + gl;
+  if (q.ds === 'doppel') return gP('M386 272.4a24 18 0 0 1 48 0Z', c) + gL('M410 254.6V272.4M410 272.4L394.4 259M410 272.4L425.6 259', b, 1.3) + gl;
+  return gR(389, 260, 6, 54, c) + gR(425, 254, 11, 68, c, gO(0.92)) + gL('M425 276.6H436M425 299.3H436', b, 1.2) + gE(430, 288, 22, 40, 'url(#hg-glow)', gO(0.4)) + gl;
+}
+// Teile, die auf dem Dach sitzen, folgen seiner Form
+const hsUpv = 'matrix(1 0 .2556 .56 243.8 105)';
+function hsSolar(q, alt) {
+  if (q.rf === 'mansard') return alt.split(gSlope).join(hsUpv);
+  if (q.rf !== 'flach') return alt;
+  let s = ''; for (let i = 0; i < 4; i++) { const x = 266 + i * 45; s += gP('M' + (x + 3) + ' 121L' + (x + 30) + ' 121L' + (x + 26) + ' 118.500L' + (x - 2) + ' 118.500Z', '#000', gO(0.16)) + gL('M' + (x + 4) + ' 120L' + (x + 1) + ' 104M' + (x + 36) + ' 120L' + (x + 33) + ' 104', '#8b96a2', 1.4) + gP('M' + x + ' 119L' + (x - 7) + ' 99.500H' + (x + 31) + 'L' + (x + 38) + ' 119Z', 'url(#hg-pv)', ' stroke="#c7d6e6" stroke-width="1.2"') + gL('M' + gn(x - 3.5) + ' 109.2H' + gn(x + 34.5) + 'M' + (x + 12.7) + ' 119L' + (x + 5.7) + ' 99.5M' + (x + 25.3) + ' 119L' + (x + 18.3) + ' 99.5', '#5f86d8', 0.7, gO(0.8)) + gP('M' + (x + 22) + ' 119L' + (x + 14) + ' 99.5h7L' + (x + 29) + ' 119Z', '#fff', gO(0.13)) + (q.win ? gP(gCap(x - 7, x + 31, 100, 3.4, i + 5), '#fff') : ''); }
+  return s;
+}
+const hsKamin = (q, alt) => (q.rf !== 'flach' ? alt : alt.replace('M462 74V141L453 129V70Z', 'M462 74V123L453 118V70Z').replace('width="25" height="67"', 'width="25" height="49"').replace(/M460 141H490L494 147H464Z/, 'M460 123H490L493 125H463Z').replace(/M462 (\d+(?:\.\d+)?)h25/g, (a, y) => (+y < 122 ? a : '')).replace(/M4\d\d(?:\.\d+)? (\d+(?:\.\d+)?)v7\.4/g, (a, y) => (+y < 115 ? a : '')).replace(/M458 143Q462 136 474 138T492 143Z/, 'M458 124Q462 118 474 120T492 124Z'));
+// Gaube: im Walmdach etwas weiter links, am Haus mit Flachdach ein Erker im zweiten Stock
+function hsGaube(q, alt) {
+  if (q.rf === 'walm') return '<g transform="translate(-12 0)">' + alt + '</g>'; if (q.rf !== 'flach') return alt;
+  const w = q.wall, c = mix(w, '#ffffff', 0.3), r = '#fffdf8'; let s = gP('M442 214L450 220H530L524 212Z', '#000', gO(0.16)) + gP('M440.6 210V154L433.6 151.500V206Z', shade(w, 0.68)) + gR(440.6, 152, 75.4, 59, c) + gR(440.6, 199, 75.4, 12, shade(c, 0.93)) + gP('M440.6 211L450 217.600H506L516 211Z', shade(w, 0.72));
+  [444.6, 469.8, 495].forEach(x => { s += gR(x, 158, 17.6, 38, r, ' stroke="' + shade(w, 0.7) + '" stroke-width=".7"') + gR(x + 2, 160, 13, 34, 'url(#hg-glass)') + gP('M' + (x + 8) + ' 160h5L' + (x + 7) + ' 194H' + (x + 3) + 'z', '#fff', gO(0.28)) + gL('M' + (x + 2) + ' 171H' + (x + 15), r, 1.4); });
+  s += gP('M437 153L431 149H514L520 153Z', mix(q.rfc, '#ffffff', 0.25)) + gR(437, 152.6, 83, 4, q.rfc) + gR(437, 155.600, 83, 1, shade(q.rfc, 0.6)) + (q.win ? gP(gCap(435, 520, 152.600, 4.4, 6), '#fff') : '');
+  return s;
+}
+const hsGLicht = (q, alt) => { if (q.rf === 'walm') return '<g transform="translate(-12 0)">' + alt + '</g>'; if (q.rf !== 'flach') return alt; const n = q.k === 'night', c = n ? '#ffd877' : '#ffe6a6', b = n ? '#8d7a5a' : '#a89a8a'; return gE(479, 178, 56, 40, 'url(#hg-glow)', gO(n ? 0.5 : 0.28)) + [444.6, 469.8, 495].map(x => gR(x + 2, 160, 13, 34, c) + gL('M' + (x + 2) + ' 171H' + (x + 15), b, 1.4)).join(''); };
+// die Teile hängen sich vor die bisherigen Zeichnungen, ohne eigene Wahl bleibt alles wie es war
+const HSO = Object.assign({}, GPART); // die bisherigen Zeichnungen
+{
+  const G = HSO, L = Object.assign({}, GLIT);
+  GPART.walls = q => (q.hs ? hsWalls(q, G.walls) : G.walls(q));
+  GPART.roof = q => (q.hs && (q.rf !== 'sattel' || q.rt !== 'biber') ? hsDach(q, G.roof) : G.roof(q));
+  GPART.win = q => {
+    const o = q.o('roof') && q.rf === 'flach'; if (q.fe === 'sprosse') { const s = G.win(q); if (!o) return s; const i = s.indexOf('<rect'); return s + hsOb(q, G.win(Object.assign({}, q, {o: id => id === 'boxes' || (id !== 'roof' && q.o(id))}))); }
+    const v = hsVorn(q), sei = hsSeit(q, hsFen(q, true) + hsBank(q, true)); return (q.o('roof') && hsGie(q) ? hsRund(q) : '') + sei + v + (o ? hsOb(q, sei + v) : '');
+  };
+  GPART.solar = q => hsSolar(q, G.solar(q)); GPART.chim = q => hsKamin(q, G.chim(q)); GPART.dormer = q => hsGaube(q, G.dormer(q));
+  GLIT.dormer = q => hsGLicht(q, L.dormer(q));
+  GLIT.win = q => { const o = q.o('roof') && q.rf === 'flach'; if (q.fe === 'sprosse') { const s = L.win(q); return o ? s + hsOb(q, L.win(Object.assign({}, q, {win: false, o: id => id !== 'roof' && q.o(id)}))) : s; } const z = hsLicht(q); return (q.o('roof') && hsGie(q) ? hsRundL(q) : '') + z.s + z.v + (o ? hsOb(q, z.s + z.v) : ''); };
+  GLIT.door = q => (q.ds === 'bogen' ? L.door(q) : hsTLicht(q));
+}
+const GORD = ['hedge', 'tower', 'fund', 'walls', 'roof', 'win', 'door', 'boxes', 'solar', 'chim', 'dormer', 'lights', 'moonfl', 'tree', 'treeh', 'owl', 'bird', 'scope', 'cat', 'gnome', 'path', 'fount', 'pond', 'ducks', 'bench', 'flowers', 'lamp', 'wurf', 'veg', 'dog', 'dog2'];
+// ferne Teile hinter dem Grundstück
+const GFAR = ['castle', 'mill'];
+function gsDefs(q) {
+  const c = q.c, sh = shade, W = q.win, lg = (id, st, ex) => '<linearGradient id="hg-' + id + '" ' + (ex || 'x1="0" y1="0" x2="0" y2="1"') + '>' + st.map(s => '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"' + (s[2] != null ? ' stop-opacity="' + s[2] + '"' : '') + '/>').join('') + '</linearGradient>';
+  const rg = (id, st) => '<radialGradient id="hg-' + id + '">' + st.map(s => '<stop offset="' + s[0] + '" stop-color="' + s[1] + '" stop-opacity="' + s[2] + '"/>').join('') + '</radialGradient>';
+  const U = (a, b, x, y) => 'gradientUnits="userSpaceOnUse" x1="' + a + '" y1="' + b + '" x2="' + x + '" y2="' + y + '"';
+  const tinted = lg('haze', [[0, c.sky[2], 0], [0.7, c.sky[2], 0.75], [1, c.sky[2], 0.4]]) + lg('h2', [[0, c.h2], [1, mix(c.h2, c.h3, 0.6)]], U(0, 250, 0, 310)) + lg('h3', [[0, c.h3], [1, mix(c.h3, c.nb[0], 0.7)]], U(0, 284, 0, 330)) + lg('nb', [[0, c.nb[0]], [1, c.nb[1]]]) +
+    lg('lawn', [[0, c.lawn[0]], [1, c.lawn[1]]]) + lg('soil', W ? [[0, '#c9b591'], [1, '#d9c7a4']] : [[0, '#d3bb8b'], [1, '#e3cfa6']]) + lg('hedge', [[0, c.hedge[0]], [1, c.hedge[1]]]) + lg('snow', [[0, '#ffffff'], [0.6, '#f7fafd'], [1, '#d3e1ef']]) +
+    lg('wallF', [[0, sh(q.wall, 0.97)], [0.6, q.wall], [1, mix(q.wall, '#ffffff', 0.25)]], U(292, 230, 528, 214)) + lg('wallS', [[0, sh(q.wall, 0.7)], [1, sh(q.wall, 0.8)]], U(230, 300, 292, 190)) + lg('tow', [[0, sh(q.wall, 0.7)], [0.4, sh(q.wall, 0.93)], [0.74, mix(q.wall, '#ffffff', 0.12)], [1, sh(q.wall, 0.84)]], 'x1="0" y1="0" x2="1" y2="0"') + lg('tow2', [[0, sh(q.wall, 0.76)], [0.36, sh(q.wall, 0.96)], [0.74, mix(q.wall, '#ffffff', 0.3)], [1, sh(q.wall, 0.88)]], 'x1="0" y1="0" x2="1" y2="0"') + lg('eave', [[0, '#1a1423', 0.34], [0.42, '#1a1423', 0.24], [1, '#1a1423', 0]]) +
+    lg('roof', [[0, mix(q.rfc, '#ffffff', 0.16)], [0.5, q.rfc], [1, sh(q.rfc, 0.86)]]) + lg('roofS', [[0, '#1a1020', 0.34], [1, '#1a1020', 0]], 'x1="0" y1="0" x2="1" y2="0"') + lg('shl', [[0, '#1b2a3a', 0], [1, '#1b2a3a', 0.42]], 'x1="0" y1="0" x2="1" y2="0"') +
+    lg('glass', [[0, '#9fd0ee'], [0.55, '#cfeafa'], [1, '#e9f6fd']]) + lg('glassS', [[0, '#7fb0cf'], [1, '#a9cfe4']]) + lg('brick', [[0, '#a1574a'], [1, '#bd6f5e']], 'x1="0" y1="0" x2="1" y2="0"') + lg('pv', [[0, '#2b55b8'], [1, '#152c6e']]) + lg('stone', [[0, '#e2dac9'], [1, '#f3eee2']]) + lg('tube', [[0, '#ffffff'], [0.5, '#e2e8f0'], [1, '#aebaca']]) +
+    lg('water', [[0, '#2f7fae'], [0.5, '#4fa9d6'], [1, '#86cdec']]) + lg('ice', [[0, '#a9cbe0'], [0.5, '#cfe4f0'], [1, '#eaf5fb']]) +
+    hsDefs(q) + heDefs(q) + (q.rt !== 'biber' ? hsDeck(q, 'hg-tile', 'translate(247 112) skewX(15.74)') : '<pattern id="hg-tile" width="14" height="22" patternUnits="userSpaceOnUse" patternTransform="translate(247 112) skewX(15.74)"><path d="M0 0v5a7 5.4 0 0 0 14 0v-5M-7 11v5a7 5.4 0 0 0 14 0v-5M7 11v5a7 5.4 0 0 0 14 0v-5" fill="none" stroke="' + sh(q.roof, 0.7) + '" stroke-width="1.1" opacity=".62"/><path d="M1.6 5a5.6 4 0 0 0 10.8 0M8.6 16a5.6 4 0 0 0 10.8 0M-5.4 16a5.6 4 0 0 0 10.8 0" fill="none" stroke="' + mix(q.roof, '#ffffff', 0.4) + '" stroke-width=".7" opacity=".4"/></pattern>');
+  const raw = rg('sh', [[0, '#14222f', W ? 0.26 : 0.34], [0.55, '#14222f', W ? 0.17 : 0.22], [1, '#14222f', 0]]) + rg('sun', [[0, '#fff6c8', 0.75], [1, '#fff6c8', 0]]) + rg('glow', [[0, '#ffe08c', 0.95], [0.4, '#ffd774', 0.45], [1, '#ffcf66', 0]]) + rg('aqua', [[0, '#67e8f9', 0.5], [1, '#67e8f9', 0]]) + rg('fly', [[0, '#e6ffab', 0.75], [0.3, '#d9f99d', 0.4], [1, '#d9f99d', 0]]) + rg('mfl', [[0, '#e0f2fe', 0.6], [1, '#e0f2fe', 0]]) + LBC.map((c, i) => rg('b' + i, [[0, c, 0.85], [0.4, c, 0.4], [1, c, 0]])).join('') + lg('warm', [[0, '#ffc861'], [0.6, '#ffe08a'], [1, '#ffeeb4']]);
+  return '<defs>' + gsTint(tinted, q.k) + raw + '</defs>';
+}
+// Mitte jedes Teils: dort steht das Plus oder das Warnzeichen
+const GPIN = {wurf: [734, 306], heck: [40, 390], dog2: [640, 388], fund: [242, 322], walls: [410, 268], roof: [398, 168], door: [410, 298], win: [326, 256], chim: [484, 100], solar: [372, 166], grass: [300, 430], path: [406, 398], hedge: [676, 306], tree: [128, 224], veg: [672, 384], pond: [174, 394], fence: [64, 420], flowers: [530, 372], boxes: [342, 296], bench: [314, 372], lamp: [462, 338], bird: [197, 268], fly: [640, 352], moonfl: [332, 326], cat: [214, 330], lights: [410, 234], owl: [160, 250], scope: [566, 300], fount: [60, 372], aurora: [552, 64], gnome: [259, 326], arch: [400, 338], ducks: [186, 384], dog: [704, 386], dormer: [503, 184], rainbow: [516, 60], treeh: [118, 234], mill: [42, 286], balloon: [606, 56], tower: [563, 250], castle: [697, 188], dragon: [748, 86]};
+// Mit Hund steht das Beet vor der Hecke, hinter den Tieren und links der Hütte.
+const raisedBed = {x:235, y:120, scale:0.6};
+const bedPoint = (x,y) => [raisedBed.x + x * raisedBed.scale, raisedBed.y + y * raisedBed.scale];
+function bedBounds(l,t,r,b) { return [...bedPoint(l,t), ...bedPoint(r,b)]; }
+// Rahmen jedes Teils: links, oben, rechts, unten
+const GBOX = {get wurf() { return owns('dog2') ? [664, 280, 759, 411] : [698, 280, 772, 411]; }, heck: [-24, 250, 345, 458], dog2: [576, 340, 782, 420], fund: [222, 312, 536, 341], walls: [230, 198, 528, 326], roof: [211, 105, 547, 227], door: [372, 238, 448, 342], win: [303, 238, 517, 294], chim: [449, 58, 491, 147], solar: [293, 134, 450, 196], grass: [180, 400, 420, 452], path: [361, 342, 446, 455], hedge: [602, 270, 752, 341], tree: [60, 166, 194, 346], get veg() { return owns('dog') ? bedBounds(588, 346, 754, 405) : [588, 346, 754, 405]; }, pond: [86, 330, 262, 424], fence: [0, 404, 345, 456], flowers: [478, 350, 584, 392], boxes: [314, 280, 506, 304], bench: [268, 350, 360, 401], lamp: [450, 303, 474, 418], bird: [182, 238, 213, 287], fly: [560, 300, 720, 400], moonfl: [296, 310, 522, 345], cat: [196, 294, 244, 354], lights: [277, 226, 547, 242], owl: [146, 232, 178, 268], scope: [530, 250, 606, 345], fount: [28, 328, 92, 408], aurora: [120, 30, 560, 150], gnome: [246, 298, 280, 350], arch: [340, 326, 460, 456], ducks: [142, 364, 232, 398], dog: [688, 348, 794, 412], dormer: [466, 144, 533, 210], rainbow: [84, 16, 716, 250], treeh: [48, 200, 132, 348], mill: [1, 220, 56, 310], balloon: [573, 16, 631, 102], tower: [526, 58, 598, 336], castle: [606, 114, 790, 268], dragon: [690, 42, 800, 126]};
+// So wird ein neues Teil aufgebaut
+const GANI = {wurf: 'grow', heck: 'grow', dog2: 'pop', fund: 'grow', walls: 'grow', roof: 'drop', door: 'pop', win: 'pop', chim: 'drop', solar: 'pop', grass: 'fade', path: 'fade', hedge: 'grow', tree: 'grow', veg: 'grow', pond: 'wide', fence: 'grow', flowers: 'grow', boxes: 'pop', bench: 'drop', lamp: 'grow', bird: 'drop', fly: 'fade', moonfl: 'grow', cat: 'pop', lights: 'fade', owl: 'pop', scope: 'drop', fount: 'grow', aurora: 'fade', gnome: 'pop', arch: 'grow', ducks: 'pop', dog: 'pop', dormer: 'drop', rainbow: 'fade', treeh: 'drop', mill: 'grow', balloon: 'rise', tower: 'grow', castle: 'grow', dragon: 'fly'};
+// Kontext für eine Zeichnung: P Grundstück, k Tageszeit, se Jahreszeit, gh Vorschau, nw gerade gebaut
+function gsCtx(P, k, se, o) {
+  const own = id => !!(P.own && P.own[id]), gh = (o && o.gh) || [], q = {P, k, se, c: GSEA[se], win: se === 'winter', lit: k === 'night' || k === 'dusk', own, gh, nw: (o && o.nw) || '', who: o && o.who, o: id => own(id) || gh.includes(id)};
+  q.wall = PAINT.wall.find(c => c[0] === P.wall)[2]; q.roof = PAINT.roof.find(c => c[0] === P.roof)[2]; hsCtx(q, P);
+  return q;
+}
+// Tiere, Lichterkette und Glühwürmchen bewegen sich: im großen Bild liegen sie in einer eigenen, leichten Ebene
+const GMOV = ['cat', 'lights', 'ducks', 'fly'];
+function gsPart(id, q, s) {
+  if (id === 'veg' && q.o('dog')) s = '<g transform="translate(' + raisedBed.x + ' ' + raisedBed.y + ') scale(' + raisedBed.scale + ')">' + s + '</g>';
+  return '<g data-p="' + id + '" class="gs-p' + (q.own(id) ? (q.nw === id ? ' gs-new gs-' + (GANI[id] || 'pop') : '') : ' gs-ghost') + '">' + s + '</g>';
+}
+function gsLit(id, q) { return GLIT[id] && (q.lit || (q.k === 'eve' && ['lamp', 'lights', 'fly', 'balloon', 'gnome'].includes(id))) ? GLIT[id](q) : ''; }
+// Teile am Himmel, alle hinter den Bergen: der Regenbogen hinter den Wolken, Ballon und Drache davor
+const GAIR = {balloon: 'gs-blo', dragon: 'gs-dra'};
+const gsAir = (q, ids) => ids.filter(id => q.o(id)).map(id => { const g = (id === 'rainbow' ? GPART[id](q) : gsTint(GPART[id](q), id === 'dragon' && q.k === 'night' ? 'dusk' : q.k)) + gsLit(id, q); return gsPart(id, q, GAIR[id] ? '<g class="' + GAIR[id] + '">' + g + '</g>' : g); }).join('');
+function gsLand(q, all) {
+  const T = s => gsTint(s, q.k); let s = '';
+  GFAR.forEach(id => { if (q.o(id)) s += gsPart(id, q, T(GPART[id](q)) + gsLit(id, q)); });
+  if (!q.own('grass')) s += T(GPART.soil(q));
+  if (q.o('grass')) s += gsPart('grass', q, T(GPART.grass(q)));
+  s += q.o('heck') ? gsPart('heck', q, T(heB(q))) : q.o('fence') ? gsPart('fence', q, T(GPART.fenceB(q))) : q.P.eig ? '' : T(GPART.plan(q));
+  s += vpDefs(q); if (q.P.eig) s += voVornB(q);
+  const hu = !all && huTop(q); q.wo = !all && wuTop(q);
+  GORD.forEach((id, i) => { s += vpAt(q, i); if (id === 'dog' && q.o('wurf')) s += gsPart('wurf', q, T(wuTri(q))); if (q.o(id) && (all || !GMOV.includes(id)) && !(hu && id === 'dog2') && !(id === 'lamp' && !all && (hu || kaTop(q)))) s += hu && id === 'dog' ? (q.o('dog2') ? (v => (q.own('dog2') ? gsPart(id, q, v) : v))(gsPart('dog2', q, T(gsHut2(q)))) : gsPart(id, q, T(gsHut(q)))) : gsPart(id, q, T(GPART[id](q)) + gsLit(id, q)); if (id === 'door' && klDa(q)) s += T(klBau(q)); });
+  s += vpAt(q, GORD.length);
+  if (all || !gsTop(q)) s += gsFront(q);
+  if (all) s += gsLiv(q, true);
+  return s;
+}
+// Ebene direkt vor dem Hund: die Laterne und die Stücke, die vor seinem Weg stehen
+function gsMid(q) { return vpAt(q, 96) + (q.o('lamp') ? gsPart('lamp', q, gsTint(GPART.lamp(q), q.k) + gsLit('lamp', q)) : '') + vpAt(q, 97); }
+// vorderer Zaun, Rosenbogen, Kante und Sockel. Stehen Stücke im Bild, liegt das alles in einer eigenen Ebene über den Tieren
+function gsFront(q) {
+  const T = s => gsTint(s, q.k); let s = vpAt(q, 98);
+  if (q.o('fence') || q.o('heck')) s += gsPart(q.o('heck') ? 'heck' : 'fence', q, gsFence(q));
+  if (q.o('arch')) s += gsPart('arch', q, T(GPART.arch(q)));
+  s += T('<path d="M-600 456H1400V500H-600Z" fill="' + (q.win ? '#eef3f8' : '#d9d5cb') + '"/><path d="M-600 456H1400V458.4H-600Z" fill="' + (q.win ? '#cfdcea' : '#b9b4a8') + '"/>');
+  if (!q.P.eig && !ALL.some(it => q.o(it.id))) s += T(GPART.sign(q));
+  s += gsVz(q) + vpAt(q, 99);
+  return s;
+}
+function gsLiv(q, rest) {
+  const T = s => gsTint(s, q.k); let s = '';
+  if (q.o('mill')) s += gsPart('mill', q, T(gsMillW(q)));
+  if (!rest) GMOV.forEach(id => { if (id !== 'fly' && q.o(id) && !(id === 'cat' && kaTop(q))) s += (q.P.eig && id === 'cat' ? '<g transform="translate(66 66)">' : '<g>') + gsPart(id, q, T(GPART[id](q)) + gsLit(id, q)) + '</g>'; });
+  if (q.o('fly') && q.k !== 'day') s += gsPart('fly', q, GLIT.fly(q));
+  if (gsBz(q).length || q.bout) s += gsBoar(q);
+  return s;
+}
+// steht etwas vor den Tieren, braucht der vordere Zaun eine eigene Ebene
+const gsTop = q => vpList(q).length > 0 || gsBz(q).length > 0 || !!q.bout || huTop(q) || kaTop(q);

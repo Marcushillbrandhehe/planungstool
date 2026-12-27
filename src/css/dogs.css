@@ -1,0 +1,54 @@
+/* v32: Hund mit Hütte. Eine Runde dauert --T, --dg ist der Versatz, damit er beim Neuzeichnen weiterläuft */
+.gs-hu,.gs-hw{position:absolute;inset:0;pointer-events:none}
+.hu-p{position:absolute;left:calc(50cqw + (var(--hx) - 400)*var(--u));top:calc(100cqh - (460 - var(--hy))*var(--u));width:0;height:0}
+.hu-p svg{position:absolute;left:calc(var(--l)*var(--u));top:calc(var(--o)*var(--u));width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));overflow:visible}
+.hu-l,.hu-k,.hu-m,.hu-t,.hu-o,.hu-j,.hu-r,.hu-b{transform-origin:0 0}
+.hu-r{opacity:0;transform:scaleX(-1)}
+.hu-b{transform:scaleX(var(--fh))}
+.go .hu-p,.wau .hu-p{animation:hugo var(--T) var(--dg) linear infinite;will-change:transform}
+.go .hu-p{animation-name:hugos}
+@keyframes hugo{0%,23%{transform:none;animation-timing-function:cubic-bezier(.45,.2,.8,.85)}43.4%{transform:translate(calc((476 - var(--hx))*var(--u)),0);animation-timing-function:cubic-bezier(.3,.3,.6,1)}50%,73%{transform:translate(calc((var(--tx) - var(--hx))*var(--u)),calc((var(--ty) - var(--hy))*var(--u)));animation-timing-function:cubic-bezier(.4,0,.7,.7)}79.6%{transform:translate(calc((476 - var(--hx))*var(--u)),0);animation-timing-function:cubic-bezier(.2,.15,.55,.8)}100%{transform:none}}
+@keyframes hugos{0%,33.333%{transform:none;animation-timing-function:cubic-bezier(.45,.2,.8,.85)}45.926%{transform:translate(calc((476 - var(--hx))*var(--u)),0);animation-timing-function:cubic-bezier(.3,.3,.6,1)}50%,83.333%{transform:translate(calc((var(--tx) - var(--hx))*var(--u)),calc((var(--ty) - var(--hy))*var(--u)));animation-timing-function:cubic-bezier(.4,0,.7,.7)}87.407%{transform:translate(calc((476 - var(--hx))*var(--u)),0);animation-timing-function:cubic-bezier(.2,.15,.55,.8)}100%{transform:none}}
+.go .hu-r,.wau .hu-r{animation:huon var(--T) var(--dg) linear infinite,hutu var(--T) var(--dg) linear infinite}
+.go .hu-r{animation-name:huons,hutu}
+@keyframes huons{0%,33.2%{opacity:0}33.45%,49.85%{opacity:1}50.1%,83.2%{opacity:0}83.45%,99.85%{opacity:1}100%{opacity:0}}
+@keyframes huon{0%,22.8%{opacity:0}23.2%,49.8%{opacity:1}50.2%,72.8%{opacity:0}73.2%,99.8%{opacity:1}100%{opacity:0}}
+@keyframes hutu{0%,61%{transform:scaleX(-1)}61.01%,100%{transform:scaleX(1)}}
+.go .hu-s{animation:huoffs var(--T) var(--dg) linear infinite}
+@keyframes huoffs{0%,33.2%{opacity:1}33.45%,49.85%{opacity:0}50.1%,83.2%{opacity:1}83.45%,99.85%{opacity:0}100%{opacity:1}}
+.wau .hu-b{animation:huoff var(--T) var(--dg) linear infinite,hutb var(--T) var(--dg) linear infinite}
+@keyframes huoff{0%,22.8%{opacity:1}23.2%,49.8%{opacity:0}50.2%,72.8%{opacity:1}73.2%,99.8%{opacity:0}100%{opacity:1}}
+@keyframes hutb{0%,36%{transform:scaleX(var(--fh))}36.01%,86%{transform:scaleX(var(--ft))}86.01%,100%{transform:scaleX(var(--fh))}}
+.hu-r .hu-l{animation:hule .2s linear infinite alternate}
+.hu-r .hu-l.b,.hu-r .hu-l.d{animation-direction:alternate-reverse}
+.wau .hu-r .hu-l{animation-duration:.14s}
+@keyframes hule{from{transform:rotate(-33deg)}to{transform:rotate(33deg)}}
+.hu-r .hu-j{animation:hujo .2s ease-in-out infinite alternate}
+.wau .hu-r .hu-j{animation-duration:.14s}
+@keyframes hujo{to{transform:translateY(-3px)}}
+.hu-r .hu-o{animation:huea .2s ease-in-out infinite alternate}
+@keyframes huea{from{transform:rotate(-4deg)}to{transform:rotate(12deg)}}
+.hu-r .hu-t{animation:huta .4s ease-in-out infinite alternate}
+.hu-b .hu-t{animation:huta .16s ease-in-out infinite alternate}
+@keyframes huta{from{transform:rotate(-10deg)}to{transform:rotate(12deg)}}
+/* Bellen: dreimal in jeder Pause, die beiden Hälften der Runde gleichen sich */
+.hu-b .hu-k{animation:huk calc(var(--T)/2) var(--dg) ease-out infinite}
+@keyframes huk{0%,5%,15.6%,21%,26.4%,32%,100%{transform:none}8.4%{transform:rotate(-19deg)}19%{transform:rotate(-19deg)}30%{transform:rotate(-21deg)}13%,23.6%{transform:rotate(3deg)}36%{transform:rotate(2deg)}}
+.hu-b .hu-m{animation:hum calc(var(--T)/2) var(--dg) linear infinite}
+@keyframes hum{0%,5.4%,13.6%,16%,24.2%,26.8%,36%,100%{transform:rotate(0)}7.4%,10.6%,18%,21.2%,28.8%,32.4%{transform:rotate(30deg)}}
+.hu-b .hu-j{animation:huh calc(var(--T)/2) var(--dg) ease-out infinite}
+@keyframes huh{0%,5%,12%,15.6%,22.6%,26.4%,35%,100%{transform:none}8%,18.6%,29.4%{transform:translate(1.5px,-3px)}}
+.hu-w{position:absolute;padding:.2em .6em .26em;border-radius:1em;background:#fff;color:#1c2238;box-shadow:0 1px 5px rgba(20,26,46,.28);font-size:max(12px,calc(13.5*var(--u)));font-weight:800;line-height:1.2;white-space:nowrap;opacity:0;transform:translate(-22%,-100%);transform-origin:12% 118%}
+.hu-w.l{transform:translate(-78%,-100%);transform-origin:88% 118%}
+.hu-w::after{content:"";position:absolute;top:calc(100% - 2px);left:16%;border:.36em solid transparent;border-top:.5em solid #fff;border-left-width:.1em}
+.hu-w.l::after{left:auto;right:16%;border-left-width:.36em;border-right-width:.1em}
+.hu-w.h{animation:huwh var(--T) var(--dg) linear infinite}
+.hu-w.t{animation:huwt var(--T) var(--dg) linear infinite}
+@keyframes huwh{0%,2.6%,7.2%,8%,12.6%,13.4%,19%,100%{opacity:0;scale:.3}3.6%,6.6%,9%,12%,14.4%,18.2%{opacity:1;scale:1}}
+@keyframes huwt{0%,52.6%,57.2%,58%,62.6%,63.4%,69%,100%{opacity:0;scale:.3}53.6%,56.6%,59%,62%,64.4%,68.2%{opacity:1;scale:1}}
+.hu-z{animation:huz 4.2s ease-in-out infinite}
+.hu-z:nth-of-type(2){animation-delay:.5s}
+.hu-z:nth-of-type(3){animation-delay:1s}
+@keyframes huz{0%,100%{opacity:.15}35%,70%{opacity:1}}
+.gs-hu.gs-neu .hu-p svg{transform-origin:50% 90%;animation:gspop .7s .5s cubic-bezier(.25,1.4,.45,1) both}
+@media(prefers-reduced-motion:reduce){.hu-w.h{opacity:1}.hu-b .hu-m{transform:rotate(28deg)}.hu-b .hu-k{transform:rotate(-14deg)}}

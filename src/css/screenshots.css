@@ -1,0 +1,35 @@
+/* Screenshot auslesen (v22) */
+.smimp{display:grid;gap:8px;margin:2px 0 6px;padding:12px;border:1px dashed #c9d3e3;border-radius:14px;background:#f8fafc}
+.smimp > p{margin:0}
+.smimpb{display:flex;flex-wrap:wrap;gap:8px}
+.smimpb .btn{display:inline-flex;align-items:center;gap:8px}
+.smimpb .btn svg{width:18px;height:18px;flex:none}
+.smtxt{display:grid;gap:6px}
+.smtxt p{margin:0}
+.smtxt textarea{min-height:96px}
+#sm-res:empty{display:none}
+.smbusy{display:flex;align-items:center;gap:10px;margin:0;font-weight:600}
+.spin{width:18px;height:18px;flex:none;border:2.5px solid #cbd5e1;border-top-color:var(--pri);border-radius:50%;animation:smspin .9s linear infinite}
+@keyframes smspin{to{transform:rotate(360deg)}}
+.smres{display:grid;gap:8px}
+.smres h3{margin:0;font-size:16px}
+.smres h3 span{font-weight:400;color:var(--mute)}
+.smres h3:focus{outline:none}
+.smapps{border:0;margin:0;padding:0;display:grid;gap:2px;min-width:0}
+.smapps legend{padding:0;margin:0 0 4px;font-size:14px;color:var(--mute)}
+.smapp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;margin:0;padding:4px 8px;border-radius:10px;font-size:15px;font-weight:400;cursor:pointer}
+.smapp:hover{background:#eef2f7}
+.smapp input{width:20px;height:20px;padding:0;margin:0;accent-color:var(--pri)}
+.smapp .n{overflow-wrap:anywhere}
+.smapp .t{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.smsum{margin:0;font-size:16px}
+.smwarn,.smerr{margin:0;padding:8px 10px;border-radius:10px;font-size:14px;line-height:1.4}
+.smwarn,.smerr{background:#fff7e6;color:#7c4a03}
+.smerr:focus{outline:none}
+.smacts{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.smbox .vbar.miss{background:repeating-linear-gradient(135deg,#f6c9c0 0 4px,#fff 4px 8px);box-shadow:inset 0 0 0 1.5px var(--hot)}
+.lg .lgm{background:repeating-linear-gradient(135deg,#f6c9c0 0 3px,#fff 3px 6px);box-shadow:inset 0 0 0 1.5px var(--hot)}
+.smdue{border-color:#f3b8ae;background:#fff8f6}
+.smdue .kick{color:#b42318}
+.smdue p{margin:0}
+

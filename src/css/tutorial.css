@@ -1,0 +1,153 @@
+/* Tutorial (v76, neu gestaltet in v77) */
+.tutan .toast{display:none}
+.tut{position:fixed;inset:0;z-index:80;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tut-dunkel{position:absolute;inset:0;background:radial-gradient(140vmax 110vmax at var(--lx,50%) var(--ly,40%),rgba(24,26,72,.4) 0,rgba(18,20,56,.62) 45%,rgba(13,16,44,.76) 100%);pointer-events:auto;cursor:pointer;touch-action:none}
+/* Grundstück und Stadt bleiben farbig, nur der Rand wird dunkler */
+.tut.t-bunt .tut-dunkel{background:radial-gradient(95vmax 72vmax at var(--lx,50%) var(--ly,40%),rgba(20,24,64,0) 0,rgba(20,24,64,.05) 42%,rgba(16,20,56,.5) 100%)}
+.tut.t-film{pointer-events:auto}.tut.t-film .tut-dunkel{background:none}.tut.t-film.t-baut .tut-dunkel{background:rgba(20,24,64,.58);animation:tutda .3s both}.tut.t-film>.tut-block,.tut.t-film>.tut-hd,.tut.t-film>.tut-ring{visibility:hidden}
+/* Bei Erklärungen fängt der Ring Tipps auf das helle Ding ab, beim Selbermachen gehen sie hindurch */
+.tut-ring{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;touch-action:none;box-shadow:0 0 0 3px #ffd23f,0 0 22px 6px rgba(255,210,63,.55)}
+.tut.t-tu .tut-ring{pointer-events:none}
+.tut.t-form .tut-dunkel{display:none}
+.tut-block{position:absolute;display:flex;align-items:flex-end;width:min(620px,calc(100% - 20px));pointer-events:auto;cursor:pointer;touch-action:none}
+.tut-toni{flex:none;width:clamp(112px,31vw,176px);margin-right:2px;position:relative;pointer-events:none}
+.tut-toni svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 6px 10px rgba(8,12,28,.35))}
+.tut-blase,.tut-schrift,.tut-tipp{font-family:"Baloo 2",Figtree,system-ui,sans-serif}
+.tut-blase{flex:1;position:relative;margin-bottom:10px;padding:20px 16px 10px;background:#fffdf6;color:#1d2338;border:3px solid #7a4a1e;border-radius:26px;box-shadow:0 5px 0 rgba(94,52,16,.55),0 14px 30px rgba(8,12,28,.3)}
+.tut-blase::before,.tut-blase::after{content:"";position:absolute;left:-19px;bottom:48px;border:10px solid transparent;border-left-width:0;border-right:18px solid #7a4a1e;transform:skewY(12deg)}
+.tut-blase::after{left:-13px;bottom:50px;border-width:8px;border-left-width:0;border-right:15px solid #fffdf6}
+.tut-name{position:absolute;left:18px;top:-17px;padding:3px 14px 4px;font-size:15px;font-weight:800;color:#fff;background:#27a562;border:3px solid #7a4a1e;border-radius:999px;line-height:1.35}
+.tut-text{margin:0;font-size:clamp(16px,4.4vw,20px);line-height:1.28;font-weight:700;text-wrap:pretty}
+.tut-rest{visibility:hidden}
+.tut-fuss{display:flex;align-items:center;gap:10px;margin-top:8px}
+.tut-fuss button{border:0;background:none;cursor:pointer;min-height:40px}
+.tut-raus{padding:6px 0;font-size:13px;font-weight:600;color:#5b6478;text-align:left;line-height:1.2}
+.tut-raus:hover{color:#1d2338;text-decoration:underline}
+.tut-pt{flex:1;max-width:120px;margin-left:auto;height:6px;border-radius:9px;background:#e6e1d2;overflow:hidden}
+.tut-pt i{display:block;height:100%;border-radius:9px;background:#f7b71d;transition:width .4s}
+.tut-weiter{display:inline-flex;align-items:center;gap:3px;padding:6px 0 6px 6px;font-weight:800;font-size:16px;color:#14713c}
+.tut button:focus{outline:none}.tut.t-tast button:focus{outline:3px solid #1f8f50;outline-offset:2px;border-radius:8px}
+.tut-weiter,.tut-raus{white-space:nowrap}
+.tut-weiter svg{width:17px;height:17px}
+.tut-hd{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2}
+.tut-hd > div{position:absolute;left:-23px;top:0;width:68px;transform-origin:23px 0;filter:drop-shadow(0 5px 6px rgba(8,12,28,.45))}
+.tut-hd svg{display:block;width:100%}
+/* Gelenke: Schulter, Ellenbogen, Hüfte */
+.tut-arm,.tut-ua,.tut-bein{transition:transform .32s cubic-bezier(.3,1.5,.5,1)}
+.tut-ua{transform-origin:-8px 24px}
+.tut-zei,.tut-ham{display:none}
+.t-zeig .tut-zei,.t-hammer .tut-ham{display:inline}.t-zeig .tut-auf{display:none}
+.tut-arm{transform:rotate(14deg)}
+/* Toni zeigt mit dem Arm, der von der Sprechblase weg ist, nach oben oder (t-ab) nach unten zum hellen Ding */
+.t-zeig .tut-arm.l{transform:rotate(88deg)}.t-zeig .tut-arm.l .tut-ua{transform:rotate(62deg)}
+.t-zeig.t-ab .tut-arm.l{transform:rotate(48deg)}.t-zeig.t-ab .tut-arm.l .tut-ua{transform:rotate(-28deg)}
+.t-wink .tut-arm.l{transform:rotate(82deg)}.t-wink .tut-arm.l .tut-ua{transform:rotate(78deg)}
+.t-froh .tut-arm{transform:rotate(96deg)}.t-froh .tut-ua{transform:rotate(54deg)}
+.t-hammer .tut-arm.r{transform:rotate(84deg)}.t-hammer .tut-arm.r .tut-ua{transform:rotate(30deg)}
+.tut-zu{opacity:0}.t-froh .tut-zu{opacity:1}.t-froh .tut-auge{opacity:0}
+.tut-red{opacity:0}
+.tut-blick{transform:translate(var(--bx,0),var(--by,0));transition:transform .3s}
+/* Auftakt: Wolken, Flug über die Stadt, Schriftzug */
+.tut-himmel{position:absolute;inset:0;overflow:hidden;z-index:6;pointer-events:none}
+.tut-wo{position:absolute;top:-6%;height:112%;width:78%}.tut-wo svg{display:block;width:100%;height:100%}
+.tut-wo.l{left:0;transform:translateX(-104%)}.tut-wo.r{right:0;transform:translateX(104%)}.tut-wo.r svg{transform:scaleX(-1)}
+.t-zu .tut-wo{transform:none}.t-sofort .tut-wo{transition:none!important}
+.tut-film{position:absolute;inset:0;overflow:hidden;background:#8fc672;pointer-events:none}
+.tut-flug{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}.tut-flug svg{position:absolute;inset:0;width:100%;height:100%;will-change:transform}.tut-flug .t-fest *{animation:none!important}.t-fahrt>g>g{transition:opacity .3s}
+.tut-film::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(38,92,170,.42) 0,rgba(38,92,170,0) 42%,rgba(20,30,60,0) 78%,rgba(20,30,60,.4) 100%)}
+.tut-schrift{position:absolute;left:0;right:0;top:11%;z-index:2;margin:0;padding:0 12px;text-align:center;font-weight:800;font-size:clamp(24px,min(8.6vw,17vh),84px);line-height:1.12;white-space:nowrap;color:#fff;letter-spacing:-.01em;pointer-events:none}
+.tut-schrift span{display:block;-webkit-text-stroke:.2em #8a3d12;paint-order:stroke fill;filter:drop-shadow(0 .07em 0 #5f280a) drop-shadow(0 .12em .12em rgba(20,20,50,.35));transform:rotate(-2.500deg)}
+.tut-schrift span+span,.tut-schrift.klein span{color:#ffd22e;transform:rotate(-2.500deg) scale(1.04)}
+.tut-schrift.klein{font-size:clamp(30px,8.4vw,60px)}
+.tut-tipp{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:2;margin:auto;width:max-content;border:0;background:none;color:#fff;font-weight:700;font-size:17px;text-shadow:0 2px 6px rgba(10,16,40,.7)}
+.tut-bau{position:absolute;inset:0;overflow:hidden;pointer-events:none}.tut-bau .tut-toni{position:absolute;margin:0;z-index:2}.tut-bau .tut-schrift{z-index:4}
+.tut-zahl,.tut-staub{position:absolute;opacity:0}.tut-zahl{width:28px;height:28px;z-index:3}.tut-zahl svg{width:100%;height:100%;display:block}
+.tut-staub{border-radius:50%;background:radial-gradient(circle at 38% 34%,#fffaf0 0,#ecdcc0 55%,#d9c19a 100%);z-index:1}
+#gsstage [data-p=fund]{transition:opacity .25s}.tutbau #gsstage [data-p=fund]{opacity:0;transition:none;animation:none!important}.tutbau #gsstage .gspins{visibility:hidden}
+/* Deine ersten Schritte */
+.esk{padding:16px 18px 10px;background:linear-gradient(180deg,#fff8e3,#fffdf7 60%);border-color:#f3dfa6}
+.esk-k{display:flex;align-items:center;gap:14px}.esk-t{flex:none;width:70px;height:62px;overflow:hidden;border-radius:18px;background:#bfe6cd}.esk-t svg{display:block;width:92px;margin:2px 0 0 -11px}.esk-t .tut-arm{display:none}
+.esk h2{font-size:21px}.esk-k p{margin:3px 0 0;color:var(--mute);font-weight:600}
+.esk ol{list-style:none;margin:10px 0 0;padding:0}.esk li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #f1e6c8}
+.esk li i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2.500px solid #e4cf93;background:#fff;font-style:normal;font-weight:800;font-size:13px;color:#8a6a14}.esk li i svg{width:20px;height:20px}
+.esk li.ok i{background:#1f9a55;border-color:#1f9a55;color:#fff}
+.esk li div{flex:1;line-height:1.3}.esk li b{display:block}.esk li span:not(.vh){color:var(--mute);font-size:14px}.esk li.ok b{color:var(--mute)}
+.esk li em{flex:none;display:inline-flex;align-items:center;gap:5px;font-style:normal;font-weight:800;color:#8a5a00}.esk li em svg{width:20px;height:20px}.esk li.ok em{color:#1f7a45}
+/* Das Eingabefenster bleibt frei: kleine Blase, kein Toni daneben */
+.tut.t-form .tut-block{width:min(430px,calc(100% - 20px))}
+.tut.t-form .tut-toni{width:74px;margin-right:0;height:74px;align-self:center;overflow:hidden}
+.tut.t-form .tut-toni svg{width:104px;margin:0 0 0 -15px}
+.tut.t-form .tut-blase{padding:9px 13px 4px;margin-bottom:0}
+.tut.t-form .tut-name,.tut.t-form .tut-pt{display:none}
+.tut.t-form .tut-text{font-size:15px}
+.tut.t-form .tut-fuss{margin-top:0;justify-content:space-between}
+.tut.t-form .tut-fuss button{min-height:32px}
+.tut.t-form .tut-blase::before{bottom:36px}.tut.t-form .tut-blase::after{bottom:38px}
+.tut-muenze{position:absolute;width:30px;height:30px;opacity:0;pointer-events:none;z-index:3}
+.tut-muenze svg{width:100%;height:100%;display:block}
+.tut-konf{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.tut-konf i{position:absolute;top:-20px;width:10px;height:15px;border-radius:2px;animation:tutko linear both}
+@media (max-height:560px) and (orientation:landscape){.tut-block{width:min(400px,56%)}.tut-toni{width:112px}.tut-text{font-size:16px}.tut-schrift{top:12%}.tut-raus{font-size:12px}}
+@media (min-width:700px){.tut-blase{padding:24px 22px 12px;margin-bottom:16px}}
+.tut.t-weg{opacity:0;transition:opacity .25s}
+.tut.t-weg *{pointer-events:none!important}
+@media (prefers-reduced-motion:no-preference){
+.tut-film:not(.t-an) .tut-schrift span,.tut-bau:not(.t-an) .tut-schrift span{opacity:0;transform:scale(.3) rotate(-12deg)}
+.tut-dunkel{animation:tutan .3s ease both}
+.tut-block.t-neu .tut-blase{animation:tutpop .34s cubic-bezier(.3,1.6,.5,1) both;transform-origin:0 80%}
+.tut-ring{animation:tutring 1.3s ease-in-out infinite}
+.tut-hd > div{animation:tuthand .85s cubic-bezier(.45,0,.55,1) infinite alternate}
+.tut-hd > div.t-hopp{animation:tuthopp .3s ease-in-out 3}
+.tut-blase.t-hopp{animation:tutwack .32s ease-in-out 2!important}
+.tut-leib{animation:tutatem 2.6s ease-in-out infinite;transform-origin:110px 234px}
+.tut-kopf{transform-origin:110px 142px}
+.t-red .tut-kopf{animation:tutnick .42s ease-in-out infinite alternate}
+.t-red .tut-red{animation:tutred .24s steps(1) infinite}.t-red .tut-lach{animation:tutlach .24s steps(1) infinite}
+.tut-auge{animation:tutblink 3.7s infinite}
+.t-wink .tut-arm.l .tut-ua{animation:tutwink .36s ease-in-out 1s 8 alternate}
+.t-froh .tut-leib{animation:tuthuepf .34s cubic-bezier(.3,.1,.5,1) 8 alternate}
+.t-froh .tut-arm .tut-ua{animation:tutwedel .22s ease-in-out 12 alternate}
+/* Toni rennt ins Bild, danach springt die Sprechblase auf */
+.t-rein .tut-block .tut-toni{animation:tutrenn .85s cubic-bezier(.25,.6,.4,1) both}
+.t-rein .tut-block .tut-leib{animation:tuthopser .17s ease-in-out 5 alternate,tutatem 2.6s ease-in-out .9s infinite}
+.t-rein .tut-bein.l{animation:tutbein .17s ease-in-out 5 alternate}.t-rein .tut-bein.r{animation:tutbein .17s ease-in-out 5 alternate-reverse}
+.t-rein .tut-block.t-neu .tut-blase{animation-delay:.78s}
+.t-lauf .tut-bau .tut-toni{animation:tutrenn .85s cubic-bezier(.25,.6,.4,1) both}.t-lauf .tut-bau .tut-leib{animation:tuthopser .17s ease-in-out infinite alternate}.t-lauf .tut-bein.l{animation:tutbein .17s ease-in-out infinite alternate}.t-lauf .tut-bein.r{animation:tutbein .17s ease-in-out infinite alternate-reverse}
+.t-hammer .tut-arm.r{animation:tuthau .44s cubic-bezier(.6,0,.9,.5) infinite}
+.t-hammer .tut-leib{animation:tutduck .44s cubic-bezier(.6,0,.9,.5) infinite}
+.tut-zahl{animation:tutzahl .72s cubic-bezier(.45,.05,.7,.6) both}
+.tut-staub{animation:tutstaub .8s ease-out both}
+.tut-himmel .tut-wo{transition:transform .75s cubic-bezier(.45,.05,.4,1)}
+.tut-schrift span{transition:transform .55s cubic-bezier(.3,1.7,.5,1),opacity .2s}.tut-schrift span+span{transition-delay:.75s}
+.tut-tipp{animation:tuttipp 1.1s ease-in-out infinite alternate}
+.esk .t-neu i{animation:eskhak .5s cubic-bezier(.3,1.8,.5,1) .3s both}.esk-t .tut-auge{animation:tutblink 3.7s infinite}
+.tut-muenze{animation:tutmuenze .95s cubic-bezier(.4,0,.5,1) both}
+.tut-weiter svg{animation:tutweit .7s ease-in-out infinite alternate}.tut.t-red .tut-weiter svg{animation:none}
+}
+@keyframes tutan{from{opacity:0}}
+@keyframes tutpop{from{opacity:0;transform:scale(.82)}}
+@keyframes tutring{50%{box-shadow:0 0 0 5px #ffd23f,0 0 34px 12px rgba(255,210,63,.75)}}
+@keyframes tuthand{from{transform:translateY(2px)}to{transform:translateY(18px)}}
+@keyframes tuthopp{50%{transform:translateY(30px) scale(1.18)}}
+@keyframes tutwack{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes tutatem{50%{transform:scaleY(1.014)}}
+@keyframes tutnick{from{transform:rotate(-1.6deg)}to{transform:rotate(2deg)}}
+@keyframes tutred{0%{opacity:1}50%{opacity:0}}
+@keyframes tutlach{0%{opacity:0}50%{opacity:1}}
+@keyframes tutblink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+@keyframes tutwink{from{transform:rotate(44deg)}to{transform:rotate(98deg)}}
+@keyframes tutwedel{from{transform:rotate(34deg)}to{transform:rotate(72deg)}}
+@keyframes tutrenn{from{transform:translateX(-260%)}}
+@keyframes tuthopser{from{transform:translateY(0) rotate(5deg)}to{transform:translateY(-9px) rotate(3deg)}}
+@keyframes tutbein{from{transform:rotate(34deg)}to{transform:rotate(-34deg)}}
+@keyframes tuthau{0%{transform:rotate(128deg)}35%{transform:rotate(140deg)}70%,82%{transform:rotate(26deg)}100%{transform:rotate(128deg)}}
+@keyframes tutduck{0%,40%{transform:rotate(0)}72%{transform:translateY(3px) rotate(5deg)}}
+@keyframes tutzahl{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:translateY(16px) scale(1.15)}88%{opacity:1}100%{opacity:0;transform:translate(var(--zx),var(--zy)) scale(.8)}}
+@keyframes tutstaub{0%{opacity:0;transform:scale(.3)}25%{opacity:.96}100%{opacity:0;transform:translate(var(--dx),-26px) scale(1.7)}}
+@keyframes tutda{from{opacity:0}}
+@keyframes tuttipp{from{opacity:.65}}
+@keyframes eskhak{from{transform:scale(0)}}
+@keyframes tuthuepf{to{transform:translateY(-9px)}}
+@keyframes tutmuenze{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:translate(0,-46px) scale(1.2)}90%{opacity:1}100%{opacity:0;transform:translate(var(--zx),var(--zy)) scale(.7)}}
+@keyframes tutko{to{transform:translate(var(--dx),105vh) rotate(760deg)}}
+@keyframes tutweit{to{transform:translateX(4px)}}

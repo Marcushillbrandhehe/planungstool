@@ -1,0 +1,116 @@
+/* Nachtserie (v68): Mond in der Kopfzeile, Abschnitt im Fenster der Serie, Zeile im Abendritual, Feier in Nachtfarben */
+.nmoon{width:20px;height:20px;flex:none}
+.stkm{display:inline-flex;align-items:center;gap:2px;margin-left:3px;padding-left:7px;border-left:1px solid currentColor;border-color:rgba(100,116,139,.35);color:#4338ca}
+.stkm[hidden]{display:none}
+.stkm .nmoon{width:15px;height:15px}
+.nzl{display:flex;align-items:flex-start;gap:7px;margin:8px 0 0;font-size:14px;line-height:1.45;font-weight:600;color:#3730a3}
+.nzl .nmoon{width:18px;height:18px;margin-top:1px}
+.stksec.nsec{position:relative;margin:4px 0;padding:16px;border:1px solid #2c2876;border-radius:18px;gap:12px;color:#e0e7ff;background:radial-gradient(circle at 6% 9px,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 34% 7px,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 67% 10px,#fff 0 1.1px,transparent 1.7px),radial-gradient(circle at 93% 14px,#fff 0 .9px,transparent 1.5px),linear-gradient(180deg,#1b1846 0,#252163 55%,#2c2876 100%)}
+.nsec h3{color:#fff;outline:none;scroll-margin-top:20px}
+.nsec .small{color:#c7d2fe}
+.nsec .small b{color:#fff}
+.nsec .link{color:#fde68a}
+.nsec :focus-visible{outline-color:#fcd34d}
+.nsh{display:flex;align-items:center;gap:12px}
+.nsm{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;background:#312e81;color:#fcd34d;box-shadow:0 0 0 1px rgba(199,210,254,.25),0 0 18px rgba(129,140,248,.5)}
+.nsm .nmoon{width:26px;height:26px}
+.nweek li,.nweek .today{color:#c7d2fe}
+.nweek .today{color:#fff}
+.stkweek.nweek .dot{background:#2b2870;border-color:rgba(199,210,254,.35);color:#fcd34d}
+.stkweek.nweek .ok .dot{background:#312e81;border-color:#fcd34d}
+.stkweek.nweek .miss .dot{border-style:dashed}
+.stkweek.nweek .today .dot{box-shadow:0 0 0 3px #1e1b4b,0 0 0 5px #fcd34d}
+.nsec .bons b{color:#fde68a}
+.nsec .bons span{color:#c7d2fe}
+.nsec .bons i{background:linear-gradient(180deg,#6366f1,#4338ca)}
+.nsec .bons .bnow i{background:linear-gradient(180deg,#fde68a,#f5b301);color:#1e1b4b}
+.nsec .bons .bnow span{color:#fff}
+.cel.nacht{background:radial-gradient(circle at 14% 12%,#fff 0 1.2px,transparent 1.8px),radial-gradient(circle at 82% 9%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 68% 24%,#c7d2fe 0 1.1px,transparent 1.7px),radial-gradient(circle at 25% 33%,#c7d2fe 0 .9px,transparent 1.5px),radial-gradient(120% 85% at 50% 26%,#322c80 0,#1d1a55 48%,#0d0b2c 100%)}
+.nacht .celball{background:radial-gradient(circle,#fff 0,#fde68a 34%,#818cf8 74%);box-shadow:0 0 22px 7px rgba(165,180,252,.6)}
+.nacht .celc,.nacht .celc h2{color:#fff}
+.nacht .celc .kick{color:#c7d2fe}
+.nacht .celfl .glow{background:radial-gradient(circle,rgba(129,140,248,.6) 0,rgba(129,140,248,0) 68%)}
+.nacht .celfl .flame .fa{fill:#7c6cf2;animation-name:celfan}
+.nacht .celfl .flame .fi{fill:#312e81;animation-name:celfan}
+.nacht .celfl .flame .fm{fill:#fde68a;animation:celfan .12s linear .95s backwards}
+.nacht .celnum{color:#fde68a}
+.nacht .celc.ms .celnum .n{background:linear-gradient(180deg,#fff3c4 10%,#f5b301 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nacht .celb.ms{background:#fcd34d;color:#1e1b4b;border-color:#fde68a}
+.nacht .celb.rec{background:rgba(167,243,208,.14);color:#a7f3d0;border-color:rgba(167,243,208,.5)}
+.nacht .celc #cel-p{color:#dbe2ff}
+.nacht .celbon{background:rgba(255,255,255,.1);border-color:rgba(253,230,138,.55);color:#fde68a;box-shadow:none}
+.nacht .celacts .btn.pri{background:#fcd34d;border-color:#fcd34d;color:#1e1b4b;box-shadow:none}
+.nacht .celacts .btn.pri:hover{background:#fde68a}
+.nacht .celacts .btn.ghost{background:rgba(255,255,255,.1);border-color:rgba(199,210,254,.35);color:#fff}
+.nacht .celacts .btn:focus-visible{outline:3px solid #c7d2fe;outline-offset:2px}
+@keyframes celfan{from{fill:#45436a}}
+@media(max-height:480px){.nacht .celacts{background:#1b1846;box-shadow:0 -6px 14px -6px rgba(0,0,0,.5)}}
+@media(max-width:480px){.stkchip:has(.stkm:not([hidden])){display:grid;grid-template-columns:auto auto;justify-items:start;gap:0 4px;padding:3px 9px 3px 6px;font-size:13px}.stkchip:has(.stkm:not([hidden])) .flame{width:16px;height:16px}.stkm:not([hidden]){display:contents}.stkm .nmoon{width:14px;height:14px;margin-left:1px;color:#4338ca}.stkm b{color:#4338ca}.stksec.nsec{padding:14px 12px}}
+.nightshop .nslk{color:#fde68a}
+/* Knopf für die Serienfeier (v69) */
+.celbtn{display:none}
+.top.home .tright{position:relative}
+.top.home .celbtn{position:absolute;right:0;top:calc(100% + 8px);display:inline-flex;align-items:center;justify-content:center;gap:2px;height:32px;padding:0 9px 0 7px;border:0;border-radius:999px;background:#fff;color:#c2410c;cursor:pointer}
+.celbtn::after{content:"";position:absolute;inset:-6px -4px}
+.celbtn:hover{background:#fff7ed}
+.celbtn .flame{width:21px;height:21px;color:#ea580c}
+.celbtn .flame .fi{fill:#fde68a}
+.celbtn .nmoon{width:17px;height:17px;margin-right:2px}
+.celbtn .play{width:16px;height:16px}
+.top.home .celbtn.nt{background:#2b2870;color:#fde68a}
+.top.home .celbtn.nt:hover{background:#3a3690}
+/* Gemeinsame Nachtserie und Nachtvitrine (v70) */
+.vzart{margin-bottom:14px}
+.vzart button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.vzart i{font-style:normal;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.vzart .flame{width:18px;height:18px;color:#ea580c}
+.vzart .flame .fi{fill:#fde68a}
+.vzart .nmoon{width:16px;height:16px;color:#4338ca}
+.vzpt{position:absolute;right:8px;top:6px;width:9px;height:9px;border-radius:50%;background:#c2410c}
+.vzcab.nz{background:radial-gradient(circle at 12% 6%,rgba(255,255,255,.8) 0 1px,transparent 1.6px),radial-gradient(circle at 71% 3%,rgba(255,255,255,.8) 0 1px,transparent 1.6px),linear-gradient(180deg,#2b2870,#17143f)}
+.vzcab.nz .vzf{background:linear-gradient(180deg,#8b93c9,#5f68a6 70%,#474f8a) 0 100%/100% 20px no-repeat,radial-gradient(120% 70% at 50% 0,#5a52c4,#322d86 55%,#221e63);box-shadow:inset 0 0 0 1.5px rgba(165,180,252,.35)}
+.vzcab.nz .vzn{color:#fff;background:linear-gradient(180deg,#6b74b3,#525b99 70%,#434b85);box-shadow:0 4px 7px -2px rgba(5,4,25,.6)}
+.vzcab.nz .vzc:not(.on):not(.nx) .vzn{color:#e0e7ff}
+.vzcab.nz .vzc.nx .vzn{background:linear-gradient(180deg,#fde68a,#f5b301);color:#1e1b4b}
+.vzcab.nz .vzc.sh .vzn::before{color:#fde68a}
+.vzcab.nz .vzq .vzp{filter:brightness(0) invert(1);opacity:.13}
+.vzcab.nz .vzc.nx .vzq .vzp{opacity:.34}
+.vzcab.nz button:focus-visible{outline-color:#fde68a}
+.vzbig.nz,.vzbig.nz.t1,.vzbig.nz.t2,.vzbig.nz.t3,.vzbig.nz.t4{background:radial-gradient(circle at 20% 18%,#fff 0 1px,transparent 1.7px),radial-gradient(circle at 82% 26%,#fff 0 1.2px,transparent 1.9px),radial-gradient(circle at 74% 82%,#fff 0 1px,transparent 1.7px),radial-gradient(circle at 14% 74%,#fff 0 1px,transparent 1.7px),radial-gradient(circle at 50% 46%,#6a62d8,#2d2880 58%,#15123f)}
+.vpcab .vzc.nz button{background:radial-gradient(closest-side,rgba(67,56,202,.5),rgba(67,56,202,0))}
+.vpcab .vzc.nz .vzn .nmoon{width:11px;height:11px;vertical-align:-1px;margin-right:2px}
+.nfr{display:grid;gap:10px;padding-top:12px;border-top:1px solid rgba(165,180,252,.3)}
+.nfr h4{margin:0;color:#fff;font-size:16px}
+.nfr p{margin:0}
+.nfrl li{border-color:#3b3692;background:linear-gradient(180deg,#312c86,#231f66);color:#fff}
+.nfrl li > .nmoon,.nbnst > .nmoon{width:20px;height:20px;color:#8b8fd6}
+.nfrl li.on > .nmoon,.nbnst.on > .nmoon{color:#fde68a}
+.nfrl .fs{color:#c7d2fe}
+.nbnst{padding:12px;border-radius:16px;background:linear-gradient(180deg,#312c86,#1d1956);color:#fff}
+.nbnst .small{color:#c7d2fe}
+.nfrl .vzt span,.nbnst .vzt span{color:#c7d2fe}
+.nfrl .vzt .vzp,.nbnst .vzt .vzp{filter:brightness(0) invert(1);opacity:.16}
+.nfrl .vzt .on .vzp,.nbnst .vzt .on .vzp{filter:none;opacity:1}
+.nfrl .vzt .nx,.nbnst .vzt .nx{background:rgba(253,230,138,.14);box-shadow:inset 0 0 0 1.5px #fde68a}
+.nfrl .vzt .nx .vzp,.nbnst .vzt .nx .vzp{opacity:.4}
+.nfrl .vzt .nx span,.nbnst .vzt .nx span{color:#fde68a}
+.nsec .btn{background:rgba(255,255,255,.12);border-color:#6d6ff0;color:#fff}
+.nsec .mute{color:#c7d2fe}
+.cel.nacht .celvz{background:rgba(49,44,134,.92);border-color:#6d6ff0;color:#fff}
+.cel.nacht .celvz span,.cel.nacht .celvz .celfr{color:#c7d2fe}
+.cel.nacht .celvz .nmoon{width:15px;height:15px;flex:none;color:#fde68a}
+.vzt span i{font-style:normal}
+@media(max-width:374px){.vzart i,.vzt span i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+/* Leiste am Handy und Abendritual (v71) */
+@media(max-width:699px){.tabs [data-v=handy]{order:4}.tabs [data-v=kal]{order:2}}
+.ritzu{display:grid;grid-template-rows:1fr;animation:ritzu .5s ease-in both}
+.ritzu > div{min-height:0;overflow:hidden}
+@keyframes ritzu{to{grid-template-rows:0fr;opacity:0}}
+/* Stadt zoomen ohne neues Anordnen (v72) */
+.stc .gspan{container-type:size}
+.stc .gsroom,.stc.iz .gsroom{position:absolute;inset:0;width:auto;height:auto;container-type:normal;contain:layout;overflow:visible}
+.stweit{position:absolute;left:0;top:0;pointer-events:none;visibility:hidden}
+.stw{inset:auto;left:0;top:0;width:100cqw;height:100cqh}
+.stw .stlb,.stw .erpin{transform:scale(var(--ik,1)) translate(-50%,-100%);transform-origin:0 0}
+.stw .stok{transform:scale(var(--ik,1)) translateX(-50%);transform-origin:0 0;top:min(calc(50cqh + (var(--y) - var(--vh)/2)*var(--u) + 8px*var(--ik,1)),calc(100cqh - 56px*var(--ik,1)))}
+@media(prefers-reduced-motion:no-preference){.stw .erpin.neu{animation-name:erhupfk}@keyframes erhupfk{0%,60%,100%{transform:scale(var(--ik,1)) translate(-50%,-100%)}30%{transform:scale(var(--ik,1)) translate(-50%,-122%)}}}

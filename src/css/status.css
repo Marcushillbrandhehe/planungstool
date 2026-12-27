@@ -1,0 +1,28 @@
+/* Statuszeile kleiner, Zeitstrahl größer */
+.status{margin:14px 0 0;gap:2px 14px}
+.status h2{font-size:clamp(20px,2.1vw,26px);letter-spacing:-.02em}
+.status p{font-size:16px}
+.band{margin-top:12px;padding-block:32px}
+.track{height:48px;border-radius:14px;box-shadow:inset 0 1px 3px rgba(20,26,46,.08)}
+.seg{border:2px solid transparent;background-clip:padding-box;border-radius:12px}
+.seg.work{background-image:linear-gradient(180deg,#f8b443,#f19a10)}
+.seg.eve{background-image:linear-gradient(180deg,#fdc3a6,#f49d78)}
+.seg.sleep{background-image:linear-gradient(180deg,#3b3597,#27226c)}
+.seg.gap{border:0;background:none}
+.seg .sl{z-index:2;font-size:13px}
+.past{position:absolute;left:0;top:0;bottom:0;z-index:1;background:rgba(255,255,255,.5);pointer-events:none}
+.tick{position:absolute;bottom:0;z-index:1;width:1px;height:5px;margin-left:-.5px;background:rgba(20,26,46,.22);box-shadow:1px 0 0 rgba(255,255,255,.35);pointer-events:none}
+.tick.maj{height:9px}
+.now{top:22px;bottom:22px;width:3px;transform:translateX(-1.5px);background:#fff;border-radius:3px;box-shadow:0 0 0 1px var(--ink),0 1px 4px rgba(20,26,46,.3);z-index:3}
+.now::after{display:none}
+.lab{font-size:13px}
+.lab b{font-size:14px}
+.lab.nowlab{top:-1px;z-index:4;background:var(--ink);color:#fff;border-radius:999px;padding:1px 9px;line-height:20px}
+.lab.nowlab b{color:#fff;font-size:12px}
+.night .lab.nowlab{background:var(--night)}
+@media(max-width:600px){.band{padding-block:30px}.track{height:40px;border-radius:12px}.seg{border-radius:10px}.seg .sl{font-size:11px}}
+.top.compact .status h2{font-size:20px}
+.top.compact .track{height:10px;border-radius:999px}
+.top.compact .seg,.mtrack .seg{border-width:0 1px;border-radius:0}
+.top.compact .tick,.top.compact .past{display:none}
+.top.compact .now{top:-4px;bottom:-4px}

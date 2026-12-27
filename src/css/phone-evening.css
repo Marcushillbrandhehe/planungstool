@@ -1,0 +1,51 @@
+/* Karte „Handy am Abend“ */
+.card.ab-c{gap:16px;margin-bottom:20px}
+.ab-c h2{font-size:18px}
+.ab-c h2:focus{outline:none}
+.ab-g{display:grid;gap:18px}
+.ab-t,.ab-s{display:grid;gap:8px;align-content:start;min-width:0}
+.ab-t .kick{margin:0;font-size:14px;font-weight:700;color:var(--moon)}
+.ab-c.use .ab-t .kick{color:#b42318}
+.ab-t h3{margin:0;font-size:clamp(19px,2.2vw,24px);line-height:1.2;letter-spacing:-.015em}
+.ab-t p,.ab-s p{margin:0}
+.ab-b{padding-top:6px}
+.ab-s .items{margin-top:-4px}
+.ab-s .item:first-child{border-top:0}
+.mosc{margin:0;border-radius:16px;overflow:hidden;line-height:0}
+.mosc svg{display:block;width:100%;height:auto}
+.ab-ch{margin:4px 0 0}
+.ab-ch figcaption{font-size:14px;color:var(--mute)}
+.ab-ch .vchart{margin-top:24px;grid-template-columns:3rem minmax(0,1fr)}
+.ab-ch .vy,.ab-ch .vplot{height:104px}
+.ab-ch .vcols{gap:0}
+.ab-ch .vcol.act{background:rgba(67,56,202,.08)}
+.vst{display:flex;flex-direction:column;gap:2px;width:min(72%,26px)}
+.vst i{display:block;min-height:2px}
+.vst i:first-child{border-radius:4px 4px 0 0}
+.vst .u{background:var(--moon)}
+.vst .l{background:var(--hot)}
+.ab-l{position:absolute;z-index:1;top:-6px;bottom:0;width:0;border-left:2px dashed #7a7f92;pointer-events:none}
+.ab-l span{position:absolute;bottom:100%;left:0;transform:translateX(-50%);padding:1px 6px;border-radius:7px;background:#eef0f5;font-size:12.5px;font-weight:600;font-style:normal;color:var(--ink);white-space:nowrap}
+.ab-ch .vx.abs span.r{padding-left:4px;background:#fff}
+.ab-ch .lg{margin-top:6px}
+@media(prefers-reduced-motion:no-preference){.ab-c.neu .vst{animation:rvgrow .6s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:50% 100%}}
+.ab-w{padding-top:14px;border-top:1px solid var(--line)}
+.ab-w p{margin:0;font-size:16px}
+.ab-i{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #e1e4ec}
+.ab-i svg{width:18px;height:18px;color:#fcd34d}
+.ab-7 .ok .ab-i,.ab-r.ok .ab-i{background:#312e81;box-shadow:none}
+.ab-7 .part .ab-i,.ab-r.part .ab-i{background:linear-gradient(90deg,#312e81 50%,#8f8cc9 50%);box-shadow:none}
+.ab-7 .use .ab-i,.ab-r.use .ab-i{background:#fbeee0;box-shadow:inset 0 0 0 1.5px #d9b48f}
+.ab-7 .use .ab-i svg,.ab-r.use .ab-i svg{width:28px;height:28px}
+.ab-7 .use .mv{color:#b42318}
+.ab-7 .part .mv{font-size:12px}
+.ab-7 .na .ab-i{box-shadow:none;border:1.5px dashed #cfd4df}
+.ab-c .smhelp{margin:0}
+.ab-res{display:grid;gap:8px}
+.smres > * + .ab-res{padding-top:10px;border-top:1px solid var(--line)}
+.ab-r{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:15px;line-height:1.4}
+.ab-r .ab-i{flex:none;width:32px;height:32px}
+.ab-r.na .ab-i{background:#eef0f5;box-shadow:none}
+.ab-r.na .ab-i svg{color:#8b93a7}
+@media(min-width:760px){.ab-g{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:30px;align-items:start}.card.ab-c{padding:22px 26px}.ab-w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:20px}.ab-w .ab-7{margin-top:0}}
+@media(max-width:359px){.ab-i{width:32px;height:32px}}

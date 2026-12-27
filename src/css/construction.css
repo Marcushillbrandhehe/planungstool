@@ -1,0 +1,76 @@
+/* Grundstück von oben (v78) */
+.vo-w{position:absolute;inset:0;overflow:hidden;background:#b6d594}
+#vosvg#vosvg{pointer-events:auto;position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none;outline:0;cursor:grab}
+#vosvg.bau{cursor:crosshair}
+.vo-w.kb:focus-within::after{content:"";position:absolute;inset:0;border:3px solid var(--brand,#1c9a50);pointer-events:none}
+#vosvg text{pointer-events:none}
+#vosc .vo-o{cursor:pointer}#vosvg.bau .vo-o{cursor:crosshair}
+.voc .gsstage{overflow:hidden}
+.vo-ok{fill:rgba(28,154,80,.34);stroke:#1c9a50;stroke-width:3;vector-effect:non-scaling-stroke}
+.vo-no{fill:rgba(179,38,30,.3);stroke:#b3261e;stroke-width:3;vector-effect:non-scaling-stroke}
+.vo-sel{fill:rgba(28,154,80,.2);stroke:#1c9a50;stroke-width:3;vector-effect:non-scaling-stroke}
+.vo-li path{fill:inherit;stroke:inherit;stroke-width:1.5;vector-effect:non-scaling-stroke}
+#voov{pointer-events:none}
+.vo-plus{pointer-events:all;cursor:pointer}
+.vo-plus .vo-pk{fill:#fff;stroke:#1c9a50;stroke-width:2.5}
+.vo-plus path{fill:none;stroke:#1c9a50;stroke-width:3;stroke-linecap:round}
+.vo-plus:hover .vo-pk,.vo-plus.an .vo-pk{fill:#1c9a50}.vo-plus:hover path,.vo-plus.an path{stroke:#fff}
+.vo-ur{position:absolute;z-index:2;right:12px;bottom:12px;display:flex;gap:6px}
+.vo-ur .nightbtn{position:relative;left:auto;top:auto;border:0;width:40px;height:40px;padding:0;justify-content:center}
+.vo-ur .nightbtn:disabled{opacity:.45;cursor:default}
+.voc .gsctl.inctl{flex-direction:column;align-items:flex-end;gap:6px;width:auto}
+.vo-s{display:none}
+.vo-card p{margin:0;font-size:15px;line-height:1.4;color:var(--ink2,#475069)}
+.vo-df[aria-pressed=true]{border-color:#1c9a50;box-shadow:inset 0 0 0 1px #1c9a50;color:#12733a}
+.vo-pm{font-weight:500;opacity:.8}
+.vo-pa{display:grid;gap:4px}
+.vo-ban{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:10px 16px 10px 10px;border:1px solid var(--line,#dfe5ec);border-radius:18px;background:linear-gradient(100deg,#eaf6e4,#f7fbf3);color:var(--ink,#141a2e);text-align:left;font:inherit;cursor:pointer}
+.vo-ban:hover{border-color:#1c9a50}
+.vo-ban svg{flex:none;width:112px;height:82px}
+.vo-ban>span{flex:1;min-width:0;display:grid;gap:2px}
+.vo-ban b{font-size:17px}
+.vo-ban span span{font-size:14.5px;line-height:1.35;color:#475069}
+.vo-ban i{flex:none;padding:8px 15px;border-radius:999px;background:#1c9a50;color:#fff;font-style:normal;font-weight:700;font-size:15px}
+.voc.fs .gsctl.inctl{flex-direction:row;align-items:center}
+.voc .gsctl .nightbtn:disabled{opacity:.45;cursor:default}
+.voc.fs .vo-top{max-width:none}
+.gsbuy .vo-zw{display:grid;gap:6px}
+@media(min-width:900px){.voc:not(.fs) .gsbuy.vo-card{left:14px;bottom:14px;top:auto;width:310px}}
+@media(max-width:560px){.vo-ban svg{width:84px;height:62px}.vo-ban{gap:10px;padding:8px 10px}.vo-ban i{display:none}.voc .inrl button{padding-inline:11px}.voc .gsctl.inctl .nightbtn{width:36px;height:36px;min-height:36px}}
+@media(max-width:560px),(max-height:560px){.vo-l{display:none}.vo-s{display:inline}}
+.vo-mn{position:absolute;z-index:7;right:62px;top:12px;width:268px;max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;padding:8px;border-radius:18px;background:#fff;color:#141a2e;box-shadow:0 10px 34px rgba(20,26,46,.24);display:grid;gap:2px}
+.vo-mi{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 10px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;font-size:15px;line-height:1.25;text-align:left;cursor:pointer}
+.vo-mi:hover{background:#f1f5f2}
+.vo-mi svg{flex:none;width:20px;height:20px;color:#2f2a86}
+.vo-mi>span{flex:1;min-width:0}
+.vo-mi>i{flex:none;position:relative;width:38px;height:22px;border-radius:999px;background:#c6ccd6;transition:background .15s}
+.vo-mi>i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.vo-mi[aria-checked=true]>i{background:#1c9a50}.vo-mi[aria-checked=true]>i::after{transform:translateX(16px)}
+.vo-mz{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid #e4e9ef}
+.vo-mz .vo-mi{flex-direction:column;justify-content:center;gap:4px;padding:8px 2px;font-size:13px;text-align:center}
+.voc.fs .vo-mn{top:64px;right:12px;max-height:calc(100% - 76px)}
+@media(max-width:560px){.voc:not(.fs) .vo-mn{right:54px;width:min(250px,calc(100% - 66px))}}
+@media(prefers-reduced-motion:reduce){.vo-mi>i,.vo-mi>i::after{transition:none}}
+/* Stockwerke, Räume, Werkzeuge (v80) */
+.vo-ch{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.vo-ch button{min-height:36px;padding:5px 13px;border:1px solid var(--line,#dfe5ec);border-radius:999px;background:#fff;color:#2b3350;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.vo-ch button:hover{border-color:#1c9a50}
+.vo-ch button[aria-pressed=true]{background:#1c9a50;border-color:#1c9a50;color:#fff}
+.vo-ur{align-items:center}
+.vo-ur .nightbtn[aria-pressed=true]{background:#1c9a50;color:#fff}
+.vo-ur .nightbtn[aria-pressed=true] svg{color:#fff}
+.vo-tr{width:1px;height:24px;background:rgba(20,26,46,.28)}
+.vo-dfa{display:flex;flex-wrap:wrap;gap:8px}
+.vo-leer{margin:0;padding:18px 4px;color:#475069;font-size:15.5px}
+.vo-gr{cursor:grab}
+#vosc .neu{animation:vofall .34s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes vofall{from{translate:0 -46px;opacity:.2}to{translate:0 0;opacity:1}}
+.vo-geld{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-100%);padding:4px 11px;border-radius:999px;background:#141a2e;color:#ffe08a;font-weight:700;font-size:14.5px;white-space:nowrap;animation:vogeld 1.3s ease-out both}
+@keyframes vogeld{0%{translate:0 0;opacity:0}15%{opacity:1}70%{opacity:1}100%{translate:0 -58px;opacity:0}}
+@media(max-width:700px){.vo-ch{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4px;padding-inline:4px}.vo-ch::-webkit-scrollbar{display:none}}
+.vo-zf{fill:rgba(28,154,80,.16)}
+.vo-zr{fill:none;stroke:#1c9a50;stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.vo-dt{display:grid;gap:14px;width:100%;grid-column:1/-1}
+.voc.fs .vo-ur{right:calc(clamp(66px,5.6vw,104px) + 28px + var(--sr));bottom:calc(16px + var(--su))}
+.voc.fs.so .vo-ur{display:none}
+

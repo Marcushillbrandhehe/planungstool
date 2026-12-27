@@ -1,0 +1,11 @@
+.setgrid{display:grid;gap:20px}
+@media(min-width:900px){.setgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.warn{color:var(--hot);font-weight:600;margin:0}
+label.btn{font-size:16px}
+.wins{display:grid;gap:10px}
+.wrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wrow input{flex:1 1 7em;width:auto}
+.wrow .btn{flex:none}
+textarea{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}

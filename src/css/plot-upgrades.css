@@ -1,0 +1,204 @@
+/* v27: Ausbau */
+.gs-sy,.gs-rb{transform:translateZ(0)}
+.gs-rb .gs-ghost{filter:none!important}
+.gs-mill{transform-origin:0 0;animation:gsmill 18s linear infinite}
+@keyframes gsmill{to{transform:rotate(360deg)}}
+.gs-swim{animation:gsswim 13s ease-in-out infinite alternate}
+@keyframes gsswim{from{transform:translateX(calc(-9px*var(--sw,1)))}to{transform:translateX(calc(7px*var(--sw,1)))}}
+.gs-dk{animation:gsdk 2.4s ease-in-out infinite alternate}
+@keyframes gsdk{to{transform:translate(1.6px,.9px)}}
+.gs-wag{transform-box:fill-box;transform-origin:2% 82%;animation:gswag 3.4s ease-in-out infinite}
+@keyframes gswag{0%,46%,100%{transform:rotate(0)}52%{transform:rotate(-14deg)}58%{transform:rotate(9deg)}64%{transform:rotate(-14deg)}70%{transform:rotate(9deg)}76%{transform:rotate(-12deg)}84%{transform:rotate(5deg)}}
+.gs-blo{animation:gsblo 21s ease-in-out infinite alternate}
+@keyframes gsblo{0%{transform:translate(-8px,6px)}50%{transform:translate(1px,-1px)}100%{transform:translate(8px,5px)}}
+.gs-dra{animation:gsdra 4.2s ease-in-out infinite alternate}
+@keyframes gsdra{from{transform:translate(0,4px)}to{transform:translate(-3px,-5px)}}
+.gs-wn,.gs-wf{transform-box:fill-box;transform-origin:4% 98%;animation:gswn 1.05s ease-in-out infinite alternate}
+.gs-wf{animation-name:gswf}
+@keyframes gswn{from{transform:rotate(-7deg) scaleY(1.04)}to{transform:rotate(17deg) scaleY(.72)}}
+@keyframes gswf{from{transform:rotate(-6deg) scaleY(1.04)}to{transform:rotate(13deg) scaleY(.76)}}
+.gs-fire{transform-box:fill-box;transform-origin:100% 40%;animation:gsfire 2.9s ease-in-out infinite}
+@keyframes gsfire{0%,54%,100%{transform:scale(.55);opacity:.75}64%{transform:scale(1.25);opacity:1}72%{transform:scale(.95)}80%{transform:scale(1.2);opacity:1}}
+.gs-new.gs-rise{animation:gsrise 1.5s cubic-bezier(.2,.75,.3,1) both}
+@keyframes gsrise{from{transform:translateY(130px);opacity:0}25%{opacity:1}}
+.gs-new.gs-fly{animation:gsflyin 1.6s cubic-bezier(.2,.7,.3,1) both}
+@keyframes gsflyin{from{transform:translate(90px,-60px) scale(.6);opacity:0}30%{opacity:1}}
+.gsbar{display:block;width:min(78px,82%);height:5px;margin-top:3px;border-radius:99px;background:rgba(20,26,46,.1);overflow:hidden}
+.gsbar b{display:block;height:100%;border-radius:99px;background:#f2b01e}
+.gsbuy .link,.phint .link{font-weight:700}
+/* fünf Reiter ab 700 px: Taler nur als Zahl daneben; wird es enger, fallen erst die Symbole weg, dann stehen sie über dem Namen */
+@media(min-width:700px){
+.gshead .bal span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gsshop .bals{gap:4px 14px}
+.gshead{column-gap:14px}
+.gstabs button{padding:7px 9px;gap:6px}
+@container(max-width:1072px){
+.gstabs button{font-size:15px}
+.gstabs button svg{display:none}
+}
+@container(max-width:930px){
+.gstabs button{flex-direction:column;gap:2px;min-height:62px;align-items:center;padding:7px 12px 6px;font-size:14px;line-height:1.25}
+.gstabs button svg{display:block}
+.gstabs i{font-size:12px;padding:0 6px}
+}
+@container(max-width:860px){
+.gstabs{flex:1 1 auto}
+.gstabs button{flex:1 1 auto;justify-content:center}
+}
+/* volle Reihen: 6 und 6 große Teile, 4 und 4 Nachtschätze */
+.gstiles.n12{grid-template-columns:repeat(6,minmax(0,1fr))}
+.gstiles.n12 .gsth{height:90px}
+.gstiles.n12 .gsth svg{height:80px}
+}
+@media(min-width:700px) and (max-width:899px){.gstiles.n12{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:700px) and (max-width:1019px){.gstiles.n7{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:700px) and (max-width:1179px){.gstiles.n8{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Handy: auch 12.340 Taler und 1.250 Nachttaler in einer Zeile */
+@media(max-width:699px){.gsshop .bal{gap:6px;font-size:15px}.gsshop .bal b{font-size:22px}}
+/* sehr schmale Handys: bei gesperrten Teilen genügt, was zuerst kommt */
+@media(max-width:360px){.gsbuy.glk p:not(.gsneed){display:none}}
+/* mit der höheren Reiterleiste bleibt das Bild so viel niedriger, dass die erste Reihe Kacheln noch mit ins Fenster passt */
+@media(min-width:900px){@container(max-width:930px){.scene.gsstage{height:clamp(250px,min(55.8cqw,100svh - 362px),540px)}}}
+/* Sammelstücke beim Haus aufstellen (v28) */
+.gs-fr{transform:translateZ(0)}
+.gsvp{position:absolute;z-index:1;left:calc(50cqw + (var(--x) - 400)*var(--u));top:calc(100cqh - (460 - var(--y))*var(--u));width:max(30px,calc(var(--s)*.86*var(--u)));height:max(30px,calc(var(--s)*.94*var(--u)));transform:translate(-50%,-97%);padding:0;border:0;border-radius:12px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gsvp > span{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translate(-50%,4px);padding:5px 11px;border-radius:10px;background:var(--ink);color:#fff;font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+body .gsvp.l > span{left:0;transform:translate(0,4px)}
+body .gsvp.r > span{left:auto;right:0;transform:translate(0,4px)}
+.gsvp.b > span{bottom:auto;top:calc(100% + 4px)}
+body.dragging .gsvp > span,body.dragging .gsvz > span{opacity:0!important}
+.gsvp:focus-visible{outline:3px solid #141a2e;outline-offset:1px;box-shadow:0 0 0 2px #fff;z-index:4}
+.gsvp:focus-visible > span{opacity:1;transform:translate(-50%,0)}
+@media(hover:hover){.gsvp:hover{z-index:4}.gsvp:hover > span{opacity:1;transform:translate(-50%,0)}}
+.vpbtn{color:var(--ink)}
+.gsctl .vpbtn svg{width:17px;height:17px}
+.vpfall{animation:vpfall var(--ft,.4s) both}
+@keyframes vpfall{0%{transform:translate(var(--fx),var(--fy));animation-timing-function:cubic-bezier(.55,.05,.9,.55)}66%{transform:none;animation-timing-function:ease-out}80%{transform:translateY(-5px);animation-timing-function:ease-in}100%{transform:none}}
+.vphide{visibility:hidden}
+/* Aufstellen: Bild, Leiste, Regal */
+.arr .gsstick{position:sticky;top:var(--gst,96px);z-index:3}
+.arr .gsstage{height:clamp(230px,min(55.8cqw,100svh - 410px),540px)}
+.gsroom{position:absolute;inset:0;container-type:size;overflow:clip}
+.vppad{position:absolute;inset:0;z-index:1}
+.arr .gspins{position:absolute;inset:0;z-index:2;pointer-events:none}
+.arr .gspins > *{pointer-events:auto}
+.arr .gsvp,.arr .gsvz{cursor:grab;touch-action:none}
+.vpr{opacity:0;transition:opacity .15s}
+[data-vp].on > .vpr{opacity:1}
+.vpfly{position:fixed;left:0;top:0;z-index:70;pointer-events:none;filter:drop-shadow(0 10px 8px rgba(20,26,46,.28))}
+.vpfly .vzp{width:100%;height:100%}
+.vpfly.off{opacity:.55}
+body.dragging .gsvp,body.dragging .gsvz{cursor:grabbing}
+.vpmark{position:absolute;z-index:1;left:calc(50cqw + (var(--x) - 400)*var(--u));top:calc(100cqh - (460 - var(--y))*var(--u));width:calc(var(--s)*1.02*var(--u));aspect-ratio:3.1;transform:translate(-50%,-56%);border-radius:50%;border:3px solid #22a559;background:rgba(34,165,89,.26);box-shadow:0 0 0 1.5px #fff,inset 0 0 0 1.5px #fff;pointer-events:none}
+.vpmark[hidden]{display:none}
+.vpprog{align-content:center}
+.vpbar{display:flex;align-items:center;gap:8px 18px;min-height:68px;padding:10px 18px;border-bottom:1px solid var(--line);background:#fff}
+.vpbt{flex:1;min-width:0}
+.vpbt b{font-size:17px;line-height:1.3}
+.vpbt p{margin:1px 0 0;font-size:14.5px;line-height:1.4;color:#475069}
+.vpbb{display:flex;gap:8px;flex:none}
+.vpbb .btn{white-space:nowrap}
+.vptk{display:inline-flex;align-items:center;gap:7px}
+.vptk svg{width:17px;height:17px}
+.vptk i{font-style:normal}
+.vptray{padding:14px 18px 20px;transition:background .15s}
+.vptray.back{background:#fdf3e2}
+.vphd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-bottom:12px}
+.vphd h3{margin:0;font-size:17px}
+.vphd p{margin:0;font-size:14.5px;color:#475069}
+.vphd .link{margin-left:auto}
+.vpcab.vzcab{display:block;padding:12px}
+.vpcab .vzf{display:block;padding-top:12px}
+.vpcab .vzs{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+.vpcab .vzc button{cursor:pointer}
+.vpcab .vzc.out .vzp{filter:brightness(0);opacity:.14}
+.vzc.at .vzn svg,.vpcab .vzn svg{width:14px;height:14px;stroke-width:2.6;vertical-align:-2px}
+.vzcab .vzc.at .vzn svg{margin-right:3px}
+.vpcab .vzc.at .vzn{background:linear-gradient(180deg,#7fd09a,#2f9e5b);color:#06351b}
+.vpcab .vzc.at .vzn svg{margin:0}
+.vpcab .vzc.sel button{border-radius:12px;box-shadow:inset 0 0 0 3px #15803d}
+.vztop{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:14px}
+.vztop .vzsets{margin:0}
+.vztop .vpgo{margin-left:auto}
+.vpgo svg{width:18px;height:18px;margin-right:8px;vertical-align:-3px}
+@media(max-width:699px){
+.arr .gsstage{height:clamp(200px,46svh,430px);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
+.arr .gsstage::-webkit-scrollbar{display:none}
+.gsroom{position:relative;inset:auto;height:100%;aspect-ratio:800/446;min-width:100%}
+.vpbar{padding:8px max(16px,4vw);min-height:64px;gap:6px 10px}
+.vpbt b{font-size:16px}
+.vpbt p{font-size:13.5px;line-height:1.35}
+.vptk i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.vpbb .btn{padding-inline:13px}
+.vptray{padding:12px max(16px,4vw) 20px}
+.vphd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px}
+.vphd p{grid-column:1/-1;grid-row:2}
+.vphd .link{margin:0}
+.vpcab.vzcab{padding:8px}
+.vpcab .vzs{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+.vztop .vpgo{width:100%;margin-left:0}
+}
+@media(max-width:379px){.vpbar{flex-wrap:wrap}.vpbt{flex-basis:100%}.vpbb{margin-left:auto}.vpbar:has(.vptk) .vpbb{width:100%}.vpbar:has(.vptk) .vpbb .btn{flex:1;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.vpfall{animation:none}}
+/* Wildschwein, Loch im Rasen und Schäden (v28) */
+.bo-fl{transform-origin:0 452px;transform:skewX(-20deg) scaleY(.3)}
+.bo-fl.in{animation:bofl .42s calc(1.6s - var(--bt,0s)) cubic-bezier(.5,0,.9,.6) both}
+@keyframes bofl{from{transform:none}}
+.bo-fl.up{transform:none;animation:boup .55s calc(3.4s - var(--ot,0s)) cubic-bezier(.3,1.3,.5,1) both}
+@keyframes boup{from{transform:skewX(-20deg) scaleY(.3)}}
+.bo-mv,.bo-h,.bo-n,.bo-l,.bo-t,.bo-c,.bo-ho{transform-origin:0 0}
+/* Wühlt fünf Mal, eine halbe Minute lang, und ruht dann. So kostet das Bild danach keine Rechenzeit. */
+.bo-t{animation:bot .7s ease-in-out 42 alternate}
+.bo .gs-blink{animation-iteration-count:5}
+@keyframes bot{from{transform:rotate(-14deg)}to{transform:rotate(24deg)}}
+/* Wühlen: 3 Sekunden Nase im Dreck, dann ein Blick nach oben */
+.bo-n{animation:bon 6s ease-in-out 5}
+@keyframes bon{0%,6%,12%,18%,24%,30%,36%,42%,48%{transform:rotate(3deg)}3%,9%,15%,21%,27%,33%,39%,45%{transform:rotate(-9deg)}58%,80%{transform:rotate(-46deg)}66%,74%{transform:rotate(-42deg)}90%,100%{transform:rotate(3deg)}}
+.bo-l.d{animation:bod 6s linear 5}
+@keyframes bod{0%,6%,12%,18%,24%,30%,36%,42%,48%,100%{transform:rotate(0)}3%,9%,15%,21%,27%,33%,39%,45%{transform:rotate(-26deg)}}
+.bo-b{animation:bob 6s linear 5}
+@keyframes bob{0%,6%,12%,18%,24%,30%,36%,42%,48%,100%{transform:translateY(0)}3%,9%,15%,21%,27%,33%,39%,45%{transform:translateY(-.9px)}}
+.bo-c{opacity:0;animation:boc 6s linear 5;animation-delay:var(--d)}
+@keyframes boc{0%{opacity:1;transform:translate(0,2px)}5%{opacity:1;transform:translate(calc(var(--x)*.5),var(--y)) rotate(140deg);animation-timing-function:ease-in}11%{opacity:1;transform:translate(var(--x),4px) rotate(300deg)}13%,100%{opacity:0;transform:translate(var(--x),4px) rotate(300deg)}}
+/* Ankommen: Es rennt herein, der Zaun fällt, das Loch wächst */
+.bo-in .bo-mv{animation:boin 2.1s calc(0s - var(--bt,0s)) cubic-bezier(.35,.3,.45,1) both}
+@keyframes boin{from{transform:translateX(-430px)}}
+.bo-in .bo-b{animation:bohop .15s calc(0s - var(--bt,0s)) ease-in-out 14 alternate,bob 6s calc(2.6s - var(--bt,0s)) linear 5}
+@keyframes bohop{to{transform:translateY(-3.4px)}}
+.bo-in .bo-h{animation:bohd 2.6s calc(0s - var(--bt,0s)) ease-in-out both}
+@keyframes bohd{0%,82%{transform:rotate(-32deg)}100%{transform:none}}
+.bo-in .bo-n{animation-delay:calc(2.6s - var(--bt,0s))}
+.bo-in .bo-l.a,.bo-in .bo-l.c{animation:borun .15s calc(0s - var(--bt,0s)) linear 14 alternate}
+.bo-in .bo-l.b{animation:borun .15s calc(0s - var(--bt,0s)) linear 14 alternate-reverse}
+.bo-in .bo-l.d{animation:borun .15s calc(0s - var(--bt,0s)) linear 14 alternate-reverse,bod 6s calc(2.6s - var(--bt,0s)) linear 5}
+@keyframes borun{from{transform:rotate(-34deg)}to{transform:rotate(34deg)}}
+.bo-in .bo-c{animation-delay:calc(2.6s + var(--d) - var(--bt,0s))}
+.bo-ho.in{animation:boho 1.3s calc(2.7s - var(--bt,0s)) cubic-bezier(.3,.9,.4,1) both}
+@keyframes boho{from{transform:scale(0)}}
+/* Gehen: Es dreht um und trabt davon */
+.bo-out .bo-mv{animation:boout 2.3s calc(.2s - var(--ot,0s)) linear both}
+@keyframes boout{0%{transform:none;opacity:1}9%{transform:translateY(-7px)}16%{transform:scaleX(-1)}22%{transform:translateX(-6px) scaleX(-1);animation-timing-function:cubic-bezier(.5,.1,.8,.8)}99%{transform:translateX(-430px) scaleX(-1);opacity:1}100%{transform:translateX(-430px) scaleX(-1);opacity:0}}
+.bo-out .bo-b{animation:bohop .16s calc(.6s - var(--ot,0s)) ease-in-out 12 alternate}
+.bo-out .bo-l.a,.bo-out .bo-l.c{animation:borun .16s calc(.6s - var(--ot,0s)) linear 12 alternate}
+.bo-out .bo-l.b,.bo-out .bo-l.d{animation:borun .16s calc(.6s - var(--ot,0s)) linear 12 alternate-reverse}
+.bo-out .bo-n{animation:none}
+@media(prefers-reduced-motion:reduce){.bo-out{display:none}}
+/* Hammer im Bild statt rotem Warnzeichen */
+.gspin.fix i{background:#fff;color:#8a4b1e;box-shadow:0 0 0 2.5px #c07a3e,0 3px 9px rgba(20,26,46,.34)}
+.gspin.fix svg{width:17px;height:17px;stroke-width:2.3}
+.gsboar{position:absolute;z-index:1;left:calc(50cqw + (var(--x) - 400)*var(--u));top:calc(100cqh - (460 - var(--y))*var(--u));width:calc(66*var(--u));height:calc(46*var(--u));min-width:44px;min-height:40px;transform:translate(-50%,-96%);padding:0;border:0;border-radius:14px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gsboar > span{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translate(-50%,4px);padding:5px 11px;border-radius:10px;background:var(--ink);color:#fff;font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.gsboar.l > span{left:0;transform:translate(0,4px)}
+.gsboar.r > span{left:auto;right:0;transform:translate(0,4px)}
+.gsboar:focus-visible{outline:3px solid #141a2e;outline-offset:1px;box-shadow:0 0 0 2px #fff;z-index:4}
+.gsboar:focus-visible > span{opacity:1}
+@media(hover:hover){.gsboar:hover{z-index:4}.gsboar:hover > span{opacity:1}}
+.gsbuy.brk .gsgo:not(:disabled){background:var(--pri);border-color:var(--pri)}
+.dmgnote{align-items:flex-start;gap:12px;padding:12px 14px;background:#fbf2e6;color:#4a2c12;font-size:15px;line-height:1.45}
+.dmgnote .bopic{flex:none;width:94px;height:49px;margin:-2px 0}
+.bosc{margin:0 0 6px;border-radius:16px;overflow:hidden;line-height:0}
+.bosc svg{display:block;width:100%;height:auto}
+.gspin.fix.in i{animation:bopin .45s calc(3.7s - var(--bt,0s)) cubic-bezier(.3,1.5,.5,1) both}
+@keyframes bopin{from{transform:scale(0)}}
+.item .price.fix.pri{background:#f7e8d6;color:#6d3a12;border-color:#e3c29c}
+.item .price.fix.pri:not(:disabled):hover{background:#f0dcc2;border-color:#d3aa7c}

@@ -1,0 +1,34 @@
+/* Grundstücke von Freunden */
+.nbcard .visit-open{position:absolute;inset:0;z-index:2;width:100%;height:100%;border:0;padding:0;background:transparent;cursor:zoom-in}
+.visit-open span{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:6px;padding:8px 11px;background:rgba(255,255,255,.94);color:#333277;border-radius:20px;box-shadow:0 2px 8px #15234825;font:700 13px/1.2 Figtree,system-ui,sans-serif}
+.visit-open svg{width:16px;height:16px}
+.visit-open:is(:hover,:focus-visible) span{background:#3633a4;color:white}
+.visit-open:focus-visible,#visit-pan:focus-visible{outline:3px solid #5147ce;outline-offset:-4px}
+html:has(#visit[open]){overflow:hidden}
+#visit{box-sizing:border-box;width:min(96vw,calc((100dvh - 138px)*16/9));max-width:100%;max-height:100dvh;margin:auto;padding:0;border:0;border-radius:22px;overflow:hidden;color:var(--ink);background:white;box-shadow:0 16px 70px #080f3550}
+#visit::backdrop{background:rgba(10,18,44,.74)}
+.visit-head,.visit-controls{display:flex;align-items:center;gap:8px;padding:8px 12px}
+#visit-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 0 0 6px;font-size:clamp(16px,2vw,21px)}
+#visit button{display:inline-grid;place-items:center;flex:none;width:42px;height:42px;border:0;border-radius:50%;color:#373298;background:#efeffc;cursor:pointer;font:700 15px Figtree,system-ui,sans-serif;padding:0}
+#visit button:hover:not(:disabled){background:#dedffc}
+#visit button:disabled{opacity:.42;cursor:default}
+#visit button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#visit #visit-close{background:#f3f5f9;color:#27334b}
+.visit-controls{justify-content:center}
+#visit #visit-fit{font-variant-numeric:tabular-nums;width:80px;border-radius:24px}
+#visit-pan{display:flex;aspect-ratio:16/9;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;user-select:none;background:#dce7f3}
+#visit-pan::-webkit-scrollbar{display:none}
+#visit-art{flex:none;width:100%;aspect-ratio:16/9;margin:auto;pointer-events:none}
+#visit-art>svg{display:block;width:100%;height:100%}
+#visit-pan.zoomed{cursor:grab}
+#visit-pan.dragging{cursor:grabbing}
+@media(orientation:portrait) and (max-width:760px){#visit-pan{aspect-ratio:1/1}#visit{width:96vw}}
+@media(max-height:520px) and (orientation:landscape){
+  #visit{width:min(97vw,calc(96dvh*16/9));border-radius:14px}
+  .visit-head,.visit-controls{position:absolute;z-index:1;right:0;padding:6px}
+  .visit-head{inset:0 0 auto;pointer-events:none}
+  #visit-name{padding:7px 12px;border-radius:24px;background:#fffffff0;flex:0 1 auto;margin-right:auto;font-size:14px}
+  .visit-controls{bottom:0;gap:4px}
+  #visit button{width:36px;height:36px;background:white}
+  #visit button:disabled{opacity:.75}
+}

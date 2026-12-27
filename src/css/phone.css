@@ -1,0 +1,113 @@
+/* Handy (v21) */
+/* Handy-Seite (v31): Ring, Eintragen und die letzten sieben Tage in einer Karte, darunter zwei Spalten */
+.smhero{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"ring text" "go go" "week week" "next next";align-items:center;gap:16px 18px;padding:18px;margin-bottom:20px}
+.smring{grid-area:ring;position:relative;width:124px;height:124px}
+.smring svg{display:block;width:100%;height:100%}
+.rt,.ra{fill:none}
+.rt{stroke:#e5e5fa}
+.ra{stroke:var(--moon);stroke-linecap:round}
+.smhero.over .smring .rt{stroke:#f9ddd6}
+.smhero.over .smring .ra{stroke:var(--hot)}
+.smhero.offen .smring .rt{stroke-dasharray:3 5.727;stroke:#a5a3dd}
+.smring p{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;margin:0;line-height:1.15}
+.smring b{font-size:27px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.smring small{margin-left:3px;font-size:13px;font-weight:700;letter-spacing:0}
+.smring .q{color:var(--moon)}
+.smring span{font-size:13px;color:var(--mute);white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){.smhero.grow .smring .ra{animation:ringin .9s cubic-bezier(.3,.7,.3,1) both}}
+@keyframes ringin{from{stroke-dasharray:0 var(--c)}}
+.smtx{grid-area:text;display:grid;gap:4px}
+.smhero .kick{font-size:14px;font-weight:700;color:var(--moon)}
+.smhero.over .kick{color:#b42318}
+.smtx h2{margin:0;font-size:clamp(20px,2.5vw,27px);line-height:1.18;letter-spacing:-.02em;overflow-wrap:break-word}
+.smtx h2:focus{outline:none}
+.smtx .mute{font-size:15px;line-height:1.45}
+.smgo{grid-area:go;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.smok2{display:flex;align-items:center;gap:8px;font-size:15px;color:#14532d}
+.smok2 .chk{flex:none;width:20px;height:20px;min-height:0;color:var(--ok)}
+.smwk{grid-area:week;padding-top:14px;border-top:1px solid var(--line)}
+.smwk > p{font-size:14px;line-height:1.45;color:var(--mute)}
+.smwk > p b{display:block;font-size:16px;color:var(--ink)}
+.wk7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:10px 0 0;padding:0;list-style:none}
+.wk7 li,.wk7 button{display:grid;justify-items:center;align-content:start;gap:5px}
+.wk7 li{padding-block:6px;font-size:13px;line-height:1.2}
+.wk7 li:has(button){padding:0}
+.wk7 button{width:100%;min-height:86px;margin:0;padding:6px 0;border:0;border-radius:12px;background:#f1f1fd;font-size:13px;line-height:1.2;cursor:pointer;transition:background .15s}
+.wk7 button:hover{background:#e3e3fb}
+.wk7 .wd{color:var(--mute)}
+.wk7 .td .wd{color:var(--ink);font-weight:700}
+.wk7 .mr{position:relative;display:block;width:36px;height:36px}
+.wk7 .mr svg:first-child{display:block;width:100%;height:100%}
+.wk7 .chk,.wk7 i{position:absolute;inset:0;margin:auto}
+.wk7 .chk{width:16px;height:16px;min-height:0;color:var(--moon)}
+.wk7 i{display:grid;place-items:center;font-style:normal;font-weight:800;font-size:16px;line-height:1}
+.wk7 .mv{min-height:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.wk7 .ueb .ra{stroke:var(--hot)}.wk7 .ueb i{color:var(--hot)}
+.wk7 .x .rt{stroke:var(--hot);stroke-dasharray:3 4.25}.wk7 .x i,.wk7 .x .mv{color:#b42318}
+.wk7 .op .rt{stroke:#8c89d6;stroke-dasharray:3 4.25}.wk7 .op i{color:var(--moon);font-size:20px;font-weight:700}
+.wk7 .na .rt{stroke:#e9ebf1}
+.smnx{grid-area:next;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:14px 16px;border-radius:14px;background:#e9f6ee}
+.smnx > div{flex:1 1 20em}
+.smnx h3{font-size:17px;line-height:1.3;letter-spacing:-.01em}
+.smnx p{font-size:15px;line-height:1.45}
+.smnx div p{margin-top:2px}
+.smnb{display:flex;flex-wrap:wrap;gap:4px 8px}
+@media(min-width:760px){.smhero{grid-template-columns:auto minmax(0,1fr) minmax(0,1.12fr);grid-template-areas:"ring text week" "ring go week" "next next next";gap:10px 28px;padding:24px 26px}
+.smring{width:172px;height:172px}.smring b{font-size:36px}.smring small{font-size:15px}.smring span{font-size:14px}
+.smtx{align-self:end}.smgo{align-self:start}
+.smwk{padding:4px 0 4px 28px;border-top:0;border-left:1px solid var(--line)}
+.smnx{margin-top:10px}}
+@media(min-width:760px) and (max-width:959px){.smhero{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"ring text" "ring go" "week week" "next next";gap:12px 26px}.smwk{padding:16px 0 0;border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:359px){.smbox .vx span:nth-child(odd){visibility:hidden}.smhero{padding:14px;gap:14px}.smring{width:104px;height:104px}.smring b{font-size:23px}.wk7 .mr{width:32px;height:32px}.wk7 li,.wk7 button{font-size:12.5px}}
+.smcols,.smcol{display:grid;gap:20px;align-content:start}
+.smcol > *{min-width:0}
+.smcol h2,.smcol h3{font-size:18px}
+@media(min-width:900px){.smcols{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}}
+.smplan select{max-width:14em}
+.smrun{display:grid;gap:4px}
+.smrun .kdots{--ac:var(--moon);margin:4px 0 0}
+.smhelp > .disc{min-height:44px}
+.smhelp .smrules{margin:0 0 6px;font-size:15px}
+.dlg .smhelp{margin-bottom:-8px}
+/* Schaden: Bild links, Löcher rechts */
+.dmgcard{margin-bottom:20px}
+.dmgcard h2{font-size:18px}
+.dmgg{display:grid;gap:12px}
+.dmgg .items > p{margin:10px 0 0}
+@media(min-width:760px){.dmgg{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}}
+/* die drei größten Apps */
+.appl{display:grid;gap:12px;margin:0 0 12px;padding:0;list-style:none}
+.appl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
+.appl .n{font-weight:600;overflow-wrap:anywhere}
+.appl b{font-variant-numeric:tabular-nums}
+.appl .b{grid-column:1/-1;display:block}
+.appl i{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--moon)}
+.appl .nz i,.lg .lgn{background:#a8b0c0}
+.smtop .lg{margin-bottom:6px}
+.smtop p.small,.smcmp p.small{margin:0}
+/* Vergleich mit Lernen und Schlaf */
+.cmps{display:grid;gap:16px;margin-bottom:14px}
+.cmpg h4{margin:0 0 6px;font-size:15px;font-weight:600}
+.cmpr{display:grid;grid-template-columns:7em minmax(0,1fr) 6.6em;gap:10px;align-items:center;margin:0;min-height:26px;font-size:15px}
+.cmpr span{color:var(--mute)}
+.cmpr i{display:block}
+.cmpr em{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--moon)}
+.cmpr.ueb em{background:var(--hot)}
+.cmpr b{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:480px){.cmpr{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-bottom:6px}.cmpr i{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:no-preference){.appl i,.cmpr em{transform-origin:left;animation:barin .6s cubic-bezier(.3,.7,.3,1) calc(var(--i)*.07s) both}}
+@keyframes barin{from{transform:scaleX(0)}}
+/* Wenn-dann-Plan fürs Handy, auch unter dem Timer */
+.whq{padding:12px 14px;border-radius:12px;background:#f1f1fd;line-height:1.5;overflow-wrap:anywhere}
+.whc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.whb{min-height:40px;padding:6px 12px;border:1px solid var(--field);border-radius:999px;background:#fff;font-size:14px;line-height:1.3;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.whb:hover{background:#f1f1fd;border-color:#b9b7ea}
+.whb[aria-pressed=true]{background:#e9e9fc;border-color:var(--moon);font-weight:600}
+.whl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin:-4px 0 16px;font-size:15px}
+.whl .kic{--ac:var(--moon)}
+/* Fenster zum Eintragen */
+.dlg.smdlg h2{font-size:22px}
+.smdlg .smapps{max-height:min(38vh,296px);overflow:auto;overscroll-behavior:contain}
+.smdlg .smrow{grid-template-columns:1.2fr 1fr 1fr}
+.smsend{position:sticky;bottom:-24px;margin:0 -24px -24px!important;padding:12px 24px 20px;border-top:1px solid var(--line);background:#fff}
+@media(max-width:560px){.dlg.smdlg{padding:18px 16px}.smdlg .smrow{grid-template-columns:repeat(2,minmax(0,1fr))}.smdlg .smrow > :first-child{grid-column:1/-1}.smsend{bottom:-18px;margin:0 -16px -18px!important;padding:10px 16px 16px}.smsend .btn{width:100%;justify-content:center}}

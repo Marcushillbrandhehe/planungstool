@@ -1,0 +1,65 @@
+/* Tagesband: Beschriftung in den Flächen */
+.track{height:28px}
+.seg .sl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:12px;font-style:normal;font-weight:700;line-height:1;white-space:nowrap;pointer-events:none;color:var(--ink)}
+@media(max-width:600px){.seg .sl{font-size:11px}}
+.seg.sleep .sl{color:#fff}
+.seg.gap{background:transparent}
+.seg.gap .sl{color:var(--mute);font-weight:600}
+.legend{margin-top:6px}
+/* Navigation: vier Tagesbereiche, Wissen und Einstellungen als Symbole rechts */
+.tabs button{position:relative}
+.tabs .ico{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.tabs [data-v=wissen]{margin-left:auto}
+.tabs svg{width:20px;height:20px;flex:none}
+@media(max-width:899px){.tabs .tl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.tabs .ico{min-width:44px;padding-inline:11px}}
+@media(max-width:480px){.tabs .wrap{padding-inline:8px;gap:0}.tabs button{padding-inline:9px;font-size:15px}.tabs .ico{padding-inline:10px}}
+@media(max-width:380px){.tabs button{padding-inline:7px}}
+/* Aufklappbare Bereiche */
+.disc{cursor:pointer;list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;min-height:44px;font-weight:600}
+.disc::-webkit-details-marker{display:none}
+.disc::before{content:"";flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin:0 4px 0 2px;transition:transform .15s}
+details[open] > .disc::before{transform:rotate(45deg)}
+.disc .mute{font-weight:400;font-size:14px}
+/* Kompaktes Eingabefeld */
+.add{gap:6px;padding:16px 18px 8px}
+.add > label{margin:0}
+.addrow{display:flex;gap:8px}
+.addrow input{flex:1 1 auto}
+.addrow .btn{flex:none}
+@media(max-width:520px){.addrow{flex-direction:column}.addrow .btn{width:100%}}
+details.more > .addgrid{padding:4px 0 12px}
+/* Als Nächstes */
+.task.next{padding:22px 24px;border-color:#bfe3c9;box-shadow:0 1px 2px rgba(20,26,46,.05),0 12px 32px rgba(21,128,61,.12)}
+.task .kick{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--pri)}
+.task.next h3{font-size:clamp(22px,2.6vw,28px);letter-spacing:-.02em}
+.task.next .acts .btn.pri{min-height:48px;padding-inline:22px;font-size:17px}
+@media(max-width:520px){.task.next{padding:18px}.task.next .acts .btn.pri{flex:1 1 100%}}
+/* Schlanke Liste */
+.tlist{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);margin:0 0 14px}
+.task.slim{border:0;border-radius:0;box-shadow:none;background:none;margin:0;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:start}
+.task.slim + .task.slim{border-top:1px solid var(--line)}
+.task.slim > h3{grid-column:1;grid-row:1;align-self:center;font-size:17px;letter-spacing:-.01em}
+.task.slim > .acts{grid-column:2;grid-row:1;margin:0;flex-wrap:nowrap}
+.task.slim > .chips,.task.slim > .plan,.task.slim > .borx{grid-column:1/-1}
+.task.slim .chips{margin-top:8px;gap:5px}
+.task.slim .chip{font-size:12.5px;padding:2px 9px}
+.task.slim .plan{margin-top:6px;font-size:15px}
+.task.slim .borx{margin-top:2px}
+.task.slim .borx .bor{margin:0 0 4px}
+@media(max-width:700px){.task.slim{grid-template-columns:minmax(0,1fr)}.task.slim > h3,.task.slim > .acts{grid-column:1;grid-row:auto}.task.slim > .acts{flex-wrap:wrap;margin-top:12px}.task.slim .acts .btn{padding:8px 12px;font-size:15px}}
+@media(max-width:520px){.task.slim{padding:14px}}
+/* Menü Mehr */
+.menu{position:relative}
+.acts .menu{margin-left:auto}
+.menu > summary{list-style:none;display:inline-flex;align-items:center;gap:8px}
+.menu > summary::-webkit-details-marker{display:none}
+.menu > summary::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.menu[open] > summary{background:var(--panel);color:var(--ink)}
+.mlist{position:absolute;right:0;top:calc(100% + 6px);z-index:3;min-width:13em;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;display:grid;box-shadow:0 14px 36px rgba(20,26,46,.18)}
+.mlist button{border:0;background:none;text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;font-weight:600;cursor:pointer}
+.mlist button:hover{background:var(--panel)}
+.mlist button.dang{color:var(--hot)}
+/* Rückblick */
+details.kpi{margin:-12px 0 24px}
+details.kpi > .tiles{margin:4px 0 0}
+.vsum{margin:-4px 0 6px}

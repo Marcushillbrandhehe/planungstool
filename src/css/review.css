@@ -1,0 +1,64 @@
+/* Rückblick: Kennzahl-Kacheln, „Was auffällt“-Karten und Aufbau-Animation (v20) */
+.tiles.kts{grid-template-columns:repeat(auto-fit,minmax(13.5em,1fr))}
+.kt{display:flex;flex-direction:column;padding:14px 16px 12px}
+.kt .kth{display:flex;align-items:center;gap:9px;margin:0 0 8px;font-size:14px;font-weight:600;line-height:1.25;color:var(--mute)}
+.kt .kth span{font-size:inherit;color:inherit}
+.kic{display:inline-grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;color:var(--ac);background:#f1f3f6;background:color-mix(in srgb,var(--ac) 13%,#fff)}
+.kt .kth .kic,.insc .kic{color:var(--ac)}
+.kic svg{width:18px;height:18px}
+.kt .kv{font-variant-numeric:tabular-nums}
+.kt .cu{font-size:inherit;color:inherit}
+.kt .ks{font-size:14px;color:var(--mute)}
+.spk{display:block;width:100%;height:30px;margin:12px 0 0;overflow:visible}
+.spk .sl{fill:none;stroke:var(--ac);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.spk .sa{fill:var(--ac);opacity:.12}
+.spk .sr{stroke:#fff;stroke-width:11;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.spk .sd{stroke:var(--ac);stroke-width:7;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.kdots{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 2px}
+.kdots i{width:12px;height:12px;border-radius:50%;background:var(--ac)}
+.kdots i.off{background:#fff;box-shadow:inset 0 0 0 2px #7b8598}
+.kdots i.na{background:#e6e9ef}
+.kc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:auto 0 0;padding-top:10px;font-size:13px;line-height:1.3}
+.kt .kc span{font-size:13px;color:var(--mute)}
+.kt .kc .kd{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-weight:700;color:var(--ink);background:#eef0f4;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kt .kc .kd.g{color:#166534;background:#e3f3e7}
+.kd svg{width:12px;height:12px;flex:none}
+.tiles + .kcap{margin:-12px 0 16px}
+.kcap + details.kpi{margin-top:0}
+@media(max-width:560px){.tiles.kts{grid-template-columns:1fr 1fr;gap:10px}.tiles.kts > :last-child:nth-child(odd){grid-column:1/-1}.kt{padding:12px 12px 10px}.kt .kth{font-size:13px;gap:7px}.kic{width:28px;height:28px;border-radius:9px}.kic svg{width:16px;height:16px}}
+.insl{display:grid;gap:12px}
+.insc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px;border-radius:14px;background:var(--panel)}
+.insm{display:grid;gap:4px;min-width:0}
+.insh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
+.insh h4{margin:0;font-size:15px;line-height:1.3}
+.insh .why{margin-left:0}
+.insn{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0}
+.insn b{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.insn > span{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.inscmp{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:5px 10px;align-items:center;margin-top:6px;font-size:13px}
+.icl{color:var(--mute)}
+.icb{display:block;height:8px;border-radius:0 4px 4px 0;background:#e6e9ef}
+.icb i{display:block;height:100%;border-radius:0 4px 4px 0;background:#7b8598}
+.icb i.hi{background:var(--sun)}
+.icv{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.insx{margin:4px 0 0;font-size:13px;color:var(--mute)}
+@keyframes rvup{from{opacity:0;transform:translateY(12px)}}
+@keyframes rvfade{from{opacity:0}}
+@keyframes rvgrow{from{height:0}}
+@keyframes rvx{from{width:0}}
+@keyframes rvpop{from{opacity:0;transform:scale(.2)}}
+@keyframes rvclip{from{clip-path:inset(0 100% 0 0)}}
+.rvin .finding,.rvin .finding2{animation:rvup .5s cubic-bezier(.2,.7,.2,1) backwards}
+.rvin .kt{animation:rvup .5s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(60ms + var(--i,0) * 70ms)}
+.rvin .spk{animation:rvclip .9s cubic-bezier(.4,.1,.2,1) backwards;animation-delay:calc(260ms + var(--i,0) * 70ms)}
+.rvin .kdots i{animation:rvpop .35s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:calc(280ms + var(--i,0) * 70ms + var(--j,0) * 45ms)}
+.rvin .kc{animation:rvfade .4s ease-out backwards;animation-delay:calc(700ms + var(--i,0) * 70ms)}
+.rvin .chartbox{animation:rvup .55s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:120ms}
+.rvin .vbar{animation:rvgrow .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(320ms + var(--i,0) * 16ms)}
+.rvin .vv,.rvin .vpl{animation:rvfade .35s ease-out backwards;animation-delay:1s}
+.rvin .hmc{animation:rvpop .35s ease-out backwards;animation-delay:calc(350ms + var(--r,0) * 45ms + var(--c,0) * 10ms)}
+.rvin .pjb i,.rvin .pab i,.rvin .pamet i,.rvin .bar:not(.na),.rvin .rsn .rb{animation:rvx .65s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(320ms + var(--i,0) * 70ms)}
+.rvin .pab em{animation:rvfade .3s ease-out backwards;animation-delay:calc(800ms + var(--i,0) * 70ms)}
+.rvin .insc{animation:rvup .5s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(380ms + var(--i,0) * 90ms)}
+.rvin .icb i{animation:rvx .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(560ms + var(--i,0) * 90ms)}
+.lzgl .vv,.lzgl .vpl{animation:rvfade .3s ease-out .35s backwards}

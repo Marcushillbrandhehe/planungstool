@@ -1,0 +1,116 @@
+/* v51, seit v54 auch am Laptop: Vollbild. Das Bild füllt immer den ganzen Schirm, darüber liegen nur kleine Felder: unten rechts der Shop, unten links das Ortsschild.
+   --sl --sr --so --su: Ränder für Kamera und runde Ecken im Bild (links, rechts, oben, unten), --fw Breite des offenen Shops */
+.fsauf,.fsti,.fszu{display:none}
+.gscard.fs{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--so:env(safe-area-inset-top,0px);--su:env(safe-area-inset-bottom,0px)}
+@media(orientation:portrait) and (pointer:coarse){.gscard.fs{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--so:env(safe-area-inset-right,0px);--su:env(safe-area-inset-left,0px)}}
+.gscard.fs{--fw:clamp(226px,36.5%,326px)}
+.gscard.fs .gsctl{left:calc(10px + var(--sl));right:calc(10px + var(--sr));top:calc(10px + var(--so));max-width:none}
+.gscard.inn.fs .gsctl.inctl{left:auto;right:calc(10px + var(--sr));top:calc(10px + var(--so))}
+.gscard.fs .inrooms{left:calc(10px + var(--sl));top:calc(10px + var(--so))}
+.gscard.fs .stmood{left:calc(10px + var(--sl));top:calc(58px + var(--so))}
+.gscard.fs .gsort{right:auto;left:max(calc(10px + var(--sl)),calc(50cqw - 472*var(--u)));width:clamp(44px,calc(74*var(--u)),calc(44px + max(0px,50cqw - 400*var(--u))));transform-origin:0 100%}
+.gscard.fs .gsort > span{left:0;right:auto}
+.gscard.fs .fwbar{bottom:calc(12px + var(--su))}
+.stok button{width:42px;height:42px}
+/* Das kleine Feld */
+.gscard.fs .fsauf{position:absolute;z-index:4;right:calc(10px + var(--sr));bottom:calc(10px + var(--su));display:grid;justify-items:center;align-content:center;gap:0;width:clamp(56px,8.3%,66px);aspect-ratio:1;padding:0;border:0;border-radius:18px;background:#fff;color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;line-height:1.2;cursor:pointer;box-shadow:0 0 0 1px rgba(20,26,46,.07),0 2px 9px rgba(20,26,46,.32);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.fsauf svg{width:67%;height:auto}
+.fsauf i{position:absolute;right:-5px;top:-7px;min-width:25px;padding:2px 6px;border:2px solid #fff;border-radius:999px;background:var(--pri);color:#fff;font-size:13px;font-style:normal;font-weight:700;line-height:17px;text-align:center;font-variant-numeric:tabular-nums}
+.gscard.fs .fsauf:active{transform:scale(.94)}
+.gscard.fs .fsauf:focus-visible{outline:3px solid #141a2e;outline-offset:3px}
+.gscard.fs.so .fsauf,.gscard.fs.wa .fsauf,.gscard.fs.lzz .fsauf{display:none}
+/* Aufgeklappt: ein Kasten am rechten Rand, daneben bleibt das Haus zu sehen */
+.gscard.fs .gsshop{position:absolute;z-index:5;right:calc(8px + var(--sr));top:calc(8px + var(--so));bottom:calc(8px + var(--su));width:var(--fw);display:flex;flex-direction:column;gap:0;margin:0;padding:0;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(20,26,46,.07),0 8px 30px rgba(20,26,46,.34);visibility:hidden}
+.gscard.fs.night .gsshop{background:linear-gradient(180deg,#1b1846,#2c2876)}
+.gscard.fs.so .gsshop{visibility:visible}
+.gscard.fs.sa .gsshop{transform-origin:calc(100% - 35px) calc(100% - 35px);animation:fsauf .2s cubic-bezier(.2,.85,.3,1)}
+@keyframes fsauf{from{opacity:.3;transform:scale(.24)}}
+.gscard.fs .gsshop .bals{visibility:visible}
+.gscard.fs.lzz .gsshop,.gscard.fs:not(.so) .gsshop > .gsgrid[class]{display:none} /* zu: nichts zeichnen, was niemand sieht */
+.gscard.fs .bals{right:calc(10px + var(--sr));top:calc(54px + var(--so));gap:4px}
+.gscard.fs .gsshop > *{display:none}
+.gscard.fs .gsshop > .gshead{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto 38px;align-items:center;gap:5px 6px;margin:0;padding:6px 8px 7px 14px}
+.gscard.fs .fsti{display:block;overflow:hidden;font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
+.fsti .nlg{display:none}
+.fsti.eng{visibility:hidden}
+.gscard.fs.night .fsti{color:#fff}
+.gscard.fs .fszu{grid-column:3;grid-row:1;position:relative;display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:var(--panel);color:var(--ink);cursor:pointer}
+.fszu::before{content:"";position:absolute;inset:-5px}
+.fszu svg{width:19px;height:19px}
+.gscard.fs.night .fszu{background:rgba(255,255,255,.14);color:#fff}
+.gscard.fs.so .bals{position:static;grid-column:2;grid-row:1;flex-direction:row;flex-wrap:nowrap;width:auto;margin:0;gap:4px}
+.gscard.fs.so .bals .bal{gap:4px;padding:3px 9px 3px 5px;background:var(--panel);box-shadow:none}
+.gscard.fs.so .bals .bal b{font-size:14px}
+.gscard.fs.night.so .bals .bal{background:rgba(255,255,255,.14)}
+.gscard.fs.night.so .bals .bal b{color:#fff}
+.gscard.fs .gshead .gstabs{grid-column:1/-1;display:flex;width:auto;margin:0 0 0 -6px;gap:2px;padding:3px;border-radius:13px;overflow-x:auto;scrollbar-width:none}
+.gscard.fs .gstabs::-webkit-scrollbar{display:none}
+.gscard.fs .gstabs button{flex:1 1 0;display:grid;place-items:center;gap:0;min-width:38px;min-height:40px;padding:0;border-radius:10px}
+.gscard.fs .gstabs button svg{display:block;width:21px;height:21px}
+.gscard.fs .gstabs button span:not(.vh){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gscard.fs .gstabs i{display:none}
+.gscard.fs .gsshop > .gsgrid{flex:1 1 0;min-height:0;display:block;margin:0;padding:1px 9px 12px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;border-radius:0 0 20px 20px;-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),rgba(0,0,0,.15));mask-image:linear-gradient(#000 calc(100% - 18px),rgba(0,0,0,.15))}
+.gscard.fs .gstiles[class]{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:7px;width:auto;margin:0;padding:2px 0}
+.gscard.fs .gstile[class]{min-width:0;padding:4px 3px 6px;gap:2px;border-radius:13px;transform:none}
+.gscard.fs .gstile .gsth{width:100%;height:52px;margin:0 0 2px;border-radius:9px}
+.gscard.fs .gstile .gsth svg{width:88%;height:45px}
+.gscard.fs .gstile b{max-width:100%;font-size:12.5px;line-height:1.2;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+.gscard.fs .gstile .gst{max-width:100%;min-height:20px;gap:3px;font-size:12.5px;line-height:1.2}
+.gscard.fs .gstile .gst.can{padding:1px 8px 1px 5px}
+.gscard.fs .gstile .gst.gow{font-size:12px}
+.gscard.fs .gstile .gst.gow::before{width:12px;height:12px;background-size:8px}
+.gscard.fs .gstile .gst svg,.gscard.fs .gstile .gst .coin{width:14px;height:14px}
+.gscard.fs .gstile .gsbar{height:4px;margin-top:1px}
+.gscard.fs .gstile .stn{right:4px;top:4px;min-width:18px;padding:0 5px;font-size:11.5px}
+/* Farben, Tapeten und Böden stehen unter den Kacheln, die Gruppen beim Gestalten darüber */
+.gscard.fs .gsgrid .paints{margin:9px 0 0;padding:6px 11px 9px;border-radius:14px}
+.gscard.fs .paints .small,.gscard.fs .hsg .hstp{display:none}
+.gscard.fs .swrow{display:grid;justify-content:stretch;gap:4px;padding:3px 0}
+.gscard.fs .swrow h3{font-size:14px}
+.gscard.fs .sws{gap:3px}
+.gscard.fs .insws{grid-template-columns:repeat(auto-fill,minmax(50px,1fr))}
+.gscard.fs .hsch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 7px}
+.gscard.fs .hsch button{display:grid;place-items:center;min-height:36px;padding:2px 4px;border-radius:11px;text-align:center}
+.gscard.fs .hsch b{font-size:13.5px;white-space:nowrap}
+.gscard.fs .hsch span{display:none}
+.gscard.fs .gstiles.hs .gsth{height:58px}
+.gscard.fs .gstiles.hs .gsth svg{width:100%;height:54px}
+.gscard.fs .gstiles.hs .gsth.nah svg{height:100%;border-radius:9px}
+/* Karte zur Auswahl: klein und über dem Bild. Auf dem Grundstück neben dem Teil (gsFit), in Stadt und Zimmer in der Ecke gegenüber */
+.gscard.fs .gsstick .gsbuy.gsbuy:not(.none){position:absolute;z-index:6;left:auto;right:auto;top:auto;bottom:auto;width:244px;max-width:none;height:auto;min-height:0;max-height:calc(100% - 20px);margin:0;display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:8px;padding:10px 13px 12px;border:0;border-radius:18px;background:rgba(255,255,255,.97);box-shadow:0 0 0 1px rgba(20,26,46,.07),0 8px 26px rgba(20,26,46,.32);overflow:hidden auto;scrollbar-width:none;transform:none}
+.gscard.inn.fs .gsstick .gsbuy.gsbuy:not(.none){position:fixed;left:calc(10px + var(--sl));bottom:calc(10px + var(--su));width:244px}
+.gscard.inn.fs .gsstick .gsbuy.gsbuy.rgt:not(.none){left:auto;right:calc(10px + var(--sr))}
+.gscard.fs .gsstick .gsbuy.gsbuy.in{animation:fskarte .2s ease-out}
+@keyframes fskarte{from{opacity:0;transform:translateY(8px) scale(.96)}}
+.gscard.fs .gsbuy.gsbuy > *{margin:0}
+.gscard.fs .gsbuy.gsbuy .gsbt{display:grid;gap:2px;min-height:0;padding:0}
+.gscard.fs .gsbuy.gsbuy .gsbt h3{padding:3px 32px 0 0;color:var(--ink);font-size:16.5px;line-height:1.25;white-space:normal}
+.gscard.fs .gsbuy.gsbuy p{margin:0;color:#475069;font-size:13.5px;line-height:1.35}
+.gscard.fs .gsbuy.gsbuy .gsneed{color:var(--ink)}
+.gscard.fs .gsbuy.gsbuy .gsown{color:var(--ok)}
+.gscard.fs .gsbuy.gsbuy .gsx{right:6px;top:6px;transform:none;background:none;color:var(--mute)}
+.gscard.fs .gsbuy.gsbuy .gsbb{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;width:100%}
+.gscard.fs .gsbuy.gsbuy .gsbb:empty{display:none}
+.gscard.fs .gsbuy.gsbuy .btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:44px;padding:6px 12px;font-size:15.5px;line-height:1.2;white-space:normal}
+.gscard.fs .gsbuy.gsbuy .indots{margin:1px 0 0 -4px;flex-wrap:wrap;gap:0}
+.gscard.fs .gsbuy.gsbuy .indot{width:31px;height:31px}
+.gscard.fs .gsbuy.gsbuy .indot i{width:22px;height:22px}
+.gscard.fs .gsbuy.gsbuy .intls{display:grid;grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;overflow:visible}
+.gscard.fs .gsbuy.gsbuy .intl{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:5px;width:auto;min-width:0;min-height:42px;padding:4px 3px 4px 8px;border-radius:12px;background:#fff;border-color:var(--line);color:var(--ink);font-size:12px;line-height:1.15;text-align:left;white-space:normal}
+.gscard.fs .gsbuy.gsbuy .intl svg{width:17px;height:17px;color:var(--mute)}
+.gscard.fs .gsbuy.gsbuy.stbuy .intls{display:flex}
+.gscard.fs .gsbuy.gsbuy.stbuy .intl{flex:1 1 auto;flex-direction:column;justify-content:center;gap:3px;min-height:50px;padding:5px 4px 4px;font-size:12px}
+.gscard.fs .gsbuy.gsbuy.stbuy .intl svg{width:20px;height:20px}
+.gscard.fs .gsbuy.gsbuy.stbuy:has(> .btn + .intls > .intl:only-child){grid-template-columns:minmax(0,1fr) 58px}
+.gscard.fs .gsbuy.gsbuy.stbuy:has(> .btn + .intls > .intl:only-child) > :not(.btn,.intls){grid-column:1/-1}
+.gscard.fs .gsbuy .ststf{font-size:13px}
+.gscard.fs .gsbuy .stfoto{width:100%;max-width:none;max-height:84px}
+.gscard.fs .gsbuy .stvor,.gscard.fs .gsbuy .intl[data-act=c-more]{display:none}
+.indrag .gscard.fs .gsstick .gsbuy.gsbuy:not(.none){opacity:0;pointer-events:none;animation:none}
+/* Meldungen: neben den Talern, bei offenem Shop links von ihm */
+html.gsfs .toast{top:calc(62px + env(safe-area-inset-top,0px));max-width:min(560px,calc(100vw - 290px))}
+html.gsfs.gsso .toast{left:calc((100vw - clamp(226px,36.5vw,326px))/2);max-width:calc(100vw - clamp(226px,36.5vw,326px) - 40px)}
+@media(orientation:portrait) and (pointer:coarse){
+html.gsfs .toast{top:50%;left:calc(100vw - 62px - env(safe-area-inset-right,0px));max-width:min(560px,calc(100vh - 290px))}
+html.gsfs.gsso .toast{top:calc((100vh - clamp(226px,36.5vh,326px))/2);left:calc(100vw - 62px - env(safe-area-inset-right,0px));max-width:calc(100vh - clamp(226px,36.5vh,326px) - 40px)}
+}

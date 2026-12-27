@@ -1,0 +1,23 @@
+/* VOICE everyday study tool: calm, clear, a little warm
+   IDEA a paper day planner on white paper, the day line is the picture
+   PICTURE the day line: work windows, phone-away time and sleep on one band, with a moving now marker
+   COLOUR white ground in every theme, ink text, fresh green for actions, free time and the garden, amber work windows, lavender and indigo for evening and night, gold for Taler, indigo for Nachttaler and the night shop, honey for the work diary, tomato for the brake
+   TYPE Figtree 800 for headings, Figtree for text
+   LAYOUT day line on top with the work diary in it; next task left, the rest right; one column on phones */
+:root{color-scheme:light;--bg:#ffffff;--ink:#141a2e;--mute:#5b6478;--line:#e5e8ef;--field:#d3d9e3;--panel:#f5f6f8;--sky:#2456d3;--night:#312c85;--pri:#15803d;--pri-hover:#166534;--pri-ink:#ffffff;--sun:#d97706;--moon:#4338ca;--hot:#c8361f;--ok:#11804c;--work:#f5a524;--eve:#f7a986;--sleep:#312c85;--free:#e3f3e7;--sh:0 1px 2px rgba(20,26,46,.05),0 6px 20px rgba(20,26,46,.06);--ring:0 0 0 3px rgba(21,128,61,.25)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+html{background:#fff}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:0}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:#fff;border:1px solid var(--field);border-radius:12px;padding:10px 12px;width:100%;transition:border-color .15s,box-shadow .15s}
+input:hover,select:hover,textarea:hover{border-color:#b7bfcd}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--pri);box-shadow:var(--ring)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid rgba(21,128,61,.5);outline-offset:2px}
+::selection{background:#d3eedb}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
