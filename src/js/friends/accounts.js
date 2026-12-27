@@ -2,7 +2,7 @@
 const friendCount=()=>(AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0)+unreadPokes().length+pendingSeries().length;
 function friendPlot(){
   const p=S.plot, own=Object.keys(p.own).filter(k=>ITEM[k]&&!NBNEU.includes(k)||/^(wall|roof)-/.test(k));
-  return JSON.stringify({k:'ptg',v:1,id:AC.user.uid,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p,...sharedProgress(),pokes:outgoingPokes(),invites:inviteWire()});
+  return JSON.stringify({k:'ptg',v:1,id:AC.user.uid,legacy:S.nbId,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p,...sharedProgress(),pokes:outgoingPokes(),invites:inviteWire()});
 }
 function friendPublish(s){
   if(!acCurrent(s)||!s.handle||AC.conflict||s.dirty)return;
@@ -25,7 +25,7 @@ function friendPanel(){
   const pending=links.filter(x=>!x.accepted), requests=pending.filter(x=>x.recipient===s.uid), sent=pending.filter(x=>x.sender===s.uid);
   const cards=links.filter(x=>x.accepted).map((x,i)=>{
     const peer=x.sender===s.uid?x.recipient:x.sender, nb=s.pics.get(peer);
-    return '<article class="card nbcard">'+(nb?nbPic(nb,'friend'+i,peer,'@'+(x.sender===s.uid?x.toName:x.fromName)):'<p class="mute">'+(s.pics.has(peer)?'Grundstück ist gerade nicht verfügbar.':'Grundstück wird geladen …')+'</p>')+line(x,[['remove','Freund entfernen']])+friendRows(nb,peer)+'</article>';
+    return '<article class="card nbcard">'+(nb?nbPic(nb,'friend'+i,peer,'@'+(x.sender===s.uid?x.toName:x.fromName)):'<p class="mute">'+(s.pics.has(peer)?'Grundstück ist gerade nicht verfügbar.':'Grundstück wird geladen …')+'</p>')+'<div class="fr-card-head"><strong>@'+esc(x.sender===s.uid?x.toName:x.fromName)+'</strong>'+inviteRow(nb)+'</div>'+friendRows(nb,peer)+'<div class="fr-card-end"><button type="button" class="btn ghost" data-act="fr-remove" data-pair="'+esc(x.id)+'">Freund entfernen</button></div>'+'</article>';
   });
   return '<section class="card friends"><h2>'+(me?'Freund hinzufügen':'Dein Benutzername')+'</h2>'+
     '<p class="mute">'+(me?'Du bist <b>@'+esc(me)+'</b>. Gib den genauen Benutzernamen ein.':'Wähle einmalig einen eindeutigen Namen mit 3 bis 20 Zeichen. Beginne mit einem Buchstaben und nutze a–z, Zahlen oder _. Die bisherige Live-ID wird dadurch deaktiviert.')+'</p>'+
@@ -44,6 +44,7 @@ function friendPaint(s){
   const el=g$('friend-panel');if(!el)return;
   const input=g$('fr-name'), focus=input&&document.activeElement===input;
   el.innerHTML=friendPanel();
+  updateLegacyInvites();
   visitRefresh();
   const next=g$('fr-name');
   if(next&&input&&next.getAttribute('aria-label')===input.getAttribute('aria-label')){next.value=input.value;if(focus)next.focus({preventScroll:true});}
@@ -79,6 +80,7 @@ function friendBoot(s){
             const nb=normNbOne({...raw,id:'friend'});
             const row=s.links.find(x=>x.accepted&&(x.sender===id||x.recipient===id));
             if(!nb||!row)return clear();
+            nb.legacy=typeof raw.legacy==='string'?raw.legacy:'';
             nb.id='user:'+id;nb.peer=id;nb.n='@'+(row.sender===id?row.fromName:row.toName);
             nb.invites=s.pics.get(id)?.invites||[];
             nb.inbox=s.pics.get(id)?.inbox||[];
@@ -104,6 +106,16 @@ async function friendAction(b){
   const {F,db}=AC.core,act=b.dataset.act.slice(3),input=g$('fr-name'),name=input?.value.trim().toLowerCase().replace(/^@/,'');
   s.friendBusy=true;b.disabled=true;
   try{
+    if(act==='contact'){
+      const field=g$('fr-name');
+      if(field){field.scrollIntoView({block:'center'});field.focus({preventScroll:true});}
+      else toast('Freundschaften werden gerade geladen. Bitte versuche es erneut.');
+      return;
+    }
+    if(act==='unpick'){
+      s.cardPeers?.delete(b.closest('[data-nbid]').dataset.nbid);
+      updateLegacyInvites();return;
+    }
     if(act.startsWith('invite-'))return await inviteAction(s,b,act.slice(7));
     if(['poke','alerts','read','series'].includes(act))return await pokeAction(s,b,act);
     if(act==='claim'||act==='send'){

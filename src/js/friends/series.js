@@ -41,5 +41,5 @@ function friendRows(nb, peer) {
       (k ? '<p class="small">'+esc(k.txt)+'</p>'+friendBonusLabel(k,night) : '') +
       (done ? '' : pokeButton(peer,night,nb?.n))+'</div>';
   }).join('');
-  return '<div class="fr-runs">'+inviteRow(nb)+rows+'</div>';
+  return '<div class="fr-runs">'+rows+'</div>';
 }

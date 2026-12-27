@@ -1,5 +1,15 @@
 function bind() {
   visitBind();
+  document.addEventListener('change',e=>{
+    if(!e.target.matches('.fr-legacy-invite select'))return;
+    const s=AC.session,peer=e.target.value;
+    if(!confirmedPeer(s,peer))return;
+    s.cardPeers??=new Map();
+    const card=e.target.closest('[data-nbid]');
+    s.cardPeers.set(card.dataset.nbid,peer);
+    updateLegacyInvites();
+    card.querySelector('.fr-invite button')?.focus();
+  });
   g$('mini').addEventListener('click', tagAuf);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('nav.tabs').classList.contains('more')) { mehrZu(); g$('mbtn').focus(); } });
   document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fr-name'){e.preventDefault();e.target.nextElementSibling.click();}});

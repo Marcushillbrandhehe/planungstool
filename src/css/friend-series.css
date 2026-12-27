@@ -24,3 +24,11 @@
 .fr-invite[data-status="incoming"] b{flex-basis:100%}
 .fr-invite strong{color:var(--ink);font-size:14px}
 .fr-invite[data-status="sent"]{justify-content:space-between}
+.fr-card-head,.fr-legacy-invite{display:grid;gap:8px;min-width:0}
+.fr-card-head{padding:16px;overflow-wrap:anywhere}
+.fr-card-head>strong{font-size:20px}
+.fr-card-end{padding:0 12px 12px;text-align:right}
+.fr-legacy-invite{padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.fr-legacy-invite select{width:100%;min-width:0;padding:9px;font:inherit;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.fr-target{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+.fr-invite[data-status="new"]>*{width:100%;text-align:center;justify-content:center}

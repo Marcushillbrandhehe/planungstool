@@ -4525,6 +4525,14 @@ html:has(#visit[open]){overflow:hidden}
 .fr-invite[data-status="incoming"] b{flex-basis:100%}
 .fr-invite strong{color:var(--ink);font-size:14px}
 .fr-invite[data-status="sent"]{justify-content:space-between}
+.fr-card-head,.fr-legacy-invite{display:grid;gap:8px;min-width:0}
+.fr-card-head{padding:16px;overflow-wrap:anywhere}
+.fr-card-head>strong{font-size:20px}
+.fr-card-end{padding:0 12px 12px;text-align:right}
+.fr-legacy-invite{padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.fr-legacy-invite select{width:100%;min-width:0;padding:9px;font:inherit;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.fr-target{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+.fr-invite[data-status="new"]>*{width:100%;text-align:center;justify-content:center}
 </style>
 <footer>
   <div class="wrap"><p>Begleit-App zur Hausarbeit „Mir selbst im Weg: Prokrastination bei der Klausurvorbereitung und beim Zubettgehen“, Universität Münster, Wintersemester 2026/27. Ohne Konto bleiben deine Daten in diesem Browser, sofern du keine Freigabe aktivierst. Mit Konto synchronisiert PlayDo deine Daten über Firebase.</p><p>Fassung 83 vom 27. Dezember 2026</p></div>
@@ -13373,6 +13381,7 @@ function nbCard(nb, i) {
   const stand = nb.at ? dLabel(ymd(at)) + ', ' + pad(at.getHours()) + ':' + pad(at.getMinutes()) : 'unbekannt';
   return '<article class="card nbcard" data-nbid="' + esc(nb.id) + '">' + nbPic(nb, i) + '<div class="nbbody">' +
     '<div class="plothead"><div><p class="kick">' + (nb.lid && live.st === 'ready' && live.nst[nb.lid] === 'live' ? '<span class="lvpill">Live</span>' : '') + 'Stand vom ' + stand + '</p><h3>' + esc(nb.n) + '</h3></div><div class="bals"><p class="bal">' + COIN + '<b>' + tsd(nb.earned) + '</b> Taler verdient</p>' + (nb.ne != null ? '<p class="bal nbal">' + MOON + '<b>' + tsd(nb.ne) + '</b> Nachttaler</p>' : '') + '</div></div>' +
+    '<div class="fr-legacy-invite">'+legacyInvite(nb)+'</div>'+
     '<div><div class="pbar" role="progressbar" aria-label="Baufortschritt von ' + esc(nb.n) + '" aria-valuemin="0" aria-valuemax="' + SHOP.length + '" aria-valuenow="' + parts + '"><i style="width:' + Math.round(parts / SHOP.length * 100) + '%"></i></div><p class="prow">' + parts + ' von ' + SHOP.length + ' Teilen fertig' + (xt.length ? ', dazu ' + listDe(xt) : '') + '</p></div>' +
     '<p class="chsum">' + chronSum(nb.done, nb.wt) + (nb.ev != null ? ' Handy an ' + nb.ev + ' der letzten 7 Abende weggelegt.' : '') + (wn ? ' ' + wmSum(wn) : '') + '</p>' + nbGoalHtml(nb) + nbStkHtml(nb) + nbNstHtml(nb) + nbLive(nb) +
     (mix.length ? '<details class="chmore nbch"><summary class="disc">Chronik ansehen</summary>' + chronList(mix, '') + (nb.done > list.length ? '<p class="mute small">Der Code enthält die letzten ' + list.length + ' Einträge.</p>' : '') + '</details>' : '') +
@@ -13425,7 +13434,7 @@ function friendRows(nb, peer) {
       (k ? '<p class="small">'+esc(k.txt)+'</p>'+friendBonusLabel(k,night) : '') +
       (done ? '' : pokeButton(peer,night,nb?.n))+'</div>';
   }).join('');
-  return '<div class="fr-runs">'+inviteRow(nb)+rows+'</div>';
+  return '<div class="fr-runs">'+rows+'</div>';
 }
 // Im geteilten Grundstück stehen keine Empfängernamen oder fremden Konto-IDs.
 // Die Tagesmarke ist pro Richtung und Serie eindeutig. Zugriff auf das Grundstück
@@ -13550,8 +13559,33 @@ function forgetInvite(peer) {
 function inviteWire() {
   return myInvites().map(({d,tag})=>({d,tag}));
 }
+function confirmedPeer(s,id) {
+  return acCurrent(s) && !s.friendError && s.links?.some(x=>x.accepted===true &&
+    ((x.sender===s.uid && x.recipient===id)||(x.recipient===s.uid && x.sender===id)));
+}
+// Live-IDs und Codes sind keine Bestätigung. Nur ein bestätigter Kontakt
+// kann Empfänger sein. Anzeigenamen allein sind nicht eindeutig.
+function legacyInvite(nb) {
+  const s=AC.session;
+  if (!acSigned()) return '<button class="btn" data-act="acopen">Für Serieneinladungen anmelden</button>';
+  if (!s?.handle || s.friendError) return '<button class="btn" data-act="fr-contact">Freundschaft einrichten</button>';
+  const friends=[...s.pics.values()].filter(p=>p && confirmedPeer(s,p.peer));
+  const exact=friends.filter(p=>p.peer===nb.lid || p.legacy===nb.id);
+  const target=exact.length===1 ? exact[0] : friends.find(p=>p.peer===s.cardPeers?.get(nb.id));
+  if (target) return '<div class="fr-target"><b>'+esc(target.n)+'</b>'+
+    (exact.length===1?'':'<button class="link" data-act="fr-unpick">Ändern</button>')+'</div>'+inviteRow(target);
+  const options=friends.map(p=>'<option value="'+esc(p.peer)+'">'+esc(p.n)+'</option>').join('');
+  return '<b>Gemeinsame Streak</b>'+(options?'<select aria-label="Bestätigten Freund für '+esc(nb.n)+' auswählen"><option value="">Freund auswählen …</option>'+options+'</select>':'<span class="small mute">Für eine Einladung müsst ihr die Freundschaft zuerst bestätigen.</span>')+
+    '<button type="button" class="link" data-act="fr-contact">Freund hinzufügen</button>';
+}
+function updateLegacyInvites() {
+  for (const box of document.querySelectorAll('.fr-legacy-invite')) {
+    const nb=S.nbs.find(x=>x.id===box.closest('[data-nbid]').dataset.nbid);
+    if (nb) box.innerHTML=legacyInvite(nb);
+  }
+}
 function inviteStatus(nb) {
-  if (!nb) return '';
+  if (!nb || !confirmedPeer(AC.session,nb.peer)) return '';
   const mine=myInvites().find(x=>x.peer===nb.peer);
   const remote=recentInvites(nb.invites);
   if (sharedSince() && nb.ls && nb.ns && nb.le) return 'active';
@@ -13575,7 +13609,7 @@ function inviteBanner() {
     '</div><button type="button" class="btn" data-act="fr-invite-show">Einladung ansehen</button></aside>';
 }
 function inviteRow(nb) {
-  if (!nb) return '';
+  if (!nb || !confirmedPeer(AC.session,nb.peer)) return '';
   const btn=(act,label,style='pri')=>'<button type="button" class="btn '+style+'" data-act="fr-invite-'+act+'" data-peer="'+esc(nb.peer)+'">'+label+'</button>';
   const content={
     active:'<strong>Gemeinsame Serien aktiv ✓</strong>',
@@ -13583,7 +13617,7 @@ function inviteRow(nb) {
     sent:'<b>Einladung gesendet</b>'+btn('cancel','Zurückziehen','ghost'),
     declined:'<span>Einladung abgelehnt</span>',
     join:btn('join','Gemeinsame Serien starten'),
-    new:btn('send','Serieneinladung senden')+'<span class="small mute">Für Lern- und Nachtserie · 7 Tage gültig</span>'
+    new:btn('send','Zur Streak einladen')+'<span class="small mute">Für Lern- und Nachtserie · 7 Tage gültig</span>'
   };
   return '<div class="fr-invite" data-status="'+inviteStatus(nb)+'">'+content[inviteStatus(nb)]+'</div>';
 }
@@ -13609,7 +13643,7 @@ async function inviteAction(s,b,act) {
   }
   if (!s.handle || AC.conflict || !navigator.onLine) return toast('Bitte prüfe deine Verbindung und Kontosynchronisierung.');
   const peer=b.dataset.peer,nb=s.pics.get(peer), expected={send:'new',cancel:'sent',accept:'incoming',decline:'incoming',join:'join'};
-  if (!nb || inviteStatus(nb)!==expected[act]) return;
+  if (!confirmedPeer(s,peer) || !nb || !expected[act] || inviteStatus(nb)!==expected[act]) return;
   const no=act==='decline', d=no?nb.invites.find(x=>!x.no).d:today();
   const write=no || act==='send';
   const tag=write?await pokeTag(s.uid,peer,d,no?'series-decline':'series-invite'):'';
@@ -13633,7 +13667,7 @@ async function inviteAction(s,b,act) {
 const friendCount=()=>(AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0)+unreadPokes().length+pendingSeries().length;
 function friendPlot(){
   const p=S.plot, own=Object.keys(p.own).filter(k=>ITEM[k]&&!NBNEU.includes(k)||/^(wall|roof)-/.test(k));
-  return JSON.stringify({k:'ptg',v:1,id:AC.user.uid,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p,...sharedProgress(),pokes:outgoingPokes(),invites:inviteWire()});
+  return JSON.stringify({k:'ptg',v:1,id:AC.user.uid,legacy:S.nbId,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p,...sharedProgress(),pokes:outgoingPokes(),invites:inviteWire()});
 }
 function friendPublish(s){
   if(!acCurrent(s)||!s.handle||AC.conflict||s.dirty)return;
@@ -13656,7 +13690,7 @@ function friendPanel(){
   const pending=links.filter(x=>!x.accepted), requests=pending.filter(x=>x.recipient===s.uid), sent=pending.filter(x=>x.sender===s.uid);
   const cards=links.filter(x=>x.accepted).map((x,i)=>{
     const peer=x.sender===s.uid?x.recipient:x.sender, nb=s.pics.get(peer);
-    return '<article class="card nbcard">'+(nb?nbPic(nb,'friend'+i,peer,'@'+(x.sender===s.uid?x.toName:x.fromName)):'<p class="mute">'+(s.pics.has(peer)?'Grundstück ist gerade nicht verfügbar.':'Grundstück wird geladen …')+'</p>')+line(x,[['remove','Freund entfernen']])+friendRows(nb,peer)+'</article>';
+    return '<article class="card nbcard">'+(nb?nbPic(nb,'friend'+i,peer,'@'+(x.sender===s.uid?x.toName:x.fromName)):'<p class="mute">'+(s.pics.has(peer)?'Grundstück ist gerade nicht verfügbar.':'Grundstück wird geladen …')+'</p>')+'<div class="fr-card-head"><strong>@'+esc(x.sender===s.uid?x.toName:x.fromName)+'</strong>'+inviteRow(nb)+'</div>'+friendRows(nb,peer)+'<div class="fr-card-end"><button type="button" class="btn ghost" data-act="fr-remove" data-pair="'+esc(x.id)+'">Freund entfernen</button></div>'+'</article>';
   });
   return '<section class="card friends"><h2>'+(me?'Freund hinzufügen':'Dein Benutzername')+'</h2>'+
     '<p class="mute">'+(me?'Du bist <b>@'+esc(me)+'</b>. Gib den genauen Benutzernamen ein.':'Wähle einmalig einen eindeutigen Namen mit 3 bis 20 Zeichen. Beginne mit einem Buchstaben und nutze a–z, Zahlen oder _. Die bisherige Live-ID wird dadurch deaktiviert.')+'</p>'+
@@ -13675,6 +13709,7 @@ function friendPaint(s){
   const el=g$('friend-panel');if(!el)return;
   const input=g$('fr-name'), focus=input&&document.activeElement===input;
   el.innerHTML=friendPanel();
+  updateLegacyInvites();
   visitRefresh();
   const next=g$('fr-name');
   if(next&&input&&next.getAttribute('aria-label')===input.getAttribute('aria-label')){next.value=input.value;if(focus)next.focus({preventScroll:true});}
@@ -13710,6 +13745,7 @@ function friendBoot(s){
             const nb=normNbOne({...raw,id:'friend'});
             const row=s.links.find(x=>x.accepted&&(x.sender===id||x.recipient===id));
             if(!nb||!row)return clear();
+            nb.legacy=typeof raw.legacy==='string'?raw.legacy:'';
             nb.id='user:'+id;nb.peer=id;nb.n='@'+(row.sender===id?row.fromName:row.toName);
             nb.invites=s.pics.get(id)?.invites||[];
             nb.inbox=s.pics.get(id)?.inbox||[];
@@ -13735,6 +13771,16 @@ async function friendAction(b){
   const {F,db}=AC.core,act=b.dataset.act.slice(3),input=g$('fr-name'),name=input?.value.trim().toLowerCase().replace(/^@/,'');
   s.friendBusy=true;b.disabled=true;
   try{
+    if(act==='contact'){
+      const field=g$('fr-name');
+      if(field){field.scrollIntoView({block:'center'});field.focus({preventScroll:true});}
+      else toast('Freundschaften werden gerade geladen. Bitte versuche es erneut.');
+      return;
+    }
+    if(act==='unpick'){
+      s.cardPeers?.delete(b.closest('[data-nbid]').dataset.nbid);
+      updateLegacyInvites();return;
+    }
     if(act.startsWith('invite-'))return await inviteAction(s,b,act.slice(7));
     if(['poke','alerts','read','series'].includes(act))return await pokeAction(s,b,act);
     if(act==='claim'||act==='send'){
@@ -18368,6 +18414,16 @@ function ppValidate() {
 }
 function bind() {
   visitBind();
+  document.addEventListener('change',e=>{
+    if(!e.target.matches('.fr-legacy-invite select'))return;
+    const s=AC.session,peer=e.target.value;
+    if(!confirmedPeer(s,peer))return;
+    s.cardPeers??=new Map();
+    const card=e.target.closest('[data-nbid]');
+    s.cardPeers.set(card.dataset.nbid,peer);
+    updateLegacyInvites();
+    card.querySelector('.fr-invite button')?.focus();
+  });
   g$('mini').addEventListener('click', tagAuf);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('nav.tabs').classList.contains('more')) { mehrZu(); g$('mbtn').focus(); } });
   document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fr-name'){e.preventDefault();e.target.nextElementSibling.click();}});

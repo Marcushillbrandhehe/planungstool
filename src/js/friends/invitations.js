@@ -17,8 +17,33 @@ function forgetInvite(peer) {
 function inviteWire() {
   return myInvites().map(({d,tag})=>({d,tag}));
 }
+function confirmedPeer(s,id) {
+  return acCurrent(s) && !s.friendError && s.links?.some(x=>x.accepted===true &&
+    ((x.sender===s.uid && x.recipient===id)||(x.recipient===s.uid && x.sender===id)));
+}
+// Live-IDs und Codes sind keine Bestätigung. Nur ein bestätigter Kontakt
+// kann Empfänger sein. Anzeigenamen allein sind nicht eindeutig.
+function legacyInvite(nb) {
+  const s=AC.session;
+  if (!acSigned()) return '<button class="btn" data-act="acopen">Für Serieneinladungen anmelden</button>';
+  if (!s?.handle || s.friendError) return '<button class="btn" data-act="fr-contact">Freundschaft einrichten</button>';
+  const friends=[...s.pics.values()].filter(p=>p && confirmedPeer(s,p.peer));
+  const exact=friends.filter(p=>p.peer===nb.lid || p.legacy===nb.id);
+  const target=exact.length===1 ? exact[0] : friends.find(p=>p.peer===s.cardPeers?.get(nb.id));
+  if (target) return '<div class="fr-target"><b>'+esc(target.n)+'</b>'+
+    (exact.length===1?'':'<button class="link" data-act="fr-unpick">Ändern</button>')+'</div>'+inviteRow(target);
+  const options=friends.map(p=>'<option value="'+esc(p.peer)+'">'+esc(p.n)+'</option>').join('');
+  return '<b>Gemeinsame Streak</b>'+(options?'<select aria-label="Bestätigten Freund für '+esc(nb.n)+' auswählen"><option value="">Freund auswählen …</option>'+options+'</select>':'<span class="small mute">Für eine Einladung müsst ihr die Freundschaft zuerst bestätigen.</span>')+
+    '<button type="button" class="link" data-act="fr-contact">Freund hinzufügen</button>';
+}
+function updateLegacyInvites() {
+  for (const box of document.querySelectorAll('.fr-legacy-invite')) {
+    const nb=S.nbs.find(x=>x.id===box.closest('[data-nbid]').dataset.nbid);
+    if (nb) box.innerHTML=legacyInvite(nb);
+  }
+}
 function inviteStatus(nb) {
-  if (!nb) return '';
+  if (!nb || !confirmedPeer(AC.session,nb.peer)) return '';
   const mine=myInvites().find(x=>x.peer===nb.peer);
   const remote=recentInvites(nb.invites);
   if (sharedSince() && nb.ls && nb.ns && nb.le) return 'active';
@@ -42,7 +67,7 @@ function inviteBanner() {
     '</div><button type="button" class="btn" data-act="fr-invite-show">Einladung ansehen</button></aside>';
 }
 function inviteRow(nb) {
-  if (!nb) return '';
+  if (!nb || !confirmedPeer(AC.session,nb.peer)) return '';
   const btn=(act,label,style='pri')=>'<button type="button" class="btn '+style+'" data-act="fr-invite-'+act+'" data-peer="'+esc(nb.peer)+'">'+label+'</button>';
   const content={
     active:'<strong>Gemeinsame Serien aktiv ✓</strong>',
@@ -50,7 +75,7 @@ function inviteRow(nb) {
     sent:'<b>Einladung gesendet</b>'+btn('cancel','Zurückziehen','ghost'),
     declined:'<span>Einladung abgelehnt</span>',
     join:btn('join','Gemeinsame Serien starten'),
-    new:btn('send','Serieneinladung senden')+'<span class="small mute">Für Lern- und Nachtserie · 7 Tage gültig</span>'
+    new:btn('send','Zur Streak einladen')+'<span class="small mute">Für Lern- und Nachtserie · 7 Tage gültig</span>'
   };
   return '<div class="fr-invite" data-status="'+inviteStatus(nb)+'">'+content[inviteStatus(nb)]+'</div>';
 }
@@ -76,7 +101,7 @@ async function inviteAction(s,b,act) {
   }
   if (!s.handle || AC.conflict || !navigator.onLine) return toast('Bitte prüfe deine Verbindung und Kontosynchronisierung.');
   const peer=b.dataset.peer,nb=s.pics.get(peer), expected={send:'new',cancel:'sent',accept:'incoming',decline:'incoming',join:'join'};
-  if (!nb || inviteStatus(nb)!==expected[act]) return;
+  if (!confirmedPeer(s,peer) || !nb || !expected[act] || inviteStatus(nb)!==expected[act]) return;
   const no=act==='decline', d=no?nb.invites.find(x=>!x.no).d:today();
   const write=no || act==='send';
   const tag=write?await pokeTag(s.uid,peer,d,no?'series-decline':'series-invite'):'';
