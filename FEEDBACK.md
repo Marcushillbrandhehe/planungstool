@@ -1,6 +1,20 @@
 # Feedback zu PlayDo
 
-Rückmeldungen von Nico, Stand der App: `index.html` auf `main` (f1948b4).
+Rückmeldungen von Nico. Die Punkte beschreiben den Stand, zu dem sie notiert wurden (Punkte 1 bis 3: f1948b4).
+
+## Stand am 27.12.2026 (`main`, 1da95be)
+
+Nach Durchsicht des Codes, noch nicht alles in der App ausprobiert.
+
+| Punkt | Thema | Stand |
+|---|---|---|
+| 1 | Arbeitsfenster im Zeitstrahl löschen | offen |
+| 2 | „Wie war die letzte Nacht?“ unter das Bild | umgesetzt |
+| 3 | Lange Erklärtexte beim Grundstück | offen |
+| 4 | Eigener Name für das Konto | umgesetzt |
+| 5 | „PlayDo“ und „Heute“ überlappen | umgesetzt (Logo schrumpft nicht mehr, Name statt E-Mail-Adresse) |
+| 6 | Hinweistexte auf der Startseite | umgesetzt (Sperrhinweis entfernt, kurze Karte mit Link zum Tutorial) |
+| 7 | API mit Token am Konto | im Code umgesetzt, Verbindung noch nicht getestet |
 
 ## 1. Arbeitsfenster direkt im Zeitstrahl löschen
 
@@ -90,22 +104,20 @@ Stand der App: ae87f40. Gleiches Thema wie Punkt 3, hier auf der Seite „Heute�
 
 ## 7. API an das Konto binden, mit Token aus den Einstellungen
 
-Stand der App: ae87f40.
+**Wunsch:** Die API soll zum Konto gehören. Man erstellt einen Token, und andere Programme melden sich damit an.
 
-**Wunsch:** Die API soll zum Konto gehören. In den Einstellungen erstellt man einen Token, und andere Programme melden sich damit an.
+**Stand (1da95be):** Im Code umgesetzt, danke! Tokens (`pd1.…`) lassen sich im Profil erstellen, benennen und einzeln widerrufen. Die API läuft über Firestore im Spark-Tarif, ohne Cloud Function. Auch der Abgleich zwischen mehreren Geräten ist neu: Änderungen kommen laufend an, und bei einem Konflikt wählt man die Version.
 
-**Aktuell:**
-- Die API gehört zum einzelnen Browser, nicht zum Konto. Schalter und geheime Adresse liegen nur in dessen lokalem Speicher (`playdo-api-v1`) und werden nicht mit dem Konto synchronisiert. Ein zweites Gerät braucht eine eigene Adresse.
-- Der Schlüssel steckt in der Adresse selbst und kann so leicht in Protokollen oder Verläufen landen.
-- Aufträge führt der Browser aus. Ist PlayDo nirgends geöffnet, bleiben sie liegen.
+**Frühere Versuche, eine Verbindung herzustellen (27.12.2026):**
+- Token-API als Cloud Function (`playdoApi`): antwortet mit 404. Laut `API.md` wird sie nicht mehr verwendet.
+- Geheime Adresse über die Realtime Database: antwortet mit 404, auch auf der obersten Ebene. Mit Anmeldung pausiert dieser Weg ohnehin.
 
-**Vorschlag:**
-- In den Einstellungen unter „Konto“ Tokens erstellen, benennen und einzeln widerrufen. Ein Token wird nur einmal angezeigt und nur als Hash gespeichert.
-- Eine feste Adresse für alle, der Token kommt in den Header: `Authorization: Bearer <Token>`.
-- Aufträge auf dem Server ausführen, direkt auf den Daten des Kontos. Dann funktioniert die API auch, wenn PlayDo geschlossen ist.
+Für die neue Lösung müssen beide **nicht** eingerichtet werden.
 
-**Zu beachten:**
-- Dafür braucht es einen kleinen Serverteil, zum Beispiel Firebase Cloud Functions. GitHub Pages allein kann keine Tokens prüfen.
-- Der Stand des Kontos liegt bisher als ein einziger JSON-Text in `users/{uid}/playdo/state`. Ein geöffneter Browser lädt ihn nur beim Start oder Anmelden und überschreibt ihn danach bei jeder Änderung ganz. Änderungen über die API oder von einem zweiten Gerät könnten so verloren gehen. Besser wären einzelne Aufgaben als eigene Dokumente und eine laufende Synchronisierung.
+**Bitte prüfen:** Sind die aktuellen Firestore-Regeln veröffentlicht? Ohne sie lassen sich keine Tokens nutzen. Der Befehl ist `firebase deploy --only firestore:rules --project planungstool-nachbarn`.
 
-**Kleinerer Zwischenschritt:** Schalter und Adresse der vorhandenen API mit dem Konto synchronisieren. Dann gilt auf allen Geräten dieselbe Adresse, ausgeführt wird aber weiter nur bei geöffnetem PlayDo. Dabei muss verhindert werden, dass zwei offene Geräte denselben Auftrag doppelt ausführen.
+**Weitere Wünsche:**
+- Aufträge auch ausführen, wenn PlayDo geschlossen ist. Bisher warten sie, bis PlayDo sichtbar geöffnet ist.
+- Aufgaben über die API ändern und löschen, nicht nur anlegen, abhaken und wieder öffnen.
+- Termine über die API anlegen. Bisher kann man sie nur lesen.
+- Den nicht verwendeten Entwurf in `functions/` entfernen, damit klar ist, welcher Weg gilt.
