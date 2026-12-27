@@ -71,3 +71,19 @@ Stand der App: ae87f40 (Version mit Anmeldung).
 Im Test war die Überlappung damit bei allen drei Breiten weg. Bei 1200 und 1536 px war die Leiste mit der Beispieladresse aber noch etwas zu breit (64 und 18 px). Dort braucht es zusätzlich weniger Abstand oder nur das Symbol ohne Text.
 
 Ein kurzer Name statt der E-Mail-Adresse (Punkt 4) würde ebenfalls helfen.
+
+## 6. Hinweistexte auf der Startseite nicht von Anfang an anzeigen
+
+Stand der App: ae87f40. Gleiches Thema wie Punkt 3, hier auf der Seite „Heute“.
+
+**Wunsch:** Der Hinweis „Außerhalb deiner Arbeitsfenster … ist Starten gesperrt“ und die Karte „So startest du“ sollen nicht standardmäßig sichtbar sein.
+
+**Aktuell:**
+- Der Sperrhinweis steht außerhalb der Arbeitsfenster dauerhaft auf der Seite, samt einem zweiten Satz zur Zusatzzeit.
+- „So startest du“ erscheint mit vier Punkten, solange keine Aufgabe angelegt ist.
+
+**Vorschlag:**
+- **Sperrhinweis:** nur zeigen, wenn man außerhalb der Fenster starten will. Eine kurze Meldung dafür gibt es schon („Außerhalb deiner Arbeitsfenster ist Starten gesperrt.“). Uhrzeiten und Zusatzzeit könnten dort oder hinter einem Info-Symbol stehen.
+- **„So startest du“:** durch einen kleinen Link „So funktioniert’s“ ersetzen, der die Schritte aufklappt oder das vorhandene Tutorial startet. Die ausführliche Fassung passt auf die Seite „Wissen“.
+
+**Nebenbei aufgefallen:** Der Serienbonus wird unterschiedlich beschrieben. Unter „So startest du“ steht „jeden Tag 10 Taler mehr“. In den Taler-Regeln steht dagegen: an Tag 2 doppelt so viel, an Tag 7 schon 279, danach jeden Tag 1,5-mal so viel.
