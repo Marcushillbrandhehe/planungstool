@@ -16,3 +16,13 @@ Rückmeldungen von Nico, Stand der App: `index.html` auf `main` (f1948b4).
 **Offene Fragen:**
 - Soll das Löschen nur für den einen Tag gelten, für jeden Tag, oder soll man wählen können? Verschieben gilt bisher nur für den einen Tag. Für einen einzelnen Tag gibt es noch keine Löschfunktion.
 - Soll man auch das letzte Fenster löschen können, etwa für einen freien Tag?
+
+## 2. „Wie war die letzte Nacht?“ unter das Bild statt daneben
+
+**Wunsch:** Auf der Startseite soll die Karte „Wie war die letzte Nacht?“ unter dem Bild mit dem Grundstück stehen, nicht rechts daneben.
+
+**Aktuell:** Auf breiten Bildschirmen ist die Startseite zweispaltig: links das Bild, rechts der Bereich `#hnext`. Steht dort nur die schmale, zugeklappte Karte, bleibt darüber und darunter viel leerer Platz.
+
+**Vorschlag:** Die Karte unter das Bild setzen, vor „Dein Tag“. Die Spalten stehen im CSS bei `.top.home > .wrap` und `.top.home .hnext`. Auf schmalen Bildschirmen liegt der Bereich schon unter dem Bild.
+
+**Zu beachten:** In `#hnext` stehen je nach Situation auch der laufende Timer und die Karte für die nächste Aufgabe. Sie können rechts bleiben. Ist die rechte Spalte sonst leer, sollte das Bild die ganze Breite nutzen.
