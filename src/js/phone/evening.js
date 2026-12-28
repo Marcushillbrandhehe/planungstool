@@ -177,5 +177,5 @@ function evResHtml() {
 function vHandy() {
   const bk = holes(S.plot), any = Object.keys(S.scr.d).length > 0;
   const dmg = bk.length ? '<section class="card dmgcard"><h2 id="sm-dmg" tabindex="-1">Ein Wildschwein ist im Garten</h2><div class="dmgg"><div>' + boScene() + '<p>' + (bk.length === 1 ? 'Es bleibt, bis das Loch zu ist.' : 'Es bleibt, bis alle Löcher zu sind.') + '</p></div><div class="items">' + bk.map(holeRow).join('') + '<p><button type="button" class="btn" data-v="haus">Zum Grundstück</button></p></div></div></section>' : '';
-  return smHero() + evCard() + dmg + '<div class="smcols"><div class="smcol">' + (any ? smBox() + smCmpBox() : smPlanBox()) + '</div><div class="smcol">' + (any ? smAppBox() + smPlanBox() : '') + smWhBox() + '</div></div>';
+  return smHero() + xtCard() + evCard() + dmg + '<div class="smcols"><div class="smcol">' + (any ? smBox() + smCmpBox() : smPlanBox()) + '</div><div class="smcol">' + (any ? smAppBox() + smPlanBox() : '') + smWhBox() + '</div></div>';
 }

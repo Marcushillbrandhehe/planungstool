@@ -2,6 +2,7 @@ function acCurrent(s) {
   return !!s && AC.session===s && AC.core.au.currentUser?.uid===s.uid && acSigned();
 }
 function acDisconnect() {
+  if(g$('xt-modal'))closeDlg();
   cityExit();
   if(visiting?.key.startsWith('user:'))g$('visit').close();
   const s=AC.session;
@@ -245,7 +246,9 @@ async function acFlush(s,job=null,override='') {
       s.dirty=JSON.stringify(S)!==local;
     }
     if(staged.stand) s.published=staged.stand;
-    friendPublish(s); AC.status='Synchronisiert.'; return true;
+    friendPublish(s); AC.status='Synchronisiert.';
+    if(s.xt?.rows.some(r=>r.buyer&&r.cap>xtFee()&&xtActive(r)))setTimeout(()=>xtRefresh(s),0);
+    return true;
   } catch(e) {
     if(acCurrent(s)) {
       AC.status='Synchronisierung pausiert. PlayDo versucht es erneut.';

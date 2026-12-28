@@ -1,5 +1,5 @@
 // Freiwillige, kontogebundene Freundschaften. Namen sind exakt abrufbar, die Liste ist privat.
-const friendCount=()=>(AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0)+unreadPokes().length+pendingSeries().length+stPending().length;
+const friendCount=()=>(AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0)+unreadPokes().length+pendingSeries().length+stPending().length+xtList().filter(xtTurn).length;
 function friendPlot(){
   const p=S.plot, own=Object.keys(p.own).filter(k=>ITEM[k]&&!NBNEU.includes(k)||/^(wall|roof)-/.test(k));
   return stShare({k:'ptg',v:1,id:AC.user.uid,legacy:S.nbId,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p,...sharedProgress(),pokes:outgoingPokes(),invites:inviteWire()});
@@ -7,11 +7,11 @@ function friendPlot(){
 function friendPublish(s){
   if(!acCurrent(s)||!s.handle||AC.conflict||s.dirty)return;
   cityPublish(s);
+  if(s.xtRef&&!s.xt&&!s.xtError)return;
   const plot=friendPlot();
   if(s.plotKey===plot)return s.plotWrite || true;
   s.plotKey=plot;
-  const {F,db}=AC.core;
-  return s.plotWrite=F.setDoc(F.doc(db,'friendPlots',s.uid),{plot}).then(()=>true).catch(()=>{
+  return s.plotWrite=xtPublish(s,plot).then(()=>true).catch(()=>{
     if(s.plotKey===plot)s.plotKey='';
     if(acCurrent(s))toast('Grundstück konnte nicht aktualisiert werden.');
     return false;
@@ -60,6 +60,7 @@ function friendBoot(s){
     if(!acCurrent(s)||doc.metadata.hasPendingWrites||doc.metadata.fromCache)return;
     const prev=s.handle;s.handle=doc.data()?.name||'';s.friendsReady=true;
     if(s.handle){
+      xtBoot(s);
       if(LV.on){LV.on=false;LV.del=false;clearTimeout(live.timer);lsave();}
       friendPublish(s);
     }
@@ -91,7 +92,9 @@ function friendBoot(s){
             nb.invites=s.pics.get(id)?.invites||[];
             nb.town=s.pics.get(id)?.town;
             nb.inbox=s.pics.get(id)?.inbox||[];
+            nb.xtIn=s.pics.get(id)?.xtIn||[];
             s.pics.set(id,nb);
+            xtReadPeer(s,nb,raw.xt);
             stReceive(s,nb,raw).catch(()=>{if(acCurrent(s))toast('Stadtanfragen konnten nicht geladen werden.');});
             if(inviteStatus(nb)==='active'){
               if(myInvites().some(x=>x.peer===id && !x.no))
@@ -109,7 +112,7 @@ function friendBoot(s){
           }catch(e){clear(e);}
         },clear));
       }
-      friendPaint(s);
+      friendPaint(s);xtPaint(s);
     },fail));
   }
 }
@@ -136,6 +139,7 @@ async function friendAction(b){
       const ref=F.doc(db,'handles',name);
       if(act==='claim'){
         cityPublish(s);
+  if(s.xtRef&&!s.xt&&!s.xtError)return;
   const plot=friendPlot();
         await F.runTransaction(db,async tx=>{
           if((await tx.get(ref)).exists())throw Error('taken');
@@ -156,6 +160,8 @@ async function friendAction(b){
       }
     } else {
       const row=s.links.find(x=>x.id===b.dataset.pair);if(!row)return;
+      const peer=row.sender===s.uid?row.recipient:row.sender;
+      if(row.accepted&&xtList(s).some(r=>r.peer===peer&&r.kind==='paid'))return toast('Warte, bis die Taler gutgeschrieben sind.');
       if(row.accepted&&(!confirm('Freund entfernen? Ihr seht eure Grundstücke danach nicht mehr.')))return;
       const ref=F.doc(db,'friendships',row.id);
       if(act==='accept')await F.updateDoc(ref,{accepted:true});else await F.deleteDoc(ref);

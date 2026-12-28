@@ -1419,6 +1419,66 @@ body.celon{overflow:hidden}
 .smdlg .smrow{grid-template-columns:1.2fr 1fr 1fr}
 .smsend{position:sticky;bottom:-24px;margin:0 -24px -24px!important;padding:12px 24px 20px;border-top:1px solid var(--line);background:#fff}
 @media(max-width:560px){.dlg.smdlg{padding:18px 16px}.smdlg .smrow{grid-template-columns:repeat(2,minmax(0,1fr))}.smdlg .smrow > :first-child{grid-column:1/-1}.smsend{bottom:-18px;margin:0 -16px -18px!important;padding:10px 16px 16px}.smsend .btn{width:100%;justify-content:center}}
+.xt-card{gap:14px;margin:0 0 20px}
+.xt-card h2,.xt-card p,#xt-modal p,#xt-modal h2{margin:0}
+.xt-head,.xt-bottom,.xt-list li,.xt-banner>div,.xt-note{display:flex;align-items:center;gap:12px}
+.xt-head .kick{margin-bottom:3px}
+.xt-icon{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:16px;background:#e6f4f3;color:#147967}
+.xt-icon svg{width:26px;height:26px}
+.xt-plus{margin-left:auto;border-radius:20px;padding:5px 10px;color:#0b6a48;background:#dcfae7;white-space:nowrap}
+.xt-bottom,.xt-list li,.xt-banner>div{justify-content:space-between}
+.xt-bottom button,.xt-list button{flex:none}
+.xt-card .small{line-height:1.45}
+.xt-list,.xt-history{list-style:none;padding:0;margin:0}
+.xt-list li{border-top:1px solid var(--line);padding:10px 0}
+.xt-list li:last-child{padding-bottom:0}
+.xt-list b,.xt-list span{display:block;overflow-wrap:anywhere}
+.xt-list span,.xt-history{font-size:14px;color:var(--mute)}
+.fr-inbox.xt-banner{display:grid;gap:8px}
+.fr-inbox.xt-banner>div{display:flex;align-items:center;gap:12px}
+.fr-inbox.xt-banner p{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.xt-banner svg{width:22px;height:22px;flex:none}
+#xt-modal{display:grid;gap:14px;min-width:0}
+#xt-modal .kick{color:#236859}
+#xt-modal .dacts{display:flex;gap:8px;flex-wrap:wrap}
+#xt-modal .dacts .btn{flex:1 1 auto}
+#xt-modal .dacts .pri{flex-basis:100%}
+#xt-modal label{display:grid;gap:6px;min-width:0;margin:0;font-size:14px}
+#xt-modal input,#xt-modal select{width:100%;margin:0;min-width:0;font-size:17px;font-weight:650}
+.xt-note{font-size:14px;padding:12px;border-radius:14px;background:#fff5da;color:#634511}
+.xt-note svg{width:26px;height:26px;flex:none}
+.xt-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.xt-board{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,1.3fr) minmax(0,1fr);align-items:center;gap:12px;background:linear-gradient(115deg,#e3f6eb,#f4fbfc 55%,#ede8ff);border:1px solid #d5e5e6;border-radius:20px;padding:22px 14px}
+.xt-face{min-width:0;display:grid;justify-items:center;gap:8px;color:#174e40;text-align:center;overflow-wrap:anywhere;font-size:14px}
+.xt-face b{max-width:100%}
+.xt-face span{width:50px;height:50px;display:grid;place-items:center;font-size:22px;font-weight:800;border-radius:50%;border:3px solid white;color:white;background:#14775f;box-shadow:0 3px 0 #095e4a,0 6px 12px #163f4020}
+.xt-right{color:#4a397c}
+.xt-right span{background:#6850ad;box-shadow:0 3px 0 #412b7c,0 6px 12px #37244120}
+.xt-flow{display:grid;gap:8px;justify-items:center;min-width:0}
+.xt-flow div{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;background:white;border-radius:18px;box-shadow:0 2px 6px #163f401a;font-size:15px;max-width:100%;overflow-wrap:anywhere}
+.xt-flow svg{width:19px;height:19px;color:#13775b;flex:none}
+.xt-flow i{display:block;width:94%;border-top:2px dashed #5e8a81;position:relative}
+.xt-flow i:before{content:"";position:absolute;left:1px;top:-5px;width:7px;height:7px;transform:rotate(45deg);border-left:2px solid #34685e;border-bottom:2px solid #34685e}
+.xt-flow i:nth-of-type(2){transform:rotate(180deg)}
+.xt-flow small{color:#695f42}
+.xt-history{display:grid;gap:3px}
+.xt-history li{display:flex;gap:8px;justify-content:space-between}
+.xt-error{color:#a22d1e;font-size:14px}
+.xt-error:empty{display:none}
+@media(prefers-reduced-motion:no-preference){.xt-flow div{animation:xt-offer .3s ease-out both}.xt-flow div:nth-of-type(2){animation-delay:.1s}}
+@keyframes xt-offer{from{transform:translateY(5px) scale(.93);opacity:.2}}
+@media(max-width:600px){
+  .xt-bottom{display:grid;gap:10px}
+  .xt-board{gap:5px;padding:16px 6px}
+  .xt-face{font-size:12px}
+  .xt-face span{width:40px;height:40px;font-size:18px}
+  .xt-flow div{font-size:13px;padding:6px 8px}
+  .xt-fields{gap:7px}
+  #xt-modal label{font-size:13px}
+  #xt-modal h2{font-size:22px}
+  .xt-banner .btn{font-size:13px;padding:8px}
+  .xt-list li{gap:6px;flex-wrap:wrap}
+}
 /* Aufgabe planen: Fenster, Startuhrzeit, Dauer, Frist, Projekt */
 .q5,.q3{display:grid;gap:12px 14px;grid-template-columns:minmax(0,1.32fr) minmax(0,.95fr) minmax(0,1.05fr)}
 .ov.pop .dlg:has(.qa){width:min(476px,calc(100vw - 24px))}
@@ -5132,6 +5192,7 @@ function acCurrent(s) {
   return !!s && AC.session===s && AC.core.au.currentUser?.uid===s.uid && acSigned();
 }
 function acDisconnect() {
+  if(g$('xt-modal'))closeDlg();
   cityExit();
   if(visiting?.key.startsWith('user:'))g$('visit').close();
   const s=AC.session;
@@ -5375,7 +5436,9 @@ async function acFlush(s,job=null,override='') {
       s.dirty=JSON.stringify(S)!==local;
     }
     if(staged.stand) s.published=staged.stand;
-    friendPublish(s); AC.status='Synchronisiert.'; return true;
+    friendPublish(s); AC.status='Synchronisiert.';
+    if(s.xt?.rows.some(r=>r.buyer&&r.cap>xtFee()&&xtActive(r)))setTimeout(()=>xtRefresh(s),0);
+    return true;
   } catch(e) {
     if(acCurrent(s)) {
       AC.status='Synchronisierung pausiert. PlayDo versucht es erneut.';
@@ -15591,7 +15654,7 @@ function paintInbox() {
   const el = g$('friend-inbox');
   if (!el) return;
   const messages = unreadPokes();
-  const html = stBanner() + inviteBanner() + (messages.length ? '<aside class="fr-inbox"><div>'+messages.map(p=>'<p>'+(p.night?NMOON:FLAME)+'<span>'+esc(p.body)+(p.d===today()?'':' (gestern)')+'</span></p>').join('')+'</div><button type="button" class="btn ghost" data-act="fr-read">Gelesen</button></aside>' : '');
+  const html = xtBanner() + stBanner() + inviteBanner() + (messages.length ? '<aside class="fr-inbox"><div>'+messages.map(p=>'<p>'+(p.night?NMOON:FLAME)+'<span>'+esc(p.body)+(p.d===today()?'':' (gestern)')+'</span></p>').join('')+'</div><button type="button" class="btn ghost" data-act="fr-read">Gelesen</button></aside>' : '');
   if (el.innerHTML !== html) el.innerHTML = html;
 }
 async function notifyPoke(body,tag) {
@@ -15754,7 +15817,7 @@ async function inviteAction(s,b,act) {
   toast(posted?msg[act]:'Änderung noch nicht bestätigt. Bitte Synchronisierung prüfen.');
 }
 // Freiwillige, kontogebundene Freundschaften. Namen sind exakt abrufbar, die Liste ist privat.
-const friendCount=()=>(AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0)+unreadPokes().length+pendingSeries().length+stPending().length;
+const friendCount=()=>(AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0)+unreadPokes().length+pendingSeries().length+stPending().length+xtList().filter(xtTurn).length;
 function friendPlot(){
   const p=S.plot, own=Object.keys(p.own).filter(k=>ITEM[k]&&!NBNEU.includes(k)||/^(wall|roof)-/.test(k));
   return stShare({k:'ptg',v:1,id:AC.user.uid,legacy:S.nbId,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p,...sharedProgress(),pokes:outgoingPokes(),invites:inviteWire()});
@@ -15762,11 +15825,11 @@ function friendPlot(){
 function friendPublish(s){
   if(!acCurrent(s)||!s.handle||AC.conflict||s.dirty)return;
   cityPublish(s);
+  if(s.xtRef&&!s.xt&&!s.xtError)return;
   const plot=friendPlot();
   if(s.plotKey===plot)return s.plotWrite || true;
   s.plotKey=plot;
-  const {F,db}=AC.core;
-  return s.plotWrite=F.setDoc(F.doc(db,'friendPlots',s.uid),{plot}).then(()=>true).catch(()=>{
+  return s.plotWrite=xtPublish(s,plot).then(()=>true).catch(()=>{
     if(s.plotKey===plot)s.plotKey='';
     if(acCurrent(s))toast('Grundstück konnte nicht aktualisiert werden.');
     return false;
@@ -15815,6 +15878,7 @@ function friendBoot(s){
     if(!acCurrent(s)||doc.metadata.hasPendingWrites||doc.metadata.fromCache)return;
     const prev=s.handle;s.handle=doc.data()?.name||'';s.friendsReady=true;
     if(s.handle){
+      xtBoot(s);
       if(LV.on){LV.on=false;LV.del=false;clearTimeout(live.timer);lsave();}
       friendPublish(s);
     }
@@ -15846,7 +15910,9 @@ function friendBoot(s){
             nb.invites=s.pics.get(id)?.invites||[];
             nb.town=s.pics.get(id)?.town;
             nb.inbox=s.pics.get(id)?.inbox||[];
+            nb.xtIn=s.pics.get(id)?.xtIn||[];
             s.pics.set(id,nb);
+            xtReadPeer(s,nb,raw.xt);
             stReceive(s,nb,raw).catch(()=>{if(acCurrent(s))toast('Stadtanfragen konnten nicht geladen werden.');});
             if(inviteStatus(nb)==='active'){
               if(myInvites().some(x=>x.peer===id && !x.no))
@@ -15864,7 +15930,7 @@ function friendBoot(s){
           }catch(e){clear(e);}
         },clear));
       }
-      friendPaint(s);
+      friendPaint(s);xtPaint(s);
     },fail));
   }
 }
@@ -15891,6 +15957,7 @@ async function friendAction(b){
       const ref=F.doc(db,'handles',name);
       if(act==='claim'){
         cityPublish(s);
+  if(s.xtRef&&!s.xt&&!s.xtError)return;
   const plot=friendPlot();
         await F.runTransaction(db,async tx=>{
           if((await tx.get(ref)).exists())throw Error('taken');
@@ -15911,6 +15978,8 @@ async function friendAction(b){
       }
     } else {
       const row=s.links.find(x=>x.id===b.dataset.pair);if(!row)return;
+      const peer=row.sender===s.uid?row.recipient:row.sender;
+      if(row.accepted&&xtList(s).some(r=>r.peer===peer&&r.kind==='paid'))return toast('Warte, bis die Taler gutgeschrieben sind.');
       if(row.accepted&&(!confirm('Freund entfernen? Ihr seht eure Grundstücke danach nicht mehr.')))return;
       const ref=F.doc(db,'friendships',row.id);
       if(act==='accept')await F.updateDoc(ref,{accepted:true});else await F.deleteDoc(ref);
@@ -18867,7 +18936,7 @@ function normScr(o) {
     const e = src[k]; if (!e || typeof e !== 'object') return;
     const miss = e.x === 1 || e.x === true, m = Math.round(+e.m), t = e.t == null || e.t === '' ? null : Math.round(+e.t);
     if (!miss && (!isFinite(m) || m < 0 || m > 1440)) return;
-    d[k] = {m: miss ? null : m, t: !miss && t != null && isFinite(t) && t >= 0 && t <= 1440 ? t : null, p: SMPLANS.includes(+e.p) ? +e.p : 60, n: !miss && +e.n === SMPAY ? SMPAY : 0, b: e.b ? 1 : 0};
+    d[k] = {m: miss ? null : m, t: !miss && t != null && isFinite(t) && t >= 0 && t <= 1440 ? t : null, p: SMPLANS.includes(+e.p) || (xtInt(+e.p,1,1440)&&o.timePlans?.[k]?.extra&&xtLimit(k,o)===+e.p) ? +e.p : 60, n: !miss && +e.n === SMPAY ? SMPAY : 0, b: e.b ? 1 : 0};
     if (miss) d[k].x = 1;
     const a = miss ? null : normApps(e.a); if (a) d[k].a = a;
   });
@@ -18950,7 +19019,7 @@ function scrMiss() {
       continue;
     }
     const b = dig(k); n += b;
-    sc.d[k] = {m: null, t: null, p: sc.plan, n: 0, b, x: 1};
+    sc.d[k] = {m: null, t: null, p: xtLimit(k), n: 0, b, x: 1};
     miss.push(k); one = f.length === 1 ? rqNm(f[0]) : '';
   }
   if (!miss.length && !auto.length) return false;
@@ -18961,7 +19030,7 @@ function scrMiss() {
 const smLog = k => 'Social Media unter Plan am ' + dLabel(k);
 // Eintrag für einen Tag: bis zum Plan gibt es Taler, darüber kommt das Wildschwein
 function scrPut(k, m, tt, ap) {
-  const p = S.scr.plan, e = {m, t: tt, p, n: 0, b: 0}, a = normApps(ap);
+  const p = xtLimit(k), e = {m, t: tt, p, n: 0, b: 0}, a = normApps(ap);
   if (a) e.a = a;
   if (m <= p) { e.n = SMPAY; earn(SMPAY, smLog(k)); } else e.b = dig(k);
   return S.scr.d[k] = e;
@@ -19120,6 +19189,446 @@ function smBox() {
     '<div class="lg"><span><i style="background:var(--moon)"></i>im Plan</span><span><i style="background:var(--hot)"></i>über dem Plan</span>' + (miss ? '<span><i class="lgm"></i>ohne Eintrag</span>' : '') + '<span><i class="lgp"></i>dein Plan an dem Tag</span></div>' + chart +
     '<p class="mute small">Die letzten zwei Wochen.</p><p id="sm-kb" class="vh">Mit den Pfeiltasten links und rechts gehst du durch die Tage.</p>' +
     '<details class="tv"><summary class="disc">Als Tabelle</summary><div class="tbl"><table><thead><tr><th>Tag</th><th class="num">Social Media</th><th class="num">Plan</th><th class="num">Bildschirmzeit</th><th>Ergebnis</th></tr></thead><tbody>' + tb + '</tbody></table></div></details></section>';
+}
+// Zusatzzeit gilt für einen PlayDo-Tag. Der normale Plan bleibt unverändert.
+// Ein Zwischenstand ersetzt nicht den abschließenden Bildschirmzeit-Eintrag.
+const xtInt=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
+function xtLimit(k,state=S){
+  const day=state.timePlans?.[k];
+  if(xtInt(day?.base,1,1440)&&xtInt(day?.extra,0,1440-day.base))return day.base+day.extra;
+  return state.scr.d[k]?.p||state.scr.plan;
+}
+function xtUsed(k,state=S){
+  const sc=state.scr,shots=Object.values(sc.h?.[k]||{}).filter(a=>Array.isArray(a)&&smSocial(a[0])).reduce((total,a)=>total+(+a[1]||0),0);
+  return Math.max(sc.d[k]?.m||0,state.timePlans?.[k]?.reported||0,shots);
+}
+const xtFee=(state=S)=>Math.max(0,Math.floor(state.coins||0));
+function xtRecord(state,day,reported){
+  const base=xtLimit(day,state);
+  state.timePlans=Object.fromEntries(Object.entries(state.timePlans||{}).filter(([k])=>okDay(k)&&k>=addD(day,-400)));
+  const plan=state.timePlans[day]||{base,extra:0};
+  plan.reported=Math.max(plan.reported||0,reported);
+  return state.timePlans[day]=plan;
+}
+function xtBook(state,amount,reason){
+  if(!amount)return;
+  state.coins+=amount;
+  state.coinLog.unshift({d:today(),t:hm(nowMin()),n:amount,w:reason});
+  state.coinLog.length=Math.min(40,state.coinLog.length);
+}
+function xtDebit(state,row,name){
+  const k=today(),p=xtLimit(k,state);
+  if(row.day!==k||p!==row.base||p+row.min>1440||xtUsed(k,state)<p)throw Error('limit');
+  if(row.cost>xtFee(state))throw Error('coins');
+  xtBook(state,-row.cost,'Zusatzzeit von '+name+' · '+row.min+' Min');
+  xtRecord(state,k,p).extra+=row.min;
+  const e=state.scr.d[k];
+  if(!e||e.x)return;
+  const over=e.m>e.p;
+  e.p=p+row.min;
+  if(over&&scrOk(e)){
+    // Nur ein noch vorhandenes Loch dieses Tages zurücknehmen.
+    const ho=state.plot.ho;
+    for(const z of Object.keys(ho))if(ho[z]===k)delete ho[z];
+    e.b=0;
+    if(!e.n){e.n=SMPAY;xtBook(state,SMPAY,smLog(k));}
+  }
+}
+function xtFriends(s=AC.session){
+  if(!s?.handle)return [];
+  return (s.links||[]).filter(r=>r.accepted).map(r=>r.sender===s.uid?
+    {id:r.recipient,name:'@'+r.toName}:{id:r.sender,name:'@'+r.fromName});
+}
+const xtPeer=(s,id)=>xtFriends(s).find(f=>f.id===id);
+const xtClosed=r=>['close','ack'].includes(r.kind);
+const xtActive=r=>!xtClosed(r)&&r.kind!=='paid'&&r.day===today();
+const xtTurn=r=>!r.sent&&['ask','offer','bid','yes'].includes(r.kind)&&xtActive(r);
+const xtSame=(a,b)=>a.min===b.min&&a.cost===b.cost;
+const xtLocal=(doc,peer,buyer)=>doc?.rows?.find(r=>r.peer===peer&&r.buyer===buyer);
+// Eine Antwort muss genau die letzte Version bezeichnen. Die Richtung der
+// Nachricht kommt aus dem authentifizierten Absender, nicht aus dem Angebot.
+function xtCurrent(doc,inbox,peer,buyer){
+  const own=xtLocal(doc,peer,buyer),remote=inbox?.find(r=>r.buyer===buyer);
+  if(remote&&(!buyer&&remote.kind==='ask'&&(!own||remote.id!==own.id)
+      ||own&&remote.id===own.id&&remote.reply===own.rev&&remote.day===own.day&&remote.base===own.base)){
+    return {...remote,peer,sent:false};
+  }
+  return own?{...own,sent:true}:null;
+}
+function xtList(s=AC.session){
+  if(!s?.xt)return [];
+  return xtFriends(s).flatMap(f=>[true,false].map(buyer=>xtCurrent(s.xt,s.pics.get(f.id)?.xtIn,f.id,buyer)))
+    .filter(r=>r&&(r.day===today()||r.kind==='paid'));
+}
+function xtAllowed(last,kind,buyer,own){
+  if(kind==='ask')return buyer&&(!last||xtClosed(last)||last.day!==today()&&last.kind!=='paid');
+  if(!last)return false;
+  if(kind==='close')return xtActive(last);
+  if(last.sent)return false;
+  if(kind==='ack')return !buyer&&last.kind==='paid'&&['yes','offer'].includes(own?.kind)&&xtSame(own,last);
+  if(!xtActive(last))return false;
+  if(buyer){
+    if(kind==='bid')return ['offer','yes'].includes(last.kind);
+    return kind==='paid'&&(last.kind==='offer'||last.kind==='yes'&&own?.kind==='bid'&&xtSame(own,last));
+  }
+  return kind==='yes'?last.kind==='bid':kind==='offer'&&['ask','bid'].includes(last.kind);
+}
+function xtNext(state,doc,inbox,peer,name,cmd){
+  const {kind,buyer}=cmd,own=xtLocal(doc,peer,buyer),last=xtCurrent(doc,inbox,peer,buyer);
+  if(kind==='budget'){
+    if(!buyer||!last?.sent||last.rev!==cmd.rev||!xtActive(last)||!['ask','bid'].includes(last.kind))throw Error('stale');
+    return {...own,cap:Math.min(own.cap,xtFee(state))};
+  }
+  if((kind!=='ask'&&cmd.rev!==last?.rev)||!xtAllowed(last,kind,buyer,own))throw Error('stale');
+  const first=kind==='ask',edit=first||kind==='offer'||kind==='bid';
+  const base=first?xtLimit(today(),state):last.base;
+  const min=edit?cmd.min:last.min,cost=first?0:edit?cmd.cost:last.cost;
+  const cap=buyer&&edit?xtFee(state):last.cap;
+  if(!xtInt(min,1,1440-base)||kind!=='close'&&!xtInt(cost,0,cap))throw Error('amount');
+  if(first){
+    if(!xtInt(cmd.used,base,1440)||cmd.used<xtUsed(today(),state))throw Error('limit');
+    xtRecord(state,today(),cmd.used);
+  }
+  const trail=first?[]:[...last.trail,{kind:last.kind,min:last.min,cost:last.cost}].slice(-4);
+  const row={peer,buyer,day:first?today():last.day,id:first?crypto.randomUUID():last.id,
+    rev:crypto.randomUUID(),reply:first?'':last.sent?last.reply:last.rev,base,kind,min,cost,cap,trail};
+  if(kind==='paid')xtDebit(state,row,name);
+  if(kind==='ack')xtBook(state,cost,'Zusatzzeit für '+name+' · '+min+' Min');
+  return row;
+}
+// Der bestehende Freundeskanal ist für alle bestätigten Freunde lesbar.
+// Pro Empfänger wird deshalb nur ein verschlossener Umschlag veröffentlicht.
+// Der private Schlüssel liegt im eigenen PlayDo-Bereich, nie im Export.
+const xtCurve={name:'ECDH',namedCurve:'P-256'};
+const xtB64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+const xtBytes=str=>Uint8Array.from(atob(str),ch=>ch.charCodeAt(0));
+async function xtKey(doc,pub){
+  const api=crypto.subtle;
+  const priv=await api.importKey('jwk',doc.secret,xtCurve,false,['deriveKey']);
+  const other=await api.importKey('raw',xtBytes(pub),xtCurve,false,[]);
+  return api.deriveKey({name:'ECDH',public:other},priv,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+const xtCipher=(iv,from,to)=>({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(JSON.stringify(['PlayDo-Zeit',from,to]))});
+async function xtSeal(doc,uid,pub,row){
+  const {peer,buyer,day,id,rev,reply,base,kind,min,cost,cap,trail}=row;
+  const bytes=new TextEncoder().encode(JSON.stringify({buyer:!buyer,day,id,rev,reply,base,kind,min,cost,cap,trail}));
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const body=await crypto.subtle.encrypt(xtCipher(iv,uid,peer),await xtKey(doc,pub),bytes);
+  return xtB64(iv)+xtB64(body);
+}
+async function xtOpen(doc,uid,peer,wire){
+  if(!doc||typeof wire?.pub!=='string'||wire.pub.length!==88||!Array.isArray(wire.mail)||!wire.mail.length)return [];
+  const key=await xtKey(doc,wire.pub);
+  const rows=[];
+  for(const box of wire.mail.slice(0,40)){
+    if(typeof box!=='string'||box.length>2400)continue;
+    try{
+      const data=await crypto.subtle.decrypt(xtCipher(xtBytes(box.slice(0,16)),peer,uid),key,xtBytes(box.slice(16)));
+      const r=JSON.parse(new TextDecoder().decode(data));
+      if(typeof r.buyer!=='boolean'||!okDay(r.day)||![r.id,r.rev].every(v=>typeof v==='string'&&/^[a-f0-9-]{36}$/.test(v))
+        ||!xtInt(r.base,1,1439)||!xtInt(r.min,1,1440-r.base)||!xtInt(r.cap,0)||!xtInt(r.cost,0,['bid','close'].includes(r.kind)?Number.MAX_SAFE_INTEGER:r.cap)
+        ||!(r.buyer?['offer','yes','ack','close']:['ask','bid','paid','close']).includes(r.kind)
+        ||!Array.isArray(r.trail)||r.trail.some(a=>!xtInt(a?.min,1,1440)||!xtInt(a.cost,0)))continue;
+      rows.push(r);
+    }catch{ /* Für ein anderes Konto bestimmt. */ }
+  }
+  return rows;
+}
+function xtProjection(plot,doc){
+  if(!doc)return plot;
+  const value=JSON.parse(plot);
+  value.xt={pub:doc.pub,mail:doc.rows.map(r=>r.box)};
+  const result=JSON.stringify(value);
+  if(result.length>20000)throw Error('space');
+  return result;
+}
+// Grundstücksänderungen dürfen parallel bestätigte Zahlungen nicht überschreiben.
+function xtPublish(s,plot){
+  const {F,db}=AC.core,ref=F.doc(db,'friendPlots',s.uid);
+  if(!s.xtRef)return F.setDoc(ref,{plot});
+  return F.runTransaction(db,async tx=>{
+    const doc=(await tx.get(s.xtRef)).data();
+    if(!acCurrent(s))throw Error('stale');
+    tx.set(ref,{plot:xtProjection(plot,doc)});
+  });
+}
+async function xtReadPeer(s,nb,wire){
+  nb.xtWire=wire;
+  if(!s.xt)return;
+  try{
+    const rows=await xtOpen(s.xt,s.uid,nb.peer,wire);
+    if(!acCurrent(s)||s.pics.get(nb.peer)!==nb||wire!==nb.xtWire)return;
+    nb.xtIn=rows;
+    xtRefresh(s);
+  }catch{nb.xtIn=[];}
+}
+async function xtBoot(s){
+  if(s.xtRef||!s.handle||!crypto.subtle)return;
+  const {F,db}=AC.core;
+  s.xtRef=F.doc(db,'users',s.uid,'playdo','timeDeals');
+  const fail=()=>{if(acCurrent(s)){s.xtError=true;friendPublish(s);xtPaint(s);}};
+  s.off.push(F.onSnapshot(s.xtRef,{includeMetadataChanges:true},async snap=>{
+    if(!acCurrent(s)||snap.metadata.hasPendingWrites||snap.metadata.fromCache||AC.removing)return;
+    if(!snap.exists()){
+      try{
+        const pair=await crypto.subtle.generateKey(xtCurve,true,['deriveKey']);
+        const secret=await crypto.subtle.exportKey('jwk',pair.privateKey);
+        const pub=xtB64(await crypto.subtle.exportKey('raw',pair.publicKey));
+        await F.runTransaction(db,async tx=>{
+          const saved=await tx.get(s.xtRef);
+          if(acCurrent(s)&&!AC.removing&&!saved.exists())tx.set(s.xtRef,{secret,pub,rows:[]});
+        });
+      }catch{fail();}
+      return;
+    }
+    const init=!s.xt;
+    s.xt=snap.data();s.xtError=false;
+    if(init){
+      s.plotKey='';friendPublish(s);
+      for(const nb of s.pics.values())if(nb?.xtWire)xtReadPeer(s,nb,nb.xtWire);
+    }
+    xtRefresh(s);
+  },fail));
+  const wake=()=>xtRefresh(s);
+  window.addEventListener('online',wake);
+  const timer=setInterval(wake,30000);
+  s.off.push(()=>{clearInterval(timer);window.removeEventListener('online',wake);});
+}
+// Beide Seiten schreiben ausschließlich ihren eigenen Spielstand. Die Zahlung
+// und der Beleg werden gemeinsam gespeichert, die Gegenseite bucht gegen genau
+// dieses Angebot. Bei Wiederholung desselben Belegs passt die Version nicht mehr.
+async function xtTransfer(s,cmd){
+  const {F,db}=AC.core,uid=s.uid,peer=cmd.peer;
+  const mine=F.doc(db,'friendPlots',uid),theirs=F.doc(db,'friendPlots',peer);
+  const local=JSON.stringify(S),day=today(),base=AC.lastState;
+  return F.runTransaction(db,async tx=>{
+    const [saved,account,src,dst]=await Promise.all([tx.get(s.xtRef),tx.get(s.state),tx.get(mine),tx.get(theirs)]);
+    const doc=saved.data(),friend=xtPeer(s,peer);
+    if(!doc||!friend||account.data()?.state!==base||!dst.exists())throw Error('stale');
+    const wire=JSON.parse(dst.data().plot).xt;
+    if(!wire?.pub)throw Error('version');
+    const inbox=await xtOpen(doc,uid,peer,wire);
+    const state=JSON.parse(local);
+    const row=xtNext(state,doc,inbox,peer,friend.name,cmd);
+    row.box=await xtSeal(doc,uid,wire.pub,row);
+    const from=addD(day,-1);
+    doc.rows=doc.rows.filter(r=>{
+      if(r.peer===peer&&r.buyer===row.buyer)return false;
+      if(s.cityReady?.size===2&&!xtPeer(s,r.peer)&&r.kind!=='paid')return false;
+      if(r.day>=from)return true;
+      const incoming=s.pics.get(r.peer)?.xtIn;
+      if(!incoming)return true;
+      const latest=xtCurrent(doc,incoming,r.peer,r.buyer);
+      // Ein offener Zahlungsbeleg bleibt auch nach dem Tageswechsel gültig.
+      return latest.kind==='paid'||r.kind==='ack'&&incoming.some(v=>v.rev===r.reply);
+    });
+    if(doc.rows.length>=40)throw Error('space');
+    doc.rows.push(row);
+    if(!acCurrent(s)||AC.conflict||AC.removing||day!==today()||!xtPeer(s,peer)||JSON.stringify(S)!==local)throw Error('stale');
+    const plot=xtProjection(src.data()?.plot||friendPlot(),doc);
+    tx.set(s.xtRef,doc);tx.set(mine,{plot});
+    const after=JSON.stringify(state);
+    if(after!==local)tx.set(s.state,{state:after,v:1,updatedAt:F.serverTimestamp()});
+    return {row,doc,after:after!==local?after:null};
+  });
+}
+function xtIssue(e){
+  return ({coins:'Deine Taler reichen nicht mehr. Mach ein günstigeres Gegenangebot.',
+    limit:'Prüfe deinen aktuellen Tagesplan und die verbrauchten Minuten.',
+    amount:'Prüfe Minuten und Taler. Der Preis darf das Guthaben nicht übersteigen.',
+    stale:'Das Angebot oder der Spielstand hat sich geändert. Prüfe den aktuellen Stand.',
+    version:'Dein Freund muss zuerst die aktuelle PlayDo-Version öffnen.',
+    space:'Dein Postfach ist gerade voll. Schließe zuerst eine andere Verhandlung ab.',
+    sync:'Prüfe deine Verbindung und die Kontosynchronisierung.'})[e.message]||'Nicht bestätigt. Prüfe deine Verbindung und das aktuelle Angebot.';
+}
+async function xtSend(cmd,auto=false){
+  const s=AC.session;
+  if(!acCurrent(s)||!s.xt||s.xtBusy)return;
+  s.xtBusy=true;
+  const modal=g$('xt-modal');
+  if(modal)modal.querySelectorAll('button').forEach(b=>b.disabled=true);
+  let op=null,ok=false;
+  try{
+    if(!navigator.onLine||AC.conflict||AC.removing||!await acFlush(s)||!acCurrent(s)||s.writing)throw Error('sync');
+    op=s.writing=xtTransfer(s,cmd);
+    const {row,doc,after}=await op;
+    if(!acCurrent(s))return;
+    s.xt=doc;ok=true;
+    if(after&&!s.incoming)s.incoming=after;
+    if(!auto&&modal&&modal===g$('xt-modal'))closeDlg();
+    const name=xtPeer(s,cmd.peer)?.name||'Freund';
+    const msg={ask:'Anfrage gesendet.',bid:'Gegenangebot gesendet.',offer:'Angebot gesendet.',close:'Verhandlung beendet.',
+      yes:'Zugestimmt. Die Abrechnung erfolgt bei der nächsten Verbindung.',
+      paid:'Heute +'+row.min+' Min · '+(row.cost?row.cost+' Taler an '+name:'kostenlos')+'.',
+      ack:row.cost?'+'+row.cost+' Taler von '+name+'.':'Zusatzzeit freigegeben.'};
+    if(msg[cmd.kind])toast(msg[cmd.kind]);
+  }catch(e){
+    if(acCurrent(s)){
+      if(!auto){const alert=g$('xt-error');if(alert)alert.textContent=xtIssue(e);else toast(xtIssue(e));}
+      else s.xtRetry=Date.now()+15000;
+    }
+  }finally{
+    if(op&&s.writing===op)s.writing=null;
+    s.xtBusy=false;
+    if(acCurrent(s)){
+      if(op&&s.incoming){const raw=s.incoming;s.incoming='';acReceive(s,raw);}
+      if(s.dirty&&!AC.conflict)acTouch();
+      acSchedule(s);
+      if(modal?.isConnected)modal.querySelectorAll('button').forEach(b=>b.disabled=false);
+      if(ok)xtRefresh(s);else xtPaint(s);
+    }
+  }
+}
+function xtRefresh(s){
+  if(!acCurrent(s)||!s.xt)return;
+  xtPaint(s);
+  if(s.xtBusy||s.writing||AC.conflict||AC.removing||!navigator.onLine||Date.now()<s.xtRetry)return;
+  // Nur ein selbst verbindlich abgegebenes Gegenangebot darf automatisch
+  // bezahlt werden. Fremde Nachrichten allein reichen niemals aus.
+  for(const r of xtList(s)){
+    if(r.sent){
+      if(r.buyer&&xtActive(r)&&['ask','bid'].includes(r.kind)&&r.cap>xtFee())
+        return void xtSend({peer:r.peer,buyer:true,rev:r.rev,kind:'budget'},true);
+      continue;
+    }
+    const own=xtLocal(s.xt,r.peer,r.buyer);
+    if(!own||!xtSame(own,r)||own.rev!==r.reply)continue;
+    const cmd={peer:r.peer,buyer:r.buyer,rev:r.rev};
+    if(!r.buyer&&r.kind==='paid'&&['yes','offer'].includes(own.kind))return void xtSend({...cmd,kind:'ack'},true);
+    if(r.buyer&&r.kind==='yes'&&own.kind==='bid'&&r.cost<=xtFee()&&xtLimit(today())===r.base)
+      return void xtSend({...cmd,kind:'paid'},true);
+  }
+}
+// Social-Media-Zeit aushandeln. Nur die beiden Beteiligten sehen die Konditionen.
+const xtClock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>';
+const xtLabel={ask:'Anfrage',offer:'Angebot',bid:'Gegenangebot',yes:'Zugestimmt',paid:'Bezahlt',ack:'Vereinbart',close:'Beendet'};
+function xtTitle(r){
+  if(r.kind==='paid')return r.buyer?'Zeit freigegeben · Übertragung läuft':'Gutschrift ausstehend';
+  if(r.kind==='yes')return r.buyer?'Gegenangebot angenommen':'Warte auf Abrechnung';
+  if(xtClosed(r))return xtLabel[r.kind];
+  return xtLabel[r.kind]+(r.sent?' gesendet':' erhalten');
+}
+function xtButton(r,text='Öffnen'){
+  return '<button type="button" class="btn '+(xtTurn(r)?'pri':'ghost')+'" data-act="xt-view" data-rev="'+esc(r.rev)+'">'+text+'</button>';
+}
+function xtBanner(){
+  const rows=xtList().filter(xtTurn);
+  return rows.length?'<aside class="fr-inbox xt-banner">'+rows.map(r=>'<div><p>'+xtClock+'<span><b>Zusatzzeit · '+esc(xtPeer(AC.session,r.peer).name)+'</b> '+r.min+' Min'+(r.kind==='ask'?' angefragt':' für '+r.cost+' Taler')+'</span></p>'+xtButton(r,'Verhandeln')+'</div>').join('')+'</aside>':'';
+}
+function xtCard(){
+  const day=today(),p=xtLimit(day),extra=S.timePlans?.[day]?.extra||0,used=xtUsed(day),s=AC.session;
+  const rows=xtList().sort((a,b)=>Number(xtTurn(b))-Number(xtTurn(a)));
+  const friends=xtFriends(s),ready=!!s?.xt;
+  let hint=used>=p?'Dein Limit ist erreicht. Frag einen Freund nach mehr Zeit.':
+    (used?dur(used)+' gemeldet. ':'')+'Wenn du das Limit erreichst, kannst du hier deinen aktuellen Stand melden.';
+  if(!acSigned())hint='Melde dich an, um mit Freunden über zusätzliche Social-Media-Zeit zu verhandeln.';
+  else if(s?.xtError||!crypto.subtle)hint='Der private Austausch ist nicht verfügbar. Öffne PlayDo über HTTPS und prüfe deine Verbindung.';
+  else if(!friends.length)hint='Du kannst nur bestätigte Freunde um mehr Zeit bitten.';
+  else if(p>=1440)hint='Für heute ist keine weitere Zusatzzeit möglich.';
+  const label=!acSigned()?'Anmelden':!friends.length?'Zu Freunden':'Mehr Zeit anfragen';
+  return '<section class="card xt-card" id="xt-card"><div class="xt-head"><div class="xt-icon">'+xtClock+'</div><div><p class="kick">Social Media · heute</p>'+
+    '<h2>'+dur(p)+' erlaubt</h2></div>'+(extra?'<strong class="xt-plus">+'+extra+' Min</strong>':'')+'</div>'+
+    '<div class="xt-bottom"><p class="mute">'+hint+'</p><button type="button" class="btn pri" data-act="'+(!acSigned()?'acopen':!friends.length?'xt-friends':'xt-new')+'"'+
+    (friends.length&&(!ready||p>=1440)?' disabled':'')+'>'+label+'</button></div>'+
+    (rows.length?'<ul class="xt-list">'+rows.map(r=>'<li><div><b>'+esc(xtPeer(s,r.peer).name)+' · '+xtTitle(r)+'</b><span>'+r.min+' Min'+(r.kind==='ask'?'':' · '+r.cost+' Taler')+' '+(r.buyer?'für dich':'für deinen Freund')+'</span></div>'+xtButton(r)+'</li>').join('')+'</ul>':'')+
+    '<p class="small mute">Zusatzzeit gilt nur für deinen heutigen PlayDo-Tag. Dein Gerätelimit bleibt unverändert.</p></section>';
+}
+function xtPaint(s){
+  if(!acCurrent(s))return;
+  paintInbox();homeBadges();
+  const card=g$('xt-card');if(card)card.outerHTML=xtCard();
+  const box=g$('xt-modal');
+  if(!box||s.xtBusy)return;
+  if(box.dataset.owner!==s.uid){closeDlg();return;}
+  if(box.dataset.rev){
+    const row=xtList(s).find(r=>r.peer===box.dataset.peer&&String(r.buyer)===box.dataset.buyer);
+    if(!row){closeDlg();return;}
+    if(row.rev!==box.dataset.rev||row.cap!==+box.dataset.cap)xtDialog(row);
+  }
+}
+function xtBoard(r,name){
+  const who=r.buyer?'Du':name,other=r.buyer?name:'Du';
+  const face=(n,c)=>'<div class="xt-face '+c+'"><span aria-hidden="true">'+esc(n.replace('@','').slice(0,1).toUpperCase())+'</span><b>'+esc(n)+'</b></div>';
+  return '<div class="xt-board">'+face(who,'xt-left')+'<div class="xt-flow"><div>'+xtClock+'<b>+'+r.min+' Min</b></div><i></i>'+
+    (r.kind==='ask'?'<small>Preis offen</small>':'<div>'+COIN+'<b>'+r.cost+' Taler</b></div><i></i>')+'</div>'+face(other,'xt-right')+'</div>';
+}
+const xtField=(id,label,v,max,min)=>'<label>'+label+'<input id="xt-'+id+'" type="number" inputmode="numeric" step="1" min="'+min+'" max="'+max+'" value="'+v+'" required></label>';
+const xtBtn=(act,t,pri=false)=>'<button type="button" class="btn '+(pri?'pri':'ghost')+'" data-act="xt-'+act+'">'+t+'</button>';
+function xtDialog(r=null,edit=false){
+  const s=AC.session;if(!s?.xt)return;
+  const first=!r,buyer=first||r.buyer,p=first?xtLimit(today()):r.base,used=xtUsed(today()),max=1440-p;
+  const cap=buyer?xtFee():r.cap,friend=r&&xtPeer(s,r.peer);
+  const title=first?'Mehr Zeit anfragen':edit?'Gegenangebot machen':'Zusatzzeit verhandeln';
+  let html='<div id="xt-modal" data-owner="'+esc(s.uid)+'"'+(first?'':' data-peer="'+esc(r.peer)+'" data-buyer="'+buyer+'" data-rev="'+esc(r.rev)+'" data-cap="'+r.cap+'"')+'>'+
+    '<p class="kick">Social Media · '+(first?'Heute':xtTitle(r))+'</p><h2 id="dlg-h">'+title+'</h2>';
+  let buttons='';
+  if(first){
+    const peers=xtFriends(s).filter(f=>!xtList(s).some(t=>t.buyer&&t.peer===f.id&&(xtActive(t)||t.kind==='paid')));
+    html+='<p>Dein heutiges Limit liegt bei '+dur(p)+'. Trage die bisher genutzten Social-Media-Minuten vom Handy ein.</p>'+
+      '<label>Freund auswählen<select id="xt-peer">'+peers.map(f=>'<option value="'+esc(f.id)+'">'+esc(f.name)+'</option>').join('')+'</select></label>'+
+      '<div class="xt-fields">'+xtField('used','Genutzt (Min)',used||'',1440,Math.max(p,used))+xtField('min','Zusätzlich (Min)',Math.min(60,max),max,1)+'</div>'+
+      '<p class="small mute">Ab '+p+' genutzten Minuten kannst du anfragen. Trage am Abend wie gewohnt die Gesamtzeit ein.</p>'+
+      '<p class="xt-note">'+COIN+'<span>Dein Freund sieht dein Tageslimit, die gewünschten Minuten und dein Guthaben von <b>'+cap+' Talern</b>. Erst bei einer Einigung zahlst du.</span></p>';
+    if(!peers.length)html='<div id="xt-modal" data-owner="'+esc(s.uid)+'"><h2 id="dlg-h">Anfrage läuft</h2><p>Du hast bei allen verfügbaren Freunden schon eine offene Anfrage. Öffne sie unter „Handy“.</p>';
+    else buttons=xtBtn('ask','Anfrage senden',true);
+  }else{
+    const writing=xtTurn(r)&&(!buyer&&r.kind==='ask'||edit);
+    html+=xtBoard(writing?{...r,kind:'draft',cost:Math.min(cap,r.cost)}:r,friend.name);
+    const changed=(writing?[...r.trail,r]:r.trail).filter(t=>['ask','bid','offer'].includes(t.kind));
+    if(changed.length)html+='<ol class="xt-history">'+changed.map(t=>'<li><span>'+xtLabel[t.kind]+'</span> '+t.min+' Min'+(t.kind==='ask'?'':' · '+t.cost+' Taler')+'</li>').join('')+'</ol>';
+    if(writing){
+      html+='<div class="xt-fields">'+xtField('min','Zusätzlich (Min)',r.min,max,1)+xtField('cost','Preis (Taler)',Math.min(cap,r.cost),cap,0)+'</div>'+
+        '<p class="xt-note">'+COIN+'<span>Maximal <b>'+cap+' Taler</b> · 0 ist kostenlos. '+(buyer?'Stimmt dein Freund zu, zahlst du automatisch den angebotenen Preis.':'Du erhältst die Taler bei Einigung.')+'</span></p>';
+      buttons=xtBtn(buyer?'bid':'offer',buyer?'Verbindlich anbieten':r.kind==='ask'?'Angebot senden':'Gegenangebot senden',true);
+    }else if(xtTurn(r)){
+      if(buyer){
+        if(p!==xtLimit(today()))html+='<p>Dein Limit hat sich geändert. Bitte beende diese Verhandlung und frage neu an.</p>';
+        else{
+          html+='<p>Neuer Tagesplan <b>'+dur(p+r.min)+'</b> · Guthaben <b>'+cap+' Taler</b></p>';
+          if(cap<r.cost)html+='<p>Deine Taler reichen nicht mehr. Du kannst einen niedrigeren Preis anbieten.</p>';
+          else buttons=xtBtn('paid',r.cost?'Für '+r.cost+' Taler annehmen':'Kostenlos annehmen',true);
+          buttons+=xtBtn('counter','Gegenangebot');
+        }
+      }else{
+        if(r.cost>r.cap)html+='<p>Das Guthaben reicht nicht mehr. Mach ein günstigeres Gegenangebot.</p>';
+        else buttons=xtBtn('yes','Gegenangebot annehmen',true);
+        buttons+=xtBtn('counter','Gegenangebot');
+      }
+    }else if(xtActive(r))html+='<p>'+esc(friend.name)+' ist am Zug. Du kannst das Fenster schließen.</p>';
+    else if(r.kind==='ack')html+='<p>Abgeschlossen. '+(buyer?'Die Zusatzzeit gilt für diesen Tag.':r.cost?'Du hast '+r.cost+' Taler erhalten.':'Du hast die Zeit kostenlos freigegeben.')+'</p>';
+    else if(r.kind==='paid')html+='<p>Die Zeit ist freigegeben. Die Gutschrift erfolgt, sobald beide Konten synchronisiert sind.</p>';
+    if(xtActive(r))buttons+=xtBtn('close',r.sent?'Zurückziehen':'Ablehnen');
+  }
+  dlg(html+'<p class="xt-error" id="xt-error" role="alert"></p><div class="dacts">'+buttons+'<button type="button" class="btn ghost" data-act="close">Schließen</button></div></div>');
+}
+function xtPreview(){
+  g$('xt-error').textContent='';
+  const labels=document.querySelectorAll('#xt-modal .xt-flow b');
+  if(labels.length!==2)return;
+  for(const [i,id,unit] of [[0,'xt-min',' Min'],[1,'xt-cost',' Taler']]){
+    const input=g$(id);
+    if(input)labels[i].textContent=(input.validity.valid?input.valueAsNumber:'–')+unit;
+  }
+}
+function xtAction(b){
+  const act=b.dataset.act.slice(3),s=AC.session;
+  if(act==='friends'){goHaus();ui.hv='nb';render();return;}
+  if(!acCurrent(s)||!s.xt)return toast('Bitte melde dich erneut an.');
+  if(act==='new')return xtDialog();
+  const box=g$('xt-modal'),rev=act==='view'?b.dataset.rev:box?.dataset.rev;
+  const row=xtList().find(r=>r.rev===rev);
+  if(act!=='ask'&&!row)return toast('Diese Anfrage ist nicht mehr aktuell.');
+  if(act==='view'||act==='counter')return xtDialog(row,act==='counter');
+  if(!box||box.dataset.owner!==s.uid)return;
+  const peer=row?.peer||g$('xt-peer')?.value;
+  const error=text=>{g$('xt-error').textContent=text;};
+  if(!xtPeer(s,peer))return error('Wähle einen bestätigten Freund aus.');
+  const val=k=>g$('xt-'+k)?.valueAsNumber;
+  const min=val('min'),cost=val('cost'),used=val('used');
+  if(act==='ask'&&!xtInt(used,Math.max(xtLimit(today()),xtUsed(today())),1440))return error('Trage den aktuellen Stand ein. Dein Tageslimit muss erreicht sein.');
+  if(['ask','offer','bid'].includes(act)&&!xtInt(min,1,1440-(row?.base||xtLimit(today()))))return error('Wähle ganze Minuten bis maximal '+(1440-(row?.base||xtLimit(today())))+'.');
+  if(['offer','bid'].includes(act)&&!xtInt(cost,0,row.buyer?xtFee():row.cap))return error('Der Preis muss zwischen 0 und '+(row.buyer?xtFee():row.cap)+' Talern liegen.');
+  xtSend({peer,buyer:row?.buyer??true,kind:act,rev,min,cost,used});
 }
 // Bildschirmzeit aus einem Screenshot oder kopiertem Text übernehmen (v22, 2026-12-21). Ohne eigene App:
 // Das Bild wird im Browser mit Tesseract.js gelesen und nirgends hochgeladen. Nur die Texterkennung selbst kommt beim
@@ -19541,7 +20050,7 @@ function smHero() {
   const tx = !e ? (rq && !f.length ? 'Jetzt musst du den Tag nur noch eintragen.' : rq && f.length < 2 ? 'Erst mit beiden Seiten kannst du den Tag eintragen.' + (S.scr.since ? ' Sonst zählt er wie über dem Plan.' : '') : rq ? (S.scr.since ? 'Lade dafür heute noch zwei Screenshots hoch. Fehlt einer, zählt der Tag wie über dem Plan.' : 'Lade einmal am Tag zwei Screenshots hoch, einen von Instagram und einen von YouTube. Bis zu deinem Plan gibt es ' + SMPAY + ' Taler am Tag.') : S.scr.since ? 'Trag den Tag heute noch ein. Sonst zählt er wie über dem Plan.' : 'Trag einmal am Tag ein, was dein Handy anzeigt. Bis zu deinem Plan gibt es ' + SMPAY + ' Taler am Tag.') : (ap.length > 1 ? listDe(ap) + '. ' : '') + (e.n ? 'Dafür gab es ' + e.n + ' Taler.' : e.b ? 'Dafür hat ein Wildschwein ein Loch in deinen ' + lawnW() + ' gewühlt.' : '');
   const od = days.slice().sort(), go = od.length ? od.map((q, i) => '<button type="button" class="btn' + (i ? '' : ' pri" id="sm-go') + '" data-act="smgo" data-k="' + q + '">' + (q === t ? 'Heute' : 'Gestern') + ' eintragen</button>').join('')
     : '<span class="smok2">' + CHECK + 'Alles eingetragen.' + (scrE(t) || S.set.unplanned ? '' : ' Heute ab ' + hm(shutdown()) + ' Uhr.') + '</span>';
-  return '<section class="card smhero' + (!e ? ' offen' : scrOk(e) ? '' : ' over') + (nu ? ' grow' : '') + '"><div class="smring">' + smRing(e, 50, 12) + '<p>' + (e && !e.x ? smMin(e.m) + '<span>von ' + durK(e.p) + '</span>' : '<b class="q">?</b><span>Plan ' + durK(S.scr.plan) + '</span>') + '</p></div>' +
+  return '<section class="card smhero' + (!e ? ' offen' : scrOk(e) ? '' : ' over') + (nu ? ' grow' : '') + '"><div class="smring">' + smRing(e, 50, 12) + '<p>' + (e && !e.x ? smMin(e.m) + '<span>von ' + durK(e.p) + '</span>' : '<b class="q">?</b><span>Plan ' + durK(xtLimit(k)) + '</span>') + '</p></div>' +
     '<div class="smtx"><p class="kick">' + (k === t ? 'Heute' : 'Gestern') + ', ' + dLabel(k) + '</p><h2 id="sm-head" tabindex="-1">' + h + '</h2>' + (tx ? '<p class="mute">' + tx + '</p>' : '') + '</div>' +
     '<div class="smgo">' + (rq ? rqChips(k) : '') + go + smNeuB() + '</div>' + smWeek(days) + smNext() + '</section>';
 }
@@ -19583,7 +20092,7 @@ function smStay() {
 function smPlanBox() {
   const p = S.scr.plan, v = smLess(), n = Math.min(7, smRun().length), all = Object.values(S.scr.d), paid = all.reduce((s, e) => s + e.n, 0);
   return '<section class="card smplan"><div class="cbhead"><h2>Dein Plan</h2>' + whyBtn('w-screen') + '</div>' +
-    '<label for="sm-plan">Höchstens so viel Social Media am Tag</label><select id="sm-plan">' + SMPLANS.map(m => '<option value="' + m + '"' + (m === p ? ' selected' : '') + '>' + dur(m) + '</option>').join('') + '</select>' +
+    '<label for="sm-plan">Tagesplan für Social Media'+(S.timePlans?.[today()]?' (Änderung ab morgen)':'')+'</label><select id="sm-plan">' + SMPLANS.map(m => '<option value="' + m + '"' + (m === p ? ' selected' : '') + '>' + dur(m) + '</option>').join('') + '</select>' +
     (v ? '<div class="smrun">' + (n ? '<span class="kdots" aria-hidden="true">' + [...Array(7)].map((_, i) => '<i class="' + (i < n ? 'on' : 'na') + '"></i>').join('') + '</span>' : '') + '<p class="small mute">' + (n >= 7 ? 'Oben steht ein Vorschlag für den nächsten Schritt.' : n ? n + (n === 1 ? ' Tag' : ' Tage in Folge') + ' im Plan. Nach sieben schlägt dir das Tool ' + dur(v) + ' vor.' : 'Nach sieben Tagen in Folge im Plan schlägt dir das Tool ' + dur(v) + ' vor.') + '</p></div>' : '<p class="small mute">Das ist der kleinste Plan.</p>') +
     '<details class="smhelp" data-ui="smr"' + (ui.smr ? ' open' : '') + '><summary class="disc">Regeln</summary><ul class="smrules"><li><b>+' + SMPAY + ' Taler</b> für jeden Tag bis zu deinem Plan</li><li><b>Über dem Plan</b> kommt ein Wildschwein und wühlt ein Loch in deinen Rasen. Zuschütten kostet ' + FIXP + ' Taler, so viel, wie ein Tag im Plan bringt. Mehr als vier Löcher gräbt es nicht, und was du gebaut hast, bleibt heil.</li><li>Zu jedem Tag gehören <b>zwei Screenshots</b>: die Seite von Instagram und die Seite von YouTube. Du kannst sie nacheinander hochladen. Hast du eine App gar nicht geöffnet, tippe auf „Nicht benutzt“.</li><li><b>Fehlt eine Seite</b>, zählt der Tag wie über dem Plan. Zeit hast du bis zum Ende des nächsten Tages.</li><li>Ein neuer Plan gilt für die Tage, die du danach einträgst.</li></ul></details>' +
     (paid ? '<p class="small mute">Bisher ' + paid + ' Taler durch deinen Plan.</p>' : '') + '</section>';
@@ -19830,7 +20339,7 @@ function evResHtml() {
 function vHandy() {
   const bk = holes(S.plot), any = Object.keys(S.scr.d).length > 0;
   const dmg = bk.length ? '<section class="card dmgcard"><h2 id="sm-dmg" tabindex="-1">Ein Wildschwein ist im Garten</h2><div class="dmgg"><div>' + boScene() + '<p>' + (bk.length === 1 ? 'Es bleibt, bis das Loch zu ist.' : 'Es bleibt, bis alle Löcher zu sind.') + '</p></div><div class="items">' + bk.map(holeRow).join('') + '<p><button type="button" class="btn" data-v="haus">Zum Grundstück</button></p></div></div></section>' : '';
-  return smHero() + evCard() + dmg + '<div class="smcols"><div class="smcol">' + (any ? smBox() + smCmpBox() : smPlanBox()) + '</div><div class="smcol">' + (any ? smAppBox() + smPlanBox() : '') + smWhBox() + '</div></div>';
+  return smHero() + xtCard() + evCard() + dmg + '<div class="smcols"><div class="smcol">' + (any ? smBox() + smCmpBox() : smPlanBox()) + '</div><div class="smcol">' + (any ? smAppBox() + smPlanBox() : '') + smWhBox() + '</div></div>';
 }
 // Kalender-Ansicht (v23): Monat, Termine des gewählten Tages, Formular, nächste Termine
 const CALI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>';
@@ -20934,6 +21443,7 @@ function bind() {
     // Aktion im kleinen Fenster unter dem Zeitstrahl: erst schließen, dann ausführen
     const wb = ui.dq && act === 'why' ? ui.qBack : '', inEv = !!b.closest('#ev');
     if ((ui.tq || ui.q || ui.dq) && b.closest('#dlg') && ['why', 'start', 'end', 'done', 'undone', 'pull', 'pp', 'edit', 'del', 'goto', 'caldel', 'calskip', 'calgo', 'sl'].includes(act)) closeDlg();
+    if(act.startsWith('xt-')){xtAction(b);return;}
     if(act.startsWith('ics-')){icsAction(b);return;}
     if(act==='visit'){visitOpen(b);return;}
     if(act.startsWith('fr-')){friendAction(b);return;}
@@ -21265,6 +21775,7 @@ function bind() {
     else if (act === 'import') importJson(document.getElementById('s-io').value);
   });
   document.addEventListener('input', e => {
+    if(e.target.closest('#xt-modal')){xtPreview();return;}
     if (e.target.id === 'kg-m' || e.target.id === 'kg-g') { kgRegler(e.target); return; }
     const t = e.target; if (t.type === 'range') rgSet(t);
     if (t.dataset.f === 'why') { const x = S.tasks.find(k => k.id === t.closest('[data-id]').dataset.id); if (x) { x.why = t.value; save(); } }

@@ -18,7 +18,7 @@ function normScr(o) {
     const e = src[k]; if (!e || typeof e !== 'object') return;
     const miss = e.x === 1 || e.x === true, m = Math.round(+e.m), t = e.t == null || e.t === '' ? null : Math.round(+e.t);
     if (!miss && (!isFinite(m) || m < 0 || m > 1440)) return;
-    d[k] = {m: miss ? null : m, t: !miss && t != null && isFinite(t) && t >= 0 && t <= 1440 ? t : null, p: SMPLANS.includes(+e.p) ? +e.p : 60, n: !miss && +e.n === SMPAY ? SMPAY : 0, b: e.b ? 1 : 0};
+    d[k] = {m: miss ? null : m, t: !miss && t != null && isFinite(t) && t >= 0 && t <= 1440 ? t : null, p: SMPLANS.includes(+e.p) || (xtInt(+e.p,1,1440)&&o.timePlans?.[k]?.extra&&xtLimit(k,o)===+e.p) ? +e.p : 60, n: !miss && +e.n === SMPAY ? SMPAY : 0, b: e.b ? 1 : 0};
     if (miss) d[k].x = 1;
     const a = miss ? null : normApps(e.a); if (a) d[k].a = a;
   });
@@ -101,7 +101,7 @@ function scrMiss() {
       continue;
     }
     const b = dig(k); n += b;
-    sc.d[k] = {m: null, t: null, p: sc.plan, n: 0, b, x: 1};
+    sc.d[k] = {m: null, t: null, p: xtLimit(k), n: 0, b, x: 1};
     miss.push(k); one = f.length === 1 ? rqNm(f[0]) : '';
   }
   if (!miss.length && !auto.length) return false;
@@ -112,7 +112,7 @@ function scrMiss() {
 const smLog = k => 'Social Media unter Plan am ' + dLabel(k);
 // Eintrag für einen Tag: bis zum Plan gibt es Taler, darüber kommt das Wildschwein
 function scrPut(k, m, tt, ap) {
-  const p = S.scr.plan, e = {m, t: tt, p, n: 0, b: 0}, a = normApps(ap);
+  const p = xtLimit(k), e = {m, t: tt, p, n: 0, b: 0}, a = normApps(ap);
   if (a) e.a = a;
   if (m <= p) { e.n = SMPAY; earn(SMPAY, smLog(k)); } else e.b = dig(k);
   return S.scr.d[k] = e;

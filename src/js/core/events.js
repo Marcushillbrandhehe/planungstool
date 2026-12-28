@@ -23,6 +23,7 @@ function bind() {
     // Aktion im kleinen Fenster unter dem Zeitstrahl: erst schließen, dann ausführen
     const wb = ui.dq && act === 'why' ? ui.qBack : '', inEv = !!b.closest('#ev');
     if ((ui.tq || ui.q || ui.dq) && b.closest('#dlg') && ['why', 'start', 'end', 'done', 'undone', 'pull', 'pp', 'edit', 'del', 'goto', 'caldel', 'calskip', 'calgo', 'sl'].includes(act)) closeDlg();
+    if(act.startsWith('xt-')){xtAction(b);return;}
     if(act.startsWith('ics-')){icsAction(b);return;}
     if(act==='visit'){visitOpen(b);return;}
     if(act.startsWith('fr-')){friendAction(b);return;}
@@ -354,6 +355,7 @@ function bind() {
     else if (act === 'import') importJson(document.getElementById('s-io').value);
   });
   document.addEventListener('input', e => {
+    if(e.target.closest('#xt-modal')){xtPreview();return;}
     if (e.target.id === 'kg-m' || e.target.id === 'kg-g') { kgRegler(e.target); return; }
     const t = e.target; if (t.type === 'range') rgSet(t);
     if (t.dataset.f === 'why') { const x = S.tasks.find(k => k.id === t.closest('[data-id]').dataset.id); if (x) { x.why = t.value; save(); } }

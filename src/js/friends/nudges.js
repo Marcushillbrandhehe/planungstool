@@ -72,7 +72,7 @@ function paintInbox() {
   const el = g$('friend-inbox');
   if (!el) return;
   const messages = unreadPokes();
-  const html = stBanner() + inviteBanner() + (messages.length ? '<aside class="fr-inbox"><div>'+messages.map(p=>'<p>'+(p.night?NMOON:FLAME)+'<span>'+esc(p.body)+(p.d===today()?'':' (gestern)')+'</span></p>').join('')+'</div><button type="button" class="btn ghost" data-act="fr-read">Gelesen</button></aside>' : '');
+  const html = xtBanner() + stBanner() + inviteBanner() + (messages.length ? '<aside class="fr-inbox"><div>'+messages.map(p=>'<p>'+(p.night?NMOON:FLAME)+'<span>'+esc(p.body)+(p.d===today()?'':' (gestern)')+'</span></p>').join('')+'</div><button type="button" class="btn ghost" data-act="fr-read">Gelesen</button></aside>' : '');
   if (el.innerHTML !== html) el.innerHTML = html;
 }
 async function notifyPoke(body,tag) {
