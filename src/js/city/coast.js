@@ -205,6 +205,10 @@ function portHall(q,paint,animate){
   }
   s+=gL('M-65 -89Q-41 -63 -13 -78C15 -98 42 -102 64 -72',silver,1.55)+gL('M'+row(1),'#497f9d',3)+gL('M'+row(1),silver,1.9)+
     gL('M'+row(.958),n?'#ffda88':'#ddfdff',.82);
+  // Eingang an der Freitreppe. Die Tür öffnet sich für die Konzertgäste.
+  s+=portAt(-33,-2,gP('M-5 -10L5 -6V4L-5 0Z','#1d3148')+
+    '<g class="port-door" data-color="'+(n?'#ffcd72':'#458ca3')+'">'+gP('M-5 -10L5 -6V4L-5 0Z',n?'#ffcd72':'#458ca3')+
+    gL('M0 -8V2M-5 -10L5 -6',glow,.75)+'</g>'+gL('M-6 0v-10l12 4v10',silver,.85));
   // Umlaufende Terrasse mit Lichtpunkten und Wasserspiegelung.
   for(let i=0;i<15;i++){
     const t=i*Math.PI/14;if(i===10||i===11)continue;
@@ -215,33 +219,13 @@ function portHall(q,paint,animate){
   return portAt(202,-78,s);
 }
 function portFerry(motion,q){
-  // Ein gemeinsamer Fahrplan für Boot, Kielwasser und beide Fahrgastgruppen.
-  const clock=' dur="22s" repeatCount="indefinite"';
-  const move=(times,values)=>motion?'<animateTransform attributeName="transform" type="translate" keyTimes="'+times+'" values="'+values+'"'+clock+'/>':'';
-  const trip='0;.12;.21;.30;.4;.61;.71;.8;.9;1';
-  const positions='73 -41;73 -41;88 -28;107 -27;132 -45;132 -45;107 -27;88 -28;73 -41;73 -41';
-  function person(i){
-    const c=['#e74f38','#ffd655','#295ba3','#b2468c'][i];
-    return gL('M-1 -3L-2 0M1 -3L2 0','#263857',1.4)+gR(-2.2,-8,4.4,6,c,' rx="2"')+
-      gC(0,-10,2.2,i%2?'#b46947':'#ffce99')+gP('M-2.5 -10q0 -5 5 -1l-2 -1Z','#463141');
-  }
-  let walkers='',aboard='';
-  for(let i=0;i<4;i++){
-    const a=73+(i-1.5)*5,b=132+(i-1.5)*5;
-    const dock=(8+i*3)+' '+(-18-i*2),hall=(161+i*3)+' '+(-77+i);
-    const path=[dock,(49+i*4)+' -54',a+' -45',b+' -49',(141+i*3)+' -58',hall,hall,(141+i*3)+' -58',b+' -49',a+' -45',(49+i*4)+' -54',dock].join(';');
-    if(motion)walkers+='<g>'+move('0;.06;.12;.4;.45;.5;.51;.56;.61;.9;.95;1',path)+
-      '<animate attributeName="opacity" calcMode="discrete" keyTimes="0;.12;.4;.61;.9;1" values="1;0;1;0;1;1"'+clock+'/>'+person(i)+'</g>';
-    aboard+=portAt((i-1.5)*5,-4,person(i));
-  }
   const boat=gE(0,2,21,5,'#155979',gO(.5))+gP('M-18 -6L19 -7 14 1Q0 6 -14 1Z','#103f66')+
     gP('M-19 -7L19 -8 16 -3Q0 1 -17 -3Z','#fff6da')+gL('M-16 -2Q0 1 16 -3','#ed5343',1.7)+
-    '<g>'+(motion?'<animate attributeName="opacity" calcMode="discrete" keyTimes="0;.12;.4;.61;.9;1" values="0;1;0;1;0;0"'+clock+'/>':'')+aboard+'</g>'+
+    '<g class="port-seats"></g>'+
     gR(-13,-16,26,2.4,'#ffb22e',' rx="1.2"')+gL('M-11 -7v-8M0 -7v-8M11 -7v-8','#fff5da',1.15)+
     gP('M-14 -16L-9 -19H11L14 -16Z','#fff5e3')+gL('M3 -19v-6','#354354',1)+gP('M3 -26l7 2 -7 2Z','#ee4937')+
     gC(-13,-5,2.7,'#e94d36')+gC(-13,-5,1.3,'#fff')+gC(13,-6,1.5,q.lit?'#fff793':'#fff');
   const foam=gL('M-14 3q-9 4 -19 0m18 2q-10 5 -14 3M-15 0l-11 -1','#d5ffff',1.4);
-  return '<g transform="translate(103 -28)">'+move(trip,positions)+
-    (motion?'<g><animate attributeName="opacity" values="0;0;1;1;0;0;1;1;0;0" keyTimes="'+trip+'"'+clock+'/>'+
-      '<animateTransform attributeName="transform" type="scale" calcMode="discrete" values="1 1;-1 1;1 1" keyTimes="0;.5;1"'+clock+'/>'+foam+'</g>':'')+boat+'</g>'+walkers;
+  return '<g class="port-boat" transform="translate('+(motion?'73 -41':'103 -28')+')">'+
+    '<g class="port-wake" opacity="0">'+foam+'</g>'+boat+'</g>';
 }

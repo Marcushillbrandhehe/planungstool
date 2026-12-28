@@ -1,0 +1,206 @@
+// Ein gemeinsamer Fahrplan für Fußwege, Anleger, Überfahrt und Konzert.
+// Alle Positionen sind relativ zum Steg, auch auf einer erweiterten Karte.
+let portTrip=null;
+const tripDistance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function tripPath(points){
+  const stops=[{point:points[0],at:0}];
+  for(const point of points.slice(1)){
+    const last=stops.at(-1),d=tripDistance(point,last.point);
+    if(d>.01)stops.push({point,at:last.at+d});
+  }
+  return {stops,length:stops.at(-1).at};
+}
+function tripPoint(path,d){
+  const a=path.stops;
+  let lo=0,hi=a.length-1;
+  while(hi-lo>1){
+    const mid=(lo+hi)>>1;
+    if(a[mid].at<=d)lo=mid;else hi=mid;
+  }
+  const p=a[lo],q=a[hi],t=Math.max(0,Math.min(1,(d-p.at)/(q.at-p.at||1)));
+  return [p.point[0]+(q.point[0]-p.point[0])*t,p.point[1]+(q.point[1]-p.point[1])*t,p.point[2]];
+}
+// Von der Strandzufahrt rückwärts über die Grenzen der Grundstücke suchen.
+// Gehwege und Straßen bevorzugen, mehrfeldrige Gebäude und Kanäle aussparen.
+function tripRoutes(board){
+  const occ=stOcc(board.p),n=STN+1,gate=STN/2-1;
+  const cost=new Float64Array(n*n).fill(Infinity),next=new Int32Array(n*n).fill(-1);
+  const front=new Int32Array(n*n).fill(-1),queue=[gate],pending=new Set(queue);
+  cost[gate]=0;
+  for(let head=0;head<queue.length;head++){
+    const u=queue[head],x=u%n,y=Math.floor(u/n);
+    pending.delete(u);
+    for(const [dx,dy] of STDI){
+      const a=x+dx,b=y+dy,v=b*n+a;
+      if(a<0||b<0||a>=n||b>=n||cost[v]<=cost[u]+1)continue;
+      const X=Math.min(x,a),Y=Math.min(y,b);
+      const left=(X-Math.abs(dy))+','+(Y-Math.abs(dx)),right=X+','+Y;
+      if(occ[left]&&occ[left]===occ[right])continue;
+      const l=board.t[left],r=board.t[right];
+      if(l==='k'&&r==='k')continue;
+      const road=stRd(l)||stRd(r);
+      const score=cost[u]+(road?1:1.55)+(next[u]>=0&&next[u]-u!==u-v ? .32 : 0);
+      if(score>=cost[v])continue;
+      cost[v]=score;next[v]=u;front[v]=(occ[left]||0)-1;
+      if(!pending.has(v)){pending.add(v);queue.push(v);}
+    }
+  }
+  const [ax,ay]=portAnchor();
+  const project=(x,y,i)=>[stX(x,y)-ax,stY(x,y)-ay,i];
+  const routes=[],sites=[];
+  board.p.forEach(([id,x,y,r],i)=>{
+    const it=stIt(id);
+    if(!it.hof&&it.g!=='wohnen')return;
+    const [door,depth]=it.hof?[112,118]:({efh:[45,68],reihe:[86,72],wg:[99,70],alt:[50,80],hoch:[50,86]})[id]||[50,80];
+    const flip=r&1,local=(a,b)=>project(x*100+(flip?b:a),y*100+(flip?a:b),i);
+    const points=[local(door,depth),local(door,it.h*100)];
+    const base=flip?y*n+x+it.h:(y+it.h)*n+x,step=flip?n:1;
+    let u=base,best=Infinity;
+    for(let j=0;j<=it.w;j++){
+      const v=base+step*j,d=cost[v]+Math.abs(j-door/100);
+      if(d<best){best=d;u=v;}
+    }
+    if(!Number.isFinite(best))return;
+    while(u>=0){
+      points.push(project((u%n)*100,Math.floor(u/n)*100,front[u]));
+      u=next[u];
+    }
+    points.push([-81,48],[-72,51],[-60,45],[-38,23],[-16,9],[-6,1],[2,-12]);
+    const built=!it.hof||stP(board.p[i]).own.walls;
+    (built?routes:sites).push(tripPath(points));
+  });
+  return routes.length?routes:sites;
+}
+function tripPerson(i){
+  const coat=['#f1573b','#f5b62a','#2976ce','#ab4c99'][i],skin=['#f6b579','#985535','#edb78a','#c58054'][i];
+  return gE(0,.15,3.8,1.3,'#102b40',gO(.23))+
+    '<g stroke="#203452" stroke-width="1.45" stroke-linecap="round"><path d="M-.7 -4L-1 0"/><path d="M.7 -4L1 0"/></g>'+
+    '<g>'+gL('M-2 -8l-1 4M2 -8l1 4',skin,1.45)+gR(-2.2,-8.6,4.4,5.8,coat,' rx="1.7"')+
+    gC(0,-10.3,2.38,skin)+gP('M-2.5 -9Q-3 -13 0 -13Q2 -13 2.6 -11L.2 -11L-1 -9Z',['#573d30','#282134','#8a5329','#34252c'][i])+
+    (i===3?gC(-1.6,-12.5,1.3,'#34252c'):'')+'</g>';
+}
+function tripGroup(parent,content){
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.setAttribute('class','port-guest');g.setAttribute('pointer-events','none');
+  g.innerHTML=content;parent.appendChild(g);return g;
+}
+function tripSchedule(o){
+  const paths=o.routes,count=paths.length;
+  const homes=o.people.map((_,i)=>paths[(o.round*4+i)%count]);
+  homes.sort((a,b)=>b.length-a.length);
+  const longest=homes[0].length;
+  const speed=Math.max(31,longest/19);
+  const meet=longest/speed+2.7;
+  o.people.forEach((p,i)=>{
+    p.city=homes[i];
+    p.pier=tripPath([[2,-12],[21,-30],[46,-55],[57,-60],[68,-54],[65.5+5*i,-45]]);
+    p.island=tripPath([[124.5+5*i,-49],[138,-55],[147,-57],[156,-63],[161,-69],[166,-73],[169,-78]]);
+    p.start=meet-p.city.length/speed-(3-i)*.64;
+  });
+  o.speed=speed;
+  o.sail=meet+3.9;
+  o.land=o.sail+4.4;
+  o.encore=o.land+7.5;
+  o.back=o.encore+4.7;
+  o.dock=o.back+4.4;
+  o.end=o.dock+4.8+longest/speed+1.6;
+}
+function tripKick(){
+  const root=stLay('st-bd'),boat=root?.querySelector('.port-boat'),street=stLay('st-tr');
+  document.querySelectorAll('#gsstage .stw:not(.gsold) .port-guest').forEach(e=>e.remove());
+  if(!boat||!street||!portOpen()||portLevel()!==3||gsCalm()){portTrip=null;return;}
+  const board=stBoard(),key=JSON.stringify([cityActive()?.owner,board.z,board.t,board.p.map(e=>[...e.slice(0,4),!!(stIt(e[0]).hof&&stP(e).own.walls)])]);
+  const prev=portTrip?.key===key?portTrip:null;
+  const routes=prev?.routes||tripRoutes(board);
+  if(!routes.length){portTrip=null;return;}
+  const people=Array.from({length:4},(_,i)=>{
+    const el=tripGroup(street,tripPerson(i)),legs=el.children[1];
+    return {el,legs,body:el.children[2]};
+  });
+  const o=portTrip={key,routes,people,street,boat,seats:boat.querySelector('.port-seats'),
+    foam:boat.querySelector('.port-wake'),door:root.querySelector('.port-door'),
+    shapes:new Map(),time:prev?.time||0,round:prev?.round||0,follow:prev?.follow||false};
+  document.querySelectorAll('#gsstage .stw:not(.gsold) .sto').forEach(g=>o.shapes.set(+g.dataset.i,g));
+  tripSchedule(o);tripTick(0);
+}
+function tripPlace(o,p,pos,walk,ride=false,visible=true){
+  const [x,y,front]=pos,[ax,ay]=portAnchor(),el=p.el;
+  const shape=o.shapes.get(front);
+  const target=ride?o.seats:shape?.parentNode||o.street;
+  if(el.parentNode!==target||p.front!==front){
+    if(shape)shape.after(el);else target.appendChild(el);
+    p.front=front;
+  }
+  if(walk&&Math.abs(x-p.x)>.02)p.facing=x<p.x?-1:1;
+  p.x=x;p.y=y;
+  el.style.visibility=visible?'':'hidden';
+  if(!visible)return;
+  const step=walk?Math.sin(o.time*14+p.start):0;
+  const localX=ride?x-o.bx:x+ax,localY=ride?y-o.by:y+ay;
+  el.setAttribute('transform','translate('+gn(localX)+' '+gn(localY)+')');
+  p.body.setAttribute('transform','translate(0 '+gn(-.65*Math.abs(step))+') scale('+(ride?1:p.facing||1)+' 1)');
+  p.body.firstChild.setAttribute('transform','rotate('+gn(-11*step)+' 0 -7)');
+  p.legs.firstChild.setAttribute('transform','rotate('+gn(25*step)+' 0 -4)');
+  p.legs.lastChild.setAttribute('transform','rotate('+gn(-25*step)+' 0 -4)');
+}
+function tripPassenger(o,p,i){
+  const t=o.time,walk=p.city.length/o.speed,arrive=p.start+walk,off=o.land+.55*i;
+  const leave=o.encore+.55*i,home=o.dock+.55*i;
+  const go=(path,start,s,reverse=false)=>{
+    const u=Math.max(0,Math.min(1,(t-start)/s));
+    tripPlace(o,p,tripPoint(path,path.length*(reverse?1-u:u)),true);
+  };
+  const sit=()=>tripPlace(o,p,[o.bx-7.5+5*i,o.by-4],false,true);
+  const inside=(path,at)=>tripPlace(o,p,tripPoint(path,at),false,false,false);
+  if(t<p.start)inside(p.city,0);
+  else if(t<arrive)go(p.city,p.start,walk);
+  else if(t<arrive+3.3)go(p.pier,arrive,3.3);
+  else if(t<off)sit();
+  else if(t<off+2.55)go(p.island,off,2.55);
+  else if(t<leave)inside(p.island,p.island.length);
+  else if(t<leave+2.55)go(p.island,leave,2.55,true);
+  else if(t<home)sit();
+  else if(t<home+3.3)go(p.pier,home,3.3,true);
+  else if(t<home+3.3+walk)go(p.city,home+3.3,walk,true);
+  else inside(p.city,0);
+}
+function tripTick(dt){
+  const o=portTrip;
+  if(!o?.boat.isConnected)return;
+  o.time+=dt;
+  if(o.time>=o.end){
+    o.time=0;o.follow=false;o.round++;tripSchedule(o);
+  }
+  const t=o.time,returning=t>=o.back;
+  const u=Math.max(0,Math.min(1,(t-(returning?o.back:o.sail))/4.4));
+  const k=.5-.5*Math.cos(Math.PI*u),f=returning?1-k:k;
+  o.bx=73+59*f;o.by=-41-4*f+15*Math.sin(Math.PI*f)+.46*Math.sin(t*3);
+  o.boat.setAttribute('transform','translate('+gn(o.bx)+' '+gn(o.by)+')');
+  o.foam.setAttribute('opacity',gn(Math.sin(Math.PI*u)));
+  o.foam.setAttribute('transform',returning?'scale(-1 1)':'scale(1)');
+  o.door.setAttribute('transform','translate('+((t>o.land+1.6&&t<o.land+4.5)||(t>o.encore-.3&&t<o.encore+2.2)?-6:0)+' 0)');
+  const show=t>o.land+4&&t<o.encore;
+  o.door.firstElementChild.setAttribute('fill',show?'#ffcd72':o.door.dataset.color);
+  o.people.forEach((p,i)=>tripPassenger(o,p,i));
+  if(o.follow)tripCamera(o,dt);
+}
+function tripCamera(o,dt){
+  const v=stVw();if(!v)return;
+  const p=v.p,[ax,ay]=portAnchor(),leader=o.people[0];
+  const x=v.W/2+(STO[0]+ax+leader.x-STV[0]/2)*v.u-p.clientWidth/2;
+  const lift=42*Math.max(0,Math.min(1,(leader.x-101)/62));
+  const y=v.H/2+(STO[1]+ay+leader.y-lift-STV[1]/2)*v.u-p.clientHeight/2;
+  const amount=dt?1-Math.exp(-7*dt):1;
+  p.scrollLeft+=(x-p.scrollLeft)*amount;p.scrollTop+=(y-p.scrollTop)*amount;
+}
+function tripWatch(){
+  closeDlg();
+  if(!portTrip||!stNow()||gsCalm())return;
+  stCancelZoom();cancelAnimationFrame(sroll);
+  const v=stVw();
+  if(!v)return;
+  const k=Math.max(1.3,Math.min(2.35,v.p.clientWidth/246,v.p.clientHeight/172)*stK()/v.u);
+  stSetScale({k,x:0,y:0});
+  portTrip.follow=true;portTrip.time=0;tripTick(0);
+}
+function tripRelease(){if(portTrip)portTrip.follow=false;}

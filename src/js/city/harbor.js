@@ -26,7 +26,8 @@ function portDialog(){
     '<svg class="port-picture" aria-hidden="true" viewBox="-58 -186 352 256">'+portScene(stQ0(gsK(),gsSea()),'preview')+'</svg>'+
     '<p>'+(open?p.info:'Der Hafen öffnet nach zwei Käufen von „Mehr Fläche“. Du hast '+portExpansions()+' von 2 Erweiterungen gekauft. Fläche für neue Mitglieder zählt separat.')+'</p>'+
     (open&&p.price?'<p class="small">'+(need>0?'Dir fehlen noch '+tsd(need)+' Freundschaftstaler.':'Stadtkasse · '+tsd(stBalance())+' Freundschaftstaler')+'</p>':'')+
-    '<div class="dacts">'+buy+'<button class="btn ghost" data-act="close">Zur Karte</button></div>');
+    (level===3&&open&&!gsCalm()&&portTrip?'<p class="small">Folge den Bewohnern von zu Hause zum Konzert und zurück. Ziehe die Karte, um die Kamerafahrt zu beenden.</p>':'')+
+    '<div class="dacts">'+buy+(level===3&&open&&!gsCalm()&&portTrip?'<button class="btn pri" data-act="c-concert">Ausflug begleiten</button>':'')+'<button class="btn ghost" data-act="close">Zur Karte</button></div>');
 }
 function portBuy(level){
   const step=PORT[level];
@@ -52,6 +53,7 @@ function portFocus(){
   render();
 }
 function portVisit(){
+  tripRelease();
   if(ui.fs&&ui.fso)fsShop(false);
   if(portOpen())portFocus();
   portDialog();

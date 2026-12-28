@@ -76,6 +76,7 @@ function stFit() {
 const stStartZoom=()=>Math.max(innerWidth<700?1.85:1.32,STV[0]/880);
 const stLupe = () => Math.max(1.9, 1.9 * STV[0] / 820 * (innerWidth < 700 ? 1 : 0.62)); // ein Feld bleibt auch auf einer großen Karte gut zu treffen
 function stZoom(){
+  tripRelease();
   const v=stVw();if(!v)return;
   const p=v.p,k=(stZoomJob?.k??stK())>1.001?1:stLupe(),f=k/stK();
   stZoomTo(p,k,(p.scrollLeft+p.clientWidth/2)*f-p.clientWidth/2,

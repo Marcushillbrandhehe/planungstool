@@ -109,10 +109,10 @@ function vkTiefe(T) { // wer weiter vorn fährt, liegt im Bild vorn
 function stKick() {
   cancelAnimationFrame(stRaf); stRaf = 0; if (!stNow() || document.hidden) return; const tr = stLay('st-tr'), bo = stLay('st-bo'); if (!tr || !bo || !stQ) return; stBeleb(); const K = stKit(stQ.q, 0), kk = stQ.q.k + stQ.q.se;
   stSim.forEach(v => { if (v.kk !== kk) { v.kk = kk; v.b = stFahr(v.a, v.c, K).map(s => gsTint(s, stQ.q.k)); if (v.a === 's' && stQ.q.lit) v.b = v.b.map(s => s + gE(0, 0, 13, 7, 'url(#hg-stg)', gO(0.75))); } v.ax = -1; v.el = document.createElementNS('http://www.w3.org/2000/svg', 'g'); (v.a === 'k' ? bo : tr).appendChild(v.el); stSetzF(v); });
-  seeKick(); kiKick(); heKick(); lbKick(); if (gsCalm() || !stLebt()) return; stLast = 0; stRaf = requestAnimationFrame(stLauf);
+  seeKick(); kiKick(); heKick(); lbKick(); tripKick(); if (gsCalm() || !stLebt()) return; stLast = 0; stRaf = requestAnimationFrame(stLauf);
 }
-const stLebt = () => { const e = stSim.length ? stSim[0].el : (Object.values(seeL)[0] || Object.values(kiL)[0] || Object.values(heL)[0] || Object.values(lbL)[0] || {}).g; return !!e && e.isConnected; };
+const stLebt = () => { const e = stSim.length ? stSim[0].el : (Object.values(seeL)[0] || Object.values(kiL)[0] || Object.values(heL)[0] || Object.values(lbL)[0] || {}).g; return !!portTrip?.boat.isConnected || (!!e && e.isConnected); };
 function stLauf(t) {
   stRaf = 0; if (!stNow() || document.hidden || !stLebt()) return; stRaf = requestAnimationFrame(stLauf); if (spz || stStil) { stLast = t; return; } if (stLast && t - stLast < 30) return; const dt = stLast ? Math.min(0.12, (t - stLast) / 1000) : 0; stLast = t;
-  vkTakt(dt); stSim.forEach(v => { if (vkIst(v)) return; v.t += v.v * dt; if (v.t >= 1) { v.x += STDI[v.d][0]; v.y += STDI[v.d][1]; v.t -= 1; const back = (v.d + 2) % 4, w = stWohin(v.a, v.x, v.y), l = w.filter(i => i !== back); v.o = v.d; v.d = l.length ? l[Math.floor(Math.random() * l.length)] : w.length ? back : v.d; if (!w.length) { v.x -= STDI[v.o][0]; v.y -= STDI[v.o][1]; v.d = (v.o + 2) % 4; } } stSetzF(v); }); seeTakt(dt); kiTakt(dt); heTakt(dt); lbTakt(dt);
+  vkTakt(dt); stSim.forEach(v => { if (vkIst(v)) return; v.t += v.v * dt; if (v.t >= 1) { v.x += STDI[v.d][0]; v.y += STDI[v.d][1]; v.t -= 1; const back = (v.d + 2) % 4, w = stWohin(v.a, v.x, v.y), l = w.filter(i => i !== back); v.o = v.d; v.d = l.length ? l[Math.floor(Math.random() * l.length)] : w.length ? back : v.d; if (!w.length) { v.x -= STDI[v.o][0]; v.y -= STDI[v.o][1]; v.d = (v.o + 2) % 4; } } stSetzF(v); }); seeTakt(dt); kiTakt(dt); heTakt(dt); lbTakt(dt); tripTick(dt);
 }

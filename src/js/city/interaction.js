@@ -25,7 +25,7 @@ function stWach() {
 function stPz(e) { // true: Die Geste gehört hierher, die anderen Funktionen lassen sie in Ruhe
   if (e.pointerType !== 'touch') return false; const id = e.pointerId;
   if (e.type === 'pointerdown') {
-    if (e.isPrimary) { stCancelZoom();SPT.clear(); if (spz) stPzAus(); } cancelAnimationFrame(sroll);
+    if (e.isPrimary) { tripRelease();stCancelZoom();SPT.clear(); if (spz) stPzAus(); } cancelAnimationFrame(sroll);
     if (!stNow() || !(e.target instanceof Element) || !e.target.closest(SPT.size ? '#gsstage,#toast' : '#gspan,#toast')) return false;
     SPT.set(id, [e.clientX, e.clientY]); if (SPT.size === 2) stPzAn(); return SPT.size > 1;
   }
@@ -82,7 +82,7 @@ function stWheel(e){
   const p=V.p,rot=inRotd(),rect=p.getBoundingClientRect();
   const x=rot?e.clientY-rect.top:e.clientX-rect.left,y=rot?rect.right-e.clientX:e.clientY-rect.top;
   const gesture=e.type!=='wheel';
-  e.preventDefault();cancelAnimationFrame(sroll);
+  tripRelease();e.preventDefault();cancelAnimationFrame(sroll);
   if(e.type==='gesturestart'){stGestureScale=e.scale||1;return;}
   if(e.type==='gestureend'){stGestureScale=0;return;}
   if(!gesture && stGestureScale)return;
@@ -122,7 +122,7 @@ function stDown(e) {
   stNoCl = false; if (sdr) stStop(); if (!stNow() || e.button || !(e.target instanceof Element) || e.target.id !== 'stpad' || !document.getElementById('ov').hidden) return; const f = stZu(e.clientX, e.clientY), t = e.pointerType === 'touch', a = {id: e.pointerId, t, sx: e.clientX, sy: e.clientY, f, on: false}; if (ui.sck) { ui.sck = 0; stNeu(); }
   if (ui.sb) { if (!stIn(f)) return; sdr = Object.assign(a, {m: 'l', a: stInt(f), l: [stInt(f)]}); stLinZ(); return; }
   if (ui.sg) { sdr = Object.assign(a, {m: 'g', x: ui.sg.x, y: ui.sg.y}); return; }
-  stCancelZoom();cancelAnimationFrame(sroll);
+  tripRelease();stCancelZoom();cancelAnimationFrame(sroll);
   const V = stVw(); if (V && (V.p.scrollWidth > V.p.clientWidth + 1 || V.p.scrollHeight > V.p.clientHeight + 1)) sdr = Object.assign(a, {m: 'p', p: V.p, sl: V.p.scrollLeft, st: V.p.scrollTop, h: []});
 }
 function stLinZ() {
@@ -172,6 +172,7 @@ function stKeyd(e) {
 }
 function stAct(act, b, e) {
   const it = b.dataset.it;
+  if(act==='c-concert')return tripWatch();
   if(act==='c-port')return portVisit();
   if(act==='c-port-buy')return portBuy(Number(b.dataset.level));
   if(act==='c-history')return cityHistory();
