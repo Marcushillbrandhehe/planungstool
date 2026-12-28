@@ -27,8 +27,8 @@ function cityPublish(s){
     let data;
     if(prev)data=cityLoad(prev,host);
     else{
-      const {p,t,n,z,own,l,e,pop,districts}=S.st;
-      const board=JSON.parse(JSON.stringify({v:2,g:1,pa:1,n,p,t,z,own,l,e,pop,districts}));
+      const {p,t,n,z,own,l,e,pop,districts,port}=S.st;
+      const board=JSON.parse(JSON.stringify({v:2,g:1,pa:1,n,p,t,z,own,l,e,pop,districts,port}));
       data={board,people,money:{...income},earned:{...income},history:[]};
     }
     const b=data.board,left={};
@@ -105,14 +105,18 @@ async function cityOpen(owner,seat,focusPeer){
     try{data=cityDisplay(cityLoad(doc,owner),owner,s);}catch{return fail();}
     const first=!v.data;
     if(!first&&!stNow()){cityExit();return;}
+    const pos=ui.sxy, prev=v.data?.board;
     v.version=doc.version;v.data=data;
     cityReset();
     if(first){
       view=S.tab='haus';ui.hv='st';ui.vo=false;ui.arr=false;ui.in='';ui.gs='';ui.inA='st';
-      ui.sz=(data.board.z||STN0)>17;
+      stMass();ui.sz=true;ui.szk=stStartZoom();
       if(focusPeer){ui.sp=data.board.p.findIndex(e=>e[0]==='nb:user:'+focusPeer);ui.szf=1;}
     }
-    stMass();render();
+    stMass();
+    if(!first)ui.sxy=pos;
+    if(!first && portOpen() && (prev.z||STN0)<=STN0+2*(prev.districts||0))portFocus();
+    else render();
     if(first)inFoc('#sth');
     if(self && doc.ops.length>30){s.cityKey='';cityPublish(s);}
   },fail);

@@ -3449,6 +3449,24 @@ html.gsfs .toast{top:66px;bottom:auto}
 .stbe svg{width:18px;height:18px;color:var(--mute)}
 @media(max-width:699px){.stmood{left:8px;top:64px;min-height:30px;padding:2px 9px 2px 6px;gap:7px;font-size:13px}.stmood svg{width:17px;height:17px}.stmood span + span{padding-left:7px}}
 @media(max-width:560px){.gscard.stc:not(.fs) .ststf.zehn i{width:6px;height:12px}.gscard.stc:not(.fs) .ststf.zehn span{gap:2px}.gscard.stc:not(.fs) .ststf.zehn{font-size:13px;margin-right:34px}.gscard.stc:not(.fs) .stbuy .gsbt:has(.zehn){flex-wrap:wrap}}
+
+/* Die Karte bewegt sich mit der Hand, Bauwerkzeuge bleiben explizit. */
+.stc .gspan,.stc .stpad{touch-action:none;user-select:none;-webkit-user-select:none}
+.stc.iz .stpad:not(.tool,.hit){cursor:grab}
+.dragging .stc.iz .stpad:not(.tool){cursor:grabbing}
+.port-tile .gsth{display:grid;place-items:center;background:linear-gradient(155deg,#d9f9ff,#6ed7e4);color:#14557d;border-radius:12px}
+.port-tile .gsth svg{width:58%;height:58%}
+.port-picture{display:block;width:100%;max-height:30svh;margin:12px 0;border-radius:16px;background:#a5cd8a}
+
+[data-act=c-port-buy] .coin{width:21px;height:21px;vertical-align:middle}
+@media(max-width:699px){
+  .gscard.stc:not(.fs) .gsctl.inctl{max-width:215px;bottom:8px;align-content:flex-start;gap:5px}
+  .gscard.stc:not(.fs) .inctl .gssea{position:absolute;bottom:0;right:0}
+}
+@media(max-width:359px){
+  .gscard.stc:not(.fs) .gsctl.inctl{max-width:170px;gap:3px}
+  .gscard.stc:not(.fs) .inctl .nightbtn{width:31px}
+}
 /* v41: Startseite mit Haus, einer großen Aufgabe, kurzem Tag und schlanker Liste */
 .hero,.hi,.hnext,.dstrip,.tabs .pi,.tabs .mbtn,.brand{display:none}
 .top.home{padding:0;background:#fff}
@@ -12269,6 +12287,12 @@ function cityReduce(data,owner,op){
       if(plan.kauf)b.own[target]=stOwn(target)+plan.kauf;
       for(const [k,,v] of plan.ch){if(v)b.t[k]=v;else delete b.t[k];}
       what=(target==='x'?'Wege entfernt':it.n+' gebaut')+' · '+stFeld(plan.ch.length);
+    }else if(kind==='port'){
+      const step=PORT[portLevel()];
+      cityRequire(portOpen() && target===portLevel() && step.price,'Der Hafen hat sich geändert. Öffne ihn erneut.');
+      pay(step.price);
+      b.port=target+1;
+      what=step.done;
     }else if(kind==='land'){
       cityRequire(target===STN && STN<stLimit());
       pay(stLandP());
@@ -12393,8 +12417,8 @@ function cityPublish(s){
     let data;
     if(prev)data=cityLoad(prev,host);
     else{
-      const {p,t,n,z,own,l,e,pop,districts}=S.st;
-      const board=JSON.parse(JSON.stringify({v:2,g:1,pa:1,n,p,t,z,own,l,e,pop,districts}));
+      const {p,t,n,z,own,l,e,pop,districts,port}=S.st;
+      const board=JSON.parse(JSON.stringify({v:2,g:1,pa:1,n,p,t,z,own,l,e,pop,districts,port}));
       data={board,people,money:{...income},earned:{...income},history:[]};
     }
     const b=data.board,left={};
@@ -12471,14 +12495,18 @@ async function cityOpen(owner,seat,focusPeer){
     try{data=cityDisplay(cityLoad(doc,owner),owner,s);}catch{return fail();}
     const first=!v.data;
     if(!first&&!stNow()){cityExit();return;}
+    const pos=ui.sxy, prev=v.data?.board;
     v.version=doc.version;v.data=data;
     cityReset();
     if(first){
       view=S.tab='haus';ui.hv='st';ui.vo=false;ui.arr=false;ui.in='';ui.gs='';ui.inA='st';
-      ui.sz=(data.board.z||STN0)>17;
+      stMass();ui.sz=true;ui.szk=stStartZoom();
       if(focusPeer){ui.sp=data.board.p.findIndex(e=>e[0]==='nb:user:'+focusPeer);ui.szf=1;}
     }
-    stMass();render();
+    stMass();
+    if(!first)ui.sxy=pos;
+    if(!first && portOpen() && (prev.z||STN0)<=STN0+2*(prev.districts||0))portFocus();
+    else render();
     if(first)inFoc('#sth');
     if(self && doc.ops.length>30){s.cityKey='';cityPublish(s);}
   },fail);
@@ -12900,14 +12928,14 @@ const stLandK = () => { const da = STN < stLimit(), p = stLandP(), sh = p > stBa
 function stLandDlg() {
   const m = STN + 2, p = stLandP(), sh = p - stBalance(), x = v => tsd(Math.round(v * v / STN0 / STN0 * 10) / 10);
   if (STN >= stLimit()) { dlg('<p class="kick">' + esc(stBoard().n) + '</p><h2 id="dlg-h">Mehr geht nicht</h2><p>Deine Stadt hat ' + STN + ' mal ' + STN + ' Felder. Das ist die aktuelle Grenze. Bei einem neuen Mitglied wächst sie mit.</p><div class="dacts"><button type="button" class="btn pri" data-act="close">Zur Stadt</button></div>'); return; }
-  dlg('<p class="kick">' + esc(stBoard().n) + '</p><h2 id="dlg-h">Mehr Fläche kaufen</h2><p>Rund um die Stadt kommen <b>' + stLandN() + ' Felder</b> dazu. Aus ' + STN + ' mal ' + STN + ' werden ' + m + ' mal ' + m + ' Felder, das ist ' + x(m) + '-mal so viel wie am Anfang.</p><p class="mute small">Du kannst bis auf ' + stLimit() + ' × ' + stLimit() + ' Felder ausbauen. Was schon steht, bleibt an seinem Platz.' + (sh > 0 ? ' <b>Dir fehlen noch ' + tsd(sh) + ' Freundschaftstaler.</b>' : '') + '</p><div class="dacts"><button type="button" class="btn pri" data-act="c-landk"' + (sh > 0 ? ' disabled' : '') + '>Für ' + tsd(p) + ' Freundschaftstaler kaufen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>');
+  dlg('<p class="kick">' + esc(stBoard().n) + '</p><h2 id="dlg-h">Mehr Fläche kaufen</h2><p>'+(portOpen()?'':'Mit diesem Ausbau erreichst du den Hafen. ')+'Rund um die Stadt kommen <b>' + stLandN() + ' Felder</b> dazu. Aus ' + STN + ' mal ' + STN + ' werden ' + m + ' mal ' + m + ' Felder, das ist ' + x(m) + '-mal so viel wie am Anfang.</p><p class="mute small">Du kannst bis auf ' + stLimit() + ' × ' + stLimit() + ' Felder ausbauen. Was schon steht, bleibt an seinem Platz.' + (sh > 0 ? ' <b>Dir fehlen noch ' + tsd(sh) + ' Freundschaftstaler.</b>' : '') + '</p><div class="dacts"><button type="button" class="btn pri" data-act="c-landk"' + (sh > 0 ? ' disabled' : '') + '>Für ' + tsd(p) + ' Freundschaftstaler kaufen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>');
 }
 function stLand() {
   if(cityShared())return citySend('land',STN);
-  const p = stLandP(); closeDlg(); if (STN >= stLimit() || stBalance() < p) return; const vor = JSON.stringify(stBoard()), tor = stRd(stAt(STN - 1, STAUS)), was = 'Mehr Fläche, ' + (STN + 2) + ' mal ' + (STN + 2); stClear(); ui.sc = null; ui.sck = 0; stSim = [];
+  const unlock=!portOpen(),p = stLandP(); closeDlg(); if (STN >= stLimit() || stBalance() < p) return; const vor = JSON.stringify(stBoard()), tor = stRd(stAt(STN - 1, STAUS)), was = 'Mehr Fläche, ' + (STN + 2) + ' mal ' + (STN + 2); stClear(); ui.sc = null; ui.sck = 0; stSim = [];
   const t = {}; Object.entries(stBoard().t).forEach(([k, c]) => { const [x, y] = k.split(',').map(Number); t[(x + 1) + ',' + (y + 1)] = c; }); stBoard().t = t; stBoard().p.forEach(e => { e[1]++; e[2]++; }); stBoard().z = STN + 2; stMass();
   if (tor === 's' || tor === 'f') { stBoard().t[(STN - 1) + ',' + STAUS] = 's'; stBoard().own.s = stOwn('s') + 1; } // die Landstraße schließt wieder an
-  stBook(-p, was); ui.sxy = null; const nach = JSON.stringify(stBoard()); save(); render(); inFoc('[data-act=c-land]');
+  stBook(-p, was); ui.sxy = null; const nach = JSON.stringify(stBoard()); save(); if(unlock)portFocus();else {render();inFoc('[data-act=c-land]');}
   toast('Deine Stadt hat jetzt ' + STN + ' mal ' + STN + ' Felder.', 'Rückgängig', () => { if (JSON.stringify(stBoard()) !== nach) { toast('Inzwischen hat sich die Stadt verändert.'); return; } S.st = JSON.parse(vor); stMass(); stClear(); stSim = []; ui.sxy = null; stRefund(p, was); save(); render(); });
 }
 // --- Stand: S.st = {v 2, n Ortsname, t Wege je Feld ('x,y' zu s Straße, f Fahrradstraße, w Fußweg, k Kanal, ks kf kw Brücke über den Kanal),
@@ -12918,7 +12946,9 @@ const STNAME = 'PlayDorf', STWEG = ['s', 'f', 'w', 'k'], STCOD = ['s', 'f', 'w',
 const stGr = z => { STN = z || STN0; STAUS = 7 + (STN - STN0) / 2; STMAX = STN; STTMAX = STN * STN * 2; };
 function stMass() { // Bildausschnitt: Rand um die Karte und Platz über hohen Türmen, immer im selben Seitenverhältnis
   stGr(stBoard().z); const hoch = Math.max(0, ...stBoard().p.filter(e => stLv(e) > 2 || stIt(e[0]).te != null).map(e => stZ(e[0], stLv(e)) * SC + 14 - 92 - (e[1] + e[2] + 1) * 17.6)), H = STN * 35.2 + 107.6 + hoch, k = Math.max((STN * 64 + 52) / 820, H / 530);
-  STV = [820 * k, 530 * k]; STO = [STV[0] / 2, (STV[1] - H) / 2 + hoch + 92];
+  // Am Nordostrand bleibt Platz für Insel und Leuchtturm.
+  const top=Math.max(0,273-8.8*STN-hoch),right=Math.max(0,343-16*STN);
+  STV = [820*k+right,530*k+top]; STO = [410*k,(530*k-H)/2+hoch+92+top];
 }
 const stMx = it => (STU[it.id] ? STU[it.id].t.length : 0); // so oft lässt es sich verbessern
 const stRd = c => (c && c !== 'k' ? c.slice(-1) : ''), stKa = c => !!c && c[0] === 'k', stAt = (x, y) => stBoard().t[x + ',' + y] || '';
@@ -12939,6 +12969,7 @@ function normSt(o,cityMembers=null) {
   normFriendMoney(o);
   const ob = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), hop = (q, k) => Object.prototype.hasOwnProperty.call(q, k), h = paWandel(o, ob(o.st)), n = {v: 2, n: stName(typeof h.n === 'string' ? h.n : '') || STNAME, t: {}, p: [], own: {}, g: h.g ? 1 : 0, pa: 1}, c = {}, occ = {}, lg = {}, alt = h.v !== 2, lz = (v, id) => { v = Math.max(0, Math.floor(+v || 0)); return id === 'hoch' ? Math.min(10, alt ? Math.min(2, v) * 2 : v) : Math.min(id === 'rat' ? PAN - 1 : 2, v); }, zz = Math.floor(+h.z || 0); // bis v39 hatte das Hochhaus nur zwei Ausbauten
   stReadLinks(h,n);
+  if(Number.isInteger(h.port)&&h.port>=1&&h.port<=3)n.port=h.port;
   if (zz > STN0) n.z = Math.min(STNX + 2*n.districts, zz - zz % 2); stGr(n.z);
   Object.entries(ob(h.own)).forEach(([k, v]) => { const z = Math.min(STWEG.includes(k) ? STTMAX : STMAX, Math.floor(+v || 0)); if (hop(STM, k) && z > 0) n.own[k] = z; }); n.own.rat = 1;
   const nim = (k, m) => { c[k] = (c[k] || 0) + 1; if (c[k] <= m) return true; c[k]--; return false; };
@@ -13030,6 +13061,236 @@ function stNetz(q) {
   return [wa, rd];
 }
 const STBAUM = [[-60, 180, 1.1], [-150, 420, 1.2, 1], [-90, 660, 1], [-190, 900, 1.2], [-80, 1080, 1.1, 1], [160, -80, 1.1, 1], [400, -160, 1.2], [640, -70, 1], [860, -170, 1.2, 1], [1080, -80, 1.1], [1330, 180, 1.1], [1420, 420, 1.2, 1], [1300, 980, 1.1], [1390, 1120, 1.2, 1], [120, 1300, 1.1], [420, 1380, 1.2, 1], [700, 1290, 1], [940, 1390, 1.2], [1180, 1310, 1, 1], [-260, 200, 1.2], [200, -300, 1.2, 1], [700, -330, 1.1], [1250, -260, 1.2], [1600, 300, 1.2], [1620, 1050, 1.1, 1], [300, 1600, 1.2], [900, 1620, 1.2, 1], [-330, 620, 1.1, 1], [-300, 1150, 1.2], [-420, 380, 1.2], [420, -480, 1.2], [1820, 520, 1.2, 1], [560, 1820, 1.2]];
+// Die Küste folgt der nordöstlichen Stadtgrenze. Ein neuer Wohnplatz
+// vergrößert die Karte ebenfalls, zählt aber nicht als gekaufter Ausbau.
+const portOpen=()=>STN>STN0+2*(stBoard().districts||0);
+const portLevel=()=>stBoard().port||0;
+const PORT=[
+  {name:'Alter Steg',action:'Hafen reparieren',done:'Hafen repariert',price:120,
+    info:'Ersetze die morschen Planken und richte den Anleger wieder her.'},
+  {name:'Anleger',action:'Fährhafen ausbauen',done:'Fährhafen ausgebaut',price:240,
+    info:'Baue ein Fährhaus und einen Leuchtturm. Danach kannst du vor der Küste eine Konzertinsel anlegen.'},
+  {name:'Fährhafen',action:'Philharmonie bauen',done:'Inselphilharmonie gebaut',price:500,
+    info:'Schütte eine Insel auf und baue die Philharmonie. Eine Fähre bringt deine Bewohner zum Konzert und wieder zurück.'},
+  {name:'Inselphilharmonie',info:'Die Fähre pendelt zwischen dem Fährhaus und der Konzertinsel. Abends leuchtet die gläserne Wellenfront.'}
+];
+const portAnchor=()=>[16*STN,8.8*STN];
+const portIcon=()=>LI('<circle cx="12" cy="5" r="2.6"/><path d="M12 8v13M7 11h10M3 15c1 4 5 6 9 6s8-2 9-6M3 18v-4l4 1m10 0 4-1v4"/>');
+function portTile(){
+  const p=PORT[portLevel()];
+  return '<button type="button" class="gstile port-tile" data-act="c-port"><span class="gsth">'+portIcon()+'</span><b>Hafen</b><span class="gst">'+(portOpen()?p.name:'Mehr Fläche')+'</span></button>';
+}
+function portDialog(){
+  const level=portLevel(),p=PORT[level],need=p.price-stBalance(),open=portOpen();
+  const buy=!open?'<button class="btn pri" data-act="c-land">Stadt erweitern</button>':
+    p.price?'<button class="btn pri" data-act="c-port-buy" data-level="'+level+'"'+(need>0?' disabled':'')+'>'+p.action+' · '+tsd(p.price)+' '+STDAY+'</button>':'';
+  dlg('<p class="kick">Hafen · '+esc(stBoard().n)+'</p><h2 id="dlg-h">'+p.name+'</h2>'+
+    '<svg class="port-picture" aria-hidden="true" viewBox="-58 -186 352 256">'+portScene(stQ0(gsK(),gsSea()),'preview')+'</svg>'+
+    '<p>'+(open?p.info:'Der Weg zum alten Steg ist noch gesperrt. Kaufe einmal „Mehr Fläche“, um den Hafen zu erreichen.')+'</p>'+
+    (open&&p.price?'<p class="small">'+(need>0?'Dir fehlen noch '+tsd(need)+' Freundschaftstaler.':'Stadtkasse · '+tsd(stBalance())+' Freundschaftstaler')+'</p>':'')+
+    '<div class="dacts">'+buy+'<button class="btn ghost" data-act="close">Zur Karte</button></div>');
+}
+function portBuy(level){
+  const step=PORT[level];
+  if(!portOpen()||!step?.price||portLevel()!==level)return portDialog();
+  if(cityShared())return citySend('port',level);
+  if(stBalance()<step.price)return portDialog();
+  stBook(-step.price,step.done);
+  stBoard().port=level+1;
+  closeDlg();save();portFocus();toast(step.done+'.');
+}
+function portHit(f){
+  if(!f)return false;
+  const [a,b]=portAnchor(),x=stX(f[0]*100,f[1]*100)-a,y=stY(f[0]*100,f[1]*100)-b;
+  return (x>-26&&x<94&&y<Math.min(7,.55*x)&&y>-103) ||
+    (portLevel()>=2&&x>117&&x<290&&y>-191&&y<-34);
+}
+function portFocus(){
+  if(!portOpen())return;
+  stClear();if(ui.fs)fsShop(false);
+  ui.sz=true;ui.sxy=null;ui.portFocus=true;
+  const v=stVw();
+  if(v)ui.szk=Math.max(1.3,Math.min(v.p.clientWidth/373,v.p.clientHeight/310)*stK()/v.u);
+  render();
+}
+function portVisit(){
+  if(ui.fs&&ui.fso)fsShop(false);
+  if(portOpen())portFocus();
+  portDialog();
+}
+function portLayer(q){
+  const [a,b]=portAnchor();
+  return '<g transform="translate('+gn(a)+' '+gn(b)+')">'+portScene(q,'map')+'</g>';
+}
+// Projektion in Bildkoordinaten, relativ zum Fuß des Stegs.
+const portAt=(x,y,s,k=1)=>'<g transform="translate('+gn(x)+' '+gn(y)+') scale('+k+')">'+s+'</g>';
+function portScene(q,key){
+  const level=portLevel(),d=portAnchor()[0],lit=q.lit,animate=!gsCalm()&&key==='map',r=gRnd(822);
+  const grad=(id,colors,x=0,y=1)=>'<linearGradient id="port-'+key+id+'" x2="'+x+'" y2="'+y+'">'+
+    colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>';
+  const paint=id=>'url(#port-'+key+id+')';
+  let s='<defs>'+grad('sea',lit?['#132957','#24528a','#328492']:['#126cb5','#1eaccd','#41cacc'],.35,.9)+
+    grad('glass',lit?['#1f3567','#4959a0','#cd89a1','#fbd79c']:['#2674a4','#62b9d1','#b9eff0','#4489aa'],.24,1)+
+    grad('roof',lit?['#fff2d6','#b6dafe','#789fcf']:['#ffffff','#e3f7fc','#89bbce'],.15,1)+'</defs>';
+  // Auslaufende Landzunge, trockenes und nasses Sandband, zwei Schaumkanten.
+  const shore='M'+gn(-d+36)+' -6000 L'+gn(-d+42)+' '+gn(-.55*d-280)+' C'+gn(-d+80)+' '+gn(-.55*d-207)+' '+gn(-d-24)+' '+gn(-.55*d-192)+' '+gn(-d+5)+' '+gn(-.55*d-85)+' Q'+gn(-d+5)+' '+gn(-.55*d-20)+' '+gn(-d+76)+' '+gn(-.55*d+20)+
+    ' C-101 -75 -36 -16 -4 -13 C54 -8 75 37 151 56 S253 134 342 156 L12000 6550 V-6000Z';
+  s+=gsTint(gP(shore,'#d7bd85')+gP(shore,'#ffe2a1',' transform="translate(2 -4)"')+
+    gP(shore,'#e6bb76',' transform="translate(6 -25)"')+gP(shore,'#fff5d5',' transform="translate(8 -30)"'),q.k);
+  const sea='M'+gn(-d+55)+' -6000 L'+gn(-d+61)+' '+gn(-.55*d-280)+' C'+gn(-d+99)+' '+gn(-.55*d-207)+' '+gn(-d-5)+' '+gn(-.55*d-192)+' '+gn(-d+24)+' '+gn(-.55*d-100)+' Q'+gn(-d+22)+' '+gn(-.55*d-45)+' '+gn(-d+75)+' '+gn(-.55*d-16)+
+    ' C-98 -112 -43 -50 -3 -48 C70 -44 86 13 154 20 S253 102 342 120 L12000 6510 V-6000Z';
+  s+=gP(sea,lit?'#4b98ac':'#8de6d7')+gP(sea,lit?'#306f97':'#43c9cf',' transform="translate(9 -14)"')+
+    '<defs><linearGradient gradientUnits="userSpaceOnUse" id="port-'+key+'deep" href="#port-'+key+'sea" x1="180" y1="-240" x2="95" y2="0"/></defs>'+
+    gP(sea,paint('deep'),' transform="translate(18 -35)"');
+  for(let i=0;i<3;i++){
+    s+='<g opacity=".65" transform="translate('+(5*i)+' '+(-i*11)+')">'+
+      (animate?'<animateTransform attributeName="transform" type="translate" values="6 -10;0 2;6 -10" dur="6s" begin="-'+(i*2)+'s" additive="sum" repeatCount="indefinite"/>':'')+
+      gL(sea,'#efffff',i?1.1:2.1,' stroke-dasharray="'+(i?'14 9 23 5 4 8':'33 2 21 3')+'"')+'</g>';
+  }
+  let ripple='';
+  for(let i=0;i<Math.max(145,STN*6);i++){
+    const x=-d+52+r()*(d+Math.max(460,d*1.6)),y=.55*x-54-r()*Math.max(280,d*1.4);
+    if(y<-.55*d-120||x>d*1.6+200)continue;
+    ripple+='M'+gn(x)+' '+gn(y)+'q3 1 5 0t'+gn(2+r()*9)+' 0';
+  }
+  s+='<g opacity=".45">'+gL(ripple,'#bbfaff',1.25)+(animate?'<animate attributeName="opacity" values=".25;.75;.25" dur="4s" repeatCount="indefinite"/>':'')+'</g>';
+  let sand='';
+  for(let i=0;i<74;i++){
+    const x=-d+72+r()*(d+240),y=.55*x-21-r()*12;
+    sand+=gE(x,y,1+r()*1.7,.7,i%3?'#fff1c0':'#ddac67');
+  }
+  for(const [x,y,col] of [[-72,-60,'#ef6854'],[-110,-80,'#159f9f'],[101,27,'#ed7052'],[133,41,'#178bce']]){
+    sand+=portAt(x,y,gE(-3,1,11,4,'#a8754a',gO(.35))+gP('M3 3l6 -4 10 5 -6 4Z','#fff7db')+
+      gL('M7 3l7 3',col,3)+gL('M0 0v-13','#995b40',1.5)+gE(0,-12,11,5,'#fff7dd')+
+      gP('M-11 -12Q-9 -18 0 -18L-4 -7Q-9 -8 -11 -12M0 -18Q10 -17 11 -12L5 -8Z',col)+gC(0,-18,1.3,'#fff6df'));
+  }
+  for(const [x,y,k] of [[-148,-101,.9],[-156,-100,.52],[173,65,.8],[184,69,.65],[191,71,.4],[79,20,.48],[-35,-32,.48]]){
+    sand+=portAt(x,y,gP('M-10 0L-6 -9 3 -12 12 -5 11 1 3 4Z','#697e88')+gP('M-10 0L-6 -9 3 -12 4 -4Z','#bdc6bd')+gP('M4 -4L3 -12 12 -5Z','#95aaa9'),k);
+  }
+  s+=gsTint(sand,q.k)+portPier(q,level);
+  if(level===3)s+=portHall(q,paint,animate);
+  if(level===2)s+=gE(202,-78,73,34,'#c0f8ef',' fill-opacity=".08" stroke="#fff9d8" stroke-width="1.6" stroke-dasharray="6 5"')+
+    [[129,-78],[202,-44],[275,-78],[202,-112]].map(([x,y])=>portAt(x,y,gE(0,0,4,2,'#e85340')+gR(-1,-6,2,6,'#fff')+gC(0,-6,1.8,'#e85340'))).join('');
+  if(level===3)s+=portFerry(animate,q);
+  for(const [x,y,k] of [[82,-130,1],[95,-139,.75],[317,-28,.85],[-60,-129,.72]]){
+    s+=portAt(x,y,'<g>'+gL('M-7 -3Q-2 -4 0 0Q2 -4 7 -3','#fbfeff',1.65)+(animate?'<animateTransform attributeName="transform" type="translate" values="-8 2;8 -3;-8 2" dur="9s" repeatCount="indefinite"/>':'')+'</g>',k);
+  }
+  return s;
+}
+function portPier(q,l){
+  let s=gP('M-15 -9L46 -65 78 -49 12 -1Z','#244d61',gO(.34));
+  for(let i=0;i<=12;i++){
+    const x=i*4,y=-13-i*3.8;
+    if(i%3===0)for(const off of [-1,1]){
+      s+=gL('M'+gn(x+off*11)+' '+gn(y+off*5-4)+'v11','#774232',4)+gE(x+off*11,y+off*5-4,2.1,1.4,'#f1bc79');
+    }
+    if(!l&&[4,5,9,10].includes(i))continue;
+    s+=portAt(x,y,'<g'+(!l&&i===6?' transform="rotate(-22)"':'')+'>'+gP('M-13 -6L11 5 15 2 -9 -9Z',l?i%2?'#eaa86c':'#f6c685':i%2?'#9a6951':'#b68b65',' stroke="#81543d" stroke-width=".65"')+'</g>');
+  }
+  if(!l){
+    s+=gL('M-9 -21l7 -6 12 1m21 -30 11 -10 3 -7M21 -22l-5 -10M48 -41l5 -10','#6e4733',2.2)+
+      gP('M-13 -27l20 9v6l-20 -9Z','#d4523b')+gL('M-9 -24v3m6 0v3m6 0v3','#fff1d2',2.7)+
+      gP('M28 -34l10 3 8 -6 -11 -2Z','#ad784d');
+  }else{
+    s+=gL('M78 -59v10M59 -49v9M33 -60v10','#744434',3.6)+gP('M28 -61L53 -75 83 -60 59 -45 28 -57Z','#925736')+gP('M28 -61L53 -75 83 -60 59 -48Z','#f0b575')+
+      gL('M36 -65l30 14m-24 -17 30 14m-24 -17 30 14','#ce8352',.9)+gL('M-12 -22L30 -62 52 -75M-12 -22v6M3 -36v6M18 -50v6M30 -62v7','#ffebc1',1.9)+
+      gC(43,-57,4,'none',' stroke="#ec4d37" stroke-width="2.4"')+gL('M43 -62v2m0 6v2','#fff',2);
+  }
+  if(l>=2){
+    s+=gP('M-16 -23L6 -34 26 -23 5 -11Z','#905938')+gP('M-16 -42L5 -31V-11L-16 -22Z','#f1af62')+gP('M5 -31L25 -42V-22L5 -11Z','#c46b48')+
+      gP('M-21 -42L-5 -52 10 -30Z','#fff4d5')+gP('M-5 -52L16 -62 31 -41 10 -30Z','#25778c')+
+      gL('M-21 -42L-5 -52 10 -30 31 -41M-5 -52L16 -62','#f7f3e5',2.2)+gP('M-9 -31l7 4v12l-7 -4Z','#16536a')+
+      gP('M10 -30l11 -6v9l-11 6Z',q.lit?'#ffdc87':'#95edf4');
+    s+=portAt(36,-68,gE(0,0,11,5,'#716054')+gP('M-8 0L-5 -29H5L8 0Q0 5 -8 0','#fffaf0')+
+      gP('M-7 -9Q0 -5 7 -9L6 -18Q0 -15 -6 -18Z','#ec5940')+gR(-4,-38,8,11,'#ffde72')+
+      gL('M-7 -27H7M-5 -28V-38H5V-28','#1e4551',2)+gP('M-8 -38L0 -46 8 -38Z','#b84239')+gC(0,-46,1.5,'#ffd979'));
+  }
+  let light='';
+  if(l>=2&&q.lit)light+=gP('M10 -30l11 -6v9l-11 6Z','#ffde89');
+  if(l>=2&&q.lit)light+=gP('M36 -101L140 -131 140 -90Z','#ffe998',gO(.17))+gC(36,-101,9,'#ffed96',gO(.22))+gC(36,-101,3,'#fff8b6');
+  return gsTint(s,q.k)+light;
+}
+
+// Aufgeschüttete Insel mit Terrassen, rotem Sockel und gefalteter Glasfront.
+function portHall(q,paint,animate){
+  const light=q.lit?'#ffdc8c':'#d7fafa';
+  let s=gE(0,6,82,39,'#194a65',gO(.32))+gE(0,2,79,37,'#3f6875')+gE(0,-2,79,37,'#e6c690')+
+    gE(0,-3,76,35,'#fdf1d9')+gE(0,-4,72,32,q.lit?'#547583':'#8fcba6')+gE(0,-4,64,28,'#e4be8b')+
+    gP('M-65 9L-35 22 -55 35 -83 23Z','#9a6446')+gP('M-65 6L-35 19 -55 32 -83 20Z','#f1c486')+
+    gL('M-80 19l25 10 16 -10m-33 -5 25 10','#ffecb6',1.5);
+  for(let i=0;i<18;i++){
+    const t=i*Math.PI/17;
+    s+=gL('M'+gn(75*Math.cos(t))+' '+gn(35*Math.sin(t)-4)+'v-4','#526579',1.3)+gC(75*Math.cos(t),35*Math.sin(t)-8,1.3,light);
+  }
+  for(const [x,y] of [[-60,1],[-69,-5],[-58,-12],[65,-4],[58,8],[50,13]]){
+    s+=portAt(x,y,gE(0,1,6,2,'#326973')+gL('M0 0v-8','#6c4638',2)+gC(0,-10,5.6,'#217266')+gC(-2,-12,4,'#47a576'));
+  }
+  const base='M-53 -22L8 -3 56 -26V-8L8 16 -53 -4Z';
+  s+=gP(base,'#a24e39')+gP('M-53 -22L8 -3V16L-53 -4Z','#ce7452');
+  for(const side of [-1,1]){
+    for(let i=0;i<10;i++){
+      const x=8+side*i*(side<0?6:4.7),y=13-i*(side<0?2:2.35);
+      s+=gR(x-1.6,y-12,3,9,i%3===0?light:'#533e46',' rx="1"');
+    }
+  }
+  s+=gL('M-54 -20L8 0 57 -24','#fff7db',5)+gL('M-54 -18L8 2 57 -22','#744136',.9);
+  // Die Fensterbänder folgen auf beiden Seiten dem geschwungenen Dach.
+  const wave=(side,t)=>side<0?-90+39*Math.sin(Math.PI*t*.83)+(34-39*Math.sin(Math.PI*.83))*t:-56-20*t-12*Math.sin(2*Math.PI*t);
+  for(const side of [-1,1]){
+    const face=(t,h=0)=>[side<0?-54+t*62:8+49*t,side<0?-22+t*20:-2-t*24].map((v,i)=>gn(i?(1-h)*v+h*wave(side,t):v)).join(' ');
+    const row=h=>Array.from({length:31},(_,i)=>face(i/30,h)).join('L');
+    s+=gP('M'+row(1)+'L'+face(1)+'L'+face(0)+'Z',paint('glass'));
+    if(side>0)s+=gP('M'+row(1)+'L'+face(1)+'L'+face(0)+'Z','#173f69',gO(.28));
+    for(let i=1;i<7;i++)s+=gL('M'+row(i/7),light,.55,gO(.65));
+    for(let i=0;i<15;i++){
+      const a=i/15,b=(i+1)/15;
+      s+=gL('M'+face(a)+'L'+face(a,1),'#eefbff',.85,gO(.88));
+      if(i%3===1)s+=gP('M'+face(a)+'L'+face(b,1)+'L'+face(a,1)+'Z','#e7ffff',gO(.27));
+      if(q.lit)for(let j=0;j<6;j++){
+        if((i*3+j*5)%8<3)s+=gL('M'+face(a+.014,(j+.46)/7)+'L'+face(b-.014,(j+.46)/7),light,1.7);
+      }
+    }
+    const ridge=Array.from({length:31},(_,i)=>face(1-i/30,1)).join('L');
+    s+=gP('M'+face(0,1)+(side<0?'Q-24 -83 -5 -104Q10 -86 46 -87L8 -56':'L46 -87Q52 -82 57 -76')+'L'+ridge+'Z',paint('roof'));
+    s+=gL('M'+row(1),'#ffffff',2.4);
+  }
+  s+=gL('M8 -56L46 -87','#f4faff',.85)+gL('M-54 -90Q-24 -83 -5 -104Q10 -86 46 -87L57 -76','#e2f6ff',1.25)+gL('M8 -2V-56M57 -26V-76M-54 -22V-90','#fff',1.7)+gL('M-55 -22L8 -2 58 -26',light,2.1);
+  for(let i=0;i<3;i++)s+=gL('M-46 '+(-2+i*2)+'l12 4 5 -2','#f9d49e',1.6);
+  if(q.lit)s+='<g>'+gL('M-24 39h42m-31 4h39m-47 4h26m-2 5h14m-25 4h11','#ffd689',1.6,gO(.65))+
+    (animate?'<animate attributeName="opacity" values=".4;1;.4" dur="3s" repeatCount="indefinite"/>':'')+'</g>';
+  return portAt(202,-78,s);
+}
+function portFerry(motion,q){
+  // Ein gemeinsamer Fahrplan für Boot, Kielwasser und beide Fahrgastgruppen.
+  const clock=' dur="22s" repeatCount="indefinite"';
+  const move=(times,values)=>motion?'<animateTransform attributeName="transform" type="translate" keyTimes="'+times+'" values="'+values+'"'+clock+'/>':'';
+  const trip='0;.12;.21;.30;.4;.61;.71;.8;.9;1';
+  const positions='73 -41;73 -41;88 -28;107 -27;132 -45;132 -45;107 -27;88 -28;73 -41;73 -41';
+  function person(i){
+    const c=['#e74f38','#ffd655','#295ba3','#b2468c'][i];
+    return gL('M-1 -3L-2 0M1 -3L2 0','#263857',1.4)+gR(-2.2,-8,4.4,6,c,' rx="2"')+
+      gC(0,-10,2.2,i%2?'#b46947':'#ffce99')+gP('M-2.5 -10q0 -5 5 -1l-2 -1Z','#463141');
+  }
+  let walkers='',aboard='';
+  for(let i=0;i<4;i++){
+    const a=73+(i-1.5)*5,b=132+(i-1.5)*5;
+    const dock=(8+i*3)+' '+(-18-i*2),hall=(161+i*3)+' '+(-77+i);
+    const path=[dock,(49+i*4)+' -54',a+' -45',b+' -49',(141+i*3)+' -58',hall,hall,(141+i*3)+' -58',b+' -49',a+' -45',(49+i*4)+' -54',dock].join(';');
+    if(motion)walkers+='<g>'+move('0;.06;.12;.4;.45;.5;.51;.56;.61;.9;.95;1',path)+
+      '<animate attributeName="opacity" calcMode="discrete" keyTimes="0;.12;.4;.61;.9;1" values="1;0;1;0;1;1"'+clock+'/>'+person(i)+'</g>';
+    aboard+=portAt((i-1.5)*5,-4,person(i));
+  }
+  const boat=gE(0,2,21,5,'#155979',gO(.5))+gP('M-18 -6L19 -7 14 1Q0 6 -14 1Z','#103f66')+
+    gP('M-19 -7L19 -8 16 -3Q0 1 -17 -3Z','#fff6da')+gL('M-16 -2Q0 1 16 -3','#ed5343',1.7)+
+    '<g>'+(motion?'<animate attributeName="opacity" calcMode="discrete" keyTimes="0;.12;.4;.61;.9;1" values="0;1;0;1;0;0"'+clock+'/>':'')+aboard+'</g>'+
+    gR(-13,-16,26,2.4,'#ffb22e',' rx="1.2"')+gL('M-11 -7v-8M0 -7v-8M11 -7v-8','#fff5da',1.15)+
+    gP('M-14 -16L-9 -19H11L14 -16Z','#fff5e3')+gL('M3 -19v-6','#354354',1)+gP('M3 -26l7 2 -7 2Z','#ee4937')+
+    gC(-13,-5,2.7,'#e94d36')+gC(-13,-5,1.3,'#fff')+gC(13,-6,1.5,q.lit?'#fff793':'#fff');
+  const foam=gL('M-14 3q-9 4 -19 0m18 2q-10 5 -14 3M-15 0l-11 -1','#d5ffff',1.4);
+  return '<g transform="translate(103 -28)">'+move(trip,positions)+
+    (motion?'<g><animate attributeName="opacity" values="0;0;1;1;0;0;1;1;0;0" keyTimes="'+trip+'"'+clock+'/>'+
+      '<animateTransform attributeName="transform" type="scale" calcMode="discrete" values="1 1;-1 1;1 1" keyTimes="0;.5;1"'+clock+'/>'+foam+'</g>':'')+boat+'</g>'+walkers;
+}
 // Bäume rund um die Karte: Auf einer größeren Karte rücken sie an den Rand, und es werden mehr
 function stBaum(M) {
   if (M === 1200) return STBAUM.slice(); const f = v => (v > 1200 ? v - 1200 + M : v < 0 ? v : v * M / 1200), L = [], n = Math.max(1, Math.round(M / 1200)); STBAUM.forEach(([x, y, z, a], i) => { for (let k = 0; k < n; k++) { const d = k * M / n + k * 37 % 90, innen = v => v >= 0 && v <= 1200, X = innen(x) ? (f(x) / n + d) % M : f(x), Y = innen(y) ? (f(y) / n + d) % M : f(y); if (k && !innen(x) && !innen(y)) continue; if (X > M && Math.abs(Y - STAUS * 100 - 50) < 110) continue; L.push([X, Y, z, (i + k) % 2 ? a : a ? 0 : k % 2]); } }); return L;
@@ -13042,7 +13303,7 @@ function stBoden(q) {
   s += gP(stRe(-10, M + 10, -10, M + 10), mix(g.g2, q.win ? '#9fb4c6' : '#4d7a3f', 0.3)) + gP(stRe(0, M, 0, M), g.gr); let ch = ''; for (let x = 0; x < STN; x++) for (let y = 0; y < STN; y++) if ((x + y) % 2) ch += stRe(x * 100, x * 100 + 100, y * 100, y * 100 + 100); s += gP(ch, mix(g.gr, '#ffffff', 0.12));
   // Landstraße, die von rechts unten in den Ort führt
   const Y = STAUS * 100, as = q.win ? '#7d8794' : '#7c8492'; s += gP(stRe(M, M + 2000, Y + 14, Y + 86), q.win ? '#eef2f6' : '#d9d6cc') + gP(stRe(M, M + 2000, Y + 20, Y + 80), as); let l = ''; for (let x = M + 10; x < M + 1400; x += 50) l += 'M' + sP(x, Y + 50) + 'L' + sP(x + 22, Y + 50); s += gL(l, '#f7f8fa', 1.1, gO(0.9));
-  s += stBaum(M).sort((u, v) => u[0] + u[1] - v[0] - v[1]).map(t => (t[3] ? K.fir : K.tree)(t[0], t[1], t[2] * 1.25)).join('');
+  s += stBaum(M).filter(([x,y])=>y>=0 || x<0).sort((u, v) => u[0] + u[1] - v[0] - v[1]).map(t => (t[3] ? K.fir : K.tree)(t[0], t[1], t[2] * 1.25)).join('');
   return gsTint(s, q.k);
 }
 // --- Alles, was auf der Karte steht, von hinten nach vorn, dazu Laternen an den Straßen
@@ -13087,10 +13348,10 @@ const stSag = t => { const e = document.getElementById('stlive'); if (e) e.textC
 const stOkG = g => !!g && stPasst(stIt(g.id), g.x, g.y, g.r, stBoard().t, stOcc(stBoard().p, g.i));
 function stStage() {
   const k = gsK(), se = gsSea(), q = stQ0(k, se), g = ui.sg, skip = g && g.i != null ? g.i : -1, plots = [stMein(), cityResidents().map(n => [n.id, n.own, n.wall, n.roof, n.vz, n.vp])];
-  const k1 = JSON.stringify(['st', k, se, stBoard().t, STV, STO]), k2 = JSON.stringify(['so', k, se, stBoard().p, skip, plots, stBoard().t, stBoard().n, STV, STO, stPop()]), old = gsOld && gsOld.lk ? gsOld.lk.split('\n') : [], s1 = old[0] === k1, s2 = old[1] === k2; gsLk = k1 + '\n' + k2; ui.hu = null;
+  const k1 = JSON.stringify(['st', k, se, stBoard().t, portLevel(), portOpen(), STV, STO]), k2 = JSON.stringify(['so', k, se, stBoard().p, skip, plots, stBoard().t, stBoard().n, STV, STO, stPop()]), old = gsOld && gsOld.lk ? gsOld.lk.split('\n') : [], s1 = old[0] === k1, s2 = old[1] === k2; gsLk = k1 + '\n' + k2; ui.hu = null;
   const lay = (c, s, ex) => '<svg class="gs-l ' + c + '" ' + stVB() + ' ' + (ex || 'aria-hidden="true"') + '><g transform="translate(' + STO[0] + ' ' + STO[1] + ')">' + s + '</g></svg>', keep = c => '<i class="gs-keep" data-l="' + c + '"></i>', L = stObj(q, skip), nz = s1 ? null : stNetz(q); stQ = {q, L};
   const lb = stBoard().p.map((e, i) => ({e, i, it: stIt(e[0])})).filter(o => o.it.hof && o.i !== skip).map(o => { const [w, h] = stWh(o.it, o.e[3]), X = (o.e[1] + w / 2) * 100, Y = (o.e[2] + h / 2) * 100; return '<span class="stlb' + (o.it.nb ? '' : ' me') + '" style="--x:' + gn(STO[0] + stX(X, Y)) + ';--y:' + gn(STO[1] + stY(X, Y, 98)) + '">' + (o.it.nb ? esc((stNb(o.it.nb) || {}).n) : 'Zuhause') + '</span>'; }).join('');
-  return '<div class="gsw stw" style="--vw:' + gn(STV[0]) + ';--vh:' + gn(STV[1]) + ';transform:' + stTrf(stK()) + '" data-key="stadt' + k + se + '" data-k="' + k + '" data-se="' + se + '"><div class="gs-sky" style="background:' + gsTint(q.c.g2, k) + '"></div>' + (s1 ? keep('st-bd') : lay('st-bd', stDefs() + stBoden(q) + nz[0])) + lay('st-bo', '') + (s1 ? keep('st-rd') : lay('st-rd', nz[1])) + lay('st-tr', '') + lay('st-sl', stMark()) +
+  return '<div class="gsw stw" style="--vw:' + gn(STV[0]) + ';--vh:' + gn(STV[1]) + ';transform:' + stTrf(stK()) + '" data-key="stadt' + k + se + '" data-k="' + k + '" data-se="' + se + '"><div class="gs-sky" style="background:' + gsTint(q.c.g2, k) + '"></div>' + (s1 ? keep('st-bd') : lay('st-bd', stDefs() + stBoden(q) + portLayer(q) + nz[0])) + lay('st-bo', '') + (s1 ? keep('st-rd') : lay('st-rd', nz[1])) + lay('st-tr', '') + lay('st-sl', stMark()) +
     (s2 ? keep('st-ob') : '<div class="gs-l st-ob" role="img" aria-label="' + esc(stLabel(q)) + '">' + stEb([...stObjT(L, q), '<g transform="translate(' + gn(stX(STN * 100 + 26, STAUS * 100 + 160) - 26) + ' ' + gn(stY(STN * 100 + 26, STAUS * 100 + 160) - 40) + ') scale(.37)">' + stSchild(k, q.win) + '</g>'], t => lay('st-oe', t)) + '</div>') + lay('st-pv', stGeist(q)) + lay('st-lu', '') + lay('st-airmail',stFlights(skip)) + stFwBild() + '<div class="stlbs" style="--ik:' + stIk() + '" aria-hidden="true">' + lb + '</div>' +
     erPins(skip) + paPin(skip) + '<div class="stpad' + (ui.sb || g ? ' tool' : '') + '" id="stpad" tabindex="0" role="application" aria-roledescription="Stadtkarte" aria-label="Karte von ' + esc(stBoard().n) + '. Mit den Pfeiltasten wählst du ein Feld, mit der Eingabetaste baust oder wählst du aus."></div><p class="vh" id="stlive" aria-live="polite"></p>' + stOkB() + '</div>';
 }
@@ -13176,7 +13437,7 @@ function stRot() { // Vorschau oder gewähltes Bauwerk drehen
 }
 function stOff() { const id = ui.sg && ui.sg.i == null ? ui.sg.id : ui.sb || ui.sl; stClear(); render(); if (!id || !inFoc('.gstiles [data-it="' + id + '"]')) stFoc(); }
 const stAny = () => !!(ui.sb || ui.sg || ui.sq || ui.sl || ui.sp >= 0);
-function stGo() { if(S.cityOnline||stGuests().length)return cityOpen(AC.session?.uid); cityExit(); closeDlg(); stMass(); const po = stPopTag(), er = erTag(); if (!ui.szg && STN > 17) ui.sz = true; ui.szg = 1; ui.vo = false; view = 'haus'; ui.hv = 'st'; ui.gs = ''; ui.arr = false; ui.in = ''; ui.inA = 'st'; stClear(); ui.sxy = null; const neu = stGift(), da = Object.keys(S.plot.own).filter(k => ITEM[k]), dazu = stBoard().h ? da.filter(k => !stBoard().h.includes(k)) : []; stBoard().h = da; if (dazu.length) ui.snew = stBoard().p.findIndex(q => q[0] === 'hof'); S.tab = view; save(); render(); inFoc('#sth'); if (stBoard().nu) { const u = stBoard().nu; delete stBoard().nu; save(); paNews(u); } else if (neu) toast('Willkommen in ' + stBoard().n + '! ' + (paE() ? 'Dein Parlament und eine Straße bis zu deinem Haus stehen schon.' : 'Zum Start führt schon eine Straße bis zu deinem Haus.')); else if (dazu.length) toast('Neu auf deinem Grundstück: ' + listDe(dazu.length > 4 ? [...dazu.slice(0, 3).map(k => ITEM[k].n), (dazu.length - 3) + ' weitere Teile'] : dazu.map(k => ITEM[k].n)) + '.'); else if (po > 0) toast('Viele sind unzufrieden: Der Populismus ist auf ' + stPop() + ' Prozent gestiegen.', 'Was hilft?', stMoodDlg); else if (er) { const H = erHeut(); toast(H.length === 1 && er === 1 ? 'Neu erfunden: ' + STM[H[0][1]].n + '. Kostenlos im Bauhof.' : er + ' neue Erfindungen in ' + stBoard().n + '.', 'Ansehen', erDlg); } }
+function stGo() { if(S.cityOnline||stGuests().length)return cityOpen(AC.session?.uid); cityExit(); closeDlg(); stMass(); const po = stPopTag(), er = erTag(); if (!ui.szg) {ui.sz=true;ui.szk=stStartZoom();} ui.szg = 1; ui.vo = false; view = 'haus'; ui.hv = 'st'; ui.gs = ''; ui.arr = false; ui.in = ''; ui.inA = 'st'; stClear(); ui.sxy = null; const neu = stGift(), da = Object.keys(S.plot.own).filter(k => ITEM[k]), dazu = stBoard().h ? da.filter(k => !stBoard().h.includes(k)) : []; stBoard().h = da; if (dazu.length) ui.snew = stBoard().p.findIndex(q => q[0] === 'hof'); S.tab = view; save(); render(); inFoc('#sth'); if (stBoard().nu) { const u = stBoard().nu; delete stBoard().nu; save(); paNews(u); } else if (neu) toast('Willkommen in ' + stBoard().n + '! ' + (paE() ? 'Dein Parlament und eine Straße bis zu deinem Haus stehen schon.' : 'Zum Start führt schon eine Straße bis zu deinem Haus.')); else if (dazu.length) toast('Neu auf deinem Grundstück: ' + listDe(dazu.length > 4 ? [...dazu.slice(0, 3).map(k => ITEM[k].n), (dazu.length - 3) + ' weitere Teile'] : dazu.map(k => ITEM[k].n)) + '.'); else if (po > 0) toast('Viele sind unzufrieden: Der Populismus ist auf ' + stPop() + ' Prozent gestiegen.', 'Was hilft?', stMoodDlg); else if (er) { const H = erHeut(); toast(H.length === 1 && er === 1 ? 'Neu erfunden: ' + STM[H[0][1]].n + '. Kostenlos im Bauhof.' : er + ' neue Erfindungen in ' + stBoard().n + '.', 'Ansehen', erDlg); } }
 function stOut() { ui.hv = 'mine'; ui.inA = 'stx'; stClear(); render(); inFoc(document.querySelector('.gsctl .gs-city')?.offsetWidth ? '.gsctl .gs-city' : '.gsort'); }
 function stNameDlg() { dlg('<p class="kick">Ortsschild</p><h2 id="dlg-h">Wie heißt dein Ort?</h2><form id="stnf"><p><label for="st-n">Ortsname</label><input id="st-n" maxlength="24" autocomplete="off" value="' + esc(stBoard().n) + '"></p><p class="mute small">Der Name steht auf dem Ortsschild vor deinem Grundstück und an der Einfahrt zur Stadt.</p><div class="dacts"><button type="submit" class="btn pri">Speichern</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div></form>'); const f = document.getElementById('st-n'); if (f) f.select(); }
 function stNameOk() { const f = document.getElementById('st-n'), n = stName(f && f.value); if (!n) { toast('Trag einen Namen ein.'); if (f) f.focus(); return; } if(cityShared())return citySend('name',n); stBoard().n = n; closeDlg(); save(); render(); inFoc('[data-act=c-name]'); toast('Dein Ort heißt jetzt ' + n + '.'); }
@@ -13231,8 +13492,8 @@ function vStadt() {
   const tab = stTab(), nt = tab === 'nacht', z = stStand(), its = paSort(STI.filter(i => i.g === tab && (i.te == null || stOwn(i.id)))), all = STI.length, zb = stZoT();
   const tabs = '<div class="gstabs intabs" role="group" aria-label="Was möchtest du bauen?">' + STTAB.map(t => { const l = STI.filter(i => i.g === t[0]), o = l.filter(i => stCnt(i.id)).length; return '<button type="button" data-act="c-tab" data-t="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + t[3] + '<span>' + t[1] + '</span><i>' + o + '<span class="vh"> von </span><span aria-hidden="true">/</span>' + l.length + '</i></button>'; }).join('') + '</div>';
   const los = cityResidents().filter(n => !stBoard().p.some(e => e[0] === 'nb:' + n.id)), hint = !paE() ? 'Für dein Parlament ist gerade kein Platz. Mach zwei mal zwei Felder frei, dann steht es von selbst da.' : los.length ? 'Für ' + listDe(los.map(n => esc(n.n))) + ' ist gerade kein Platz. Mach zwei mal zwei Felder frei, dann zieht das Grundstück ein.' : tab === 'weg' ? 'Kreuzt ein Weg den Kanal, entsteht von selbst eine Brücke.' : tab === 'nacht' ? 'Diese Orte gibt es für Freundschafts-Nachttaler aus gemeinsamen Nachtserien. Mit der Nachtansicht siehst du sie leuchten.' : tab === 'tech' ? (erPaar().length ? 'Jeden Tag kommt etwas Neues dazu. Erfindungen kosten nichts, du stellst sie einfach auf.' : 'Bau unter „Stadt“ eine Schule und eine Universität, dann erfinden die Leute jeden Tag eine Technologie für deine Stadt.' + paWann(['schule', 'uni'])) : tab === 'wohnen' ? 'Jedes Haus bringt Einwohner. Tipp es im Bild an und verbessere es, dann ziehen mehr Leute ein. Das Hochhaus wächst mit zehn Ausbauten.' : 'Tipp ein Gebäude im Bild an, um es zu verbessern. Was du wegräumst, kommt in den Bauhof und lässt sich kostenlos wieder aufstellen.';
-  const card = '<section class="card gscard plotcard inn stc' + (nt ? ' night' : '') + fsCl() + (ui.sz ? ' iz' : '') + '" id="gscard" aria-label="Deine Stadt ' + esc(stBoard().n) + '"><div class="gsstick"><div class="inrooms stbar"><button type="button" class="inout" data-act="c-out" aria-label="Zurück zum Grundstück">' + inIc.out + '<span>Zum Grundstück</span></button>' + cityBar() + '</div>' + stMoodB() + erBtn() + '<div class="scene gsstage" id="gsstage"><div class="gspan" id="gspan"><div class="gsroom">' + stStage() + '</div><i class="stweit" style="' + stWeit() + '" aria-hidden="true"></i></div><div class="gsctl inctl">' + (stFwL().length ? '' : seaSw() + nightBtn()) + '<button type="button" class="nightbtn inzo" data-act="c-zoom" aria-pressed="' + !!ui.sz + '" title="' + zb + '" aria-label="' + zb + '">' + (ui.sz ? inIc.zout : inIc.zin) + '</button>' + kgBtn() + fsBtn().replace('Grundstück im Vollbild', 'Stadt im Vollbild') + '</div>' + stFwBar() + '</div>' + stCard() + '</div>' +
-    fsFeld() + '<div class="gsshop"><div class="gshead">' + (ui.fs ? fsKopf() : '') + tabs + stMoneyBar(ui.fs) + '</div><h3 class="vh" id="gstabh" tabindex="-1">' + STTAB.find(t => t[0] === tab)[2] + '</h3><div class="gsgrid"><div class="gstiles">' + its.map(i => erI(i.id, stKach(i))).join('') + (tab === 'weg' ? '<button type="button" class="gstile is-own" data-act="c-tile" data-it="x" aria-pressed="' + (ui.sb === 'x') + '">' + stThumb('x') + '<b>Wegräumen</b><span class="gst">kostenlos</span></button>' + stLandK() : tab === 'tech' ? erKach() : '') + '</div></div><p class="phint">' + (paE() && !los.length && its.some(i => paZu(i.id)) ? 'Was grau ist, gibt es mit einer höheren Stufe deines Parlaments. ' : '') + hint + '</p></div><svg class="gsshare" width="0" height="0" aria-hidden="true" focusable="false">' + stDefs().replace(/hg-/g, 'gt-') + '</svg></section>';
+  const card = '<section class="card gscard plotcard inn stc' + (nt ? ' night' : '') + fsCl() + (ui.sz ? ' iz' : '') + '" id="gscard" aria-label="Deine Stadt ' + esc(stBoard().n) + '"><div class="gsstick"><div class="inrooms stbar"><button type="button" class="inout" data-act="c-out" aria-label="Zurück zum Grundstück">' + inIc.out + '<span>Zum Grundstück</span></button>' + cityBar() + '</div>' + stMoodB() + erBtn() + '<div class="scene gsstage" id="gsstage"><div class="gspan" id="gspan"><div class="gsroom">' + stStage() + '</div><i class="stweit" style="' + stWeit() + '" aria-hidden="true"></i></div><div class="gsctl inctl">' + (stFwL().length ? '' : seaSw() + nightBtn()) + '<button type="button" class="nightbtn port-jump" data-act="c-port" title="Zum Hafen" aria-label="Zum Hafen">'+portIcon()+'</button><button type="button" class="nightbtn inzo" data-act="c-zoom" aria-pressed="' + !!ui.sz + '" title="' + zb + '" aria-label="' + zb + '">' + (ui.sz ? inIc.zout : inIc.zin) + '</button>' + kgBtn() + fsBtn().replace('Grundstück im Vollbild', 'Stadt im Vollbild') + '</div>' + stFwBar() + '</div>' + stCard() + '</div>' +
+    fsFeld() + '<div class="gsshop"><div class="gshead">' + (ui.fs ? fsKopf() : '') + tabs + stMoneyBar(ui.fs) + '</div><h3 class="vh" id="gstabh" tabindex="-1">' + STTAB.find(t => t[0] === tab)[2] + '</h3><div class="gsgrid"><div class="gstiles">' + (tab==='stadt'?portTile():'') + its.map(i => erI(i.id, stKach(i))).join('') + (tab === 'weg' ? '<button type="button" class="gstile is-own" data-act="c-tile" data-it="x" aria-pressed="' + (ui.sb === 'x') + '">' + stThumb('x') + '<b>Wegräumen</b><span class="gst">kostenlos</span></button>' + stLandK() : tab === 'tech' ? erKach() : '') + '</div></div><p class="phint">' + (paE() && !los.length && its.some(i => paZu(i.id)) ? 'Was grau ist, gibt es mit einer höheren Stufe deines Parlaments. ' : '') + hint + '</p></div><svg class="gsshare" width="0" height="0" aria-hidden="true" focusable="false">' + stDefs().replace(/hg-/g, 'gt-') + '</svg></section>';
   return {top: '<div class="gsprog stprog"><h2 id="sth" tabindex="-1">' + esc(stBoard().n) + '</h2><div class="pbar" role="progressbar" aria-label="Weg zur nächsten Stufe" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(z.p * 100) + '"><i style="width:' + Math.round(z.p * 100) + '%"></i></div><p class="prow">' + (cityResidents().length+1) + ' Grundstück' + (cityResidents().length?'e':'') + ' · ' + STN + ' × ' + STN + ' Felder · max. ' + stLimit() + ' × ' + stLimit() + '</p><p class="prow">' + z.n + ' mit ' + tsd(z.e) + (z.e === 1 ? ' Einwohner' : ' Einwohnern') + '</p>' + (z.t ? '<p class="stnx">' + z.t + '</p>' : '') + '</div>', card};
 }
 // --- Lage auf dem Schirm, Lupe, Karte in eine freie Ecke
@@ -13249,12 +13510,13 @@ function stBild() { // Mitte der Auswahl im Bild
 function stFit() {
   const V = stVw(), b = document.getElementById('gsbuy'), st = document.getElementById('gsstage'); if (!V || !st) return; const m = stBild(), p = V.p, px = v => V.W / 2 + (v[0] - STV[0] / 2) * V.u, py = v => V.H / 2 + (v[1] - STV[1] / 2) * V.u;
   if (p.scrollWidth > p.clientWidth + 1 || p.scrollHeight > p.clientHeight + 1) {
-    const h = stBoard().p.find(e => e[0] === 'hof'), z = m || [STO[0] + stX(h[1] * 100 + 100, h[2] * 100 + 150), STO[1] + stY(h[1] * 100 + 100, h[2] * 100 + 150)]; if (ui.sxy) { p.scrollLeft = ui.sxy[0] * p.scrollWidth; p.scrollTop = ui.sxy[1] * p.scrollHeight; }
+    const h = stBoard().p.find(e => e[0] === 'hof'), z = ui.portFocus ? [STO[0]+portAnchor()[0]+116,STO[1]+portAnchor()[1]-76] : m || [STO[0] + stX(h[1] * 100 + 100, h[2] * 100 + 150), STO[1] + stY(h[1] * 100 + 100, h[2] * 100 + 150)]; if (ui.sxy) { p.scrollLeft = ui.sxy[0] * p.scrollWidth; p.scrollTop = ui.sxy[1] * p.scrollHeight; }
     const X = px(z) - p.scrollLeft, Y = py(z) - p.scrollTop, r = 50; if (!ui.sxy || ui.szf || (m && ui.sg && (X < r || Y < r || X > p.clientWidth - r || Y > p.clientHeight - r))) { p.scrollLeft = px(z) - p.clientWidth / 2; p.scrollTop = py(z) - p.clientHeight / 2; }
     ui.sxy = [p.scrollLeft / p.scrollWidth, p.scrollTop / p.scrollHeight]; p.onscroll = () => { ui.sxy = [p.scrollLeft / p.scrollWidth, p.scrollTop / p.scrollHeight]; };
   }
-  ui.szf = 0; if (b) b.classList.toggle('rgt', !!m && px(m) - p.scrollLeft < p.clientWidth / 2);
+  ui.portFocus=false;ui.szf = 0; if (b) b.classList.toggle('rgt', !!m && px(m) - p.scrollLeft < p.clientWidth / 2);
 }
+const stStartZoom=()=>Math.max(innerWidth<700?1.85:1.32,STV[0]/880);
 const stLupe = () => Math.max(1.9, 1.9 * STV[0] / 820 * (innerWidth < 700 ? 1 : 0.62)); // ein Feld bleibt auch auf einer großen Karte gut zu treffen
 function stZoom() { ui.sz = !ui.sz; ui.szk = null; ui.sxy = null; render(); inFoc('[data-act=c-zoom]'); }
 function stAfter(w) {
@@ -13289,7 +13551,7 @@ function stPz(e) { // true: Die Geste gehört hierher, die anderen Funktionen la
   if (e.pointerType !== 'touch') return false; const id = e.pointerId;
   if (e.type === 'pointerdown') {
     if (e.isPrimary) { SPT.clear(); if (spz) stPzAus(); } cancelAnimationFrame(sroll);
-    if (!stNow() || !ui.fs || !(e.target instanceof Element) || !e.target.closest(SPT.size ? '#gsstage,#toast' : '#gspan,#toast')) return false;
+    if (!stNow() || !(e.target instanceof Element) || !e.target.closest(SPT.size ? '#gsstage,#toast' : '#gspan,#toast')) return false;
     SPT.set(id, [e.clientX, e.clientY]); if (SPT.size === 2) stPzAn(); return SPT.size > 1;
   }
   if (!SPT.has(id)) return false;
@@ -13310,9 +13572,37 @@ function stPzMv() {
   z.x = v(z.x, z.f[0], f[0], z.W); z.y = v(z.y, z.f[1], f[1], z.H); z.k = k; z.f = f;
   w.style.transform = stTrf(k, z.sl - z.x, z.st - z.y); (z.sch || (z.sch = [...w.querySelectorAll('.stlbs,.stok,.erpin')])).forEach(e => e.style.setProperty('--ik', (1 / k).toFixed(4)));
 }
-function stPzAus() {
-  const z = spz, V = stVw(), w = document.querySelector('#gsstage .gsw:not(.gsold)'), c = document.getElementById('gscard'), b = c && c.querySelector('[data-act=c-zoom]'); spz = null; stWach(); if (!z || !V || !w) return;
-  ui.sz = z.k > 1.05; ui.szk = ui.sz ? z.k : null; c.classList.toggle('iz', ui.sz); V.p.querySelector('.stweit').style.cssText = stWeit();
+// Browser senden eine Touchpad-Zoomgeste als Strg+Rad oder als gesturechange.
+let stGestureScale=0;
+function stWheel(e){
+  if(!stNow() || spz || sdr || !e.target.closest?.('#gspan') || !document.getElementById('ov').hidden)return;
+  const V=stVw();if(!V)return;
+  const p=V.p,rot=inRotd(),rect=p.getBoundingClientRect();
+  const x=rot?e.clientY-rect.top:e.clientX-rect.left,y=rot?rect.right-e.clientX:e.clientY-rect.top;
+  const gesture=e.type!=='wheel';
+  e.preventDefault();cancelAnimationFrame(sroll);
+  if(e.type==='gesturestart'){stGestureScale=e.scale||1;return;}
+  if(e.type==='gestureend'){stGestureScale=0;return;}
+  if(!gesture && stGestureScale)return;
+  const pinch=e.ctrlKey||e.metaKey;
+  if(!gesture && !pinch && !e.deltaMode && (e.deltaX || ![100,120].includes(Math.abs(e.deltaY)))){
+    p.scrollLeft+=rot?e.deltaY:e.deltaX;
+    p.scrollTop+=rot?-e.deltaX:e.deltaY;
+    return;
+  }
+  const start=stK(),max=Math.max(stLupe(),170*start/(64*V.u));
+  const factor=gesture?e.scale/(stGestureScale||1):Math.exp(-Math.max(-.35,Math.min(.35,e.deltaY*(e.deltaMode ? .06 : pinch ? .01 : .0018))));
+  if(gesture)stGestureScale=e.scale;
+  const k=Math.max(1,Math.min(max,start*factor));
+  if(!Number.isFinite(k)||k===start)return;
+  stSetScale({k,x:(p.scrollLeft+x)*k/start-x,y:(p.scrollTop+y)*k/start-y});
+}
+function stPzAus(){
+  const z=spz;spz=null;stWach();if(z)stSetScale(z);
+}
+function stSetScale(z) {
+  const V = stVw(), w = document.querySelector('#gsstage .gsw:not(.gsold)'), c = document.getElementById('gscard'), b = c && c.querySelector('[data-act=c-zoom]'); if (!V || !w) return;
+  ui.sz = z.k > 1.001; ui.szk = ui.sz ? z.k : null; c.classList.toggle('iz', ui.sz); V.p.querySelector('.stweit').style.cssText = stWeit();
   w.style.willChange = ''; stSkal(w); V.p.scrollLeft = z.x; V.p.scrollTop = z.y; ui.sxy = ui.sz ? [V.p.scrollLeft / V.p.scrollWidth, V.p.scrollTop / V.p.scrollHeight] : null;
   V.p.onscroll = () => { if (ui.sz) ui.sxy = [V.p.scrollLeft / V.p.scrollWidth, V.p.scrollTop / V.p.scrollHeight]; }; if (b) { const t = stZoT(); b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', ui.sz); b.innerHTML = ui.sz ? inIc.zout : inIc.zin; }
 }
@@ -13329,7 +13619,7 @@ function stDown(e) {
   stNoCl = false; if (sdr) stStop(); if (!stNow() || e.button || !(e.target instanceof Element) || e.target.id !== 'stpad' || !document.getElementById('ov').hidden) return; const f = stZu(e.clientX, e.clientY), t = e.pointerType === 'touch', a = {id: e.pointerId, t, sx: e.clientX, sy: e.clientY, f, on: false}; if (ui.sck) { ui.sck = 0; stNeu(); }
   if (ui.sb) { if (!stIn(f)) return; sdr = Object.assign(a, {m: 'l', a: stInt(f), l: [stInt(f)]}); stLinZ(); return; }
   if (ui.sg) { sdr = Object.assign(a, {m: 'g', x: ui.sg.x, y: ui.sg.y}); return; }
-  if (t && !ui.fs) return; const i = t ? -1 : stHaus(e.clientX, e.clientY); if (i >= 0 && !stIt(stBoard().p[i][0]).nb) { sdr = Object.assign(a, {m: 'h', i}); return; }
+  cancelAnimationFrame(sroll);
   const V = stVw(); if (V && (V.p.scrollWidth > V.p.clientWidth + 1 || V.p.scrollHeight > V.p.clientHeight + 1)) sdr = Object.assign(a, {m: 'p', p: V.p, sl: V.p.scrollLeft, st: V.p.scrollTop, h: []});
 }
 function stLinZ() {
@@ -13338,7 +13628,7 @@ function stLinZ() {
 }
 function stMv(e) {
   const d = sdr; if (!d) { if (stNow()) stHov(e); return; } if (e.pointerId !== d.id) return;
-  if (!d.on) { if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < (d.t ? 7 : 4)) return; d.on = true; if (!d.t || d.m !== 'p') document.body.classList.add('dragging'); if (d.m !== 'p') document.body.classList.add('indrag'); if (d.m === 'h') { const q = stBoard().p[d.i]; stClear(); ui.sg = {id: q[0], x: q[1], y: q[2], r: q[3], c: q[4], i: d.i}; render(); document.body.classList.add('indrag'); d.x = q[1]; d.y = q[2]; } if (d.m === 'g' || d.m === 'h' || d.m === 'l') { d.cx = e.clientX; d.cy = e.clientY; stRand(); } }
+  if (!d.on) { if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < (d.t ? 7 : 4)) return; d.on = true;document.getElementById('sthov')?.remove(); if (!d.t || d.m !== 'p') document.body.classList.add('dragging'); if (d.m !== 'p') document.body.classList.add('indrag'); if (d.m === 'g' || d.m === 'l') { d.cx = e.clientX; d.cy = e.clientY; stRand(); } }
   d.cx = e.clientX; d.cy = e.clientY; if (d.m === 'p') { const x = d.sx - d.cx, y = d.sy - d.cy, rot = inRotd(); d.p.scrollLeft = d.sl + (rot ? y : x); d.p.scrollTop = d.st - (rot ? x : -y); if (d.t) { const n = performance.now(); d.h.push([n, d.p.scrollLeft, d.p.scrollTop]); while (n - d.h[0][0] > 90) d.h.shift(); } return; } stZieh();
 }
 function stZieh() {
@@ -13351,21 +13641,21 @@ function stRand() { // am Rand der vergrößerten Karte fährt das Bild mit
   d.raf = requestAnimationFrame(stRand);
 }
 function stStop() { const d = sdr; sdr = null; if (!d) return null; cancelAnimationFrame(d.raf); document.body.classList.remove('dragging', 'indrag'); const h = document.getElementById('sttip'); if (h) h.remove(); return d; }
-function stAbbr() { const d = stStop(); if (!d) return false; stNoCl = true; if (d.m === 'h' && d.on) { ui.sg = null; ui.sp = d.i; render(); } else if (d.m === 'g' && d.on && ui.sg) { ui.sg.x = d.x; ui.sg.y = d.y; render(); } else stNeu(); return d.on || d.m === 'l'; }
+function stAbbr() { const d = stStop(); if (!d) return false; stNoCl = true; if (d.m === 'g' && d.on && ui.sg) { ui.sg.x = d.x; ui.sg.y = d.y; render(); } else stNeu(); return d.on || d.m === 'l'; }
 function stUp(e) {
   const d = sdr; if (!d || e.pointerId !== d.id) return; if (e.type === 'pointercancel') { stAbbr(); return; } stStop(); if (!stNow()) return;
   if (d.m === 'l') { stNoCl = true; stBauWeg(ui.sb, d.l); return; } if (!d.on) return; stNoCl = true; if (d.m === 'p') { if (d.t) stRoll(d); return; } if (d.m === 'g') render();
-  if (d.m === 'h' && ui.sg) { if (stOkG(ui.sg)) stBuild(); else { toast('Dort ist kein Platz.'); ui.sg = null; ui.sp = d.i; render(); } }
+
 }
 function stClick(e) { // Tipp auf die Karte
   if (stNoCl) { stNoCl = false; return; } if (ui.sb) return; const f = stZu(e.clientX, e.clientY);
-  if (ui.sg) { if (!stIn(f)) return; stSetz(f[0], f[1]); return; } const i = stHaus(e.clientX, e.clientY); if (i >= 0) stWahl(i, ''); else if (stIn(f) && stAt(...stInt(f))) stWahl(-1, stInt(f).join()); else if (stAny()) stOff();
+  if (ui.sg) { if (!stIn(f)) return; stSetz(f[0], f[1]); return; } if(portHit(f))return portVisit(); const i = stHaus(e.clientX, e.clientY); if (i >= 0) stWahl(i, ''); else if (stIn(f) && stAt(...stInt(f))) stWahl(-1, stInt(f).join()); else if (stAny()) stOff();
 }
 function stSetz(X, Y) { const g = ui.sg, [w, h] = stWh(stIt(g.id), g.r); g.x = Math.max(0, Math.min(STN - w, Math.round(X - w / 2))); g.y = Math.max(0, Math.min(STN - h, Math.round(Y - h / 2))); render(); }
 function stWahl(i, q) { const a = ui.sp, b = ui.sq; stClear(); if (i >= 0 && i !== a) ui.sp = i; else if (q && q !== b) ui.sq = q; render(); stFoc(); }
 let stHo = '';
 function stHov(e) { // Name unter der Maus
-  const pad = e.target instanceof Element && e.target.id === 'stpad' && e.pointerType === 'mouse', i = pad && !ui.sb && !ui.sg ? stHaus(e.clientX, e.clientY) : -1, w = document.querySelector('#gsstage .gsw:not(.gsold)'); let h = document.getElementById('sthov'); if (stHo === String(i) && (i < 0 || h)) return; stHo = String(i); if (pad) e.target.classList.toggle('hit', i >= 0); if (h) h.remove(); if (i < 0 || !w || !stBoard().p[i]) return;
+  const pad = e.target instanceof Element && e.target.id === 'stpad' && e.pointerType === 'mouse', i = pad && !ui.sb && !ui.sg ? stHaus(e.clientX, e.clientY) : -1, w = document.querySelector('#gsstage .gsw:not(.gsold)'); let h = document.getElementById('sthov'); if(pad&&!ui.sb&&!ui.sg&&portHit(stZu(e.clientX,e.clientY))){stHo='port';e.target.classList.add('hit');h?.remove();return;} if (stHo === String(i) && (i < 0 || h)) return; stHo = String(i); if (pad) e.target.classList.toggle('hit', i >= 0); if (h) h.remove(); if (i < 0 || !w || !stBoard().p[i]) return;
   const q = stBoard().p[i], it = stIt(q[0]), [a, b] = stWh(it, q[3]), X = (q[1] + a / 2) * 100, Y = (q[2] + b / 2) * 100; h = document.createElement('span'); h.id = 'sthov'; h.className = 'stlb tip'; h.style.setProperty('--ik', stIk()); h.setAttribute('aria-hidden', 'true'); h.textContent = stTitel(q[0]); h.style.setProperty('--x', gn(STO[0] + stX(X, Y))); h.style.setProperty('--y', gn(Math.max(26, STO[1] + stY(X, Y, stZ(q[0], stLv(q))) - 8))); w.appendChild(h);
 }
 function stWas(x, y) { const i = stOcc(stBoard().p)[x + ',' + y], c = stAt(x, y); return 'Feld ' + (x + 1) + ' zu ' + (y + 1) + ': ' + (i ? stTitel(stBoard().p[i - 1][0]) : c ? (stRd(c) && stKa(c) ? 'Brücke' : STM[stRd(c) || 'k'].n) : 'frei'); }
@@ -13379,6 +13669,8 @@ function stKeyd(e) {
 }
 function stAct(act, b, e) {
   const it = b.dataset.it;
+  if(act==='c-port')return portVisit();
+  if(act==='c-port-buy')return portBuy(Number(b.dataset.level));
   if(act==='c-history')return cityHistory();
   if (act === 'c-taler-info') stTalerInfo(b.dataset.night==='1'); else if (act === 'c-wallet') cityHistory(); else if (act === 'c-go') stGo(); else if (act === 'c-out' || act === 'c-heim') stOut(); else if (act === 'c-name') stNameDlg(); else if (act === 'c-zoom') stZoom(); else if (act === 'c-off') stOff(); else if (act === 'c-build') stBuild(); else if (act === 'c-tile') stTile(it); else if (act === 'c-more') stTile(it);
   else if (act === 'c-tab') { if (b.dataset.t !== ui.sk) ui.ntDay = false; ui.sk = b.dataset.t; stClear(); render(); inFoc('.intabs [data-t="' + ui.sk + '"]'); }
@@ -20082,6 +20374,7 @@ function bind() {
   document.addEventListener('pointerdown', vpDown); document.addEventListener('pointermove', vpMove); document.addEventListener('pointerup', vpDrop); document.addEventListener('keydown', vpKey);
   document.addEventListener('pointercancel', () => { if (vpStop()) render(); });
   // Möbel im Zimmer ziehen
+  for(const name of ['wheel','gesturestart','gesturechange','gestureend'])document.addEventListener(name,stWheel,{passive:false});
   document.addEventListener('pointerdown', e => { if (!stPz(e)) stDown(e); }); document.addEventListener('pointermove', e => { if (!stPz(e)) stMv(e); }); ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (!stPz(e)) stUp(e); })); document.addEventListener('keydown', stKeyd); document.addEventListener('click', e => { if (e.target instanceof Element && e.target.id === 'stpad') stClick(e); });
   document.addEventListener('pointerdown', voDown); document.addEventListener('pointermove', voMv); document.addEventListener('pointerup', voUp); document.addEventListener('pointercancel', voUp); document.addEventListener('keydown', voKey); document.addEventListener('wheel', voRad, {passive: false}); document.addEventListener('contextmenu', e => { if (voNow() && e.target instanceof Element && e.target.closest('#vosvg')) e.preventDefault(); });
   document.addEventListener('pointerdown', inDown); document.addEventListener('pointermove', inMv); document.addEventListener('pointerup', inDrop); document.addEventListener('keydown', inKey);

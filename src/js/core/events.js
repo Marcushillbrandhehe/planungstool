@@ -511,6 +511,7 @@ function bind() {
   document.addEventListener('pointerdown', vpDown); document.addEventListener('pointermove', vpMove); document.addEventListener('pointerup', vpDrop); document.addEventListener('keydown', vpKey);
   document.addEventListener('pointercancel', () => { if (vpStop()) render(); });
   // Möbel im Zimmer ziehen
+  for(const name of ['wheel','gesturestart','gesturechange','gestureend'])document.addEventListener(name,stWheel,{passive:false});
   document.addEventListener('pointerdown', e => { if (!stPz(e)) stDown(e); }); document.addEventListener('pointermove', e => { if (!stPz(e)) stMv(e); }); ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (!stPz(e)) stUp(e); })); document.addEventListener('keydown', stKeyd); document.addEventListener('click', e => { if (e.target instanceof Element && e.target.id === 'stpad') stClick(e); });
   document.addEventListener('pointerdown', voDown); document.addEventListener('pointermove', voMv); document.addEventListener('pointerup', voUp); document.addEventListener('pointercancel', voUp); document.addEventListener('keydown', voKey); document.addEventListener('wheel', voRad, {passive: false}); document.addEventListener('contextmenu', e => { if (voNow() && e.target instanceof Element && e.target.closest('#vosvg')) e.preventDefault(); });
   document.addEventListener('pointerdown', inDown); document.addEventListener('pointermove', inMv); document.addEventListener('pointerup', inDrop); document.addEventListener('keydown', inKey);

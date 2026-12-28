@@ -51,6 +51,12 @@ function cityReduce(data,owner,op){
       if(plan.kauf)b.own[target]=stOwn(target)+plan.kauf;
       for(const [k,,v] of plan.ch){if(v)b.t[k]=v;else delete b.t[k];}
       what=(target==='x'?'Wege entfernt':it.n+' gebaut')+' · '+stFeld(plan.ch.length);
+    }else if(kind==='port'){
+      const step=PORT[portLevel()];
+      cityRequire(portOpen() && target===portLevel() && step.price,'Der Hafen hat sich geändert. Öffne ihn erneut.');
+      pay(step.price);
+      b.port=target+1;
+      what=step.done;
     }else if(kind==='land'){
       cityRequire(target===STN && STN<stLimit());
       pay(stLandP());

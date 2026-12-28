@@ -23,14 +23,14 @@ const stLandK = () => { const da = STN < stLimit(), p = stLandP(), sh = p > stBa
 function stLandDlg() {
   const m = STN + 2, p = stLandP(), sh = p - stBalance(), x = v => tsd(Math.round(v * v / STN0 / STN0 * 10) / 10);
   if (STN >= stLimit()) { dlg('<p class="kick">' + esc(stBoard().n) + '</p><h2 id="dlg-h">Mehr geht nicht</h2><p>Deine Stadt hat ' + STN + ' mal ' + STN + ' Felder. Das ist die aktuelle Grenze. Bei einem neuen Mitglied wächst sie mit.</p><div class="dacts"><button type="button" class="btn pri" data-act="close">Zur Stadt</button></div>'); return; }
-  dlg('<p class="kick">' + esc(stBoard().n) + '</p><h2 id="dlg-h">Mehr Fläche kaufen</h2><p>Rund um die Stadt kommen <b>' + stLandN() + ' Felder</b> dazu. Aus ' + STN + ' mal ' + STN + ' werden ' + m + ' mal ' + m + ' Felder, das ist ' + x(m) + '-mal so viel wie am Anfang.</p><p class="mute small">Du kannst bis auf ' + stLimit() + ' × ' + stLimit() + ' Felder ausbauen. Was schon steht, bleibt an seinem Platz.' + (sh > 0 ? ' <b>Dir fehlen noch ' + tsd(sh) + ' Freundschaftstaler.</b>' : '') + '</p><div class="dacts"><button type="button" class="btn pri" data-act="c-landk"' + (sh > 0 ? ' disabled' : '') + '>Für ' + tsd(p) + ' Freundschaftstaler kaufen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>');
+  dlg('<p class="kick">' + esc(stBoard().n) + '</p><h2 id="dlg-h">Mehr Fläche kaufen</h2><p>'+(portOpen()?'':'Mit diesem Ausbau erreichst du den Hafen. ')+'Rund um die Stadt kommen <b>' + stLandN() + ' Felder</b> dazu. Aus ' + STN + ' mal ' + STN + ' werden ' + m + ' mal ' + m + ' Felder, das ist ' + x(m) + '-mal so viel wie am Anfang.</p><p class="mute small">Du kannst bis auf ' + stLimit() + ' × ' + stLimit() + ' Felder ausbauen. Was schon steht, bleibt an seinem Platz.' + (sh > 0 ? ' <b>Dir fehlen noch ' + tsd(sh) + ' Freundschaftstaler.</b>' : '') + '</p><div class="dacts"><button type="button" class="btn pri" data-act="c-landk"' + (sh > 0 ? ' disabled' : '') + '>Für ' + tsd(p) + ' Freundschaftstaler kaufen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>');
 }
 function stLand() {
   if(cityShared())return citySend('land',STN);
-  const p = stLandP(); closeDlg(); if (STN >= stLimit() || stBalance() < p) return; const vor = JSON.stringify(stBoard()), tor = stRd(stAt(STN - 1, STAUS)), was = 'Mehr Fläche, ' + (STN + 2) + ' mal ' + (STN + 2); stClear(); ui.sc = null; ui.sck = 0; stSim = [];
+  const unlock=!portOpen(),p = stLandP(); closeDlg(); if (STN >= stLimit() || stBalance() < p) return; const vor = JSON.stringify(stBoard()), tor = stRd(stAt(STN - 1, STAUS)), was = 'Mehr Fläche, ' + (STN + 2) + ' mal ' + (STN + 2); stClear(); ui.sc = null; ui.sck = 0; stSim = [];
   const t = {}; Object.entries(stBoard().t).forEach(([k, c]) => { const [x, y] = k.split(',').map(Number); t[(x + 1) + ',' + (y + 1)] = c; }); stBoard().t = t; stBoard().p.forEach(e => { e[1]++; e[2]++; }); stBoard().z = STN + 2; stMass();
   if (tor === 's' || tor === 'f') { stBoard().t[(STN - 1) + ',' + STAUS] = 's'; stBoard().own.s = stOwn('s') + 1; } // die Landstraße schließt wieder an
-  stBook(-p, was); ui.sxy = null; const nach = JSON.stringify(stBoard()); save(); render(); inFoc('[data-act=c-land]');
+  stBook(-p, was); ui.sxy = null; const nach = JSON.stringify(stBoard()); save(); if(unlock)portFocus();else {render();inFoc('[data-act=c-land]');}
   toast('Deine Stadt hat jetzt ' + STN + ' mal ' + STN + ' Felder.', 'Rückgängig', () => { if (JSON.stringify(stBoard()) !== nach) { toast('Inzwischen hat sich die Stadt verändert.'); return; } S.st = JSON.parse(vor); stMass(); stClear(); stSim = []; ui.sxy = null; stRefund(p, was); save(); render(); });
 }
 // --- Stand: S.st = {v 2, n Ortsname, t Wege je Feld ('x,y' zu s Straße, f Fahrradstraße, w Fußweg, k Kanal, ks kf kw Brücke über den Kanal),
@@ -41,7 +41,9 @@ const STNAME = 'PlayDorf', STWEG = ['s', 'f', 'w', 'k'], STCOD = ['s', 'f', 'w',
 const stGr = z => { STN = z || STN0; STAUS = 7 + (STN - STN0) / 2; STMAX = STN; STTMAX = STN * STN * 2; };
 function stMass() { // Bildausschnitt: Rand um die Karte und Platz über hohen Türmen, immer im selben Seitenverhältnis
   stGr(stBoard().z); const hoch = Math.max(0, ...stBoard().p.filter(e => stLv(e) > 2 || stIt(e[0]).te != null).map(e => stZ(e[0], stLv(e)) * SC + 14 - 92 - (e[1] + e[2] + 1) * 17.6)), H = STN * 35.2 + 107.6 + hoch, k = Math.max((STN * 64 + 52) / 820, H / 530);
-  STV = [820 * k, 530 * k]; STO = [STV[0] / 2, (STV[1] - H) / 2 + hoch + 92];
+  // Am Nordostrand bleibt Platz für Insel und Leuchtturm.
+  const top=Math.max(0,273-8.8*STN-hoch),right=Math.max(0,343-16*STN);
+  STV = [820*k+right,530*k+top]; STO = [410*k,(530*k-H)/2+hoch+92+top];
 }
 const stMx = it => (STU[it.id] ? STU[it.id].t.length : 0); // so oft lässt es sich verbessern
 const stRd = c => (c && c !== 'k' ? c.slice(-1) : ''), stKa = c => !!c && c[0] === 'k', stAt = (x, y) => stBoard().t[x + ',' + y] || '';
@@ -62,6 +64,7 @@ function normSt(o,cityMembers=null) {
   normFriendMoney(o);
   const ob = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), hop = (q, k) => Object.prototype.hasOwnProperty.call(q, k), h = paWandel(o, ob(o.st)), n = {v: 2, n: stName(typeof h.n === 'string' ? h.n : '') || STNAME, t: {}, p: [], own: {}, g: h.g ? 1 : 0, pa: 1}, c = {}, occ = {}, lg = {}, alt = h.v !== 2, lz = (v, id) => { v = Math.max(0, Math.floor(+v || 0)); return id === 'hoch' ? Math.min(10, alt ? Math.min(2, v) * 2 : v) : Math.min(id === 'rat' ? PAN - 1 : 2, v); }, zz = Math.floor(+h.z || 0); // bis v39 hatte das Hochhaus nur zwei Ausbauten
   stReadLinks(h,n);
+  if(Number.isInteger(h.port)&&h.port>=1&&h.port<=3)n.port=h.port;
   if (zz > STN0) n.z = Math.min(STNX + 2*n.districts, zz - zz % 2); stGr(n.z);
   Object.entries(ob(h.own)).forEach(([k, v]) => { const z = Math.min(STWEG.includes(k) ? STTMAX : STMAX, Math.floor(+v || 0)); if (hop(STM, k) && z > 0) n.own[k] = z; }); n.own.rat = 1;
   const nim = (k, m) => { c[k] = (c[k] || 0) + 1; if (c[k] <= m) return true; c[k]--; return false; };

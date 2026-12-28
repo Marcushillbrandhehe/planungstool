@@ -26,7 +26,7 @@ function stPz(e) { // true: Die Geste gehört hierher, die anderen Funktionen la
   if (e.pointerType !== 'touch') return false; const id = e.pointerId;
   if (e.type === 'pointerdown') {
     if (e.isPrimary) { SPT.clear(); if (spz) stPzAus(); } cancelAnimationFrame(sroll);
-    if (!stNow() || !ui.fs || !(e.target instanceof Element) || !e.target.closest(SPT.size ? '#gsstage,#toast' : '#gspan,#toast')) return false;
+    if (!stNow() || !(e.target instanceof Element) || !e.target.closest(SPT.size ? '#gsstage,#toast' : '#gspan,#toast')) return false;
     SPT.set(id, [e.clientX, e.clientY]); if (SPT.size === 2) stPzAn(); return SPT.size > 1;
   }
   if (!SPT.has(id)) return false;
@@ -47,9 +47,37 @@ function stPzMv() {
   z.x = v(z.x, z.f[0], f[0], z.W); z.y = v(z.y, z.f[1], f[1], z.H); z.k = k; z.f = f;
   w.style.transform = stTrf(k, z.sl - z.x, z.st - z.y); (z.sch || (z.sch = [...w.querySelectorAll('.stlbs,.stok,.erpin')])).forEach(e => e.style.setProperty('--ik', (1 / k).toFixed(4)));
 }
-function stPzAus() {
-  const z = spz, V = stVw(), w = document.querySelector('#gsstage .gsw:not(.gsold)'), c = document.getElementById('gscard'), b = c && c.querySelector('[data-act=c-zoom]'); spz = null; stWach(); if (!z || !V || !w) return;
-  ui.sz = z.k > 1.05; ui.szk = ui.sz ? z.k : null; c.classList.toggle('iz', ui.sz); V.p.querySelector('.stweit').style.cssText = stWeit();
+// Browser senden eine Touchpad-Zoomgeste als Strg+Rad oder als gesturechange.
+let stGestureScale=0;
+function stWheel(e){
+  if(!stNow() || spz || sdr || !e.target.closest?.('#gspan') || !document.getElementById('ov').hidden)return;
+  const V=stVw();if(!V)return;
+  const p=V.p,rot=inRotd(),rect=p.getBoundingClientRect();
+  const x=rot?e.clientY-rect.top:e.clientX-rect.left,y=rot?rect.right-e.clientX:e.clientY-rect.top;
+  const gesture=e.type!=='wheel';
+  e.preventDefault();cancelAnimationFrame(sroll);
+  if(e.type==='gesturestart'){stGestureScale=e.scale||1;return;}
+  if(e.type==='gestureend'){stGestureScale=0;return;}
+  if(!gesture && stGestureScale)return;
+  const pinch=e.ctrlKey||e.metaKey;
+  if(!gesture && !pinch && !e.deltaMode && (e.deltaX || ![100,120].includes(Math.abs(e.deltaY)))){
+    p.scrollLeft+=rot?e.deltaY:e.deltaX;
+    p.scrollTop+=rot?-e.deltaX:e.deltaY;
+    return;
+  }
+  const start=stK(),max=Math.max(stLupe(),170*start/(64*V.u));
+  const factor=gesture?e.scale/(stGestureScale||1):Math.exp(-Math.max(-.35,Math.min(.35,e.deltaY*(e.deltaMode ? .06 : pinch ? .01 : .0018))));
+  if(gesture)stGestureScale=e.scale;
+  const k=Math.max(1,Math.min(max,start*factor));
+  if(!Number.isFinite(k)||k===start)return;
+  stSetScale({k,x:(p.scrollLeft+x)*k/start-x,y:(p.scrollTop+y)*k/start-y});
+}
+function stPzAus(){
+  const z=spz;spz=null;stWach();if(z)stSetScale(z);
+}
+function stSetScale(z) {
+  const V = stVw(), w = document.querySelector('#gsstage .gsw:not(.gsold)'), c = document.getElementById('gscard'), b = c && c.querySelector('[data-act=c-zoom]'); if (!V || !w) return;
+  ui.sz = z.k > 1.001; ui.szk = ui.sz ? z.k : null; c.classList.toggle('iz', ui.sz); V.p.querySelector('.stweit').style.cssText = stWeit();
   w.style.willChange = ''; stSkal(w); V.p.scrollLeft = z.x; V.p.scrollTop = z.y; ui.sxy = ui.sz ? [V.p.scrollLeft / V.p.scrollWidth, V.p.scrollTop / V.p.scrollHeight] : null;
   V.p.onscroll = () => { if (ui.sz) ui.sxy = [V.p.scrollLeft / V.p.scrollWidth, V.p.scrollTop / V.p.scrollHeight]; }; if (b) { const t = stZoT(); b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', ui.sz); b.innerHTML = ui.sz ? inIc.zout : inIc.zin; }
 }
@@ -66,7 +94,7 @@ function stDown(e) {
   stNoCl = false; if (sdr) stStop(); if (!stNow() || e.button || !(e.target instanceof Element) || e.target.id !== 'stpad' || !document.getElementById('ov').hidden) return; const f = stZu(e.clientX, e.clientY), t = e.pointerType === 'touch', a = {id: e.pointerId, t, sx: e.clientX, sy: e.clientY, f, on: false}; if (ui.sck) { ui.sck = 0; stNeu(); }
   if (ui.sb) { if (!stIn(f)) return; sdr = Object.assign(a, {m: 'l', a: stInt(f), l: [stInt(f)]}); stLinZ(); return; }
   if (ui.sg) { sdr = Object.assign(a, {m: 'g', x: ui.sg.x, y: ui.sg.y}); return; }
-  if (t && !ui.fs) return; const i = t ? -1 : stHaus(e.clientX, e.clientY); if (i >= 0 && !stIt(stBoard().p[i][0]).nb) { sdr = Object.assign(a, {m: 'h', i}); return; }
+  cancelAnimationFrame(sroll);
   const V = stVw(); if (V && (V.p.scrollWidth > V.p.clientWidth + 1 || V.p.scrollHeight > V.p.clientHeight + 1)) sdr = Object.assign(a, {m: 'p', p: V.p, sl: V.p.scrollLeft, st: V.p.scrollTop, h: []});
 }
 function stLinZ() {
@@ -75,7 +103,7 @@ function stLinZ() {
 }
 function stMv(e) {
   const d = sdr; if (!d) { if (stNow()) stHov(e); return; } if (e.pointerId !== d.id) return;
-  if (!d.on) { if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < (d.t ? 7 : 4)) return; d.on = true; if (!d.t || d.m !== 'p') document.body.classList.add('dragging'); if (d.m !== 'p') document.body.classList.add('indrag'); if (d.m === 'h') { const q = stBoard().p[d.i]; stClear(); ui.sg = {id: q[0], x: q[1], y: q[2], r: q[3], c: q[4], i: d.i}; render(); document.body.classList.add('indrag'); d.x = q[1]; d.y = q[2]; } if (d.m === 'g' || d.m === 'h' || d.m === 'l') { d.cx = e.clientX; d.cy = e.clientY; stRand(); } }
+  if (!d.on) { if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < (d.t ? 7 : 4)) return; d.on = true;document.getElementById('sthov')?.remove(); if (!d.t || d.m !== 'p') document.body.classList.add('dragging'); if (d.m !== 'p') document.body.classList.add('indrag'); if (d.m === 'g' || d.m === 'l') { d.cx = e.clientX; d.cy = e.clientY; stRand(); } }
   d.cx = e.clientX; d.cy = e.clientY; if (d.m === 'p') { const x = d.sx - d.cx, y = d.sy - d.cy, rot = inRotd(); d.p.scrollLeft = d.sl + (rot ? y : x); d.p.scrollTop = d.st - (rot ? x : -y); if (d.t) { const n = performance.now(); d.h.push([n, d.p.scrollLeft, d.p.scrollTop]); while (n - d.h[0][0] > 90) d.h.shift(); } return; } stZieh();
 }
 function stZieh() {
@@ -88,21 +116,21 @@ function stRand() { // am Rand der vergrößerten Karte fährt das Bild mit
   d.raf = requestAnimationFrame(stRand);
 }
 function stStop() { const d = sdr; sdr = null; if (!d) return null; cancelAnimationFrame(d.raf); document.body.classList.remove('dragging', 'indrag'); const h = document.getElementById('sttip'); if (h) h.remove(); return d; }
-function stAbbr() { const d = stStop(); if (!d) return false; stNoCl = true; if (d.m === 'h' && d.on) { ui.sg = null; ui.sp = d.i; render(); } else if (d.m === 'g' && d.on && ui.sg) { ui.sg.x = d.x; ui.sg.y = d.y; render(); } else stNeu(); return d.on || d.m === 'l'; }
+function stAbbr() { const d = stStop(); if (!d) return false; stNoCl = true; if (d.m === 'g' && d.on && ui.sg) { ui.sg.x = d.x; ui.sg.y = d.y; render(); } else stNeu(); return d.on || d.m === 'l'; }
 function stUp(e) {
   const d = sdr; if (!d || e.pointerId !== d.id) return; if (e.type === 'pointercancel') { stAbbr(); return; } stStop(); if (!stNow()) return;
   if (d.m === 'l') { stNoCl = true; stBauWeg(ui.sb, d.l); return; } if (!d.on) return; stNoCl = true; if (d.m === 'p') { if (d.t) stRoll(d); return; } if (d.m === 'g') render();
-  if (d.m === 'h' && ui.sg) { if (stOkG(ui.sg)) stBuild(); else { toast('Dort ist kein Platz.'); ui.sg = null; ui.sp = d.i; render(); } }
+
 }
 function stClick(e) { // Tipp auf die Karte
   if (stNoCl) { stNoCl = false; return; } if (ui.sb) return; const f = stZu(e.clientX, e.clientY);
-  if (ui.sg) { if (!stIn(f)) return; stSetz(f[0], f[1]); return; } const i = stHaus(e.clientX, e.clientY); if (i >= 0) stWahl(i, ''); else if (stIn(f) && stAt(...stInt(f))) stWahl(-1, stInt(f).join()); else if (stAny()) stOff();
+  if (ui.sg) { if (!stIn(f)) return; stSetz(f[0], f[1]); return; } if(portHit(f))return portVisit(); const i = stHaus(e.clientX, e.clientY); if (i >= 0) stWahl(i, ''); else if (stIn(f) && stAt(...stInt(f))) stWahl(-1, stInt(f).join()); else if (stAny()) stOff();
 }
 function stSetz(X, Y) { const g = ui.sg, [w, h] = stWh(stIt(g.id), g.r); g.x = Math.max(0, Math.min(STN - w, Math.round(X - w / 2))); g.y = Math.max(0, Math.min(STN - h, Math.round(Y - h / 2))); render(); }
 function stWahl(i, q) { const a = ui.sp, b = ui.sq; stClear(); if (i >= 0 && i !== a) ui.sp = i; else if (q && q !== b) ui.sq = q; render(); stFoc(); }
 let stHo = '';
 function stHov(e) { // Name unter der Maus
-  const pad = e.target instanceof Element && e.target.id === 'stpad' && e.pointerType === 'mouse', i = pad && !ui.sb && !ui.sg ? stHaus(e.clientX, e.clientY) : -1, w = document.querySelector('#gsstage .gsw:not(.gsold)'); let h = document.getElementById('sthov'); if (stHo === String(i) && (i < 0 || h)) return; stHo = String(i); if (pad) e.target.classList.toggle('hit', i >= 0); if (h) h.remove(); if (i < 0 || !w || !stBoard().p[i]) return;
+  const pad = e.target instanceof Element && e.target.id === 'stpad' && e.pointerType === 'mouse', i = pad && !ui.sb && !ui.sg ? stHaus(e.clientX, e.clientY) : -1, w = document.querySelector('#gsstage .gsw:not(.gsold)'); let h = document.getElementById('sthov'); if(pad&&!ui.sb&&!ui.sg&&portHit(stZu(e.clientX,e.clientY))){stHo='port';e.target.classList.add('hit');h?.remove();return;} if (stHo === String(i) && (i < 0 || h)) return; stHo = String(i); if (pad) e.target.classList.toggle('hit', i >= 0); if (h) h.remove(); if (i < 0 || !w || !stBoard().p[i]) return;
   const q = stBoard().p[i], it = stIt(q[0]), [a, b] = stWh(it, q[3]), X = (q[1] + a / 2) * 100, Y = (q[2] + b / 2) * 100; h = document.createElement('span'); h.id = 'sthov'; h.className = 'stlb tip'; h.style.setProperty('--ik', stIk()); h.setAttribute('aria-hidden', 'true'); h.textContent = stTitel(q[0]); h.style.setProperty('--x', gn(STO[0] + stX(X, Y))); h.style.setProperty('--y', gn(Math.max(26, STO[1] + stY(X, Y, stZ(q[0], stLv(q))) - 8))); w.appendChild(h);
 }
 function stWas(x, y) { const i = stOcc(stBoard().p)[x + ',' + y], c = stAt(x, y); return 'Feld ' + (x + 1) + ' zu ' + (y + 1) + ': ' + (i ? stTitel(stBoard().p[i - 1][0]) : c ? (stRd(c) && stKa(c) ? 'Brücke' : STM[stRd(c) || 'k'].n) : 'frei'); }
@@ -116,6 +144,8 @@ function stKeyd(e) {
 }
 function stAct(act, b, e) {
   const it = b.dataset.it;
+  if(act==='c-port')return portVisit();
+  if(act==='c-port-buy')return portBuy(Number(b.dataset.level));
   if(act==='c-history')return cityHistory();
   if (act === 'c-taler-info') stTalerInfo(b.dataset.night==='1'); else if (act === 'c-wallet') cityHistory(); else if (act === 'c-go') stGo(); else if (act === 'c-out' || act === 'c-heim') stOut(); else if (act === 'c-name') stNameDlg(); else if (act === 'c-zoom') stZoom(); else if (act === 'c-off') stOff(); else if (act === 'c-build') stBuild(); else if (act === 'c-tile') stTile(it); else if (act === 'c-more') stTile(it);
   else if (act === 'c-tab') { if (b.dataset.t !== ui.sk) ui.ntDay = false; ui.sk = b.dataset.t; stClear(); render(); inFoc('.intabs [data-t="' + ui.sk + '"]'); }
