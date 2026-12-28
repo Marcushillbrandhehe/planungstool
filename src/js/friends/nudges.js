@@ -58,7 +58,10 @@ async function pokeAction(s,b,act) {
   const ok = await acFlush(s);
   if (!acCurrent(s)) return;
   const published = ok && await friendPublish(s);
-  if (acCurrent(s)) toast(published?'Anstupser gesendet.':'Versand noch nicht bestätigt. Bitte Synchronisierung prüfen.');
+  if (!acCurrent(s)) return;
+  if (!published) return toast('Versand noch nicht bestätigt. Bitte Synchronisierung prüfen.');
+  const peer=s.pics.get(to)?.n;
+  friendFlash(s,'nudge',peer ? peer+' angestupst!' : 'Anstupser gesendet',night?'Für eure Nachtserie':'Für eure Lernserie');
 }
 function unreadPokes() {
   const s = AC.session, read = new Set(recentPokes(S?.pokeRead).map(p=>p.tag));
@@ -95,6 +98,7 @@ async function receivePokes(s,nb,pokes) {
       inbox.push({tag,d,night,body});
       if (s.notified.has(tag) || recentPokes(S.pokeRead).some(p=>p.tag===tag)) continue;
       s.notified.add(tag);
+      if (nb.liveUpdate) friendFlash(s,'nudge',nb.n+' stupst dich an!',night?'Für eure Nachtserie':'Für eure Lernserie');
       if (S.pokeAlerts && window.Notification?.permission === 'granted') {
         notifyPoke(body,tag).catch(()=>{ /* Der Hinweis bleibt in PlayDo sichtbar. */ });
       }

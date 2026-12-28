@@ -88,7 +88,10 @@ async function readInvites(s,nb,wire) {
     }
   }
   if (!acCurrent(s) || s.pics.get(nb.peer)!==nb) return;
+  const before=inviteStatus(nb);
   nb.invites=matches;
+  if (nb.liveUpdate && before!=='incoming' && inviteStatus(nb)==='incoming')
+    friendFlash(s,'streak','Serieneinladung',nb.n+' lädt dich ein.');
   friendPaint(s);
 }
 async function inviteAction(s,b,act) {
@@ -118,6 +121,8 @@ async function inviteAction(s,b,act) {
   if (!acCurrent(s)) return;
   const posted=synced && await friendPublish(s);
   if (!acCurrent(s)) return;
-  const msg={send:'Serieneinladung gesendet.',accept:'Einladung angenommen. Eure Serien sind aktiv.',decline:'Einladung abgelehnt.',cancel:'Einladung zurückgezogen.',join:'Eure Serien sind aktiv.'};
+  if (posted && act==='send') return friendFlash(s,'streak','Einladung gesendet',nb.n+' · Lern- und Nachtserie');
+  if (posted && (act==='accept' || act==='join')) return friendFlash(s,'streak','Eure Serien sind aktiv!','Du und '+nb.n);
+  const msg={decline:'Einladung abgelehnt.',cancel:'Einladung zurückgezogen.'};
   toast(posted?msg[act]:'Änderung noch nicht bestätigt. Bitte Synchronisierung prüfen.');
 }

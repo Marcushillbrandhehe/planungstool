@@ -39,6 +39,7 @@ function acHaltSync() {
   API.off.forEach(stop=>stop());API.off=[];clearTimeout(API.timer);API.timer=0;
 }
 function acClearBrowser(uid) {
+  try {localStorage.removeItem(pendingFriendKey(uid));} catch {}
   // Clear only PlayDo's own state for this account, never the entire origin.
   try {
     const linked=localStorage.getItem(KEY+'-owner');

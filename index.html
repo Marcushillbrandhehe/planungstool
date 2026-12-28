@@ -4543,6 +4543,42 @@ html:has(#visit[open]){overflow:hidden}
 .fr-legacy-invite select{width:100%;min-width:0;padding:9px;font:inherit;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
 .fr-target{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
 .fr-invite[data-status="new"]>*{width:100%;text-align:center;justify-content:center}
+.friend-flash{position:fixed;inset:calc(16px + env(safe-area-inset-top,0px)) 12px auto;z-index:1100;display:grid;justify-items:center;pointer-events:none}
+.friend-flash:empty{display:none}
+.fx-card{--accent:#4855ba;--tint:#e4edff;position:relative;display:flex;align-items:center;gap:14px;width:min(100%,390px);min-width:0;box-sizing:border-box;padding:13px 22px 13px 14px;border:1px solid #fff;background:linear-gradient(112deg,var(--tint),#fff 65%);box-shadow:0 12px 38px #1a28472b,0 2px 6px #2032611a;border-radius:26px;color:#192341;animation:fx-arrive 2.92s both}
+.fx-friends{--tint:#ffebed;--accent:#b53358}
+.fx-streak{--tint:#ffeddb;--accent:#a94318}
+.fx-nudge{--tint:#d4f5ea;--accent:#0f7065}
+.fx-art{position:relative;display:grid;place-items:center;flex:none;width:86px;height:80px;border-radius:50%;background:#ffffffa8}
+.fx-art svg{width:100%;overflow:visible;filter:drop-shadow(0 3px 1px #2329421f)}
+.fx-message{display:grid;min-width:0;gap:4px;line-height:1.28;overflow-wrap:anywhere}
+.fx-message strong{font-size:clamp(17px,4.6vw,20px);font-weight:800;letter-spacing:-.025em}
+.fx-message span{font-size:15px;font-weight:600;color:var(--accent)}
+.fx-art i{position:absolute;width:5px;height:10px;border-radius:3px;background:var(--accent);opacity:0;animation:fx-burst .95s calc(.49s + var(--delay)) ease-out both}
+.fx-art i:nth-child(3n){background:#f3a322}
+.fx-art i:nth-child(3n+1){height:5px;background:#29b28b}
+.fx-art svg [class]{transform-box:fill-box;transform-origin:center}
+.fx-plane{animation:fx-flight 1.15s .16s both}
+.fx-trail{animation:fx-path 1.25s .2s both}
+.fx-pal-0,.fx-pal-1{animation:fx-meet .68s .15s both;--from:-34px}
+.fx-pal-1{--from:34px}
+.fx-heart{animation:fx-pop .74s .54s both}
+.fx-moon{animation:fx-rise .85s .16s both}
+.fx-art svg .fx-fire{transform-origin:bottom;animation:fx-pop .7s .3s both,fx-glow .52s 1s ease-in-out alternate 3}
+.fx-art svg .fx-bell{transform-origin:top;animation:fx-ring 1.34s .24s both}
+.fx-waves{animation:fx-pulse .49s .28s ease-out 3 both}
+@keyframes fx-arrive{0%{opacity:0;transform:translateY(-28px) scale(.93)}10%{opacity:1;transform:translateY(4px) scale(1.015)}17%,87%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px) scale(.98)}}
+@keyframes fx-flight{0%{opacity:0;transform:translate(-48px,24px) rotate(32deg) scale(.36)}40%{opacity:1;transform:translate(-9px,12px) rotate(7deg)}70%{transform:translate(5px,-6px) rotate(-8deg) scale(1.08)}100%{transform:none}}
+@keyframes fx-path{from{stroke-dashoffset:54;opacity:0}to{stroke-dashoffset:0;opacity:1}}
+@keyframes fx-meet{0%{opacity:0;transform:translateX(var(--from)) scale(.6)}65%{opacity:1;transform:translateX(calc(var(--from) * -.14)) scale(1.08)}100%{transform:none}}
+@keyframes fx-pop{0%{transform:scale(0)}52%{transform:scale(1.24)}76%{transform:scale(.94)}100%{transform:none}}
+@keyframes fx-rise{from{opacity:0;transform:translate(9px,15px) rotate(45deg)}to{opacity:1;transform:none}}
+@keyframes fx-glow{to{transform:scale(.96,1.08) rotate(-4deg)}}
+@keyframes fx-ring{0%,100%{transform:rotate(0)}16%{transform:rotate(-25deg)}33%{transform:rotate(23deg)}50%{transform:rotate(-17deg)}66%{transform:rotate(14deg)}83%{transform:rotate(-6deg)}}
+@keyframes fx-pulse{from{opacity:1;transform:scale(.8)}to{opacity:0;transform:scale(1.22)}}
+@keyframes fx-burst{0%{opacity:0;transform:rotate(var(--angle)) translateY(-18px) scale(.4)}28%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(-62px) rotate(115deg)}}
+@media(max-width:410px){.fx-card{padding:10px 14px;gap:10px;border-radius:22px}.fx-art{width:66px;height:64px}.fx-message span{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.friend-flash *{animation:none!important}}
 .home-expand,.home-dock,.home-build{display:none}
 .top.home{overflow-anchor:none}
 .top.home .hero{min-height:0;height:clamp(390px,52svh,510px);isolation:isolate}
@@ -4774,6 +4810,7 @@ function acHaltSync() {
   API.off.forEach(stop=>stop());API.off=[];clearTimeout(API.timer);API.timer=0;
 }
 function acClearBrowser(uid) {
+  try {localStorage.removeItem(pendingFriendKey(uid));} catch {}
   // Clear only PlayDo's own state for this account, never the entire origin.
   try {
     const linked=localStorage.getItem(KEY+'-owner');
@@ -13531,6 +13568,76 @@ function friendRows(nb, peer) {
   }).join('');
   return '<div class="fr-runs">'+rows+'</div>';
 }
+// Rückmeldungen zu bestätigten Freundschaftsaktionen. Die Ebene bleibt beim
+// Neuzeichnen der Karten bestehen und gehört nur zur aktuellen Kontositzung.
+const friendMotifs = {
+  request: '<path class="fx-trail" d="M2 62Q33 74 35 48C37 31 16 32 19 45Q23 58 51 35" fill="none" stroke="#6982d8" stroke-width="2.5" stroke-dasharray="4 5"/>'+
+    '<g class="fx-plane" stroke-linejoin="round"><path fill="#4a59bf" d="m23 32 59-21-19 53-18-14-12 8 2-17Z"/><path fill="#c0d8ff" d="m35 41 45-28-43 39Z"/><path fill="#fff" d="m23 32 57-19-45 28Z"/><path fill="#94b4ff" d="M40 43 80 13 61 58Z"/><path fill="#718ee8" d="m40 43 40-30-28 38Z"/></g>',
+  friends: ['#ffac49','#7464da'].map((color,i)=>'<g class="fx-pal-'+i+'"><circle cx="'+(i?62:34)+'" cy="49" r="20" fill="'+color+'" stroke="#fff" stroke-width="3"/><g transform="translate('+(i?60:36)+' 49)" fill="#222343" stroke="#222343" stroke-linecap="round"><path d="M-8-4v3M5-4v3" stroke-width="3.5"/><path d="M-6 4Q0 10 5 4" stroke-width="2.5" fill="none"/></g></g>').join('')+
+    '<path class="fx-heart" fill="#ef4660" stroke="#fff" stroke-width="2" d="M48 33C43 29 32 22 32 14a9 9 0 0 1 16-5 9 9 0 0 1 16 5c0 8-11 15-16 19Z"/>',
+  streak: '<g class="fx-moon"><path fill="#594bca" stroke="#fff" stroke-width="2.5" d="M66 9a26 26 0 1 0 18 37A25 25 0 0 1 66 9Z"/><path fill="#fcb724" d="m75 16 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/></g>'+
+    '<g class="fx-fire"><path fill="#fa6428" stroke="#fff" stroke-linejoin="round" stroke-width="2.5" d="M35 7c7 21-19 23-19 44 0 29 45 29 45 0 0-10-4-18-11-25 1 8-2 12-4 13C49 25 43 15 35 7Z"/><path fill="#ffdd5a" d="M38 37c0 8-11 12-11 21a12 12 0 0 0 24 0q0-10-13-21"/></g>',
+  nudge: '<g class="fx-waves" stroke="#117e76" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M15 22Q7 30 9 42M23 27q-6 6-5 13M81 22q8 8 6 20M73 27q6 6 5 13"/></g>'+
+    '<g class="fx-bell"><circle cx="48" cy="61" r="9" fill="#a45723"/><circle cx="48" cy="16" r="7" stroke="#b65d19" stroke-width="4" fill="none"/><path d="M28 37a20 20 0 0 1 40 0c0 12 8 12 8 20a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4c0-8 8-8 8-20Z" fill="#ffbf35" stroke="#bb681b" stroke-width="2.5"/><path d="M36 37q1-9 10-12" fill="none" stroke="#fff2b0" stroke-width="5" stroke-linecap="round"/><path d="M27 55h42" stroke="#ec8d1d" stroke-width="4" stroke-linecap="round"/></g>'
+};
+
+function friendFlash(s,kind,title,detail) {
+  if (!acCurrent(s)) return;
+  if (!s.flash) {
+    const box=document.createElement('div');
+    box.className='friend-flash';
+    box.setAttribute('role','status');
+    box.setAttribute('aria-atomic','true');
+    document.body.appendChild(box);
+    const fx=s.flash={box,queue:[],timer:0};
+    const show=()=>{
+      if (!acCurrent(s) || fx.timer || document.hidden || !fx.queue.length) return;
+      const item=fx.queue.shift();
+      const art='<svg aria-hidden="true" viewBox="0 0 96 80">'+friendMotifs[item.kind]+'</svg>';
+      const sparks=Array.from({length:10},(_,i)=>'<i style="--angle:'+i*36+'deg;--delay:'+(i%3)*55+'ms"></i>').join('');
+      box.innerHTML='<div class="fx-card fx-'+item.kind+'"><div class="fx-art" aria-hidden="true">'+sparks+art+'</div>'+
+        '<div class="fx-message"><strong>'+esc(item.title)+'</strong><span>'+esc(item.detail)+'</span></div></div>';
+      fx.timer=setTimeout(()=>{box.replaceChildren();fx.timer=0;show();},2950);
+    };
+    fx.show=show;
+    document.addEventListener('visibilitychange',show);
+    s.off.push(()=>{
+      document.removeEventListener('visibilitychange',show);
+      clearTimeout(fx.timer);box.remove();
+    });
+  }
+  const fx=s.flash;
+  if (fx.queue.length>=4) fx.queue.shift();
+  fx.queue.push({kind,title,detail});
+  fx.show();
+}
+
+// Nur Änderungen auf dem Server feiern. Offene eigene Anfragen auch über
+// einen Neustart merken, damit eine zwischenzeitliche Annahme sichtbar wird.
+const pendingFriendKey=uid=>KEY+'-pending-friends-'+uid;
+function friendTransitions(s,field,rows) {
+  if (field==='recipient') {
+    if (s.requestsLoaded) for (const x of rows) {
+      if (!x.accepted && !s.recipient.some(old=>old.id===x.id))
+        friendFlash(s,'request','Neue Freundschaftsanfrage','Von @'+x.fromName);
+    }
+    s.requestsLoaded=true;
+    return;
+  }
+  let pending=s.sender.filter(x=>!x.accepted).map(x=>x.id);
+  if (!s.sentLoaded) {
+    try {
+      const earlier=JSON.parse(localStorage.getItem(pendingFriendKey(s.uid)));
+      if (Array.isArray(earlier)) pending=earlier;
+    } catch {}
+    s.sentLoaded=true;
+  }
+  for (const x of rows) if (x.accepted && pending.includes(x.id))
+    friendFlash(s,'friends','Ihr seid jetzt Freunde!','@'+x.toName+' hat deine Anfrage angenommen.');
+  try {
+    localStorage.setItem(pendingFriendKey(s.uid),JSON.stringify(rows.filter(x=>!x.accepted).map(x=>x.id)));
+  } catch {}
+}
 // Im geteilten Grundstück stehen keine Empfängernamen oder fremden Konto-IDs.
 // Die Tagesmarke ist pro Richtung und Serie eindeutig. Zugriff auf das Grundstück
 // haben wie bisher nur bestätigte Freunde.
@@ -13591,7 +13698,10 @@ async function pokeAction(s,b,act) {
   const ok = await acFlush(s);
   if (!acCurrent(s)) return;
   const published = ok && await friendPublish(s);
-  if (acCurrent(s)) toast(published?'Anstupser gesendet.':'Versand noch nicht bestätigt. Bitte Synchronisierung prüfen.');
+  if (!acCurrent(s)) return;
+  if (!published) return toast('Versand noch nicht bestätigt. Bitte Synchronisierung prüfen.');
+  const peer=s.pics.get(to)?.n;
+  friendFlash(s,'nudge',peer ? peer+' angestupst!' : 'Anstupser gesendet',night?'Für eure Nachtserie':'Für eure Lernserie');
 }
 function unreadPokes() {
   const s = AC.session, read = new Set(recentPokes(S?.pokeRead).map(p=>p.tag));
@@ -13628,6 +13738,7 @@ async function receivePokes(s,nb,pokes) {
       inbox.push({tag,d,night,body});
       if (s.notified.has(tag) || recentPokes(S.pokeRead).some(p=>p.tag===tag)) continue;
       s.notified.add(tag);
+      if (nb.liveUpdate) friendFlash(s,'nudge',nb.n+' stupst dich an!',night?'Für eure Nachtserie':'Für eure Lernserie');
       if (S.pokeAlerts && window.Notification?.permission === 'granted') {
         notifyPoke(body,tag).catch(()=>{ /* Der Hinweis bleibt in PlayDo sichtbar. */ });
       }
@@ -13725,7 +13836,10 @@ async function readInvites(s,nb,wire) {
     }
   }
   if (!acCurrent(s) || s.pics.get(nb.peer)!==nb) return;
+  const before=inviteStatus(nb);
   nb.invites=matches;
+  if (nb.liveUpdate && before!=='incoming' && inviteStatus(nb)==='incoming')
+    friendFlash(s,'streak','Serieneinladung',nb.n+' lädt dich ein.');
   friendPaint(s);
 }
 async function inviteAction(s,b,act) {
@@ -13755,7 +13869,9 @@ async function inviteAction(s,b,act) {
   if (!acCurrent(s)) return;
   const posted=synced && await friendPublish(s);
   if (!acCurrent(s)) return;
-  const msg={send:'Serieneinladung gesendet.',accept:'Einladung angenommen. Eure Serien sind aktiv.',decline:'Einladung abgelehnt.',cancel:'Einladung zurückgezogen.',join:'Eure Serien sind aktiv.'};
+  if (posted && act==='send') return friendFlash(s,'streak','Einladung gesendet',nb.n+' · Lern- und Nachtserie');
+  if (posted && (act==='accept' || act==='join')) return friendFlash(s,'streak','Eure Serien sind aktiv!','Du und '+nb.n);
+  const msg={decline:'Einladung abgelehnt.',cancel:'Einladung zurückgezogen.'};
   toast(posted?msg[act]:'Änderung noch nicht bestätigt. Bitte Synchronisierung prüfen.');
 }
 // Freiwillige, kontogebundene Freundschaften. Namen sind exakt abrufbar, die Liste ist privat.
@@ -13828,7 +13944,9 @@ function friendBoot(s){
     const query=F.query(F.collection(db,'friendships'),F.where(field,'==',s.uid));
     s.off.push(F.onSnapshot(query,{includeMetadataChanges:true},snap=>{
       if(!acCurrent(s)||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
-      s[field]=snap.docs.map(d=>({...d.data(),id:d.id}));
+      const rows=snap.docs.map(d=>({...d.data(),id:d.id}));
+      friendTransitions(s,field,rows);
+      s[field]=rows;
       s.links=s.sender.concat(s.recipient);
       const active=new Set(s.links.filter(x=>x.accepted).map(x=>x.sender===s.uid?x.recipient:x.sender));
       for(const [id,off] of s.watch)if(!active.has(id)){off();s.watch.delete(id);s.pics.delete(id);forgetInvite(id);}
@@ -13843,10 +13961,15 @@ function friendBoot(s){
             if(!nb||!row)return clear();
             nb.legacy=typeof raw.legacy==='string'?raw.legacy:'';
             nb.id='user:'+id;nb.peer=id;nb.n='@'+(row.sender===id?row.fromName:row.toName);
+            nb.liveUpdate=s.pics.has(id);
             nb.invites=s.pics.get(id)?.invites||[];
             nb.inbox=s.pics.get(id)?.inbox||[];
             s.pics.set(id,nb);
-            if(inviteStatus(nb)==='active')forgetInvite(id);
+            if(inviteStatus(nb)==='active'){
+              if(myInvites().some(x=>x.peer===id && !x.no))
+                friendFlash(s,'streak','Eure Serien sind aktiv!',nb.n+' ist dabei.');
+              forgetInvite(id);
+            }
             if(vzCheck()){save();renderCoins();vzTab();vzPlan();}
             friendPaint(s);
             if(raw.invites?.length || nb.invites.length) readInvites(s,nb,raw.invites).catch(()=>{
@@ -13899,14 +14022,15 @@ async function friendAction(b){
         const old=s.links.find(x=>x.sender===to||x.recipient===to);
         if(old)return toast(old.accepted?'Ihr seid bereits befreundet.':'Es gibt bereits eine Anfrage.');
         await F.setDoc(F.doc(db,'friendships',s.uid+'_'+to),{sender:s.uid,recipient:to,fromName:s.handle,toName:name,accepted:false});
-        if(acCurrent(s)){if(g$('fr-name'))g$('fr-name').value='';toast('Anfrage an @'+name+' gesendet.');}
+        if(acCurrent(s)){if(g$('fr-name'))g$('fr-name').value='';friendFlash(s,'request','Anfrage gesendet','An @'+name);}
       }
     } else {
       const row=s.links.find(x=>x.id===b.dataset.pair);if(!row)return;
       if(row.accepted&&(!confirm('Freund entfernen? Ihr seht eure Grundstücke danach nicht mehr.')))return;
       const ref=F.doc(db,'friendships',row.id);
       if(act==='accept')await F.updateDoc(ref,{accepted:true});else await F.deleteDoc(ref);
-      if(acCurrent(s))toast(({accept:'Anfrage angenommen.',cancel:'Anfrage zurückgezogen.',decline:'Anfrage abgelehnt.',remove:'Freund entfernt.'})[act]);
+      if(acCurrent(s) && act==='accept')friendFlash(s,'friends','Ihr seid jetzt Freunde!','Du und @'+row.fromName);
+      else if(acCurrent(s))toast(({cancel:'Anfrage zurückgezogen.',decline:'Anfrage abgelehnt.',remove:'Freund entfernt.'})[act]);
     }
   }catch(e){if(acCurrent(s))toast(e.message==='taken'?'Dieser Benutzername ist schon vergeben.':'Änderung nicht gespeichert. Bitte versuche es erneut.');}
   finally{s.friendBusy=false;b.disabled=false;}
