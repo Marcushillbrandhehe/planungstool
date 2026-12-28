@@ -25,7 +25,7 @@ function stWach() {
 function stPz(e) { // true: Die Geste gehört hierher, die anderen Funktionen lassen sie in Ruhe
   if (e.pointerType !== 'touch') return false; const id = e.pointerId;
   if (e.type === 'pointerdown') {
-    if (e.isPrimary) { SPT.clear(); if (spz) stPzAus(); } cancelAnimationFrame(sroll);
+    if (e.isPrimary) { stCancelZoom();SPT.clear(); if (spz) stPzAus(); } cancelAnimationFrame(sroll);
     if (!stNow() || !(e.target instanceof Element) || !e.target.closest(SPT.size ? '#gsstage,#toast' : '#gspan,#toast')) return false;
     SPT.set(id, [e.clientX, e.clientY]); if (SPT.size === 2) stPzAn(); return SPT.size > 1;
   }
@@ -48,7 +48,34 @@ function stPzMv() {
   w.style.transform = stTrf(k, z.sl - z.x, z.st - z.y); (z.sch || (z.sch = [...w.querySelectorAll('.stlbs,.stok,.erpin')])).forEach(e => e.style.setProperty('--ik', (1 / k).toFixed(4)));
 }
 // Browser senden eine Touchpad-Zoomgeste als Strg+Rad oder als gesturechange.
-let stGestureScale=0;
+let stGestureScale=0,stZoomJob=null;
+function stCancelZoom(){
+  if(stZoomJob)cancelAnimationFrame(stZoomJob.frame);
+  stZoomJob=null;
+}
+// Zoom und Kameraposition stets mit demselben Faktor interpolieren.
+// Dadurch bleibt der Punkt unter den Fingern oder dem Mauszeiger stehen.
+function stZoomTo(p,k,x,y,duration){
+  cancelAnimationFrame(sroll);
+  const dest={p,k,x:Math.min(p.clientWidth*(k-1),Math.max(0,x)),y:Math.min(p.clientHeight*(k-1),Math.max(0,y))};
+  if(gsCalm()||!duration){stCancelZoom();return stSetScale(dest);}
+  if(stZoomJob?.p!==p)stCancelZoom();
+  // Auch bei mehreren Touchpad-Ereignissen pro Einzelbild genau einen Frame einplanen.
+  const job=stZoomJob||{last:performance.now()};
+  Object.assign(job,dest,{duration,t0:job.last,start:{k:stK(),x:p.scrollLeft,y:p.scrollTop}});
+  if(stZoomJob)return;
+  function tick(now){
+    if(stZoomJob!==job)return;
+    if(!p.isConnected||!stNow()){stCancelZoom();return;}
+    job.last=now;
+    const t=Math.max(0,Math.min(1,(now-job.t0)/job.duration)),ease=1-(1-t)**3;
+    const at=key=>job.start[key]+ease*(job[key]-job.start[key]);
+    stSetScale({k:at('k'),x:at('x'),y:at('y')});
+    if(t<1)job.frame=requestAnimationFrame(tick);
+    else stZoomJob=null;
+  }
+  stZoomJob=job;job.frame=requestAnimationFrame(tick);
+}
 function stWheel(e){
   if(!stNow() || spz || sdr || !e.target.closest?.('#gspan') || !document.getElementById('ov').hidden)return;
   const V=stVw();if(!V)return;
@@ -61,16 +88,17 @@ function stWheel(e){
   if(!gesture && stGestureScale)return;
   const pinch=e.ctrlKey||e.metaKey;
   if(!gesture && !pinch && !e.deltaMode && (e.deltaX || ![100,120].includes(Math.abs(e.deltaY)))){
-    p.scrollLeft+=rot?e.deltaY:e.deltaX;
+    stCancelZoom();p.scrollLeft+=rot?e.deltaY:e.deltaX;
     p.scrollTop+=rot?-e.deltaX:e.deltaY;
     return;
   }
-  const start=stK(),max=Math.max(stLupe(),170*start/(64*V.u));
-  const factor=gesture?e.scale/(stGestureScale||1):Math.exp(-Math.max(-.35,Math.min(.35,e.deltaY*(e.deltaMode ? .06 : pinch ? .01 : .0018))));
+  const pending=stZoomJob?.p===p?stZoomJob:null;
+  const start=pending?.k||stK(),max=Math.max(stLupe(),170*stK()/(64*V.u));
+  const factor=gesture?e.scale/(stGestureScale||1):Math.exp(-Math.max(-.22,Math.min(.22,e.deltaY*(e.deltaMode ? .04 : pinch ? .008 : .0013))));
   if(gesture)stGestureScale=e.scale;
   const k=Math.max(1,Math.min(max,start*factor));
   if(!Number.isFinite(k)||k===start)return;
-  stSetScale({k,x:(p.scrollLeft+x)*k/start-x,y:(p.scrollTop+y)*k/start-y});
+  stZoomTo(p,k,((pending?.x??p.scrollLeft)+x)*k/start-x,((pending?.y??p.scrollTop)+y)*k/start-y,gesture||pinch?72:185);
 }
 function stPzAus(){
   const z=spz;spz=null;stWach();if(z)stSetScale(z);
@@ -79,7 +107,7 @@ function stSetScale(z) {
   const V = stVw(), w = document.querySelector('#gsstage .gsw:not(.gsold)'), c = document.getElementById('gscard'), b = c && c.querySelector('[data-act=c-zoom]'); if (!V || !w) return;
   ui.sz = z.k > 1.001; ui.szk = ui.sz ? z.k : null; c.classList.toggle('iz', ui.sz); V.p.querySelector('.stweit').style.cssText = stWeit();
   w.style.willChange = ''; stSkal(w); V.p.scrollLeft = z.x; V.p.scrollTop = z.y; ui.sxy = ui.sz ? [V.p.scrollLeft / V.p.scrollWidth, V.p.scrollTop / V.p.scrollHeight] : null;
-  V.p.onscroll = () => { if (ui.sz) ui.sxy = [V.p.scrollLeft / V.p.scrollWidth, V.p.scrollTop / V.p.scrollHeight]; }; if (b) { const t = stZoT(); b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', ui.sz); b.innerHTML = ui.sz ? inIc.zout : inIc.zin; }
+  V.p.onscroll = () => { if (ui.sz) ui.sxy = [V.p.scrollLeft / V.p.scrollWidth, V.p.scrollTop / V.p.scrollHeight]; }; if (b && b.getAttribute('aria-pressed')!==String(ui.sz)) { const t = stZoT(); b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', ui.sz); b.innerHTML = ui.sz ? inIc.zout : inIc.zin; }
 }
 const stZoT = () => (ui.sz ? 'Ganze Karte zeigen' : 'Näher heran');
 function stRoll(d) { // Schwung nach dem Loslassen
@@ -94,7 +122,7 @@ function stDown(e) {
   stNoCl = false; if (sdr) stStop(); if (!stNow() || e.button || !(e.target instanceof Element) || e.target.id !== 'stpad' || !document.getElementById('ov').hidden) return; const f = stZu(e.clientX, e.clientY), t = e.pointerType === 'touch', a = {id: e.pointerId, t, sx: e.clientX, sy: e.clientY, f, on: false}; if (ui.sck) { ui.sck = 0; stNeu(); }
   if (ui.sb) { if (!stIn(f)) return; sdr = Object.assign(a, {m: 'l', a: stInt(f), l: [stInt(f)]}); stLinZ(); return; }
   if (ui.sg) { sdr = Object.assign(a, {m: 'g', x: ui.sg.x, y: ui.sg.y}); return; }
-  cancelAnimationFrame(sroll);
+  stCancelZoom();cancelAnimationFrame(sroll);
   const V = stVw(); if (V && (V.p.scrollWidth > V.p.clientWidth + 1 || V.p.scrollHeight > V.p.clientHeight + 1)) sdr = Object.assign(a, {m: 'p', p: V.p, sl: V.p.scrollLeft, st: V.p.scrollTop, h: []});
 }
 function stLinZ() {

@@ -23,11 +23,11 @@ const stLandK = () => { const da = STN < stLimit(), p = stLandP(), sh = p > stBa
 function stLandDlg() {
   const m = STN + 2, p = stLandP(), sh = p - stBalance(), x = v => tsd(Math.round(v * v / STN0 / STN0 * 10) / 10);
   if (STN >= stLimit()) { dlg('<p class="kick">' + esc(stBoard().n) + '</p><h2 id="dlg-h">Mehr geht nicht</h2><p>Deine Stadt hat ' + STN + ' mal ' + STN + ' Felder. Das ist die aktuelle Grenze. Bei einem neuen Mitglied wächst sie mit.</p><div class="dacts"><button type="button" class="btn pri" data-act="close">Zur Stadt</button></div>'); return; }
-  dlg('<p class="kick">' + esc(stBoard().n) + '</p><h2 id="dlg-h">Mehr Fläche kaufen</h2><p>'+(portOpen()?'':'Mit diesem Ausbau erreichst du den Hafen. ')+'Rund um die Stadt kommen <b>' + stLandN() + ' Felder</b> dazu. Aus ' + STN + ' mal ' + STN + ' werden ' + m + ' mal ' + m + ' Felder, das ist ' + x(m) + '-mal so viel wie am Anfang.</p><p class="mute small">Du kannst bis auf ' + stLimit() + ' × ' + stLimit() + ' Felder ausbauen. Was schon steht, bleibt an seinem Platz.' + (sh > 0 ? ' <b>Dir fehlen noch ' + tsd(sh) + ' Freundschaftstaler.</b>' : '') + '</p><div class="dacts"><button type="button" class="btn pri" data-act="c-landk"' + (sh > 0 ? ' disabled' : '') + '>Für ' + tsd(p) + ' Freundschaftstaler kaufen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>');
+  dlg('<p class="kick">' + esc(stBoard().n) + '</p><h2 id="dlg-h">Mehr Fläche kaufen</h2><p>'+(portOpen()?'':portExpansions()===1?'Mit diesem zweiten Ausbau erreichst du den Hafen. ':'Das ist die erste von zwei Erweiterungen bis zum Hafen. ')+'Rund um die Stadt kommen <b>' + stLandN() + ' Felder</b> dazu. Aus ' + STN + ' mal ' + STN + ' werden ' + m + ' mal ' + m + ' Felder, das ist ' + x(m) + '-mal so viel wie am Anfang.</p><p class="mute small">Du kannst bis auf ' + stLimit() + ' × ' + stLimit() + ' Felder ausbauen. Was schon steht, bleibt an seinem Platz.' + (sh > 0 ? ' <b>Dir fehlen noch ' + tsd(sh) + ' Freundschaftstaler.</b>' : '') + '</p><div class="dacts"><button type="button" class="btn pri" data-act="c-landk"' + (sh > 0 ? ' disabled' : '') + '>Für ' + tsd(p) + ' Freundschaftstaler kaufen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>');
 }
 function stLand() {
   if(cityShared())return citySend('land',STN);
-  const unlock=!portOpen(),p = stLandP(); closeDlg(); if (STN >= stLimit() || stBalance() < p) return; const vor = JSON.stringify(stBoard()), tor = stRd(stAt(STN - 1, STAUS)), was = 'Mehr Fläche, ' + (STN + 2) + ' mal ' + (STN + 2); stClear(); ui.sc = null; ui.sck = 0; stSim = [];
+  const unlock=portExpansions()===1,p = stLandP(); closeDlg(); if (STN >= stLimit() || stBalance() < p) return; const vor = JSON.stringify(stBoard()), tor = stRd(stAt(STN - 1, STAUS)), was = 'Mehr Fläche, ' + (STN + 2) + ' mal ' + (STN + 2); stClear(); ui.sc = null; ui.sck = 0; stSim = [];
   const t = {}; Object.entries(stBoard().t).forEach(([k, c]) => { const [x, y] = k.split(',').map(Number); t[(x + 1) + ',' + (y + 1)] = c; }); stBoard().t = t; stBoard().p.forEach(e => { e[1]++; e[2]++; }); stBoard().z = STN + 2; stMass();
   if (tor === 's' || tor === 'f') { stBoard().t[(STN - 1) + ',' + STAUS] = 's'; stBoard().own.s = stOwn('s') + 1; } // die Landstraße schließt wieder an
   stBook(-p, was); ui.sxy = null; const nach = JSON.stringify(stBoard()); save(); if(unlock)portFocus();else {render();inFoc('[data-act=c-land]');}
@@ -42,7 +42,8 @@ const stGr = z => { STN = z || STN0; STAUS = 7 + (STN - STN0) / 2; STMAX = STN; 
 function stMass() { // Bildausschnitt: Rand um die Karte und Platz über hohen Türmen, immer im selben Seitenverhältnis
   stGr(stBoard().z); const hoch = Math.max(0, ...stBoard().p.filter(e => stLv(e) > 2 || stIt(e[0]).te != null).map(e => stZ(e[0], stLv(e)) * SC + 14 - 92 - (e[1] + e[2] + 1) * 17.6)), H = STN * 35.2 + 107.6 + hoch, k = Math.max((STN * 64 + 52) / 820, H / 530);
   // Am Nordostrand bleibt Platz für Insel und Leuchtturm.
-  const top=Math.max(0,273-8.8*STN-hoch),right=Math.max(0,343-16*STN);
+  const [dockX,dockY]=portAnchor();
+  const top=Math.max(0,268-dockY-hoch-92),right=Math.max(0,dockX+394-410*k);
   STV = [820*k+right,530*k+top]; STO = [410*k,(530*k-H)/2+hoch+92+top];
 }
 const stMx = it => (STU[it.id] ? STU[it.id].t.length : 0); // so oft lässt es sich verbessern

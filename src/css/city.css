@@ -57,7 +57,10 @@ button.gsort::before{content:"";position:absolute;left:50%;top:50%;width:max(100
 @media(max-width:430px){.gscard.stc:not(.fs) .stbuy .intl{flex-direction:column;gap:3px;min-height:50px;font-size:12.5px;padding:6px 3px 5px}}
 @media(max-width:699px){.stlb{font-size:10.5px;padding:1px 6px}.stlb.tip{font-size:12.5px;padding:3px 9px}.stbar .stnm{font-size:14.5px}.stprog h2{display:none}}
 .gsw.gsold.ino-st{transform-origin:96% 94%;animation:inoin .6s cubic-bezier(.5,.05,.7,.5) forwards}
-.gsw.inn-st{transform-origin:50% 60%;animation:inin .6s .1s cubic-bezier(.2,.7,.3,1) backwards}
+/* Die Kamera skaliert immer relativ zur linken oberen Ecke. */
+.gsw.stw:not(.gsold){transform-origin:0 0;transition:none}
+.gsw.inn-st{animation:stEnter .36s ease-out backwards}
+@keyframes stEnter{from{opacity:0}}
 .gsw.gsold.ino-stx{transform-origin:50% 60%;animation:inoout .4s ease-in forwards}
 .gsw.inn-stx{transform-origin:96% 94%;animation:inout .62s cubic-bezier(.25,.6,.3,1) backwards}
 @media(prefers-reduced-motion:reduce){.st-new,.st-wr,.st-rr,.st-go{animation:none}.gsort svg,.gsort > span{transition:none}}

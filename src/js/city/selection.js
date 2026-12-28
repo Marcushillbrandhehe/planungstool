@@ -67,7 +67,7 @@ function stBild() { // Mitte der Auswahl im Bild
 function stFit() {
   const V = stVw(), b = document.getElementById('gsbuy'), st = document.getElementById('gsstage'); if (!V || !st) return; const m = stBild(), p = V.p, px = v => V.W / 2 + (v[0] - STV[0] / 2) * V.u, py = v => V.H / 2 + (v[1] - STV[1] / 2) * V.u;
   if (p.scrollWidth > p.clientWidth + 1 || p.scrollHeight > p.clientHeight + 1) {
-    const h = stBoard().p.find(e => e[0] === 'hof'), z = ui.portFocus ? [STO[0]+portAnchor()[0]+116,STO[1]+portAnchor()[1]-76] : m || [STO[0] + stX(h[1] * 100 + 100, h[2] * 100 + 150), STO[1] + stY(h[1] * 100 + 100, h[2] * 100 + 150)]; if (ui.sxy) { p.scrollLeft = ui.sxy[0] * p.scrollWidth; p.scrollTop = ui.sxy[1] * p.scrollHeight; }
+    const h = stBoard().p.find(e => e[0] === 'hof'), z = ui.portFocus ? [STO[0]+portAnchor()[0]+(portLevel()>=2?116:38),STO[1]+portAnchor()[1]-(portLevel()>=2?85:35)] : m || [STO[0] + stX(h[1] * 100 + 100, h[2] * 100 + 150), STO[1] + stY(h[1] * 100 + 100, h[2] * 100 + 150)]; if (ui.sxy) { p.scrollLeft = ui.sxy[0] * p.scrollWidth; p.scrollTop = ui.sxy[1] * p.scrollHeight; }
     const X = px(z) - p.scrollLeft, Y = py(z) - p.scrollTop, r = 50; if (!ui.sxy || ui.szf || (m && ui.sg && (X < r || Y < r || X > p.clientWidth - r || Y > p.clientHeight - r))) { p.scrollLeft = px(z) - p.clientWidth / 2; p.scrollTop = py(z) - p.clientHeight / 2; }
     ui.sxy = [p.scrollLeft / p.scrollWidth, p.scrollTop / p.scrollHeight]; p.onscroll = () => { ui.sxy = [p.scrollLeft / p.scrollWidth, p.scrollTop / p.scrollHeight]; };
   }
@@ -75,7 +75,12 @@ function stFit() {
 }
 const stStartZoom=()=>Math.max(innerWidth<700?1.85:1.32,STV[0]/880);
 const stLupe = () => Math.max(1.9, 1.9 * STV[0] / 820 * (innerWidth < 700 ? 1 : 0.62)); // ein Feld bleibt auch auf einer großen Karte gut zu treffen
-function stZoom() { ui.sz = !ui.sz; ui.szk = null; ui.sxy = null; render(); inFoc('[data-act=c-zoom]'); }
+function stZoom(){
+  const v=stVw();if(!v)return;
+  const p=v.p,k=(stZoomJob?.k??stK())>1.001?1:stLupe(),f=k/stK();
+  stZoomTo(p,k,(p.scrollLeft+p.clientWidth/2)*f-p.clientWidth/2,
+    (p.scrollTop+p.clientHeight/2)*f-p.clientHeight/2,320);
+}
 function stAfter(w) {
   if (ui.snew != null) { const g = w.querySelector('.sto[data-i="' + ui.snew + '"] > g'); if (g && !gsCalm()) { const kl = ui.sup ? 'st-up' : 'st-new'; g.classList.add(kl); const f = () => g.classList.remove(kl); g.addEventListener('animationend', f, {once: true}); } ui.snew = null; } ui.sup = 0;
   stFit(); stKick(); stHin();

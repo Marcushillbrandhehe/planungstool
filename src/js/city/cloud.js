@@ -115,7 +115,7 @@ async function cityOpen(owner,seat,focusPeer){
     }
     stMass();
     if(!first)ui.sxy=pos;
-    if(!first && portOpen() && (prev.z||STN0)<=STN0+2*(prev.districts||0))portFocus();
+    if(!first && portOpen() && !portOpen(prev))portFocus();
     else render();
     if(first)inFoc('#sth');
     if(self && doc.ops.length>30){s.cityKey='';cityPublish(s);}
