@@ -80,7 +80,7 @@ function kiNeu(o, ph, v) {
 }
 function kiKick() { // nach jedem Zeichnen: wer schon da war, bleibt
   const alt = kiL; kiL = {}; if (gsCalm()) return;
-  S.st.p.map((e, i) => ({e, i})).filter(o => o.e[0] === 'film').slice(0, 3).forEach(({e, i}) => {
+  stBoard().p.map((e, i) => ({e, i})).filter(o => o.e[0] === 'film').slice(0, 3).forEach(({e, i}) => {
     const g = document.querySelector('#gsstage .gsw:not(.gsold) .st-ob .sto[data-i="' + i + '"] .kileb'); if (!g) return; const q = stQ.q, l = stLv(e), k = e.slice(0, 4).join(), o = alt[k] || {A: [], Q: [], w: 2, f: seeZu(8, 16), r: 0}; Object.assign(o, {e, g, q, l, T: kiTor(e), K: stKit(q, e[3])});
     if (!alt[k]) for (let j = 0; j < 3; j++) kiNeu(o, 's'); g.textContent = ''; o.A.forEach(n => { n.el = null; kiMal(o, n); }); kiL[k] = o;
   });

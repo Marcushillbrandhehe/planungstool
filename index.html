@@ -4637,6 +4637,11 @@ html.gsfs:has(#ov:not([hidden]) .st-coin-info) :is(#toast,.friend-flash){visibil
 .gscard.fs:not(.so) .bals.st-wallet .bal{background:rgba(255,255,255,.96)}
 .st-friend [data-act="fr-city-invite"],.st-friend [data-act="fr-city-ask"]{width:100%;justify-content:center}
 .st-friend>div+div{padding-top:12px;border-top:1px solid var(--line)}
+
+.stbar .city-history{pointer-events:auto}
+.stbar .city-history svg{width:18px;height:18px}
+@media(max-width:850px){.stbar .city-history span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
+.st-ledger strong{overflow-wrap:anywhere}
 .home-expand,.home-dock,.home-build{display:none}
 .top.home{overflow-anchor:none}
 .top.home .hero{min-height:0;height:clamp(390px,52svh,510px);isolation:isolate}
@@ -4837,7 +4842,7 @@ function acDeleteModal() {
   const control=(provider,label)=>'<button type="button" class="btn ac-danger" data-act="acdeleteconfirm" data-provider="'+provider+'" disabled>'+label+'</button>';
   dlg('<section class="acctmodal ac-delete" data-acmode="delete">'+
     '<header class="accttitle"><span class="acctmark" aria-hidden="true">'+LI('<path d="M3 6h18M9 6V3h6v3m4 0-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6m5 4v7m4-7v7"/>')+'</span><h2 id="dlg-h">Konto löschen?</h2><p class="mute">'+esc(user.email||'Dein PlayDo-Konto')+'</p></header>'+
-    '<p>Du löschst dein PlayDo-Konto mit allen Aufgaben, Protokollen, Talern und deinem Grundstück. Dein Benutzername, deine Freundschaften und Anfragen sowie alle Freigaben und API-Zugänge werden entfernt.</p>'+
+    '<p>Du löschst dein PlayDo-Konto mit allen Aufgaben, Protokollen, Talern und deinem Grundstück. Deine gegründete Stadt wird für alle Mitglieder gelöscht. Dein Benutzername, deine Freundschaften und Anfragen sowie alle Freigaben und API-Zugänge werden entfernt.</p>'+
     '<p class="mute small">Auch die aktuellen PlayDo-Daten in diesem Browser werden gelöscht. Exporte und Kopien auf anderen Geräten können erhalten bleiben.'+(google?' Dein Google-Konto bleibt bestehen.':'')+'</p>'+
     (password?'<div class="acctform"><label>Aktuelles Passwort<input type="password" id="ac-delete-pass" autocomplete="current-password"></label></div>':'')+
     (password||google?'<label class="ac-confirm"><input type="checkbox" id="ac-delete-check"><span>Ich verstehe, dass ich das nicht rückgängig machen kann.</span></label>':'')+
@@ -4889,6 +4894,7 @@ function acClearBrowser(uid) {
 async function acRemoveData(uid,user) {
   const {F,db,au}=AC.core, owner=F.doc(db,'users',uid);
   const assertOwner=()=>{if(au.currentUser?.uid!==uid||user.isAnonymous) throw Error('account-changed');};
+  assertOwner();await F.deleteDoc(F.doc(db,'cities',uid));
   assertOwner();await friendPurge(uid);
   // Subcollections are independent in Firestore. Revoke access before clearing the queue.
   for(const name of ['apiTokens','apiJobs','playdo']) {
@@ -5051,6 +5057,7 @@ function acCurrent(s) {
   return !!s && AC.session===s && AC.core.au.currentUser?.uid===s.uid && acSigned();
 }
 function acDisconnect() {
+  cityExit();
   if(visiting?.key.startsWith('user:'))g$('visit').close();
   const s=AC.session;
   if(s) { s.off.forEach(stop=>stop()); clearTimeout(s.work); }
@@ -10753,8 +10760,8 @@ const stDefs = () => '<defs><radialGradient id="hg-stg"><stop offset="0" stop-co
 // --- Die Stadt als Hintergrund des Grundstücks: was auf der Karte hinter und neben dem Grundstück e steht, sieht man über dem Zaun.
 // d ist die Entfernung in Feldern. Weiter weg wird alles kleiner und rückt nach oben und zur Mitte
 const stUmT = d => 1 / (1 + 0.14 * d), stUmX = (e, x, d) => 400 + (x - e[1] - 1) * 112 * stUmT(d), stUmY = d => 264 + 42 * stUmT(d);
-const stUmK = () => JSON.stringify([S.st.p, S.st.t, stResidents().map(n => [n.id, n.own, n.wall, n.roof])]);
-const stHofE = () => S.st.p.find(e => e[0] === 'hof');
+const stUmK = () => JSON.stringify([stBoard().p, stBoard().t, cityResidents().map(n => [n.id, n.own, n.wall, n.roof])]);
+const stHofE = () => stBoard().p.find(e => e[0] === 'hof');
 let stUmM = {};
 function stUm(q, e) {
   if (!e) return ''; stMass(); const key = q.k + q.se + e.slice(0, 4) + stUmK(); if (stUmM[key]) return stUmM[key];
@@ -10765,7 +10772,7 @@ function stUm(q, e) {
     for (let y = 0; y < y0; y++) for (let x = 0; x < STN; x++) { const [a, b] = um([x, y]), c = stAt(a, b), r = stRd(c), M = art => { const m = stLang(stMask(a, b, art)); return g ? [m[1], m[0], m[3], m[2]] : m; }, arm = (z, h, m) => { if (m[0] || m[2]) F[z] += feld(m[0] ? x : x + 0.5 - h, m[2] ? x + 1 : x + 0.5 + h, y + 0.5 - h, y + 0.5 + h); if (m[1] || m[3]) F[z] += feld(x + 0.5 - h, x + 0.5 + h, m[1] ? y : y + 0.5 - h, m[3] ? y + 1 : y + 0.5 + h); }; if (stKa(c)) arm('k', 0.36, M('k')); if (r) arm(r, r === 'w' ? 0.15 : 0.32, M(r)); }
     wege = (F.k ? gP(F.k, W ? '#b4d4e3' : '#6bb3d0') : '') + (F.w ? gP(F.w, W ? '#d8d3c8' : '#dccda6') : '') + (F.f ? gP(F.f, W ? '#b4695e' : '#bb5a4b') : '') + (F.s ? gP(F.s, W ? '#7d8794' : '#7c8492') : '');
   }
-  const L = S.st.p.filter(o => o[0] !== e[0]).map(p => { const o = p.slice(), it = stIt(o[0]), [w, h] = um(stWh(it, o[3])); [o[1], o[2]] = um([o[1], o[2]]); o[3] = g ? o[3] ^ 1 : o[3]; return {o, it, w, h, d: Math.max(0, y0 - o[2] - h), da: o[2] < y0 + 2}; }).filter(l => l.da).sort((a, b) => b.d - a.d || Math.abs(b.o[1] - e[1]) - Math.abs(a.o[1] - e[1]));
+  const L = stBoard().p.filter(o => o[0] !== e[0]).map(p => { const o = p.slice(), it = stIt(o[0]), [w, h] = um(stWh(it, o[3])); [o[1], o[2]] = um([o[1], o[2]]); o[3] = g ? o[3] ^ 1 : o[3]; return {o, it, w, h, d: Math.max(0, y0 - o[2] - h), da: o[2] < y0 + 2}; }).filter(l => l.da).sort((a, b) => b.d - a.d || Math.abs(b.o[1] - e[1]) - Math.abs(a.o[1] - e[1]));
   L.forEach(l => {
     const {o, it, w, h, d} = l, m = 1.8 * stUmT(d), x = stUmX(e, o[1] + w / 2, d), y = stUmY(d); if (x < -560 || x > 1360) return; let b = '';
     if (it.hof) { const n = stP(o), N = gsCtx({own: n.own || {}, wall: (PAINT.wall.find(c => c[0] === n.wall) || PAINT.wall[0])[0], roof: (PAINT.roof.find(c => c[0] === n.roof) || PAINT.roof[0])[0], st: n.st}, 'day', q.se, {who: 'x'}); N.lit = false; b = '<g transform="scale(.13) translate(-400 -345)">' + T(stFarb(['castle', 'mill', 'tree', 'treeh', 'bird', 'owl', 'tower', 'fund', 'walls', 'win', 'door', 'roof', 'solar', 'dormer', 'chim', 'boxes', 'hedge'].filter(id => N.o(id)).map(id => GPART[id](N)).join(''), N, Q.lit)) + '</g>'; }
@@ -11236,7 +11243,7 @@ function seeNeu(o, i, da, v) { // da: sitzt schon dort, v: Passant vom Fußweg
   if (da) { n.ph = 'w'; n.t = 0; n.d = seeZu(2, 9); } else { n.ph = 'k'; n.L = seeWeg(a, v ? v.p : g.p); n.j = 0; n.u = 0; n.bl = v ? 0 : 1; } o.A.push(n); return n;
 }
 function seeKick() { // nach jedem Zeichnen: wer schon da war, angelt weiter
-  const alt = seeL; seeL = {}; const L = S.st.p.map((e, i) => ({e, i})).filter(o => o.e[0] === 'see').slice(0, 3); if (!L.length || gsCalm()) return;
+  const alt = seeL; seeL = {}; const L = stBoard().p.map((e, i) => ({e, i})).filter(o => o.e[0] === 'see').slice(0, 3); if (!L.length || gsCalm()) return;
   L.forEach(({e, i}) => {
     const g = document.querySelector('#gsstage .gsw:not(.gsold) .st-ob .sto[data-i="' + i + '"] .stang'); if (!g) return; const q = stQ.q, l = stLv(e), k = [e[1], e[2], e[3], l, q.win, q.lit].join(), T = seeTor(e), o = alt[k] || {A: [], w: 0};
     Object.assign(o, {e, g, q, T, tk: JSON.stringify(T), pl: seePl(l, q), K: stKit(q, e[3])}); if (!alt[k]) { const n = o.pl.length; for (let j = 0; j < Math.max(1, n - 1); j++) seeNeu(o, j, true); o.bo = l && !q.win && !q.lit ? {a: SEEBO, c: '#c1662c', h: '#eab98f', ph: 'w', t: 0, d: 5, k: 0, r: 1e9} : null; o.w = 2; }
@@ -11294,7 +11301,7 @@ let heL = {};
 const heKr = o => (o.e[3] & 1 ? [o.e[1] * 100 + HEP[1], o.e[2] * 100 + HEP[0], 0] : [o.e[1] * 100 + HEP[0], o.e[2] * 100 + HEP[1], Math.PI / 2]); // Landeplatz auf der Karte und Richtung beim Parken
 // Wer Hilfe braucht, sitzt auf einem Feld ohne Gebäude, das von vorn gut zu sehen ist, am liebsten an einem Weg
 function heZiel(o) {
-  const occ = stOcc(S.st.p), zu = (x, y) => !!occ[x + ',' + y], P = heKr(o), L = []; let sum = 0;
+  const occ = stOcc(stBoard().p), zu = (x, y) => !!occ[x + ',' + y], P = heKr(o), L = []; let sum = 0;
   for (let y = 0; y < STN; y++) for (let x = 0; x < STN; x++) {
     const c = stAt(x, y), r = stRd(c), d = Math.hypot(x * 100 + 50 - P[0], y * 100 + 50 - P[1]); if (zu(x, y) || stKa(c) || d < 200 || (o.z && o.z.x === x && o.z.y === y)) continue;
     const v = zu(x + 1, y + 1) ? 0.05 : zu(x + 1, y) || zu(x, y + 1) ? 0.5 : zu(x + 2, y + 2) ? 0.7 : 1, g = v * v * (d < 1100 ? 3 : 1) * ({f: 5, w: 4, s: 0.5}[r] || 1); sum += g; L.push({x, y, r, g});
@@ -11311,11 +11318,11 @@ const heBlase = (t, c) => { const w = t.length * 6.1 + 12; return '<g class="hl-
 const heG = p => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); p.appendChild(g); return g; };
 function heKick() { // nach jedem Zeichnen: wer unterwegs ist, fliegt weiter
   const alt = heL; heL = {}; const lu = stLay('st-lu'), tr = stLay('st-tr'); if (gsCalm() || !lu || !tr) return; lu.textContent = '';
-  S.st.p.map((e, i) => ({e, i})).filter(o => o.e[0] === 'klinik').slice(0, 2).forEach(({e, i}, nr) => {
+  stBoard().p.map((e, i) => ({e, i})).filter(o => o.e[0] === 'klinik').slice(0, 2).forEach(({e, i}, nr) => {
     const g = document.querySelector('#gsstage .gsw:not(.gsold) .st-ob .sto[data-i="' + i + '"] .klh'); if (!g) return; const k = e.slice(0, 4).join(), q = stQ.q, o = alt[k] || {ph: 'ruhe', t: 0, d: nr ? seeZu(14, 22) : seeZu(3, 5)}; Object.assign(o, {e, g, q, l: stLv(e), K: stKit(q, 0), bk: ''});
     if (!alt[k]) { const P = heKr(o); Object.assign(o, {x: P[0], y: P[1], h: HEP[2], w: P[2], s: 0, p: 0}); }
     // Wurde das Feld inzwischen bebaut, fliegt er ohne jemanden zurück
-    if (o.z && o.z.da && (o.z.x >= STN || o.z.y >= STN || stOcc(S.st.p)[o.z.x + ',' + o.z.y])) { o.z.da = false; if (['hin', 'runter', 'ab', 'halt'].includes(o.ph)) hePh(o, 'heim'); }
+    if (o.z && o.z.da && (o.z.x >= STN || o.z.y >= STN || stOcc(stBoard().p)[o.z.x + ',' + o.z.y])) { o.z.da = false; if (['hin', 'runter', 'ab', 'halt'].includes(o.ph)) hePh(o, 'heim'); }
     o.sh = heG(tr); o.sh.innerHTML = gE(0, 0, 15, 7, '#1d2a20', gO(0.2)); o.pa = heG(tr); o.el = heG(lu); o.bu = heG(lu); o.pk = null; heL[k] = o; heMal(o);
   });
 }
@@ -11441,7 +11448,7 @@ function kiNeu(o, ph, v) {
 }
 function kiKick() { // nach jedem Zeichnen: wer schon da war, bleibt
   const alt = kiL; kiL = {}; if (gsCalm()) return;
-  S.st.p.map((e, i) => ({e, i})).filter(o => o.e[0] === 'film').slice(0, 3).forEach(({e, i}) => {
+  stBoard().p.map((e, i) => ({e, i})).filter(o => o.e[0] === 'film').slice(0, 3).forEach(({e, i}) => {
     const g = document.querySelector('#gsstage .gsw:not(.gsold) .st-ob .sto[data-i="' + i + '"] .kileb'); if (!g) return; const q = stQ.q, l = stLv(e), k = e.slice(0, 4).join(), o = alt[k] || {A: [], Q: [], w: 2, f: seeZu(8, 16), r: 0}; Object.assign(o, {e, g, q, l, T: kiTor(e), K: stKit(q, e[3])});
     if (!alt[k]) for (let j = 0; j < 3; j++) kiNeu(o, 's'); g.textContent = ''; o.A.forEach(n => { n.el = null; kiMal(o, n); }); kiL[k] = o;
   });
@@ -11605,7 +11612,7 @@ const LBMX = 16; // so viele Szenen bewegen sich höchstens zugleich, je Art dre
 let lbK = [], lbAk = 0, lbSi = 0, lbMi = 0.033, lbMx = LBMX, lbKo = 0.033, lbRu = 0, lbNu = false; // lbKo: so lange dauert ein Bild, in dem sich die Szenen ändern. Ist das zu viel, laufen nur noch die lbMx in der Mitte
 function lbKick() { // nach jedem Zeichnen: wer schon da war, macht weiter
   const alt = Object.assign({}, ...lbK.filter(c => c.o).map(c => ({[c.k]: c.o}))); lbK = []; lbL = {}; if (gsCalm()) return; const q = stQ.q;
-  S.st.p.forEach((e, i) => { if (!LB[e[0]]) return; const g = document.querySelector('#gsstage .gsw:not(.gsold) .st-ob .sto[data-i="' + i + '"] .lbg'), l = stLv(e), k = [...e.slice(0, 5), l, q.k, q.se].join(); if (g) lbK.push({k, e, g, l, o: alt[k], zu: true}); });
+  stBoard().p.forEach((e, i) => { if (!LB[e[0]]) return; const g = document.querySelector('#gsstage .gsw:not(.gsold) .st-ob .sto[data-i="' + i + '"] .lbg'), l = stLv(e), k = [...e.slice(0, 5), l, q.k, q.se].join(); if (g) lbK.push({k, e, g, l, o: alt[k], zu: true}); });
   lbSicht(99);
 }
 function lbSicht(neu) { // was ist im Bild? Höchstens so viele neue Szenen auf einmal
@@ -11961,57 +11968,57 @@ const STREI = {postamt:70, florist:50, teehaus:55, basar:95, bake:95, jazz:130, 
 const STBER = [['Gesundheit', ['klinik', 'praxis']], ['Sicherheit', ['feuer', 'spritz', 'bake']], ['Bildung', ['schule', 'bib', 'uni', 'dorfs', 'buch']], ['Einkaufen', ['markt', 'laden', 'baeck', 'cafe', 'kiosk', 'basar', 'postamt']], ['Grün und Energie', ['park', 'spiel', 'brunnen', 'sport', 'schach', 'eis', 'teich', 'see', 'wald', 'garten', 'wind', 'florist']], ['Unterwegs und Kultur', ['halt', 'bahn', 'radst', 'rat', 'film', 'kino', 'stern', 'licht', 'rad', 'teehaus', 'jazz', 'ballon']]];
 const STBI = STBER[2][1], STRUHE = 50; // ab dieser Zufriedenheit breitet sich der Populismus nicht weiter aus
 function stMood(p) { // p: Bauwerke, sonst die auf der Karte
-  p = p || S.st.p; const e = p.reduce((s, q) => s + stEw(stIt(q[0]), stLv(q)), 0), n = stBed(e), druck = Math.min(1, e / 60);
+  p = p || stBoard().p; const e = p.reduce((s, q) => s + stEw(stIt(q[0]), stLv(q)), 0), n = stBed(e), druck = Math.min(1, e / 60);
   const b = STBER.map(t => Math.min(1, p.reduce((s, q) => s + (t[1].includes(q[0]) ? stReich(q[0], stLv(q)) : 0), 0) / n)); return {e, b, v: Math.round(100 - 80 * druck * (1 - b.reduce((s, x) => s + x, 0) / b.length))};
 }
-const stPop = () => (S.st.pop ? S.st.pop.v : 0), stBiN = p => Math.max(1, Math.round(p / 12));
+const stPop = () => (stBoard().pop ? stBoard().pop.v : 0), stBiN = p => Math.max(1, Math.round(p / 12));
 // Einmal am Tag: Unter STRUHE wächst der Populismus, je unzufriedener, desto schneller. War man länger nicht da, zählen höchstens drei Tage
 function stPopTag() {
-  const t = today(), o = S.st.pop; if (!o || o.d > t) { S.st.pop = {v: o ? o.v : 0, d: t}; return 0; } if (o.d === t) return 0;
-  const n = Math.min(3, Math.max(1, Math.round((new Date(t + 'T12:00') - new Date(o.d + 'T12:00')) / 864e5))), m = stMood().v, v = Math.min(100, o.v + (m < STRUHE ? n * (2 + Math.round((STRUHE - m) / 10)) : 0)), d = v - o.v; S.st.pop = {v, d: t}; return d;
+  const t = today(), o = stBoard().pop; if (!o || o.d > t) { stBoard().pop = {v: o ? o.v : 0, d: t}; return 0; } if (o.d === t) return 0;
+  const n = Math.min(3, Math.max(1, Math.round((new Date(t + 'T12:00') - new Date(o.d + 'T12:00')) / 864e5))), m = stMood().v, v = Math.min(100, o.v + (m < STRUHE ? n * (2 + Math.round((STRUHE - m) / 10)) : 0)), d = v - o.v; stBoard().pop = {v, d: t}; return d;
 }
 // Nur neue oder verbesserte Bildungseinrichtungen senken ihn. Gibt zurück, um wie viel, damit sich das rückgängig machen lässt
-function stBild1(id, p) { if (!STBI.includes(id) || !stPop()) return 0; const n = Math.min(stPop(), stBiN(p)); S.st.pop.v -= n; return n; }
-const stPoT = n => (n ? ' Der Populismus sinkt auf ' + stPop() + ' Prozent.' : ''), stPoZ = n => { if (n && S.st.pop) S.st.pop.v = Math.min(100, S.st.pop.v + n); };
+function stBild1(id, p) { if (!STBI.includes(id) || !stPop()) return 0; const n = Math.min(stPop(), stBiN(p)); stBoard().pop.v -= n; return n; }
+const stPoT = n => (n ? ' Der Populismus sinkt auf ' + stPop() + ' Prozent.' : ''), stPoZ = n => { if (n && stBoard().pop) stBoard().pop.v = Math.min(100, stBoard().pop.v + n); };
 const stMoW = v => (v >= 80 ? 'sehr zufrieden' : v >= 65 ? 'zufrieden' : v >= STRUHE ? 'geht so' : v >= 30 ? 'unzufrieden' : 'sehr unzufrieden'), stMoC = v => (v >= 65 ? 'stgut' : v >= STRUHE ? 'stmit' : 'stbad');
 const stGesicht = v => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="' + stMoC(v) + '" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><path d="M8.7 9.4h.01M15.3 9.4h.01" stroke-width="2.8"/><path d="' + (v >= 65 ? 'M7.6 14q4.4 4.4 8.8 0' : v >= STRUHE ? 'M8.3 15.4h7.4' : 'M7.8 16.8q4.2-4.4 8.4 0') + '"/></svg>';
 const STMEGA = LI('<path d="m3 11 15-6v14L3 13ZM7 14.6v3.4a2.5 2.5 0 0 0 5 0v-1.5M21.5 9.5v5"/>');
 const stMoodB = () => { const m = stMood().v, p = stPop(); return '<button type="button" class="stmood" data-act="c-mood" title="Stimmung in der Stadt" aria-label="Zufriedenheit ' + m + ' Prozent, Populismus ' + p + ' Prozent. Was hilft?"><span class="zu">' + stGesicht(m) + m + ' %</span><span class="po' + (p >= 30 ? ' hoch' : '') + '">' + STMEGA + p + ' %</span></button>'; };
 function stMoodDlg() {
   const m = stMood(), p = stPop(), kl = v => (v >= 0.65 ? '' : v >= 0.35 ? ' mid' : ' bad'), bar = (v, c, t) => '<div class="pbar' + c + '" role="progressbar" aria-label="' + t + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + v + '"><i style="width:' + v + '%"></i></div>', ruhig = m.v >= STRUHE;
-  dlg('<p class="kick">' + esc(S.st.n) + '</p><h2 id="dlg-h">Stimmung in der Stadt</h2><div class="stsc">' + stGesicht(m.v) + '<h3>Zufriedenheit: ' + stMoW(m.v) + '</h3><b>' + m.v + ' %</b>' + bar(m.v, kl(m.v / 100), 'Zufriedenheit') + '</div><p class="mute small">' + (m.e < 9 ? 'Noch wohnt kaum jemand hier, da genügt wenig. Mit jedem Haus wachsen die Wünsche.' : tsd(m.e) + ' Einwohner brauchen Angebote. Bau etwas Neues oder verbessere, was schon steht.') + '</p>' +
+  dlg('<p class="kick">' + esc(stBoard().n) + '</p><h2 id="dlg-h">Stimmung in der Stadt</h2><div class="stsc">' + stGesicht(m.v) + '<h3>Zufriedenheit: ' + stMoW(m.v) + '</h3><b>' + m.v + ' %</b>' + bar(m.v, kl(m.v / 100), 'Zufriedenheit') + '</div><p class="mute small">' + (m.e < 9 ? 'Noch wohnt kaum jemand hier, da genügt wenig. Mit jedem Haus wachsen die Wünsche.' : tsd(m.e) + ' Einwohner brauchen Angebote. Bau etwas Neues oder verbessere, was schon steht.') + '</p>' +
     '<ul class="stbe">' + STBER.map((t, i) => { const v = Math.round(m.b[i] * 100), ra = stRat(i, m), id = ra ? ra.id : t[1].find(k => STM[k].te == null && !paZu(k)) || t[1][0]; return '<li><button type="button" data-act="c-mtab" data-t="' + STM[id].g + '" data-it="' + id + '"><span><b>' + t[0] + '</b><small>' + (ra ? ra.t : 'reicht für alle') + '</small></span>' + bar(v, kl(m.b[i]), t[0]) + LI('<path d="m9 5 7 7-7 7"/>') + '</button></li>'; }).join('') + '</ul>' +
     '<div class="stsc">' + STMEGA + '<h3>Populismus</h3><b>' + p + ' %</b>' + bar(p, p >= 30 ? ' bad' : p ? ' mid' : '', 'Populismus') + '</div><p>' + (ruhig ? (p ? 'Er breitet sich gerade nicht weiter aus, weil genug Leute zufrieden sind. Kleiner wird er aber nur, wenn du Schulen, Bibliotheken oder Universitäten baust oder verbesserst.' : 'Hier gibt es keinen. Bleibt die Zufriedenheit unter ' + STRUHE + ' Prozent, haben einfache Parolen es leicht, und er wächst jeden Tag.') :
       'Er wächst jeden Tag, solange die Zufriedenheit unter ' + STRUHE + ' Prozent liegt. Mit mehr Angeboten hältst du ihn auf. Kleiner wird er nur, wenn du Schulen, Bibliotheken oder Universitäten baust oder verbesserst.') + '</p><div class="dacts"><button type="button" class="btn pri" data-act="close">Zur Stadt</button></div>');
 }
 // Gruppen mit Schildern an den Straßen, je 20 Prozent Populismus eine
 function stDemo() {
-  const n = Math.ceil(stPop() / 20), F = Object.keys(S.st.t).filter(k => stRd(S.st.t[k]) === 's' && !stKa(S.st.t[k])).map(k => k.split(',').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (stPop() < 5 || !F.length) return [];
+  const n = Math.ceil(stPop() / 20), F = Object.keys(stBoard().t).filter(k => stRd(stBoard().t[k]) === 's' && !stKa(stBoard().t[k])).map(k => k.split(',').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (stPop() < 5 || !F.length) return [];
   return Array.from({length: Math.min(n, F.length)}, (_, i) => { const [x, y] = F[Math.floor((i + 0.5) * F.length / Math.min(n, F.length))]; return [x * 100 + 50, y * 100 + 82, i + 1]; });
 }
 const stMenge = (K, x, y, i) => [[-11, -3, '#c65a50'], [-3, 3, '#5b8fbf'], [5, -2, '#7f6bb0'], [12, 4, '#e08b48']].map((p, k) => { const X = stX(x + p[0], y + p[1]), Y = stY(x + p[0], y + p[1]); return K.man(x + p[0], y + p[1], p[2], (k + i) % 2 ? '#eab98f' : '#7a4c30') + ((k + i) % 2 ? gL('M' + gn(X + 1.4) + ' ' + gn(Y - 4) + 'v-10', '#8a6a48', 0.7) + gR(X - 2.6, Y - 18.5, 8, 5.4, '#fffdf6', ' rx=".6" stroke="#8b95a5" stroke-width=".4"') + gL('M' + gn(X + 1.4) + ' ' + gn(Y - 17.6) + 'v2M' + gn(X + 1.4) + ' ' + gn(Y - 14.3) + 'v.01', '#c93a2e', 1.1) : ''); }).join('');
 // --- Erfindungen (Schule und Universität): Jedes Paar aus einer Schule und einer Universität erfindet jeden Tag eine neue Technologie, zwei Paare zwei und so weiter.
-// Die höchsten Stufen tun sich zusammen. Klasse 0 bis 4 ist die Summe ihrer Ausbauten. Jede Erfindung ist ein Bauwerk (TKI), sie zählt in S.st.own und liegt im Bauhof, bis man sie aufstellt.
-// S.st.e = {d Tag, k heute schon erfunden, n noch nicht angesehen, f {Kennung: [erster Tag, wie oft]}, l die letzten [Tag, Kennung, das wievielte Stück]}
+// Die höchsten Stufen tun sich zusammen. Klasse 0 bis 4 ist die Summe ihrer Ausbauten. Jede Erfindung ist ein Bauwerk (TKI), sie zählt in stBoard().own und liegt im Bauhof, bis man sie aufstellt.
+// stBoard().e = {d Tag, k heute schon erfunden, n noch nicht angesehen, f {Kennung: [erster Tag, wie oft]}, l die letzten [Tag, Kennung, das wievielte Stück]}
 const ERK = [['Pfiffig', '#4d7c5a'], ['Schlau', '#1f7a8c'], ['Genial', '#4f5bd5'], ['Bahnbrechend', '#a3429b'], ['Sensationell', '#b45309']];
 const ERI = ERK.map((_, k) => TKI.filter(i => i.te === k)); TKI.forEach(i => { STREI[i.id] = [30, 50, 80, 120, 200][i.te]; STBER[i.be][1].push(i.id); });
 const ERLOG = 60, ERTAGE = 30;
 const erLampe = '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' + gR(25, 44, 14, 10, '#8993a4', ' rx="3"') + gP('M32 8a18 18 0 0 1 10 33q-2 2-2 4H24q0-2-2-4A18 18 0 0 1 32 8Z', '#f2b632') + gP('M24 16q5-4 10-3-10 3-11 14-4-6 1-11Z', '#f9df9a') + gL('M27 30l5 5 5-5M32 35v9', '#fffdf6', 2.4) + '</svg>';
 const erOft = (o, id) => (o.f[id] ? o.f[id][1] : 0);
 function erPaar() { // [Klasse, Platz der Universität auf der Karte], beste zuerst
-  const L = id => S.st.p.map((e, i) => [stLv(e), i]).filter(q => S.st.p[q[1]][0] === id).sort((a, b) => b[0] - a[0]), s = L('schule'), u = L('uni'); return u.slice(0, s.length).map((q, i) => [q[0] + s[i][0], q[1]]);
+  const L = id => stBoard().p.map((e, i) => [stLv(e), i]).filter(q => stBoard().p[q[1]][0] === id).sort((a, b) => b[0] - a[0]), s = L('schule'), u = L('uni'); return u.slice(0, s.length).map((q, i) => [q[0] + s[i][0], q[1]]);
 }
 // Zuerst etwas Neues aus dieser Klasse, dann etwas Neues aus einer niedrigeren, danach ein weiteres Stück
 function erMach(o, d, k) {
   let L = []; for (let c = k; c >= 0 && !L.length; c--) L = ERI[c].filter(i => !erOft(o, i.id)); if (!L.length) { const M = ERI[k].filter(i => stOwn(i.id) < STMAX), m = Math.min(...M.map(i => erOft(o, i.id))); L = M.filter(i => erOft(o, i.id) === m); } if (!L.length) return;
-  const id = L[Math.floor(Math.random() * L.length)].id; if (o.f[id]) o.f[id][1]++; else o.f[id] = [d, 1]; S.st.own[id] = Math.min(STMAX, stOwn(id) + 1); o.l.push([d, id, o.f[id][1]]); if (o.l.length > ERLOG) o.l.shift(); o.n++;
+  const id = L[Math.floor(Math.random() * L.length)].id; if (o.f[id]) o.f[id][1]++; else o.f[id] = [d, 1]; stBoard().own[id] = Math.min(STMAX, stOwn(id) + 1); o.l.push([d, id, o.f[id][1]]); if (o.l.length > ERLOG) o.l.shift(); o.n++;
 }
 function erTag() { // holt nach, was seit dem letzten Besuch dazugekommen ist. Gibt zurück, wie viel
-  const t = today(), P = erPaar(); let o = S.st.e; if (!P.length && !o) return 0; if (!o || o.d > t) o = S.st.e = Object.assign({f: {}, l: [], n: 0}, o || {}, {d: t, k: o ? P.length : 0}); const vor = o.n;
+  const t = today(), P = erPaar(); let o = stBoard().e; if (!P.length && !o) return 0; if (!o || o.d > t) o = stBoard().e = Object.assign({f: {}, l: [], n: 0}, o || {}, {d: t, k: o ? P.length : 0}); const vor = o.n;
   if (o.d < t) { const n = Math.min(ERTAGE, Math.round((new Date(t + 'T12:00') - new Date(o.d + 'T12:00')) / 864e5)); if (P.length) for (let i = n - 1; i > 0; i--) P.forEach(p => erMach(o, addD(t, -i), p[0])); o.d = t; o.k = 0; }
   while (o.k < P.length) erMach(o, t, P[o.k++][0]); return o.n - vor;
 }
-const erHeut = () => (S.st.e ? S.st.e.l.filter(e => e[0] === today()) : []), erZahl = () => (S.st.e ? Object.keys(S.st.e.f).length : 0);
+const erHeut = () => (stBoard().e ? stBoard().e.l.filter(e => e[0] === today()) : []), erZahl = () => (stBoard().e ? Object.keys(stBoard().e.f).length : 0);
 // Aus dem Speicher. Die ersten Erfindungen (a1 bis e20, bis v63) waren nur Bilder: Aus jeder wird eine Technologie derselben Klasse, die im Bauhof liegt
 function normEr(h, own) {
   const ob = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), tg = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d), z = (v, m) => Math.max(0, Math.min(m, Math.floor(+v || 0))), hat = k => TKI.some(i => i.id === k); if (!tg(ob(h).d)) return null; const n = {d: h.d, k: z(h.k, STMAX), n: z(h.n, 999), f: {}, l: []}, neu = {}, za = {};
@@ -12023,32 +12030,32 @@ function normEr(h, own) {
   if (Array.isArray(h.l)) n.l = h.l.filter(e => Array.isArray(e) && tg(e[0]) && typeof e[1] === 'string').map(e => { if (Object.prototype.hasOwnProperty.call(neu, e[1])) { const q = neu[e[1]][za[e[1]] || 0]; za[e[1]] = (za[e[1]] || 0) + 1; return q ? [e[0], ...q] : null; } return Object.prototype.hasOwnProperty.call(n.f, e[1]) && z(e[2], 9999) ? [e[0], e[1], z(e[2], 9999)] : null; }).filter(Boolean).slice(-ERLOG);
   const w = Object.values(neu).reduce((s, l) => s + l.length, 0); if (w) n.n = Math.min(999, Math.max(n.n, w)); return n;
 }
-const erBtn = () => { const o = S.st.e; if (!o || !(erZahl() || erPaar().length)) return ''; const n = o.n; return '<button type="button" class="sterf' + (n ? ' neu' : '') + '" data-act="c-erf" title="Erfindungen" aria-label="Erfindungen: ' + erZahl() + (n ? ', davon neu: ' + n : '') + '">' + erLampe + '<span>' + erZahl() + '</span>' + (n ? '<i>' + (n > 99 ? 99 : n) + ' neu</i>' : '') + '</button>'; };
+const erBtn = () => { const o = stBoard().e; if (!o || !(erZahl() || erPaar().length)) return ''; const n = o.n; return '<button type="button" class="sterf' + (n ? ' neu' : '') + '" data-act="c-erf" title="Erfindungen" aria-label="Erfindungen: ' + erZahl() + (n ? ', davon neu: ' + n : '') + '">' + erLampe + '<span>' + erZahl() + '</span>' + (n ? '<i>' + (n > 99 ? 99 : n) + ' neu</i>' : '') + '</button>'; };
 function erPins(skip) { // über jeder Universität, was dort heute erfunden wurde und noch nicht steht
-  if (ui.sb || ui.sg) return ''; const P = erPaar(), F = {}, H = erHeut().slice(-P.length); return P.map((p, i) => { const e = H[i], q = S.st.p[p[1]]; if (!e || p[1] === skip) return ''; F[e[1]] = (F[e[1]] || 0) + 1; if (F[e[1]] > stFrei(e[1])) return ''; const [w, h] = stWh(stIt('uni'), q[3]), X = (q[1] + w / 2) * 100, Y = (q[2] + h / 2) * 100, I = STM[e[1]]; return '<button type="button" class="erpin' + (S.st.e.n ? ' neu' : '') + '" data-act="c-erf" style="--ik:' + stIk() + ';--x:' + gn(STO[0] + stX(X, Y)) + ';--y:' + gn(Math.max(44, STO[1] + stY(X, Y, stZ('uni', stLv(q))) - 4)) + ';--ec:' + ERK[I.te][1] + '" aria-label="Heute erfunden: ' + I.n + '" title="' + I.n + '">' + stThumb(I.id) + '</button>'; }).join('');
+  if (ui.sb || ui.sg) return ''; const P = erPaar(), F = {}, H = erHeut().slice(-P.length); return P.map((p, i) => { const e = H[i], q = stBoard().p[p[1]]; if (!e || p[1] === skip) return ''; F[e[1]] = (F[e[1]] || 0) + 1; if (F[e[1]] > stFrei(e[1])) return ''; const [w, h] = stWh(stIt('uni'), q[3]), X = (q[1] + w / 2) * 100, Y = (q[2] + h / 2) * 100, I = STM[e[1]]; return '<button type="button" class="erpin' + (stBoard().e.n ? ' neu' : '') + '" data-act="c-erf" style="--ik:' + stIk() + ';--x:' + gn(STO[0] + stX(X, Y)) + ';--y:' + gn(Math.max(44, STO[1] + stY(X, Y, stZ('uni', stLv(q))) - 4)) + ';--ec:' + ERK[I.te][1] + '" aria-label="Heute erfunden: ' + I.n + '" title="' + I.n + '">' + stThumb(I.id) + '</button>'; }).join('');
 }
 function erSetz(id) { // aus dem Fenster in die Stadt: aufstellen oder zeigen, wo es steht
-  closeDlg(); if (!stNow()) stGo(); ui.ntDay = false; stClear(); ui.sk = 'tech'; if (stFrei(id) > 0) { stTile(id); return; } ui.sp = S.st.p.findIndex(e => e[0] === id); render(); stFoc();
+  closeDlg(); if (!stNow()) stGo(); ui.ntDay = false; stClear(); ui.sk = 'tech'; if (stFrei(id) > 0) { stTile(id); return; } ui.sp = stBoard().p.findIndex(e => e[0] === id); render(); stFoc();
 }
 function erDlg() {
-  const P = erPaar(), o = S.st.e || {f: {}, l: [], n: 0}, H = erHeut().slice().reverse(), neu = Math.max(0, o.n - H.length), alt = o.l.filter(e => e[0] !== today()).slice(-neu).reverse(), s = S.st.p.filter(e => e[0] === 'schule').length, u = S.st.p.filter(e => e[0] === 'uni').length, z = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+  const P = erPaar(), o = stBoard().e || {f: {}, l: [], n: 0}, H = erHeut().slice().reverse(), neu = Math.max(0, o.n - H.length), alt = o.l.filter(e => e[0] !== today()).slice(-neu).reverse(), s = stBoard().p.filter(e => e[0] === 'schule').length, u = stBoard().p.filter(e => e[0] === 'uni').length, z = (n, a, b) => n + ' ' + (n === 1 ? a : b);
   const karte = (id, nr) => { const I = STM[id], f = stFrei(id); return '<li class="erk" style="--ec:' + ERK[I.te][1] + '"><span class="erb">' + stThumb(id) + '</span><div><em>' + ERK[I.te][0] + (nr > 1 ? ', ' + nr + '. Stück' : '') + '</em><b>' + I.n + '</b><p>' + I.tx + '</p>' + (stOwn(id) ? '<button type="button" class="btn ' + (f ? 'pri' : 'ghost') + '" data-act="c-tset" data-it="' + id + '" aria-label="' + I.n + (f ? ' aufstellen' : ' in der Stadt zeigen') + '">' + (f ? 'Aufstellen' : 'Zeigen') + '</button>' : '') + '</div></li>'; };
   const fehlt = !s && !u ? 'Bau eine Schule und eine Universität, dann erfinden die Leute jeden Tag eine Technologie, die du in der Stadt aufstellen kannst.' : !s ? 'Zur Universität fehlt noch eine Schule, dann erfinden die Leute jeden Tag etwas.' : !u ? 'Zur Schule fehlt noch eine Universität, dann erfinden die Leute jeden Tag etwas.' : '', wann = fehlt && paWann([...(s ? [] : ['schule']), ...(u ? [] : ['uni'])]), k = P.length ? P[0][0] : 0;
   const rat = fehlt ? fehlt + wann : z(s, 'Schule', 'Schulen') + ' und ' + z(u, 'Universität', 'Universitäten') + ': ' + (P.length === 1 ? 'eine Erfindung' : P.length + ' Erfindungen') + ' am Tag. ' + (P.some(p => p[0] < 4) ? 'Verbesserst du sie, werden die Erfindungen fortschrittlicher.' : 'Besser geht es nicht, alle sind voll ausgebaut.') + (s === u ? ' Mit je einer mehr kommt jeden Tag eine dazu.' : ' Mit noch einer ' + (s < u ? 'Schule' : 'Universität') + ' kommt jeden Tag eine dazu.');
   const wer = (id, n) => (n >= STMAX || paZu(id) ? '' : '<button type="button" class="btn ghost" data-act="c-mtab" data-t="stadt" data-it="' + id + '">' + STM[id].n + ' bauen</button>');
-  dlg('<p class="kick">' + esc(S.st.n) + '</p><h2 id="dlg-h">Erfindungen</h2>' + (H.length ? '<h3 class="erh">Heute erfunden</h3><ul class="erl">' + H.map(e => karte(e[1], e[2])).join('') + '</ul>' : '') + (neu && alt.length ? '<h3 class="erh">Seit deinem letzten Besuch</h3><ul class="erl">' + alt.slice(0, 10).map(e => karte(e[1], e[2])).join('') + '</ul>' + (neu > 10 ? '<p class="mute small">Und ' + z(neu - 10, 'weitere', 'weitere') + ', alles liegt im Bauhof.</p>' : '') : '') + '<p class="mute small">' + rat + '</p>' +
+  dlg('<p class="kick">' + esc(stBoard().n) + '</p><h2 id="dlg-h">Erfindungen</h2>' + (H.length ? '<h3 class="erh">Heute erfunden</h3><ul class="erl">' + H.map(e => karte(e[1], e[2])).join('') + '</ul>' : '') + (neu && alt.length ? '<h3 class="erh">Seit deinem letzten Besuch</h3><ul class="erl">' + alt.slice(0, 10).map(e => karte(e[1], e[2])).join('') + '</ul>' + (neu > 10 ? '<p class="mute small">Und ' + z(neu - 10, 'weitere', 'weitere') + ', alles liegt im Bauhof.</p>' : '') : '') + '<p class="mute small">' + rat + '</p>' +
     '<h3 class="erh">Sammlung</h3><div class="ers">' + ERI.map((l, i) => { const D = l.filter(e => o.f[e.id]); return '<details style="--ec:' + ERK[i][1] + '"' + (P.length && i === k && !H.length ? ' open' : '') + '><summary><b>' + ERK[i][0] + '</b><span>' + D.length + ' von ' + l.length + '</span><small>' + ['Beide auf Stufe 1', 'Zusammen ein Ausbau', 'Zusammen zwei Ausbauten', 'Zusammen drei Ausbauten', 'Beide voll ausgebaut'][i] + '</small></summary>' + (D.length ? '<ul class="erl">' + D.map(e => karte(e.id, 1)).join('') + '</ul>' : '<p class="mute small">Hier wurde noch nichts erfunden.</p>') + '</details>'; }).join('') + '</div>' +
     '<div class="dacts"><button type="button" class="btn ' + (H.length ? 'ghost' : 'pri') + '" data-act="close">Zur Stadt</button>' + (s <= u ? wer('schule', s) : '') + (u <= s ? wer('uni', u) : '') + (wann ? '<button type="button" class="btn ghost" data-act="c-parl">Zum Parlament</button>' : '') + '</div>'); document.getElementById('dlg').scrollTop = 0;
   const m = document.getElementById('toast'); if (/^Neu erfunden|neue Erfindungen/.test(m.textContent)) m.hidden = true;
   if (o.n) { o.n = 0; save(); if (stNow()) { const b = document.querySelector('.sterf'); if (b) b.outerHTML = erBtn(); document.querySelectorAll('.erpin.neu').forEach(p => p.classList.remove('neu')); } }
 }
-const erKarte = (id, l) => { if (id !== 'schule' && id !== 'uni') return ''; const n = erPaar().length, da = S.st.p.some(e => e[0] === (id === 'uni' ? 'schule' : 'uni')); return n ? ' Schule und Universität erfinden zusammen jeden Tag eine Technologie' + (l < 2 ? ', nach dem Ausbau noch fortschrittlichere' : '') + '.' : da ? '' : ' Zusammen mit einer ' + (id === 'uni' ? 'Schule' : 'Universität') + ' wird hier jeden Tag etwas erfunden.'; };
+const erKarte = (id, l) => { if (id !== 'schule' && id !== 'uni') return ''; const n = erPaar().length, da = stBoard().p.some(e => e[0] === (id === 'uni' ? 'schule' : 'uni')); return n ? ' Schule und Universität erfinden zusammen jeden Tag eine Technologie' + (l < 2 ? ', nach dem Ausbau noch fortschrittlichere' : '') + '.' : da ? '' : ' Zusammen mit einer ' + (id === 'uni' ? 'Schule' : 'Universität') + ' wird hier jeden Tag etwas erfunden.'; };
 // Kachel am Ende des Reiters Technik: zeigt, wie viel noch fehlt, und öffnet das Fenster
 const erKach = () => '<button type="button" class="gstile is-own erkach" data-act="c-erf"><span class="gsth" aria-hidden="true">' + erLampe + '</span><b>Erfindungen</b><span class="gst">' + erZahl() + ' von ' + TKI.length + '</span></button>';
 // Kleines i an der Kachel der Universität im Shop: erklärt, wie es zu Erfindungen kommt
 const erI = (id, k) => (id !== 'uni' ? k : '<div class="erimit">' + k + '<button type="button" class="eri" data-act="c-eri" aria-label="Info: So entstehen Erfindungen" title="So entstehen Erfindungen"><i aria-hidden="true">i</i></button></div>');
 function erInfo() {
-  const P = erPaar(), s = S.st.p.some(e => e[0] === 'schule'), u = S.st.p.some(e => e[0] === 'uni');
+  const P = erPaar(), s = stBoard().p.some(e => e[0] === 'schule'), u = stBoard().p.some(e => e[0] === 'uni');
   dlg('<p class="kick">Schule und Universität</p><h2 id="dlg-h">Jeden Tag eine Erfindung</h2><p>Stehen eine Schule und eine Universität in deiner Stadt, erfinden die Leute dort zusammen <b>eine Technologie pro Tag</b>. Sie kostet nichts, und du stellst sie auf, wo du willst.</p><ul class="eriu"><li>Je weiter du beide ausbaust, desto fortschrittlicher werden die Erfindungen.</li><li>Mit zwei Schulen und zwei Universitäten sind es zwei am Tag, mit drei drei und so weiter.</li><li>Neue Erfindungen findest du im Shop unter „Technik“.</li></ul><p class="mute small">' + (P.length ? 'Bei dir gibt es gerade ' + (P.length === 1 ? 'eine Erfindung' : P.length + ' Erfindungen') + ' am Tag.' : s ? 'Eine Schule hast du schon, es fehlt noch die Universität.' : u ? 'Eine Universität hast du schon, es fehlt noch die Schule.' : 'Bei dir fehlen noch beide.') + (P.length ? '' : paWann([...(s ? [] : ['schule']), ...(u ? [] : ['uni'])])) + ' Die Dorfschule zählt nicht mit.</p><div class="dacts"><button type="button" class="btn pri" data-act="close">Verstanden</button>' + (P.length ? '<button type="button" class="btn ghost" data-act="c-erf">Erfindungen ansehen</button>' : '') + '</div>');
 }
 // --- Parlament (bis v72 Rathaus): sieben Stufen, jede mit eigenem Haus. l zählt die Ausbauten, 0 bis 6
@@ -12145,7 +12152,7 @@ const PAN = 7, PAF = {}; // so viele Stufen; ab welcher Stufe es ein Bauwerk gib
 [['efh', 'park', 'wald', 'garten', 'buch', 'kiosk', 'spritz', 'praxis', 'halt', 'schule', 'licht', 'teehaus', 'florist', 'postamt'], ['reihe', 'teich', 'spiel', 'dorfs', 'baeck', 'cafe', 'schach', 'radst', 'uni', 'basar'], ['alt', 'brunnen', 'markt', 'laden', 'feuer', 'kino', 'bake'], ['hoch', 'sport', 'bib', 'wind', 'stern', 'jazz'], ['wg', 'eis', 'film', 'bahn', 'klinik', 'ballon'], ['see', 'rad']].forEach((l, i) => l.forEach(id => { PAF[id] = i + 1; }));
 const PAB = [['efh', 'park', 'kiosk', 'spritz', 'praxis'], ['reihe', 'spiel', 'dorfs', 'baeck'], ['alt', 'markt', 'schule', 'feuer'], ['hoch', 'bib', 'wind', 'uni'], ['wg', 'film', 'bahn', 'klinik'], ['see', 'sport', 'brunnen', 'laden']]; // was für die nächste Stufe auf der Karte stehen muss
 const PAP = [100, 250, 500, 900, 1400, 2000], PAR = [40, 100, 240, 300, 380, 460, 550]; // was sie kostet; für so viele Einwohner reicht das Parlament je Stufe
-const paE = () => S.st.p.find(e => e[0] === 'rat'), paL = () => { const e = paE(); return e ? stLv(e) : stLag('rat')[0] || 0; }, paSt = () => paL() + 1; // Bauwerk, Ausbauten, Stufe
+const paE = () => stBoard().p.find(e => e[0] === 'rat'), paL = () => { const e = paE(); return e ? stLv(e) : stLag('rat')[0] || 0; }, paSt = () => paL() + 1; // Bauwerk, Ausbauten, Stufe
 const paAb = id => PAF[id] || 1, paZu = id => paAb(id) > paSt() && stFrei(id) < 1; // im Shop gesperrt
 // Ab welcher Stufe des Parlaments es nach l Ausbauten weitergeht: jede Stufe eins mehr, das Hochhaus in größeren Schritten
 const paBis = (it, l) => (!PAF[it.id] ? 1 : it.id === 'hoch' ? [4, 4, 5, 5, 5, 6, 6, 6][l] || PAN : Math.min(PAN, PAF[it.id] + l + 1));
@@ -12164,7 +12171,7 @@ function paStand(z) { // in einem Satz: was bis zur nächsten Stufe fehlt
 const paSort = l => l.slice().sort((a, b) => (paZu(a.id) ? paAb(a.id) : 0) - (paZu(b.id) ? paAb(b.id) : 0)); // Gesperrtes ans Ende, nach Stufen
 const paNeuI = id => PAF[id] > 1 && PAF[id] === paSt() && !stOwn(id); // gerade erst freigeschaltet
 function paKach() {
-  const l = paL(), i = S.st.p.findIndex(e => e[0] === 'rat'), g = i >= 0 && paGeht();
+  const l = paL(), i = stBoard().p.findIndex(e => e[0] === 'rat'), g = i >= 0 && paGeht();
   return '<button type="button" class="gstile ' + (g || i < 0 ? 'is-can' : 'is-own') + '" data-act="c-tile" data-it="rat" aria-pressed="' + (i >= 0 ? ui.sp === i : !!ui.sg && ui.sg.id === 'rat') + '">' + stThumb('rat', l) + '<b>' + STM.rat.n + '</b>' + (i < 0 ? '<span class="gst can">im Bauhof</span>' : g ? '<span class="gst can">' + PAUF + '<span class="vh">Jetzt möglich: </span>Stufe ' + (l + 2) + '</span>' : '<span class="gst">Stufe ' + (l + 1) + '</span>') + '</button>';
 }
 function paSperre(box) { // Karte zu einer grauen Kachel
@@ -12175,7 +12182,7 @@ function paKarte(box, e, tl) { // Karte zum Parlament auf der Karte
     '<button type="button" class="btn' + (g ? ' pri gsgo' : '') + '" data-act="c-parl">' + (voll ? 'Alle Stufen ansehen' : g ? '<span>Verbessern</span><i>' + STDAY + tsd(PAP[l]) + '</i>' : 'Was fehlt noch?') + '</button>', voll ? '' : stVor(STM.rat, 0, l));
 }
 function paPin(skip) { // Pfeil über dem Parlament, sobald die nächste Stufe möglich ist
-  const i = S.st.p.findIndex(e => e[0] === 'rat'), q = S.st.p[i]; if (ui.sb || ui.sg || !q || i === skip || i === ui.sp || !paGeht()) return ''; const X = (q[1] + 1) * 100, Y = (q[2] + 1) * 100, t = 'Parlament auf Stufe ' + (stLv(q) + 2) + ' verbessern';
+  const i = stBoard().p.findIndex(e => e[0] === 'rat'), q = stBoard().p[i]; if (ui.sb || ui.sg || !q || i === skip || i === ui.sp || !paGeht()) return ''; const X = (q[1] + 1) * 100, Y = (q[2] + 1) * 100, t = 'Parlament auf Stufe ' + (stLv(q) + 2) + ' verbessern';
   return '<button type="button" class="erpin papin" data-act="c-parl" style="--ik:' + stIk() + ';--x:' + gn(STO[0] + stX(X, Y)) + ';--y:' + gn(Math.max(44, STO[1] + stY(X, Y, stZ('rat', stLv(q))) - 4)) + ';--ec:#157a3f" aria-label="' + t + '" title="' + t + '">' + PAUF + '</button>';
 }
 // --- Fenster: jetzige und nächste Stufe, was dafür fehlt, was sie bringt, alle Stufen
@@ -12184,7 +12191,7 @@ function paDlg() {
   const zeile = id => { const I = STM[id], da = stCnt(id); return da ? '<li class="da">' + PAOK + '<b>' + I.n + '</b><small>' + (I.pl ? 'stehen' : 'steht') + '</small></li>' : '<li><button type="button" data-act="c-parlb" data-it="' + id + '"><i></i><b>' + I.n + '</b><small>' + (stFrei(id) > 0 ? 'im Bauhof' : tsd(I.p) + ' Freundschaftstaler') + '</small>' + PAWEI + '</button></li>'; };
   const mehr = s => { const m = paMehr(s), h = m.some(i => i.id === 'hoch'), n = m.length - (h ? 1 : 0); return n ? n + ' Gebäude lassen sich eine Stufe weiter verbessern' + (h ? ', das Hochhaus bis Ausbau ' + paMx(STM.hoch, s) : '') + '.' : ''; };
   const alle = Array.from({length: PAN}, (_, i) => '<li' + (i === l ? ' class="hier"' : '') + '>' + bild(it, i) + '<div><b>Stufe ' + (i + 1) + (i === l ? ', da bist du' : '') + '</b><p>' + (paNeu(i + 1).length ? 'Neu: ' + paNam(paNeu(i + 1)) + '.' : 'Alles lässt sich bis zur letzten Stufe verbessern.') + '</p>' + (i ? '<small>Dafür nötig: ' + paNam([...PAB[i - 1], {n: tsd(PAP[i - 1]) + ' Freundschaftstaler'}]) + '</small>' : '<small>Steht von Anfang an in deiner Stadt</small>') + '</div></li>').join('');
-  dlg('<p class="kick">' + esc(S.st.n) + '</p><h2 id="dlg-h">Dein Parlament</h2><div class="pako' + (voll ? '' : ' zwei') + '"><div>' + (voll ? '<div class="stvor eins">' + bild(it, l) + '</div>' : stVor(it, 0, l)) + stStern(it, l) + '<p>' + (voll ? 'Höher geht es nicht. ' + paStand() : 'Seine Stufe bestimmt, was du bauen und wie weit du es verbessern kannst.') + '</p></div>' +
+  dlg('<p class="kick">' + esc(stBoard().n) + '</p><h2 id="dlg-h">Dein Parlament</h2><div class="pako' + (voll ? '' : ' zwei') + '"><div>' + (voll ? '<div class="stvor eins">' + bild(it, l) + '</div>' : stVor(it, 0, l)) + stStern(it, l) + '<p>' + (voll ? 'Höher geht es nicht. ' + paStand() : 'Seine Stufe bestimmt, was du bauen und wie weit du es verbessern kannst.') + '</p></div>' +
     (voll ? '</div>' : '<div><h3 class="erh">Für Stufe ' + (l + 2) + ' brauchst du</h3><ul class="pal">' + PAB[l].map(zeile).join('') + '<li class="' + (sh > 0 ? 'ta' : 'ta da') + '">' + (sh > 0 ? '<i></i>' : PAOK) + '<b>' + tsd(p) + ' Freundschaftstaler</b><small>' + (sh > 0 ? tsd(sh) + ' fehlen noch' : 'du hast ' + tsd(stBalance())) + '</small></li></ul></div></div>' +
       '<h3 class="erh">Das bringt Stufe ' + (l + 2) + '</h3>' + (paNeu(l + 2).length ? '<ul class="pan">' + paNeu(l + 2).map(I => '<li>' + bild(I) + '<b>' + stShy(I.n) + '</b></li>').join('') + '</ul>' : '') + '<p>' + mehr(l + 2) + '</p>') +
     '<details class="paal"><summary>Alle sieben Stufen</summary><ol>' + alle + '</ol></details><div class="dacts">' + (voll ? '' : '<button type="button" class="btn pri" data-act="c-parlk"' + (paGeht() ? '' : ' disabled') + '>Für ' + tsd(p) + ' Freundschaftstaler verbessern</button>') + '<button type="button" class="btn ' + (voll ? 'pri' : 'ghost') + '" data-act="close">Zur Stadt</button></div>');
@@ -12202,11 +12209,324 @@ function paHol(id) { // Kachel im Shop zeigen: Im Vollbild geht er dafür auf, s
   k.classList.add('hl'); setTimeout(() => k.classList.remove('hl'), 2200);
 }
 function paBesser() {
-  const l = paL(), p = PAP[l], was = 'Parlament, Stufe ' + (l + 2), e = paE(); if (!paGeht()) { paDlg(); return; } closeDlg(); const vor = JSON.stringify(S.st);
-  if (e) e[5] = l + 1; else S.st.l = Object.assign({}, S.st.l, {rat: [l + 1]}); stBook(-p, was); stClear(); if (e) { ui.sp = ui.snew = S.st.p.indexOf(e); ui.sup = ui.szf = 1; }
-  const nach = JSON.stringify(S.st), N = paNeu(l + 2); save(); render(); inFoc('[data-act=c-parl]') || stFoc();
+  if(cityShared())return citySend('up',paE());
+  const l = paL(), p = PAP[l], was = 'Parlament, Stufe ' + (l + 2), e = paE(); if (!paGeht()) { paDlg(); return; } closeDlg(); const vor = JSON.stringify(stBoard());
+  if (e) e[5] = l + 1; else stBoard().l = Object.assign({}, stBoard().l, {rat: [l + 1]}); stBook(-p, was); stClear(); if (e) { ui.sp = ui.snew = stBoard().p.indexOf(e); ui.sup = ui.szf = 1; }
+  const nach = JSON.stringify(stBoard()), N = paNeu(l + 2); save(); render(); inFoc('[data-act=c-parl]') || stFoc();
   toast('Dein Parlament hat jetzt Stufe ' + (l + 2) + ': ' + STU.rat.t[l] + '. ' + (N.length ? 'Neu im Shop: ' + (N.length > 4 ? listDe([...N.slice(0, 3).map(i => i.n), (N.length - 3) + ' weitere']) : paNam(N)) + '.' : 'Jetzt kannst du alles voll ausbauen.'), 'Rückgängig', () => {
-    if (JSON.stringify(S.st) !== nach) { setTimeout(() => toast('Das geht nicht mehr, inzwischen hat sich die Stadt verändert.'), 0); return; } S.st = JSON.parse(vor); stClear(); stRefund(p, was); save(); render(); });
+    if (JSON.stringify(stBoard()) !== nach) { setTimeout(() => toast('Das geht nicht mehr, inzwischen hat sich die Stadt verändert.'), 0); return; } S.st = JSON.parse(vor); stClear(); stRefund(p, was); save(); render(); });
+}
+// Die private Stadt bleibt vom gerade geöffneten Stadtplan getrennt.
+// Berechnungen laufen synchron auf einer Kopie, auch beim Transaktions-Retry.
+let cityCalc=null,cityView=null;
+const cityActive=()=>cityView && stNow() && AC.session===cityView.session ? cityView : null;
+const cityData=()=>cityCalc || cityActive()?.data;
+const stBoard=()=>cityData()?.board || S.st;
+const cityWallet=()=>cityData()?.money || S.friendMoney;
+const cityShared=()=>!!cityActive() || (stNow() && (S.cityOnline || stGuests().length>0));
+function cityWith(data,fn){
+  const was=[cityCalc,STN,STAUS,STMAX,STTMAX,STO,STV];
+  try{cityCalc=data;stGr(data.board.z);return fn();}
+  finally{[cityCalc,STN,STAUS,STMAX,STTMAX,STO,STV]=was;}
+}
+const cityId=(owner,uid)=>uid===owner?'hof':'nb:user:'+uid;
+const cityFits=(it,x,y,r,i)=>[x,y,r].every(Number.isInteger) && r>=0 && r<(it.ro||2) &&
+  stPasst(it,x,y,r,stBoard().t,stOcc(stBoard().p,i));
+function cityRequire(value,message='Der Stadtplan hat sich geändert. Bitte versuche es erneut.'){
+  if(!value)throw Error(message);
+}
+// Nur Aktionen übertragen. Kosten, Lager, Platz und Besitz werden beim Lesen
+// unabhängig aus dem letzten gültigen Stadtplan berechnet.
+function cityReduce(data,owner,op){
+  return cityWith(data,()=>{
+    const {board:b,money,people}=data, actor=op.uid;
+    cityRequire(Object.hasOwn(people,actor));
+    const [kind,target,x,y,r,c]=JSON.parse(op.cmd);
+    const idx=Array.isArray(target)?b.p.findIndex(e=>JSON.stringify(e)===JSON.stringify(target)):-1;
+    const e=b.p[idx], id=e?.[0] || target, it=typeof id==='string'?stIt(id):null;
+    const night=!!it?.night, key=night?'night':'day';
+    let cost=0,what='';
+    function pay(n){
+      cityRequire(Number.isSafeInteger(n)&&n>=0&&money[key]>=n,'Die Stadtkasse reicht dafür gerade nicht aus.');
+      cost=n;
+    }
+    const color=()=>cityRequire(Number.isInteger(c)&&c>=0&&c<(it.c?STC[it.c].length:1));
+    if(kind==='build'){
+      cityRequire(it&&!it.hof&&!it.t&&cityFits(it,x,y,r),'Hier ist kein Platz mehr.');
+      color();
+      const free=stFrei(id)>0;
+      cityRequire(free || (id!=='rat' && it.te==null && !paZu(id) && stOwn(id)<STMAX));
+      if(!free){pay(it.p);b.own[id]=stOwn(id)+1;stBild1(id,cost);}
+      const l=free?stLagRaus(id):0;
+      b.p.push([id,x,y,r,c,...(l?[l]:[])]);
+      what=it.n+(free?' aufgestellt':' gebaut');
+    }else if(kind==='road'){
+      cityRequire([...STWEG,'x'].includes(target)&&Array.isArray(x)&&x.length<=STN*2 &&
+        x.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isInteger(v)&&v>=0&&v<STN)));
+      const plan=stPlan(target,x);
+      cityRequire(plan.ch.length && !plan.weg && !plan.hart,'Die Strecke ist belegt oder die Stadtkasse reicht nicht aus.');
+      pay(plan.preis);
+      if(plan.kauf)b.own[target]=stOwn(target)+plan.kauf;
+      for(const [k,,v] of plan.ch){if(v)b.t[k]=v;else delete b.t[k];}
+      what=(target==='x'?'Wege entfernt':it.n+' gebaut')+' · '+stFeld(plan.ch.length);
+    }else if(kind==='land'){
+      cityRequire(target===STN && STN<stLimit());
+      pay(stLandP());
+      // An zwei Rändern erweitern, damit fremde Grundstücke unverändert bleiben.
+      cityGrow(b);
+      what='Stadt erweitert · '+b.z+' × '+b.z;
+    }else if(kind==='name'){
+      cityRequire(actor===owner && typeof target==='string' && stName(target));
+      b.n=stName(target);what='Stadt umbenannt';
+    }else{
+      cityRequire(e && it);
+      cityRequire(!it.hof || id===cityId(owner,actor),'Nur der Besitzer darf dieses Grundstück verschieben.');
+      if(kind==='move'){
+        cityRequire(cityFits(it,x,y,r,idx),'Hier ist kein Platz mehr.');
+        color();
+        what=(it.hof?'Eigenes Grundstück':it.n)+(e[1]!==x||e[2]!==y?' versetzt':e[3]!==r?' gedreht':' umgestaltet');
+        e.splice(1,4,x,y,r,c);
+      }else if(kind==='away'){
+        cityRequire(!it.hof && id!=='rat');
+        b.p.splice(idx,1);stLagRein(id,stLv(e));what=it.n+' eingelagert';
+      }else if(kind==='up'){
+        const l=stLv(e);
+        cityRequire(!it.hof&&l<stMx(it)&&(id==='rat'?paGeht():paBis(it,l)<=paSt()));
+        pay(stUpP(it,l));e[5]=l+1;stBild1(id,cost);
+        what=it.n+' verbessert · '+stLn(it,l+1);
+      }else cityRequire(false);
+    }
+    money[key]-=cost;
+    data.history.unshift({who:people[actor],what,cost,night,time:op.time});
+    data.history.length=Math.min(80,data.history.length);
+  });
+}
+function cityGrow(b){
+  const old=STN,y=STAUS,road=stRd(stAt(old-1,y));
+  b.z=old+2;
+  if(road==='s'||road==='f'){
+    for(const k of [old+','+y,old+','+(y+1),(old+1)+','+(y+1)])b.t[k]='s';
+    b.own.s=stOwn('s')+3;
+  }
+  stGr(b.z);
+}
+function cityLoad(doc,owner){
+  const data=JSON.parse(doc.base);
+  cityRequire(data.board && data.people && data.money && Array.isArray(data.history));
+  const ids=Object.keys(doc.members);
+  cityRequire(ids.every(uid=>/^[a-zA-Z0-9-]{1,128}$/.test(uid) && uid!==owner));
+  data.people=Object.fromEntries([owner,...ids].map(uid=>[uid,stName(data.people[uid])]));
+  for(const k of ['day','night'])cityRequire(Number.isSafeInteger(data.money[k]) && data.money[k]>=0);
+  const raw={st:{...data.board,v:2,g:1,pa:1,links:[]}};
+  cityWith({board:{}},()=>normSt(raw,new Set(ids.map(uid=>'user:'+uid))));
+  delete raw.st.links;delete raw.st.nu;delete raw.st.h;
+  data.board=raw.st;
+  data.history=data.history.filter(e=>e && typeof e.who==='string' && typeof e.what==='string' &&
+    Number.isSafeInteger(e.cost) && Number.isFinite(e.time)).slice(0,80);
+  for(const op of doc.ops){
+    // Ein ungültiger Beitrag darf spätere Aktionen nicht blockieren.
+    if(!Object.hasOwn(doc.members,op.uid))continue;
+    try{cityReduce(data,owner,op);}catch{}
+  }
+  return data;
+}
+function cityResidents(){
+  const data=cityData();
+  if(!data?.people)return stResidents();
+  const s=AC.session;
+  return Object.entries(data.people).filter(([uid])=>uid!==s.uid).map(([uid,name])=>s.pics.get(uid) ||
+    {id:'user:'+uid,n:name,own:[],wall:'weiss',roof:'rot',vz:[],vp:[]});
+}
+function cityDisplay(data,owner,s){
+  if(owner===s.uid)return data;
+  // Im Editor des Mitglieds ist dessen eigenes Grundstück immer „hof“.
+  for(const e of data.board.p){
+    if(e[0]==='hof')e[0]='nb:user:'+owner;
+    else if(e[0]==='nb:user:'+s.uid)e[0]='hof';
+  }
+  return data;
+}
+function cityHistory(){
+  const data=cityActive()?.data;
+  if(!data)return stWalletDialog();
+  const list=data.history.map(e=>'<li>'+(e.cost?(e.night?STNIGHT:STDAY):'<span aria-hidden="true">✓</span>')+
+    '<span><strong>'+esc(e.who)+'</strong> · '+esc(e.what)+'<small>'+esc(new Date(e.time).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))+'</small></span>'+
+    '<b>'+(e.cost?'−'+tsd(e.cost):'0')+'</b></li>').join('');
+  dlg('<p class="kick">Gemeinsame Stadtkasse</p><h2 id="dlg-h">Bauchronik</h2>'+stMoneyBar()+
+    '<p class="small">Alle Mitglieder bauen aus dieser Kasse. Sie enthält das bisherige Stadtguthaben und die Freundesserien-Boni der Gründerin oder des Gründers. Deine anderen Städte bleiben getrennt.</p>'+
+    (list?'<ul class="st-ledger">'+list+'</ul>':'<p>Noch keine gemeinsamen Bauaktionen.</p>')+
+    '<div class="dacts"><button class="btn pri" data-act="close">Zurück</button></div>');
+}
+
+function cityBar(){
+  const v=cityActive(),name=esc(stBoard().n);
+  const title=v && v.owner!==v.session.uid?'<span class="stnm"><b>'+name+'</b></span>':
+    '<button type="button" class="stnm" data-act="c-name" aria-label="'+name+', Ort umbenennen"><b>'+name+'</b>'+STPEN+'</button>';
+  return title+(v?'<button class="inout city-history" data-act="c-history" aria-label="Bauchronik">'+LI('<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2"/>')+'<span>Bauchronik</span></button>':'');
+}
+// Ein Dokument je gegründeter Stadt. Mitglieder hängen ausschließlich ihre
+// eigenen Aktionen an. Der Gründer fasst diese beim nächsten Abgleich zusammen.
+const cityRef=owner=>AC.core.F.doc(AC.core.db,'cities',owner);
+function cityDoc(data,members,prev,left={}){
+  return {version:(prev?.version||0)+1,base:JSON.stringify(data),members,left,ops:[],at:AC.core.F.serverTimestamp()};
+}
+function cityOwn(fn){
+  return cityWith({board:S.st,money:S.friendMoney},fn);
+}
+function cityPublish(s){
+  if(!acCurrent(s)||!s.ready||!s.handle||AC.conflict||s.dirty||s.friendError)return;
+  if(!S.cityOnline&&!stGuests().length)return;
+  const host=s.uid, members=Object.fromEntries(stGuests().filter(x=>x.owner===host).map(x=>[x.peer,x.id]));
+  const people=Object.fromEntries(stGuests().filter(x=>x.owner===host).map(x=>[x.peer,x.name]));
+  people[host]='@'+s.handle;
+  const income={day:S.friendMoney.day,night:S.friendMoney.night};
+  const key=JSON.stringify([members,income,today()]);
+  if(s.cityKey===key)return s.cityPublishing;
+  if(s.cityPublishing)return s.cityPublishing.then(()=>cityPublish(s));
+  const {F,db}=AC.core,ref=cityRef(host);
+  s.cityPublishing=F.runTransaction(db,async tx=>{
+    const snap=await tx.get(ref), prev=snap.data();
+    if(!acCurrent(s)||AC.conflict||s.dirty)throw Error('changed');
+    // Nur ein Gerät mit dem aktuellen privaten Stand darf die Mitgliederliste abgleichen.
+    const account=await tx.get(s.state);
+    if(account.data()?.state!==AC.lastState)throw Error('changed');
+    let data;
+    if(prev)data=cityLoad(prev,host);
+    else{
+      const {p,t,n,z,own,l,e,pop,districts}=S.st;
+      const board=JSON.parse(JSON.stringify({v:2,g:1,pa:1,n,p,t,z,own,l,e,pop,districts}));
+      data={board,people,money:{...income},earned:{...income},history:[]};
+    }
+    const b=data.board,left={};
+    for(const uid of Object.keys(prev?.left||{})){
+      if(members[uid] && prev.members[uid]===members[uid])left[uid]=true;
+    }
+    data.people=people;
+    for(const k of ['day','night']){
+      data.money[k]+=Math.max(0,income[k]-data.earned[k]);
+      data.earned[k]=Math.max(income[k],data.earned[k]);
+    }
+    cityWith(data,()=>{
+      b.p=b.p.filter(e=>!stIt(e[0]).nb || Object.hasOwn(members,e[0].slice(8)));
+      for(const uid of Object.keys(members)){
+        const id=cityId(host,uid);
+        if(b.p.some(e=>e[0]===id))continue;
+        const count=b.p.filter(e=>e[0].startsWith('nb:')).length;
+        const q=count<b.districts && stPlatz(stIt(id),STN-1,STAUS-1,b.t,stOcc(b.p));
+        if(q)b.p.push([id,q.x,q.y,q.r,0]);
+        else{
+          cityRequire(b.districts<STGUESTS);
+          const old=STN,y=STAUS;cityGrow(b);b.districts++;
+          b.p.push([id,old,y-2,0,0]);
+        }
+      }
+      stPopTag();erTag();
+    });
+    const next=cityDoc(data,members,prev,left);
+    if(!prev || prev.ops.length || next.base!==prev.base || JSON.stringify(prev.members)!==JSON.stringify(members))tx.set(ref,next);
+    return true;
+  }).then(()=>{
+    if(!acCurrent(s))return false;
+    s.cityKey=key;
+    if(!S.cityOnline){S.cityOnline=true;save();}
+    return true;
+  }).catch(err=>{
+    if(acCurrent(s)&&err.message!=='changed')toast('Stadt konnte nicht abgeglichen werden. Bitte Verbindung prüfen.');
+    return false;
+  }).finally(()=>{s.cityPublishing=null;});
+  return s.cityPublishing;
+}
+function cityExit(){
+  cityView?.off?.();cityView=null;
+}
+function cityReset(){
+  if(sdr)stStop();
+  stClear();stSim=[];ui.sc=null;ui.sxy=null;ui.snew=null;ui.sck=0;
+}
+async function cityOpen(owner,seat,focusPeer){
+  const s=AC.session;
+  if(!acCurrent(s)||!s.ready||!s.handle||AC.conflict)return toast('Bitte melde dich an und synchronisiere dein Konto.');
+  const self=owner===s.uid;
+  if(!self && (!confirmedPeer(s,owner)||!seat))return;
+  cityExit();closeDlg();
+  const v=cityView={owner,session:s,seat,ref:cityRef(owner),version:0};
+  if(self){
+    if(s.dirty)await acFlush(s);
+    await cityPublish(s);
+  }
+  if(cityView!==v||!acCurrent(s))return;
+  const fail=()=>{
+    if(cityView!==v)return;
+    const visible=!!v.data && stNow();
+    cityExit();
+    if(visible){cityReset();closeDlg();if(ui.fs)fsOff();ui.hv='nb';render();}
+    toast('Die Stadt ist noch nicht freigegeben oder deine Mitgliedschaft ist beendet.');
+  };
+  v.off=AC.core.F.onSnapshot(v.ref,{includeMetadataChanges:true},snap=>{
+    if(cityView!==v||!acCurrent(s)||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
+    const doc=snap.data();
+    if(!doc||(!self && (doc.members[s.uid]!==seat || doc.left[s.uid])))return fail();
+    if(doc.version<=v.version)return;
+    let data;
+    try{data=cityDisplay(cityLoad(doc,owner),owner,s);}catch{return fail();}
+    const first=!v.data;
+    if(!first&&!stNow()){cityExit();return;}
+    v.version=doc.version;v.data=data;
+    cityReset();
+    if(first){
+      view=S.tab='haus';ui.hv='st';ui.vo=false;ui.arr=false;ui.in='';ui.gs='';ui.inA='st';
+      ui.sz=(data.board.z||STN0)>17;
+      if(focusPeer){ui.sp=data.board.p.findIndex(e=>e[0]==='nb:user:'+focusPeer);ui.szf=1;}
+    }
+    stMass();render();
+    if(first)inFoc('#sth');
+    if(self && doc.ops.length>30){s.cityKey='';cityPublish(s);}
+  },fail);
+}
+function cityCanonical(v,entry){
+  if(!entry)return null;
+  const copy=entry.slice(), me=v.session.uid;
+  if(v.owner!==me){
+    if(copy[0]==='hof')copy[0]=cityId(v.owner,me);
+    else if(copy[0]===cityId(me,v.owner))copy[0]='hof';
+  }
+  return copy;
+}
+async function citySend(kind,target,...args){
+  const v=cityActive();
+  if(!v?.data||v.busy||!acCurrent(v.session)||AC.conflict||!navigator.onLine)
+    return toast(v?.busy?'Die letzte Änderung wird noch gespeichert.':'Bitte warte auf die Verbindung zur Stadt.');
+  const s=v.session,{F,db}=AC.core;
+  if(Array.isArray(target))target=cityCanonical(v,target);
+  const op={uid:s.uid,cmd:JSON.stringify([kind,target,...args]),time:Date.now()};
+  const version=v.version;
+  v.busy=true;
+  try{
+    const message=await F.runTransaction(db,async tx=>{
+      const doc=(await tx.get(v.ref)).data();
+      cityRequire(cityView===v && acCurrent(s) && doc && doc.version===version,'Die Stadt hat sich geändert. Bitte wähle den Platz erneut.');
+      const self=s.uid===v.owner;
+      cityRequire(self || (doc.members[s.uid]===v.seat&&!doc.left[s.uid]));
+      const data=cityLoad(doc,v.owner);
+      cityReduce(data,v.owner,op);
+      if(self)tx.set(v.ref,cityDoc(data,doc.members,doc,doc.left));
+      else tx.update(v.ref,{version:doc.version+1,ops:[...doc.ops,op],at:F.serverTimestamp()});
+      return data.history[0].what;
+    });
+    if(cityActive()===v){closeDlg();if(ui.fs)fsShop(false);toast(message+'.');}
+  }catch(err){
+    if(cityActive()===v)toast(err.code==='aborted'?'Die Stadt hat sich geändert. Bitte versuche es erneut.':err.code?'Änderung nicht gespeichert. Bitte prüfe die Verbindung und deine Mitgliedschaft.':err.message);
+  }finally{v.busy=false;}
+}
+async function cityLeave(s,owner,id){
+  const {F,db}=AC.core,ref=cityRef(owner);
+  try{
+    await F.runTransaction(db,async tx=>{
+      const doc=(await tx.get(ref)).data();
+      if(!acCurrent(s)||!doc||doc.members[s.uid]!==id)return;
+      tx.update(ref,{version:doc.version+1,left:{...doc.left,[s.uid]:true},at:F.serverTimestamp()});
+    });
+  }catch(e){if(e.code!=='permission-denied')throw e;}
 }
 // Eigene Stadtkasse. Alte Einzelboni bleiben auf den bisherigen Konten.
 function normFriendMoney(o) {
@@ -12216,7 +12536,7 @@ function normFriendMoney(o) {
       typeof e.w === 'string' && typeof e.d === 'string').slice(0,40)};
 }
 const stCurrency = it => it?.night ? 'Freundschafts-Nachttaler' : 'Freundschaftstaler';
-const stBalance = it => S.friendMoney[it?.night ? 'night' : 'day'];
+const stBalance = it => cityWallet()[it?.night ? 'night' : 'day'];
 const stLack = (n,night) => 'Dir fehlen noch ' + tsd(n) + ' ' + stCurrency({night}) +
   '. Mit einer gemeinsamen ' + (night ? 'Nachtserie' : 'Lernserie') + ' verdient ihr beide welche.';
 function stBook(n,w,night=false) {
@@ -12261,7 +12581,7 @@ function stWalletDialog() {
 // Pro Freund gibt es zwei unabhängige Richtungen. Eine Zusage gilt nur für die
 // konkrete Anfrage oder Einladung. Auf der Leitung stehen keine Empfängernamen.
 const STGUESTS=32;
-const stLimit = () => STNX + 2*(S.st.districts||0);
+const stLimit = () => STNX + 2*(stBoard().districts||0);
 const stGuests = () => (S.st.links||[]).filter(x=>x.type==='yes');
 const stResidents = () => stGuests().map(x=>(x.owner===AC.session?.uid && AC.session?.pics?.get(x.peer)) ||
   {id:'user:'+x.peer,n:x.name,own:[],wall:'weiss',roof:'rot',vz:[],vp:[]});
@@ -12318,16 +12638,16 @@ function stFriendRow(nb) {
   const mine=stLink(nb.peer,true), host=stLink(nb.peer,false), remote=nb.town;
   const reply=mine && mine.id===remote.reply ? remote.type : '';
   const btn=(act,t,pri=false)=>'<button type="button" class="btn '+(pri?'pri':'ghost')+'" data-act="fr-city-'+act+'" data-peer="'+esc(nb.peer)+'">'+t+'</button>';
-  const share='<small>Nach dem Einzug teilst du den Stadtplan ohne Mitgliedernamen mit deinen bestätigten Freunden.</small>';
+  const share='<small>Mitglieder sehen die Bauchronik und bauen gemeinsam mit deinen Freundschaftstalern. Nur du verwaltest die Mitgliedschaften.</small>';
   let home,away;
   if(stIncoming(nb))home='<div class="st-ask"><b>'+esc(nb.n)+' möchte in deine Stadt ziehen</b>'+share+btn('yes','Annehmen',true)+btn('no','Ablehnen')+'</div>';
   else if(host?.type==='yes')home='<div><b>In deiner Stadt ✓</b>'+btn('home','Zum Grundstück')+btn('remove','Ausziehen lassen')+'</div>';
   else if(host?.type==='invite')home='<div><b>In deine Stadt eingeladen</b>'+btn('withdraw','Einladung zurückziehen')+'</div>';
   else home='<div><b>Deine Stadt · '+esc(S.st.n)+'</b>'+
     (stReserved()>=STGUESTS?'<small>Alle Wohnplätze sind belegt.</small>':btn('invite','In meine Stadt einladen',true)+share)+'</div>';
-  if(stInvited(nb))away='<div class="st-ask"><b>'+esc(nb.n)+' lädt dich in die Stadt ein</b><small>Wenn du annimmst, bekommt dein Grundstück dort einen Platz. Deine eigene Stadt bleibt erhalten.</small>'+btn('join','Annehmen',true)+btn('pass','Ablehnen')+'</div>';
+  if(stInvited(nb))away='<div class="st-ask"><b>'+esc(nb.n)+' lädt dich in die Stadt ein</b><small>Ihr teilt die Stadtkasse und seht, wer was baut. Deine eigene Stadt bleibt erhalten.</small>'+btn('join','Annehmen',true)+btn('pass','Ablehnen')+'</div>';
   else {
-    const status=reply==='yes'?'<span>Du bist Mitglied ✓</span>'+btn('visit','Stadt ansehen',true)+btn('cancel','Austreten'):
+    const status=reply==='yes'?'<span>Du bist Mitglied ✓</span>'+btn('visit','Gemeinsam bauen',true)+btn('cancel','Austreten'):
       mine && mine.type!=='pass' && !reply?(mine.type==='join'?'<small>Angenommen · Dein Platz erscheint, sobald '+esc(nb.n)+' PlayDo synchronisiert.</small>'+btn('cancel','Beitritt zurückziehen'):'<span>Beitritt angefragt</span>'+btn('cancel','Zurückziehen')):
       (reply==='no'?'<span>Anfrage abgelehnt</span>':'')+btn('ask','Stadtbeitritt anfragen');
     away='<div><b>Stadt von '+esc(nb.n)+'</b>'+status+'</div>';
@@ -12379,7 +12699,7 @@ function stAdmit(row) {
   if(stGuests().length>=STGUESTS)return false;
   const before=row.type;
   row.type='yes';
-  try{stSettle(row.peer);stSync();return true;}
+  try{cityOwn(()=>{stSettle(row.peer);stSync();});return true;}
   catch(e){row.type=before;if(e.message==='full')return false;throw e;}
 }
 async function stReceive(s,nb,raw) {
@@ -12413,7 +12733,7 @@ async function stReceive(s,nb,raw) {
     if(changed)save();
   }
   if(state.type==='yes' && mine?.id===state.reply){
-    state.plan=raw.plan;
+
     if(nb.liveUpdate && prev?.reply!==state.reply)friendFlash(s,'friends','Willkommen in der Stadt!',nb.n+' hat deinen Beitritt bestätigt.');
   }
   if(nb.liveUpdate && stInvited(nb) && prev?.invite!==state.invite)friendFlash(s,'request','Einladung in die Stadt',nb.n+' lädt dich ein.');
@@ -12434,11 +12754,11 @@ async function stFriendAction(s,b,act) {
   const peer=b.dataset.peer,nb=s.pics.get(peer);
   if(!confirmedPeer(s,peer)||!nb?.town)return;
   if(act==='visit'){
-    if(nb.town.type==='yes' && nb.town.reply===stLink(peer,true)?.id)stVisit(nb);
+    if(nb.town.type==='yes' && nb.town.reply===stLink(peer,true)?.id)await cityOpen(peer,nb.town.reply);
     return;
   }
   if(act==='home'){
-    stGo();ui.sp=S.st.p.findIndex(e=>e[0]==='nb:user:'+peer);ui.szf=1;render();return;
+    return cityOpen(s.uid,null,peer);
   }
   if(!s.handle || AC.conflict || !navigator.onLine)return toast('Bitte prüfe deine Verbindung und Kontosynchronisierung.');
   const tag=await pokeTag(s.uid,peer,'town','v1');
@@ -12471,6 +12791,8 @@ async function stFriendAction(s,b,act) {
     if(!mine)return;
     const joined=nb.town.type==='yes' && nb.town.reply===mine.id;
     if(joined && !confirm('Die Stadt von '+nb.n+' verlassen?'))return;
+    if(joined)await cityLeave(s,peer,mine.id);
+    if(!acCurrent(s))return;
     replace(mine);message=joined?'Stadt verlassen':'Beitritt zurückgezogen';
   } else if(act==='yes'||act==='no'){
     if(!stIncoming(nb))return;
@@ -12481,7 +12803,7 @@ async function stFriendAction(s,b,act) {
     }else message='Anfrage abgelehnt';
   } else if(act==='remove' && host?.type==='yes'){
     if(!confirm(nb.n+' aus deiner Stadt entfernen? Die Fläche bleibt erhalten.'))return;
-    host.type='no';stSync();message='Aus der Stadt entfernt';
+    host.type='no';cityOwn(stSync);message='Aus der Stadt entfernt';
   } else return;
   save();render();
   const ok=await acFlush(s);
@@ -12493,79 +12815,10 @@ async function stFriendAction(s,b,act) {
   else if(['ask','yes','join'].includes(act))friendFlash(s,'friends',message,nb.n);
   else toast(message+'.');
 }
-// Ein Stadtplan ohne Kontonamen, Inventar, Guthaben oder fremde Grundstücksdaten.
-// Andere Mitglieder werden beim Besuch durch neutrale Häuser dargestellt.
+// Nur Beitrittsmarken an Freunde senden. Plan und Kasse bleiben im geschützten Stadtdokument.
 function stShare(plot) {
   const town=stWire();
-  if(!town.length)return JSON.stringify(plot);
-  const post={...plot,town};
-  if(town.some(x=>x[2]==='yes')){
-    const plan={z:S.st.z||STN0,p:[],t:[]}, houses=[];
-    for(const e of S.st.p){
-      const it=stIt(e[0]);
-      if(it.nb){
-        const link=stGuests().find(x=>'user:'+x.peer===it.nb);
-        if(link)plan.p.push(['guest',e[1],e[2],e[3],link.id]);
-      }else if(it.hof)plan.p.push(e);
-      else houses.push(e);
-    }
-    const room=19800-JSON.stringify(post).length-JSON.stringify(plan).length;
-    if(room>0){
-      const roads=Object.entries(S.st.t).map(([k,v])=>{
-        const [x,y]=k.split(',').map(Number);
-        return (y*plan.z+x)*8+STCOD.indexOf(v);
-      });
-      // Auch bei sehr großen Städten bleibt Platz für Anfragen und Antworten.
-      let left=room;
-      for(const e of houses.slice(0,320)){
-        left-=JSON.stringify(e).length+1;
-        if(left<0)break;
-        plan.p.push(e);
-      }
-      plan.t=roads.slice(0,Math.max(0,Math.min(1500,Math.floor(left/6))));
-      plan.partial=plan.p.length<S.st.p.length || plan.t.length<roads.length;
-      post.plan=plan;
-    }
-  }
-  return JSON.stringify(post);
-}
-function stVisit(nb) {
-  const plan=nb.town.plan;
-  if(!plan || !Array.isArray(plan.p) || !Array.isArray(plan.t) || !Number.isInteger(plan.z) ||
-    plan.z<STN0 || plan.z>STNX+2*STGUESTS || plan.z%2)return toast('Der Stadtplan ist gerade nicht verfügbar.');
-  const saved=[S.st,STN,STAUS,STMAX,STTMAX,STO,STV], st={p:[],t:{},z:plan.z}, q=stQ0(gsK(),gsSea());
-  let svg='',marker='';
-  try{
-    S.st=st;stGr(plan.z);
-    const occ={}, plots=new Map();
-    for(const row of plan.p.slice(0,353)){
-      if(!Array.isArray(row)||typeof row[0]!=='string')continue;
-      const [id,x,y,r,c,l=0]=row, guest=id==='guest', it=guest?STHOF:stIt(id);
-      if(typeof id!=='string'||!it||it.nb||it.t||![x,y,r,l].every(Number.isInteger)||
-         r<0 || r>=(it.ro||2) || l<0 || l>stMx(it) || !stPasst(it,x,y,r,st.t,occ))continue;
-      const e=[it.id,x,y,r,!guest && it.c && Number.isInteger(c) && STC[it.c][c]?c:0,l];
-      st.p.push(e);stFelder(it,x,y,r).forEach(k=>{occ[k]=1;});
-      if(it.hof){
-        const me=guest && c===nb.town.reply;
-        plots.set(e,me?stMein():guest?{own:{},wall:'weiss',roof:'rot',vz:[],vp:[]}:
-          {own:Object.fromEntries(nb.own.map(k=>[k,1])),wall:nb.wall,roof:nb.roof,vz:nb.vz,vp:nb.vp});
-        if(me)marker='<g transform="translate('+sP(100*x+100,100*y+100,114)+')"><path d="M-5 -2L0 5 5 -2" fill="#087b75"/><rect x="-15" y="-17" width="30" height="16" rx="8" fill="#087b75"/><text fill="white" text-anchor="middle" y="-5" font-size="11" font-weight="700">Du</text></g>';
-      }
-    }
-    for(const v of plan.t.slice(0,1500)){
-      if(!Number.isInteger(v)||v<0||v>=8*STN*STN||!STCOD[v%8])continue;
-      const k=(Math.floor(v/8)%STN)+','+Math.floor(v/8/STN);
-      if(!occ[k])st.t[k]=STCOD[v%8];
-    }
-    stMass();
-    const art=st.p.sort((a,b)=>a[1]+a[2]-b[1]-b[2]).map(e=>'<g transform="'+stTf(stIt(e[0]),e[1],e[2],e[3])+'">'+
-      stDraw(e[0],q,e[3],e[4],plots.get(e),e[5])+'</g>').join('');
-    svg='<svg style="background:'+gsTint(q.c.g2,q.k)+'" '+stVB()+' role="img" aria-label="Stadtplan mit deinem Grundstück">'+stDefs()+'<g transform="translate('+STO.join(' ')+')">'+
-      stBoden(q)+stNetz(q).join('')+art+stFlights()+marker+'</g></svg>';
-  }finally{[S.st,STN,STAUS,STMAX,STTMAX,STO,STV]=saved;}
-  dlg('<p class="kick">Stadtbesuch · '+plan.z+' × '+plan.z+' Felder</p><h2 id="dlg-h">Stadt von '+esc(nb.n)+'</h2>'+
-    '<div class="st-visit">'+svg+'</div><p class="small mute">Dein Grundstück ist mit „Du“ markiert. '+(plan.partial?'Die Vorschau zeigt einen Teil der Stadt. ':'')+
-    'Bauen und Versetzen übernimmt '+esc(nb.n)+'.</p><div class="dacts"><button class="btn" data-act="c-visit-zoom" aria-pressed="false">Vergrößern</button><button class="btn pri" data-act="close">Schließen</button></div>');
+  return JSON.stringify(town.length?{...plot,town}:plot);
 }
 // Zeichnungen im ursprünglichen Maßstab zentriert auf einem Feld.
 function stMiniTech(it,K,r) {
@@ -12586,7 +12839,7 @@ function stMiniTech(it,K,r) {
 // Hinflug mit Nutzlast, Übergabe, Rückflug ohne Paket. Kein zusätzlicher Timer.
 function stFlights(skip=-1) {
   if(gsCalm())return '';
-  const sites=S.st.p.filter((e,i)=>i!==skip), ports=sites.filter(e=>e[0]==='t31');
+  const sites=stBoard().p.filter((e,i)=>i!==skip), ports=sites.filter(e=>e[0]==='t31');
   if(!ports.length)return '';
   const targets=sites.filter(e=>stIt(e[0]).hof || ['wohnen','stadt','nacht'].includes(stIt(e[0]).g));
   const point=e=>{
@@ -12634,10 +12887,10 @@ function paWandel(o, h) {
   return Object.assign({}, h, {own, l, p: P.filter(e => !ist('kirche')(e) && (!ist('rat')(e) || e === r)).map(e => (e === r ? [...e.slice(0, 4), 0, ...(n ? [n] : [])] : e))}, h.g ? {nu: {k, a: K.length, z, r: R.length ? 1 : 0}} : {});
 }
 function paStell(h) { // fehlt es auf der Karte, kommt es auf den nächsten freien Platz neben dem Grundstück h. Ist keiner frei, wartet es im Bauhof
-  if (paE()) return; S.st.own.rat = 1; const q = stPlatz(STM.rat, h[1] + 4, h[2] + 1, S.st.t, stOcc(S.st.p)); if (!q) return; const l = stLagRaus('rat'); S.st.p.push(['rat', q.x, q.y, q.r, 0, ...(l ? [l] : [])]);
+  if (paE()) return; stBoard().own.rat = 1; const q = stPlatz(STM.rat, h[1] + 4, h[2] + 1, stBoard().t, stOcc(stBoard().p)); if (!q) return; const l = stLagRaus('rat'); stBoard().p.push(['rat', q.x, q.y, q.r, 0, ...(l ? [l] : [])]);
 }
 function paNews(u) { // einmal beim ersten Besuch danach, für alle, die schon eine Stadt hatten
-  dlg('<p class="kick">Neu in ' + esc(S.st.n) + '</p><h2 id="dlg-h">' + (u.r ? 'Aus dem Rathaus wird das Parlament' : 'Deine Stadt hat ein Parlament') + '</h2><div class="stvor eins">' + stThumb('rat', paL()) + '</div>' + stStern(STM.rat, paL()) + '<p>Seine Stufe bestimmt ab jetzt, was du bauen und wie weit du es verbessern kannst. Stehen die richtigen Gebäude, baust du es aus, bis Stufe 7.</p><ul class="eriu"><li>Was schon steht, bleibt, wie es ist.</li>' +
+  dlg('<p class="kick">Neu in ' + esc(stBoard().n) + '</p><h2 id="dlg-h">' + (u.r ? 'Aus dem Rathaus wird das Parlament' : 'Deine Stadt hat ein Parlament') + '</h2><div class="stvor eins">' + stThumb('rat', paL()) + '</div>' + stStern(STM.rat, paL()) + '<p>Seine Stufe bestimmt ab jetzt, was du bauen und wie weit du es verbessern kannst. Stehen die richtigen Gebäude, baust du es aus, bis Stufe 7.</p><ul class="eriu"><li>Was schon steht, bleibt, wie es ist.</li>' +
     (u.k ? '<li>' + (u.a > 1 ? 'Kirchen gibt es nicht mehr' : 'Die Kirche gibt es nicht mehr') + ', dafür hast du <b>' + tsd(u.k) + ' Taler</b> zurückbekommen.</li>' : '') + (u.z ? '<li>Ein Parlament genügt: Für weitere Rathäuser hast du <b>' + tsd(u.z) + ' Taler</b> zurückbekommen.</li>' : '') + '</ul><div class="dacts"><button type="button" class="btn pri" data-act="c-parl">Parlament ansehen</button><button type="button" class="btn ghost" data-act="close">Zur Stadt</button></div>');
 }
 // --- Mehr Fläche: jeder Kauf legt rundherum einen Streifen Felder an, bis zur aktuellen Ausbaugrenze
@@ -12646,31 +12899,32 @@ const stLandBild = () => { const a = 96 * STN / (STN + 2), o = (96 - a) / 2 + 2;
 const stLandK = () => { const da = STN < stLimit(), p = stLandP(), sh = p > stBalance(); return '<button type="button" class="gstile ' + (da ? sh ? 'is-short' : 'is-can' : 'is-own') + '" data-act="c-land" data-it="land"><span class="gsth" aria-hidden="true">' + stLandBild() + '</span><b>Mehr Fläche</b><span class="gst' + (da ? sh ? ' short' : ' can' : '') + '">' + (da ? STDAY + tsd(p) + '<span class="vh"> Freundschaftstaler</span>' : 'alles gekauft') + '</span></button>'; };
 function stLandDlg() {
   const m = STN + 2, p = stLandP(), sh = p - stBalance(), x = v => tsd(Math.round(v * v / STN0 / STN0 * 10) / 10);
-  if (STN >= stLimit()) { dlg('<p class="kick">' + esc(S.st.n) + '</p><h2 id="dlg-h">Mehr geht nicht</h2><p>Deine Stadt hat ' + STN + ' mal ' + STN + ' Felder. Das ist die aktuelle Grenze. Bei einem neuen Mitglied wächst sie mit.</p><div class="dacts"><button type="button" class="btn pri" data-act="close">Zur Stadt</button></div>'); return; }
-  dlg('<p class="kick">' + esc(S.st.n) + '</p><h2 id="dlg-h">Mehr Fläche kaufen</h2><p>Rund um die Stadt kommen <b>' + stLandN() + ' Felder</b> dazu. Aus ' + STN + ' mal ' + STN + ' werden ' + m + ' mal ' + m + ' Felder, das ist ' + x(m) + '-mal so viel wie am Anfang.</p><p class="mute small">Du kannst bis auf ' + stLimit() + ' × ' + stLimit() + ' Felder ausbauen. Was schon steht, bleibt an seinem Platz.' + (sh > 0 ? ' <b>Dir fehlen noch ' + tsd(sh) + ' Freundschaftstaler.</b>' : '') + '</p><div class="dacts"><button type="button" class="btn pri" data-act="c-landk"' + (sh > 0 ? ' disabled' : '') + '>Für ' + tsd(p) + ' Freundschaftstaler kaufen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>');
+  if (STN >= stLimit()) { dlg('<p class="kick">' + esc(stBoard().n) + '</p><h2 id="dlg-h">Mehr geht nicht</h2><p>Deine Stadt hat ' + STN + ' mal ' + STN + ' Felder. Das ist die aktuelle Grenze. Bei einem neuen Mitglied wächst sie mit.</p><div class="dacts"><button type="button" class="btn pri" data-act="close">Zur Stadt</button></div>'); return; }
+  dlg('<p class="kick">' + esc(stBoard().n) + '</p><h2 id="dlg-h">Mehr Fläche kaufen</h2><p>Rund um die Stadt kommen <b>' + stLandN() + ' Felder</b> dazu. Aus ' + STN + ' mal ' + STN + ' werden ' + m + ' mal ' + m + ' Felder, das ist ' + x(m) + '-mal so viel wie am Anfang.</p><p class="mute small">Du kannst bis auf ' + stLimit() + ' × ' + stLimit() + ' Felder ausbauen. Was schon steht, bleibt an seinem Platz.' + (sh > 0 ? ' <b>Dir fehlen noch ' + tsd(sh) + ' Freundschaftstaler.</b>' : '') + '</p><div class="dacts"><button type="button" class="btn pri" data-act="c-landk"' + (sh > 0 ? ' disabled' : '') + '>Für ' + tsd(p) + ' Freundschaftstaler kaufen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>');
 }
 function stLand() {
-  const p = stLandP(); closeDlg(); if (STN >= stLimit() || stBalance() < p) return; const vor = JSON.stringify(S.st), tor = stRd(stAt(STN - 1, STAUS)), was = 'Mehr Fläche, ' + (STN + 2) + ' mal ' + (STN + 2); stClear(); ui.sc = null; ui.sck = 0; stSim = [];
-  const t = {}; Object.entries(S.st.t).forEach(([k, c]) => { const [x, y] = k.split(',').map(Number); t[(x + 1) + ',' + (y + 1)] = c; }); S.st.t = t; S.st.p.forEach(e => { e[1]++; e[2]++; }); S.st.z = STN + 2; stMass();
-  if (tor === 's' || tor === 'f') { S.st.t[(STN - 1) + ',' + STAUS] = 's'; S.st.own.s = stOwn('s') + 1; } // die Landstraße schließt wieder an
-  stBook(-p, was); ui.sxy = null; const nach = JSON.stringify(S.st); save(); render(); inFoc('[data-act=c-land]');
-  toast('Deine Stadt hat jetzt ' + STN + ' mal ' + STN + ' Felder.', 'Rückgängig', () => { if (JSON.stringify(S.st) !== nach) { toast('Inzwischen hat sich die Stadt verändert.'); return; } S.st = JSON.parse(vor); stMass(); stClear(); stSim = []; ui.sxy = null; stRefund(p, was); save(); render(); });
+  if(cityShared())return citySend('land',STN);
+  const p = stLandP(); closeDlg(); if (STN >= stLimit() || stBalance() < p) return; const vor = JSON.stringify(stBoard()), tor = stRd(stAt(STN - 1, STAUS)), was = 'Mehr Fläche, ' + (STN + 2) + ' mal ' + (STN + 2); stClear(); ui.sc = null; ui.sck = 0; stSim = [];
+  const t = {}; Object.entries(stBoard().t).forEach(([k, c]) => { const [x, y] = k.split(',').map(Number); t[(x + 1) + ',' + (y + 1)] = c; }); stBoard().t = t; stBoard().p.forEach(e => { e[1]++; e[2]++; }); stBoard().z = STN + 2; stMass();
+  if (tor === 's' || tor === 'f') { stBoard().t[(STN - 1) + ',' + STAUS] = 's'; stBoard().own.s = stOwn('s') + 1; } // die Landstraße schließt wieder an
+  stBook(-p, was); ui.sxy = null; const nach = JSON.stringify(stBoard()); save(); render(); inFoc('[data-act=c-land]');
+  toast('Deine Stadt hat jetzt ' + STN + ' mal ' + STN + ' Felder.', 'Rückgängig', () => { if (JSON.stringify(stBoard()) !== nach) { toast('Inzwischen hat sich die Stadt verändert.'); return; } S.st = JSON.parse(vor); stMass(); stClear(); stSim = []; ui.sxy = null; stRefund(p, was); save(); render(); });
 }
 // --- Stand: S.st = {v 2, n Ortsname, t Wege je Feld ('x,y' zu s Straße, f Fahrradstraße, w Fußweg, k Kanal, ks kf kw Brücke über den Kanal),
 // p Bauwerke [Kennung, x, y, Drehung, Farbe, Ausbau], l Ausbau der Stücke im Bauhof, own gekaufte Stücke je Kennung, g Startgeschenk verteilt, z Felder je Seite, pop {v Populismus 0 bis 100, d Tag}, pa 1 Parlament eingeführt, nu was es dazu einmal zu melden gibt}. Was nicht auf der Karte steht, liegt im Bauhof.
 // Das eigene Grundstück (hof) und die der Nachbarn (nb:Kennung) stehen auch in p, sie kosten nichts und lassen sich nur versetzen.
 const STNAME = 'PlayDorf', STWEG = ['s', 'f', 'w', 'k'], STCOD = ['s', 'f', 'w', 'k', 'ks', 'kf', 'kw']; let STMAX = 12, STTMAX = 288, STAUS = 7; // STAUS: hier kommt die Landstraße an
-// Größe der Karte: S.st.z Felder je Seite (fehlt bei 12). Je Bauwerk sind so viele möglich, wie eine Seite Felder hat
+// Größe der Karte: stBoard().z Felder je Seite (fehlt bei 12). Je Bauwerk sind so viele möglich, wie eine Seite Felder hat
 const stGr = z => { STN = z || STN0; STAUS = 7 + (STN - STN0) / 2; STMAX = STN; STTMAX = STN * STN * 2; };
 function stMass() { // Bildausschnitt: Rand um die Karte und Platz über hohen Türmen, immer im selben Seitenverhältnis
-  stGr(S.st.z); const hoch = Math.max(0, ...S.st.p.filter(e => stLv(e) > 2 || stIt(e[0]).te != null).map(e => stZ(e[0], stLv(e)) * SC + 14 - 92 - (e[1] + e[2] + 1) * 17.6)), H = STN * 35.2 + 107.6 + hoch, k = Math.max((STN * 64 + 52) / 820, H / 530);
+  stGr(stBoard().z); const hoch = Math.max(0, ...stBoard().p.filter(e => stLv(e) > 2 || stIt(e[0]).te != null).map(e => stZ(e[0], stLv(e)) * SC + 14 - 92 - (e[1] + e[2] + 1) * 17.6)), H = STN * 35.2 + 107.6 + hoch, k = Math.max((STN * 64 + 52) / 820, H / 530);
   STV = [820 * k, 530 * k]; STO = [STV[0] / 2, (STV[1] - H) / 2 + hoch + 92];
 }
 const stMx = it => (STU[it.id] ? STU[it.id].t.length : 0); // so oft lässt es sich verbessern
-const stRd = c => (c && c !== 'k' ? c.slice(-1) : ''), stKa = c => !!c && c[0] === 'k', stAt = (x, y) => S.st.t[x + ',' + y] || '';
-const stWh = (it, r) => (r & 1 ? [it.h, it.w] : [it.w, it.h]), stOwn = id => S.st.own[id] || 0;
-const stCnt = id => (STWEG.includes(id) ? Object.values(S.st.t).filter(c => c.includes(id)).length : S.st.p.filter(e => e[0] === id).length), stFrei = id => stOwn(id) - stCnt(id);
-const stNb = id => stResidents().find(n => n.id === id), stName = o => String(o == null ? '' : o).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24);
+const stRd = c => (c && c !== 'k' ? c.slice(-1) : ''), stKa = c => !!c && c[0] === 'k', stAt = (x, y) => stBoard().t[x + ',' + y] || '';
+const stWh = (it, r) => (r & 1 ? [it.h, it.w] : [it.w, it.h]), stOwn = id => stBoard().own[id] || 0;
+const stCnt = id => (STWEG.includes(id) ? Object.values(stBoard().t).filter(c => c.includes(id)).length : stBoard().p.filter(e => e[0] === id).length), stFrei = id => stOwn(id) - stCnt(id);
+const stNb = id => cityResidents().find(n => n.id === id), stName = o => String(o == null ? '' : o).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24);
 const stFelder = (it, x, y, r) => { const [w, h] = stWh(it, r), l = []; for (let i = 0; i < w; i++) for (let k = 0; k < h; k++) l.push((x + i) + ',' + (y + k)); return l; };
 const stDrin = (it, x, y, r) => { const [w, h] = stWh(it, r); return x >= 0 && y >= 0 && x + w <= STN && y + h <= STN; };
 function stOcc(p, skip) { const m = {}; p.forEach((e, i) => { if (i !== skip) stFelder(stIt(e[0]), e[1], e[2], e[3]).forEach(k => { m[k] = i + 1; }); }); return m; }
@@ -12681,7 +12935,7 @@ function stPlatz(it, cx, cy, t, occ) {
   for (let r = 0; r < 2; r++) { const [w, h] = stWh(it, r); for (let x = 0; x + w <= STN; x++) for (let y = 0; y + h <= STN; y++) { if (!stPasst(it, x, y, r, t, occ)) continue; let f = 0; for (let i = 0; i < (r ? h : w); i++) if (r ? rd(x + w, y + i) : rd(x + i, y + h)) f = 1; const c = Math.hypot(x + w / 2 - cx, y + h / 2 - cy) - f * 4 + r * 0.1; if (!b || c < b.c) b = {c, x, y, r}; } }
   return b;
 }
-function normSt(o) {
+function normSt(o,cityMembers=null) {
   normFriendMoney(o);
   const ob = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), hop = (q, k) => Object.prototype.hasOwnProperty.call(q, k), h = paWandel(o, ob(o.st)), n = {v: 2, n: stName(typeof h.n === 'string' ? h.n : '') || STNAME, t: {}, p: [], own: {}, g: h.g ? 1 : 0, pa: 1}, c = {}, occ = {}, lg = {}, alt = h.v !== 2, lz = (v, id) => { v = Math.max(0, Math.floor(+v || 0)); return id === 'hoch' ? Math.min(10, alt ? Math.min(2, v) * 2 : v) : Math.min(id === 'rat' ? PAN - 1 : 2, v); }, zz = Math.floor(+h.z || 0); // bis v39 hatte das Hochhaus nur zwei Ausbauten
   stReadLinks(h,n);
@@ -12690,7 +12944,7 @@ function normSt(o) {
   const nim = (k, m) => { c[k] = (c[k] || 0) + 1; if (c[k] <= m) return true; c[k]--; return false; };
   Object.entries(ob(h.t)).forEach(([k, v]) => { const m = /^(\d{1,2}),(\d{1,2})$/.exec(k); if (!m || String(+m[1]) !== m[1] || String(+m[2]) !== m[2] || +m[1] >= STN || +m[2] >= STN || !STCOD.includes(v)) return; const w = [...v].filter(q => nim(q, n.own[q] || 0)).join(''); if (w) n.t[k] = w; });
   const ein = e => { const z = n.p.length; ein1(e); if (n.p.length === z && Array.isArray(e) && typeof e[0] === 'string' && hop(STM, e[0]) && !STM[e[0]].t && lz(e[5], e[0])) (lg[e[0]] = lg[e[0]] || []).push(lz(e[5], e[0])); };
-  const ein1 = e => { if (!Array.isArray(e) || typeof e[0] !== 'string') return; const it = stIt(e[0]); if (!it || it.t || (it.nb && !n.links.some(q => q.type==='yes' && 'user:'+q.peer === it.nb))) return; const x = Math.floor(+e[1]), y = Math.floor(+e[2]), r = Math.abs(Math.floor(+e[3] || 0)) % (it.ro || 2), f = it.c ? Math.max(0, Math.min(STC[it.c].length - 1, Math.floor(+e[4] || 0))) : 0; if (!Number.isFinite(x) || !Number.isFinite(y) || !stPasst(it, x, y, r, n.t, occ) || !nim(it.id, it.hof ? 1 : n.own[it.id] || 0)) return; n.p.push([it.id, x, y, r, f, ...(!it.hof && lz(e[5], it.id) ? [lz(e[5], it.id)] : [])]); stFelder(it, x, y, r).forEach(k => { occ[k] = 1; }); };
+  const ein1 = e => { if (!Array.isArray(e) || typeof e[0] !== 'string') return; const it = stIt(e[0]); if (!it || it.t || (it.nb && !(cityMembers ? cityMembers.has(it.nb) : n.links.some(q => q.type==='yes' && 'user:'+q.peer === it.nb)))) return; const x = Math.floor(+e[1]), y = Math.floor(+e[2]), r = Math.abs(Math.floor(+e[3] || 0)) % (it.ro || 2), f = it.c ? Math.max(0, Math.min(STC[it.c].length - 1, Math.floor(+e[4] || 0))) : 0; if (!Number.isFinite(x) || !Number.isFinite(y) || !stPasst(it, x, y, r, n.t, occ) || !nim(it.id, it.hof ? 1 : n.own[it.id] || 0)) return; n.p.push([it.id, x, y, r, f, ...(!it.hof && lz(e[5], it.id) ? [lz(e[5], it.id)] : [])]); stFelder(it, x, y, r).forEach(k => { occ[k] = 1; }); };
   const l = Array.isArray(h.p) ? h.p.slice(0, STN*STN) : []; l.filter(e => Array.isArray(e) && e[0] === 'hof').slice(0, 1).forEach(ein); l.filter(e => !Array.isArray(e) || e[0] !== 'hof').forEach(ein);
   if (!n.p.some(e => e[0] === 'hof')) { // Ohne eigenes Grundstück geht es nicht: nächster freier Platz, sonst wird einer freigeräumt
     const q = stPlatz(STHOF, 6, 6, n.t, occ); if (q) n.p.unshift(['hof', q.x, q.y, q.r, 0]); else { const F = stFelder(STHOF, 5, 5, 0); F.forEach(k => { delete n.t[k]; }); n.p = n.p.filter(e => !stFelder(stIt(e[0]), e[1], e[2], e[3]).some(k => F.includes(k))); n.p.unshift(['hof', 5, 5, 0, 0]); }
@@ -12703,46 +12957,47 @@ function normSt(o) {
   const nu = ob(h.nu), nz = v => Math.max(0, Math.min(99999, Math.floor(+v || 0))); if (h.nu) n.nu = {k: nz(nu.k), a: nz(nu.a), z: nz(nu.z), r: nu.r ? 1 : 0};
   o.st = n; return o;
 }
-// --- Verbessern: jedes Bauwerk hat drei Stufen, das Hochhaus zehn Ausbauten. Was im Bauhof liegt, behält seine Stufe (S.st.l), die höchste kommt zuerst wieder heraus
-const stLv = e => (e && e[5]) || 0, stLag = id => (S.st.l && S.st.l[id]) || [], stUpP = (it, l) => (it.id === 'rat' ? PAP[l] : it.id === 'hoch' ? 60 + 15 * l : Math.max(10, Math.round(it.p * (l ? 1 : 0.6) / 5) * 5)), stEw = (it, l) => Math.round((it.e || 0) * (1 + l / (it.id === 'hoch' ? 3 : 2)));
+// --- Verbessern: jedes Bauwerk hat drei Stufen, das Hochhaus zehn Ausbauten. Was im Bauhof liegt, behält seine Stufe (stBoard().l), die höchste kommt zuerst wieder heraus
+const stLv = e => (e && e[5]) || 0, stLag = id => (stBoard().l && stBoard().l[id]) || [], stUpP = (it, l) => (it.id === 'rat' ? PAP[l] : it.id === 'hoch' ? 60 + 15 * l : Math.max(10, Math.round(it.p * (l ? 1 : 0.6) / 5) * 5)), stEw = (it, l) => Math.round((it.e || 0) * (1 + l / (it.id === 'hoch' ? 3 : 2)));
 const stLn = (it, l) => (it.id === 'hoch' ? 'Ausbau ' + l : 'Stufe ' + (l + 1)); // l Ausbauten: so heißt das
-function stLagRein(id, l) { if (!l) return; S.st.l = S.st.l || {}; S.st.l[id] = [...stLag(id), l].sort((a, b) => b - a); }
-function stLagRaus(id, l) { const q = stLag(id).slice(), i = l == null ? 0 : q.indexOf(l); if (i < 0 || !q.length) return 0; const [v] = q.splice(i, 1); if (q.length) S.st.l[id] = q; else { delete S.st.l[id]; if (!Object.keys(S.st.l).length) delete S.st.l; } return v; }
-const stGl = g => (g.i != null ? stLv(S.st.p[g.i]) : stFrei(g.id) > 0 ? stLag(g.id)[0] || 0 : 0);
+function stLagRein(id, l) { if (!l) return; stBoard().l = stBoard().l || {}; stBoard().l[id] = [...stLag(id), l].sort((a, b) => b - a); }
+function stLagRaus(id, l) { const q = stLag(id).slice(), i = l == null ? 0 : q.indexOf(l); if (i < 0 || !q.length) return 0; const [v] = q.splice(i, 1); if (q.length) stBoard().l[id] = q; else { delete stBoard().l[id]; if (!Object.keys(stBoard().l).length) delete stBoard().l; } return v; }
+const stGl = g => (g.i != null ? stLv(stBoard().p[g.i]) : stFrei(g.id) > 0 ? stLag(g.id)[0] || 0 : 0);
 function stBesser() {
-  const e = S.st.p[ui.sp], it = e && stIt(e[0]), l = stLv(e); if (!e || it.hof || l >= stMx(it)) return; if (it.id === 'rat') { paDlg(); return; } if (paBis(it, l) > paSt()) { toast('Weiter geht es ab Parlament Stufe ' + paBis(it, l) + '.', 'Zum Parlament', paDlg); return; } const p = stUpP(it, l), was = it.n + ', ' + stLn(it, l + 1), vor = stStand().i; if (stBalance(it) < p) { toast('Dir fehlen noch ' + tsd(p - stBalance(it)) + ' ' + stCurrency(it) + '.'); return; }
+  const e = stBoard().p[ui.sp], it = e && stIt(e[0]), l = stLv(e); if (!e || it.hof || l >= stMx(it)) return; if (it.id === 'rat') { paDlg(); return; } if (paBis(it, l) > paSt()) { toast('Weiter geht es ab Parlament Stufe ' + paBis(it, l) + '.', 'Zum Parlament', paDlg); return; } const p = stUpP(it, l), was = it.n + ', ' + stLn(it, l + 1), vor = stStand().i; if (stBalance(it) < p) { toast('Dir fehlen noch ' + tsd(p - stBalance(it)) + ' ' + stCurrency(it) + '.'); return; }
+  if(cityShared())return citySend('up',e);
   e[5] = l + 1; const po = stBild1(it.id, p); stBook(-p, was, it.night); ui.snew = ui.sp; ui.sup = 1; save(); render(); inFoc('[data-act=c-up]') || stFoc(); const z = stStand();
-  toast(it.n + (it.pl ? ' sind' : ' ist') + (it.id === 'hoch' ? ' jetzt bei Ausbau ' + (l + 1) : ' jetzt Stufe ' + (l + 2)) + ': ' + STU[it.id].t[l] + '.' + stPoT(po) + (z.i > vor ? ' ' + S.st.n + ' ist jetzt ' + (z.n === 'Dorf' ? 'ein ' : 'eine ') + z.n + '!' : ''), 'Rückgängig', () => { if (!S.st.p.includes(e) || stLv(e) !== l + 1) return; if (l) e[5] = l; else e.length = 5; stPoZ(po); stRefund(p, was, it.night); save(); render(); });
+  toast(it.n + (it.pl ? ' sind' : ' ist') + (it.id === 'hoch' ? ' jetzt bei Ausbau ' + (l + 1) : ' jetzt Stufe ' + (l + 2)) + ': ' + STU[it.id].t[l] + '.' + stPoT(po) + (z.i > vor ? ' ' + stBoard().n + ' ist jetzt ' + (z.n === 'Dorf' ? 'ein ' : 'eine ') + z.n + '!' : ''), 'Rückgängig', () => { if (!stBoard().p.includes(e) || stLv(e) !== l + 1) return; if (l) e[5] = l; else e.length = 5; stPoZ(po); stRefund(p, was, it.night); save(); render(); });
 }
 const stNow = () => view === 'haus' && ui.hv === 'st';
 // Nur bestätigte Stadtmitglieder. Fehlende Plätze nach einem Import wiederherstellen.
 function stSync() {
-  const a = JSON.stringify(S.st.p); S.st.p = S.st.p.filter(e => { const it = stIt(e[0]); return it && (!it.nb || stNb(it.nb)); }); const hof = S.st.p.find(e => e[0] === 'hof') || [0, 5, 5]; paStell(hof);
-  stResidents().forEach(nb => { const id = 'nb:' + nb.id; if (S.st.p.some(e => e[0] === id)) return; const q = stPlatz(stIt(id), hof[1] + 1, hof[2] + 1, S.st.t, stOcc(S.st.p)); if (q) S.st.p.push([id, q.x, q.y, q.r, 0]); });
-  return a !== JSON.stringify(S.st.p);
+  const a = JSON.stringify(stBoard().p); stBoard().p = stBoard().p.filter(e => { const it = stIt(e[0]); return it && (!it.nb || stNb(it.nb)); }); const hof = stBoard().p.find(e => e[0] === 'hof') || [0, 5, 5]; paStell(hof);
+  cityResidents().forEach(nb => { const id = 'nb:' + nb.id; if (stBoard().p.some(e => e[0] === id)) return; const q = stPlatz(stIt(id), hof[1] + 1, hof[2] + 1, stBoard().t, stOcc(stBoard().p)); if (q) stBoard().p.push([id, q.x, q.y, q.r, 0]); });
+  return a !== JSON.stringify(stBoard().p);
 }
 // Startgeschenk: eine Straße vom Ortsschild bis vor die eigene Haustür
 function stGift() {
-  if (S.st.g) return false; S.st.g = 1; const h = S.st.p.find(e => e[0] === 'hof'), occ = stOcc(S.st.p); let n = 0;
-  if (h[2] === STAUS - 2) for (let x = STN - 1; x >= h[1]; x--) { const k = x + ',' + STAUS; if (S.st.t[k] || occ[k]) continue; S.st.t[k] = 's'; n++; }
-  if (n) S.st.own.s = Math.min(STTMAX, stOwn('s') + n); return n > 0;
+  if (stBoard().g) return false; stBoard().g = 1; const h = stBoard().p.find(e => e[0] === 'hof'), occ = stOcc(stBoard().p); let n = 0;
+  if (h[2] === STAUS - 2) for (let x = STN - 1; x >= h[1]; x--) { const k = x + ',' + STAUS; if (stBoard().t[k] || occ[k]) continue; stBoard().t[k] = 's'; n++; }
+  if (n) stBoard().own.s = Math.min(STTMAX, stOwn('s') + n); return n > 0;
 }
 // --- Wie groß ist der Ort? Einwohner und verschiedene Einrichtungen zählen zusammen
 const STRANG = [['Siedlung', 0, 0], ['Dorf', 9, 3], ['Gemeinde', 40, 6], ['Kleinstadt', 120, 10], ['Stadt', 300, 15], ['Großstadt', 600, 21]];
 function stStand() {
-  const e = S.st.p.reduce((s, q) => s + stEw(stIt(q[0]), stLv(q)), 0), d = new Set(S.st.p.map(q => q[0]).filter(id => STM[id] && STM[id].g !== 'wohnen')); STWEG.forEach(w => { if (w !== 's' && stCnt(w)) d.add(w); });
+  const e = stBoard().p.reduce((s, q) => s + stEw(stIt(q[0]), stLv(q)), 0), d = new Set(stBoard().p.map(q => q[0]).filter(id => STM[id] && STM[id].g !== 'wohnen')); STWEG.forEach(w => { if (w !== 's' && stCnt(w)) d.add(w); });
   const i = STRANG.reduce((a, r, k) => (e >= r[1] && d.size >= r[2] ? k : a), 0), nx = STRANG[i + 1]; let p = 1, t = '';
   if (nx) { const l = STRANG[i], f = (v, a, b) => Math.max(0, Math.min(1, (v - a) / Math.max(1, b - a))); p = (f(e, l[1], nx[1]) + f(d.size, l[2], nx[2])) / 2; const we = nx[1] - e, wd = nx[2] - d.size; t = 'Bis zur Stufe „' + nx[0] + '“ ' + (we + wd === 1 ? 'fehlt noch ' : 'fehlen noch ') + [we > 0 ? tsd(we) + (we === 1 ? ' Einwohner' : ' Einwohner') : '', wd > 0 ? wd + (wd === 1 ? ' neue Einrichtung' : ' verschiedene Einrichtungen') : ''].filter(Boolean).join(' und ') + '.'; }
   return {e, d: d.size, n: STRANG[i][0], i, nx, p, t};
 }
 // --- Ortsschild: gelb mit schwarzem Rand, vor dem Grundstück und am Rand der Karte
 function stSchild(k, w) {
-  const n = S.st.n, T = s => gsTint(s, k === 'night' ? 'dusk' : k), b = Math.min(23, 214 / Math.max(6, n.length * 0.98)), win = w;
+  const n = stBoard().n, T = s => gsTint(s, k === 'night' ? 'dusk' : k), b = Math.min(23, 214 / Math.max(6, n.length * 0.98)), win = w;
   return T(gE(70, 107, 48, 4.4, '#1d2a20', gO(0.2)) + gR(23, 44, 5.4, 64, '#8b95a5') + gR(111.6, 44, 5.4, 64, '#8b95a5') + gR(23, 44, 1.8, 64, '#c3cad4') + gR(111.6, 44, 1.8, 64, '#c3cad4') + gR(2, 4, 136, 60, '#20242c', ' rx="8"') + gR(3.4, 5.4, 133.2, 57.2, '#f8c921', ' rx="6.8"') + gR(6.6, 8.6, 126.8, 50.8, 'none', ' rx="4.6" stroke="#20242c" stroke-width="2"')) +
     '<g font-family="Figtree,system-ui,sans-serif" text-anchor="middle" fill="#20242c"><text x="70" y="' + gn(31 + b * 0.24) + '" font-size="' + gn(b) + '" font-weight="700"' + (n.length > 12 ? ' textLength="118" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(n) + '</text><text x="70" y="52.5" font-size="11.5" font-weight="600">' + stStand().n + '</text></g>' + (win ? gP('M2 9Q3 2 12 2.6Q30-2 52 2T96 1.4T129 2.4Q137 2 138 9Q128 6.4 116 8T84 7T48 8.4T18 7T2 9Z', k === 'night' ? '#8f9ad0' : k === 'dusk' ? '#b9b4dc' : '#ffffff') : '');
 }
 const stSvg = (k, w) => '<svg viewBox="0 0 140 112" aria-hidden="true" focusable="false">' + stSchild(k, w) + '</svg>';
-const stPin = q => (ui.arr ? '<span class="gsort" aria-hidden="true">' + stSvg(q.k, q.win) + '</span>' : '<button type="button" class="gsort' + (S.st.g || holes(S.plot).length ? '' : ' neu') + '" data-act="c-go" aria-label="Ortsschild ' + esc(S.st.n) + ', zur Stadt">' + stSvg(q.k, q.win) + '<span aria-hidden="true">Zur Stadt</span></button>');
+const stPin = q => (ui.arr ? '<span class="gsort" aria-hidden="true">' + stSvg(q.k, q.win) + '</span>' : '<button type="button" class="gsort' + (stBoard().g || holes(S.plot).length ? '' : ' neu') + '" data-act="c-go" aria-label="Ortsschild ' + esc(stBoard().n) + ', zur Stadt">' + stSvg(q.k, q.win) + '<span aria-hidden="true">Zur Stadt</span></button>');
 // --- Karte zeichnen: Wiese, Kanäle, Wege
 const STDI = [[-1, 0], [0, -1], [1, 0], [0, 1]];
 function stMask(x, y, art) { // zu welchen Seiten geht es weiter?
@@ -12795,12 +13050,12 @@ let stQ = null;
 const stMein = () => ({eig: voEig() ? voVer() : 0, own: S.plot.own, wall: S.plot.wall, roof: S.plot.roof, st: S.plot.st, ho: S.plot.ho, mh: S.plot.mh, vz: vzShown(), vp: S.vz.p});
 const stP = e => { const nb = e[0] === 'hof' ? null : stNb(e[0].slice(3)); return nb ? {own: Object.fromEntries(nb.own.map(k => [k, 1])), wall: nb.wall, roof: nb.roof, vz: nb.vz, vp: nb.vp} : stMein(); };
 // --- Feuerwerk: Was über einem Grundstück läuft oder wartet, steigt auch hier darüber auf. Die Minute ist dieselbe wie im Bild von vorn
-const stFwL = () => S.st.p.filter(e => stIt(e[0]).hof && (e[0] === 'hof' ? fwMe() : fwNb(stNb(e[0].slice(3)) || {}))).map(e => ({e, id: e[0] === 'hof' ? 'me' : e[0].slice(3)}));
-const stFwNb = () => stResidents().some(n => S.st.p.some(e => e[0] === 'nb:' + n.id) && fwNb(n));
+const stFwL = () => stBoard().p.filter(e => stIt(e[0]).hof && (e[0] === 'hof' ? fwMe() : fwNb(stNb(e[0].slice(3)) || {}))).map(e => ({e, id: e[0] === 'hof' ? 'me' : e[0].slice(3)}));
+const stFwNb = () => cityResidents().some(n => stBoard().p.some(e => e[0] === 'nb:' + n.id) && fwNb(n));
 const STFW = {w: 1240, h: 960, b: 600, z: 0.34}; // Ausschnitt um das Haus in Einheiten des Bildes von vorn, b unterer Rand, z Maßstab auf der Karte
 function stFwBild() {
   return stFwL().map(o => {
-    const [w, h] = stWh(stIt(o.e[0]), o.e[3]), X = (o.e[1] + w / 2) * 100, Y = (o.e[2] + h / 2) * 100, c = 'stfc-' + (o.id === 'me' ? 'me' : 'n' + stResidents().findIndex(n => n.id === o.id)), alt = gsOld && [...gsOld.w.querySelectorAll('canvas.' + c)].some(v => v.dataset.f === o.id);
+    const [w, h] = stWh(stIt(o.e[0]), o.e[3]), X = (o.e[1] + w / 2) * 100, Y = (o.e[2] + h / 2) * 100, c = 'stfc-' + (o.id === 'me' ? 'me' : 'n' + cityResidents().findIndex(n => n.id === o.id)), alt = gsOld && [...gsOld.w.querySelectorAll('canvas.' + c)].some(v => v.dataset.f === o.id);
     return '<div class="stfw" style="--x:' + gn(STO[0] + stX(X, Y)) + ';--y:' + gn(STO[1] + stY(X, Y) + (STFW.b - 344) * STFW.z - 8) + ';--w:' + gn(STFW.w * STFW.z) + ';--h:' + gn(STFW.h * STFW.z) + '"><i class="fwg" aria-hidden="true"></i>' + (alt ? '<i class="gs-keep" data-l="' + c + '"></i>' : fwCv(o.id).replace('class="fwc"', 'class="fwc ' + c + '" data-st="1"')) + '</div>';
   }).join('');
 }
@@ -12811,7 +13066,7 @@ const stFuss = (it, x, y, r) => { const [w, h] = stWh(it, r); return [x * 100, y
 const stTf = (it, x, y, r) => { const [w, h] = stWh(it, r); return 'translate(' + gn(stX(x * 100, y * 100)) + ' ' + gn(stY(x * 100, y * 100)) + ')'; };
 const stTitel = id => (id === 'hof' ? 'Dein Grundstück' : /^nb:/.test(id) ? 'Grundstück von ' + ((stNb(id.slice(3)) || {}).n || '?') : STM[id].n);
 function stObj(q, skip) {
-  const L = S.st.p.map((e, i) => { const it = stIt(e[0]), f = stFuss(it, e[1], e[2], e[3]); return {i, e, it, q: [f[0] + 1, f[0] + f[2] - 1, f[1] + 1, f[1] + f[3] - 1, 0, stZ(e[0], stLv(e))]}; }).filter(o => o.i !== skip);
+  const L = stBoard().p.map((e, i) => { const it = stIt(e[0]), f = stFuss(it, e[1], e[2], e[3]); return {i, e, it, q: [f[0] + 1, f[0] + f[2] - 1, f[1] + 1, f[1] + f[3] - 1, 0, stZ(e[0], stLv(e))]}; }).filter(o => o.i !== skip);
   for (let y = 0; y < STN; y++) for (let x = 0; x < STN; x++) { const r = stRd(stAt(x, y)); if ((r !== 's' && r !== 'f') || (x + y) % 2) continue; const m = stLang(stMask(x, y, r)), p = m[0] && !m[1] ? [50, 12] : m[1] && !m[0] ? [12, 50] : [10, 10], a = x * 100 + p[0], b = y * 100 + p[1]; L.push({la: 1, i: -1, q: [a - 2, a + 2, b - 2, b + 2, 0, 38], x: a, y: b}); }
   stDemo().forEach(p => L.push({de: p[2], i: -1, q: [p[0] - 14, p[0] + 14, p[1] - 8, p[1] + 8, 0, 30], x: p[0], y: p[1]}));
   return iSort(L);
@@ -12819,8 +13074,8 @@ function stObj(q, skip) {
 function stObjT(L, q) { const K = stKit(q, 0); return L.map(o => (o.de ? gsTint(stMenge(K, o.x, o.y, o.de), q.k) : o.la ? gsTint(K.lamp(o.x, o.y, 14), q.k) : '<g class="sto" data-i="' + o.i + '" transform="' + stTf(o.it, o.e[1], o.e[2], o.e[3]) + '">' + stDraw(o.e[0], q, o.e[3], o.e[4], o.it.hof ? stP(o.e) : null, stLv(o.e)) + '</g>')); }
 const stEb = (T, eb) => { let s = '', c = ''; T.forEach(t => { if (/ class="(?:lbg|stang|klh|kileb)"/.test(t)) { s += (c ? eb(c) : '') + eb(t); c = ''; } else c += t; }); return s + (c ? eb(c) : ''); };
 function stLabel(q) {
-  const z = stStand(), l = {}; S.st.p.forEach(e => { if (!stIt(e[0]).hof) l[e[0]] = (l[e[0]] || 0) + 1; }); const g = Object.entries(l).map(([k, v]) => (v > 1 ? v + ' mal ' : '') + STM[k].n), w = STWEG.filter(stCnt).map(k => STM[k].n + ' ' + stCnt(k) + (stCnt(k) === 1 ? ' Feld' : ' Felder')), nb = S.st.p.filter(e => /^nb:/.test(e[0])).map(e => stTitel(e[0]));
-  return S.st.n + ' von schräg oben, ' + SEAN[q.se] + (q.lit ? ' in der Nacht' : '') + ', ' + tsd(z.e) + ' Einwohner. Zufriedenheit ' + stMood().v + ' Prozent, Populismus ' + stPop() + ' Prozent. ' + listDe(['dein Grundstück', ...nb, ...g, ...w]) + '.';
+  const z = stStand(), l = {}; stBoard().p.forEach(e => { if (!stIt(e[0]).hof) l[e[0]] = (l[e[0]] || 0) + 1; }); const g = Object.entries(l).map(([k, v]) => (v > 1 ? v + ' mal ' : '') + STM[k].n), w = STWEG.filter(stCnt).map(k => STM[k].n + ' ' + stCnt(k) + (stCnt(k) === 1 ? ' Feld' : ' Felder')), nb = stBoard().p.filter(e => /^nb:/.test(e[0])).map(e => stTitel(e[0]));
+  return stBoard().n + ' von schräg oben, ' + SEAN[q.se] + (q.lit ? ' in der Nacht' : '') + ', ' + tsd(z.e) + ' Einwohner. Zufriedenheit ' + stMood().v + ' Prozent, Populismus ' + stPop() + ' Prozent. ' + listDe(['dein Grundstück', ...nb, ...g, ...w]) + '.';
 }
 // --- Auswahl. ui.sb: Weg, der gerade gelegt wird, oder x zum Wegräumen. ui.sp: gewähltes Bauwerk, ui.sq: gewähltes Wegfeld,
 // ui.sl: gesperrtes Bauwerk aus dem Shop, ui.sg: Vorschau {id, x, y, r, c, i Nummer beim Versetzen}, ui.sc: Feld für die Tastatur
@@ -12829,22 +13084,22 @@ const STTAB = [['weg', 'Wege', 'Straßen, Wege und Kanäle', LI('<path d="M4 21 
 const stTab = () => (STTAB.some(t => t[0] === ui.sk) ? ui.sk : (ui.sk = 'weg'));
 const stFoc = () => { const p = document.getElementById('stpad'); if (p) p.focus({preventScroll: true}); };
 const stSag = t => { const e = document.getElementById('stlive'); if (e) e.textContent = t; };
-const stOkG = g => !!g && stPasst(stIt(g.id), g.x, g.y, g.r, S.st.t, stOcc(S.st.p, g.i));
+const stOkG = g => !!g && stPasst(stIt(g.id), g.x, g.y, g.r, stBoard().t, stOcc(stBoard().p, g.i));
 function stStage() {
-  const k = gsK(), se = gsSea(), q = stQ0(k, se), g = ui.sg, skip = g && g.i != null ? g.i : -1, plots = [stMein(), stResidents().map(n => [n.id, n.own, n.wall, n.roof, n.vz, n.vp])];
-  const k1 = JSON.stringify(['st', k, se, S.st.t, STV, STO]), k2 = JSON.stringify(['so', k, se, S.st.p, skip, plots, S.st.t, S.st.n, STV, STO, stPop()]), old = gsOld && gsOld.lk ? gsOld.lk.split('\n') : [], s1 = old[0] === k1, s2 = old[1] === k2; gsLk = k1 + '\n' + k2; ui.hu = null;
+  const k = gsK(), se = gsSea(), q = stQ0(k, se), g = ui.sg, skip = g && g.i != null ? g.i : -1, plots = [stMein(), cityResidents().map(n => [n.id, n.own, n.wall, n.roof, n.vz, n.vp])];
+  const k1 = JSON.stringify(['st', k, se, stBoard().t, STV, STO]), k2 = JSON.stringify(['so', k, se, stBoard().p, skip, plots, stBoard().t, stBoard().n, STV, STO, stPop()]), old = gsOld && gsOld.lk ? gsOld.lk.split('\n') : [], s1 = old[0] === k1, s2 = old[1] === k2; gsLk = k1 + '\n' + k2; ui.hu = null;
   const lay = (c, s, ex) => '<svg class="gs-l ' + c + '" ' + stVB() + ' ' + (ex || 'aria-hidden="true"') + '><g transform="translate(' + STO[0] + ' ' + STO[1] + ')">' + s + '</g></svg>', keep = c => '<i class="gs-keep" data-l="' + c + '"></i>', L = stObj(q, skip), nz = s1 ? null : stNetz(q); stQ = {q, L};
-  const lb = S.st.p.map((e, i) => ({e, i, it: stIt(e[0])})).filter(o => o.it.hof && o.i !== skip).map(o => { const [w, h] = stWh(o.it, o.e[3]), X = (o.e[1] + w / 2) * 100, Y = (o.e[2] + h / 2) * 100; return '<span class="stlb' + (o.it.nb ? '' : ' me') + '" style="--x:' + gn(STO[0] + stX(X, Y)) + ';--y:' + gn(STO[1] + stY(X, Y, 98)) + '">' + (o.it.nb ? esc((stNb(o.it.nb) || {}).n) : 'Zuhause') + '</span>'; }).join('');
+  const lb = stBoard().p.map((e, i) => ({e, i, it: stIt(e[0])})).filter(o => o.it.hof && o.i !== skip).map(o => { const [w, h] = stWh(o.it, o.e[3]), X = (o.e[1] + w / 2) * 100, Y = (o.e[2] + h / 2) * 100; return '<span class="stlb' + (o.it.nb ? '' : ' me') + '" style="--x:' + gn(STO[0] + stX(X, Y)) + ';--y:' + gn(STO[1] + stY(X, Y, 98)) + '">' + (o.it.nb ? esc((stNb(o.it.nb) || {}).n) : 'Zuhause') + '</span>'; }).join('');
   return '<div class="gsw stw" style="--vw:' + gn(STV[0]) + ';--vh:' + gn(STV[1]) + ';transform:' + stTrf(stK()) + '" data-key="stadt' + k + se + '" data-k="' + k + '" data-se="' + se + '"><div class="gs-sky" style="background:' + gsTint(q.c.g2, k) + '"></div>' + (s1 ? keep('st-bd') : lay('st-bd', stDefs() + stBoden(q) + nz[0])) + lay('st-bo', '') + (s1 ? keep('st-rd') : lay('st-rd', nz[1])) + lay('st-tr', '') + lay('st-sl', stMark()) +
     (s2 ? keep('st-ob') : '<div class="gs-l st-ob" role="img" aria-label="' + esc(stLabel(q)) + '">' + stEb([...stObjT(L, q), '<g transform="translate(' + gn(stX(STN * 100 + 26, STAUS * 100 + 160) - 26) + ' ' + gn(stY(STN * 100 + 26, STAUS * 100 + 160) - 40) + ') scale(.37)">' + stSchild(k, q.win) + '</g>'], t => lay('st-oe', t)) + '</div>') + lay('st-pv', stGeist(q)) + lay('st-lu', '') + lay('st-airmail',stFlights(skip)) + stFwBild() + '<div class="stlbs" style="--ik:' + stIk() + '" aria-hidden="true">' + lb + '</div>' +
-    erPins(skip) + paPin(skip) + '<div class="stpad' + (ui.sb || g ? ' tool' : '') + '" id="stpad" tabindex="0" role="application" aria-roledescription="Stadtkarte" aria-label="Karte von ' + esc(S.st.n) + '. Mit den Pfeiltasten wählst du ein Feld, mit der Eingabetaste baust oder wählst du aus."></div><p class="vh" id="stlive" aria-live="polite"></p>' + stOkB() + '</div>';
+    erPins(skip) + paPin(skip) + '<div class="stpad' + (ui.sb || g ? ' tool' : '') + '" id="stpad" tabindex="0" role="application" aria-roledescription="Stadtkarte" aria-label="Karte von ' + esc(stBoard().n) + '. Mit den Pfeiltasten wählst du ein Feld, mit der Eingabetaste baust oder wählst du aus."></div><p class="vh" id="stlive" aria-live="polite"></p>' + stOkB() + '</div>';
 }
 // Fläche unter Auswahl und Vorschau, Raster beim Bauen, Feld der Tastatur
 function stMark() {
   let s = ''; const g = ui.sg, rec = (x, y, w, h, c, o) => gP(stRe(x * 100 + 2, (x + w) * 100 - 2, y * 100 + 2, (y + h) * 100 - 2), c, ' fill-opacity="' + (o || 0.36) + '" stroke="' + c + '" stroke-width="2" stroke-linejoin="round"');
   if (ui.sb || g) { let d = ''; for (let i = 0; i <= STN; i++) d += 'M' + sP(i * 100, 0) + 'L' + sP(i * 100, STN * 100) + 'M' + sP(0, i * 100) + 'L' + sP(STN * 100, i * 100); s += gL(d, '#ffffff', 0.7, gO(0.55)); }
   if (g) { const [w, h] = stWh(stIt(g.id), g.r); s += rec(g.x, g.y, w, h, stOkG(g) ? '#1c9a50' : '#d8372b', 0.45); }
-  const e = S.st.p[ui.sp]; if (e) { const [w, h] = stWh(stIt(e[0]), e[3]); s += rec(e[1], e[2], w, h, '#1c9a50', 0.6); }
+  const e = stBoard().p[ui.sp]; if (e) { const [w, h] = stWh(stIt(e[0]), e[3]); s += rec(e[1], e[2], w, h, '#1c9a50', 0.6); }
   if (ui.sq) { const [x, y] = ui.sq.split(',').map(Number); s += rec(x, y, 1, 1, '#1c9a50', 0.4); }
   if (ui.sc && ui.sck) s += gP(stRe(ui.sc[0] * 100 + 5, ui.sc[0] * 100 + 95, ui.sc[1] * 100 + 5, ui.sc[1] * 100 + 95), 'none', ' stroke="#141a2e" stroke-width="2.6"') + gP(stRe(ui.sc[0] * 100 + 11, ui.sc[0] * 100 + 89, ui.sc[1] * 100 + 11, ui.sc[1] * 100 + 89), 'none', ' stroke="#fff" stroke-width="1.2"');
   return s;
@@ -12857,74 +13112,81 @@ function stNeu() { const o = document.querySelector('#gsstage .stok'); if (o) o.
 function stLinie(a, b) { const l = [], dx = Math.sign(b[0] - a[0]), dy = Math.sign(b[1] - a[1]), xf = Math.abs(b[0] - a[0]) >= Math.abs(b[1] - a[1]); let [x, y] = a; l.push([x, y]); const gx = () => { while (x !== b[0]) { x += dx; l.push([x, y]); } }, gy = () => { while (y !== b[1]) { y += dy; l.push([x, y]); } }; if (xf) { gx(); gy(); } else { gy(); gx(); } return l; }
 // Was ein Weg auf jedem Feld der Linie ändert: [Feld, vorher, nachher], nur so viele, wie Freundschaftstaler und Bauhof hergeben
 function stPlan(tool, l) {
-  const occ = stOcc(S.st.p), out = [], it = STM[tool]; let vor = it ? stFrei(tool) : 0, geld = it ? Math.floor(stBalance() / it.p) : 0, kauf = 0, weg = 0, hart = 0; const seen = {}, cap = it ? STTMAX - stOwn(tool) : 0;
+  const occ = stOcc(stBoard().p), out = [], it = STM[tool]; let vor = it ? stFrei(tool) : 0, geld = it ? Math.floor(stBalance() / it.p) : 0, kauf = 0, weg = 0, hart = 0; const seen = {}, cap = it ? STTMAX - stOwn(tool) : 0;
   for (const [x, y] of l) {
-    const k = x + ',' + y, c = S.st.t[k] || ''; if (seen[k]) continue; seen[k] = 1; if (occ[k]) { hart++; continue; } let n;
+    const k = x + ',' + y, c = stBoard().t[k] || ''; if (seen[k]) continue; seen[k] = 1; if (occ[k]) { hart++; continue; } let n;
     if (tool === 'x') { if (!c) continue; n = stRd(c) && stKa(c) ? 'k' : ''; } else { n = tool === 'k' ? (stKa(c) ? c : 'k' + c) : (stKa(c) ? 'k' : '') + tool; if (n === c) continue; if (vor > 0) vor--; else if (geld > 0 && kauf < cap) { geld--; kauf++; } else { weg++; continue; } }
     out.push([k, c, n]);
   }
   return {ch: out, kauf, weg, hart, preis: it ? kauf * it.p : 0};
 }
 function stLinSvg(tool, l) { // Vorschau der Linie: grün gebaut, rot fehlt Geld oder Platz
-  const p = stPlan(tool, l), ok = {}; p.ch.forEach(c => { ok[c[0]] = 1; }); const col = tool === 'x' ? '#d97706' : '#1c9a50'; let a = '', b = '', c = ''; l.forEach(([x, y]) => { const r = stRe(x * 100 + 3, x * 100 + 97, y * 100 + 3, y * 100 + 97), k = x + ',' + y; if (ok[k]) a += r; else if (tool !== 'x' && S.st.t[k] && !stOcc(S.st.p)[k]) c += r; else b += r; });
+  const p = stPlan(tool, l), ok = {}; p.ch.forEach(c => { ok[c[0]] = 1; }); const col = tool === 'x' ? '#d97706' : '#1c9a50'; let a = '', b = '', c = ''; l.forEach(([x, y]) => { const r = stRe(x * 100 + 3, x * 100 + 97, y * 100 + 3, y * 100 + 97), k = x + ',' + y; if (ok[k]) a += r; else if (tool !== 'x' && stBoard().t[k] && !stOcc(stBoard().p)[k]) c += r; else b += r; });
   return [gP(a, col, ' fill-opacity=".5" stroke="' + col + '" stroke-width="1.6"') + gP(c, '#ffffff', ' fill-opacity=".25"') + (tool === 'x' ? gP(b, '#ffffff', ' fill-opacity=".2"') : gP(b, '#d8372b', ' fill-opacity=".45"')), p];
 }
 const stFeld = n => n + (n === 1 ? ' Feld' : ' Felder');
 function stBauWeg(tool, l) {
+  if(cityShared())return citySend('road',tool,l);
   const p = stPlan(tool, l), it = STM[tool]; if (!p.ch.length) { if (p.weg) toast(stOwn(tool) >= STTMAX ? 'Mehr Felder passen nicht auf die Karte.' : 'Dir fehlen noch ' + tsd(it.p - stBalance()) + ' Freundschaftstaler für ein Feld.'); else if (p.hart) toast('Hier steht schon etwas. Wege brauchen ein freies Feld.'); stNeu(); return; }
-  p.ch.forEach(c => { if (c[2]) S.st.t[c[0]] = c[2]; else delete S.st.t[c[0]]; }); const w = it ? it.n + ', ' + stFeld(p.kauf) : '';
-  if (p.kauf) { S.st.own[tool] = stOwn(tool) + p.kauf; stBook(-p.preis, w); }
+  p.ch.forEach(c => { if (c[2]) stBoard().t[c[0]] = c[2]; else delete stBoard().t[c[0]]; }); const w = it ? it.n + ', ' + stFeld(p.kauf) : '';
+  if (p.kauf) { stBoard().own[tool] = stOwn(tool) + p.kauf; stBook(-p.preis, w); }
   ui.fso = false; save(); render(); stFoc();
   const neu = p.ch.filter(c => stKa(c[2]) && stRd(c[2]) && !(stKa(c[1]) && stRd(c[1]))).length, t = tool === 'x' ? stFeld(p.ch.length) + ' weggeräumt, alles liegt im Bauhof.' : it.n + ': ' + stFeld(p.ch.length) + ' gebaut' + (p.kauf ? ' für ' + tsd(p.preis) + ' Freundschaftstaler' : ' aus dem Bauhof') + '.' + (neu ? (neu === 1 ? ' Eine Brücke ist' : ' ' + neu + ' Brücken sind') + ' dabei.' : '') + (p.weg ? ' Für ' + (p.weg === 1 ? 'ein weiteres Feld' : p.weg + ' weitere') + ' reichen die Freundschaftstaler nicht.' : ''); stSag(t);
   toast(t, 'Rückgängig', () => {
-    if (!p.ch.every(c => (S.st.t[c[0]] || '') === c[2]) || (it && stOwn(tool) < p.kauf)) return; const occ = stOcc(S.st.p); if (p.ch.some(c => c[1] && occ[c[0]])) return;
-    p.ch.forEach(c => { if (c[1]) S.st.t[c[0]] = c[1]; else delete S.st.t[c[0]]; }); if (p.kauf) { S.st.own[tool] -= p.kauf; if (S.st.own[tool] < 1) delete S.st.own[tool]; stRefund(p.preis, w); } save(); render();
+    if (!p.ch.every(c => (stBoard().t[c[0]] || '') === c[2]) || (it && stOwn(tool) < p.kauf)) return; const occ = stOcc(stBoard().p); if (p.ch.some(c => c[1] && occ[c[0]])) return;
+    p.ch.forEach(c => { if (c[1]) stBoard().t[c[0]] = c[1]; else delete stBoard().t[c[0]]; }); if (p.kauf) { stBoard().own[tool] -= p.kauf; if (stBoard().own[tool] < 1) delete stBoard().own[tool]; stRefund(p.preis, w); } save(); render();
   });
 }
 // --- Bauwerke: Kachel antippen, Platz suchen, bauen
-const stMitte = () => { const V = stVw(), a = V && V.p.scrollWidth > V.p.clientWidth + 1 ? stFl((V.p.scrollLeft + V.p.clientWidth / 2 - V.W / 2) / V.u + STV[0] / 2, (V.p.scrollTop + V.p.clientHeight / 2 - V.H / 2) / V.u + STV[1] / 2) : null, h = S.st.p.find(e => e[0] === 'hof'); return a ? [a[0] / 100, a[1] / 100] : [h[1] + 1, h[2] + 2]; };
+const stMitte = () => { const V = stVw(), a = V && V.p.scrollWidth > V.p.clientWidth + 1 ? stFl((V.p.scrollLeft + V.p.clientWidth / 2 - V.W / 2) / V.u + STV[0] / 2, (V.p.scrollTop + V.p.clientHeight / 2 - V.H / 2) / V.u + STV[1] / 2) : null, h = stBoard().p.find(e => e[0] === 'hof'); return a ? [a[0] / 100, a[1] / 100] : [h[1] + 1, h[2] + 2]; };
 const stEng = () => { const V = stVw(); return !!V && V.u * 64 < 44 && !ui.fs; }; // Felder zu klein für den Finger
 function stTile(id) {
   const it = STM[id]; if (id === 'x' || (it && it.t)) { const on = ui.sb === id; stClear(); if (!on) { ui.sb = id; if (stEng()) ui.sz = true; } render(); inFoc('.gstiles [data-it="' + id + '"]'); return; }
   if (!it) return; if (paZu(id)) { const an = ui.sl === id; stClear(); if (!an) ui.sl = id; render(); inFoc('.gstiles [data-it="' + id + '"]'); return; }
-  if (id === 'rat' && stFrei(id) < 1) { const i = S.st.p.indexOf(paE()), an = ui.sp === i; stClear(); if (!an) { ui.sp = i; ui.szf = 1; } render(); inFoc('.gstiles [data-it=rat]'); return; }
-  if (it.te != null && stFrei(id) < 1) { const i = S.st.p.findIndex(e => e[0] === id), an = ui.sp === i; stClear(); if (!an) ui.sp = i; render(); inFoc('.gstiles [data-it="' + id + '"]'); return; }
+  if (id === 'rat' && stFrei(id) < 1) { const i = stBoard().p.indexOf(paE()), an = ui.sp === i; stClear(); if (!an) { ui.sp = i; ui.szf = 1; } render(); inFoc('.gstiles [data-it=rat]'); return; }
+  if (it.te != null && stFrei(id) < 1) { const i = stBoard().p.findIndex(e => e[0] === id), an = ui.sp === i; stClear(); if (!an) ui.sp = i; render(); inFoc('.gstiles [data-it="' + id + '"]'); return; }
   if (ui.sg && ui.sg.id === id && ui.sg.i == null) { stClear(); render(); inFoc('.gstiles [data-it="' + id + '"]'); return; }
-  const m = stMitte(), q = stPlatz(it, m[0], m[1], S.st.t, stOcc(S.st.p)); stClear(); if (!q) { render(); toast('Für ' + it.a + ' ist kein Platz mehr frei. Räum etwas weg' + (STN < stLimit() ? ' oder kauf unter „Wege“ mehr Fläche.' : '.')); return; }
+  const m = stMitte(), q = stPlatz(it, m[0], m[1], stBoard().t, stOcc(stBoard().p)); stClear(); if (!q) { render(); toast('Für ' + it.a + ' ist kein Platz mehr frei. Räum etwas weg' + (STN < stLimit() ? ' oder kauf unter „Wege“ mehr Fläche.' : '.')); return; }
   ui.sg = {id, x: q.x, y: q.y, r: it.ro === 4 ? (stCnt(id) * 3) % 4 : q.r, c: it.c ? stCnt(id) % STC[it.c].length : 0}; if (stEng()) ui.sz = true; ui.szf = 1; render(); inFoc('.gstiles [data-it="' + id + '"]');
 }
 function stBuild() {
   const g = ui.sg; if (!g) return; const it = stIt(g.id); if (!stOkG(g)) { toast('Hier passt es nicht hin. Such dir ein freies Feld.'); return; }
-  if (g.i != null) { const e = S.st.p[g.i], a = e.slice(); e[1] = g.x; e[2] = g.y; e[3] = g.r; e[4] = g.c; ui.sg = null; ui.sp = S.st.p.indexOf(e); save(); render(); stFoc(); if (a.join() !== e.join()) toast(stTitel(e[0]) + (it.pl ? ' stehen' : ' steht') + ' jetzt hier.', 'Rückgängig', () => { const i = S.st.p.indexOf(e); if (i < 0 || !stPasst(it, a[1], a[2], a[3], S.st.t, stOcc(S.st.p, i))) return; e.splice(0, 5, ...a.slice(0, 5)); save(); render(); }); return; }
+  if(cityShared()){
+    const entry=g.i!=null?stBoard().p[g.i]:null;
+    if(g.i!=null && (!entry || entry[0]!==g.id || it.nb))return;
+    return citySend(entry?'move':'build',entry||g.id,g.x,g.y,g.r,g.c);
+  }
+  if (g.i != null) { const e = stBoard().p[g.i], a = e.slice(); e[1] = g.x; e[2] = g.y; e[3] = g.r; e[4] = g.c; ui.sg = null; ui.sp = stBoard().p.indexOf(e); save(); render(); stFoc(); if (a.join() !== e.join()) toast(stTitel(e[0]) + (it.pl ? ' stehen' : ' steht') + ' jetzt hier.', 'Rückgängig', () => { const i = stBoard().p.indexOf(e); if (i < 0 || !stPasst(it, a[1], a[2], a[3], stBoard().t, stOcc(stBoard().p, i))) return; e.splice(0, 5, ...a.slice(0, 5)); save(); render(); }); return; }
   const frei = stFrei(g.id) > 0, bal = stBalance(it); if (!frei && (it.te != null || paZu(g.id))) { stOff(); return; } if (!frei && stOwn(g.id) >= STMAX) { toast('Mehr als ' + STMAX + ' davon gibt es in keiner Stadt.'); return; } if (!frei && bal < it.p) { toast('Dir fehlen noch ' + tsd(it.p - bal) + ' ' + stCurrency(it) + '.'); return; }
-  const vor = stStand().i, lv = frei ? stLagRaus(g.id) : 0, e = [g.id, g.x, g.y, g.r, g.c, ...(lv ? [lv] : [])]; S.st.p.push(e); if (!frei) { S.st.own[g.id] = stOwn(g.id) + 1; stBook(-it.p, it.n, it.night); } const po = frei ? null : stBild1(g.id, it.p);
-  stClear(); ui.fso = false; ui.snew = S.st.p.length - 1; kgSetz(); save(); render(); inFoc('.gstiles [data-it="' + g.id + '"]'); const z = stStand();
-  toast(it.n + (frei ? (it.pl ? ' stehen' : ' steht') + (it.te != null ? ' jetzt in der Stadt.' : ' wieder auf der Karte.') : ' gebaut.') + stPoT(po) + (z.i > vor ? ' ' + S.st.n + ' ist jetzt ' + (z.n === 'Dorf' ? 'ein ' : 'eine ') + z.n + '!' : ''), 'Rückgängig', () => { const i = S.st.p.indexOf(e); if (i < 0) return; if (!frei && stLv(e)) return; S.st.p.splice(i, 1); if (frei) stLagRein(g.id, stLv(e)); if (!frei) { stPoZ(po); if (--S.st.own[g.id] < 1) delete S.st.own[g.id]; stRefund(it.p, it.n, it.night); } stClear(); save(); render(); });
+  const vor = stStand().i, lv = frei ? stLagRaus(g.id) : 0, e = [g.id, g.x, g.y, g.r, g.c, ...(lv ? [lv] : [])]; stBoard().p.push(e); if (!frei) { stBoard().own[g.id] = stOwn(g.id) + 1; stBook(-it.p, it.n, it.night); } const po = frei ? null : stBild1(g.id, it.p);
+  stClear(); ui.fso = false; ui.snew = stBoard().p.length - 1; kgSetz(); save(); render(); inFoc('.gstiles [data-it="' + g.id + '"]'); const z = stStand();
+  toast(it.n + (frei ? (it.pl ? ' stehen' : ' steht') + (it.te != null ? ' jetzt in der Stadt.' : ' wieder auf der Karte.') : ' gebaut.') + stPoT(po) + (z.i > vor ? ' ' + stBoard().n + ' ist jetzt ' + (z.n === 'Dorf' ? 'ein ' : 'eine ') + z.n + '!' : ''), 'Rückgängig', () => { const i = stBoard().p.indexOf(e); if (i < 0) return; if (!frei && stLv(e)) return; stBoard().p.splice(i, 1); if (frei) stLagRein(g.id, stLv(e)); if (!frei) { stPoZ(po); if (--stBoard().own[g.id] < 1) delete stBoard().own[g.id]; stRefund(it.p, it.n, it.night); } stClear(); save(); render(); });
 }
 function stAway(i) {
-  const e = S.st.p[i]; if (!e || stIt(e[0]).hof || e[0] === 'rat') return; S.st.p.splice(i, 1); stLagRein(e[0], stLv(e)); stClear(); save(); render(); stFoc();
-  toast(STM[e[0]].n + (STM[e[0]].pl ? ' liegen' : ' liegt') + ' jetzt im Bauhof.', 'Rückgängig', () => { if (S.st.p.includes(e) || !stPasst(stIt(e[0]), e[1], e[2], e[3], S.st.t, stOcc(S.st.p)) || stFrei(e[0]) < 1 || (stLv(e) && !stLagRaus(e[0], stLv(e)))) return; S.st.p.push(e); save(); render(); });
+  if(cityShared())return citySend('away',stBoard().p[i]);
+  const e = stBoard().p[i]; if (!e || stIt(e[0]).hof || e[0] === 'rat') return; stBoard().p.splice(i, 1); stLagRein(e[0], stLv(e)); stClear(); save(); render(); stFoc();
+  toast(STM[e[0]].n + (STM[e[0]].pl ? ' liegen' : ' liegt') + ' jetzt im Bauhof.', 'Rückgängig', () => { if (stBoard().p.includes(e) || !stPasst(stIt(e[0]), e[1], e[2], e[3], stBoard().t, stOcc(stBoard().p)) || stFrei(e[0]) < 1 || (stLv(e) && !stLagRaus(e[0], stLv(e)))) return; stBoard().p.push(e); save(); render(); });
 }
-function stMove(i) { const e = S.st.p[i]; if (!e) return; stClear(); ui.sg = {id: e[0], x: e[1], y: e[2], r: e[3], c: e[4], i}; if (stEng()) ui.sz = true; ui.szf = 1; render(); stFoc(); }
+function stMove(i) { const e = stBoard().p[i]; if (!e||stIt(e[0]).nb) return; stClear(); ui.sg = {id: e[0], x: e[1], y: e[2], r: e[3], c: e[4], i}; if (stEng()) ui.sz = true; ui.szf = 1; render(); stFoc(); }
 function stRot() { // Vorschau oder gewähltes Bauwerk drehen
-  const g = ui.sg, e = g ? null : S.st.p[ui.sp]; if (!g && !e) return; const it = stIt(g ? g.id : e[0]), n = it.ro || 2;
+  const g = ui.sg, e = g ? null : stBoard().p[ui.sp]; if (!g && !e) return; const it = stIt(g ? g.id : e[0]), n = it.ro || 2;
   if (g) { const [w, h] = stWh(it, g.r); g.r = (g.r + 1) % n; const [a, b] = stWh(it, g.r); g.x = Math.max(0, Math.min(STN - a, g.x)); g.y = Math.max(0, Math.min(STN - b, g.y)); render(); return; }
-  const r = (e[3] + 1) % n, occ = stOcc(S.st.p, ui.sp); let p = null; for (const [dx, dy] of [[0, 0], [-1, 0], [0, -1], [1, 0], [0, 1]]) if (!p && stPasst(it, e[1] + dx, e[2] + dy, r, S.st.t, occ)) p = [e[1] + dx, e[2] + dy];
-  if (!p) { toast('Zum Drehen ist hier zu wenig Platz. Versetz es zuerst.'); return; } e[1] = p[0]; e[2] = p[1]; e[3] = r; save(); render();
+  const r = (e[3] + 1) % n, occ = stOcc(stBoard().p, ui.sp); let p = null; for (const [dx, dy] of [[0, 0], [-1, 0], [0, -1], [1, 0], [0, 1]]) if (!p && stPasst(it, e[1] + dx, e[2] + dy, r, stBoard().t, occ)) p = [e[1] + dx, e[2] + dy];
+  if (!p) { toast('Zum Drehen ist hier zu wenig Platz. Versetz es zuerst.'); return; } if(it.nb)return; if(cityShared())return citySend('move',e,p[0],p[1],r,e[4]); e[1] = p[0]; e[2] = p[1]; e[3] = r; save(); render();
 }
 function stOff() { const id = ui.sg && ui.sg.i == null ? ui.sg.id : ui.sb || ui.sl; stClear(); render(); if (!id || !inFoc('.gstiles [data-it="' + id + '"]')) stFoc(); }
 const stAny = () => !!(ui.sb || ui.sg || ui.sq || ui.sl || ui.sp >= 0);
-function stGo() { closeDlg(); stMass(); const po = stPopTag(), er = erTag(); if (!ui.szg && STN > 17) ui.sz = true; ui.szg = 1; ui.vo = false; view = 'haus'; ui.hv = 'st'; ui.gs = ''; ui.arr = false; ui.in = ''; ui.inA = 'st'; stClear(); ui.sxy = null; const neu = stGift(), da = Object.keys(S.plot.own).filter(k => ITEM[k]), dazu = S.st.h ? da.filter(k => !S.st.h.includes(k)) : []; S.st.h = da; if (dazu.length) ui.snew = S.st.p.findIndex(q => q[0] === 'hof'); S.tab = view; save(); render(); inFoc('#sth'); if (S.st.nu) { const u = S.st.nu; delete S.st.nu; save(); paNews(u); } else if (neu) toast('Willkommen in ' + S.st.n + '! ' + (paE() ? 'Dein Parlament und eine Straße bis zu deinem Haus stehen schon.' : 'Zum Start führt schon eine Straße bis zu deinem Haus.')); else if (dazu.length) toast('Neu auf deinem Grundstück: ' + listDe(dazu.length > 4 ? [...dazu.slice(0, 3).map(k => ITEM[k].n), (dazu.length - 3) + ' weitere Teile'] : dazu.map(k => ITEM[k].n)) + '.'); else if (po > 0) toast('Viele sind unzufrieden: Der Populismus ist auf ' + stPop() + ' Prozent gestiegen.', 'Was hilft?', stMoodDlg); else if (er) { const H = erHeut(); toast(H.length === 1 && er === 1 ? 'Neu erfunden: ' + STM[H[0][1]].n + '. Kostenlos im Bauhof.' : er + ' neue Erfindungen in ' + S.st.n + '.', 'Ansehen', erDlg); } }
+function stGo() { if(S.cityOnline||stGuests().length)return cityOpen(AC.session?.uid); cityExit(); closeDlg(); stMass(); const po = stPopTag(), er = erTag(); if (!ui.szg && STN > 17) ui.sz = true; ui.szg = 1; ui.vo = false; view = 'haus'; ui.hv = 'st'; ui.gs = ''; ui.arr = false; ui.in = ''; ui.inA = 'st'; stClear(); ui.sxy = null; const neu = stGift(), da = Object.keys(S.plot.own).filter(k => ITEM[k]), dazu = stBoard().h ? da.filter(k => !stBoard().h.includes(k)) : []; stBoard().h = da; if (dazu.length) ui.snew = stBoard().p.findIndex(q => q[0] === 'hof'); S.tab = view; save(); render(); inFoc('#sth'); if (stBoard().nu) { const u = stBoard().nu; delete stBoard().nu; save(); paNews(u); } else if (neu) toast('Willkommen in ' + stBoard().n + '! ' + (paE() ? 'Dein Parlament und eine Straße bis zu deinem Haus stehen schon.' : 'Zum Start führt schon eine Straße bis zu deinem Haus.')); else if (dazu.length) toast('Neu auf deinem Grundstück: ' + listDe(dazu.length > 4 ? [...dazu.slice(0, 3).map(k => ITEM[k].n), (dazu.length - 3) + ' weitere Teile'] : dazu.map(k => ITEM[k].n)) + '.'); else if (po > 0) toast('Viele sind unzufrieden: Der Populismus ist auf ' + stPop() + ' Prozent gestiegen.', 'Was hilft?', stMoodDlg); else if (er) { const H = erHeut(); toast(H.length === 1 && er === 1 ? 'Neu erfunden: ' + STM[H[0][1]].n + '. Kostenlos im Bauhof.' : er + ' neue Erfindungen in ' + stBoard().n + '.', 'Ansehen', erDlg); } }
 function stOut() { ui.hv = 'mine'; ui.inA = 'stx'; stClear(); render(); inFoc(document.querySelector('.gsctl .gs-city')?.offsetWidth ? '.gsctl .gs-city' : '.gsort'); }
-function stNameDlg() { dlg('<p class="kick">Ortsschild</p><h2 id="dlg-h">Wie heißt dein Ort?</h2><form id="stnf"><p><label for="st-n">Ortsname</label><input id="st-n" maxlength="24" autocomplete="off" value="' + esc(S.st.n) + '"></p><p class="mute small">Der Name steht auf dem Ortsschild vor deinem Grundstück und an der Einfahrt zur Stadt.</p><div class="dacts"><button type="submit" class="btn pri">Speichern</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div></form>'); const f = document.getElementById('st-n'); if (f) f.select(); }
-function stNameOk() { const f = document.getElementById('st-n'), n = stName(f && f.value); if (!n) { toast('Trag einen Namen ein.'); if (f) f.focus(); return; } S.st.n = n; closeDlg(); save(); render(); inFoc('[data-act=c-name]'); toast('Dein Ort heißt jetzt ' + n + '.'); }
+function stNameDlg() { dlg('<p class="kick">Ortsschild</p><h2 id="dlg-h">Wie heißt dein Ort?</h2><form id="stnf"><p><label for="st-n">Ortsname</label><input id="st-n" maxlength="24" autocomplete="off" value="' + esc(stBoard().n) + '"></p><p class="mute small">Der Name steht auf dem Ortsschild vor deinem Grundstück und an der Einfahrt zur Stadt.</p><div class="dacts"><button type="submit" class="btn pri">Speichern</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div></form>'); const f = document.getElementById('st-n'); if (f) f.select(); }
+function stNameOk() { const f = document.getElementById('st-n'), n = stName(f && f.value); if (!n) { toast('Trag einen Namen ein.'); if (f) f.focus(); return; } if(cityShared())return citySend('name',n); stBoard().n = n; closeDlg(); save(); render(); inFoc('[data-act=c-name]'); toast('Dein Ort heißt jetzt ' + n + '.'); }
 // --- Karte zur Auswahl, unten im Bild oder als Leiste darunter
 let stCardL = '';
 const stStern = (it, l) => (it.id === 'hoch' ? '<p class="ststf zehn"><span aria-hidden="true">' + [...Array(10)].map((_, i) => '<i' + (i < l ? ' class="on"' : '') + '></i>').join('') + '</span>Ausbau ' + l + ' von 10</p>' : it.id === 'rat' ? '<p class="ststf zehn"><span aria-hidden="true">' + Array.from({length: PAN}, (_, i) => '<i' + (i <= l ? ' class="on"' : '') + '></i>').join('') + '</span>Stufe ' + (l + 1) + ' von ' + PAN + '</p>' : '<p class="ststf"><span aria-hidden="true">' + [0, 1, 2].map(i => '<svg viewBox="0 0 24 24"' + (i <= l ? ' class="on"' : '') + ' focusable="false"><path d="m12 2.6 2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9Z"/></svg>').join('') + '</span>Stufe ' + (l + 1) + ' von 3</p>');
 // So sieht es jetzt und nach dem Verbessern aus
 function stVor(it, c, l) { const q = stQ0('day', gsSea()), z = Math.max(stZ(it.id, l), stZ(it.id, l + 1)) + 34, b = [-it.h * 32 - 2, Math.min(-2, 22 - z * SC), (it.w + it.h) * 32 + 4, 0]; b[3] = (it.w + it.h) * 17.6 + 3 - b[1]; const f = (v, t) => '<figure><svg viewBox="' + b.map(gn).join(' ') + '" aria-hidden="true" focusable="false">' + stDraw(it.id, q, 0, c, null, v).replace(/hg-/g, 'gt-').replace(/ class="[^"]*"/g, '') + '</svg><figcaption>' + t + '</figcaption></figure>'; return '<div class="stvor">' + f(l, 'Jetzt') + '<svg class="pf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' + f(l + 1, stLn(it, l + 1)) + '</div>'; }
 function stCard() {
-  const g = ui.sg, e = ui.sp >= 0 ? S.st.p[ui.sp] : null, key = [ui.sb, g && g.id + g.i, ui.sp, ui.sq, ui.sl].join('|'), nw = stCardL !== key ? ' in' : ''; stCardL = key;
+  const g = ui.sg, e = ui.sp >= 0 ? stBoard().p[ui.sp] : null, key = [ui.sb, g && g.id + g.i, ui.sp, ui.sq, ui.sl].join('|'), nw = stCardL !== key ? ' in' : ''; stCardL = key;
   const x = '<button type="button" class="gsx" data-act="c-off" aria-label="Auswahl schließen">' + XI + '</button>', b = (act, ic, t, ex) => '<button type="button" class="intl" data-act="' + act + '"' + (ex || '') + '>' + ic + '<span>' + t + '</span></button>', dots = (it, c) => (it.c ? '<div class="indots" role="group" aria-label="Farbe">' + STC[it.c].map((k, i) => '<button type="button" class="indot" data-act="c-col" data-c="' + i + '" aria-pressed="' + (c === i) + '" title="' + k[0] + '" aria-label="Farbe ' + k[0] + '"><i style="background:' + k[1] + '"></i></button>').join('') + '</div>' : '');
   const box = (t, dt, p, tl, go, pic) => '<div class="gsbuy intool stbuy' + nw + '" id="gsbuy" role="group" aria-label="' + esc(t) + '" tabindex="-1"><div class="gsbt"><h3>' + esc(t) + '</h3>' + dt + '</div>' + (pic || '') + (p ? '<p>' + p + '</p>' : '') + (go || '') + (tl ? '<div class="intls">' + tl + '</div>' : '') + x + '</div>', MV = LI('<path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>');
   if (ui.sl) return paSperre(box); if (ui.sb === 'x') return box('Wege wegräumen', '', 'Tipp auf ein Feld oder zieh über mehrere. Alles kommt in den Bauhof und kostet beim nächsten Mal nichts.', '');
@@ -12935,20 +13197,21 @@ function stCard() {
   }
   if (e) {
     const it = stIt(e[0]), t = stTitel(e[0]), tl = b('c-move', MV, 'Versetzen') + b('c-rot', inIc.rot, 'Drehen', ' title="Drehen, Taste R"');
+    if(it.nb)return box(t,'','Nur der Besitzer kann dieses Grundstück versetzen oder drehen.','','',stFoto(e));
     if (it.hof) { const id = it.nb || 'me'; return box(t, '', it.nb ? '' : 'Dein Haus verbesserst du auf dem Grundstück.', tl + ((it.nb ? nbGz(stNb(it.nb)) : gzDay()) && !(FW.get(id) && FW.get(id).left > 0) ? b('c-fw', FWI, 'Feuerwerk', ' data-f="' + esc(id) + '"') : ''), '<button type="button" class="btn pri" data-act="' + (it.nb ? 'c-besuch' : 'c-heim') + '">' + (it.nb ? 'Besuchen' : 'Zum Grundstück') + '</button>', stFoto(e)); }
     if (it.id === 'rat') return paKarte(box, e, tl);
-    const l = stLv(e), pr = stUpP(it, l), sh = pr - stBalance(it), mehr = stEw(it, l + 1) - stEw(it, l), voll = l >= stMx(it), zu = !voll && paBis(it, l) > paSt(), froh = voll ? 0 : stMood(S.st.p.map(x => (x === e ? [...e.slice(0, 5), l + 1] : x))).v - stMood().v, bi = !voll && STBI.includes(it.id) ? Math.min(stPop(), stBiN(pr)) : 0;
+    const l = stLv(e), pr = stUpP(it, l), sh = pr - stBalance(it), mehr = stEw(it, l + 1) - stEw(it, l), voll = l >= stMx(it), zu = !voll && paBis(it, l) > paSt(), froh = voll ? 0 : stMood(stBoard().p.map(x => (x === e ? [...e.slice(0, 5), l + 1] : x))).v - stMood().v, bi = !voll && STBI.includes(it.id) ? Math.min(stPop(), stBiN(pr)) : 0;
     return box(t, (it.te != null ? '<p class="ststf">' + ERK[it.te][0] + ' erfunden</p>' : stStern(it, l)) + dots(it, e[4]), (it.e ? tsd(stEw(it, l)) + ' Einwohner. ' : it.id === 'film' && (!ui.fs || voll) ? 'Heute läuft „' + esc(kiFilm()) + '“. ' : '') + (it.te != null ? it.tx + stFuer(it) : voll ? 'Schöner geht es nicht.' : '<b>' + stLn(it, l + 1) + ':</b> ' + STU[it.id].t[l] + (mehr ? ', ' + mehr + ' Einwohner mehr' : '') + '.' + (froh > 0 ? ' Zufriedenheit plus ' + froh + '.' : '') + erKarte(it.id, l) + (bi ? ' Populismus minus ' + bi + '.' : '') + (zu ? ' <b class="pazu">' + LOCKI + 'Ab Parlament Stufe ' + paBis(it, l) + '</b>' : sh > 0 ? ' ' + stLack(sh, it.night) : '')), tl + ((it.te != null ? stFrei(it.id) > 0 : stOwn(it.id) < STMAX && !paZu(it.id)) ? b('c-more', PLUSI, 'Noch eins', ' data-it="' + it.id + '"') : '') + b('c-away', inIc.box, 'Wegräumen'), voll ? '' : zu ? '<button type="button" class="btn" data-act="c-parl">Zum Parlament</button>' : '<button type="button" class="btn pri gsgo" data-act="c-up"' + (sh > 0 ? ' disabled' : '') + ' aria-label="' + esc(it.n) + ' für ' + tsd(pr) + ' ' + stCurrency(it) + ' verbessern"><span>Verbessern</span><i>' + (it.night ? STNIGHT : STDAY) + tsd(pr) + '</i></button>', voll ? '' : stVor(it, e[4], l));
   }
-  if (ui.sq) { const c = S.st.t[ui.sq], r = stRd(c), nm = r && stKa(c) ? 'Brücke mit ' + ({s: 'Straße', f: 'Fahrradstraße', w: 'Fußweg'})[r] : STM[r || 'k'].n; return box(nm, '', '', b('c-weiter', PLUSI, 'Weiterbauen', ' data-it="' + (r || 'k') + '"') + b('c-wegf', inIc.box, 'Wegräumen')); }
-  return '<div class="gsbuy none" id="gsbuy"><p>Gemeinsame Serien bringen Freundschaftstaler. Unter „Freunde“ kannst du in deine Stadt einladen oder einer anderen beitreten.</p></div>';
+  if (ui.sq) { const c = stBoard().t[ui.sq], r = stRd(c), nm = r && stKa(c) ? 'Brücke mit ' + ({s: 'Straße', f: 'Fahrradstraße', w: 'Fußweg'})[r] : STM[r || 'k'].n; return box(nm, '', '', b('c-weiter', PLUSI, 'Weiterbauen', ' data-it="' + (r || 'k') + '"') + b('c-wegf', inIc.box, 'Wegräumen')); }
+  return '<div class="gsbuy none" id="gsbuy"><p>' + (cityActive()?'Gemeinsame Stadtkasse · Alle Mitglieder können bauen.':'Unter „Freunde“ kannst du in deine Stadt einladen oder einer anderen beitreten.') + '</p></div>';
 }
 // --- Kacheln und Seite
 const stTh = {};
 function stThumb(id, l) { // l Ausbauten, sonst so, wie man es kauft
   const k = l ? id + ':' + l : id; if (!stTh[k]) {
-    const q = stQ0('day', 'summer'), was = S.st.t; let s, b; if (id === 'x') { s = gP(stRe(0, 100, 0, 100), '#8fc672') + gP(stRe(0, 100, 14, 86), '#d9d6cc') + gP(stRe(0, 100, 20, 80), '#7c8492', gO(0.55)) + gL('M' + sP(26, 26) + 'L' + sP(74, 74) + 'M' + sP(74, 26) + 'L' + sP(26, 74), '#d8372b', 4); b = [-34, -3, 68, 42]; }
-    else if (STM[id].t) { S.st.t = id === 'k' ? {'3,3': 'k', '4,3': 'ks', '5,3': 'k', '4,2': 's', '4,4': 's'} : {'3,3': id, '4,3': id, '5,3': id}; const n = stNetz(q); S.st.t = was; s = '<g transform="translate(' + gn(-stX(300, 300)) + ' ' + gn(-stY(300, 300)) + ')">' + gP(id === 'k' ? stRe(300, 600, 200, 500) : stRe(300, 600, 300, 400), '#8fc672') + n[0] + n[1] + '</g>'; b = id === 'k' ? [-72, -26, 176, 116] : [-34, -4, 134, 80]; }
+    const q = stQ0('day', 'summer'), was = stBoard().t; let s, b; if (id === 'x') { s = gP(stRe(0, 100, 0, 100), '#8fc672') + gP(stRe(0, 100, 14, 86), '#d9d6cc') + gP(stRe(0, 100, 20, 80), '#7c8492', gO(0.55)) + gL('M' + sP(26, 26) + 'L' + sP(74, 74) + 'M' + sP(74, 26) + 'L' + sP(26, 74), '#d8372b', 4); b = [-34, -3, 68, 42]; }
+    else if (STM[id].t) { stBoard().t = id === 'k' ? {'3,3': 'k', '4,3': 'ks', '5,3': 'k', '4,2': 's', '4,4': 's'} : {'3,3': id, '4,3': id, '5,3': id}; const n = stNetz(q); stBoard().t = was; s = '<g transform="translate(' + gn(-stX(300, 300)) + ' ' + gn(-stY(300, 300)) + ')">' + gP(id === 'k' ? stRe(300, 600, 200, 500) : stRe(300, 600, 300, 400), '#8fc672') + n[0] + n[1] + '</g>'; b = id === 'k' ? [-72, -26, 176, 116] : [-34, -4, 134, 80]; }
     else { const it = STM[id]; s = stDraw(id, q, 0, 0, null, l); b = [-it.h * 32 - 2, Math.min(-2, 26 - stZ(id, l) * SC), (it.w + it.h) * 32 + 4, 0]; b[3] = (it.w + it.h) * 17.6 + 3 - b[1]; }
     stTh[k] = '<svg viewBox="' + b.map(gn).join(' ') + '" focusable="false">' + s.replace(/hg-/g, 'gt-').replace(/ class="[^"]*"/g, '') + '</svg>';
   }
@@ -12957,20 +13220,20 @@ function stThumb(id, l) { // l Ausbauten, sonst so, wie man es kauft
 const stShy = t => t.replace(/(Einfamilien|Bücher|Blumen|Leucht|Ballon|Reihen|Studenten|Fahrrad|Wochen|Bus|Kranken|Brunnen|Lichter|Gesundheits|Hologramm|Magnet|Quanten|Fusions|Weltraum|Raketen|Rettungs|Gewächs|Algen|Liefer|Sortier)(?=[a-zäöü]{4})/g, '$1&shy;');
 function stKach(it) {
   if (it.id === 'rat') return paKach();
-  const id = it.id, zu = paZu(id), fr = stFrei(id), n = stCnt(id), short = it.p > stBalance(it), on = ui.sb === id || ui.sl === id || (ui.sg && ui.sg.id === id && ui.sg.i == null) || (it.te != null && ui.sp >= 0 && S.st.p[ui.sp] && S.st.p[ui.sp][0] === id);
+  const id = it.id, zu = paZu(id), fr = stFrei(id), n = stCnt(id), short = it.p > stBalance(it), on = ui.sb === id || ui.sl === id || (ui.sg && ui.sg.id === id && ui.sg.i == null) || (it.te != null && ui.sp >= 0 && stBoard().p[ui.sp] && stBoard().p[ui.sp][0] === id);
   const st = zu ? '<span class="gst glk">' + LOCKI + '<span><span class="vh">ab </span>Parlament <span class="vh">Stufe </span>' + paAb(id) + '</span></span>' : it.te != null && fr < 1 ? '<span class="gst gow">aufgestellt</span>' : fr > 0 ? '<span class="gst can">' + (fr > 1 ? fr + ' ' : '') + 'im Bauhof</span>' : '<span class="gst ' + (short ? 'short' : 'can') + '">' + (it.night ? STNIGHT : STDAY) + tsd(it.p) + '<span class="vh"> ' + stCurrency(it) + '</span>' + (it.t ? '<span class="stje">je Feld</span>' : '') + '</span>';
   return '<button type="button" class="gstile ' + (zu ? 'is-lock' : fr > 0 || !short ? 'is-can' : 'is-short') + '" data-act="c-tile" data-it="' + id + '" aria-pressed="' + !!on + '">' + (n ? '<i class="stn"><span class="vh">Auf der Karte: </span>' + n + '</i>' : paNeuI(id) ? '<i class="paneu">neu</i>' : '') + stThumb(id) + '<b>' + stShy(it.n) + '</b>' + st + '</button>';
 }
 const STPEN = LI('<path d="M12 20h9M16.5 3.500a2.120 2.120 0 0 1 3 3L7 19l-4 1 1-4Z"/>');
 function vStadt() {
-  stMass(); if (stPopTag()) save(); if (erTag()) save();
-  if (stSync()) { stMass(); save(); } if (ui.sl && (!STM[ui.sl] || !paZu(ui.sl))) ui.sl = ''; if (ui.sp >= S.st.p.length) ui.sp = -1; if (ui.sq && !S.st.t[ui.sq]) ui.sq = ''; if (ui.sg && ui.sg.i != null && (!S.st.p[ui.sg.i] || S.st.p[ui.sg.i][0] !== ui.sg.id)) ui.sg = null;
+  stMass(); if(!cityActive()){if (stPopTag()) save(); if (erTag()) save();}
+  if (!cityActive() && stSync()) { stMass(); save(); } if (ui.sl && (!STM[ui.sl] || !paZu(ui.sl))) ui.sl = ''; if (ui.sp >= stBoard().p.length) ui.sp = -1; if (ui.sq && !stBoard().t[ui.sq]) ui.sq = ''; if (ui.sg && ui.sg.i != null && (!stBoard().p[ui.sg.i] || stBoard().p[ui.sg.i][0] !== ui.sg.id)) ui.sg = null;
   const tab = stTab(), nt = tab === 'nacht', z = stStand(), its = paSort(STI.filter(i => i.g === tab && (i.te == null || stOwn(i.id)))), all = STI.length, zb = stZoT();
   const tabs = '<div class="gstabs intabs" role="group" aria-label="Was möchtest du bauen?">' + STTAB.map(t => { const l = STI.filter(i => i.g === t[0]), o = l.filter(i => stCnt(i.id)).length; return '<button type="button" data-act="c-tab" data-t="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + t[3] + '<span>' + t[1] + '</span><i>' + o + '<span class="vh"> von </span><span aria-hidden="true">/</span>' + l.length + '</i></button>'; }).join('') + '</div>';
-  const los = stResidents().filter(n => !S.st.p.some(e => e[0] === 'nb:' + n.id)), hint = !paE() ? 'Für dein Parlament ist gerade kein Platz. Mach zwei mal zwei Felder frei, dann steht es von selbst da.' : los.length ? 'Für ' + listDe(los.map(n => esc(n.n))) + ' ist gerade kein Platz. Mach zwei mal zwei Felder frei, dann zieht das Grundstück ein.' : tab === 'weg' ? 'Kreuzt ein Weg den Kanal, entsteht von selbst eine Brücke.' : tab === 'nacht' ? 'Diese Orte gibt es für Freundschafts-Nachttaler aus gemeinsamen Nachtserien. Mit der Nachtansicht siehst du sie leuchten.' : tab === 'tech' ? (erPaar().length ? 'Jeden Tag kommt etwas Neues dazu. Erfindungen kosten nichts, du stellst sie einfach auf.' : 'Bau unter „Stadt“ eine Schule und eine Universität, dann erfinden die Leute jeden Tag eine Technologie für deine Stadt.' + paWann(['schule', 'uni'])) : tab === 'wohnen' ? 'Jedes Haus bringt Einwohner. Tipp es im Bild an und verbessere es, dann ziehen mehr Leute ein. Das Hochhaus wächst mit zehn Ausbauten.' : 'Tipp ein Gebäude im Bild an, um es zu verbessern. Was du wegräumst, kommt in den Bauhof und lässt sich kostenlos wieder aufstellen.';
-  const card = '<section class="card gscard plotcard inn stc' + (nt ? ' night' : '') + fsCl() + (ui.sz ? ' iz' : '') + '" id="gscard" aria-label="Deine Stadt ' + esc(S.st.n) + '"><div class="gsstick"><div class="inrooms stbar"><button type="button" class="inout" data-act="c-out" aria-label="Zurück zum Grundstück">' + inIc.out + '<span>Zum Grundstück</span></button><button type="button" class="stnm" data-act="c-name" title="Ort umbenennen" aria-label="' + esc(S.st.n) + ', Ort umbenennen"><b>' + esc(S.st.n) + '</b>' + STPEN + '</button></div>' + stMoodB() + erBtn() + '<div class="scene gsstage" id="gsstage"><div class="gspan" id="gspan"><div class="gsroom">' + stStage() + '</div><i class="stweit" style="' + stWeit() + '" aria-hidden="true"></i></div><div class="gsctl inctl">' + (stFwL().length ? '' : seaSw() + nightBtn()) + '<button type="button" class="nightbtn inzo" data-act="c-zoom" aria-pressed="' + !!ui.sz + '" title="' + zb + '" aria-label="' + zb + '">' + (ui.sz ? inIc.zout : inIc.zin) + '</button>' + kgBtn() + fsBtn().replace('Grundstück im Vollbild', 'Stadt im Vollbild') + '</div>' + stFwBar() + '</div>' + stCard() + '</div>' +
+  const los = cityResidents().filter(n => !stBoard().p.some(e => e[0] === 'nb:' + n.id)), hint = !paE() ? 'Für dein Parlament ist gerade kein Platz. Mach zwei mal zwei Felder frei, dann steht es von selbst da.' : los.length ? 'Für ' + listDe(los.map(n => esc(n.n))) + ' ist gerade kein Platz. Mach zwei mal zwei Felder frei, dann zieht das Grundstück ein.' : tab === 'weg' ? 'Kreuzt ein Weg den Kanal, entsteht von selbst eine Brücke.' : tab === 'nacht' ? 'Diese Orte gibt es für Freundschafts-Nachttaler aus gemeinsamen Nachtserien. Mit der Nachtansicht siehst du sie leuchten.' : tab === 'tech' ? (erPaar().length ? 'Jeden Tag kommt etwas Neues dazu. Erfindungen kosten nichts, du stellst sie einfach auf.' : 'Bau unter „Stadt“ eine Schule und eine Universität, dann erfinden die Leute jeden Tag eine Technologie für deine Stadt.' + paWann(['schule', 'uni'])) : tab === 'wohnen' ? 'Jedes Haus bringt Einwohner. Tipp es im Bild an und verbessere es, dann ziehen mehr Leute ein. Das Hochhaus wächst mit zehn Ausbauten.' : 'Tipp ein Gebäude im Bild an, um es zu verbessern. Was du wegräumst, kommt in den Bauhof und lässt sich kostenlos wieder aufstellen.';
+  const card = '<section class="card gscard plotcard inn stc' + (nt ? ' night' : '') + fsCl() + (ui.sz ? ' iz' : '') + '" id="gscard" aria-label="Deine Stadt ' + esc(stBoard().n) + '"><div class="gsstick"><div class="inrooms stbar"><button type="button" class="inout" data-act="c-out" aria-label="Zurück zum Grundstück">' + inIc.out + '<span>Zum Grundstück</span></button>' + cityBar() + '</div>' + stMoodB() + erBtn() + '<div class="scene gsstage" id="gsstage"><div class="gspan" id="gspan"><div class="gsroom">' + stStage() + '</div><i class="stweit" style="' + stWeit() + '" aria-hidden="true"></i></div><div class="gsctl inctl">' + (stFwL().length ? '' : seaSw() + nightBtn()) + '<button type="button" class="nightbtn inzo" data-act="c-zoom" aria-pressed="' + !!ui.sz + '" title="' + zb + '" aria-label="' + zb + '">' + (ui.sz ? inIc.zout : inIc.zin) + '</button>' + kgBtn() + fsBtn().replace('Grundstück im Vollbild', 'Stadt im Vollbild') + '</div>' + stFwBar() + '</div>' + stCard() + '</div>' +
     fsFeld() + '<div class="gsshop"><div class="gshead">' + (ui.fs ? fsKopf() : '') + tabs + stMoneyBar(ui.fs) + '</div><h3 class="vh" id="gstabh" tabindex="-1">' + STTAB.find(t => t[0] === tab)[2] + '</h3><div class="gsgrid"><div class="gstiles">' + its.map(i => erI(i.id, stKach(i))).join('') + (tab === 'weg' ? '<button type="button" class="gstile is-own" data-act="c-tile" data-it="x" aria-pressed="' + (ui.sb === 'x') + '">' + stThumb('x') + '<b>Wegräumen</b><span class="gst">kostenlos</span></button>' + stLandK() : tab === 'tech' ? erKach() : '') + '</div></div><p class="phint">' + (paE() && !los.length && its.some(i => paZu(i.id)) ? 'Was grau ist, gibt es mit einer höheren Stufe deines Parlaments. ' : '') + hint + '</p></div><svg class="gsshare" width="0" height="0" aria-hidden="true" focusable="false">' + stDefs().replace(/hg-/g, 'gt-') + '</svg></section>';
-  return {top: '<div class="gsprog stprog"><h2 id="sth" tabindex="-1">' + esc(S.st.n) + '</h2><div class="pbar" role="progressbar" aria-label="Weg zur nächsten Stufe" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(z.p * 100) + '"><i style="width:' + Math.round(z.p * 100) + '%"></i></div><p class="prow">' + (stGuests().length+1) + ' Grundstück' + (stGuests().length?'e':'') + ' · ' + STN + ' × ' + STN + ' Felder · max. ' + stLimit() + ' × ' + stLimit() + '</p><p class="prow">' + z.n + ' mit ' + tsd(z.e) + (z.e === 1 ? ' Einwohner' : ' Einwohnern') + '</p>' + (z.t ? '<p class="stnx">' + z.t + '</p>' : '') + '</div>', card};
+  return {top: '<div class="gsprog stprog"><h2 id="sth" tabindex="-1">' + esc(stBoard().n) + '</h2><div class="pbar" role="progressbar" aria-label="Weg zur nächsten Stufe" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(z.p * 100) + '"><i style="width:' + Math.round(z.p * 100) + '%"></i></div><p class="prow">' + (cityResidents().length+1) + ' Grundstück' + (cityResidents().length?'e':'') + ' · ' + STN + ' × ' + STN + ' Felder · max. ' + stLimit() + ' × ' + stLimit() + '</p><p class="prow">' + z.n + ' mit ' + tsd(z.e) + (z.e === 1 ? ' Einwohner' : ' Einwohnern') + '</p>' + (z.t ? '<p class="stnx">' + z.t + '</p>' : '') + '</div>', card};
 }
 // --- Lage auf dem Schirm, Lupe, Karte in eine freie Ecke
 function stVw() { const p = document.getElementById('gspan'), m = p && p.firstElementChild; if (!m) return null; const k = stK(), W = m.offsetWidth * k, H = m.offsetHeight * k; return {p, W, H, u: Math.min(W / STV[0], H / STV[1])}; }
@@ -12980,13 +13243,13 @@ function stZu(cx, cy) { // Feld unter einem Punkt auf dem Schirm, auch im gedreh
 const stIn = f => !!f && f[0] >= 0 && f[1] >= 0 && f[0] < STN && f[1] < STN, stInt = f => [Math.max(0, Math.min(STN - 1, Math.floor(f[0]))), Math.max(0, Math.min(STN - 1, Math.floor(f[1])))];
 const stHaus = (x, y) => { const g = document.elementsFromPoint(x, y).map(e => e.closest && e.closest('#gsstage .gsw:not(.gsold) .sto')).find(Boolean); return g ? +g.dataset.i : -1; };
 function stBild() { // Mitte der Auswahl im Bild
-  const g = ui.sg, e = g ? [g.id, g.x, g.y, g.r] : S.st.p[ui.sp]; if (e) { const [w, h] = stWh(stIt(e[0]), e[3]), X = (e[1] + w / 2) * 100, Y = (e[2] + h / 2) * 100; return [STO[0] + stX(X, Y), STO[1] + stY(X, Y, 20)]; }
+  const g = ui.sg, e = g ? [g.id, g.x, g.y, g.r] : stBoard().p[ui.sp]; if (e) { const [w, h] = stWh(stIt(e[0]), e[3]), X = (e[1] + w / 2) * 100, Y = (e[2] + h / 2) * 100; return [STO[0] + stX(X, Y), STO[1] + stY(X, Y, 20)]; }
   if (ui.sq) { const [x, y] = ui.sq.split(',').map(Number); return [STO[0] + stX(x * 100 + 50, y * 100 + 50), STO[1] + stY(x * 100 + 50, y * 100 + 50)]; } return null;
 }
 function stFit() {
   const V = stVw(), b = document.getElementById('gsbuy'), st = document.getElementById('gsstage'); if (!V || !st) return; const m = stBild(), p = V.p, px = v => V.W / 2 + (v[0] - STV[0] / 2) * V.u, py = v => V.H / 2 + (v[1] - STV[1] / 2) * V.u;
   if (p.scrollWidth > p.clientWidth + 1 || p.scrollHeight > p.clientHeight + 1) {
-    const h = S.st.p.find(e => e[0] === 'hof'), z = m || [STO[0] + stX(h[1] * 100 + 100, h[2] * 100 + 150), STO[1] + stY(h[1] * 100 + 100, h[2] * 100 + 150)]; if (ui.sxy) { p.scrollLeft = ui.sxy[0] * p.scrollWidth; p.scrollTop = ui.sxy[1] * p.scrollHeight; }
+    const h = stBoard().p.find(e => e[0] === 'hof'), z = m || [STO[0] + stX(h[1] * 100 + 100, h[2] * 100 + 150), STO[1] + stY(h[1] * 100 + 100, h[2] * 100 + 150)]; if (ui.sxy) { p.scrollLeft = ui.sxy[0] * p.scrollWidth; p.scrollTop = ui.sxy[1] * p.scrollHeight; }
     const X = px(z) - p.scrollLeft, Y = py(z) - p.scrollTop, r = 50; if (!ui.sxy || ui.szf || (m && ui.sg && (X < r || Y < r || X > p.clientWidth - r || Y > p.clientHeight - r))) { p.scrollLeft = px(z) - p.clientWidth / 2; p.scrollTop = py(z) - p.clientHeight / 2; }
     ui.sxy = [p.scrollLeft / p.scrollWidth, p.scrollTop / p.scrollHeight]; p.onscroll = () => { ui.sxy = [p.scrollLeft / p.scrollWidth, p.scrollTop / p.scrollHeight]; };
   }
@@ -13066,7 +13329,7 @@ function stDown(e) {
   stNoCl = false; if (sdr) stStop(); if (!stNow() || e.button || !(e.target instanceof Element) || e.target.id !== 'stpad' || !document.getElementById('ov').hidden) return; const f = stZu(e.clientX, e.clientY), t = e.pointerType === 'touch', a = {id: e.pointerId, t, sx: e.clientX, sy: e.clientY, f, on: false}; if (ui.sck) { ui.sck = 0; stNeu(); }
   if (ui.sb) { if (!stIn(f)) return; sdr = Object.assign(a, {m: 'l', a: stInt(f), l: [stInt(f)]}); stLinZ(); return; }
   if (ui.sg) { sdr = Object.assign(a, {m: 'g', x: ui.sg.x, y: ui.sg.y}); return; }
-  if (t && !ui.fs) return; const i = t ? -1 : stHaus(e.clientX, e.clientY); if (i >= 0) { sdr = Object.assign(a, {m: 'h', i}); return; }
+  if (t && !ui.fs) return; const i = t ? -1 : stHaus(e.clientX, e.clientY); if (i >= 0 && !stIt(stBoard().p[i][0]).nb) { sdr = Object.assign(a, {m: 'h', i}); return; }
   const V = stVw(); if (V && (V.p.scrollWidth > V.p.clientWidth + 1 || V.p.scrollHeight > V.p.clientHeight + 1)) sdr = Object.assign(a, {m: 'p', p: V.p, sl: V.p.scrollLeft, st: V.p.scrollTop, h: []});
 }
 function stLinZ() {
@@ -13075,7 +13338,7 @@ function stLinZ() {
 }
 function stMv(e) {
   const d = sdr; if (!d) { if (stNow()) stHov(e); return; } if (e.pointerId !== d.id) return;
-  if (!d.on) { if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < (d.t ? 7 : 4)) return; d.on = true; if (!d.t || d.m !== 'p') document.body.classList.add('dragging'); if (d.m !== 'p') document.body.classList.add('indrag'); if (d.m === 'h') { const q = S.st.p[d.i]; stClear(); ui.sg = {id: q[0], x: q[1], y: q[2], r: q[3], c: q[4], i: d.i}; render(); document.body.classList.add('indrag'); d.x = q[1]; d.y = q[2]; } if (d.m === 'g' || d.m === 'h' || d.m === 'l') { d.cx = e.clientX; d.cy = e.clientY; stRand(); } }
+  if (!d.on) { if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < (d.t ? 7 : 4)) return; d.on = true; if (!d.t || d.m !== 'p') document.body.classList.add('dragging'); if (d.m !== 'p') document.body.classList.add('indrag'); if (d.m === 'h') { const q = stBoard().p[d.i]; stClear(); ui.sg = {id: q[0], x: q[1], y: q[2], r: q[3], c: q[4], i: d.i}; render(); document.body.classList.add('indrag'); d.x = q[1]; d.y = q[2]; } if (d.m === 'g' || d.m === 'h' || d.m === 'l') { d.cx = e.clientX; d.cy = e.clientY; stRand(); } }
   d.cx = e.clientX; d.cy = e.clientY; if (d.m === 'p') { const x = d.sx - d.cx, y = d.sy - d.cy, rot = inRotd(); d.p.scrollLeft = d.sl + (rot ? y : x); d.p.scrollTop = d.st - (rot ? x : -y); if (d.t) { const n = performance.now(); d.h.push([n, d.p.scrollLeft, d.p.scrollTop]); while (n - d.h[0][0] > 90) d.h.shift(); } return; } stZieh();
 }
 function stZieh() {
@@ -13102,36 +13365,30 @@ function stSetz(X, Y) { const g = ui.sg, [w, h] = stWh(stIt(g.id), g.r); g.x = M
 function stWahl(i, q) { const a = ui.sp, b = ui.sq; stClear(); if (i >= 0 && i !== a) ui.sp = i; else if (q && q !== b) ui.sq = q; render(); stFoc(); }
 let stHo = '';
 function stHov(e) { // Name unter der Maus
-  const pad = e.target instanceof Element && e.target.id === 'stpad' && e.pointerType === 'mouse', i = pad && !ui.sb && !ui.sg ? stHaus(e.clientX, e.clientY) : -1, w = document.querySelector('#gsstage .gsw:not(.gsold)'); let h = document.getElementById('sthov'); if (stHo === String(i) && (i < 0 || h)) return; stHo = String(i); if (pad) e.target.classList.toggle('hit', i >= 0); if (h) h.remove(); if (i < 0 || !w || !S.st.p[i]) return;
-  const q = S.st.p[i], it = stIt(q[0]), [a, b] = stWh(it, q[3]), X = (q[1] + a / 2) * 100, Y = (q[2] + b / 2) * 100; h = document.createElement('span'); h.id = 'sthov'; h.className = 'stlb tip'; h.style.setProperty('--ik', stIk()); h.setAttribute('aria-hidden', 'true'); h.textContent = stTitel(q[0]); h.style.setProperty('--x', gn(STO[0] + stX(X, Y))); h.style.setProperty('--y', gn(Math.max(26, STO[1] + stY(X, Y, stZ(q[0], stLv(q))) - 8))); w.appendChild(h);
+  const pad = e.target instanceof Element && e.target.id === 'stpad' && e.pointerType === 'mouse', i = pad && !ui.sb && !ui.sg ? stHaus(e.clientX, e.clientY) : -1, w = document.querySelector('#gsstage .gsw:not(.gsold)'); let h = document.getElementById('sthov'); if (stHo === String(i) && (i < 0 || h)) return; stHo = String(i); if (pad) e.target.classList.toggle('hit', i >= 0); if (h) h.remove(); if (i < 0 || !w || !stBoard().p[i]) return;
+  const q = stBoard().p[i], it = stIt(q[0]), [a, b] = stWh(it, q[3]), X = (q[1] + a / 2) * 100, Y = (q[2] + b / 2) * 100; h = document.createElement('span'); h.id = 'sthov'; h.className = 'stlb tip'; h.style.setProperty('--ik', stIk()); h.setAttribute('aria-hidden', 'true'); h.textContent = stTitel(q[0]); h.style.setProperty('--x', gn(STO[0] + stX(X, Y))); h.style.setProperty('--y', gn(Math.max(26, STO[1] + stY(X, Y, stZ(q[0], stLv(q))) - 8))); w.appendChild(h);
 }
-function stWas(x, y) { const i = stOcc(S.st.p)[x + ',' + y], c = stAt(x, y); return 'Feld ' + (x + 1) + ' zu ' + (y + 1) + ': ' + (i ? stTitel(S.st.p[i - 1][0]) : c ? (stRd(c) && stKa(c) ? 'Brücke' : STM[stRd(c) || 'k'].n) : 'frei'); }
+function stWas(x, y) { const i = stOcc(stBoard().p)[x + ',' + y], c = stAt(x, y); return 'Feld ' + (x + 1) + ' zu ' + (y + 1) + ': ' + (i ? stTitel(stBoard().p[i - 1][0]) : c ? (stRd(c) && stKa(c) ? 'Brücke' : STM[stRd(c) || 'k'].n) : 'frei'); }
 function stKeyd(e) {
   if (!stNow() || e.altKey || e.ctrlKey || e.metaKey || sdr || !document.getElementById('ov').hidden) return; const on = e.target && e.target.id === 'stpad', D = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
   if ((e.key === 'r' || e.key === 'R') && (ui.sg || ui.sp >= 0) && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); const a = document.activeElement, s = a && a.dataset.act ? '[data-act="' + a.dataset.act + '"]' + (a.dataset.it ? '[data-it="' + a.dataset.it + '"]' : '') : ''; stRot(); if (on) stFoc(); else if (s) inFoc(s); return; }
   if (!on) return;
-  if (D) { e.preventDefault(); if (ui.sg) { const g = ui.sg, [w, h] = stWh(stIt(g.id), g.r); g.x = Math.max(0, Math.min(STN - w, g.x + D[0])); g.y = Math.max(0, Math.min(STN - h, g.y + D[1])); render(); stFoc(); stSag(stOkG(g) ? 'Feld ' + (g.x + 1) + ' zu ' + (g.y + 1) + ', frei' : 'Hier ist kein Platz'); return; } const h = S.st.p.find(q => q[0] === 'hof'), c = ui.sc || [h[1], h[2]]; ui.sc = ui.sck ? [Math.max(0, Math.min(STN - 1, c[0] + D[0])), Math.max(0, Math.min(STN - 1, c[1] + D[1]))] : c; ui.sck = 1; stNeu(); stSag(stWas(...ui.sc)); return; }
-  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (ui.sg) { stBuild(); return; } if (!ui.sck || !ui.sc) return; if (ui.sb) { stBauWeg(ui.sb, [ui.sc]); return; } const i = stOcc(S.st.p)[ui.sc.join()]; if (i) stWahl(i - 1, ''); else if (stAt(...ui.sc)) stWahl(-1, ui.sc.join()); else if (stAny()) stOff(); return; }
+  if (D) { e.preventDefault(); if (ui.sg) { const g = ui.sg, [w, h] = stWh(stIt(g.id), g.r); g.x = Math.max(0, Math.min(STN - w, g.x + D[0])); g.y = Math.max(0, Math.min(STN - h, g.y + D[1])); render(); stFoc(); stSag(stOkG(g) ? 'Feld ' + (g.x + 1) + ' zu ' + (g.y + 1) + ', frei' : 'Hier ist kein Platz'); return; } const h = stBoard().p.find(q => q[0] === 'hof'), c = ui.sc || [h[1], h[2]]; ui.sc = ui.sck ? [Math.max(0, Math.min(STN - 1, c[0] + D[0])), Math.max(0, Math.min(STN - 1, c[1] + D[1]))] : c; ui.sck = 1; stNeu(); stSag(stWas(...ui.sc)); return; }
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (ui.sg) { stBuild(); return; } if (!ui.sck || !ui.sc) return; if (ui.sb) { stBauWeg(ui.sb, [ui.sc]); return; } const i = stOcc(stBoard().p)[ui.sc.join()]; if (i) stWahl(i - 1, ''); else if (stAt(...ui.sc)) stWahl(-1, ui.sc.join()); else if (stAny()) stOff(); return; }
   if ((e.key === 'Delete' || e.key === 'Backspace') && ui.sp >= 0) { e.preventDefault(); stAway(ui.sp); }
 }
 function stAct(act, b, e) {
   const it = b.dataset.it;
-  if(act==='c-visit-zoom'){
-    const box=document.querySelector('.st-visit');if(!box)return;
-    const zoom=box.classList.toggle('zoom');b.setAttribute('aria-pressed',String(zoom));
-    b.textContent=zoom?'Übersicht':'Vergrößern';
-    if(zoom)box.querySelector('text[font-size="11"]')?.scrollIntoView({block:'center',inline:'center'});
-    return;
-  }
-  if (act === 'c-taler-info') stTalerInfo(b.dataset.night==='1'); else if (act === 'c-wallet') stWalletDialog(); else if (act === 'c-go') stGo(); else if (act === 'c-out' || act === 'c-heim') stOut(); else if (act === 'c-name') stNameDlg(); else if (act === 'c-zoom') stZoom(); else if (act === 'c-off') stOff(); else if (act === 'c-build') stBuild(); else if (act === 'c-tile') stTile(it); else if (act === 'c-more') stTile(it);
+  if(act==='c-history')return cityHistory();
+  if (act === 'c-taler-info') stTalerInfo(b.dataset.night==='1'); else if (act === 'c-wallet') cityHistory(); else if (act === 'c-go') stGo(); else if (act === 'c-out' || act === 'c-heim') stOut(); else if (act === 'c-name') stNameDlg(); else if (act === 'c-zoom') stZoom(); else if (act === 'c-off') stOff(); else if (act === 'c-build') stBuild(); else if (act === 'c-tile') stTile(it); else if (act === 'c-more') stTile(it);
   else if (act === 'c-tab') { if (b.dataset.t !== ui.sk) ui.ntDay = false; ui.sk = b.dataset.t; stClear(); render(); inFoc('.intabs [data-t="' + ui.sk + '"]'); }
   else if (act === 'c-rot') { stRot(); inFoc('[data-act=c-rot]'); } else if (act === 'c-move') stMove(ui.sp); else if (act === 'c-away') stAway(ui.sp);
-  else if (act === 'c-col') { const c = +b.dataset.c, q = ui.sg || S.st.p[ui.sp]; if (!q) return; if (ui.sg) q.c = c; else { q[4] = c; save(); } render(); inFoc('.indot[data-c="' + c + '"]'); }
+  else if (act === 'c-col') { const c = +b.dataset.c, q = ui.sg || stBoard().p[ui.sp]; if (!q) return; if (ui.sg) q.c = c; else if(cityShared())return citySend('move',q,q[1],q[2],q[3],c); else { q[4] = c; save(); } render(); inFoc('.indot[data-c="' + c + '"]'); }
   else if (act === 'c-weiter') { stClear(); ui.sk = 'weg'; ui.sb = it; if (stEng()) ui.sz = true; render(); stFoc(); } else if (act === 'c-wegf') { const l = [ui.sq.split(',').map(Number)]; stClear(); stBauWeg('x', l); }
   else if (act === 'c-up') stBesser(); else if (act === 'c-mood') stMoodDlg(); else if (act === 'c-erf') erDlg(); else if (act === 'c-tset') erSetz(it); else if (act === 'c-eri') erInfo(); else if (act === 'c-parl') paDlg(); else if (act === 'c-parlk') paBesser(); else if (act === 'c-parlb') paBau(it); else if (act === 'c-land') stLandDlg(); else if (act === 'c-landk') stLand();
   else if (act === 'c-mtab' && it === 'rat') paDlg(); else if (act === 'c-mtab') { closeDlg(); if (b.dataset.t !== ui.sk) ui.ntDay = false; stClear(); ui.sk = b.dataset.t; render(); paHol(it); }
   else if (act === 'c-fw') { stClear(); fwPlay(b.dataset.f); }
-  else if (act === 'c-besuch') { const q = S.st.p[ui.sp], id = q && q[0].slice(3); stClear(); ui.hv = 'nb'; render(); const a = [...document.querySelectorAll('.nbcard')].find(n => n.dataset.nbid === id); if (a) { a.scrollIntoView({block: 'center', behavior: rm()}); a.classList.add('hl'); setTimeout(() => a.classList.remove('hl'), 2200); } }
+  else if (act === 'c-besuch') { const q = stBoard().p[ui.sp], id = q && q[0].slice(3); stClear(); ui.hv = 'nb'; render(); const a = [...document.querySelectorAll('.nbcard')].find(n => n.dataset.nbid === id); if (a) { a.scrollIntoView({block: 'center', behavior: rm()}); a.classList.add('hl'); setTimeout(() => a.classList.remove('hl'), 2200); } }
 }
 // --- Leben auf den Wegen: Autos, Räder, Spaziergänger und Boote. Bei „Bewegung reduzieren“ stehen sie still
 let stSim = [], stRaf = 0, stLast = 0;
@@ -13154,7 +13411,7 @@ const stGehtA = (a, x, y) => { if (x < 0 || y < 0 || x >= STN || y >= STN) retur
 const stWohin = (a, x, y) => STDI.map((d, i) => i).filter(i => stGehtA(a, x + STDI[i][0], y + STDI[i][1]));
 const STSP = {s: 0.62, f: 0.36, w: 0.13, k: 0.2}, STOFF = {s: 14, f: 20, w: 5, k: 0};
 function stBeleb() { // so viele, wie die Wege hergeben; wer noch auf seinem Weg ist, bleibt
-  const n = {s: 0, f: 0, w: 0, k: 0}, F = {s: [], f: [], w: [], k: []}; Object.entries(S.st.t).forEach(([k, c]) => { const [x, y] = k.split(',').map(Number), r = stRd(c); if (r) n[r]++; if (stKa(c)) n.k++; Object.keys(F).forEach(a => { if ((a !== 'f' || r === 'f' || Object.keys(S.st.t).length > 6) && stGehtA(a, x, y) && stWohin(a, x, y).length) F[a].push([x, y]); }); });
+  const n = {s: 0, f: 0, w: 0, k: 0}, F = {s: [], f: [], w: [], k: []}; Object.entries(stBoard().t).forEach(([k, c]) => { const [x, y] = k.split(',').map(Number), r = stRd(c); if (r) n[r]++; if (stKa(c)) n.k++; Object.keys(F).forEach(a => { if ((a !== 'f' || r === 'f' || Object.keys(stBoard().t).length > 6) && stGehtA(a, x, y) && stWohin(a, x, y).length) F[a].push([x, y]); }); });
   const z = {s: Math.min(6, Math.ceil(n.s / 7)), f: Math.min(7, Math.ceil(n.f / 2.5) + (n.s > 5 ? 1 : 0)), w: Math.min(6, Math.ceil(n.w / 2.5)), k: n.k > 3 ? Math.min(3, Math.ceil(n.k / 9)) : 0};
   stSim = stSim.filter(v => (!vkIst(v) || stGehtA(v.a, ...vkZ(v))) && stGehtA(v.a, v.x, v.y) && stWohin(v.a, v.x, v.y).length && z[v.a]-- > 0 && (stGehtA(v.a, v.x + STDI[v.d][0], v.y + STDI[v.d][1]) || (v.d = stWohin(v.a, v.x, v.y)[0], v.t = 0, true)));
   Object.keys(z).forEach(a => { for (; z[a] > 0 && F[a].length; z[a]--) { if (a === 's' || a === 'f') { const v = vkNeu(a, F[a]); if (v) stSim.push(v); continue; } const p = F[a][Math.floor(Math.random() * F[a].length)], w = stWohin(a, ...p), d = w[Math.floor(Math.random() * w.length)]; stSim.push({a, x: p[0], y: p[1], d, o: d, t: Math.random() * 0.9, c: STCOL[Math.floor(Math.random() * STCOL.length)], v: STSP[a] * (0.85 + Math.random() * 0.3)}); } });
@@ -13184,7 +13441,7 @@ function vkNeu(a, F) { // ein freier Platz auf einem Abschnitt, sonst keiner
   return null;
 }
 function vkPlan() { // nach jeder Änderung an den Wegen
-  const s = STN + JSON.stringify(S.st.t); if (s === vkSig) return; vkSig = s; vkK = {};
+  const s = STN + JSON.stringify(stBoard().t); if (s === vkSig) return; vkSig = s; vkK = {};
   stSim.filter(vkIst).forEach(v => { const [x, y] = vkZ(v), A = vkFeld(v.x, v.y), B = vkFeld(x, y); if (!stWohin(v.a, x, y).includes(v.n)) v.n = vkWahl(v); v.fr = v.t < VKR && !A.g ? A.id : v.t > VKH && !B.g ? B.id : ''; });
 }
 function vkKreuzt(a, b, c, e) { // stören sich zwei Wege über ein Feld: a nach b und c nach e
@@ -14479,6 +14736,7 @@ function friendPlot(){
 }
 function friendPublish(s){
   if(!acCurrent(s)||!s.handle||AC.conflict||s.dirty)return;
+  cityPublish(s);
   const plot=friendPlot();
   if(s.plotKey===plot)return s.plotWrite || true;
   s.plotKey=plot;
@@ -14607,7 +14865,8 @@ async function friendAction(b){
       if(!/^[a-z][a-z0-9_]{2,19}$/.test(name)){toast('Nutze 3–20 Zeichen, beginnend mit a–z.');input?.focus();return;}
       const ref=F.doc(db,'handles',name);
       if(act==='claim'){
-        const plot=friendPlot();
+        cityPublish(s);
+  const plot=friendPlot();
         await F.runTransaction(db,async tx=>{
           if((await tx.get(ref)).exists())throw Error('taken');
           if(!acCurrent(s))throw Error('stale');
@@ -18902,6 +19161,7 @@ function fillSet(force) {
 
 function stateKey() { const p = phase(), c = calNow(); return p.k + (p.w ? p.w.i : '') + '|' + extraActive() + '|' + eveSoon() + '|' + today() + '|' + (c ? c.id : '') + '|' + jtKey() + (S.brk && brkLeft() < -1800 ? 'p' : ''); }
 function render() {
+  if(cityView?.data && (!stNow() || cityView.session!==AC.session))cityExit();
   accountPaint();
   paintInbox();
   if (kgIv) setTimeout(kgSync, 0);

@@ -6,7 +6,7 @@ function normFriendMoney(o) {
       typeof e.w === 'string' && typeof e.d === 'string').slice(0,40)};
 }
 const stCurrency = it => it?.night ? 'Freundschafts-Nachttaler' : 'Freundschaftstaler';
-const stBalance = it => S.friendMoney[it?.night ? 'night' : 'day'];
+const stBalance = it => cityWallet()[it?.night ? 'night' : 'day'];
 const stLack = (n,night) => 'Dir fehlen noch ' + tsd(n) + ' ' + stCurrency({night}) +
   '. Mit einer gemeinsamen ' + (night ? 'Nachtserie' : 'Lernserie') + ' verdient ihr beide welche.';
 function stBook(n,w,night=false) {

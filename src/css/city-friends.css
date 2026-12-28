@@ -56,3 +56,8 @@ html.gsfs:has(#ov:not([hidden]) .st-coin-info) :is(#toast,.friend-flash){visibil
 .gscard.fs:not(.so) .bals.st-wallet .bal{background:rgba(255,255,255,.96)}
 .st-friend [data-act="fr-city-invite"],.st-friend [data-act="fr-city-ask"]{width:100%;justify-content:center}
 .st-friend>div+div{padding-top:12px;border-top:1px solid var(--line)}
+
+.stbar .city-history{pointer-events:auto}
+.stbar .city-history svg{width:18px;height:18px}
+@media(max-width:850px){.stbar .city-history span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
+.st-ledger strong{overflow-wrap:anywhere}

@@ -2,6 +2,7 @@ function acCurrent(s) {
   return !!s && AC.session===s && AC.core.au.currentUser?.uid===s.uid && acSigned();
 }
 function acDisconnect() {
+  cityExit();
   if(visiting?.key.startsWith('user:'))g$('visit').close();
   const s=AC.session;
   if(s) { s.off.forEach(stop=>stop()); clearTimeout(s.work); }

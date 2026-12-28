@@ -33,6 +33,7 @@ function fillSet(force) {
 
 function stateKey() { const p = phase(), c = calNow(); return p.k + (p.w ? p.w.i : '') + '|' + extraActive() + '|' + eveSoon() + '|' + today() + '|' + (c ? c.id : '') + '|' + jtKey() + (S.brk && brkLeft() < -1800 ? 'p' : ''); }
 function render() {
+  if(cityView?.data && (!stNow() || cityView.session!==AC.session))cityExit();
   accountPaint();
   paintInbox();
   if (kgIv) setTimeout(kgSync, 0);

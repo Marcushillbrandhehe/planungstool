@@ -66,7 +66,7 @@ function stDown(e) {
   stNoCl = false; if (sdr) stStop(); if (!stNow() || e.button || !(e.target instanceof Element) || e.target.id !== 'stpad' || !document.getElementById('ov').hidden) return; const f = stZu(e.clientX, e.clientY), t = e.pointerType === 'touch', a = {id: e.pointerId, t, sx: e.clientX, sy: e.clientY, f, on: false}; if (ui.sck) { ui.sck = 0; stNeu(); }
   if (ui.sb) { if (!stIn(f)) return; sdr = Object.assign(a, {m: 'l', a: stInt(f), l: [stInt(f)]}); stLinZ(); return; }
   if (ui.sg) { sdr = Object.assign(a, {m: 'g', x: ui.sg.x, y: ui.sg.y}); return; }
-  if (t && !ui.fs) return; const i = t ? -1 : stHaus(e.clientX, e.clientY); if (i >= 0) { sdr = Object.assign(a, {m: 'h', i}); return; }
+  if (t && !ui.fs) return; const i = t ? -1 : stHaus(e.clientX, e.clientY); if (i >= 0 && !stIt(stBoard().p[i][0]).nb) { sdr = Object.assign(a, {m: 'h', i}); return; }
   const V = stVw(); if (V && (V.p.scrollWidth > V.p.clientWidth + 1 || V.p.scrollHeight > V.p.clientHeight + 1)) sdr = Object.assign(a, {m: 'p', p: V.p, sl: V.p.scrollLeft, st: V.p.scrollTop, h: []});
 }
 function stLinZ() {
@@ -75,7 +75,7 @@ function stLinZ() {
 }
 function stMv(e) {
   const d = sdr; if (!d) { if (stNow()) stHov(e); return; } if (e.pointerId !== d.id) return;
-  if (!d.on) { if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < (d.t ? 7 : 4)) return; d.on = true; if (!d.t || d.m !== 'p') document.body.classList.add('dragging'); if (d.m !== 'p') document.body.classList.add('indrag'); if (d.m === 'h') { const q = S.st.p[d.i]; stClear(); ui.sg = {id: q[0], x: q[1], y: q[2], r: q[3], c: q[4], i: d.i}; render(); document.body.classList.add('indrag'); d.x = q[1]; d.y = q[2]; } if (d.m === 'g' || d.m === 'h' || d.m === 'l') { d.cx = e.clientX; d.cy = e.clientY; stRand(); } }
+  if (!d.on) { if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < (d.t ? 7 : 4)) return; d.on = true; if (!d.t || d.m !== 'p') document.body.classList.add('dragging'); if (d.m !== 'p') document.body.classList.add('indrag'); if (d.m === 'h') { const q = stBoard().p[d.i]; stClear(); ui.sg = {id: q[0], x: q[1], y: q[2], r: q[3], c: q[4], i: d.i}; render(); document.body.classList.add('indrag'); d.x = q[1]; d.y = q[2]; } if (d.m === 'g' || d.m === 'h' || d.m === 'l') { d.cx = e.clientX; d.cy = e.clientY; stRand(); } }
   d.cx = e.clientX; d.cy = e.clientY; if (d.m === 'p') { const x = d.sx - d.cx, y = d.sy - d.cy, rot = inRotd(); d.p.scrollLeft = d.sl + (rot ? y : x); d.p.scrollTop = d.st - (rot ? x : -y); if (d.t) { const n = performance.now(); d.h.push([n, d.p.scrollLeft, d.p.scrollTop]); while (n - d.h[0][0] > 90) d.h.shift(); } return; } stZieh();
 }
 function stZieh() {
@@ -102,34 +102,28 @@ function stSetz(X, Y) { const g = ui.sg, [w, h] = stWh(stIt(g.id), g.r); g.x = M
 function stWahl(i, q) { const a = ui.sp, b = ui.sq; stClear(); if (i >= 0 && i !== a) ui.sp = i; else if (q && q !== b) ui.sq = q; render(); stFoc(); }
 let stHo = '';
 function stHov(e) { // Name unter der Maus
-  const pad = e.target instanceof Element && e.target.id === 'stpad' && e.pointerType === 'mouse', i = pad && !ui.sb && !ui.sg ? stHaus(e.clientX, e.clientY) : -1, w = document.querySelector('#gsstage .gsw:not(.gsold)'); let h = document.getElementById('sthov'); if (stHo === String(i) && (i < 0 || h)) return; stHo = String(i); if (pad) e.target.classList.toggle('hit', i >= 0); if (h) h.remove(); if (i < 0 || !w || !S.st.p[i]) return;
-  const q = S.st.p[i], it = stIt(q[0]), [a, b] = stWh(it, q[3]), X = (q[1] + a / 2) * 100, Y = (q[2] + b / 2) * 100; h = document.createElement('span'); h.id = 'sthov'; h.className = 'stlb tip'; h.style.setProperty('--ik', stIk()); h.setAttribute('aria-hidden', 'true'); h.textContent = stTitel(q[0]); h.style.setProperty('--x', gn(STO[0] + stX(X, Y))); h.style.setProperty('--y', gn(Math.max(26, STO[1] + stY(X, Y, stZ(q[0], stLv(q))) - 8))); w.appendChild(h);
+  const pad = e.target instanceof Element && e.target.id === 'stpad' && e.pointerType === 'mouse', i = pad && !ui.sb && !ui.sg ? stHaus(e.clientX, e.clientY) : -1, w = document.querySelector('#gsstage .gsw:not(.gsold)'); let h = document.getElementById('sthov'); if (stHo === String(i) && (i < 0 || h)) return; stHo = String(i); if (pad) e.target.classList.toggle('hit', i >= 0); if (h) h.remove(); if (i < 0 || !w || !stBoard().p[i]) return;
+  const q = stBoard().p[i], it = stIt(q[0]), [a, b] = stWh(it, q[3]), X = (q[1] + a / 2) * 100, Y = (q[2] + b / 2) * 100; h = document.createElement('span'); h.id = 'sthov'; h.className = 'stlb tip'; h.style.setProperty('--ik', stIk()); h.setAttribute('aria-hidden', 'true'); h.textContent = stTitel(q[0]); h.style.setProperty('--x', gn(STO[0] + stX(X, Y))); h.style.setProperty('--y', gn(Math.max(26, STO[1] + stY(X, Y, stZ(q[0], stLv(q))) - 8))); w.appendChild(h);
 }
-function stWas(x, y) { const i = stOcc(S.st.p)[x + ',' + y], c = stAt(x, y); return 'Feld ' + (x + 1) + ' zu ' + (y + 1) + ': ' + (i ? stTitel(S.st.p[i - 1][0]) : c ? (stRd(c) && stKa(c) ? 'Brücke' : STM[stRd(c) || 'k'].n) : 'frei'); }
+function stWas(x, y) { const i = stOcc(stBoard().p)[x + ',' + y], c = stAt(x, y); return 'Feld ' + (x + 1) + ' zu ' + (y + 1) + ': ' + (i ? stTitel(stBoard().p[i - 1][0]) : c ? (stRd(c) && stKa(c) ? 'Brücke' : STM[stRd(c) || 'k'].n) : 'frei'); }
 function stKeyd(e) {
   if (!stNow() || e.altKey || e.ctrlKey || e.metaKey || sdr || !document.getElementById('ov').hidden) return; const on = e.target && e.target.id === 'stpad', D = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
   if ((e.key === 'r' || e.key === 'R') && (ui.sg || ui.sp >= 0) && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); const a = document.activeElement, s = a && a.dataset.act ? '[data-act="' + a.dataset.act + '"]' + (a.dataset.it ? '[data-it="' + a.dataset.it + '"]' : '') : ''; stRot(); if (on) stFoc(); else if (s) inFoc(s); return; }
   if (!on) return;
-  if (D) { e.preventDefault(); if (ui.sg) { const g = ui.sg, [w, h] = stWh(stIt(g.id), g.r); g.x = Math.max(0, Math.min(STN - w, g.x + D[0])); g.y = Math.max(0, Math.min(STN - h, g.y + D[1])); render(); stFoc(); stSag(stOkG(g) ? 'Feld ' + (g.x + 1) + ' zu ' + (g.y + 1) + ', frei' : 'Hier ist kein Platz'); return; } const h = S.st.p.find(q => q[0] === 'hof'), c = ui.sc || [h[1], h[2]]; ui.sc = ui.sck ? [Math.max(0, Math.min(STN - 1, c[0] + D[0])), Math.max(0, Math.min(STN - 1, c[1] + D[1]))] : c; ui.sck = 1; stNeu(); stSag(stWas(...ui.sc)); return; }
-  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (ui.sg) { stBuild(); return; } if (!ui.sck || !ui.sc) return; if (ui.sb) { stBauWeg(ui.sb, [ui.sc]); return; } const i = stOcc(S.st.p)[ui.sc.join()]; if (i) stWahl(i - 1, ''); else if (stAt(...ui.sc)) stWahl(-1, ui.sc.join()); else if (stAny()) stOff(); return; }
+  if (D) { e.preventDefault(); if (ui.sg) { const g = ui.sg, [w, h] = stWh(stIt(g.id), g.r); g.x = Math.max(0, Math.min(STN - w, g.x + D[0])); g.y = Math.max(0, Math.min(STN - h, g.y + D[1])); render(); stFoc(); stSag(stOkG(g) ? 'Feld ' + (g.x + 1) + ' zu ' + (g.y + 1) + ', frei' : 'Hier ist kein Platz'); return; } const h = stBoard().p.find(q => q[0] === 'hof'), c = ui.sc || [h[1], h[2]]; ui.sc = ui.sck ? [Math.max(0, Math.min(STN - 1, c[0] + D[0])), Math.max(0, Math.min(STN - 1, c[1] + D[1]))] : c; ui.sck = 1; stNeu(); stSag(stWas(...ui.sc)); return; }
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (ui.sg) { stBuild(); return; } if (!ui.sck || !ui.sc) return; if (ui.sb) { stBauWeg(ui.sb, [ui.sc]); return; } const i = stOcc(stBoard().p)[ui.sc.join()]; if (i) stWahl(i - 1, ''); else if (stAt(...ui.sc)) stWahl(-1, ui.sc.join()); else if (stAny()) stOff(); return; }
   if ((e.key === 'Delete' || e.key === 'Backspace') && ui.sp >= 0) { e.preventDefault(); stAway(ui.sp); }
 }
 function stAct(act, b, e) {
   const it = b.dataset.it;
-  if(act==='c-visit-zoom'){
-    const box=document.querySelector('.st-visit');if(!box)return;
-    const zoom=box.classList.toggle('zoom');b.setAttribute('aria-pressed',String(zoom));
-    b.textContent=zoom?'Übersicht':'Vergrößern';
-    if(zoom)box.querySelector('text[font-size="11"]')?.scrollIntoView({block:'center',inline:'center'});
-    return;
-  }
-  if (act === 'c-taler-info') stTalerInfo(b.dataset.night==='1'); else if (act === 'c-wallet') stWalletDialog(); else if (act === 'c-go') stGo(); else if (act === 'c-out' || act === 'c-heim') stOut(); else if (act === 'c-name') stNameDlg(); else if (act === 'c-zoom') stZoom(); else if (act === 'c-off') stOff(); else if (act === 'c-build') stBuild(); else if (act === 'c-tile') stTile(it); else if (act === 'c-more') stTile(it);
+  if(act==='c-history')return cityHistory();
+  if (act === 'c-taler-info') stTalerInfo(b.dataset.night==='1'); else if (act === 'c-wallet') cityHistory(); else if (act === 'c-go') stGo(); else if (act === 'c-out' || act === 'c-heim') stOut(); else if (act === 'c-name') stNameDlg(); else if (act === 'c-zoom') stZoom(); else if (act === 'c-off') stOff(); else if (act === 'c-build') stBuild(); else if (act === 'c-tile') stTile(it); else if (act === 'c-more') stTile(it);
   else if (act === 'c-tab') { if (b.dataset.t !== ui.sk) ui.ntDay = false; ui.sk = b.dataset.t; stClear(); render(); inFoc('.intabs [data-t="' + ui.sk + '"]'); }
   else if (act === 'c-rot') { stRot(); inFoc('[data-act=c-rot]'); } else if (act === 'c-move') stMove(ui.sp); else if (act === 'c-away') stAway(ui.sp);
-  else if (act === 'c-col') { const c = +b.dataset.c, q = ui.sg || S.st.p[ui.sp]; if (!q) return; if (ui.sg) q.c = c; else { q[4] = c; save(); } render(); inFoc('.indot[data-c="' + c + '"]'); }
+  else if (act === 'c-col') { const c = +b.dataset.c, q = ui.sg || stBoard().p[ui.sp]; if (!q) return; if (ui.sg) q.c = c; else if(cityShared())return citySend('move',q,q[1],q[2],q[3],c); else { q[4] = c; save(); } render(); inFoc('.indot[data-c="' + c + '"]'); }
   else if (act === 'c-weiter') { stClear(); ui.sk = 'weg'; ui.sb = it; if (stEng()) ui.sz = true; render(); stFoc(); } else if (act === 'c-wegf') { const l = [ui.sq.split(',').map(Number)]; stClear(); stBauWeg('x', l); }
   else if (act === 'c-up') stBesser(); else if (act === 'c-mood') stMoodDlg(); else if (act === 'c-erf') erDlg(); else if (act === 'c-tset') erSetz(it); else if (act === 'c-eri') erInfo(); else if (act === 'c-parl') paDlg(); else if (act === 'c-parlk') paBesser(); else if (act === 'c-parlb') paBau(it); else if (act === 'c-land') stLandDlg(); else if (act === 'c-landk') stLand();
   else if (act === 'c-mtab' && it === 'rat') paDlg(); else if (act === 'c-mtab') { closeDlg(); if (b.dataset.t !== ui.sk) ui.ntDay = false; stClear(); ui.sk = b.dataset.t; render(); paHol(it); }
   else if (act === 'c-fw') { stClear(); fwPlay(b.dataset.f); }
-  else if (act === 'c-besuch') { const q = S.st.p[ui.sp], id = q && q[0].slice(3); stClear(); ui.hv = 'nb'; render(); const a = [...document.querySelectorAll('.nbcard')].find(n => n.dataset.nbid === id); if (a) { a.scrollIntoView({block: 'center', behavior: rm()}); a.classList.add('hl'); setTimeout(() => a.classList.remove('hl'), 2200); } }
+  else if (act === 'c-besuch') { const q = stBoard().p[ui.sp], id = q && q[0].slice(3); stClear(); ui.hv = 'nb'; render(); const a = [...document.querySelectorAll('.nbcard')].find(n => n.dataset.nbid === id); if (a) { a.scrollIntoView({block: 'center', behavior: rm()}); a.classList.add('hl'); setTimeout(() => a.classList.remove('hl'), 2200); } }
 }

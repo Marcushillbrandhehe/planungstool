@@ -1,7 +1,7 @@
 // Pro Freund gibt es zwei unabhängige Richtungen. Eine Zusage gilt nur für die
 // konkrete Anfrage oder Einladung. Auf der Leitung stehen keine Empfängernamen.
 const STGUESTS=32;
-const stLimit = () => STNX + 2*(S.st.districts||0);
+const stLimit = () => STNX + 2*(stBoard().districts||0);
 const stGuests = () => (S.st.links||[]).filter(x=>x.type==='yes');
 const stResidents = () => stGuests().map(x=>(x.owner===AC.session?.uid && AC.session?.pics?.get(x.peer)) ||
   {id:'user:'+x.peer,n:x.name,own:[],wall:'weiss',roof:'rot',vz:[],vp:[]});
@@ -58,16 +58,16 @@ function stFriendRow(nb) {
   const mine=stLink(nb.peer,true), host=stLink(nb.peer,false), remote=nb.town;
   const reply=mine && mine.id===remote.reply ? remote.type : '';
   const btn=(act,t,pri=false)=>'<button type="button" class="btn '+(pri?'pri':'ghost')+'" data-act="fr-city-'+act+'" data-peer="'+esc(nb.peer)+'">'+t+'</button>';
-  const share='<small>Nach dem Einzug teilst du den Stadtplan ohne Mitgliedernamen mit deinen bestätigten Freunden.</small>';
+  const share='<small>Mitglieder sehen die Bauchronik und bauen gemeinsam mit deinen Freundschaftstalern. Nur du verwaltest die Mitgliedschaften.</small>';
   let home,away;
   if(stIncoming(nb))home='<div class="st-ask"><b>'+esc(nb.n)+' möchte in deine Stadt ziehen</b>'+share+btn('yes','Annehmen',true)+btn('no','Ablehnen')+'</div>';
   else if(host?.type==='yes')home='<div><b>In deiner Stadt ✓</b>'+btn('home','Zum Grundstück')+btn('remove','Ausziehen lassen')+'</div>';
   else if(host?.type==='invite')home='<div><b>In deine Stadt eingeladen</b>'+btn('withdraw','Einladung zurückziehen')+'</div>';
   else home='<div><b>Deine Stadt · '+esc(S.st.n)+'</b>'+
     (stReserved()>=STGUESTS?'<small>Alle Wohnplätze sind belegt.</small>':btn('invite','In meine Stadt einladen',true)+share)+'</div>';
-  if(stInvited(nb))away='<div class="st-ask"><b>'+esc(nb.n)+' lädt dich in die Stadt ein</b><small>Wenn du annimmst, bekommt dein Grundstück dort einen Platz. Deine eigene Stadt bleibt erhalten.</small>'+btn('join','Annehmen',true)+btn('pass','Ablehnen')+'</div>';
+  if(stInvited(nb))away='<div class="st-ask"><b>'+esc(nb.n)+' lädt dich in die Stadt ein</b><small>Ihr teilt die Stadtkasse und seht, wer was baut. Deine eigene Stadt bleibt erhalten.</small>'+btn('join','Annehmen',true)+btn('pass','Ablehnen')+'</div>';
   else {
-    const status=reply==='yes'?'<span>Du bist Mitglied ✓</span>'+btn('visit','Stadt ansehen',true)+btn('cancel','Austreten'):
+    const status=reply==='yes'?'<span>Du bist Mitglied ✓</span>'+btn('visit','Gemeinsam bauen',true)+btn('cancel','Austreten'):
       mine && mine.type!=='pass' && !reply?(mine.type==='join'?'<small>Angenommen · Dein Platz erscheint, sobald '+esc(nb.n)+' PlayDo synchronisiert.</small>'+btn('cancel','Beitritt zurückziehen'):'<span>Beitritt angefragt</span>'+btn('cancel','Zurückziehen')):
       (reply==='no'?'<span>Anfrage abgelehnt</span>':'')+btn('ask','Stadtbeitritt anfragen');
     away='<div><b>Stadt von '+esc(nb.n)+'</b>'+status+'</div>';
@@ -119,7 +119,7 @@ function stAdmit(row) {
   if(stGuests().length>=STGUESTS)return false;
   const before=row.type;
   row.type='yes';
-  try{stSettle(row.peer);stSync();return true;}
+  try{cityOwn(()=>{stSettle(row.peer);stSync();});return true;}
   catch(e){row.type=before;if(e.message==='full')return false;throw e;}
 }
 async function stReceive(s,nb,raw) {
@@ -153,7 +153,7 @@ async function stReceive(s,nb,raw) {
     if(changed)save();
   }
   if(state.type==='yes' && mine?.id===state.reply){
-    state.plan=raw.plan;
+
     if(nb.liveUpdate && prev?.reply!==state.reply)friendFlash(s,'friends','Willkommen in der Stadt!',nb.n+' hat deinen Beitritt bestätigt.');
   }
   if(nb.liveUpdate && stInvited(nb) && prev?.invite!==state.invite)friendFlash(s,'request','Einladung in die Stadt',nb.n+' lädt dich ein.');
@@ -174,11 +174,11 @@ async function stFriendAction(s,b,act) {
   const peer=b.dataset.peer,nb=s.pics.get(peer);
   if(!confirmedPeer(s,peer)||!nb?.town)return;
   if(act==='visit'){
-    if(nb.town.type==='yes' && nb.town.reply===stLink(peer,true)?.id)stVisit(nb);
+    if(nb.town.type==='yes' && nb.town.reply===stLink(peer,true)?.id)await cityOpen(peer,nb.town.reply);
     return;
   }
   if(act==='home'){
-    stGo();ui.sp=S.st.p.findIndex(e=>e[0]==='nb:user:'+peer);ui.szf=1;render();return;
+    return cityOpen(s.uid,null,peer);
   }
   if(!s.handle || AC.conflict || !navigator.onLine)return toast('Bitte prüfe deine Verbindung und Kontosynchronisierung.');
   const tag=await pokeTag(s.uid,peer,'town','v1');
@@ -211,6 +211,8 @@ async function stFriendAction(s,b,act) {
     if(!mine)return;
     const joined=nb.town.type==='yes' && nb.town.reply===mine.id;
     if(joined && !confirm('Die Stadt von '+nb.n+' verlassen?'))return;
+    if(joined)await cityLeave(s,peer,mine.id);
+    if(!acCurrent(s))return;
     replace(mine);message=joined?'Stadt verlassen':'Beitritt zurückgezogen';
   } else if(act==='yes'||act==='no'){
     if(!stIncoming(nb))return;
@@ -221,7 +223,7 @@ async function stFriendAction(s,b,act) {
     }else message='Anfrage abgelehnt';
   } else if(act==='remove' && host?.type==='yes'){
     if(!confirm(nb.n+' aus deiner Stadt entfernen? Die Fläche bleibt erhalten.'))return;
-    host.type='no';stSync();message='Aus der Stadt entfernt';
+    host.type='no';cityOwn(stSync);message='Aus der Stadt entfernt';
   } else return;
   save();render();
   const ok=await acFlush(s);

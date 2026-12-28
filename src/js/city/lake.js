@@ -95,7 +95,7 @@ function seeNeu(o, i, da, v) { // da: sitzt schon dort, v: Passant vom Fußweg
   if (da) { n.ph = 'w'; n.t = 0; n.d = seeZu(2, 9); } else { n.ph = 'k'; n.L = seeWeg(a, v ? v.p : g.p); n.j = 0; n.u = 0; n.bl = v ? 0 : 1; } o.A.push(n); return n;
 }
 function seeKick() { // nach jedem Zeichnen: wer schon da war, angelt weiter
-  const alt = seeL; seeL = {}; const L = S.st.p.map((e, i) => ({e, i})).filter(o => o.e[0] === 'see').slice(0, 3); if (!L.length || gsCalm()) return;
+  const alt = seeL; seeL = {}; const L = stBoard().p.map((e, i) => ({e, i})).filter(o => o.e[0] === 'see').slice(0, 3); if (!L.length || gsCalm()) return;
   L.forEach(({e, i}) => {
     const g = document.querySelector('#gsstage .gsw:not(.gsold) .st-ob .sto[data-i="' + i + '"] .stang'); if (!g) return; const q = stQ.q, l = stLv(e), k = [e[1], e[2], e[3], l, q.win, q.lit].join(), T = seeTor(e), o = alt[k] || {A: [], w: 0};
     Object.assign(o, {e, g, q, T, tk: JSON.stringify(T), pl: seePl(l, q), K: stKit(q, e[3])}); if (!alt[k]) { const n = o.pl.length; for (let j = 0; j < Math.max(1, n - 1); j++) seeNeu(o, j, true); o.bo = l && !q.win && !q.lit ? {a: SEEBO, c: '#c1662c', h: '#eab98f', ph: 'w', t: 0, d: 5, k: 0, r: 1e9} : null; o.w = 2; }

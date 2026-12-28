@@ -19,7 +19,7 @@ let heL = {};
 const heKr = o => (o.e[3] & 1 ? [o.e[1] * 100 + HEP[1], o.e[2] * 100 + HEP[0], 0] : [o.e[1] * 100 + HEP[0], o.e[2] * 100 + HEP[1], Math.PI / 2]); // Landeplatz auf der Karte und Richtung beim Parken
 // Wer Hilfe braucht, sitzt auf einem Feld ohne Gebäude, das von vorn gut zu sehen ist, am liebsten an einem Weg
 function heZiel(o) {
-  const occ = stOcc(S.st.p), zu = (x, y) => !!occ[x + ',' + y], P = heKr(o), L = []; let sum = 0;
+  const occ = stOcc(stBoard().p), zu = (x, y) => !!occ[x + ',' + y], P = heKr(o), L = []; let sum = 0;
   for (let y = 0; y < STN; y++) for (let x = 0; x < STN; x++) {
     const c = stAt(x, y), r = stRd(c), d = Math.hypot(x * 100 + 50 - P[0], y * 100 + 50 - P[1]); if (zu(x, y) || stKa(c) || d < 200 || (o.z && o.z.x === x && o.z.y === y)) continue;
     const v = zu(x + 1, y + 1) ? 0.05 : zu(x + 1, y) || zu(x, y + 1) ? 0.5 : zu(x + 2, y + 2) ? 0.7 : 1, g = v * v * (d < 1100 ? 3 : 1) * ({f: 5, w: 4, s: 0.5}[r] || 1); sum += g; L.push({x, y, r, g});
@@ -36,11 +36,11 @@ const heBlase = (t, c) => { const w = t.length * 6.1 + 12; return '<g class="hl-
 const heG = p => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); p.appendChild(g); return g; };
 function heKick() { // nach jedem Zeichnen: wer unterwegs ist, fliegt weiter
   const alt = heL; heL = {}; const lu = stLay('st-lu'), tr = stLay('st-tr'); if (gsCalm() || !lu || !tr) return; lu.textContent = '';
-  S.st.p.map((e, i) => ({e, i})).filter(o => o.e[0] === 'klinik').slice(0, 2).forEach(({e, i}, nr) => {
+  stBoard().p.map((e, i) => ({e, i})).filter(o => o.e[0] === 'klinik').slice(0, 2).forEach(({e, i}, nr) => {
     const g = document.querySelector('#gsstage .gsw:not(.gsold) .st-ob .sto[data-i="' + i + '"] .klh'); if (!g) return; const k = e.slice(0, 4).join(), q = stQ.q, o = alt[k] || {ph: 'ruhe', t: 0, d: nr ? seeZu(14, 22) : seeZu(3, 5)}; Object.assign(o, {e, g, q, l: stLv(e), K: stKit(q, 0), bk: ''});
     if (!alt[k]) { const P = heKr(o); Object.assign(o, {x: P[0], y: P[1], h: HEP[2], w: P[2], s: 0, p: 0}); }
     // Wurde das Feld inzwischen bebaut, fliegt er ohne jemanden zurück
-    if (o.z && o.z.da && (o.z.x >= STN || o.z.y >= STN || stOcc(S.st.p)[o.z.x + ',' + o.z.y])) { o.z.da = false; if (['hin', 'runter', 'ab', 'halt'].includes(o.ph)) hePh(o, 'heim'); }
+    if (o.z && o.z.da && (o.z.x >= STN || o.z.y >= STN || stOcc(stBoard().p)[o.z.x + ',' + o.z.y])) { o.z.da = false; if (['hin', 'runter', 'ab', 'halt'].includes(o.ph)) hePh(o, 'heim'); }
     o.sh = heG(tr); o.sh.innerHTML = gE(0, 0, 15, 7, '#1d2a20', gO(0.2)); o.pa = heG(tr); o.el = heG(lu); o.bu = heG(lu); o.pk = null; heL[k] = o; heMal(o);
   });
 }

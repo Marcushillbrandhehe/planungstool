@@ -253,8 +253,8 @@ const stDefs = () => '<defs><radialGradient id="hg-stg"><stop offset="0" stop-co
 // --- Die Stadt als Hintergrund des Grundstücks: was auf der Karte hinter und neben dem Grundstück e steht, sieht man über dem Zaun.
 // d ist die Entfernung in Feldern. Weiter weg wird alles kleiner und rückt nach oben und zur Mitte
 const stUmT = d => 1 / (1 + 0.14 * d), stUmX = (e, x, d) => 400 + (x - e[1] - 1) * 112 * stUmT(d), stUmY = d => 264 + 42 * stUmT(d);
-const stUmK = () => JSON.stringify([S.st.p, S.st.t, stResidents().map(n => [n.id, n.own, n.wall, n.roof])]);
-const stHofE = () => S.st.p.find(e => e[0] === 'hof');
+const stUmK = () => JSON.stringify([stBoard().p, stBoard().t, cityResidents().map(n => [n.id, n.own, n.wall, n.roof])]);
+const stHofE = () => stBoard().p.find(e => e[0] === 'hof');
 let stUmM = {};
 function stUm(q, e) {
   if (!e) return ''; stMass(); const key = q.k + q.se + e.slice(0, 4) + stUmK(); if (stUmM[key]) return stUmM[key];
@@ -265,7 +265,7 @@ function stUm(q, e) {
     for (let y = 0; y < y0; y++) for (let x = 0; x < STN; x++) { const [a, b] = um([x, y]), c = stAt(a, b), r = stRd(c), M = art => { const m = stLang(stMask(a, b, art)); return g ? [m[1], m[0], m[3], m[2]] : m; }, arm = (z, h, m) => { if (m[0] || m[2]) F[z] += feld(m[0] ? x : x + 0.5 - h, m[2] ? x + 1 : x + 0.5 + h, y + 0.5 - h, y + 0.5 + h); if (m[1] || m[3]) F[z] += feld(x + 0.5 - h, x + 0.5 + h, m[1] ? y : y + 0.5 - h, m[3] ? y + 1 : y + 0.5 + h); }; if (stKa(c)) arm('k', 0.36, M('k')); if (r) arm(r, r === 'w' ? 0.15 : 0.32, M(r)); }
     wege = (F.k ? gP(F.k, W ? '#b4d4e3' : '#6bb3d0') : '') + (F.w ? gP(F.w, W ? '#d8d3c8' : '#dccda6') : '') + (F.f ? gP(F.f, W ? '#b4695e' : '#bb5a4b') : '') + (F.s ? gP(F.s, W ? '#7d8794' : '#7c8492') : '');
   }
-  const L = S.st.p.filter(o => o[0] !== e[0]).map(p => { const o = p.slice(), it = stIt(o[0]), [w, h] = um(stWh(it, o[3])); [o[1], o[2]] = um([o[1], o[2]]); o[3] = g ? o[3] ^ 1 : o[3]; return {o, it, w, h, d: Math.max(0, y0 - o[2] - h), da: o[2] < y0 + 2}; }).filter(l => l.da).sort((a, b) => b.d - a.d || Math.abs(b.o[1] - e[1]) - Math.abs(a.o[1] - e[1]));
+  const L = stBoard().p.filter(o => o[0] !== e[0]).map(p => { const o = p.slice(), it = stIt(o[0]), [w, h] = um(stWh(it, o[3])); [o[1], o[2]] = um([o[1], o[2]]); o[3] = g ? o[3] ^ 1 : o[3]; return {o, it, w, h, d: Math.max(0, y0 - o[2] - h), da: o[2] < y0 + 2}; }).filter(l => l.da).sort((a, b) => b.d - a.d || Math.abs(b.o[1] - e[1]) - Math.abs(a.o[1] - e[1]));
   L.forEach(l => {
     const {o, it, w, h, d} = l, m = 1.8 * stUmT(d), x = stUmX(e, o[1] + w / 2, d), y = stUmY(d); if (x < -560 || x > 1360) return; let b = '';
     if (it.hof) { const n = stP(o), N = gsCtx({own: n.own || {}, wall: (PAINT.wall.find(c => c[0] === n.wall) || PAINT.wall[0])[0], roof: (PAINT.roof.find(c => c[0] === n.roof) || PAINT.roof[0])[0], st: n.st}, 'day', q.se, {who: 'x'}); N.lit = false; b = '<g transform="scale(.13) translate(-400 -345)">' + T(stFarb(['castle', 'mill', 'tree', 'treeh', 'bird', 'owl', 'tower', 'fund', 'walls', 'win', 'door', 'roof', 'solar', 'dormer', 'chim', 'boxes', 'hedge'].filter(id => N.o(id)).map(id => GPART[id](N)).join(''), N, Q.lit)) + '</g>'; }

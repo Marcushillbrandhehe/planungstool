@@ -19,7 +19,7 @@ const stGehtA = (a, x, y) => { if (x < 0 || y < 0 || x >= STN || y >= STN) retur
 const stWohin = (a, x, y) => STDI.map((d, i) => i).filter(i => stGehtA(a, x + STDI[i][0], y + STDI[i][1]));
 const STSP = {s: 0.62, f: 0.36, w: 0.13, k: 0.2}, STOFF = {s: 14, f: 20, w: 5, k: 0};
 function stBeleb() { // so viele, wie die Wege hergeben; wer noch auf seinem Weg ist, bleibt
-  const n = {s: 0, f: 0, w: 0, k: 0}, F = {s: [], f: [], w: [], k: []}; Object.entries(S.st.t).forEach(([k, c]) => { const [x, y] = k.split(',').map(Number), r = stRd(c); if (r) n[r]++; if (stKa(c)) n.k++; Object.keys(F).forEach(a => { if ((a !== 'f' || r === 'f' || Object.keys(S.st.t).length > 6) && stGehtA(a, x, y) && stWohin(a, x, y).length) F[a].push([x, y]); }); });
+  const n = {s: 0, f: 0, w: 0, k: 0}, F = {s: [], f: [], w: [], k: []}; Object.entries(stBoard().t).forEach(([k, c]) => { const [x, y] = k.split(',').map(Number), r = stRd(c); if (r) n[r]++; if (stKa(c)) n.k++; Object.keys(F).forEach(a => { if ((a !== 'f' || r === 'f' || Object.keys(stBoard().t).length > 6) && stGehtA(a, x, y) && stWohin(a, x, y).length) F[a].push([x, y]); }); });
   const z = {s: Math.min(6, Math.ceil(n.s / 7)), f: Math.min(7, Math.ceil(n.f / 2.5) + (n.s > 5 ? 1 : 0)), w: Math.min(6, Math.ceil(n.w / 2.5)), k: n.k > 3 ? Math.min(3, Math.ceil(n.k / 9)) : 0};
   stSim = stSim.filter(v => (!vkIst(v) || stGehtA(v.a, ...vkZ(v))) && stGehtA(v.a, v.x, v.y) && stWohin(v.a, v.x, v.y).length && z[v.a]-- > 0 && (stGehtA(v.a, v.x + STDI[v.d][0], v.y + STDI[v.d][1]) || (v.d = stWohin(v.a, v.x, v.y)[0], v.t = 0, true)));
   Object.keys(z).forEach(a => { for (; z[a] > 0 && F[a].length; z[a]--) { if (a === 's' || a === 'f') { const v = vkNeu(a, F[a]); if (v) stSim.push(v); continue; } const p = F[a][Math.floor(Math.random() * F[a].length)], w = stWohin(a, ...p), d = w[Math.floor(Math.random() * w.length)]; stSim.push({a, x: p[0], y: p[1], d, o: d, t: Math.random() * 0.9, c: STCOL[Math.floor(Math.random() * STCOL.length)], v: STSP[a] * (0.85 + Math.random() * 0.3)}); } });
@@ -49,7 +49,7 @@ function vkNeu(a, F) { // ein freier Platz auf einem Abschnitt, sonst keiner
   return null;
 }
 function vkPlan() { // nach jeder Änderung an den Wegen
-  const s = STN + JSON.stringify(S.st.t); if (s === vkSig) return; vkSig = s; vkK = {};
+  const s = STN + JSON.stringify(stBoard().t); if (s === vkSig) return; vkSig = s; vkK = {};
   stSim.filter(vkIst).forEach(v => { const [x, y] = vkZ(v), A = vkFeld(v.x, v.y), B = vkFeld(x, y); if (!stWohin(v.a, x, y).includes(v.n)) v.n = vkWahl(v); v.fr = v.t < VKR && !A.g ? A.id : v.t > VKH && !B.g ? B.id : ''; });
 }
 function vkKreuzt(a, b, c, e) { // stören sich zwei Wege über ein Feld: a nach b und c nach e

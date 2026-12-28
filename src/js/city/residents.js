@@ -83,7 +83,7 @@ const LBMX = 16; // so viele Szenen bewegen sich höchstens zugleich, je Art dre
 let lbK = [], lbAk = 0, lbSi = 0, lbMi = 0.033, lbMx = LBMX, lbKo = 0.033, lbRu = 0, lbNu = false; // lbKo: so lange dauert ein Bild, in dem sich die Szenen ändern. Ist das zu viel, laufen nur noch die lbMx in der Mitte
 function lbKick() { // nach jedem Zeichnen: wer schon da war, macht weiter
   const alt = Object.assign({}, ...lbK.filter(c => c.o).map(c => ({[c.k]: c.o}))); lbK = []; lbL = {}; if (gsCalm()) return; const q = stQ.q;
-  S.st.p.forEach((e, i) => { if (!LB[e[0]]) return; const g = document.querySelector('#gsstage .gsw:not(.gsold) .st-ob .sto[data-i="' + i + '"] .lbg'), l = stLv(e), k = [...e.slice(0, 5), l, q.k, q.se].join(); if (g) lbK.push({k, e, g, l, o: alt[k], zu: true}); });
+  stBoard().p.forEach((e, i) => { if (!LB[e[0]]) return; const g = document.querySelector('#gsstage .gsw:not(.gsold) .st-ob .sto[data-i="' + i + '"] .lbg'), l = stLv(e), k = [...e.slice(0, 5), l, q.k, q.se].join(); if (g) lbK.push({k, e, g, l, o: alt[k], zu: true}); });
   lbSicht(99);
 }
 function lbSicht(neu) { // was ist im Bild? Höchstens so viele neue Szenen auf einmal

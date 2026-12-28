@@ -6,6 +6,7 @@ function friendPlot(){
 }
 function friendPublish(s){
   if(!acCurrent(s)||!s.handle||AC.conflict||s.dirty)return;
+  cityPublish(s);
   const plot=friendPlot();
   if(s.plotKey===plot)return s.plotWrite || true;
   s.plotKey=plot;
@@ -134,7 +135,8 @@ async function friendAction(b){
       if(!/^[a-z][a-z0-9_]{2,19}$/.test(name)){toast('Nutze 3–20 Zeichen, beginnend mit a–z.');input?.focus();return;}
       const ref=F.doc(db,'handles',name);
       if(act==='claim'){
-        const plot=friendPlot();
+        cityPublish(s);
+  const plot=friendPlot();
         await F.runTransaction(db,async tx=>{
           if((await tx.get(ref)).exists())throw Error('taken');
           if(!acCurrent(s))throw Error('stale');

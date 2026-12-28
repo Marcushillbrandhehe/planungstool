@@ -17,7 +17,7 @@ function stMiniTech(it,K,r) {
 // Hinflug mit Nutzlast, Übergabe, Rückflug ohne Paket. Kein zusätzlicher Timer.
 function stFlights(skip=-1) {
   if(gsCalm())return '';
-  const sites=S.st.p.filter((e,i)=>i!==skip), ports=sites.filter(e=>e[0]==='t31');
+  const sites=stBoard().p.filter((e,i)=>i!==skip), ports=sites.filter(e=>e[0]==='t31');
   if(!ports.length)return '';
   const targets=sites.filter(e=>stIt(e[0]).hof || ['wohnen','stadt','nacht'].includes(stIt(e[0]).g));
   const point=e=>{

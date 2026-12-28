@@ -78,6 +78,42 @@ service cloud.firestore {
         && request.resource.data.plot is string && request.resource.data.plot.size() <= 20000;
       allow delete: if owner(uid);
     }
+    // Stadtplan und Stadtkasse sind vom privaten Spielstand getrennt.
+    match /cities/{host} {
+      function resident() {
+        return member() && request.auth.uid in resource.data.members
+          && !(request.auth.uid in resource.data.left)
+          && (friends(host,request.auth.uid) || friends(request.auth.uid,host));
+      }
+      function snapshot(d) {
+        return d.keys().hasOnly(['base','members','ops','left','version','at'])
+          && d.base is string && d.base.size() < 450000
+          && d.members is map && d.members.size() <= 32
+          && d.left is map && d.ops == [] && d.version is int && d.at == request.time;
+      }
+      function append(d) {
+        let n = resource.data.ops.size();
+        let op = d.ops[n];
+        return d.diff(resource.data).affectedKeys().hasOnly(['ops','version','at'])
+          && n < 800 && d.ops == resource.data.ops.concat([op])
+          && op.keys().hasOnly(['uid','cmd','time'])
+          && op.uid == request.auth.uid && op.time is int
+          && op.cmd is string && op.cmd.size() <= 800
+          && d.version == resource.data.version + 1 && d.at == request.time;
+      }
+      function leave(d) {
+        return d.diff(resource.data).affectedKeys().hasOnly(['left','version','at'])
+          && d.left.diff(resource.data.left).affectedKeys().hasOnly([request.auth.uid])
+          && d.left[request.auth.uid] == true
+          && d.version == resource.data.version + 1 && d.at == request.time;
+      }
+      allow get: if owner(host) || resident();
+      allow create: if owner(host) && snapshot(request.resource.data) && request.resource.data.version == 1;
+      allow update: if (owner(host) && snapshot(request.resource.data)
+          && request.resource.data.version == resource.data.version + 1)
+        || (resident() && (leave(request.resource.data) || append(request.resource.data)));
+      allow delete: if owner(host);
+    }
     function connected(uid) {
       return request.auth != null
         && request.auth.token.firebase.sign_in_provider == 'anonymous'

@@ -8,7 +8,7 @@ function acDeleteModal() {
   const control=(provider,label)=>'<button type="button" class="btn ac-danger" data-act="acdeleteconfirm" data-provider="'+provider+'" disabled>'+label+'</button>';
   dlg('<section class="acctmodal ac-delete" data-acmode="delete">'+
     '<header class="accttitle"><span class="acctmark" aria-hidden="true">'+LI('<path d="M3 6h18M9 6V3h6v3m4 0-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6m5 4v7m4-7v7"/>')+'</span><h2 id="dlg-h">Konto löschen?</h2><p class="mute">'+esc(user.email||'Dein PlayDo-Konto')+'</p></header>'+
-    '<p>Du löschst dein PlayDo-Konto mit allen Aufgaben, Protokollen, Talern und deinem Grundstück. Dein Benutzername, deine Freundschaften und Anfragen sowie alle Freigaben und API-Zugänge werden entfernt.</p>'+
+    '<p>Du löschst dein PlayDo-Konto mit allen Aufgaben, Protokollen, Talern und deinem Grundstück. Deine gegründete Stadt wird für alle Mitglieder gelöscht. Dein Benutzername, deine Freundschaften und Anfragen sowie alle Freigaben und API-Zugänge werden entfernt.</p>'+
     '<p class="mute small">Auch die aktuellen PlayDo-Daten in diesem Browser werden gelöscht. Exporte und Kopien auf anderen Geräten können erhalten bleiben.'+(google?' Dein Google-Konto bleibt bestehen.':'')+'</p>'+
     (password?'<div class="acctform"><label>Aktuelles Passwort<input type="password" id="ac-delete-pass" autocomplete="current-password"></label></div>':'')+
     (password||google?'<label class="ac-confirm"><input type="checkbox" id="ac-delete-check"><span>Ich verstehe, dass ich das nicht rückgängig machen kann.</span></label>':'')+
@@ -60,6 +60,7 @@ function acClearBrowser(uid) {
 async function acRemoveData(uid,user) {
   const {F,db,au}=AC.core, owner=F.doc(db,'users',uid);
   const assertOwner=()=>{if(au.currentUser?.uid!==uid||user.isAnonymous) throw Error('account-changed');};
+  assertOwner();await F.deleteDoc(F.doc(db,'cities',uid));
   assertOwner();await friendPurge(uid);
   // Subcollections are independent in Firestore. Revoke access before clearing the queue.
   for(const name of ['apiTokens','apiJobs','playdo']) {

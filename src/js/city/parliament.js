@@ -92,7 +92,7 @@ const PAN = 7, PAF = {}; // so viele Stufen; ab welcher Stufe es ein Bauwerk gib
 [['efh', 'park', 'wald', 'garten', 'buch', 'kiosk', 'spritz', 'praxis', 'halt', 'schule', 'licht', 'teehaus', 'florist', 'postamt'], ['reihe', 'teich', 'spiel', 'dorfs', 'baeck', 'cafe', 'schach', 'radst', 'uni', 'basar'], ['alt', 'brunnen', 'markt', 'laden', 'feuer', 'kino', 'bake'], ['hoch', 'sport', 'bib', 'wind', 'stern', 'jazz'], ['wg', 'eis', 'film', 'bahn', 'klinik', 'ballon'], ['see', 'rad']].forEach((l, i) => l.forEach(id => { PAF[id] = i + 1; }));
 const PAB = [['efh', 'park', 'kiosk', 'spritz', 'praxis'], ['reihe', 'spiel', 'dorfs', 'baeck'], ['alt', 'markt', 'schule', 'feuer'], ['hoch', 'bib', 'wind', 'uni'], ['wg', 'film', 'bahn', 'klinik'], ['see', 'sport', 'brunnen', 'laden']]; // was für die nächste Stufe auf der Karte stehen muss
 const PAP = [100, 250, 500, 900, 1400, 2000], PAR = [40, 100, 240, 300, 380, 460, 550]; // was sie kostet; für so viele Einwohner reicht das Parlament je Stufe
-const paE = () => S.st.p.find(e => e[0] === 'rat'), paL = () => { const e = paE(); return e ? stLv(e) : stLag('rat')[0] || 0; }, paSt = () => paL() + 1; // Bauwerk, Ausbauten, Stufe
+const paE = () => stBoard().p.find(e => e[0] === 'rat'), paL = () => { const e = paE(); return e ? stLv(e) : stLag('rat')[0] || 0; }, paSt = () => paL() + 1; // Bauwerk, Ausbauten, Stufe
 const paAb = id => PAF[id] || 1, paZu = id => paAb(id) > paSt() && stFrei(id) < 1; // im Shop gesperrt
 // Ab welcher Stufe des Parlaments es nach l Ausbauten weitergeht: jede Stufe eins mehr, das Hochhaus in größeren Schritten
 const paBis = (it, l) => (!PAF[it.id] ? 1 : it.id === 'hoch' ? [4, 4, 5, 5, 5, 6, 6, 6][l] || PAN : Math.min(PAN, PAF[it.id] + l + 1));
@@ -111,7 +111,7 @@ function paStand(z) { // in einem Satz: was bis zur nächsten Stufe fehlt
 const paSort = l => l.slice().sort((a, b) => (paZu(a.id) ? paAb(a.id) : 0) - (paZu(b.id) ? paAb(b.id) : 0)); // Gesperrtes ans Ende, nach Stufen
 const paNeuI = id => PAF[id] > 1 && PAF[id] === paSt() && !stOwn(id); // gerade erst freigeschaltet
 function paKach() {
-  const l = paL(), i = S.st.p.findIndex(e => e[0] === 'rat'), g = i >= 0 && paGeht();
+  const l = paL(), i = stBoard().p.findIndex(e => e[0] === 'rat'), g = i >= 0 && paGeht();
   return '<button type="button" class="gstile ' + (g || i < 0 ? 'is-can' : 'is-own') + '" data-act="c-tile" data-it="rat" aria-pressed="' + (i >= 0 ? ui.sp === i : !!ui.sg && ui.sg.id === 'rat') + '">' + stThumb('rat', l) + '<b>' + STM.rat.n + '</b>' + (i < 0 ? '<span class="gst can">im Bauhof</span>' : g ? '<span class="gst can">' + PAUF + '<span class="vh">Jetzt möglich: </span>Stufe ' + (l + 2) + '</span>' : '<span class="gst">Stufe ' + (l + 1) + '</span>') + '</button>';
 }
 function paSperre(box) { // Karte zu einer grauen Kachel
@@ -122,7 +122,7 @@ function paKarte(box, e, tl) { // Karte zum Parlament auf der Karte
     '<button type="button" class="btn' + (g ? ' pri gsgo' : '') + '" data-act="c-parl">' + (voll ? 'Alle Stufen ansehen' : g ? '<span>Verbessern</span><i>' + STDAY + tsd(PAP[l]) + '</i>' : 'Was fehlt noch?') + '</button>', voll ? '' : stVor(STM.rat, 0, l));
 }
 function paPin(skip) { // Pfeil über dem Parlament, sobald die nächste Stufe möglich ist
-  const i = S.st.p.findIndex(e => e[0] === 'rat'), q = S.st.p[i]; if (ui.sb || ui.sg || !q || i === skip || i === ui.sp || !paGeht()) return ''; const X = (q[1] + 1) * 100, Y = (q[2] + 1) * 100, t = 'Parlament auf Stufe ' + (stLv(q) + 2) + ' verbessern';
+  const i = stBoard().p.findIndex(e => e[0] === 'rat'), q = stBoard().p[i]; if (ui.sb || ui.sg || !q || i === skip || i === ui.sp || !paGeht()) return ''; const X = (q[1] + 1) * 100, Y = (q[2] + 1) * 100, t = 'Parlament auf Stufe ' + (stLv(q) + 2) + ' verbessern';
   return '<button type="button" class="erpin papin" data-act="c-parl" style="--ik:' + stIk() + ';--x:' + gn(STO[0] + stX(X, Y)) + ';--y:' + gn(Math.max(44, STO[1] + stY(X, Y, stZ('rat', stLv(q))) - 4)) + ';--ec:#157a3f" aria-label="' + t + '" title="' + t + '">' + PAUF + '</button>';
 }
 // --- Fenster: jetzige und nächste Stufe, was dafür fehlt, was sie bringt, alle Stufen
@@ -131,7 +131,7 @@ function paDlg() {
   const zeile = id => { const I = STM[id], da = stCnt(id); return da ? '<li class="da">' + PAOK + '<b>' + I.n + '</b><small>' + (I.pl ? 'stehen' : 'steht') + '</small></li>' : '<li><button type="button" data-act="c-parlb" data-it="' + id + '"><i></i><b>' + I.n + '</b><small>' + (stFrei(id) > 0 ? 'im Bauhof' : tsd(I.p) + ' Freundschaftstaler') + '</small>' + PAWEI + '</button></li>'; };
   const mehr = s => { const m = paMehr(s), h = m.some(i => i.id === 'hoch'), n = m.length - (h ? 1 : 0); return n ? n + ' Gebäude lassen sich eine Stufe weiter verbessern' + (h ? ', das Hochhaus bis Ausbau ' + paMx(STM.hoch, s) : '') + '.' : ''; };
   const alle = Array.from({length: PAN}, (_, i) => '<li' + (i === l ? ' class="hier"' : '') + '>' + bild(it, i) + '<div><b>Stufe ' + (i + 1) + (i === l ? ', da bist du' : '') + '</b><p>' + (paNeu(i + 1).length ? 'Neu: ' + paNam(paNeu(i + 1)) + '.' : 'Alles lässt sich bis zur letzten Stufe verbessern.') + '</p>' + (i ? '<small>Dafür nötig: ' + paNam([...PAB[i - 1], {n: tsd(PAP[i - 1]) + ' Freundschaftstaler'}]) + '</small>' : '<small>Steht von Anfang an in deiner Stadt</small>') + '</div></li>').join('');
-  dlg('<p class="kick">' + esc(S.st.n) + '</p><h2 id="dlg-h">Dein Parlament</h2><div class="pako' + (voll ? '' : ' zwei') + '"><div>' + (voll ? '<div class="stvor eins">' + bild(it, l) + '</div>' : stVor(it, 0, l)) + stStern(it, l) + '<p>' + (voll ? 'Höher geht es nicht. ' + paStand() : 'Seine Stufe bestimmt, was du bauen und wie weit du es verbessern kannst.') + '</p></div>' +
+  dlg('<p class="kick">' + esc(stBoard().n) + '</p><h2 id="dlg-h">Dein Parlament</h2><div class="pako' + (voll ? '' : ' zwei') + '"><div>' + (voll ? '<div class="stvor eins">' + bild(it, l) + '</div>' : stVor(it, 0, l)) + stStern(it, l) + '<p>' + (voll ? 'Höher geht es nicht. ' + paStand() : 'Seine Stufe bestimmt, was du bauen und wie weit du es verbessern kannst.') + '</p></div>' +
     (voll ? '</div>' : '<div><h3 class="erh">Für Stufe ' + (l + 2) + ' brauchst du</h3><ul class="pal">' + PAB[l].map(zeile).join('') + '<li class="' + (sh > 0 ? 'ta' : 'ta da') + '">' + (sh > 0 ? '<i></i>' : PAOK) + '<b>' + tsd(p) + ' Freundschaftstaler</b><small>' + (sh > 0 ? tsd(sh) + ' fehlen noch' : 'du hast ' + tsd(stBalance())) + '</small></li></ul></div></div>' +
       '<h3 class="erh">Das bringt Stufe ' + (l + 2) + '</h3>' + (paNeu(l + 2).length ? '<ul class="pan">' + paNeu(l + 2).map(I => '<li>' + bild(I) + '<b>' + stShy(I.n) + '</b></li>').join('') + '</ul>' : '') + '<p>' + mehr(l + 2) + '</p>') +
     '<details class="paal"><summary>Alle sieben Stufen</summary><ol>' + alle + '</ol></details><div class="dacts">' + (voll ? '' : '<button type="button" class="btn pri" data-act="c-parlk"' + (paGeht() ? '' : ' disabled') + '>Für ' + tsd(p) + ' Freundschaftstaler verbessern</button>') + '<button type="button" class="btn ' + (voll ? 'pri' : 'ghost') + '" data-act="close">Zur Stadt</button></div>');
@@ -149,9 +149,10 @@ function paHol(id) { // Kachel im Shop zeigen: Im Vollbild geht er dafür auf, s
   k.classList.add('hl'); setTimeout(() => k.classList.remove('hl'), 2200);
 }
 function paBesser() {
-  const l = paL(), p = PAP[l], was = 'Parlament, Stufe ' + (l + 2), e = paE(); if (!paGeht()) { paDlg(); return; } closeDlg(); const vor = JSON.stringify(S.st);
-  if (e) e[5] = l + 1; else S.st.l = Object.assign({}, S.st.l, {rat: [l + 1]}); stBook(-p, was); stClear(); if (e) { ui.sp = ui.snew = S.st.p.indexOf(e); ui.sup = ui.szf = 1; }
-  const nach = JSON.stringify(S.st), N = paNeu(l + 2); save(); render(); inFoc('[data-act=c-parl]') || stFoc();
+  if(cityShared())return citySend('up',paE());
+  const l = paL(), p = PAP[l], was = 'Parlament, Stufe ' + (l + 2), e = paE(); if (!paGeht()) { paDlg(); return; } closeDlg(); const vor = JSON.stringify(stBoard());
+  if (e) e[5] = l + 1; else stBoard().l = Object.assign({}, stBoard().l, {rat: [l + 1]}); stBook(-p, was); stClear(); if (e) { ui.sp = ui.snew = stBoard().p.indexOf(e); ui.sup = ui.szf = 1; }
+  const nach = JSON.stringify(stBoard()), N = paNeu(l + 2); save(); render(); inFoc('[data-act=c-parl]') || stFoc();
   toast('Dein Parlament hat jetzt Stufe ' + (l + 2) + ': ' + STU.rat.t[l] + '. ' + (N.length ? 'Neu im Shop: ' + (N.length > 4 ? listDe([...N.slice(0, 3).map(i => i.n), (N.length - 3) + ' weitere']) : paNam(N)) + '.' : 'Jetzt kannst du alles voll ausbauen.'), 'Rückgängig', () => {
-    if (JSON.stringify(S.st) !== nach) { setTimeout(() => toast('Das geht nicht mehr, inzwischen hat sich die Stadt verändert.'), 0); return; } S.st = JSON.parse(vor); stClear(); stRefund(p, was); save(); render(); });
+    if (JSON.stringify(stBoard()) !== nach) { setTimeout(() => toast('Das geht nicht mehr, inzwischen hat sich die Stadt verändert.'), 0); return; } S.st = JSON.parse(vor); stClear(); stRefund(p, was); save(); render(); });
 }
