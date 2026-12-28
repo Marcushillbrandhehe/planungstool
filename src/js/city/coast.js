@@ -14,15 +14,20 @@ function portScene(q,key){
     ' C-101 -75 -36 -16 -4 -13 C54 -8 75 37 151 56 S253 134 342 156 L12000 6550 V-6000Z';
   s+=gsTint(gP(shore,'#d7bd85')+gP(shore,'#ffe2a1',' transform="translate(2 -4)"')+
     gP(shore,'#e6bb76',' transform="translate(6 -25)"')+gP(shore,'#fff5d5',' transform="translate(8 -30)"'),q.k);
-  const sea='M'+gn(-d+55)+' -6000 L'+gn(-d+61)+' '+gn(-.55*d-280)+' C'+gn(-d+99)+' '+gn(-.55*d-207)+' '+gn(-d-5)+' '+gn(-.55*d-192)+' '+gn(-d+24)+' '+gn(-.55*d-100)+' Q'+gn(-d+22)+' '+gn(-.55*d-45)+' '+gn(-d+75)+' '+gn(-.55*d-16)+
-    ' C-98 -112 -43 -50 -3 -48 C70 -44 86 13 154 20 S253 102 342 120 L12000 6510 V-6000Z';
+  const edge='L'+gn(-d+61)+' '+gn(-.55*d-280)+' C'+gn(-d+99)+' '+gn(-.55*d-207)+' '+gn(-d-5)+' '+gn(-.55*d-192)+' '+gn(-d+24)+' '+gn(-.55*d-100)+' Q'+gn(-d+22)+' '+gn(-.55*d-45)+' '+gn(-d+75)+' '+gn(-.55*d-16)+
+    ' C-98 -112 -43 -50 -3 -48 C70 -44 86 13 154 20 S253 102 342 120 ';
+  const sea='M'+gn(-d+55)+' -6000 '+edge+'L12000 6510 V-6000Z';
+  // Nur die offene Wasserlinie braucht Schaum, nicht die weit außerhalb
+  // liegenden Kanten der geschlossenen Meeresfläche.
+  const extent=Math.ceil(STV[0]+420);
+  const surf='M'+gn(-d+60)+' -'+extent+' '+edge+'L'+extent+' '+gn(120+(extent-342)*6390/11658);
   s+=gP(sea,lit?'#4b98ac':'#8de6d7')+gP(sea,lit?'#306f97':'#43c9cf',' transform="translate(9 -14)"')+
     '<defs><linearGradient gradientUnits="userSpaceOnUse" id="port-'+key+'deep" href="#port-'+key+'sea" x1="180" y1="-240" x2="95" y2="0"/></defs>'+
     gP(sea,paint('deep'),' transform="translate(18 -35)"');
   for(let i=0;i<3;i++){
+    const motion=animate?' class="port-surf" style="animation-delay:-'+(i*2)+'s"':'';
     s+='<g opacity=".65" transform="translate('+(5*i)+' '+(-i*11)+')">'+
-      (animate?'<animateTransform attributeName="transform" type="translate" values="6 -10;0 2;6 -10" dur="6s" begin="-'+(i*2)+'s" additive="sum" repeatCount="indefinite"/>':'')+
-      gL(sea,'#efffff',i?1.1:2.1,' stroke-dasharray="'+(i?'14 9 23 5 4 8':'33 2 21 3')+'"')+'</g>';
+      gL(surf,'#efffff',i?1.1:2.1,motion+' stroke-dasharray="'+(i?'14 9 23 5 4 8':'33 2 21 3')+'"')+'</g>';
   }
   let ripple='';
   for(let i=0;i<Math.max(145,STN*6);i++){
@@ -30,7 +35,7 @@ function portScene(q,key){
     if(y<-.55*d-120||x>d*1.6+200)continue;
     ripple+='M'+gn(x)+' '+gn(y)+'q3 1 5 0t'+gn(2+r()*9)+' 0';
   }
-  s+='<g opacity=".45">'+gL(ripple,'#bbfaff',1.25)+(animate?'<animate attributeName="opacity" values=".25;.75;.25" dur="4s" repeatCount="indefinite"/>':'')+'</g>';
+  s+='<g opacity=".45"'+(animate?' class="port-ripples"':'')+'>'+gL(ripple,'#bbfaff',1.25)+'</g>';
   let sand='';
   for(let i=0;i<74;i++){
     const x=-d+72+r()*(d+240),y=.55*x-21-r()*12;
@@ -50,7 +55,7 @@ function portScene(q,key){
     [[129,-78],[202,-44],[275,-78],[202,-112]].map(([x,y])=>portAt(x,y,gE(0,0,4,2,'#e85340')+gR(-1,-6,2,6,'#fff')+gC(0,-6,1.8,'#e85340'))).join('');
   if(level===3)s+=portFerry(animate,q);
   for(const [x,y,k] of [[82,-130,1],[95,-139,.75],[317,-28,.85],[-60,-129,.72]]){
-    s+=portAt(x,y,'<g>'+gL('M-7 -3Q-2 -4 0 0Q2 -4 7 -3','#fbfeff',1.65)+(animate?'<animateTransform attributeName="transform" type="translate" values="-8 2;8 -3;-8 2" dur="9s" repeatCount="indefinite"/>':'')+'</g>',k);
+    s+=portAt(x,y,gL('M-7 -3Q-2 -4 0 0Q2 -4 7 -3','#fbfeff',1.65,animate?' class="port-gull"':''),k);
   }
   return s;
 }
@@ -98,8 +103,7 @@ function portLight(q,motion){
     gC(0,-73,1.2,'#ffc554')+gE(0,-53,10,3,'none',' stroke="#29394c" stroke-width=".8"');
   for(const x of [-10,-6,0,6,10])s+=gL('M'+x+' '+(-53+Math.sqrt(100-x*x)*.3)+'v5','#1e394c',.85);
   s=gsTint(s,q.k);
-  if(q.lit)s+='<g>'+gP('M0 -54L130 -74 130 -49Z','#fff2bc',gO(.22))+
-    (motion?'<animateTransform attributeName="transform" type="rotate" values="-12 0 -54;14 0 -54;-12 0 -54" dur="8s" repeatCount="indefinite"/>':'')+
+  if(q.lit)s+='<g'+(motion?' class="port-beam"':'')+'>'+gP('M0 -54L130 -74 130 -49Z','#fff2bc',gO(.22))+
     '</g>'+gC(0,-54,9,'#ffcc6f',gO(.3))+gC(0,-54,3.4,'#fff6b8');
   return portAt(-21,-79,s);
 }
@@ -288,8 +292,7 @@ function portHall(q,paint,animate){
     const t=i*Math.PI/14;if(i===10||i===11)continue;
     s+=gL('M'+gn(75*Math.cos(t))+' '+gn(35*Math.sin(t)-4)+'v-4','#526579',1.2)+gC(75*Math.cos(t),35*Math.sin(t)-8,1.1,glow);
   }
-  s+='<g>'+gL('M-24 43h42m-31 4h39m-47 4h26m-2 5h14m-25 4h11',n?'#ffd88a':'#abedf4',1.65,gO(.58))+
-    (animate?'<animate attributeName="opacity" values=".4;1;.4" dur="3s" repeatCount="indefinite"/>':'')+'</g>';
+  s+='<g'+(animate?' class="port-halo"':'')+'>'+gL('M-24 43h42m-31 4h39m-47 4h26m-2 5h14m-25 4h11',n?'#ffd88a':'#abedf4',1.65,gO(.58))+'</g>';
   return portAt(202,-78,s);
 }
 function portFerry(motion,q){

@@ -141,6 +141,11 @@ function tripKick(){
   document.querySelectorAll('#gsstage .stw:not(.gsold) .sto').forEach(g=>o.shapes.set(+g.dataset.i,g));
   tripSchedule(o);tripTick(0);
 }
+// Wartende Gäste, Türen und die ruhende Fähre brauchen keine identischen
+// SVG-Änderungen in jedem Bild.
+function tripAttr(el,name,value){
+  if(el.getAttribute(name)!==value)el.setAttribute(name,value);
+}
 function tripPlace(o,p,pos,walk,ride=false,visible=true){
   const [x,y,front]=pos,[ax,ay]=portAnchor(),el=p.el;
   const shape=o.shapes.get(front);
@@ -155,8 +160,8 @@ function tripPlace(o,p,pos,walk,ride=false,visible=true){
   if(!visible)return;
   const step=walk?Math.sin(o.time*14+p.start):0;
   const localX=ride?x-o.bx:x+ax,localY=ride?y-o.by:y+ay;
-  el.setAttribute('transform','translate('+gn(localX)+' '+gn(localY)+')');
-  p.body.setAttribute('transform','translate(0 '+gn(-.28*Math.abs(step))+') scale('+(ride?1:p.facing||1)+' 1)');
+  tripAttr(el,'transform','translate('+gn(localX)+' '+gn(localY)+')');
+  tripAttr(p.body,'transform','translate(0 '+gn(-.28*Math.abs(step))+') scale('+(ride?1:p.facing||1)+' 1)');
   const stride=p.legs.lastChild;
   if(p.walking!==walk){
     p.legs.firstChild.setAttribute('display',walk?'none':'inline');
@@ -201,12 +206,12 @@ function tripTick(dt){
   const u=Math.max(0,Math.min(1,(t-(returning?o.back:o.sail))/4.4));
   const k=.5-.5*Math.cos(Math.PI*u),f=returning?1-k:k;
   o.bx=73+59*f;o.by=-41-4*f+15*Math.sin(Math.PI*f)+.46*Math.sin(t*3);
-  o.boat.setAttribute('transform','translate('+gn(o.bx)+' '+gn(o.by)+')');
-  o.foam.setAttribute('opacity',gn(Math.sin(Math.PI*u)));
-  o.foam.setAttribute('transform',returning?'scale(-1 1)':'scale(1)');
-  o.door.setAttribute('transform','translate('+((t>o.land+1.6&&t<o.land+4.5)||(t>o.encore-.3&&t<o.encore+2.2)?-6:0)+' 0)');
+  tripAttr(o.boat,'transform','translate('+gn(o.bx)+' '+gn(o.by)+')');
+  tripAttr(o.foam,'opacity',gn(Math.sin(Math.PI*u)));
+  tripAttr(o.foam,'transform',returning?'scale(-1 1)':'scale(1)');
+  tripAttr(o.door,'transform','translate('+((t>o.land+1.6&&t<o.land+4.5)||(t>o.encore-.3&&t<o.encore+2.2)?-6:0)+' 0)');
   const show=t>o.land+4&&t<o.encore;
-  o.door.firstElementChild.setAttribute('fill',show?'#ffcd72':o.door.dataset.color);
+  tripAttr(o.door.firstElementChild,'fill',show?'#ffcd72':o.door.dataset.color);
   o.people.forEach((p,i)=>tripPassenger(o,p,i));
   if(o.follow)tripCamera(o,dt);
 }

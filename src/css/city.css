@@ -155,3 +155,17 @@ html.gsfs .toast{top:66px;bottom:auto}
   .gscard.stc:not(.fs) .gsctl.inctl{max-width:170px;gap:3px}
   .gscard.stc:not(.fs) .inctl .nightbtn{width:31px}
 }
+
+/* Kleine, getrennte Wellen statt einer Neuzeichnung der ganzen Küste. */
+@media(prefers-reduced-motion:no-preference){
+  .stw .port-gull{animation:portGull 4.5s linear infinite alternate}
+  .stw .port-beam{animation:portBeam 4s linear infinite alternate;transform-origin:0 -54px}
+  .stw .port-halo{animation:portHalo 1.5s linear infinite alternate}
+  .stw .port-surf{animation:portSurf 3s linear infinite alternate;will-change:transform}
+  .stw .port-ripples{animation:portRipple 2s linear infinite alternate;will-change:opacity}
+}
+@keyframes portSurf{from{transform:translate(6px,-10px)}to{transform:translate(0,2px)}}
+@keyframes portRipple{from{opacity:.25}to{opacity:.75}}
+@keyframes portGull{from{transform:translate(-8px,2px)}to{transform:translate(8px,-3px)}}
+@keyframes portBeam{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+@keyframes portHalo{from{opacity:.4}to{opacity:1}}

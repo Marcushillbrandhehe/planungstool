@@ -130,7 +130,7 @@ function visitPose(o,p,pos,walk,item='',time=0){
   }
   if(item==='screen'){
     const watching=o.follow===p.id;
-    p.prop.setAttribute('transform',watching?'translate(0 -4)':'translate(0 -9) scale(.29)');
+    tripAttr(p.prop,'transform',watching?'translate(0 -4)':'translate(0 -9) scale(.29)');
     p.prop.querySelector('g').setAttribute('transform','translate('+gn(-22+7.3*time)+' '+gn(-8+.55*Math.sin(time*5))+')');
     return;
   }
@@ -143,7 +143,7 @@ function visitPose(o,p,pos,walk,item='',time=0){
   if(item==='dance'){y=-3*Math.abs(beat);p.body.setAttribute('transform','translate('+gn(.62*beat)+' '+gn(.62*y)+')');}
   if(item==='water'||item==='read'||item==='bench')y+=.48*beat;
   if(item==='ticket'||item==='mail')x=1.5*beat;
-  p.prop.setAttribute('transform','scale(.62) translate('+gn(x)+' '+gn(y)+')');
+  tripAttr(p.prop,'transform','scale(.62) translate('+gn(x)+' '+gn(y)+')');
 }
 
 // Auch in großen Städten nur eine kleine Gruppe gleichzeitig bewegen.

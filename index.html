@@ -3584,6 +3584,20 @@ html.gsfs .toast{top:66px;bottom:auto}
   .gscard.stc:not(.fs) .gsctl.inctl{max-width:170px;gap:3px}
   .gscard.stc:not(.fs) .inctl .nightbtn{width:31px}
 }
+
+/* Kleine, getrennte Wellen statt einer Neuzeichnung der ganzen Küste. */
+@media(prefers-reduced-motion:no-preference){
+  .stw .port-gull{animation:portGull 4.5s linear infinite alternate}
+  .stw .port-beam{animation:portBeam 4s linear infinite alternate;transform-origin:0 -54px}
+  .stw .port-halo{animation:portHalo 1.5s linear infinite alternate}
+  .stw .port-surf{animation:portSurf 3s linear infinite alternate;will-change:transform}
+  .stw .port-ripples{animation:portRipple 2s linear infinite alternate;will-change:opacity}
+}
+@keyframes portSurf{from{transform:translate(6px,-10px)}to{transform:translate(0,2px)}}
+@keyframes portRipple{from{opacity:.25}to{opacity:.75}}
+@keyframes portGull{from{transform:translate(-8px,2px)}to{transform:translate(8px,-3px)}}
+@keyframes portBeam{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+@keyframes portHalo{from{opacity:.4}to{opacity:1}}
 /* v41: Startseite mit Haus, einer großen Aufgabe, kurzem Tag und schlanker Liste */
 .hero,.hi,.hnext,.dstrip,.tabs .pi,.tabs .mbtn,.brand{display:none}
 .top.home{padding:0;background:#fff}
@@ -13274,15 +13288,20 @@ function portScene(q,key){
     ' C-101 -75 -36 -16 -4 -13 C54 -8 75 37 151 56 S253 134 342 156 L12000 6550 V-6000Z';
   s+=gsTint(gP(shore,'#d7bd85')+gP(shore,'#ffe2a1',' transform="translate(2 -4)"')+
     gP(shore,'#e6bb76',' transform="translate(6 -25)"')+gP(shore,'#fff5d5',' transform="translate(8 -30)"'),q.k);
-  const sea='M'+gn(-d+55)+' -6000 L'+gn(-d+61)+' '+gn(-.55*d-280)+' C'+gn(-d+99)+' '+gn(-.55*d-207)+' '+gn(-d-5)+' '+gn(-.55*d-192)+' '+gn(-d+24)+' '+gn(-.55*d-100)+' Q'+gn(-d+22)+' '+gn(-.55*d-45)+' '+gn(-d+75)+' '+gn(-.55*d-16)+
-    ' C-98 -112 -43 -50 -3 -48 C70 -44 86 13 154 20 S253 102 342 120 L12000 6510 V-6000Z';
+  const edge='L'+gn(-d+61)+' '+gn(-.55*d-280)+' C'+gn(-d+99)+' '+gn(-.55*d-207)+' '+gn(-d-5)+' '+gn(-.55*d-192)+' '+gn(-d+24)+' '+gn(-.55*d-100)+' Q'+gn(-d+22)+' '+gn(-.55*d-45)+' '+gn(-d+75)+' '+gn(-.55*d-16)+
+    ' C-98 -112 -43 -50 -3 -48 C70 -44 86 13 154 20 S253 102 342 120 ';
+  const sea='M'+gn(-d+55)+' -6000 '+edge+'L12000 6510 V-6000Z';
+  // Nur die offene Wasserlinie braucht Schaum, nicht die weit außerhalb
+  // liegenden Kanten der geschlossenen Meeresfläche.
+  const extent=Math.ceil(STV[0]+420);
+  const surf='M'+gn(-d+60)+' -'+extent+' '+edge+'L'+extent+' '+gn(120+(extent-342)*6390/11658);
   s+=gP(sea,lit?'#4b98ac':'#8de6d7')+gP(sea,lit?'#306f97':'#43c9cf',' transform="translate(9 -14)"')+
     '<defs><linearGradient gradientUnits="userSpaceOnUse" id="port-'+key+'deep" href="#port-'+key+'sea" x1="180" y1="-240" x2="95" y2="0"/></defs>'+
     gP(sea,paint('deep'),' transform="translate(18 -35)"');
   for(let i=0;i<3;i++){
+    const motion=animate?' class="port-surf" style="animation-delay:-'+(i*2)+'s"':'';
     s+='<g opacity=".65" transform="translate('+(5*i)+' '+(-i*11)+')">'+
-      (animate?'<animateTransform attributeName="transform" type="translate" values="6 -10;0 2;6 -10" dur="6s" begin="-'+(i*2)+'s" additive="sum" repeatCount="indefinite"/>':'')+
-      gL(sea,'#efffff',i?1.1:2.1,' stroke-dasharray="'+(i?'14 9 23 5 4 8':'33 2 21 3')+'"')+'</g>';
+      gL(surf,'#efffff',i?1.1:2.1,motion+' stroke-dasharray="'+(i?'14 9 23 5 4 8':'33 2 21 3')+'"')+'</g>';
   }
   let ripple='';
   for(let i=0;i<Math.max(145,STN*6);i++){
@@ -13290,7 +13309,7 @@ function portScene(q,key){
     if(y<-.55*d-120||x>d*1.6+200)continue;
     ripple+='M'+gn(x)+' '+gn(y)+'q3 1 5 0t'+gn(2+r()*9)+' 0';
   }
-  s+='<g opacity=".45">'+gL(ripple,'#bbfaff',1.25)+(animate?'<animate attributeName="opacity" values=".25;.75;.25" dur="4s" repeatCount="indefinite"/>':'')+'</g>';
+  s+='<g opacity=".45"'+(animate?' class="port-ripples"':'')+'>'+gL(ripple,'#bbfaff',1.25)+'</g>';
   let sand='';
   for(let i=0;i<74;i++){
     const x=-d+72+r()*(d+240),y=.55*x-21-r()*12;
@@ -13310,7 +13329,7 @@ function portScene(q,key){
     [[129,-78],[202,-44],[275,-78],[202,-112]].map(([x,y])=>portAt(x,y,gE(0,0,4,2,'#e85340')+gR(-1,-6,2,6,'#fff')+gC(0,-6,1.8,'#e85340'))).join('');
   if(level===3)s+=portFerry(animate,q);
   for(const [x,y,k] of [[82,-130,1],[95,-139,.75],[317,-28,.85],[-60,-129,.72]]){
-    s+=portAt(x,y,'<g>'+gL('M-7 -3Q-2 -4 0 0Q2 -4 7 -3','#fbfeff',1.65)+(animate?'<animateTransform attributeName="transform" type="translate" values="-8 2;8 -3;-8 2" dur="9s" repeatCount="indefinite"/>':'')+'</g>',k);
+    s+=portAt(x,y,gL('M-7 -3Q-2 -4 0 0Q2 -4 7 -3','#fbfeff',1.65,animate?' class="port-gull"':''),k);
   }
   return s;
 }
@@ -13358,8 +13377,7 @@ function portLight(q,motion){
     gC(0,-73,1.2,'#ffc554')+gE(0,-53,10,3,'none',' stroke="#29394c" stroke-width=".8"');
   for(const x of [-10,-6,0,6,10])s+=gL('M'+x+' '+(-53+Math.sqrt(100-x*x)*.3)+'v5','#1e394c',.85);
   s=gsTint(s,q.k);
-  if(q.lit)s+='<g>'+gP('M0 -54L130 -74 130 -49Z','#fff2bc',gO(.22))+
-    (motion?'<animateTransform attributeName="transform" type="rotate" values="-12 0 -54;14 0 -54;-12 0 -54" dur="8s" repeatCount="indefinite"/>':'')+
+  if(q.lit)s+='<g'+(motion?' class="port-beam"':'')+'>'+gP('M0 -54L130 -74 130 -49Z','#fff2bc',gO(.22))+
     '</g>'+gC(0,-54,9,'#ffcc6f',gO(.3))+gC(0,-54,3.4,'#fff6b8');
   return portAt(-21,-79,s);
 }
@@ -13548,8 +13566,7 @@ function portHall(q,paint,animate){
     const t=i*Math.PI/14;if(i===10||i===11)continue;
     s+=gL('M'+gn(75*Math.cos(t))+' '+gn(35*Math.sin(t)-4)+'v-4','#526579',1.2)+gC(75*Math.cos(t),35*Math.sin(t)-8,1.1,glow);
   }
-  s+='<g>'+gL('M-24 43h42m-31 4h39m-47 4h26m-2 5h14m-25 4h11',n?'#ffd88a':'#abedf4',1.65,gO(.58))+
-    (animate?'<animate attributeName="opacity" values=".4;1;.4" dur="3s" repeatCount="indefinite"/>':'')+'</g>';
+  s+='<g'+(animate?' class="port-halo"':'')+'>'+gL('M-24 43h42m-31 4h39m-47 4h26m-2 5h14m-25 4h11',n?'#ffd88a':'#abedf4',1.65,gO(.58))+'</g>';
   return portAt(202,-78,s);
 }
 function portFerry(motion,q){
@@ -13706,6 +13723,11 @@ function tripKick(){
   document.querySelectorAll('#gsstage .stw:not(.gsold) .sto').forEach(g=>o.shapes.set(+g.dataset.i,g));
   tripSchedule(o);tripTick(0);
 }
+// Wartende Gäste, Türen und die ruhende Fähre brauchen keine identischen
+// SVG-Änderungen in jedem Bild.
+function tripAttr(el,name,value){
+  if(el.getAttribute(name)!==value)el.setAttribute(name,value);
+}
 function tripPlace(o,p,pos,walk,ride=false,visible=true){
   const [x,y,front]=pos,[ax,ay]=portAnchor(),el=p.el;
   const shape=o.shapes.get(front);
@@ -13720,8 +13742,8 @@ function tripPlace(o,p,pos,walk,ride=false,visible=true){
   if(!visible)return;
   const step=walk?Math.sin(o.time*14+p.start):0;
   const localX=ride?x-o.bx:x+ax,localY=ride?y-o.by:y+ay;
-  el.setAttribute('transform','translate('+gn(localX)+' '+gn(localY)+')');
-  p.body.setAttribute('transform','translate(0 '+gn(-.28*Math.abs(step))+') scale('+(ride?1:p.facing||1)+' 1)');
+  tripAttr(el,'transform','translate('+gn(localX)+' '+gn(localY)+')');
+  tripAttr(p.body,'transform','translate(0 '+gn(-.28*Math.abs(step))+') scale('+(ride?1:p.facing||1)+' 1)');
   const stride=p.legs.lastChild;
   if(p.walking!==walk){
     p.legs.firstChild.setAttribute('display',walk?'none':'inline');
@@ -13766,12 +13788,12 @@ function tripTick(dt){
   const u=Math.max(0,Math.min(1,(t-(returning?o.back:o.sail))/4.4));
   const k=.5-.5*Math.cos(Math.PI*u),f=returning?1-k:k;
   o.bx=73+59*f;o.by=-41-4*f+15*Math.sin(Math.PI*f)+.46*Math.sin(t*3);
-  o.boat.setAttribute('transform','translate('+gn(o.bx)+' '+gn(o.by)+')');
-  o.foam.setAttribute('opacity',gn(Math.sin(Math.PI*u)));
-  o.foam.setAttribute('transform',returning?'scale(-1 1)':'scale(1)');
-  o.door.setAttribute('transform','translate('+((t>o.land+1.6&&t<o.land+4.5)||(t>o.encore-.3&&t<o.encore+2.2)?-6:0)+' 0)');
+  tripAttr(o.boat,'transform','translate('+gn(o.bx)+' '+gn(o.by)+')');
+  tripAttr(o.foam,'opacity',gn(Math.sin(Math.PI*u)));
+  tripAttr(o.foam,'transform',returning?'scale(-1 1)':'scale(1)');
+  tripAttr(o.door,'transform','translate('+((t>o.land+1.6&&t<o.land+4.5)||(t>o.encore-.3&&t<o.encore+2.2)?-6:0)+' 0)');
   const show=t>o.land+4&&t<o.encore;
-  o.door.firstElementChild.setAttribute('fill',show?'#ffcd72':o.door.dataset.color);
+  tripAttr(o.door.firstElementChild,'fill',show?'#ffcd72':o.door.dataset.color);
   o.people.forEach((p,i)=>tripPassenger(o,p,i));
   if(o.follow)tripCamera(o,dt);
 }
@@ -13930,7 +13952,7 @@ function visitPose(o,p,pos,walk,item='',time=0){
   }
   if(item==='screen'){
     const watching=o.follow===p.id;
-    p.prop.setAttribute('transform',watching?'translate(0 -4)':'translate(0 -9) scale(.29)');
+    tripAttr(p.prop,'transform',watching?'translate(0 -4)':'translate(0 -9) scale(.29)');
     p.prop.querySelector('g').setAttribute('transform','translate('+gn(-22+7.3*time)+' '+gn(-8+.55*Math.sin(time*5))+')');
     return;
   }
@@ -13943,7 +13965,7 @@ function visitPose(o,p,pos,walk,item='',time=0){
   if(item==='dance'){y=-3*Math.abs(beat);p.body.setAttribute('transform','translate('+gn(.62*beat)+' '+gn(.62*y)+')');}
   if(item==='water'||item==='read'||item==='bench')y+=.48*beat;
   if(item==='ticket'||item==='mail')x=1.5*beat;
-  p.prop.setAttribute('transform','scale(.62) translate('+gn(x)+' '+gn(y)+')');
+  tripAttr(p.prop,'transform','scale(.62) translate('+gn(x)+' '+gn(y)+')');
 }
 
 // Auch in großen Städten nur eine kleine Gruppe gleichzeitig bewegen.
@@ -14301,17 +14323,24 @@ const stTrf = (k, x, y) => 'translate3d(' + (x || 0).toFixed(1) + 'px,' + (y || 
 const stIk = () => (1 / stK()).toFixed(4);
 function stSkal(w) { w.style.transform = stTrf(stK()); w.querySelectorAll('.stlbs,.stlb.tip,.stok,.erpin').forEach(e => e.style.setProperty('--ik', stIk())); }
 const stWeit = () => { const w = ui.sz ? (100 * stK()).toFixed(2) + '%' : '0'; return 'width:' + w + ';height:' + w; };
-// Während der Geste und kurz danach stehen Verkehr und drehende Teile still, wo sie sind, und laufen dann von dort weiter.
-// So bleibt es auch flüssig, wenn man mehrmals hintereinander auseinanderzieht
-let stStil = null, stStT = 0;
-function stRuhe(w) {
-  clearTimeout(stStT); if (stStil) return;
-  stStil = w.getAnimations({subtree: true}).filter(a => a.playState === 'running' && a.effect && a.effect.target).map(a => ({a, e: a.effect.target, t: a.currentTime}));
-  stStil.forEach(o => { try { o.a.commitStyles(); } catch (e) {} }); stStil.forEach(o => o.a.cancel());
+// Beim Skalieren die vorhandenen Ebenen weiterverwenden. Erst wenn die
+// Eingaben aufhören, wird die Karte in der endgültigen Auflösung gezeichnet.
+function stZoomStart(w){
+  clearTimeout(w.zoomEnd);
+  w.style.willChange='transform';
 }
-function stWach() {
-  clearTimeout(stStT); if (!stStil) return;
-  stStT = setTimeout(() => { const l = stStil || []; stStil = null; l.forEach(o => { o.e.style.transform = o.e.style.opacity = ''; if (o.e.isConnected) { o.a.play(); o.a.currentTime = o.t; } }); }, 260);
+function stZoomEnd(w){
+  w.zoomEnd=setTimeout(()=>{w.style.willChange='';},160);
+}
+// Ein gemeinsamer Transform für Touch, Rad und Touchpad. Während der Geste
+// bleiben Scrollfläche und Scrollposition unverändert.
+function stPreviewScale(z,k,x,y){
+  z.w.style.transform=stTrf(k,z.sl-x,z.st-y);
+  const ik=(1/k).toFixed(4);
+  if(ik===z.ik)return;
+  z.ik=ik;
+  z.labels??=z.w.querySelectorAll('.stlbs,.stlb.tip,.stok,.erpin');
+  for(const el of z.labels)el.style.setProperty('--ik',ik);
 }
 function stPz(e) { // true: Die Geste gehört hierher, die anderen Funktionen lassen sie in Ruhe
   if (e.pointerType !== 'touch') return false; const id = e.pointerId;
@@ -14327,45 +14356,61 @@ function stPz(e) { // true: Die Geste gehört hierher, die anderen Funktionen la
   return true;
 }
 const stPzP = z => { const [a, b] = [...SPT.values()].slice(0, 2).map(q => (z.rot ? [q[1] - z.r.top, z.r.right - q[0]] : [q[0] - z.r.left, q[1] - z.r.top])); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(30, Math.hypot(a[0] - b[0], a[1] - b[1]))]; };
+// Auch die Hafenansicht kann näher sein als die normale Lupe. Beim
+// ersten Vergrößern darf die Kamera deshalb nie nach hinten springen.
+function stMaxZoom(v){
+  const k=stK();
+  return Math.max(k,stLupe(),170*k/(64*v.u),Math.min(STV[0]/280,STV[1]/240));
+}
 function stPzAn() {
   const V = stVw(), d = sdr; if (!V) return; if (d) { if (d.m === 'g') { stStop(); if (d.on && ui.sg) { ui.sg.x = d.x; ui.sg.y = d.y; stNeu(); } } else if (d.m === 'l') stAbbr(); else stStop(); } // angefangene Wege und Verschiebungen gelten nicht
-  const k = stK(), p = V.p, z = {rot: inRotd(), r: p.getBoundingClientRect(), k0: k, k, mx: Math.max(stLupe(), 170 * k / (64 * V.u)), W: p.clientWidth, H: p.clientHeight, sl: p.scrollLeft, st: p.scrollTop, x: p.scrollLeft, y: p.scrollTop, raf: 0};
-  z.f = stPzP(z); spz = z; stNoCl = true; const w = document.querySelector('#gsstage .gsw:not(.gsold)'); if (w) { w.style.willChange = 'transform'; stRuhe(w); }
+  const k = stK(), p = V.p, z = {rot: inRotd(), r: p.getBoundingClientRect(), k0: k, k, mx: stMaxZoom(V), W: p.clientWidth, H: p.clientHeight, sl: p.scrollLeft, st: p.scrollTop, x: p.scrollLeft, y: p.scrollTop, raf: 0};
+  z.w=p.querySelector('.stw:not(.gsold)');if(!z.w)return;
+  z.f=stPzP(z);spz=z;stNoCl=true;stZoomStart(z.w);
 }
 function stPzMv() {
-  const z = spz, w = document.querySelector('#gsstage .gsw:not(.gsold)'); if (!z) return; z.raf = 0; if (!w || SPT.size < 2) return;
+  const z=spz;if(!z)return;
+  z.raf=0;if(!z.w.isConnected||SPT.size<2)return;
   const f = stPzP(z), k = Math.max(1, Math.min(z.mx, z.k * f[2] / z.f[2])), v = (o, m, n, W) => Math.max(0, Math.min(W * (k - 1), (o + m) / z.k * k - n)); // der Punkt zwischen den Fingern bleibt unter ihnen
   z.x = v(z.x, z.f[0], f[0], z.W); z.y = v(z.y, z.f[1], f[1], z.H); z.k = k; z.f = f;
-  w.style.transform = stTrf(k, z.sl - z.x, z.st - z.y); (z.sch || (z.sch = [...w.querySelectorAll('.stlbs,.stok,.erpin')])).forEach(e => e.style.setProperty('--ik', (1 / k).toFixed(4)));
+  stPreviewScale(z,k,z.x,z.y);
 }
 // Browser senden eine Touchpad-Zoomgeste als Strg+Rad oder als gesturechange.
 let stGestureScale=0,stZoomJob=null;
 function stCancelZoom(){
-  if(stZoomJob)cancelAnimationFrame(stZoomJob.frame);
-  stZoomJob=null;
+  const job=stZoomJob;if(!job)return;
+  stZoomJob=null;cancelAnimationFrame(job.frame);
+  if(job.w.isConnected&&stNow()&&job.p===g$('gspan'))stSetScale(job.current);
+  stZoomEnd(job.w);
 }
-// Zoom und Kameraposition stets mit demselben Faktor interpolieren.
-// Dadurch bleibt der Punkt unter den Fingern oder dem Mauszeiger stehen.
+// Die aktuelle und die angestrebte Kameraposition sind getrennt. Auch viele
+// Touchpad-Ereignisse pro Bild brauchen nur einen gemeinsamen Zeichenaufruf.
 function stZoomTo(p,k,x,y,duration){
   cancelAnimationFrame(sroll);
-  const dest={p,k,x:Math.min(p.clientWidth*(k-1),Math.max(0,x)),y:Math.min(p.clientHeight*(k-1),Math.max(0,y))};
+  const dest={k,x:Math.min(p.clientWidth*(k-1),Math.max(0,x)),y:Math.min(p.clientHeight*(k-1),Math.max(0,y))};
   if(gsCalm()||!duration){stCancelZoom();return stSetScale(dest);}
   if(stZoomJob?.p!==p)stCancelZoom();
-  // Auch bei mehreren Touchpad-Ereignissen pro Einzelbild genau einen Frame einplanen.
-  const job=stZoomJob||{last:performance.now()};
-  Object.assign(job,dest,{duration,t0:job.last,start:{k:stK(),x:p.scrollLeft,y:p.scrollTop}});
-  if(stZoomJob)return;
+  if(stZoomJob){
+    const job=stZoomJob;
+    Object.assign(job,dest,{duration,t0:job.last,start:job.current});
+    return;
+  }
+  const w=p.querySelector('.stw:not(.gsold)');if(!w)return;
+  const start={k:stK(),x:p.scrollLeft,y:p.scrollTop},t0=performance.now();
+  const job=stZoomJob={p,w,...dest,sl:start.x,st:start.y,start,current:start,duration,t0,last:t0};
+  stZoomStart(w);
   function tick(now){
     if(stZoomJob!==job)return;
-    if(!p.isConnected||!stNow()){stCancelZoom();return;}
+    if(!w.isConnected||!stNow()){stCancelZoom();return;}
     job.last=now;
     const t=Math.max(0,Math.min(1,(now-job.t0)/job.duration)),ease=1-(1-t)**3;
     const at=key=>job.start[key]+ease*(job[key]-job.start[key]);
-    stSetScale({k:at('k'),x:at('x'),y:at('y')});
-    if(t<1)job.frame=requestAnimationFrame(tick);
-    else stZoomJob=null;
+    job.current={k:at('k'),x:at('x'),y:at('y')};
+    if(t>=1){stCancelZoom();return;}
+    stPreviewScale(job,job.current.k,job.current.x,job.current.y);
+    job.frame=requestAnimationFrame(tick);
   }
-  stZoomJob=job;job.frame=requestAnimationFrame(tick);
+  job.frame=requestAnimationFrame(tick);
 }
 function stWheel(e){
   if(!stNow() || spz || sdr || !e.target.closest?.('#gspan') || !document.getElementById('ov').hidden)return;
@@ -14384,7 +14429,7 @@ function stWheel(e){
     return;
   }
   const pending=stZoomJob?.p===p?stZoomJob:null;
-  const start=pending?.k||stK(),max=Math.max(stLupe(),170*stK()/(64*V.u));
+  const start=pending?.k||stK(),max=stMaxZoom(V);
   const factor=gesture?e.scale/(stGestureScale||1):Math.exp(-Math.max(-.22,Math.min(.22,e.deltaY*(e.deltaMode ? .04 : pinch ? .008 : .0013))));
   if(gesture)stGestureScale=e.scale;
   const k=Math.max(1,Math.min(max,start*factor));
@@ -14392,12 +14437,14 @@ function stWheel(e){
   stZoomTo(p,k,((pending?.x??p.scrollLeft)+x)*k/start-x,((pending?.y??p.scrollTop)+y)*k/start-y,gesture||pinch?72:185);
 }
 function stPzAus(){
-  const z=spz;spz=null;stWach();if(z)stSetScale(z);
+  const z=spz;spz=null;if(!z)return;
+  if(z.w.isConnected&&stNow())stSetScale(z);
+  stZoomEnd(z.w);
 }
 function stSetScale(z) {
   const V = stVw(), w = document.querySelector('#gsstage .gsw:not(.gsold)'), c = document.getElementById('gscard'), b = c && c.querySelector('[data-act=c-zoom]'); if (!V || !w) return;
   ui.sz = z.k > 1.001; ui.szk = ui.sz ? z.k : null; c.classList.toggle('iz', ui.sz); V.p.querySelector('.stweit').style.cssText = stWeit();
-  w.style.willChange = ''; stSkal(w); V.p.scrollLeft = z.x; V.p.scrollTop = z.y; ui.sxy = ui.sz ? [V.p.scrollLeft / V.p.scrollWidth, V.p.scrollTop / V.p.scrollHeight] : null;
+  stSkal(w); V.p.scrollLeft = z.x; V.p.scrollTop = z.y; ui.sxy = ui.sz ? [V.p.scrollLeft / V.p.scrollWidth, V.p.scrollTop / V.p.scrollHeight] : null;
   V.p.onscroll = () => { if (ui.sz) ui.sxy = [V.p.scrollLeft / V.p.scrollWidth, V.p.scrollTop / V.p.scrollHeight]; }; if (b && b.getAttribute('aria-pressed')!==String(ui.sz)) { const t = stZoT(); b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', ui.sz); b.innerHTML = ui.sz ? inIc.zout : inIc.zin; }
 }
 const stZoT = () => (ui.sz ? 'Ganze Karte zeigen' : 'Näher heran');
@@ -14410,10 +14457,11 @@ function stHin() { // einmal erklären, wie es geht
 }
 const stLinH = (t, p) => (t === 'x' ? (p.ch.length ? stFeld(p.ch.length) : 'Nichts zum Wegräumen') : p.ch.length ? stFeld(p.ch.length) + (p.preis ? ', ' + tsd(p.preis) + ' Freundschaftstaler' : ' aus dem Bauhof') : '');
 function stDown(e) {
-  stNoCl = false; if (sdr) stStop(); if (!stNow() || e.button || !(e.target instanceof Element) || e.target.id !== 'stpad' || !document.getElementById('ov').hidden) return; const f = stZu(e.clientX, e.clientY), t = e.pointerType === 'touch', a = {id: e.pointerId, t, sx: e.clientX, sy: e.clientY, f, on: false}; if (ui.sck) { ui.sck = 0; stNeu(); }
+  stNoCl = false; if (sdr) stStop(); if (!stNow() || e.button || !(e.target instanceof Element) || e.target.id !== 'stpad' || !document.getElementById('ov').hidden) return; stCancelZoom();
+  const f = stZu(e.clientX, e.clientY), t = e.pointerType === 'touch', a = {id: e.pointerId, t, sx: e.clientX, sy: e.clientY, f, on: false}; if (ui.sck) { ui.sck = 0; stNeu(); }
   if (ui.sb) { if (!stIn(f)) return; sdr = Object.assign(a, {m: 'l', a: stInt(f), l: [stInt(f)]}); stLinZ(); return; }
   if (ui.sg) { sdr = Object.assign(a, {m: 'g', x: ui.sg.x, y: ui.sg.y}); return; }
-  tripRelease();stCancelZoom();cancelAnimationFrame(sroll);
+  tripRelease();cancelAnimationFrame(sroll);
   const V = stVw(); if (V && (V.p.scrollWidth > V.p.clientWidth + 1 || V.p.scrollHeight > V.p.clientHeight + 1)) sdr = Object.assign(a, {m: 'p', p: V.p, sl: V.p.scrollLeft, st: V.p.scrollTop, h: []});
 }
 function stLinZ() {
@@ -14421,7 +14469,7 @@ function stLinZ() {
   if (h) { const z = d.l[d.l.length - 1]; h.hidden = !t || d.l.length < 2; h.textContent = t; h.style.setProperty('--x', gn(STO[0] + stX(z[0] * 100 + 50, z[1] * 100 + 50))); h.style.setProperty('--y', gn(STO[1] + stY(z[0] * 100 + 50, z[1] * 100 + 50) - 22)); }
 }
 function stMv(e) {
-  const d = sdr; if (!d) { if (stNow()) stHov(e); return; } if (e.pointerId !== d.id) return;
+  const d = sdr; if (!d) { if (stNow()&&!stZoomJob&&!spz) stHov(e); return; } if (e.pointerId !== d.id) return;
   if (!d.on) { if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < (d.t ? 7 : 4)) return; d.on = true;document.getElementById('sthov')?.remove(); if (!d.t || d.m !== 'p') document.body.classList.add('dragging'); if (d.m !== 'p') document.body.classList.add('indrag'); if (d.m === 'g' || d.m === 'l') { d.cx = e.clientX; d.cy = e.clientY; stRand(); } }
   d.cx = e.clientX; d.cy = e.clientY; if (d.m === 'p') { const x = d.sx - d.cx, y = d.sy - d.cy, rot = inRotd(); d.p.scrollLeft = d.sl + (rot ? y : x); d.p.scrollTop = d.st - (rot ? x : -y); if (d.t) { const n = performance.now(); d.h.push([n, d.p.scrollLeft, d.p.scrollTop]); while (n - d.h[0][0] > 90) d.h.shift(); } return; } stZieh();
 }
@@ -14499,7 +14547,7 @@ const stGehtA = (a, x, y) => { if (x < 0 || y < 0 || x >= STN || y >= STN) retur
 const stWohin = (a, x, y) => STDI.map((d, i) => i).filter(i => stGehtA(a, x + STDI[i][0], y + STDI[i][1]));
 const STSP = {s: 0.62, f: 0.36, w: 0.13, k: 0.2}, STOFF = {s: 14, f: 20, w: 5, k: 0};
 function stBeleb() { // so viele, wie die Wege hergeben; wer noch auf seinem Weg ist, bleibt
-  const n = {s: 0, f: 0, w: 0, k: 0}, F = {s: [], f: [], w: [], k: []}; Object.entries(stBoard().t).forEach(([k, c]) => { const [x, y] = k.split(',').map(Number), r = stRd(c); if (r) n[r]++; if (stKa(c)) n.k++; Object.keys(F).forEach(a => { if ((a !== 'f' || r === 'f' || Object.keys(stBoard().t).length > 6) && stGehtA(a, x, y) && stWohin(a, x, y).length) F[a].push([x, y]); }); });
+  const n = {s: 0, f: 0, w: 0, k: 0}, F = {s: [], f: [], w: [], k: []}; const roads=Object.entries(stBoard().t); roads.forEach(([k, c]) => { const [x, y] = k.split(',').map(Number), r = stRd(c); if (r) n[r]++; if (stKa(c)) n.k++; Object.keys(F).forEach(a => { if ((a !== 'f' || r === 'f' || roads.length > 6) && stGehtA(a, x, y) && stWohin(a, x, y).length) F[a].push([x, y]); }); });
   const z = {s: Math.min(6, Math.ceil(n.s / 7)), f: Math.min(7, Math.ceil(n.f / 2.5) + (n.s > 5 ? 1 : 0)), w: Math.min(6, Math.ceil(n.w / 2.5)), k: n.k > 3 ? Math.min(3, Math.ceil(n.k / 9)) : 0};
   stSim = stSim.filter(v => (!vkIst(v) || stGehtA(v.a, ...vkZ(v))) && stGehtA(v.a, v.x, v.y) && stWohin(v.a, v.x, v.y).length && z[v.a]-- > 0 && (stGehtA(v.a, v.x + STDI[v.d][0], v.y + STDI[v.d][1]) || (v.d = stWohin(v.a, v.x, v.y)[0], v.t = 0, true)));
   Object.keys(z).forEach(a => { for (; z[a] > 0 && F[a].length; z[a]--) { if (a === 's' || a === 'f') { const v = vkNeu(a, F[a]); if (v) stSim.push(v); continue; } const p = F[a][Math.floor(Math.random() * F[a].length)], w = stWohin(a, ...p), d = w[Math.floor(Math.random() * w.length)]; stSim.push({a, x: p[0], y: p[1], d, o: d, t: Math.random() * 0.9, c: STCOL[Math.floor(Math.random() * STCOL.length)], v: STSP[a] * (0.85 + Math.random() * 0.3)}); } });
@@ -14587,13 +14635,22 @@ function vkTiefe(T) { // wer weiter vorn fährt, liegt im Bild vorn
   let z = L[0].el; L.forEach(v => { if (z.compareDocumentPosition(v.el) & 4) z = v.el; }); const m = document.createComment(''), g = z.parentNode; g.insertBefore(m, z.nextSibling); L.forEach(v => g.insertBefore(v.el, m)); m.remove();
 }
 function stKick() {
-  cancelAnimationFrame(stRaf); stRaf = 0; if (!stNow() || document.hidden) return; const tr = stLay('st-tr'), bo = stLay('st-bo'); if (!tr || !bo || !stQ) return; stBeleb(); const K = stKit(stQ.q, 0), kk = stQ.q.k + stQ.q.se;
+  cancelAnimationFrame(stRaf); stRaf = 0; if (!stNow() || document.hidden) return; const tr = stLay('st-tr'), bo = stLay('st-bo'); if (!tr || !bo || !stQ) return;
+  // Nach dem Tabwechsel dieselben Fahrzeuge und ihre Positionen behalten.
+  // Nur eine neue Kartenebene braucht eine vollständige Initialisierung.
+  if(tr.dataset.motion===String(!gsCalm()))return stResume();
+  tr.dataset.motion=String(!gsCalm());
+  tr.replaceChildren();bo.replaceChildren();
+  stBeleb(); const K = stKit(stQ.q, 0), kk = stQ.q.k + stQ.q.se;
   stSim.forEach(v => { if (v.kk !== kk) { v.kk = kk; v.b = stFahr(v.a, v.c, K).map(s => gsTint(s, stQ.q.k)); if (v.a === 's' && stQ.q.lit) v.b = v.b.map(s => s + gE(0, 0, 13, 7, 'url(#hg-stg)', gO(0.75))); } v.ax = -1; v.el = document.createElementNS('http://www.w3.org/2000/svg', 'g'); (v.a === 'k' ? bo : tr).appendChild(v.el); stSetzF(v); });
-  seeKick(); kiKick(); heKick(); lbKick(); tripKick(); visitKick(); if (gsCalm() || !stLebt()) return; stLast = 0; stRaf = requestAnimationFrame(stLauf);
+  seeKick(); kiKick(); heKick(); lbKick(); tripKick(); visitKick(); stResume();
+}
+function stResume(){
+  if (gsCalm() || !stLebt()) return; stLast = 0; stRaf = requestAnimationFrame(stLauf);
 }
 const stLebt = () => { const e = stSim.length ? stSim[0].el : (Object.values(seeL)[0] || Object.values(kiL)[0] || Object.values(heL)[0] || Object.values(lbL)[0] || {}).g; return !!cityVisits?.street.isConnected || !!portTrip?.boat.isConnected || (!!e && e.isConnected); };
 function stLauf(t) {
-  stRaf = 0; if (!stNow() || document.hidden || !stLebt()) return; stRaf = requestAnimationFrame(stLauf); if (spz || stStil) { stLast = t; return; } if (stLast && t - stLast < 30) return; const dt = stLast ? Math.min(0.12, (t - stLast) / 1000) : 0; stLast = t;
+  stRaf = 0; if (!stNow() || document.hidden || !stLebt()) return; stRaf = requestAnimationFrame(stLauf); if (stLast && t - stLast < 30) return; const dt = stLast ? Math.min(0.12, (t - stLast) / 1000) : 0; stLast = t;
   vkTakt(dt); stSim.forEach(v => { if (vkIst(v)) return; v.t += v.v * dt; if (v.t >= 1) { v.x += STDI[v.d][0]; v.y += STDI[v.d][1]; v.t -= 1; const back = (v.d + 2) % 4, w = stWohin(v.a, v.x, v.y), l = w.filter(i => i !== back); v.o = v.d; v.d = l.length ? l[Math.floor(Math.random() * l.length)] : w.length ? back : v.d; if (!w.length) { v.x -= STDI[v.o][0]; v.y -= STDI[v.o][1]; v.d = (v.o + 2) % 4; } } stSetzF(v); }); seeTakt(dt); kiTakt(dt); heTakt(dt); lbTakt(dt); tripTick(dt); visitTick(dt);
 }
 // --- Vollbild (v51, seit v54 auch am Laptop). Das Bild füllt immer den ganzen Schirm, auch neben der Kamera. Der Shop ist ein kleines Feld unten rechts mit

@@ -19,7 +19,7 @@ const stGehtA = (a, x, y) => { if (x < 0 || y < 0 || x >= STN || y >= STN) retur
 const stWohin = (a, x, y) => STDI.map((d, i) => i).filter(i => stGehtA(a, x + STDI[i][0], y + STDI[i][1]));
 const STSP = {s: 0.62, f: 0.36, w: 0.13, k: 0.2}, STOFF = {s: 14, f: 20, w: 5, k: 0};
 function stBeleb() { // so viele, wie die Wege hergeben; wer noch auf seinem Weg ist, bleibt
-  const n = {s: 0, f: 0, w: 0, k: 0}, F = {s: [], f: [], w: [], k: []}; Object.entries(stBoard().t).forEach(([k, c]) => { const [x, y] = k.split(',').map(Number), r = stRd(c); if (r) n[r]++; if (stKa(c)) n.k++; Object.keys(F).forEach(a => { if ((a !== 'f' || r === 'f' || Object.keys(stBoard().t).length > 6) && stGehtA(a, x, y) && stWohin(a, x, y).length) F[a].push([x, y]); }); });
+  const n = {s: 0, f: 0, w: 0, k: 0}, F = {s: [], f: [], w: [], k: []}; const roads=Object.entries(stBoard().t); roads.forEach(([k, c]) => { const [x, y] = k.split(',').map(Number), r = stRd(c); if (r) n[r]++; if (stKa(c)) n.k++; Object.keys(F).forEach(a => { if ((a !== 'f' || r === 'f' || roads.length > 6) && stGehtA(a, x, y) && stWohin(a, x, y).length) F[a].push([x, y]); }); });
   const z = {s: Math.min(6, Math.ceil(n.s / 7)), f: Math.min(7, Math.ceil(n.f / 2.5) + (n.s > 5 ? 1 : 0)), w: Math.min(6, Math.ceil(n.w / 2.5)), k: n.k > 3 ? Math.min(3, Math.ceil(n.k / 9)) : 0};
   stSim = stSim.filter(v => (!vkIst(v) || stGehtA(v.a, ...vkZ(v))) && stGehtA(v.a, v.x, v.y) && stWohin(v.a, v.x, v.y).length && z[v.a]-- > 0 && (stGehtA(v.a, v.x + STDI[v.d][0], v.y + STDI[v.d][1]) || (v.d = stWohin(v.a, v.x, v.y)[0], v.t = 0, true)));
   Object.keys(z).forEach(a => { for (; z[a] > 0 && F[a].length; z[a]--) { if (a === 's' || a === 'f') { const v = vkNeu(a, F[a]); if (v) stSim.push(v); continue; } const p = F[a][Math.floor(Math.random() * F[a].length)], w = stWohin(a, ...p), d = w[Math.floor(Math.random() * w.length)]; stSim.push({a, x: p[0], y: p[1], d, o: d, t: Math.random() * 0.9, c: STCOL[Math.floor(Math.random() * STCOL.length)], v: STSP[a] * (0.85 + Math.random() * 0.3)}); } });
@@ -107,12 +107,21 @@ function vkTiefe(T) { // wer weiter vorn fährt, liegt im Bild vorn
   let z = L[0].el; L.forEach(v => { if (z.compareDocumentPosition(v.el) & 4) z = v.el; }); const m = document.createComment(''), g = z.parentNode; g.insertBefore(m, z.nextSibling); L.forEach(v => g.insertBefore(v.el, m)); m.remove();
 }
 function stKick() {
-  cancelAnimationFrame(stRaf); stRaf = 0; if (!stNow() || document.hidden) return; const tr = stLay('st-tr'), bo = stLay('st-bo'); if (!tr || !bo || !stQ) return; stBeleb(); const K = stKit(stQ.q, 0), kk = stQ.q.k + stQ.q.se;
+  cancelAnimationFrame(stRaf); stRaf = 0; if (!stNow() || document.hidden) return; const tr = stLay('st-tr'), bo = stLay('st-bo'); if (!tr || !bo || !stQ) return;
+  // Nach dem Tabwechsel dieselben Fahrzeuge und ihre Positionen behalten.
+  // Nur eine neue Kartenebene braucht eine vollständige Initialisierung.
+  if(tr.dataset.motion===String(!gsCalm()))return stResume();
+  tr.dataset.motion=String(!gsCalm());
+  tr.replaceChildren();bo.replaceChildren();
+  stBeleb(); const K = stKit(stQ.q, 0), kk = stQ.q.k + stQ.q.se;
   stSim.forEach(v => { if (v.kk !== kk) { v.kk = kk; v.b = stFahr(v.a, v.c, K).map(s => gsTint(s, stQ.q.k)); if (v.a === 's' && stQ.q.lit) v.b = v.b.map(s => s + gE(0, 0, 13, 7, 'url(#hg-stg)', gO(0.75))); } v.ax = -1; v.el = document.createElementNS('http://www.w3.org/2000/svg', 'g'); (v.a === 'k' ? bo : tr).appendChild(v.el); stSetzF(v); });
-  seeKick(); kiKick(); heKick(); lbKick(); tripKick(); visitKick(); if (gsCalm() || !stLebt()) return; stLast = 0; stRaf = requestAnimationFrame(stLauf);
+  seeKick(); kiKick(); heKick(); lbKick(); tripKick(); visitKick(); stResume();
+}
+function stResume(){
+  if (gsCalm() || !stLebt()) return; stLast = 0; stRaf = requestAnimationFrame(stLauf);
 }
 const stLebt = () => { const e = stSim.length ? stSim[0].el : (Object.values(seeL)[0] || Object.values(kiL)[0] || Object.values(heL)[0] || Object.values(lbL)[0] || {}).g; return !!cityVisits?.street.isConnected || !!portTrip?.boat.isConnected || (!!e && e.isConnected); };
 function stLauf(t) {
-  stRaf = 0; if (!stNow() || document.hidden || !stLebt()) return; stRaf = requestAnimationFrame(stLauf); if (spz || stStil) { stLast = t; return; } if (stLast && t - stLast < 30) return; const dt = stLast ? Math.min(0.12, (t - stLast) / 1000) : 0; stLast = t;
+  stRaf = 0; if (!stNow() || document.hidden || !stLebt()) return; stRaf = requestAnimationFrame(stLauf); if (stLast && t - stLast < 30) return; const dt = stLast ? Math.min(0.12, (t - stLast) / 1000) : 0; stLast = t;
   vkTakt(dt); stSim.forEach(v => { if (vkIst(v)) return; v.t += v.v * dt; if (v.t >= 1) { v.x += STDI[v.d][0]; v.y += STDI[v.d][1]; v.t -= 1; const back = (v.d + 2) % 4, w = stWohin(v.a, v.x, v.y), l = w.filter(i => i !== back); v.o = v.d; v.d = l.length ? l[Math.floor(Math.random() * l.length)] : w.length ? back : v.d; if (!w.length) { v.x -= STDI[v.o][0]; v.y -= STDI[v.o][1]; v.d = (v.o + 2) % 4; } } stSetzF(v); }); seeTakt(dt); kiTakt(dt); heTakt(dt); lbTakt(dt); tripTick(dt); visitTick(dt);
 }

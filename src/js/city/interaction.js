@@ -10,17 +10,24 @@ const stTrf = (k, x, y) => 'translate3d(' + (x || 0).toFixed(1) + 'px,' + (y || 
 const stIk = () => (1 / stK()).toFixed(4);
 function stSkal(w) { w.style.transform = stTrf(stK()); w.querySelectorAll('.stlbs,.stlb.tip,.stok,.erpin').forEach(e => e.style.setProperty('--ik', stIk())); }
 const stWeit = () => { const w = ui.sz ? (100 * stK()).toFixed(2) + '%' : '0'; return 'width:' + w + ';height:' + w; };
-// Während der Geste und kurz danach stehen Verkehr und drehende Teile still, wo sie sind, und laufen dann von dort weiter.
-// So bleibt es auch flüssig, wenn man mehrmals hintereinander auseinanderzieht
-let stStil = null, stStT = 0;
-function stRuhe(w) {
-  clearTimeout(stStT); if (stStil) return;
-  stStil = w.getAnimations({subtree: true}).filter(a => a.playState === 'running' && a.effect && a.effect.target).map(a => ({a, e: a.effect.target, t: a.currentTime}));
-  stStil.forEach(o => { try { o.a.commitStyles(); } catch (e) {} }); stStil.forEach(o => o.a.cancel());
+// Beim Skalieren die vorhandenen Ebenen weiterverwenden. Erst wenn die
+// Eingaben aufhören, wird die Karte in der endgültigen Auflösung gezeichnet.
+function stZoomStart(w){
+  clearTimeout(w.zoomEnd);
+  w.style.willChange='transform';
 }
-function stWach() {
-  clearTimeout(stStT); if (!stStil) return;
-  stStT = setTimeout(() => { const l = stStil || []; stStil = null; l.forEach(o => { o.e.style.transform = o.e.style.opacity = ''; if (o.e.isConnected) { o.a.play(); o.a.currentTime = o.t; } }); }, 260);
+function stZoomEnd(w){
+  w.zoomEnd=setTimeout(()=>{w.style.willChange='';},160);
+}
+// Ein gemeinsamer Transform für Touch, Rad und Touchpad. Während der Geste
+// bleiben Scrollfläche und Scrollposition unverändert.
+function stPreviewScale(z,k,x,y){
+  z.w.style.transform=stTrf(k,z.sl-x,z.st-y);
+  const ik=(1/k).toFixed(4);
+  if(ik===z.ik)return;
+  z.ik=ik;
+  z.labels??=z.w.querySelectorAll('.stlbs,.stlb.tip,.stok,.erpin');
+  for(const el of z.labels)el.style.setProperty('--ik',ik);
 }
 function stPz(e) { // true: Die Geste gehört hierher, die anderen Funktionen lassen sie in Ruhe
   if (e.pointerType !== 'touch') return false; const id = e.pointerId;
@@ -36,45 +43,61 @@ function stPz(e) { // true: Die Geste gehört hierher, die anderen Funktionen la
   return true;
 }
 const stPzP = z => { const [a, b] = [...SPT.values()].slice(0, 2).map(q => (z.rot ? [q[1] - z.r.top, z.r.right - q[0]] : [q[0] - z.r.left, q[1] - z.r.top])); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(30, Math.hypot(a[0] - b[0], a[1] - b[1]))]; };
+// Auch die Hafenansicht kann näher sein als die normale Lupe. Beim
+// ersten Vergrößern darf die Kamera deshalb nie nach hinten springen.
+function stMaxZoom(v){
+  const k=stK();
+  return Math.max(k,stLupe(),170*k/(64*v.u),Math.min(STV[0]/280,STV[1]/240));
+}
 function stPzAn() {
   const V = stVw(), d = sdr; if (!V) return; if (d) { if (d.m === 'g') { stStop(); if (d.on && ui.sg) { ui.sg.x = d.x; ui.sg.y = d.y; stNeu(); } } else if (d.m === 'l') stAbbr(); else stStop(); } // angefangene Wege und Verschiebungen gelten nicht
-  const k = stK(), p = V.p, z = {rot: inRotd(), r: p.getBoundingClientRect(), k0: k, k, mx: Math.max(stLupe(), 170 * k / (64 * V.u)), W: p.clientWidth, H: p.clientHeight, sl: p.scrollLeft, st: p.scrollTop, x: p.scrollLeft, y: p.scrollTop, raf: 0};
-  z.f = stPzP(z); spz = z; stNoCl = true; const w = document.querySelector('#gsstage .gsw:not(.gsold)'); if (w) { w.style.willChange = 'transform'; stRuhe(w); }
+  const k = stK(), p = V.p, z = {rot: inRotd(), r: p.getBoundingClientRect(), k0: k, k, mx: stMaxZoom(V), W: p.clientWidth, H: p.clientHeight, sl: p.scrollLeft, st: p.scrollTop, x: p.scrollLeft, y: p.scrollTop, raf: 0};
+  z.w=p.querySelector('.stw:not(.gsold)');if(!z.w)return;
+  z.f=stPzP(z);spz=z;stNoCl=true;stZoomStart(z.w);
 }
 function stPzMv() {
-  const z = spz, w = document.querySelector('#gsstage .gsw:not(.gsold)'); if (!z) return; z.raf = 0; if (!w || SPT.size < 2) return;
+  const z=spz;if(!z)return;
+  z.raf=0;if(!z.w.isConnected||SPT.size<2)return;
   const f = stPzP(z), k = Math.max(1, Math.min(z.mx, z.k * f[2] / z.f[2])), v = (o, m, n, W) => Math.max(0, Math.min(W * (k - 1), (o + m) / z.k * k - n)); // der Punkt zwischen den Fingern bleibt unter ihnen
   z.x = v(z.x, z.f[0], f[0], z.W); z.y = v(z.y, z.f[1], f[1], z.H); z.k = k; z.f = f;
-  w.style.transform = stTrf(k, z.sl - z.x, z.st - z.y); (z.sch || (z.sch = [...w.querySelectorAll('.stlbs,.stok,.erpin')])).forEach(e => e.style.setProperty('--ik', (1 / k).toFixed(4)));
+  stPreviewScale(z,k,z.x,z.y);
 }
 // Browser senden eine Touchpad-Zoomgeste als Strg+Rad oder als gesturechange.
 let stGestureScale=0,stZoomJob=null;
 function stCancelZoom(){
-  if(stZoomJob)cancelAnimationFrame(stZoomJob.frame);
-  stZoomJob=null;
+  const job=stZoomJob;if(!job)return;
+  stZoomJob=null;cancelAnimationFrame(job.frame);
+  if(job.w.isConnected&&stNow()&&job.p===g$('gspan'))stSetScale(job.current);
+  stZoomEnd(job.w);
 }
-// Zoom und Kameraposition stets mit demselben Faktor interpolieren.
-// Dadurch bleibt der Punkt unter den Fingern oder dem Mauszeiger stehen.
+// Die aktuelle und die angestrebte Kameraposition sind getrennt. Auch viele
+// Touchpad-Ereignisse pro Bild brauchen nur einen gemeinsamen Zeichenaufruf.
 function stZoomTo(p,k,x,y,duration){
   cancelAnimationFrame(sroll);
-  const dest={p,k,x:Math.min(p.clientWidth*(k-1),Math.max(0,x)),y:Math.min(p.clientHeight*(k-1),Math.max(0,y))};
+  const dest={k,x:Math.min(p.clientWidth*(k-1),Math.max(0,x)),y:Math.min(p.clientHeight*(k-1),Math.max(0,y))};
   if(gsCalm()||!duration){stCancelZoom();return stSetScale(dest);}
   if(stZoomJob?.p!==p)stCancelZoom();
-  // Auch bei mehreren Touchpad-Ereignissen pro Einzelbild genau einen Frame einplanen.
-  const job=stZoomJob||{last:performance.now()};
-  Object.assign(job,dest,{duration,t0:job.last,start:{k:stK(),x:p.scrollLeft,y:p.scrollTop}});
-  if(stZoomJob)return;
+  if(stZoomJob){
+    const job=stZoomJob;
+    Object.assign(job,dest,{duration,t0:job.last,start:job.current});
+    return;
+  }
+  const w=p.querySelector('.stw:not(.gsold)');if(!w)return;
+  const start={k:stK(),x:p.scrollLeft,y:p.scrollTop},t0=performance.now();
+  const job=stZoomJob={p,w,...dest,sl:start.x,st:start.y,start,current:start,duration,t0,last:t0};
+  stZoomStart(w);
   function tick(now){
     if(stZoomJob!==job)return;
-    if(!p.isConnected||!stNow()){stCancelZoom();return;}
+    if(!w.isConnected||!stNow()){stCancelZoom();return;}
     job.last=now;
     const t=Math.max(0,Math.min(1,(now-job.t0)/job.duration)),ease=1-(1-t)**3;
     const at=key=>job.start[key]+ease*(job[key]-job.start[key]);
-    stSetScale({k:at('k'),x:at('x'),y:at('y')});
-    if(t<1)job.frame=requestAnimationFrame(tick);
-    else stZoomJob=null;
+    job.current={k:at('k'),x:at('x'),y:at('y')};
+    if(t>=1){stCancelZoom();return;}
+    stPreviewScale(job,job.current.k,job.current.x,job.current.y);
+    job.frame=requestAnimationFrame(tick);
   }
-  stZoomJob=job;job.frame=requestAnimationFrame(tick);
+  job.frame=requestAnimationFrame(tick);
 }
 function stWheel(e){
   if(!stNow() || spz || sdr || !e.target.closest?.('#gspan') || !document.getElementById('ov').hidden)return;
@@ -93,7 +116,7 @@ function stWheel(e){
     return;
   }
   const pending=stZoomJob?.p===p?stZoomJob:null;
-  const start=pending?.k||stK(),max=Math.max(stLupe(),170*stK()/(64*V.u));
+  const start=pending?.k||stK(),max=stMaxZoom(V);
   const factor=gesture?e.scale/(stGestureScale||1):Math.exp(-Math.max(-.22,Math.min(.22,e.deltaY*(e.deltaMode ? .04 : pinch ? .008 : .0013))));
   if(gesture)stGestureScale=e.scale;
   const k=Math.max(1,Math.min(max,start*factor));
@@ -101,12 +124,14 @@ function stWheel(e){
   stZoomTo(p,k,((pending?.x??p.scrollLeft)+x)*k/start-x,((pending?.y??p.scrollTop)+y)*k/start-y,gesture||pinch?72:185);
 }
 function stPzAus(){
-  const z=spz;spz=null;stWach();if(z)stSetScale(z);
+  const z=spz;spz=null;if(!z)return;
+  if(z.w.isConnected&&stNow())stSetScale(z);
+  stZoomEnd(z.w);
 }
 function stSetScale(z) {
   const V = stVw(), w = document.querySelector('#gsstage .gsw:not(.gsold)'), c = document.getElementById('gscard'), b = c && c.querySelector('[data-act=c-zoom]'); if (!V || !w) return;
   ui.sz = z.k > 1.001; ui.szk = ui.sz ? z.k : null; c.classList.toggle('iz', ui.sz); V.p.querySelector('.stweit').style.cssText = stWeit();
-  w.style.willChange = ''; stSkal(w); V.p.scrollLeft = z.x; V.p.scrollTop = z.y; ui.sxy = ui.sz ? [V.p.scrollLeft / V.p.scrollWidth, V.p.scrollTop / V.p.scrollHeight] : null;
+  stSkal(w); V.p.scrollLeft = z.x; V.p.scrollTop = z.y; ui.sxy = ui.sz ? [V.p.scrollLeft / V.p.scrollWidth, V.p.scrollTop / V.p.scrollHeight] : null;
   V.p.onscroll = () => { if (ui.sz) ui.sxy = [V.p.scrollLeft / V.p.scrollWidth, V.p.scrollTop / V.p.scrollHeight]; }; if (b && b.getAttribute('aria-pressed')!==String(ui.sz)) { const t = stZoT(); b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', ui.sz); b.innerHTML = ui.sz ? inIc.zout : inIc.zin; }
 }
 const stZoT = () => (ui.sz ? 'Ganze Karte zeigen' : 'Näher heran');
@@ -119,10 +144,11 @@ function stHin() { // einmal erklären, wie es geht
 }
 const stLinH = (t, p) => (t === 'x' ? (p.ch.length ? stFeld(p.ch.length) : 'Nichts zum Wegräumen') : p.ch.length ? stFeld(p.ch.length) + (p.preis ? ', ' + tsd(p.preis) + ' Freundschaftstaler' : ' aus dem Bauhof') : '');
 function stDown(e) {
-  stNoCl = false; if (sdr) stStop(); if (!stNow() || e.button || !(e.target instanceof Element) || e.target.id !== 'stpad' || !document.getElementById('ov').hidden) return; const f = stZu(e.clientX, e.clientY), t = e.pointerType === 'touch', a = {id: e.pointerId, t, sx: e.clientX, sy: e.clientY, f, on: false}; if (ui.sck) { ui.sck = 0; stNeu(); }
+  stNoCl = false; if (sdr) stStop(); if (!stNow() || e.button || !(e.target instanceof Element) || e.target.id !== 'stpad' || !document.getElementById('ov').hidden) return; stCancelZoom();
+  const f = stZu(e.clientX, e.clientY), t = e.pointerType === 'touch', a = {id: e.pointerId, t, sx: e.clientX, sy: e.clientY, f, on: false}; if (ui.sck) { ui.sck = 0; stNeu(); }
   if (ui.sb) { if (!stIn(f)) return; sdr = Object.assign(a, {m: 'l', a: stInt(f), l: [stInt(f)]}); stLinZ(); return; }
   if (ui.sg) { sdr = Object.assign(a, {m: 'g', x: ui.sg.x, y: ui.sg.y}); return; }
-  tripRelease();stCancelZoom();cancelAnimationFrame(sroll);
+  tripRelease();cancelAnimationFrame(sroll);
   const V = stVw(); if (V && (V.p.scrollWidth > V.p.clientWidth + 1 || V.p.scrollHeight > V.p.clientHeight + 1)) sdr = Object.assign(a, {m: 'p', p: V.p, sl: V.p.scrollLeft, st: V.p.scrollTop, h: []});
 }
 function stLinZ() {
@@ -130,7 +156,7 @@ function stLinZ() {
   if (h) { const z = d.l[d.l.length - 1]; h.hidden = !t || d.l.length < 2; h.textContent = t; h.style.setProperty('--x', gn(STO[0] + stX(z[0] * 100 + 50, z[1] * 100 + 50))); h.style.setProperty('--y', gn(STO[1] + stY(z[0] * 100 + 50, z[1] * 100 + 50) - 22)); }
 }
 function stMv(e) {
-  const d = sdr; if (!d) { if (stNow()) stHov(e); return; } if (e.pointerId !== d.id) return;
+  const d = sdr; if (!d) { if (stNow()&&!stZoomJob&&!spz) stHov(e); return; } if (e.pointerId !== d.id) return;
   if (!d.on) { if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < (d.t ? 7 : 4)) return; d.on = true;document.getElementById('sthov')?.remove(); if (!d.t || d.m !== 'p') document.body.classList.add('dragging'); if (d.m !== 'p') document.body.classList.add('indrag'); if (d.m === 'g' || d.m === 'l') { d.cx = e.clientX; d.cy = e.clientY; stRand(); } }
   d.cx = e.clientX; d.cy = e.clientY; if (d.m === 'p') { const x = d.sx - d.cx, y = d.sy - d.cy, rot = inRotd(); d.p.scrollLeft = d.sl + (rot ? y : x); d.p.scrollTop = d.st - (rot ? x : -y); if (d.t) { const n = performance.now(); d.h.push([n, d.p.scrollLeft, d.p.scrollTop]); while (n - d.h[0][0] > 90) d.h.shift(); } return; } stZieh();
 }
