@@ -80,7 +80,7 @@ function visitScene(site){
 // Gegenstände verbleiben bei derselben Figur, auch auf dem Rückweg.
 // Beim Begleiten öffnet sich kurz der Blick in den Kinosaal.
 function visitMovie(id){
-  const shirt=['#f1573b','#f5b62a','#2976ce','#ab4c99'][id%4];
+  const shirt=TRIP_LOOK[id%4][0];
   let s=gR(-42,-39,84,53,'#15152b',' rx="5" stroke="#ffeabe" stroke-width="1.2"')+
     gR(-31,-35,62,33,'#f1957b')+gR(-31,-35,62,10,'#7977bb')+
     gP('M-31 -26Q-11 -28 0 -25T31 -26V-22H-31Z','#c282b4')+
@@ -136,14 +136,14 @@ function visitPose(o,p,pos,walk,item='',time=0){
   }
   const beat=Math.sin(time*5);
   let x=0,y=0;
-  if(seated){p.body.setAttribute('transform','translate(0 1.8)');y=1.6;}
+  if(seated){p.body.setAttribute('transform','translate(0 1.12)');y=1.6;}
   if(item==='ball')y=-6*Math.abs(Math.sin(time*4));
   if(item==='coffee'||item==='snack'||item==='bread')y=-2*Math.max(0,beat);
   if(item==='crumbs'){const z=time%1;x=z*7;y=5*z-4*Math.sin(z*Math.PI);}
-  if(item==='dance'){y=-3*Math.abs(beat);p.body.setAttribute('transform','translate('+gn(beat)+' '+gn(y)+')');}
+  if(item==='dance'){y=-3*Math.abs(beat);p.body.setAttribute('transform','translate('+gn(.62*beat)+' '+gn(.62*y)+')');}
   if(item==='water'||item==='read'||item==='bench')y+=.48*beat;
   if(item==='ticket'||item==='mail')x=1.5*beat;
-  p.prop.setAttribute('transform','translate('+gn(x)+' '+gn(y)+')');
+  p.prop.setAttribute('transform','scale(.62) translate('+gn(x)+' '+gn(y)+')');
 }
 
 // Auch in großen Städten nur eine kleine Gruppe gleichzeitig bewegen.
@@ -175,7 +175,7 @@ function visitKick(){
   for(let id=0;id<Math.min(6,sites.length);id++){
     const el=tripGroup(street,tripPerson(id%4),'city-visitor');
     const p={id,round:0,start:id,...prev?.people[id],el,legs:el.children[1],body:el.children[2],
-      item:null,front:null,prop:tripGroup(el,'','visit-prop')};
+      walking:null,item:null,front:null,prop:tripGroup(el,'','visit-prop')};
     if(!prev){
       visitPlan(o,p,sites[id]);
       if(p.path)p.t=id===0?0:((id*.39)%1)*p.end;

@@ -17,6 +17,17 @@ const STC = {
   h: [['Creme', '#f2e6cc'], ['Salbei', '#b5cdaa'], ['Hellblau', '#a9c8e0'], ['Rosé', '#ebbdb0'], ['Gelb', '#f2cf77'], ['Backstein', '#bd6a50']],
   m: [['Blau', '#5b8fbf'], ['Grün', '#5fa278'], ['Orange', '#e08b48'], ['Rot', '#c65a50'], ['Grau', '#8b95a5']]
 };
+// Rathaus und Ausflüge verwenden dieselbe Figur. Der Bezugspunkt liegt
+// zwischen den Füßen, damit sich beim Losgehen die Größe nicht ändert.
+function stCitizen(X,Y,c,h,seed,moving=false) {
+  const shadow=gE(X,Y,1.9,.8,'#1d2a20',gO(.22));
+  const legs=gR(X-1.1,Y-2.6,2.2,2.6,'#3c4658',' rx=".5"');
+  const body=gR(X-1.4,Y-5.6,2.8,3.4,c,' rx="1"')+gC(X,Y-6.8,1.35,h||'#eab98f')+
+    (h&&!/^#[678e]/.test(h)?'':gP('M'+gn(X-1.45)+' '+gn(Y-6.5)+'a1.45 1.45 0 0 1 2.9 0q-1.4-1.1-2.900 0Z',LBHA[lbHaar(c,seed)]));
+  if(!moving)return shadow+legs+body;
+  const stride=gL('M-.35 -2.35L-.55 -.5','#3c4658',1.1)+gL('M.35 -2.35L.55 -.5','#3c4658',1.1);
+  return shadow+'<g>'+legs+'<g display="none">'+stride+'</g></g><g>'+body+'</g>';
+}
 // Zeichenkasten für ein Bauwerk. r 1: gespiegelt, dann liegt die Vorderseite rechts. Das Licht kommt immer von links
 function stKit(q, r) {
   const W = q.win, a = r & 1 ? 0.83 : 1, b = r & 1 ? 1 : 0.83, sd = (c, f) => (/^rgb/.test(c) ? c : shade(c, f)), cl = (c, f) => (f === 1 ? c : sd(c, f)), rn = gRnd(97), K = {q, W, r: r & 1, lit: q.lit};
@@ -52,7 +63,7 @@ function stKit(q, r) {
   K.tree = (x, y, s, v) => { const X = stX(x, y), Y = stY(x, y); s = (s || 1) * 0.92; const c = v && q.se === 'autumn' ? ['#b04a2a', '#cc6236', '#e58a4e'] : v && q.se === 'spring' ? ['#dd8fa9', '#efb0c3', '#fbd5df'] : TC; return '<g transform="translate(' + gn(X) + ' ' + gn(Y) + ') scale(' + gn(s * 10) / 10 + ')">' + gE(2, 0, 9, 3.6, '#1d2a20', gO(0.2)) + gR(-1.3, -9, 2.6, 9.4, '#7d5a3c') + gC(-4.6, -12, 5.4, c[0]) + gC(4.8, -11.6, 5.2, c[0]) + gC(0, -15.6, 6.8, c[0]) + gC(-3.4, -14.6, 4.4, c[1]) + gC(3, -16, 4.2, c[1]) + gC(-1.4, -18.4, 3.4, c[2]) + '</g>'; };
   K.fir = (x, y, s) => { const X = stX(x, y), Y = stY(x, y), c = W ? ['#4e7568', '#668b7e'] : ['#2f6b4a', '#418559']; s = s || 1; const t = (w, a1, b1) => gP('M' + -w + ' ' + a1 + 'Q0 ' + (a1 + 3) + ' ' + w + ' ' + a1 + 'L0 ' + b1 + 'Z', c[0]) + gP('M' + -w + ' ' + a1 + 'Q' + -w * 0.4 + ' ' + (a1 + 2.4) + ' 0 ' + (a1 + 1.4) + 'L0 ' + b1 + 'Z', c[1]) + (W ? gP('M' + -w * 0.5 + ' ' + (a1 + b1) / 2 + 'Q0 ' + ((a1 + b1) / 2 + 2.6) + ' ' + w * 0.5 + ' ' + (a1 + b1) / 2 + 'L0 ' + b1 + 'Z', '#ffffff') : ''); return '<g transform="translate(' + gn(X) + ' ' + gn(Y) + ') scale(' + s + ')">' + gE(1.6, 0, 7.6, 3, '#1d2a20', gO(0.2)) + gR(-1.2, -4, 2.4, 4.4, '#6e4d33') + t(7.6, -3, -13) + t(6, -9, -19) + t(4.4, -15, -25) + '</g>'; };
   K.bush = (x, y, s, f) => { const X = stX(x, y), Y = stY(x, y); s = s || 1; return gE(X + 0.6, Y, 5 * s, 2 * s, '#1d2a20', gO(0.18)) + gC(X - 2.2 * s, Y - 2 * s, 2.6 * s, TC[0]) + gC(X + 2 * s, Y - 1.9 * s, 2.5 * s, TC[0]) + gC(X, Y - 3.2 * s, 2.9 * s, TC[1]) + (f && !W ? gC(X - 1.8 * s, Y - 3 * s, 0.8, f) + gC(X + 1.2 * s, Y - 4 * s, 0.8, f) + gC(X + 2.6 * s, Y - 2 * s, 0.8, f) : ''); };
-  K.man = (x, y, c, h) => { const X = stX(x, y), Y = stY(x, y); return gE(X, Y, 1.9, 0.8, '#1d2a20', gO(0.22)) + gR(X - 1.1, Y - 2.6, 2.2, 2.6, '#3c4658', ' rx=".5"') + gR(X - 1.4, Y - 5.6, 2.8, 3.4, c, ' rx="1"') + gC(X, Y - 6.8, 1.35, h || '#eab98f') + (h && !/^#[678e]/.test(h) ? '' : gP('M' + gn(X - 1.45) + ' ' + gn(Y - 6.5) + 'a1.45 1.45 0 0 1 2.9 0q-1.4-1.1-2.900 0Z', LBHA[lbHaar(c, x + y)])); };
+  K.man = (x, y, c, h) => stCitizen(stX(x,y),stY(x,y),c,h,x+y);
   K.lamp = (x, y, h) => { const X = stX(x, y), Y = stY(x, y); h = h || 13; return gE(X, Y, 1.7, 0.8, '#1d2a20', gO(0.25)) + gL('M' + gn(X) + ' ' + gn(Y) + 'V' + gn(Y - h), '#4c5566', 1) + (q.lit ? gE(X, Y - h, 13, 11, 'url(#hg-stg)') + gE(X, Y + 1, 15, 6.4, 'url(#hg-stg)', gO(0.6)) + gC(X, Y - h - 0.6, 1.9, 'rgb(255,240,190)') : gC(X, Y - h - 0.6, 1.8, '#fff6d8', ' stroke="#4c5566" stroke-width=".6"')); };
   K.bank = (x, y, ax) => { const l = 13, p = ax ? [[x, y - l], [x, y + l]] : [[x - l, y], [x + l, y]]; return K.ln('#6b4a2e', 1, [...p[0], 0], [...p[0], 7]) + K.ln('#6b4a2e', 1, [...p[1], 0], [...p[1], 7]) + K.ln(W ? '#ffffff' : '#b07b48', 2.2, [...p[0], 8], [...p[1], 8]) + K.ln(W ? '#eef4f9' : '#9a683a', 1.6, [p[0][0] - (ax ? 5 : 0), p[0][1] - (ax ? 0 : 5), 16], [p[1][0] - (ax ? 5 : 0), p[1][1] - (ax ? 0 : 5), 16]); };
   K.gras = W ? '#eef4f9' : q.c.gr; K.pf = W ? '#dfe5ea' : '#e4dac6'; // Rasen und Pflaster

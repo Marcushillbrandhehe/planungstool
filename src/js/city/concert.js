@@ -89,13 +89,11 @@ function tripRoutes(board,dest=null,occ=stOcc(board.p)){
   });
   return routes.length?routes:sites;
 }
+// Jacken, Haut und Haarfarben der Besucher auf dem Parlamentsplatz.
+const TRIP_LOOK=[['#c65a50',null,260],['#39577c','#8a5b3c',266],['#5fa278',null,224],['#7f6bb0',null,226]];
 function tripPerson(i){
-  const coat=['#f1573b','#f5b62a','#2976ce','#ab4c99'][i],skin=['#f6b579','#985535','#edb78a','#c58054'][i];
-  return gE(0,.15,3.8,1.3,'#102b40',gO(.23))+
-    '<g stroke="#203452" stroke-width="1.45" stroke-linecap="round"><path d="M-.7 -4L-1 0"/><path d="M.7 -4L1 0"/></g>'+
-    '<g>'+gL('M-2 -8l-1 4M2 -8l1 4',skin,1.45)+gR(-2.2,-8.6,4.4,5.8,coat,' rx="1.7"')+
-    gC(0,-10.3,2.38,skin)+gP('M-2.5 -9Q-3 -13 0 -13Q2 -13 2.6 -11L.2 -11L-1 -9Z',['#573d30','#282134','#8a5329','#34252c'][i])+
-    (i===3?gC(-1.6,-12.5,1.3,'#34252c'):'')+'</g>';
+  const [coat,skin,hair]=TRIP_LOOK[i];
+  return gsTint(stCitizen(0,0,coat,skin,hair,true),stQ.q.k);
 }
 function tripGroup(parent,content,cls='port-guest'){
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');
@@ -156,10 +154,17 @@ function tripPlace(o,p,pos,walk,ride=false,visible=true){
   const step=walk?Math.sin(o.time*14+p.start):0;
   const localX=ride?x-o.bx:x+ax,localY=ride?y-o.by:y+ay;
   el.setAttribute('transform','translate('+gn(localX)+' '+gn(localY)+')');
-  p.body.setAttribute('transform','translate(0 '+gn(-.65*Math.abs(step))+') scale('+(ride?1:p.facing||1)+' 1)');
-  p.body.firstChild.setAttribute('transform','rotate('+gn(-11*step)+' 0 -7)');
-  p.legs.firstChild.setAttribute('transform','rotate('+gn(25*step)+' 0 -4)');
-  p.legs.lastChild.setAttribute('transform','rotate('+gn(-25*step)+' 0 -4)');
+  p.body.setAttribute('transform','translate(0 '+gn(-.28*Math.abs(step))+') scale('+(ride?1:p.facing||1)+' 1)');
+  const stride=p.legs.lastChild;
+  if(p.walking!==walk){
+    p.legs.firstChild.setAttribute('display',walk?'none':'inline');
+    stride.setAttribute('display',walk?'inline':'none');
+    p.walking=walk;
+  }
+  if(walk){
+    stride.firstChild.setAttribute('transform','rotate('+gn(30*step)+' -.35 -2.35)');
+    stride.lastChild.setAttribute('transform','rotate('+gn(-30*step)+' .35 -2.35)');
+  }
 }
 function tripPassenger(o,p,i){
   const t=o.time,walk=p.city.length/o.speed,arrive=p.start+walk,off=o.land+.55*i;
