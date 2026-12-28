@@ -6,9 +6,9 @@ function portScene(q,key){
     colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>';
   const paint=id=>'url(#port-'+key+id+')';
   let s='<defs>'+grad('sea',lit?['#132957','#24528a','#328492']:['#126cb5','#1eaccd','#41cacc'],.35,.9)+
-    grad('glass',lit?['#1f3567','#4959a0','#cd89a1','#fbd79c']:['#2674a4','#62b9d1','#b9eff0','#4489aa'],.24,1)+
-    grad('metal',lit?['#fff5d6','#c7e4ff','#729ccb','#d8eaff']:['#ffffff','#eef8ff','#a3c3d6','#ffffff'],.2,1)+
-    grad('pane',lit?['#192643','#2a5b88','#78b2cf','#384a72','#de905c']:['#19496d','#469bc2','#cbf8fe','#519eba','#275c75'],.53,.81)+'</defs>';
+    grad('glass',lit?['#172545','#34618c','#94b6ce','#31436c','#17273e']:['#4681a3','#96c7dd','#eef7f7','#76a1b3','#366277','#172e42'],.24,.91)+
+    grad('metal',lit?['#84acd5','#e7f2fe','#84a4c4','#425880']:['#bed1d9','#ffffff','#e1e9ed','#9eb5bf'],.12,1)+
+    grad('pane',lit?['#23425c','#10203a','#406081','#102742']:['#172d44','#467491','#b2d8e6','#457994','#24405c','#10263a'],.52,.79)+'</defs>';
   // Auslaufende Landzunge, trockenes und nasses Sandband, zwei Schaumkanten.
   const shore='M'+gn(-d+36)+' -6000 L'+gn(-d+42)+' '+gn(-.55*d-280)+' C'+gn(-d+80)+' '+gn(-.55*d-207)+' '+gn(-d-24)+' '+gn(-.55*d-192)+' '+gn(-d+5)+' '+gn(-.55*d-85)+' Q'+gn(-d+5)+' '+gn(-.55*d-20)+' '+gn(-d+76)+' '+gn(-.55*d+20)+
     ' C-101 -75 -36 -16 -4 -13 C54 -8 75 37 151 56 S253 134 342 156 L12000 6550 V-6000Z';
@@ -59,9 +59,13 @@ function portDunes(q){
   const [a]=portAnchor(),rng=gRnd(129),open=portOpen();
   let s='',start=54-a,end=2*a-60,trail='M-81 48C-63 63 -37 20 -16 9Q-3 5 2 -12';
   if(open)s+=gL(trail,'#b19b7b',12)+gL(trail,'#e2cb9f',10)+gL(trail,'#f9e3bc',.9,' stroke-dasharray="3 6"');
+  if(open&&portLevel()>=2){
+    const path='M-5 0Q7 7 15 18T35 32';
+    s+=gL(path,'#b19b7b',9)+gL(path,'#e2cb9f',7.6)+gL(path,'#f9e3bc',.8,' stroke-dasharray="3 5"');
+  }
   for(let i=0;i<STN*4;i++){
     const x=start+rng()*end,y=.55*x+4+rng()*71;
-    if(Math.abs(x+y*1.1)<24||x<-a+52||x>a-126)continue;
+    if((x>0&&x<80&&y<55)||Math.abs(x+y*1.1)<24||x<-a+52||x>a-126)continue;
     const k=.48+rng()*.6;
     if(i%6===0){
       const tree=gE(1,0,13,4,'#405744',gO(.19))+gR(-1.7,-14,3.4,14,'#88593f')+
@@ -99,49 +103,88 @@ function portLight(q,motion){
     '</g>'+gC(0,-54,9,'#ffcc6f',gO(.3))+gC(0,-54,3.4,'#fff6b8');
   return portAt(-21,-79,s);
 }
-function portPier(q,l,motion){
-  const wood=['#c08755','#ddab77','#cf955f','#e3b57c'];
-  function piling(x,y){
-    return portAt(x,y,gE(1,11,3.6,1.3,'#196581',gO(.4))+gR(-1.9,-4,3.8,15,'#65432e')+
-      gR(-1.6,-4,1.3,14,'#a5734e')+gR(-2,-2,4,1,'#2e4247')+gE(0,-4,2,1.2,'#ffda9d')+gE(.2,-4,1,.55,'#af7644'));
-  }
-  let s=gP('M-10 -6L49 -66 84 -53 60 -34 22 -6Z','#19455a',gO(.29));
-  for(const i of [0,4,8,12,16]){
-    const x=3.1*i,y=-12-3*i;
-    s+=piling(x-11,y-5);
-    if(i<16)s+=gL('M'+(x+10)+' '+(y+14)+'l13 -20m-12 9 10 1','#77482d',1.6);
-  }
-  for(const offset of [-9,9])s+=gL('M'+offset+' '+(-9+offset*.44)+'l51 -49','#6c4633',2.4);
-  for(let i=0;i<18;i++){
-    if(!l&&[4,5,11,13,14].includes(i))continue;
-    const board=gP('M-12 -5L12 5 15 2 -9 -8Z',l?wood[i%4]:['#987356','#aa805a','#c2966d'][i%3],' stroke="#885638" stroke-width=".42"')+
-      gL('M-10 -5l21 8.8','#ffe6ab',.5,gO(.84))+gC(-8,-5, .47,'#4e504b')+gC(11,3,.47,'#4e504b');
-    s+=portAt(i*3.1,-12-i*3,'<g transform="rotate('+(!l&&i%3===0?i%2?12:-9:0)+')">'+board+'</g>');
-  }
-  for(const i of [0,4,8,12,16])s+=piling(3.1*i+11,-7-3*i);
-  if(!l){
-    s+=gP('M-13 -27l20 9v6l-20 -9Z','#d4523b')+gL('M-9 -24v3m6 0v3m6 0v3','#fff1d2',2.7)+
-      gL('M22 -31l5 -12 7 -5M39 -44l11 9m-45 -8 11 8','#68432f',1.6);
-  }else{
-    s+=piling(78,-58)+piling(58,-47)+piling(36,-58)+
-      gP('M32 -65L53 -78 85 -62 60 -43 32 -60Z','#704025')+gP('M32 -65L53 -78 85 -62 60 -47Z','#d29a60');
-    for(let i=1;i<9;i++)s+=gL('M'+(32+2.35*i)+' '+(-65-1.42*i)+'l29 17','#955a32',.6);
-    s+=gL('M-11 -25L40 -74 53 -81 82 -66M-11 -25v8M2 -37v8M15 -50v8M28 -62v8M40 -74v9M53 -81v6M82 -66v6','#71472f',1.6)+
-      gL('M-11 -26L40 -75 53 -82 82 -67','#ffe2ad',1.15)+
-      gL('M11 -14q8 0 12 -12q8 0 13 -12q8 0 12 -12','#f9deaa',1.1)+
-      gC(37,-34,3.9,'none',' stroke="#ed5635" stroke-width="2.4"')+gL('M37 -39v2m0 6v2','#fff',2);
-  }
-  if(l>=2){
-    s+=portAt(-16,-11,gP('M-15 -13L2 -5 21 -15V-2L2 8 -15 0Z','#964f39')+
-      gP('M-15 -13L2 -5V8L-15 0Z','#e7a65b')+gP('M-20 -12L-7 -26 6 -2Z','#fff3d4')+
-      gP('M-7 -26L11 -36 25 -12 6 -2Z','#21657b')+gL('M-20 -12L-7 -26 6 -2 25 -12M-7 -26L11 -36','#fff6d8',1.8)+
-      gL('M-2 -27l12 21m-7 -24 12 21m-7 -24 12 21','#558ea0',.7)+gP('M-10 2v-9l6 3v9Z','#205162')+
-      gP('M6 -2l12 -6v6L6 4Z','#a7e4f0')+gL('M12 -5v6','#fff',1));
-  }
-  return (l>=2?portLight(q,motion):'')+gsTint(s,q.k);
+// Fährhaus an Land, neben dem Zugang. Die rechte Traufe bleibt
+// vollständig auf der gepflasterten Fläche.
+function portOffice(q){
+  const pane=q.lit?'#ffcd79':'#85b9c9';
+  let s=gP('M-29 -6L-6 -17 27 -3 4 11Z','#bca884')+
+    gP('M-29 -8L-6 -19 27 -5 4 9Z','#e7d4b0')+
+    gP('M-20 -6L1 -14 22 -6 22 0 7 6 -20 -3Z','#493b36',gO(.23))+
+    gP('M-16 -23L3 -15V4L-16 -4Z','#d08a50')+
+    gP('M3 -15L18 -22V-3L3 4Z','#a65735');
+  for(let i=0;i<7;i++)s+=gL('M-16 '+(-5-i*2.35)+'l19 8 15 -7','#65311c',.4,gO(.5));
+  s+=gP('M-16 -21L-7 -33 3 -13Z','#efa96c')+
+    gP('M-11 -2L-11 -14 -5 -11.5 -5 .5Z','#1b4556')+
+    gP('M-10 -13L-6 -11.5V-6L-10 -7.5Z',pane)+
+    gP('M6 -13L15 -17V-9L6 -5Z',pane,' stroke="#f8eaca" stroke-width="1"')+
+    gL('M10.5 -15v8M6 -9l9 -4','#fff4d8',.8)+
+    gL('M-16 -20V-4L3 4V-15M3 4L18 -3V-21','#ffe7b9',1.25)+
+    gP('M-8 -33L9 -41 21 -22 3 -13Z','#205066');
+  for(let i=0;i<6;i++)s+=gL('M'+(-7+i*3)+' '+(-33-i*1.4)+'l11 18','#4a7983',.65);
+  s+=gL('M-19 -19L-8 -33 3 -13 21 -22M-8 -33L9 -41','#fff5d5',1.8)+
+    gL('M-18 -4l19 8','#74513b',1.8)+gC(-6,-5,.55,'#ffd582')+
+    gP('M-13 -6L-4 -2 -8 1 -17 -3Z','#f3e4c4');
+  s=gsTint(s,q.k)+gC(-7,-21,3.8,'#103d50')+gC(-7,-21,3.1,q.lit?'#ffdc94':'#fff2d6')+
+    gL('M-7 -23v2l2 1','#184153',.7);
+  if(q.lit)s+=gP('M-10 -13L-6 -11.5V-6L-10 -7.5Z',pane)+
+    gP('M6 -13L15 -17V-9L6 -5Z',pane)+gL('M10.5 -15v8M6 -9l9 -4','#714633',.8)+
+    gE(-11,0,9,3,'#ffb148',gO(.32));
+  return portAt(47,32,s,.94);
 }
-// Ein geschwungenes Glasband zwischen den auskragenden Dachschalen und
-// dem terrassierten Foyer. Fassadenrippen verlaufen auf den einzelnen Flächen.
+function portPier(q,l,motion){
+  // Längs- und Querkoordinaten des durchgehenden Decks. Die letzten
+  // Bohlen werden zum Anlegen breiter, ohne zweite Plattform.
+  const width=u=>10+Math.max(0,Math.min(9,.6*(u-28)));
+  const at=(u,v,h=0)=>gn(2+u+v)+' '+gn(-12-.95*u+.46*v-h);
+  const edge=(u,side,h=0)=>at(u,side*width(u),h);
+  const outline='M'+[0,28,43,60].map(u=>edge(u,-1)).join('L')+'L'+[60,43,28,0].map(u=>edge(u,1)).join('L')+'Z';
+  let s=gP(outline,'#173544',' opacity=".26" transform="translate(2 8)"');
+  // Zuerst Unterkonstruktion, dann Deck, zuletzt das Geländer.
+  for(const side of [-1,1]){
+    for(const u of [4,16,28,43,50,59]){
+      const v=side*(width(u)-2);
+      s+='<g transform="translate('+at(u,v)+')">'+
+        gE(0,11,3.8,1.2,'#174559',gO(.38))+gR(-1.65,0,3.3,11,'#583b30')+
+        gR(-1.3,0,.85,10,'#b37a54')+gR(-1.7,7,3.4,1.4,'#342f31')+'</g>';
+      if(u<28)s+=gL('M'+at(u,v,-10)+'L'+at(u+12,v,-3),'#684636',1.4);
+    }
+    s+=gL('M'+at(0,side*8,-2)+'L'+at(60,side*8,-2),'#683e2b',2.5);
+  }
+  if(l)s+=gP(outline,'#5d3523',' transform="translate(0 3)"')+gP(outline,'#9b603a',' transform="translate(0 1.7)"')+gP(outline,'#99582e');
+  const wood=l?['#c98e57','#dca86d','#ce955d','#dfab74']:['#876649','#b18963','#926b46'];
+  const cut=[0,3,6,9,12,15,18,21,24,26,28,31,34,37,40,43,46,49,52,55,58,60];
+  for(let i=1;i<cut.length;i++){
+    if(!l&&[4,5,11,14,15,19].includes(i))continue;
+    const a=cut[i-1],b=cut[i],v=width(a);
+    const plank=gP('M'+edge(a,-1)+'L'+edge(a,1)+'L'+edge(b,1)+'L'+edge(b,-1)+'Z',wood[i%wood.length],
+      ' stroke="#7e4c2b" stroke-width=".36"')+
+      gL('M'+at(a+.4,-v+.45)+'L'+at(a+.4,v-.45),'#ffe3ab',.44,gO(.8))+
+      gL('M'+at(a+1.3,-v+2)+'l'+gn(v*.81)+' '+gn(.46*v*.81),'#975932',.22,gO(.64))+
+      [-1,1].map(side=>'<circle transform="translate('+at((a+b)/2,side*(v-1.6))+')" r=".35" fill="#573e2e"/>').join('');
+    s+=!l&&i%3===0?'<g transform="rotate(-13 '+at(a,0)+')">'+plank+'</g>':plank;
+  }
+  if(!l){
+    s+=gL('M-10 -24v9M5 -17v9','#805637',1.7)+gP('M-13 -27l20 9v6l-20 -9Z','#d4523b')+
+      gL('M-9 -24v3m6 0v3m6 0v3','#fff1d2',2.7)+gL('M22 -31l5 -12 7 -5M39 -44l11 9','#68432f',1.6);
+  }else{
+    for(const side of [-1,1]){
+      const posts=side<0?[1,12,22,28,36,43,51,60]:[1,12,22,28,34];
+      for(const u of posts)s+=gL('M'+edge(u,side)+'v-6.5','#73452d',1.55)+gL('M'+edge(u,side,6.6)+'h.55','#fbe5be',1.25);
+      const rail='M'+posts.map(u=>edge(u,side,6)).join('L');
+      s+=gL(rail,'#865734',1.75)+gL(rail,'#ffe0a6',.72,' transform="translate(0 -.65)"');
+      for(const u of posts.slice(1))s+=gL('M'+edge(posts[posts.indexOf(u)-1],side,3)+'L'+edge(u,side,3),'#e9c696',.72);
+    }
+    s+=gL('M'+edge(60,-1,6)+'L'+edge(60,1,6)+'v6','#7a4930',1.5)+
+      gL('M'+edge(60,-1,6.6)+'L'+edge(60,1,6.6),'#ffdfaa',.85)+
+      gC(35,-32,3.6,'none',' stroke="#e54a31" stroke-width="2.15"')+gL('M35 -36v1.1m0 5.7v1.1','#fff',1.9);
+  }
+  s=gsTint(s,q.k);
+  if(q.lit&&l)for(const [u,side] of [[1,-1],[1,1],[28,-1],[34,1],[60,-1],[60,1]]){
+    s+='<g transform="translate('+edge(u,side,6.6)+')">'+gC(0,0,4.2,'#ffd174',gO(.23))+gC(0,0,1.2,'#ffecac')+'</g>';
+  }
+  return (l>=2?portLight(q,motion)+portOffice(q):'')+s;
+}
+
 function portHall(q,paint,animate){
   const n=q.lit, glow=n?'#ffe098':'#fff3d4',silver=n?'#bddaf9':'#f3fcff';
   let s=gE(1,7,84,38,'#0e4767',gO(.33))+gE(0,4,80,36,'#2c5064')+
@@ -157,54 +200,85 @@ function portHall(q,paint,animate){
   for(const [x,y] of [[-60,1],[-69,-5],[-58,-12],[65,-4],[58,8],[50,13]]){
     s+=portAt(x,y,gE(0,1,6,2,'#326973')+gL('M0 0v-8','#6c4638',2)+gC(0,-10,5.6,'#145e60')+gC(-2,-12,4,n?'#247879':'#47a576'));
   }
-  // Untergeschoss, Glasfoyer mit warmer Konzertsaalwand und Freitreppe.
-  const ledge='M-56 -10C-43 6 20 24 56 -12';
-  s+=gP(ledge+'v-19H-56Z','#20394a')+gL(ledge,'#9b795a',3)+
-    gP('M-45 -17Q-14 3 19 -4V5Q-11 13 -45 -6Z',n?'#ffbf57':'#bd6e3c');
-  for(let i=0;i<23;i++){
-    const x=-53+i*4.8,y=-11+20*Math.sin(i/22*Math.PI);
-    s+=gL('M'+gn(x)+' '+gn(y)+'v-13',i%3===0?glow:'#597382',i%3===0?1.5:.85);
+  // Zwei Glasfassaden mit gemeinsamer Gebäudeecke. Höhen über dem
+  // Sockel und Dachkontur werden aus denselben Punkten projiziert.
+  const rand=gRnd(146),left=-59,corner=13,right=58;
+  const front=x=>x<=corner?-90+26*((x-left)/72)+23*Math.sin(Math.PI*(x-left)/72)
+    :-64-25*((x-corner)/45)+18*Math.sin(Math.PI*(x-corner)/45);
+  const back=x=>x< -12?-90-19*((x-left)/47)+21*Math.sin(Math.PI*(x-left)/47)
+    :-109+20*((x+12)/70)+27*Math.sin(Math.PI*(x+12)/70);
+  const pt=(x,y)=>gn(x)+' '+gn(y);
+  const strip=(a,b,f,step=2)=>{
+    const count=Math.ceil(Math.abs(b-a)/step);
+    return Array.from({length:count+1},(_,i)=>{const x=a+(b-a)*i/count;return pt(x,f(x));}).join('L');
+  };
+  s+=gP('M-58 -11L17 14 60 -11 70 -2 23 22 -41 5Z','#213645',gO(.33));
+  function face(a,b,y0,y1,bays,side){
+    const floor=x=>y0+(y1-y0)*(x-a)/(b-a);
+    const pos=(x,h)=>pt(x,floor(x)-h);
+    function band(x,x2,h,h2){
+      return 'M'+pos(x,h)+'L'+pos(x2,h)+'L'+pos(x2,h2)+'L'+pos(x,h2)+'Z';
+    }
+    const width=(b-a)/bays;
+    // Lagerhaus aus Klinker mit tief sitzenden Fenstern und Gesims.
+    s+=gP(band(a,b,0,17),n?(side?'#482c36':'#6d3940'):(side?'#783e35':'#ad5d40'));
+    let courses='',windows='',sills='';
+    for(let i=1;i<17;i++)courses+='M'+pos(a,i)+'L'+pos(b,i);
+    for(let i=0;i<bays;i++){
+      const x=a+i*width;
+      for(const h of [2,9]){
+        windows+=band(x+.9,x+width-.9,h,h+4.4);
+        sills+='M'+pos(x+.6,h)+'L'+pos(x+width-.6,h);
+        if(n&&rand()>.42)s+=gP(band(x+.9,x+width-.9,h,h+4.4),'#ffad55');
+      }
+    }
+    s+=gL(courses,'#ffd3ae',.22,gO(.27))+gP(windows,'#172732',gO(n?.45:.9))+
+      gL(sills,'#ffd4a7',.38,gO(.75))+gP(band(a,b,15,17),'#4a2d2c')+
+      gP(band(a,b,16,26),side?'#162934':'#214352')+gP(band(a,b,17,23),n?'#ffbf6a':side?'#9b6645':'#e6a965');
+    // Die zurückgesetzte Plaza liegt unter der auskragenden Glasfront.
+    for(let i=0;i<bays;i++){
+      const x=a+i*width;
+      s+=gL('M'+pos(x,16)+'L'+pos(x,26),side?'#253546':'#444047',.9);
+      if(i%3===0)s+=gL('M'+pos(x,17)+'L'+pos(x+width,24),'#f1dfbf',.68);
+    }
+    s+=gP(band(a,b,15.4,16.6),'#ebe6d5')+gL('M'+pos(a,18)+'L'+pos(b,18),glow,.5);
+    // Spiegelungen einzelner Scheiben und durchgehende Geschossbänder.
+    s+=gP('M'+strip(a,b,front)+'L'+pos(b,26)+'L'+pos(a,26)+'Z',paint(side?'pane':'glass'));
+    let mullions='',floors='',lights='';
+    for(let i=0;i<bays;i++){
+      const x=a+i*width,end=x+width;
+      const panel='M'+pt(x,front(x))+'L'+pt(end,front(end))+'L'+pos(end,26)+'L'+pos(x,26)+'Z';
+      s+=gP(panel,rand()>.5?'#ebfeff':'#10334d',gO(.05+rand()*.23));
+      mullions+='M'+pt(x,front(x))+'L'+pos(x,26);
+      for(let h=32;h<112;h+=6){
+        if(floor(x)-h<front(x)+1||floor(end)-h<front(end)+1)break;
+        floors+='M'+pos(x,h)+'L'+pos(end,h);
+        if(n&&rand()>.61)lights+=band(x+.55,end-.75,h-4.9,h-1.6);
+      }
+    }
+    if(lights)s+=gP(lights,'#ffce87',gO(.79));
+    s+=gL(floors,'#14283d',.54,gO(.55))+gL(floors,silver,.24,' transform="translate(0 -.52)" opacity=".58"')+
+      gL(mullions,'#0e2939',.64,gO(.83))+gL(mullions,silver,.32,' transform="translate(.55 0)" opacity=".93"')+
+      gP(band(a,b,25.5,26.8),silver)+gL('M'+pos(a,27.7)+'L'+pos(b,27.7),'#234257',1);
   }
-  s+=gL(ledge,silver,1.9,' transform="translate(0 -11)"')+gL(ledge,glow,.95);
-  for(let i=0;i<5;i++)s+=gL('M'+(-51+i*2)+' '+(7-i*1.4)+'q10 6 21 7',i%2?'#b49d86':'#fff4df',2);
-  s+=gP('M-50 -9Q-40 -9 -12 0L-25 3Q-42 0 -54 -6Z',silver)+gL('M-53 -6Q-42 1 -25 3L-12 0','#926f53',.85);
-  // Gestaffelte, nach hinten aufsteigende Segel.
-  s+=gP('M-52 -46Q-55 -75 -34 -92Q-10 -81 14 -111Q35 -92 38 -53Z',paint('metal'))+
-    gP('M-42 -61Q-24 -75 14 -111Q9 -69 27 -47Z',paint('glass'))+
-    gP('M-20 -66Q21 -82 48 -96Q62 -72 48 -39Z',paint('metal'));
-  for(let i=1;i<=9;i++)s+=gL('M'+(-24+i*4)+' -60Q'+(i*2)+' -83 14 -110',silver,.62,gO(.72));
-  s+=gL('M-39 -64Q-18 -81 14 -111Q33 -95 36 -81M-9 -71Q25 -83 48 -96Q58 -78 56 -65',silver,1.65);
-  const cubic=(a,b,c,d,t)=>a*(1-t)**3+3*b*t*(1-t)**2+3*c*t*t*(1-t)+d*t**3;
-  function bay(t,h){
-    const x0=-56+112*t,y0=-22+21*Math.sin(Math.PI*t)-2*t;
-    const x1=-65+129*t,y1=t<.58?cubic(-89,-39,-25,-57,t/.58):cubic(-57,-80,-92,-72,(t-.58)/.42);
-    return gn(x0+h*(x1-x0)+3*Math.sin(h*Math.PI)*(1-2*t))+' '+gn(y0+h*(y1-y0));
+  face(left,corner,-10,14,18,false);
+  face(corner,right,14,-10,13,true);
+  // Gewelltes Metalldach mit Falzen und eingelassenen Oberlichtern.
+  const ridge='M'+strip(left,right,front);
+  s+=gP(ridge+'L'+strip(right,left,back)+'Z',paint('metal'))+
+    gL('M'+strip(left,right,back),silver,1.1);
+  for(let i=1;i<39;i++){
+    const x=left+3*i,top=back(x),depth=front(x)-top;
+    s+=gL('M'+pt(x,top)+'l0 '+gn(depth),'#486077',.33,gO(.42));
+    if(i%2===0&&depth>15){
+      const y=top+depth*.45;
+      s+=gE(x,y,1.92,1.3,silver)+gE(x,y-.5,1.58,1.06,'#537489')+
+        gE(x-.36,y-.86,1,.43,'#a5cfde');
+    }
   }
-  const row=(h,invert=false)=>Array.from({length:61},(_,i)=>bay(invert?1-i/60:i/60,h)).join('L');
-  const front='M'+row(0)+'L'+row(1,true)+'Z';
-  s+=gP(front,paint('pane'));
-  for(let i=0;i<34;i++){
-    const a=i/34,b=(i+1)/34;
-    if(i%4===0||i>23)s+=gP('M'+bay(a,0)+'L'+bay(b,0)+'L'+bay(b,1)+'L'+bay(a,1)+'Z','#0a4768',gO(i>23 ? .22 : .12));
-    if(n)for(let j=0;j<7;j++)if((i*3+j*5)%11<4)s+=gL('M'+bay(a+.005,(j+.54)/8)+'L'+bay(b-.005,(j+.54)/8),glow,1.5);
-    s+=gL('M'+bay(a,0)+'L'+bay(b,1),silver,.34,gO(.61));
-  }
-  s+=gP('M'+bay(.08,.98)+'L'+bay(.26,1)+'L'+bay(.46,.19)+'L'+bay(.32,.23)+'Z','#ecffff',gO(.19))+
-    gP('M'+bay(.75,.95)+'L'+bay(.83,.99)+'L'+bay(.57,.03)+'L'+bay(.5,.04)+'Z','#ffffff',gO(.17));
-  for(let j=1;j<9;j++)s+=gL('M'+row(j/9),silver,.5,gO(.58));
-  for(let i=0;i<=34;i++){
-    const t=i/34;
-    s+=gL('M'+bay(t,0)+'L'+bay(t,.5)+'L'+bay(t,1),i%3?'#aeebf8':silver,i%3 ? .55 : 1.24,gO(.89));
-  }
-  s+=gL('M'+row(0),glow,1.8);
-  // Weiße, mit Metalllamellen verkleidete Dachkante.
-  s+=gP('M-65 -89Q-41 -63 -13 -78C15 -98 42 -102 64 -72L'+row(1,true)+'Z',paint('metal'));
-  for(let i=1;i<23;i++){
-    const t=i/23,x=-65+t*129,y=t<.4?cubic(-89,-72,-69,-78,t/.4):cubic(-78,-98,-102,-72,(t-.4)/.6);
-    s+=gL('M'+gn(x)+' '+gn(y)+'L'+bay(t,1),'#98b2ca',.52,gO(.66));
-  }
-  s+=gL('M-65 -89Q-41 -63 -13 -78C15 -98 42 -102 64 -72',silver,1.55)+gL('M'+row(1),'#497f9d',3)+gL('M'+row(1),silver,1.9)+
-    gL('M'+row(.958),n?'#ffda88':'#ddfdff',.82);
+  s+=gL(ridge,'#294b64',3.3,' transform="translate(0 1.1)"')+gL(ridge,silver,2.1)+
+    gP('M-41 -5L-23 1 -37 12 -55 6Z','#887e70');
+  for(let i=0;i<6;i++)s+=gL('M'+pt(-41-2.4*i,-4+1.84*i)+'l18 6','#ede1c9',1.45);
   // Eingang an der Freitreppe. Die Tür öffnet sich für die Konzertgäste.
   s+=portAt(-33,-2,gP('M-5 -10L5 -6V4L-5 0Z','#1d3148')+
     '<g class="port-door" data-color="'+(n?'#ffcd72':'#458ca3')+'">'+gP('M-5 -10L5 -6V4L-5 0Z',n?'#ffcd72':'#458ca3')+
@@ -222,8 +296,8 @@ function portFerry(motion,q){
   const boat=gE(0,2,21,5,'#155979',gO(.5))+gP('M-18 -6L19 -7 14 1Q0 6 -14 1Z','#103f66')+
     gP('M-19 -7L19 -8 16 -3Q0 1 -17 -3Z','#fff6da')+gL('M-16 -2Q0 1 16 -3','#ed5343',1.7)+
     '<g class="port-seats"></g>'+
-    gR(-13,-16,26,2.4,'#ffb22e',' rx="1.2"')+gL('M-11 -7v-8M0 -7v-8M11 -7v-8','#fff5da',1.15)+
-    gP('M-14 -16L-9 -19H11L14 -16Z','#fff5e3')+gL('M3 -19v-6','#354354',1)+gP('M3 -26l7 2 -7 2Z','#ee4937')+
+    gR(-13,-20,26,2.4,'#ffb22e',' rx="1.2"')+gL('M-11 -7v-12M11 -7v-12','#fff5da',1.15)+
+    gP('M-14 -20L-9 -23H11L14 -20Z','#fff5e3')+gL('M3 -23v-6','#354354',1)+gP('M3 -30l7 2 -7 2Z','#ee4937')+
     gC(-13,-5,2.7,'#e94d36')+gC(-13,-5,1.3,'#fff')+gC(13,-6,1.5,q.lit?'#fff793':'#fff');
   const foam=gL('M-14 3q-9 4 -19 0m18 2q-10 5 -14 3M-15 0l-11 -1','#d5ffff',1.4);
   return '<g class="port-boat" transform="translate('+(motion?'73 -41':'103 -28')+')">'+

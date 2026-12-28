@@ -172,6 +172,7 @@ function stKeyd(e) {
 }
 function stAct(act, b, e) {
   const it = b.dataset.it;
+  if(act==='c-visit')return visitWatch(ui.sp);
   if(act==='c-concert')return tripWatch();
   if(act==='c-port')return portVisit();
   if(act==='c-port-buy')return portBuy(Number(b.dataset.level));

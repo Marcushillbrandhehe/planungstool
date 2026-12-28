@@ -14,7 +14,7 @@ function stCard() {
     const f = stFrei(g.id) > 0, sh = f ? 0 : it.p - stBalance(it), cap = !f && stOwn(g.id) >= STMAX; return box(it.n, dots(it, g.c), sh > 0 ? stLack(sh, it.night, it.p > 90) : ok ? it.tx + stFuer(it) + erKarte(it.id, 0) : 'Hier ist kein Platz. Tipp auf ein freies Feld.', rot, '<button type="button" class="btn pri gsgo" data-act="c-build"' + (sh > 0 || cap || !ok ? ' disabled' : '') + ' aria-label="' + esc(it.n) + (f ? ' aufstellen' : ' für ' + tsd(it.p) + ' ' + stCurrency(it) + ' bauen') + '"><span>' + (f ? 'Aufstellen' : 'Bauen') + '</span>' + (f ? '' : '<i>' + (it.night ? STNIGHT : STDAY) + tsd(it.p) + '</i>') + '</button>');
   }
   if (e) {
-    const it = stIt(e[0]), t = stTitel(e[0]), tl = b('c-move', MV, 'Versetzen') + b('c-rot', inIc.rot, 'Drehen', ' title="Drehen, Taste R"');
+    const it = stIt(e[0]), t = stTitel(e[0]), tl = (VISIT_PLACES[it.id]&&!gsCalm()?b('c-visit',LI('<circle cx="14" cy="4" r="2"/><path d="M5 12l3-4 5-1 3 5 4 1M12 8l-2 6 5 3 1 5M10 14l-2 4-4 3"/>'),'Begleiten',' title="Besuch von zu Hause aus begleiten"'):'')+b('c-move', MV, 'Versetzen') + b('c-rot', inIc.rot, 'Drehen', ' title="Drehen, Taste R"');
     if(it.nb)return box(t,'','Nur der Besitzer kann dieses Grundstück versetzen oder drehen.','','',stFoto(e));
     if (it.hof) { const id = it.nb || 'me'; return box(t, '', it.nb ? '' : 'Dein Haus verbesserst du auf dem Grundstück.', tl + ((it.nb ? nbGz(stNb(it.nb)) : gzDay()) && !(FW.get(id) && FW.get(id).left > 0) ? b('c-fw', FWI, 'Feuerwerk', ' data-f="' + esc(id) + '"') : ''), '<button type="button" class="btn pri" data-act="' + (it.nb ? 'c-besuch' : 'c-heim') + '">' + (it.nb ? 'Besuchen' : 'Zum Grundstück') + '</button>', stFoto(e)); }
     if (it.id === 'rat') return paKarte(box, e, tl);

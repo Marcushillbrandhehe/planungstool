@@ -23,7 +23,7 @@ function portDialog(){
   const buy=!open?'<button class="btn pri" data-act="c-land">Stadt erweitern</button>':
     p.price?'<button class="btn pri" data-act="c-port-buy" data-level="'+level+'"'+(need>0?' disabled':'')+'>'+p.action+' · '+tsd(p.price)+' '+STDAY+'</button>':'';
   dlg('<p class="kick">Hafen · '+esc(stBoard().n)+'</p><h2 id="dlg-h">'+p.name+'</h2>'+
-    '<svg class="port-picture" aria-hidden="true" viewBox="-58 -186 352 256">'+portScene(stQ0(gsK(),gsSea()),'preview')+'</svg>'+
+    '<svg class="port-picture" aria-hidden="true" viewBox="-58 -199 352 271">'+portScene(stQ0(gsK(),gsSea()),'preview')+'</svg>'+
     '<p>'+(open?p.info:'Der Hafen öffnet nach zwei Käufen von „Mehr Fläche“. Du hast '+portExpansions()+' von 2 Erweiterungen gekauft. Fläche für neue Mitglieder zählt separat.')+'</p>'+
     (open&&p.price?'<p class="small">'+(need>0?'Dir fehlen noch '+tsd(need)+' Freundschaftstaler.':'Stadtkasse · '+tsd(stBalance())+' Freundschaftstaler')+'</p>':'')+
     (level===3&&open&&!gsCalm()&&portTrip?'<p class="small">Folge den Bewohnern von zu Hause zum Konzert und zurück. Ziehe die Karte, um die Kamerafahrt zu beenden.</p>':'')+
@@ -42,6 +42,7 @@ function portHit(f){
   if(!f)return false;
   const [a,b]=portAnchor(),x=stX(f[0]*100,f[1]*100)-a,y=stY(f[0]*100,f[1]*100)-b;
   return (x>-27&&x<94&&y<9&&y>-91) || (portLevel()>=2&&x>-52&&x<5&&y>-155&&y<-62) ||
+    (portLevel()>=2&&x>18&&x<74&&y>=-8&&y<=42) ||
     (portLevel()>=2&&x>117&&x<290&&y>-191&&y<-34);
 }
 function portFocus(){

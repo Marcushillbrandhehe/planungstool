@@ -20,13 +20,30 @@ function tripPoint(path,d){
   const p=a[lo],q=a[hi],t=Math.max(0,Math.min(1,(d-p.at)/(q.at-p.at||1)));
   return [p.point[0]+(q.point[0]-p.point[0])*t,p.point[1]+(q.point[1]-p.point[1])*t,p.point[2]];
 }
-// Von der Strandzufahrt rückwärts über die Grenzen der Grundstücke suchen.
+// Vom Ziel rückwärts über die Grenzen der Grundstücke suchen.
 // Gehwege und Straßen bevorzugen, mehrfeldrige Gebäude und Kanäle aussparen.
-function tripRoutes(board){
-  const occ=stOcc(board.p),n=STN+1,gate=STN/2-1;
-  const cost=new Float64Array(n*n).fill(Infinity),next=new Int32Array(n*n).fill(-1);
-  const front=new Int32Array(n*n).fill(-1),queue=[gate],pending=new Set(queue);
-  cost[gate]=0;
+function tripLocal(e,i,x,y){
+  const [a,b]=portAnchor(),flip=e[3]&1;
+  const X=e[1]*100+(flip?y:x),Y=e[2]*100+(flip?x:y);
+  return [stX(X,Y)-a,stY(X,Y)-b,i];
+}
+function tripKey(board){
+  return JSON.stringify([cityActive()?.owner,board.z,board.t,board.p.map(e=>[...e.slice(0,4),!!(stIt(e[0]).hof&&stP(e).own.walls)])]);
+}
+function tripRoutes(board,dest=null,occ=stOcc(board.p)){
+  const n=STN+1,cost=new Float64Array(n*n).fill(Infinity),next=new Int32Array(n*n).fill(-1);
+  const front=new Int32Array(n*n).fill(-1),queue=[];
+  if(dest){
+    const {e,i,entry}=dest,it=stIt(e[0]),flip=e[3]&1;
+    for(let j=0;j<=it.w;j++){
+      const v=flip?(e[2]+j)*n+e[1]+it.h:(e[2]+it.h)*n+e[1]+j;
+      cost[v]=Math.abs(j-entry/100);front[v]=i;queue.push(v);
+    }
+  }else{
+    const gate=STN/2-1;
+    queue.push(gate);cost[gate]=0;
+  }
+  const pending=new Set(queue);
   for(let head=0;head<queue.length;head++){
     const u=queue[head],x=u%n,y=Math.floor(u/n);
     pending.delete(u);
@@ -65,7 +82,8 @@ function tripRoutes(board){
       points.push(project((u%n)*100,Math.floor(u/n)*100,front[u]));
       u=next[u];
     }
-    points.push([-81,48],[-72,51],[-60,45],[-38,23],[-16,9],[-6,1],[2,-12]);
+    if(dest)points.push(tripLocal(dest.e,dest.i,dest.entry,stIt(dest.e[0]).h*100));
+    else points.push([-81,48],[-72,51],[-60,45],[-38,23],[-16,9],[-6,1],[2,-12]);
     const built=!it.hof||stP(board.p[i]).own.walls;
     (built?routes:sites).push(tripPath(points));
   });
@@ -79,9 +97,9 @@ function tripPerson(i){
     gC(0,-10.3,2.38,skin)+gP('M-2.5 -9Q-3 -13 0 -13Q2 -13 2.6 -11L.2 -11L-1 -9Z',['#573d30','#282134','#8a5329','#34252c'][i])+
     (i===3?gC(-1.6,-12.5,1.3,'#34252c'):'')+'</g>';
 }
-function tripGroup(parent,content){
+function tripGroup(parent,content,cls='port-guest'){
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');
-  g.setAttribute('class','port-guest');g.setAttribute('pointer-events','none');
+  g.setAttribute('class',cls);g.setAttribute('pointer-events','none');
   g.innerHTML=content;parent.appendChild(g);return g;
 }
 function tripSchedule(o){
@@ -109,7 +127,7 @@ function tripKick(){
   const root=stLay('st-bd'),boat=root?.querySelector('.port-boat'),street=stLay('st-tr');
   document.querySelectorAll('#gsstage .stw:not(.gsold) .port-guest').forEach(e=>e.remove());
   if(!boat||!street||!portOpen()||portLevel()!==3||gsCalm()){portTrip=null;return;}
-  const board=stBoard(),key=JSON.stringify([cityActive()?.owner,board.z,board.t,board.p.map(e=>[...e.slice(0,4),!!(stIt(e[0]).hof&&stP(e).own.walls)])]);
+  const board=stBoard(),key=tripKey(board);
   const prev=portTrip?.key===key?portTrip:null;
   const routes=prev?.routes||tripRoutes(board);
   if(!routes.length){portTrip=null;return;}
@@ -184,23 +202,26 @@ function tripTick(dt){
   o.people.forEach((p,i)=>tripPassenger(o,p,i));
   if(o.follow)tripCamera(o,dt);
 }
-function tripCamera(o,dt){
+function tripCamera(o,dt,leader=o.people[0],offset=null){
   const v=stVw();if(!v)return;
-  const p=v.p,[ax,ay]=portAnchor(),leader=o.people[0];
+  const p=v.p,[ax,ay]=portAnchor();
   const x=v.W/2+(STO[0]+ax+leader.x-STV[0]/2)*v.u-p.clientWidth/2;
-  const lift=42*Math.max(0,Math.min(1,(leader.x-101)/62));
+  const lift=offset??52*Math.max(0,Math.min(1,(leader.x-101)/62));
   const y=v.H/2+(STO[1]+ay+leader.y-lift-STV[1]/2)*v.u-p.clientHeight/2;
   const amount=dt?1-Math.exp(-7*dt):1;
   p.scrollLeft+=(x-p.scrollLeft)*amount;p.scrollTop+=(y-p.scrollTop)*amount;
 }
 function tripWatch(){
-  closeDlg();
+  closeDlg();tripRelease();
   if(!portTrip||!stNow()||gsCalm())return;
+  tripZoom(2.35,246,228);
+  portTrip.follow=true;portTrip.time=0;tripTick(0);
+}
+function tripZoom(size,width=190,height=145){
   stCancelZoom();cancelAnimationFrame(sroll);
   const v=stVw();
   if(!v)return;
-  const k=Math.max(1.3,Math.min(2.35,v.p.clientWidth/246,v.p.clientHeight/172)*stK()/v.u);
+  const k=Math.max(1.3,Math.min(size,v.p.clientWidth/width,v.p.clientHeight/height)*stK()/v.u);
   stSetScale({k,x:0,y:0});
-  portTrip.follow=true;portTrip.time=0;tripTick(0);
 }
-function tripRelease(){if(portTrip)portTrip.follow=false;}
+function tripRelease(){if(portTrip)portTrip.follow=false;if(cityVisits)cityVisits.follow=null;}
