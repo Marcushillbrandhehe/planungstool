@@ -1,7 +1,11 @@
-const SETS = ['wake', 'bed', 'unit', 'buffer', 'extra'];
+const SETS = ['wake', 'bed', 'offAt', 'unit', 'buffer', 'extra'];
 function fillSet(force) {
   apiCardUp();
-  for (const k of SETS) document.getElementById('s-' + k).value = S.set[k];
+  for (const k of SETS) document.getElementById('s-' + k).value = S.set[k] ?? '';
+  g$('s-times').hidden = !S.set.unplanned;
+  g$('times-manual').hidden = !!S.set.unplanned;
+  g$('s-offAt').value = S.set.unplanned ? '' : hm(shutdown());
+  if (S.set.unplanned) g$('s-bed').value = g$('s-wake').value = '';
   const box = document.getElementById('s-wins'), n = S.set.wins.length;
   if (force || box.dataset.n !== String(n)) {
     box.dataset.n = String(n);
@@ -15,8 +19,12 @@ function fillSet(force) {
   document.getElementById('s-demo').value = S.set.demo || '';
   g$('h-pause').checked = S.set.pause !== false; g$('h-wdh').checked = S.set.wdh !== false; g$('h-gong').checked = !!S.set.gong;
   document.querySelector('[data-act=savefile]').hidden = inArtifact && !dlNs;
+  if (S.set.unplanned) {
+    g$('s-info').textContent = 'Noch keine festen Zeiten. Du kannst Aufgaben jederzeit starten.';
+    g$('s-warn').hidden = true; return;
+  }
   const total = S.set.wins.reduce((a, w) => a + Math.max(0, rel(tMin(w.e)) - rel(tMin(w.s))), 0);
-  document.getElementById('s-info').textContent = 'Arbeitszeit in den Fenstern: ' + dur(total) + '. Abschaltzeit: ' + hm(shutdown()) + ', also zwei Stunden vor der Schlafenszeit.';
+  document.getElementById('s-info').textContent = 'Arbeitszeit in den Fenstern: ' + dur(total) + '. Abschaltzeit: ' + hm(shutdown()) + ' bis ' + S.set.bed + ' Uhr.';
   const ws = winStd(), seq = [0];
   for (const w of ws) seq.push(rel(tMin(w.s)), rel(tMin(w.e)));
   seq.push(rel(shutdown()), rel(tMin(S.set.bed)));

@@ -38,11 +38,13 @@ function hoSay() {
   const ph = phase(), m = ph.k, nm = nowMin(), ws = wins(), fn = w => (ws.length > 1 ? 'Fenster ' + (w.i + 1) : 'Dein Arbeitsfenster'), bis = x => dur(rel(tMin(x)) - rel(nm)), cb = calNowB(), nd = nowDate(), first = wins(addD(today(), 1))[0];
   const h = m === 'sleep' ? 'Gute Nacht' : nm < 660 && rel(nm) < 720 ? 'Guten Morgen' : nm < 1080 && m !== 'shutdown' ? 'Guten Tag' : 'Guten Abend';
   let p = m === 'work' ? fn(ph.w) + ' läuft noch ' + bis(ph.w.e) : m === 'morning' ? fn(ph.next) + ' beginnt in ' + bis(ph.next.s) : m === 'pause' ? 'Pause, weiter um ' + ph.next.s : m === 'free' ? (eveSoon() ? 'Abschaltzeit in ' + dur(rel(shutdown()) - rel(nm)) : !ws.length?'Heute ist frei':first?'Feierabend bis morgen '+first.s:'Morgen ist frei') : m === 'shutdown' ? 'Abschaltzeit, Schlafen um ' + S.set.bed : first?'Morgen geht es um ' + first.s + ' weiter':'Morgen ist frei';
+  if (S.set.unplanned) p = 'Dein Tag ist noch frei planbar.';
   if (extraActive()) p = 'Zusatzzeit läuft noch ' + dur(day().extraUntil - nm); else if (cb && m !== 'shutdown' && m !== 'sleep') p = cb[2].s ? calQ(cb[2]) + ' bis ' + cb[2].e : calQ(cb[2]) + ', ganztägig';
   const set = (id, t) => { const e = g$(id); if (e.textContent !== t) e.textContent = t; };
   set('hi-d', DAYS[nd.getDay()] + ', ' + nd.getDate() + '. ' + MONTHS[nd.getMonth()] + (S.set.demo ? ', Demo-Uhr' : '')); set('hi-h', h + (S.nbName && !HO.nav.matches && !focusOn() ? ', ' + S.nbName : '')); set('hi-p', p);
 }
 function hoStrip() {
+  g$('setup-times').hidden = !S.set.unplanned || !!S.timer;
   const t = today(), d = S.days[t], pt = d ? +d.prod || 0 : 0, sum = Math.floor(prodMins(d) + (S.timer ? Math.max(0, (Date.now() - S.timer.ts) / 60000) : 0)), x = dayX(), nx = calNext(180), b = g$('dayx');
   g$('dayw').hidden = !x; g$('dstrip').classList.toggle('auf', x); b.setAttribute('aria-expanded', x);
   g$('ds-action').textContent=x?'Zuklappen':'Öffnen';
@@ -65,7 +67,7 @@ function tagAuf() { if (view !== 'heute') { view = S.tab = 'heute'; ui.dk = ''; 
 // Abendritual: der nächste offene Schritt groß, die anderen als Zeilen
 function hoRit(d) {
   const L = ritLi(d), a = L.findIndex(e => !e.ok), i = ui.hrit != null && L[ui.hrit] ? ui.hrit : a, m = mode(), zeit = eveSoon() ? 'Abschaltzeit um ' + hm(shutdown()) : m === 'shutdown' ? 'Abschaltzeit seit ' + hm(shutdown()) : 'Schlafenszeit seit ' + esc(S.set.bed);
-  return '<section class="nowcard evecard hrit"><p class="kick">' + (a < 0 ? 'Alles erledigt' : 'Jetzt dran') + ', ' + zeit + '</p>' + (i < 0 ? '<h2>Dein Abendritual ist fertig</h2><p>Bis morgen. Schlaf gut.</p>' : '<div class="nchead"><h2>' + L[i].h + '</h2>' + (i ? '' : whyBtn('w-phone')) + '</div><div class="hrb">' + L[i].b + '</div>' + (i ? '' : '<p class="tip">Tipp des Dozenten: Handy zwei Stunden vor dem Schlafen weg, Ladekabel in die Küche, Wecker statt Handy.</p>')) +
+  return '<section class="nowcard evecard hrit"><p class="kick">' + (a < 0 ? 'Alles erledigt' : 'Jetzt dran') + ', ' + zeit + '</p>' + (i < 0 ? '<h2>Dein Abendritual ist fertig</h2><p>Bis morgen. Schlaf gut.</p>' : '<div class="nchead"><h2>' + L[i].h + '</h2>' + (i ? '' : whyBtn('w-phone')) + '</div><div class="hrb">' + L[i].b + '</div>' + (i ? '' : '<p class="tip">Tipp des Dozenten: Handy zur Abschaltzeit weg, Ladekabel in die Küche, Wecker statt Handy.</p>')) +
     '<ul class="hrl">' + L.map((e, n) => (n === i ? '' : '<li><button type="button" data-act="hrit" data-i="' + n + '"><i class="' + (e.ok ? 'ok' : '') + '">' + (e.ok ? CHECK : '') + '</i><span>' + e.h + '</span>' + (e.ok ? '<small>erledigt</small>' : '') + CHEV + '</button></li>')).join('') + '</ul></section>';
 }
 // Kopfzeile einer schlanken Aufgabe: abhaken, Name, Frist oder Dauer. Tippen zeigt den Rest
@@ -96,7 +98,7 @@ function vHeute() {
 
   let nowc = '';
   if (eve || soon) nowc = '<section class="nowcard evecard"><p class="kick">' + (soon ? 'Abschaltzeit um ' + hm(shutdown()) : m === 'shutdown' ? 'Abschaltzeit seit ' + hm(shutdown()) : 'Schlafenszeit seit ' + esc(S.set.bed)) + '</p><div class="nchead"><h2>Abendritual</h2>' + whyBtn('w-phone') + '</div>' +
-    '<p class="tip">Tipps des Dozenten: Handy zwei Stunden vor dem Schlafen weglegen. Ladekabel in die Küche, Wecker statt Handy.</p>' + ritHtml(d) + '</section>';
+    '<p class="tip">Tipps des Dozenten: Handy zur Abschaltzeit weglegen. Ladekabel in die Küche, Wecker statt Handy.</p>' + ritHtml(d) + '</section>';
   else if (!S.sleep[t] && ui.sleepLater !== t) nowc = '<section class="card nowcard"><p class="kick">Schlafprotokoll</p><div class="nchead"><h2>Wie war die letzte Nacht?</h2><button type="button" class="link" data-act="sleeplater">Später</button></div>' + sleepFields(null, S.set.bed, 'hs') + '</section>';
   const sy = addD(t, -1), sf = inArtifact || !scrDue() ? RQK : rqMiss(sy), scrc = scrDue() ? '<section class="card nowcard smdue"><p class="kick">Bildschirmzeit</p><div class="nchead"><h2>' + (sf.length > 1 ? 'Gestern fehlt noch' : sf.length ? 'Die Seite von ' + rqNm(sf[0]) + ' fehlt noch' : 'Gestern ist fast eingetragen') + '</h2></div><p>' + (!sf.length ? 'Beide Seiten sind gelesen. Tippe nur noch auf „Eintragen“.' : (inArtifact ? 'Trag noch heute deine Bildschirmzeit von gestern ein. Sonst' : sf.length > 1 ? 'Lade noch heute die Screenshots von Instagram und YouTube hoch, beide von gestern. Fehlt einer,' : rqNm(RQK.find(q => q !== sf[0])) + ' ist für gestern schon gelesen. Ohne ' + rqNm(sf[0])) + ' zählt der Tag wie über dem Plan, und ein Wildschwein wühlt ein Loch in deinen Rasen.') + '</p><p><button type="button" class="btn pri" data-act="smgo" data-k="' + addD(t, -1) + '" id="hs-go">Jetzt eintragen</button></p></section>' : '';
   // Neue Aufgaben entstehen oben über „Eintragen“ und das Plus im Zeitstrahl, das Arbeitstagebuch steht dort in einer Zeile (v30)

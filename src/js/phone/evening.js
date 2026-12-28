@@ -4,9 +4,9 @@
 // S.scr.h = {Tag: {App: [Name, Minuten, Minuten je Stunde, bis zu welcher Minute die Seite reicht]}}, S.scr.ev = {Abend: Ergebnis}, S.scr.es ist der
 // erste geprüfte Abend, für frühere gibt es keine Hügel. Alles bleibt auf diesem Gerät.
 const MOLP = 15, EVTOL = 10, EVKEEP = 14, EVBACK = 7;
-const evSet = k => zOf(k) || {w: S.set.wake, b: S.set.bed};
+const evSet = k => zOf(k) || {w: S.set.wake, b: S.set.bed, offAt:S.set.offAt, unplanned:S.set.unplanned};
 // geplante Zeit in Minuten ab 0 Uhr des Tages. Nach Mitternacht sind es mehr als 1440
-function evT(k) { const r = S.scr.ev[k], z = evSet(k), w = tMin(z.w); return k < today() && r ? r.t : w + (((tMin(z.b) - 120 - w) % 1440) + 1440) % 1440; }
+function evT(k) { const r = S.scr.ev[k], z = evSet(k), w = tMin(z.w); return k < today() && r ? r.t : z.unplanned ? 1440 : w + ((((calT(z.offAt) ? tMin(z.offAt) : tMin(z.b) - 120) - w) % 1440) + 1440) % 1440; }
 // so lange gehört die Nacht noch zum Abend davor: bis 5 Uhr, aber höchstens bis zwei Stunden vor dem Aufstehen
 const evEnd = k => 1440 + Math.max(0, Math.min(300, tMin(evSet(addD(k, 1)).w) - 120));
 // Zur Prüfung zählt ein Tag erst, wenn die Seiten von Instagram und YouTube da sind (v36). Für die Grafik (all) reicht, was gespeichert ist
@@ -73,11 +73,12 @@ const evDs = () => [...new Set(rqDays().concat(ui.smImp ? ui.smImp.pg.map(p => p
 function evOf(ds, H) {
   const t = today(); let es = S.scr.es || null;
   if (!es) ds.forEach(d => { const k = evEval(d, H).s ? d : addD(d, -1); if (!es || k < es) es = k; });
-  const ks = [...new Set(ds.concat(ds.map(d => addD(d, -1))))].filter(k => k >= es && k <= t && k >= addD(t, -EVBACK)).sort();
+  const ks = [...new Set(ds.concat(ds.map(d => addD(d, -1))))].filter(k => !evSet(k).unplanned && k >= es && k <= t && k >= addD(t, -EVBACK)).sort();
   return {es, l: ks.map(k => evEval(k, H))};
 }
 // Übernehmen: Abende neu rechnen, für jeden benutzten Abend höchstens einen Hügel. Gibt die Ergebnisse und ein Zurück aus. Die Seiten selbst bleiben
 function evPut(days) {
+  if (S.set.unplanned) return null;
   const sc = S.scr, P = S.plot, ds = (days || []).filter(d => evPg(sc.h, d).length); if (!ds.length) return null;
   const old = JSON.stringify([sc.ev, sc.es || null, P.mh, P.ms || null]), o = evOf(ds, sc.h);
   sc.es = o.es; let neu = 0;
@@ -145,6 +146,7 @@ function evWeek() {
   }).join('') + '</ol></div>';
 }
 function evCard() {
+  if (S.set.unplanned) return '<section class="card"><h2>Handy am Abend</h2><p>Lege zuerst dein Abschaltfenster fest, damit du deine Abende auswerten kannst.</p><button class="btn" type="button" data-act="times">Zeiten einrichten</button></section>';
   const {k, r} = evLast(), t = today(), l = hills(S.plot), op = !r && scrDays().includes(k), tl = r ? evTell(r) : ['War dein Handy ' + (k === t ? 'heute' : 'gestern') + ' ab ' + evUhr(evT(k)) + ' weg?', inArtifact ? 'Das prüft PlayDo mit den Screenshots von Instagram und YouTube. Dort steht für jede Stunde ein Balken.' : op ? 'Das prüft PlayDo zusammen mit den beiden Screenshots von oben. Dort steht für jede Stunde ein Balken.' : 'Lade dafür die Seiten von Instagram und YouTube hoch. Dort steht für jede Stunde ein Balken.'];
   const btn = inArtifact ? '<p class="small mute">Screenshots liest PlayDo auf deiner GitHub-Seite aus.</p>' : op ? '' : '<p class="ab-b"><button type="button" class="btn' + (r && !(r.s === 'part' && k < t) ? '' : ' pri') + '" data-act="evgo" id="ev-go">Abend prüfen</button></p>', nu = ui.evNew; ui.evNew = false;
   return '<section class="card ab-c' + (r ? ' ' + r.s : '') + (nu ? ' neu' : '') + '"><div class="cbhead"><h2 id="evc-h" tabindex="-1">Handy am Abend</h2>' + whyBtn('w-phone') + '</div><div class="ab-g"><div class="ab-t"><p class="kick">' + (k === t ? 'Heute' : 'Gestern') + ' Abend, ' + dLabel(k) + '</p><h3>' + esc(tl[0]) + '</h3>' + (tl[1] ? '<p class="mute">' + esc(tl[1]) + '</p>' : '') + (r ? evChart(r) : '') + btn + '</div>' +

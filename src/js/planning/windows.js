@@ -217,6 +217,7 @@ function wmDiary(t) {
 }
 function lastWin() { const ws = winStd(); return ws.reduce((a, w) => rel(tMin(w.e)) > rel(tMin(a.e)) ? w : a, ws[0]); }
 function phase() {
+  if (S.set.unplanned) return {k:'free'};
   const t = rel(nowMin()), sd = rel(shutdown()), ws = wins(), st = w => rel(tMin(w.s));
   if (t >= rel(tMin(S.set.bed))) return {k: 'sleep'};
   if (t >= sd) return {k: 'shutdown'};
@@ -229,7 +230,7 @@ function phase() {
 function mode() { return phase().k; }
 function day(k) {
   k = k || today();
-  if (!S.days[k]) S.days[k] = {plan:firstStart(k), first:null, units:[], prod:0, prodBy:null, extraUntil:null, extraUsed:false, phone:null, alarm:false, noted:false};
+  if (!S.days[k]) S.days[k] = {plan:S.set.unplanned ? null : firstStart(k), first:null, units:[], prod:0, prodBy:null, extraUntil:null, extraUsed:false, phone:null, alarm:false, noted:false};
   return S.days[k];
 }
 // Arbeitstagebuch: produktive Zeit wird am Vortag geplant (prod in Minuten, prodBy = Tag des Eintrags)

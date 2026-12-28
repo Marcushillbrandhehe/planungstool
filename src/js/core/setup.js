@@ -34,7 +34,7 @@ function normSet(set) {
   let w = Array.isArray(set.wins) ? set.wins : [];
   if (!w.length && set.win1s) w = [{s: set.win1s, e: set.win1e}, {s: set.win2s, e: set.win2e}];
   w = w.filter(x => x && okT(x.s) && okT(x.e)).slice(0, MAXWIN).map(x => ({s: x.s.slice(0, 5), e: x.e.slice(0, 5)}));
-  s.wins = w.length ? w : DEF.wins.map(x => ({s: x.s, e: x.e}));
+  s.wins = s.unplanned ? [] : w.length ? w : DEF.wins.map(x => ({s: x.s, e: x.e}));
   for (const k of ['win1s', 'win1e', 'win2s', 'win2e']) delete s[k];
   normTon(s);
   return s;

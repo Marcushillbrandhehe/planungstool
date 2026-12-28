@@ -30,6 +30,7 @@ function nWeek() {
 }
 // Abschnitt im Fenster der Serie
 function nSec() {
+  if (S.set.unplanned) return '<section class="stksec nsec"><h3 id="nsh" tabindex="-1">Nachtserie</h3><p>Für deine Nachtserie brauchst du ein Abschaltfenster. Lege es unter „Einstellungen“ mit Toni fest.</p></section>';
   const i = nInfo(), n = nStk(), best = Math.max(n, nBest()), tl = v => '<b>' + talK(v) + ' Nachttaler</b>', sd = shutdown(), bis = hm(sd + 10);
   const l0 = i.zu ? 1 : i.n, lad = [0, 1, 2, 3, 4].map(k => { const a = l0 + k, h = !k && !i.zu; return '<li class="' + (h ? 'bnow' : '') + (h && i.on ? ' ok' : '') + '" style="--k:' + (bonOf(a) / bonOf(l0 + 4) * 5).toFixed(2) + '"><b>+' + talK(bonOf(a)) + '</b><i aria-hidden="true">' + (h && i.on ? CHECK : '') + '</i><span>' + (h ? 'heute' : 'Abend ' + a) + '</span></li>'; }).join('');
   const now = i.on ? (i.paid ? 'Heute hast du ' + tl(i.paid) + ' extra bekommen. ' : '') + 'Morgen sind ' + tl(bonOf(i.n + 1)) + ' drin.' : i.zu ? 'Für heute war es zu spät. Leg das Handy morgen bis ' + bis + ' weg, dann startet deine Nachtserie neu.' : 'Leg das Handy heute zwischen ' + hm(sd - 60) + ' und ' + bis + ' weg, dann bekommst du ' + tl(i.b) + ' extra.';
@@ -64,7 +65,7 @@ function nFeier(r, o) {
 function nAgain() { const q = ui.nfR, i = nInfo(); closeDlg(); nFeier(q && q.d === today() ? q.r : {n: i.n, b: i.paid, b0: nBest(today())}, {re: 1}); }
 // --- Serienfeier auf Knopfdruck (v69): kleiner Knopf oben auf Heute und in beiden Teilen des Serienfensters. Bucht nichts.
 // Läuft heute noch nichts, zeigt sie die Serie, wie sie steht, und ohne Serie den ersten Tag als Vorschau (o.vs).
-const celAbend = () => nOk(today()) || rel(nowMin()) - rel(shutdown()) >= -60;
+const celAbend = () => !S.set.unplanned && (nOk(today()) || rel(nowMin()) - rel(shutdown()) >= -60);
 function celZeig(nacht) {
   const t = today(); g$('toast').hidden = true; // sonst läge die Meldung über den Knöpfen
   if (nacht) { if (nOk(t)) nAgain(); else { closeDlg(); nFeier({n: nStk() || 1, b: 0, b0: Infinity}, {re: 1, vs: 1}); } }

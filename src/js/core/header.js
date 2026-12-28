@@ -16,6 +16,7 @@ function renderHead() {
   else if (m === 'free') { h = ws.length?'Feierabend':'Freier Tag'; p = 'Abschaltzeit um ' + hm(shutdown()) + '.'; }
   else if (m === 'shutdown') { h = 'Abschaltzeit: Handy weg'; p = 'Schlafenszeit um ' + s.bed + ', in ' + until(s.bed) + '. Leg das Handy weg und notier drei Aufgaben für morgen.'; }
   else { h = 'Schlafenszeit'; p = first?'Gute Nacht. Morgen geht es um ' + first.s + ' weiter.':'Gute Nacht. Morgen ist frei.'; }
+  if (s.unplanned) { h = 'Dein Tag'; p = 'Noch keine festen Zeiten. Du kannst jederzeit lernen.'; }
   if (ex) p = 'Verdiente Zusatzzeit läuft noch ' + dur(d.extraUntil - nm) + '.';
   // Termine: was gerade läuft oder gleich beginnt
   const cb = calNowB(), dayM = ['morning', 'work', 'pause', 'free'].includes(m);
@@ -33,7 +34,7 @@ function renderHead() {
   // an früheren Tagen gibt es nichts einzutragen, dort führt der grüne Knopf zurück zu heute
   const qb = g$('qbtn'); qb.dataset.act = old ? 'dkgo' : 'qnew'; if (old) { qb.dataset.n = '0'; qb.removeAttribute('aria-haspopup'); } else { delete qb.dataset.n; qb.setAttribute('aria-haspopup', 'dialog'); }
   qb.title = old ? 'Zurück zu heute' : 'Aufgabe oder Termin eintragen'; g$('qbtn-t').textContent = old ? 'Zu heute' : 'Eintragen';
-  document.getElementById('band').setAttribute('aria-label', 'Tageskalender für ' + (td ? 'heute' : dLong(dk)) + ', von Aufstehen bis Schlafen');
+  document.getElementById('band').setAttribute('aria-label', 'Tageskalender für ' + (td ? 'heute' : dLong(dk)) + (s.unplanned ? ', ganzer Tag' : ', von Aufstehen bis Schlafen'));
   const mini = document.getElementById('mini');
   if (mini) { mini.dataset.m = ex ? 'work' : m; document.getElementById('mini-h').textContent = h; document.getElementById('mini-p').textContent = p; }
   hoHead();

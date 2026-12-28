@@ -4,6 +4,8 @@
       <div style="display:grid;gap:20px">
       <div class="card">
         <h2>Dein Tag</h2>
+        <button id="s-times" class="btn pri" type="button" data-act="times">Mit Toni Zeiten einrichten</button>
+        <div id="times-manual">
         <div class="wins" id="s-wins"></div>
         <p class="hint" id="s-mv"></p>
         <div class="row"><button type="button" class="btn" id="s-addwin" data-act="addwin">Weiteres Arbeitsfenster hinzufügen</button></div>
@@ -11,6 +13,8 @@
         <div class="pair">
           <div><label for="s-wake">Aufstehen</label><input type="time" id="s-wake"></div>
           <div><label for="s-bed">Geplante Schlafenszeit</label><input type="time" id="s-bed"></div>
+        </div>
+        <div><label for="s-offAt">Abschalten ab</label><input type="time" id="s-offAt"><p class="hint">Das Abschaltfenster endet mit deiner Schlafenszeit.</p></div>
         </div>
         <div class="pair">
           <div><label for="s-unit">Mindesteinheit (Min)</label><input type="number" id="s-unit" min="5" max="90" step="5"></div>

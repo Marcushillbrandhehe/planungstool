@@ -1,6 +1,6 @@
-function eveSoon() { const m = mode(); return (m === 'free' || m === 'pause') && rel(shutdown()) - rel(nowMin()) <= 60; }
+function eveSoon() { if (S.set.unplanned) return false; const m = mode(); return (m === 'free' || m === 'pause') && rel(shutdown()) - rel(nowMin()) <= 60; }
 function extraActive() { const d = day(); return !!(d.extraUntil && nowMin() < d.extraUntil && ['morning', 'pause', 'free'].includes(mode())); }
-function canStart() { return (mode() === 'work' || extraActive()) && !calNow(); }
+function canStart() { return (S.set.unplanned || mode() === 'work' || extraActive()) && !calNow(); }
 
 function dlInfo(dl) {
   if (!dl) return null;

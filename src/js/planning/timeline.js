@@ -1,5 +1,5 @@
 // Maße des gezeigten Tages: Abschaltzeit, Schlafenszeit und Ende in Minuten ab dem Aufstehen, pc rechnet Minuten in Prozent um
-function laneGeo() { const sd = rel(shutdown()), bd = rel(tMin(S.set.bed)), span = Math.min(1440, Math.max(bd, sd) + 60); return {sd, bd, span, pc: v => (Math.max(0, Math.min(span, v)) / span * 100).toFixed(3) + '%'}; }
+function laneGeo() { const sd = rel(shutdown()), bd = S.set.unplanned ? 1440 : rel(tMin(S.set.bed)), span = Math.min(1440, Math.max(bd, sd) + 60); return {sd, bd, span, pc: v => (Math.max(0, Math.min(span, v)) / span * 100).toFixed(3) + '%'}; }
 // Flächen des Tages dy: Fenster, Abschaltzeit, Schlaf, Termine und freie Zeit, dazu die Lerneinheiten für das schmale Band
 function laneSegs(dy, v) {
   const s = S.set, {sd, bd, span, pc} = laneGeo(), ws = v ? winPv(dy, v) : wins(dy), wname = w => (ws.length > 1 ? 'Arbeitsfenster ' + (w.i + 1) : 'Arbeitsfenster');
@@ -7,7 +7,7 @@ function laneSegs(dy, v) {
   let segs = ''; const iv = [];
   for (const w of ws) { const a = rel(tMin(w.s)), z = Math.min(rel(tMin(w.e)), sd); if (z > a) { const n = wname(w); segs += seg('work' + (drag && drag.on && drag.w === w.i ? ' drop' : '') + (v && v.w === w.i ? ' pv' : ''), a, z, ws.length > 1 ? n + '|Fenster ' + (w.i + 1) + '|Arbeit' : n + '|Arbeit', n + ': ' + w.s + ' bis ' + w.e + (w.m ? ', verschoben, sonst ab ' + w.m : ''), w.s + ' bis ' + hm(z + tMin(s.wake)) + (w.m ? ', verschoben|' + w.s + ' bis ' + hm(z + tMin(s.wake)) : '') + '|ab ' + w.s, w.i); iv.push([a, z]); } }
   if (bd > sd) { segs += seg('eve', sd, bd, 'Abschaltzeit|Handy weg', 'Abschaltzeit, Handy weg: ' + hm(shutdown()) + ' bis ' + s.bed); iv.push([sd, bd]); }
-  segs += seg('sleep', bd, span, 'Schlaf', 'Schlaf: ' + s.bed + ' bis ' + s.wake); iv.push([bd, span]);
+  if (!s.unplanned) { segs += seg('sleep', bd, span, 'Schlaf', 'Schlaf: ' + s.bed + ' bis ' + s.wake); iv.push([bd, span]); }
   // Termine im schmalen Band; ganztägige decken den Tag bis zur Abschaltzeit ab. Im Tageskalender stehen sie als Kästen in laneHtml.
   for (const b of calBlk(dy)) {
     const e = b[2], a = Math.min(b[0], span), z = Math.min(e.s ? b[1] : Math.max(sd, 1), span);
@@ -18,14 +18,14 @@ function laneSegs(dy, v) {
   }
   let gap = null, gc = 0;
   iv.sort((x, y) => x[0] - y[0]).forEach(v => { if (v[0] - gc > (gap ? gap[1] - gap[0] : 0)) gap = [gc, v[0]]; gc = Math.max(gc, v[1]); });
-  if (gap) segs += seg('gap', gap[0], gap[1], 'Freie Zeit|frei', 'Freie Zeit: ' + hm(gap[0] + tMin(s.wake)) + ' bis ' + hm(gap[1] + tMin(s.wake)));
+  if (gap && !s.unplanned) segs += seg('gap', gap[0], gap[1], 'Freie Zeit|frei', 'Freie Zeit: ' + hm(gap[0] + tMin(s.wake)) + ' bis ' + hm(gap[1] + tMin(s.wake)));
   return segs + dayUnits(dy).filter(u => u.a < span).map(u => '<i class="mu' + (u.run ? ' run' : '') + '" style="left:' + pc(u.a) + ';width:' + pc(Math.min(u.z, span) - u.a) + '"></i>').join('');
 }
 // Zeitstrahl des Tages dk mit Fenstern, Aufgaben, Lerneinheiten, Fähnchen und Beschriftung
 function laneDraw(dk) {
   const s = S.set, nm = nowMin(), td = dk === today(), {sd, bd, span, pc} = laneGeo(), nr = Math.min(rel(nm), span), wv = wqPv();
   // oben die Ereignisse des Tages, unten eine gleichmäßige Skala: jede volle Stunde eine Linie und eine Zahl, dazu feine Linien zur halben Stunde
-  const labs = [[0, s.wake, 'Aufstehen', 'up first', 6], [sd, hm(shutdown()), 'Handy weg', 'up', 4, 'eve'], [bd, s.bed, 'Schlafen', 'up', 5, 'sleep']];
+  const labs = s.unplanned ? [] : [[0, s.wake, 'Aufstehen', 'up first', 6], [sd, hm(shutdown()), 'Handy weg', 'up', 4, 'eve'], [bd, s.bed, 'Schlafen', 'up', 5, 'sleep']];
   if (td) labs.push([nr, 'Jetzt ' + hm(nm), '', 'down nowlab', 9]);
   let ticks = '';
   const h0 = (60 - tMin(s.wake) % 60) % 60;

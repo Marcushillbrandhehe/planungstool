@@ -164,6 +164,7 @@ function oldInfo(k) {
   return a === n ? '<b>Alle ' + n + ' geplanten Aufgaben erledigt.</b>' : '<b>' + a + ' von ' + n + ' geplanten Aufgaben erledigt.</b>' + (b ? ' ' + b + (b === 1 ? ' blieb' : ' blieben') + ' offen.' : '') + (v ? ' ' + v + ' hast du verschoben.' : '');
 }
 function planInfo(pl, k) {
+  if (S.set.unplanned && k >= today()) return 'Du kannst ohne feste Zeiten lernen oder deinen Tag mit Toni einrichten.';
   if (k < today()) return oldInfo(k);
   const withW = pl.reduce((a, p) => a + p.items.length, 0), n = pl.length;
   const used = pl.reduce((a, p) => a + p.used, 0), cap = pl.reduce((a, p) => a + p.cap, 0), parts = [];
@@ -202,12 +203,12 @@ function daySnap() {
     if (x.done ? x.doneAt === t : x.plan <= t) { if (!fit(x)) row(x, -1, x.done ? 1 : 0); }
     else if (ppOn(x, t)) row(x, fit(x) ? x.win : -1, 2);
   }
-  d.z = {w: S.set.wake, b: S.set.bed, f: S.set.wins.map((w, i) => { const m = wmOf(i, t); return S.winSkip?.[t]?.includes(i) ? [w.s,w.e,null,true] : m ? [m.t, m.e, w.s] : [w.s, w.e]; }), p: p.slice(0, ZMAX)};
+  d.z = {w: S.set.wake, b: S.set.bed, offAt:S.set.offAt, unplanned:S.set.unplanned, f: S.set.wins.map((w, i) => { const m = wmOf(i, t); return S.winSkip?.[t]?.includes(i) ? [w.s,w.e,null,true] : m ? [m.t, m.e, w.s] : [w.s, w.e]; }), p: p.slice(0, ZMAX)};
 }
 function normZ(z) {
   if (!z || typeof z !== 'object' || !calT(z.w) || !calT(z.b) || !Array.isArray(z.f) || !Array.isArray(z.p)) return null;
   const f = z.f.slice(0, MAXWIN).filter(w => Array.isArray(w) && calT(w[0]) && calT(w[1])).map(w => w[3]===true ? [w[0],w[1],null,true] : (calT(w[2]) ? [w[0], w[1], w[2]] : [w[0], w[1]]));
-  if (!f.length) return null;
+  if (!f.length && !z.unplanned) return null;
   const p = z.p.slice(0, ZMAX).filter(a => Array.isArray(a) && typeof a[0] === 'string').map(a => [a[0], Number.isInteger(a[1]) && f[a[1]] ? a[1] : -1, String(a[2] == null ? '' : a[2]).slice(0, 80), String(a[3] == null ? '' : a[3]).slice(0, 40), a[4] > 0 && a[4] <= 1440 ? Math.round(a[4]) : 0, a[5] === 1 || a[5] === 2 ? a[5] : 0].concat(calT(a[6]) ? [a[6]] : []));
-  return {w: z.w, b: z.b, f, p};
+  return {w: z.w, b: z.b, offAt:calT(z.offAt)?z.offAt:undefined, unplanned:z.unplanned===true, f, p};
 }

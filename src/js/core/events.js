@@ -309,6 +309,7 @@ function bind() {
     else if (act === 'close') closeDlg();
     else if (act === 'rvall') { rvAll = !rvAll; render(); }
     else if (act === 'addwin') {
+      if (S.set.unplanned) return timeGuide();
       if (S.set.wins.length >= MAXWIN) return;
       const wk = tMin(S.set.wake), sd = rel(shutdown()), le = rel(tMin(lastWin().e));
       let a = le + 60, z = a + 60;
@@ -332,6 +333,7 @@ function bind() {
       toast('Arbeitsfenster ' + (i + 1) + ' entfernt.' + (nt ? ' ' + nt + (nt === 1 ? ' Aufgabe hat' : ' Aufgaben haben') + ' jetzt kein festes Fenster.' : ''), 'Rückgängig', () => { if (S.set.wins.length < MAXWIN) { planFollow(() => { S.set.wins.splice(i, 0, gone); S.winSkip=JSON.parse(savedSkips); S.wm = JSON.parse(bakW); normWm(S); }); moved.forEach(m => { if (S.tasks.includes(m[0])) {m[0].win=m[1];if(m[2])m[0].at=m[2];} }); save(); render(); } });
     }
     else if (act === 'atclr') { const f = g$(b.dataset.f); f.value = ''; f.dispatchEvent(new Event('change', {bubbles: true})); atTgl(f); f.focus({preventScroll: true}); }
+    else if (act === 'times') timeGuide();
     else if (act === 'tutneu') tutAn(true);
     else if (act === 'preset') { S.set.demo = b.dataset.t; save(); render(); toast('Demo-Uhr: ' + b.dataset.t); }
     else if (act === 'demo') { const v = document.getElementById('s-demo').value; if (v) { S.set.demo = v; save(); render(); toast('Demo-Uhr: ' + v); } }
@@ -392,6 +394,9 @@ function bind() {
     if (t.dataset.w != null && t.dataset.k && t.closest('#s-wins')) { const w = S.set.wins[+t.dataset.w]; if (w && t.value) { planFollow(() => { w[t.dataset.k] = t.value.slice(0, 5); wmVoid(+t.dataset.w); }); save(); render(); } }
     if (t.id && t.id.indexOf('s-') === 0 && SETS.includes(t.id.slice(2))) {
       const k = t.id.slice(2); if (!t.value) return;
+      if (k === 'offAt' && (rel(tMin(t.value)) >= rel(tMin(S.set.bed)) || rel(tMin(t.value)) === 0 || winStd().some(w=>rel(tMin(w.e))>rel(tMin(t.value))))) {
+        t.value = hm(shutdown()); toast('Die Abschaltzeit muss nach den Arbeitsfenstern und vor dem Schlafengehen liegen.'); return;
+      }
       S.set[k] = ['unit', 'buffer', 'extra'].includes(k) ? Math.max(0, +t.value || DEF[k]) : t.value;
       save(); render();
     }

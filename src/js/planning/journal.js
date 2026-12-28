@@ -16,8 +16,8 @@ function normDays(o) {
 let dayFix = '';
 function dayAs(k, fn) {
   const t = today(), z = zOf(k), s = S.set; if (!z || dayFix) return fn();
-  const b = [s.wake, s.bed, s.wins]; dayFix = t; s.wake = z.w; s.bed = z.b; s.wins = z.f.map(w => ({s: w[0], e: w[1]}));
-  try { return fn(); } finally { [s.wake, s.bed, s.wins] = b; dayFix = ''; }
+  const b = [s.wake, s.bed, s.wins, s.offAt, s.unplanned]; dayFix = t; s.wake = z.w; s.bed = z.b; s.offAt = z.offAt; s.unplanned = z.unplanned; s.wins = z.f.map(w => ({s: w[0], e: w[1]}));
+  try { return fn(); } finally { [s.wake, s.bed, s.wins, s.offAt, s.unplanned] = b; dayFix = ''; }
 }
 // Aufgaben eines früheren Tages: aus dem Tagesbild, für Tage ohne Bild aus dem, was heute noch bekannt ist. st: 0 offen, 1 erledigt, 2 verschoben
 function dayTasks(k) {
@@ -60,7 +60,7 @@ function dyLane(k, pc, span, sd, bd) {
   // Fähnchen
   const f = g$('flag'), p = planOf(k), pr = rel(tMin(p)), first = d && d.first, fr = stFree(k);
   if (!fdrag || !fdrag.on) {
-    f.hidden = pr >= span || (calOff(k) && !first) || (old && !d); f.style.left = pc(pr); f.classList.toggle('fix', !fr); g$('flag-t').textContent = 'Start ' + p;
+    f.hidden = S.set.unplanned || pr >= span || (calOff(k) && !first) || (old && !d); f.style.left = pc(pr); f.classList.toggle('fix', !fr); g$('flag-t').textContent = 'Start ' + p;
     const lb = 'Geplanter Start ' + p + (fr ? '. Verschieben' : first ? '. Erste Einheit um ' + first : '');
     f.setAttribute('aria-label', lb); f.title = fr ? 'Zieh das Fähnchen an die Uhrzeit, zu der du anfangen willst' : lb;
   }
@@ -90,7 +90,7 @@ function dyLine(k) {
   const t = today(), d = S.days[k], fut = k > t, old = k < t, first = d && d.first, pt = d ? +d.prod || 0 : 0, el = k === t && S.timer ? Math.max(0, (Date.now() - S.timer.ts) / 60000) : 0, mins = prodMins(d), sum = mins + el, hit = pt > 0 && mins >= pt;
   const p = planOf(k), late = k === t && !first ? rel(nowMin()) - rel(tMin(p)) : 0, si = first ? startInfo(d) : null;
   g$('dyl').className = 'dybox' + (old ? ' old' : fut ? ' fut' : '');
-  const st = g$('dy-st'); st.hidden = calOff(k) && !first;
+  const st = g$('dy-st'); st.hidden = (S.set.unplanned || calOff(k)) && !first;
   g$('dy-st-t').innerHTML = first ? 'Start <b>' + esc(first) + '</b> <span class="stc ' + si.stc + '">' + esc(si.st).replace(' (im Puffer)', '<span class="mpl"> (im Puffer)</span>') + '</span>'
     : old ? (d ? 'Nicht gestartet, geplant ' + p : 'Kein Eintrag') : late > S.set.buffer ? 'Start <b>' + p + '</b> <span class="late">noch nicht gestartet</span>' : 'Start <b>' + p + '</b> geplant';
   const b = g$('dy-bar'), pq = v => (pt && !fut ? Math.min(100, v / pt * 100) : 0); b.hidden = old && !pt; b.classList.toggle('leer', !pt); b.classList.toggle('ok', hit && !fut);

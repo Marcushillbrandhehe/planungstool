@@ -129,7 +129,9 @@ const tutOn = () => !!TUT.el;
 const tutS = () => tutL()[TUT.i] || {};
 const tutUhr = (ms, f) => TUT.ft.push(setTimeout(() => { if (TUT.el) f(); }, ms)), tutUhrZu = () => { TUT.ft.forEach(clearTimeout); TUT.ft = []; };
 function tutAn(neu) { // neu: aus den Einstellungen gestartet
-  if (TUT.el || !S) return; if (neu) { S.tut = {k: 'start', s: ''}; S.tutk = TUTKAP.slice(); } if (!S.tut) return; tutSchrift();
+  if (TUT.el || !S) return; if (neu) { S.tut = {k: 'start', s: ''}; S.tutk = TUTKAP.slice(); } if (!S.tut) return;
+  if (S.tut.k==='start' && S.set.unplanned && !S.tut.timesDone) { timeGuide(true); return; }
+  tutSchrift();
   if (!g$('ov').hidden) closeDlg(); if (!g$('cel').hidden) closeCel(); if (ui.fs) fsOff(); g$('toast').hidden = true;
   const el = document.createElement('div'); el.id = 'tut'; el.className = 'tut'; Object.assign(TUT, {el, k: S.tut.k, i: -1, e: null, r: null, o: null, ls: null, mz: [], ft: [], neu: false, bau: false, alt: S.tasks.length > 0, ort: 0, foc: document.activeElement});
   el.innerHTML = '<div class="tut-himmel" aria-hidden="true"></div><div class="tut-dunkel"></div><div class="tut-ring" aria-hidden="true"></div><div class="tut-block" role="dialog" aria-label="Tutorial mit Toni" aria-describedby="tut-v"><div class="tut-toni">' + TUTF + '</div><div class="tut-blase"><b class="tut-name" aria-hidden="true">Toni</b><p class="tut-text" aria-hidden="true"><span></span><span class="tut-rest"></span></p><p class="vh" id="tut-v" aria-live="polite"></p>' +

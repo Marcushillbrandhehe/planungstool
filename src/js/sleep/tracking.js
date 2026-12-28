@@ -3,17 +3,18 @@ function vSchlaf() {
   const ks = [...Array(7)].map((_, i) => addD(t, i - 6)).reverse();
   let res = '';
   if (e) { const dv = rel(tMin(e.bed)) - rel(tMin(pb)), la = e.asl ? slLat(e.bed, e.asl) : null; res = '<p class="result">Gespeichert: ins Bett um ' + esc(e.bed) + ', geplant war ' + esc(pb) + ' (' + sign(dv) + ').' + (la != null ? ' Eingeschlafen gegen ' + esc(e.asl) + ', nach etwa ' + dur(la) + '.' : '') + '</p>'; }
-  const rows = ks.map(k => { const s = S.sleep[k]; if (!s) return '<tr><td>' + dLabel(k) + '</td><td colspan="4" class="mute">kein Eintrag</td></tr>'; const dv = rel(tMin(s.bed)) - rel(tMin(pb)), la = s.asl ? slLat(s.bed, s.asl) : null; return '<tr><td>' + dLabel(k) + '</td><td class="num" data-l="Ins Bett">' + esc(s.bed) + '</td><td class="num" data-l="Abweichung">' + sign(dv) + '</td><td class="num" data-l="Eingeschlafen">' + (la != null ? esc(s.asl) + ' <span class="mute">(' + dur(la) + ')</span>' : '') + '</td><td class="num" data-l="Müdigkeit">' + (s.fat || '') + '</td></tr>'; }).join('');
+  if (S.set.unplanned && e) res = '<p class="result">Gespeichert. Ins Bett um ' + esc(e.bed) + ' Uhr.</p>';
+  const rows = ks.map(k => { const s = S.sleep[k]; if (!s) return '<tr><td>' + dLabel(k) + '</td><td colspan="4" class="mute">kein Eintrag</td></tr>'; const dv = rel(tMin(s.bed)) - rel(tMin(pb)), la = s.asl ? slLat(s.bed, s.asl) : null; return '<tr><td>' + dLabel(k) + '</td><td class="num" data-l="Ins Bett">' + esc(s.bed) + '</td><td class="num" data-l="Abweichung">' + (S.set.unplanned ? '–' : sign(dv)) + '</td><td class="num" data-l="Eingeschlafen">' + (la != null ? esc(s.asl) + ' <span class="mute">(' + dur(la) + ')</span>' : '') + '</td><td class="num" data-l="Müdigkeit">' + (s.fat || '') + '</td></tr>'; }).join('');
   return '<div class="sleepgrid"><section class="card"><h2>Wie war die letzte Nacht?</h2>' + sleepFields(e, pb, 'sl') + res + '</section>' +
   '<section><h2 class="sec" style="margin-top:0">Die letzten sieben Nächte</h2><div class="tbl"><table class="sleeptbl"><thead><tr><th>Morgen</th><th class="num">Ins Bett</th><th class="num">Abweichung</th><th class="num">Eingeschlafen</th><th class="num">Müdigkeit</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-  '<p class="mute" style="margin-top:10px">Abweichung von deiner geplanten Schlafenszeit um ' + esc(pb) + '. In Klammern steht, wie lange du bis zum Einschlafen gebraucht hast. Müdigkeit von 1 (hellwach) bis 5 (sehr müde).</p></section></div>';
+  '<p class="mute" style="margin-top:10px">' + (S.set.unplanned ? 'Du hast noch keine Schlafenszeit festgelegt.' : 'Abweichung von deiner geplanten Schlafenszeit um ' + esc(pb) + '.') + ' In Klammern steht, wie lange du bis zum Einschlafen gebraucht hast. Müdigkeit von 1 (hellwach) bis 5 (sehr müde).</p></section></div>';
 }
 // Minuten vom Zubettgehen bis zum Einschlafen, null wenn die Einschlafzeit nicht danach liegt (bis 12 Std)
 function slLat(bed, asl) { const a = tMin(bed), b = tMin(asl); if (a == null || b == null) return null; const v = ((b - a) % 1440 + 1440) % 1440; return v <= 720 ? v : null; }
 function sleepFields(e, pb, p) {
   const fat = [1, 2, 3, 4, 5].map(i => '<label><input type="radio" name="' + p + 'fat" data-sl="fat" value="' + i + '"' + (e && e.fat == i ? ' checked' : '') + '><span>' + i + '</span></label>').join('');
   const en = ['nein', 'eher nein', 'eher ja', 'ja'].map(o => '<label><input type="radio" name="' + p + 'en" data-sl="en" value="' + o + '"' + (e && e.en === o ? ' checked' : '') + '><span>' + o + '</span></label>').join('');
-  return '<label for="' + p + '-bed">Gestern ins Bett gegangen um</label><input type="time" id="' + p + '-bed" data-sl="bed" value="' + esc(e ? e.bed : pb) + '">' +
+  return '<label for="' + p + '-bed">Gestern ins Bett gegangen um</label><input type="time" id="' + p + '-bed" data-sl="bed" value="' + esc(e ? e.bed : S.set.unplanned ? '' : pb) + '">' +
   '<label for="' + p + '-asl">Ungefähr eingeschlafen um</label><input type="time" id="' + p + '-asl" data-sl="asl" value="' + esc(e && e.asl ? e.asl : '') + '">' +
   '<fieldset><legend>Wie müde bist du heute?</legend><div class="seg5">' + fat + '</div><p class="scale"><span>1 hellwach</span><span>5 sehr müde</span></p></fieldset>' +
   '<fieldset><legend>War dein Schlaf ausreichend?</legend><div class="opt4">' + en + '</div></fieldset>' +
@@ -52,7 +53,7 @@ const sgnD = (d, f) => (d > 0 ? '+' : d < 0 ? '\u2212' : '') + f(Math.abs(d));
 function wkWins(ref, n, first) { const r = []; for (let k = n - 1; k >= 0; k--) { const e = addD(ref, -7 * k); if (!first || e >= first) r.push([addD(e, -6), e]); } return r; }
 const inW = (k, w) => !!k && k >= w[0] && k <= w[1];
 const sdOf = k => { const d = S.days[k]; return d && d.first ? tMin(d.first) - tMin(d.plan || firstStart(k)) : null; };
-const bdOf = k => { const s = S.sleep[k]; return s && s.bed ? rel(tMin(s.bed)) - rel(tMin(S.set.bed)) : null; };
+const bdOf = k => { const s = S.sleep[k]; return !S.set.unplanned && s && s.bed ? rel(tMin(s.bed)) - rel(tMin(S.set.bed)) : null; };
 // kleine Verlaufslinie (null = keine Angabe, Lücke in der Linie), der jüngste Wert als Punkt
 function spark(vals, title, fmt) {
   const pts = vals.map((v, i) => [i, v]).filter(p => p[1] != null);

@@ -48,7 +48,9 @@ function dyHtml(k) {
   const si = d.first ? startInfo(d) : null, u0 = (d.units || [])[0];
   let h = dqTop('Arbeitstagebuch', k, 'w-diary') + '<div class="diary">';
   if (old && !dyAny(k) && !dayTasks(k).length) return h + '<p class="qnote">An diesem Tag ist nichts eingetragen.</p></div>';
-  if (!calOff(k) || si) h += sec('Start', si ? '<p class="big ' + si.stc + '">' + esc(si.st) + '</p>' + sm('Geplant um ' + planOf(k) + ', erste Einheit um ' + esc(d.first) + (u0 ? ', Dauer ' + dur(u0.min) : S.timer ? ', läuft noch' : '') + '. Puffer ' + S.set.buffer + ' Min.')
+  if (S.set.unplanned) {
+    if (d.first) h += sec('Start',sm('Erste Einheit um ' + esc(d.first) + ' Uhr.'));
+  } else if (!calOff(k) || si) h += sec('Start', si ? '<p class="big ' + si.stc + '">' + esc(si.st) + '</p>' + sm('Geplant um ' + planOf(k) + ', erste Einheit um ' + esc(d.first) + (u0 ? ', Dauer ' + dur(u0.min) : S.timer ? ', läuft noch' : '') + '. Puffer ' + S.set.buffer + ' Min.')
     : '<p class="big">' + (old ? 'nicht gestartet' : fut ? 'geplant um ' + planOf(k) : 'noch nicht gestartet') + '</p>' + (fut ? '' : sm('Geplant ' + (old ? 'war' : 'ist') + ' ' + planOf(k) + ' Uhr.')));
   h += sec('Produktive Zeit', fut ? '<p class="dyv"><b>' + (pt ? dur(pt) : 'noch nicht geplant') + '</b></p>' : '<p class="dyv"><b>' + dur(mins) + '</b>' + (pt ? ' von ' + dur(pt) : '') + (hit ? ' <span class="ok">geschafft</span>' : '') + '</p>' +
     (pt ? '<div class="dybar' + (hit ? ' ok' : '') + '"><i style="width:' + Math.min(100, Math.round(mins / pt * 100)) + '%"></i></div>' : '') + (pt && d.prodBy && d.prodBy < k ? sm('Am Vortag geplant.') : '') + (us.length ? '<ul class="dyu">' + us.map(u => li(uTime(u), dot(uProj(u, k)) + esc(uName(u, k)), dur(Math.floor(u.m)))).join('') + '</ul>' : sm(old ? 'Keine Einheit an diesem Tag.' : 'Noch keine Einheit.')));

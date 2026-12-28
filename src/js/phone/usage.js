@@ -4,7 +4,7 @@
 const SMPLANS = [15, 30, 45, 60, 90, 120, 180, 240], SMPAY = 20, FIXP = SMPAY;
 const scrE = k => S.scr.d[k] || null;
 const scrOk = e => !e.x && e.m <= e.p;
-const afterShut = () => rel(nowMin()) >= rel(shutdown());
+const afterShut = () => S.set.unplanned || rel(nowMin()) >= rel(shutdown());
 // Apps eines Tages aus dem Screenshot: [[Name, Minuten], …], die größten zuerst, höchstens zwölf. Sie bleiben auf dem Gerät.
 function normApps(a) {
   if (!Array.isArray(a)) return null;

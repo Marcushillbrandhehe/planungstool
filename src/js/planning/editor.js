@@ -38,7 +38,7 @@ function quickHtml() {
     (!cal && k === today() && !winsLeft() ? '<p class="qnote">Deine Arbeitsfenster sind für heute vorbei. <button type="button" class="link" data-act="qtom">Für ' + dRel(calFreeDay(addD(k, 1))) + ' planen</button></p>' : '') +
     (ev ? '<p class="qacts qlinks">' + (ev.r ? lk('calskip', 'Nur diesmal absagen', dc + ' data-k="' + q.d + '"') : '') + lk('calgo', 'Im Kalender bearbeiten', dc) + '</p>' : '') + '</form>';
 }
-const winsLeft = () => wins().some(w => rel(tMin(w.e)) > rel(nowMin()));
+const winsLeft = () => S.set.unplanned || wins().some(w => rel(tMin(w.e)) > rel(nowMin()));
 // abends aus dem kleinen Fenster auf den nächsten freien Tag wechseln, die Angaben bleiben stehen
 function quickTom() {
   qRead(); setDay(calFreeDay(addD(today(), 1))); const q = ui.q, c = calCand(dkey());

@@ -29,7 +29,7 @@ function apiStand() {
     noWin(k).forEach(x => { if (apiId(x.id)) ohne.push(x.id); });
     const ganz = calOn(k).filter(c => !c.s).map(c => c.t);
     calRel(k).forEach(v => e.push([v[0], {art: 'termin', id:v[2].id, titel: v[2].t, von: hm(v[0] + wk), bis: hm(v[1] + wk)}]));
-    zs[k] = {fenster: wins(k).map(w => ({nr: w.i + 1, von: w.s, bis: w.e})), eintraege: e.sort((a, b) => a[0] - b[0]).map(v => v[1]), ganztaegig: ganz, ohne_platz: ohne, abschaltzeit: hm(shutdown())};
+    zs[k] = {fenster: wins(k).map(w => ({nr: w.i + 1, von: w.s, bis: w.e})), eintraege: e.sort((a, b) => a[0] - b[0]).map(v => v[1]), ganztaegig: ganz, ohne_platz: ohne, abschaltzeit: S.set.unplanned ? null : hm(shutdown())};
   }
   const alt = addD(t, 1 - APITAGE);
   S.tasks.forEach(x => {

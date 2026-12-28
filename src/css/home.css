@@ -144,6 +144,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 .tabs [data-v=haus].due::after{top:7px;right:calc(50% - 17px)}
 .tabs .mini{position:fixed;top:0;bottom:auto}
 .toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+body:has(.tabs.more) .toast{bottom:calc(164px + env(safe-area-inset-bottom,0px))}
 html.gsfs .toast{bottom:auto;touch-action:none}
 .gsstick{--gst:46px}.arr .gsstick{--gst:46px}
 }
