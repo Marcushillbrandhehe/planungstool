@@ -3,7 +3,7 @@ function laneGeo() { const sd = rel(shutdown()), bd = S.set.unplanned ? 1440 : r
 // Flächen des Tages dy: Fenster, Abschaltzeit, Schlaf, Termine und freie Zeit, dazu die Lerneinheiten für das schmale Band
 function laneSegs(dy, v) {
   const s = S.set, {sd, bd, span, pc} = laneGeo(), ws = v ? winPv(dy, v) : wins(dy), wname = w => (ws.length > 1 ? 'Arbeitsfenster ' + (w.i + 1) : 'Arbeitsfenster');
-  const seg = (k, a, z, t, tt, sub, w) => '<i class="seg ' + k + '"' + (w == null ? '' : ' data-w="' + w + '"') + ' style="left:' + pc(a) + ';width:' + pc(z - a) + '" title="' + esc(tt) + '"><span class="sl" data-t="' + esc(t) + '"></span>' + (sub ? '<span class="sx" data-t="' + esc(sub) + '"></span>' : '') + '</i>';
+  const seg = (k, a, z, t, tt, sub, w, color) => '<i class="seg ' + k + '"' + (w == null ? '' : ' data-w="' + w + '"') + ' style="left:' + pc(a) + ';width:' + pc(z - a) + (color?';--ics:'+color:'') + '" title="' + esc(tt) + '"><span class="sl" data-t="' + esc(t) + '"></span>' + (sub ? '<span class="sx" data-t="' + esc(sub) + '"></span>' : '') + '</i>';
   let segs = ''; const iv = [];
   for (const w of ws) { const a = rel(tMin(w.s)), z = Math.min(rel(tMin(w.e)), sd); if (z > a) { const n = wname(w); segs += seg('work' + (drag && drag.on && drag.w === w.i ? ' drop' : '') + (v && v.w === w.i ? ' pv' : ''), a, z, ws.length > 1 ? n + '|Fenster ' + (w.i + 1) + '|Arbeit' : n + '|Arbeit', n + ': ' + w.s + ' bis ' + w.e + (w.m ? ', verschoben, sonst ab ' + w.m : ''), w.s + ' bis ' + hm(z + tMin(s.wake)) + (w.m ? ', verschoben|' + w.s + ' bis ' + hm(z + tMin(s.wake)) : '') + '|ab ' + w.s, w.i); iv.push([a, z]); } }
   if (bd > sd) { segs += seg('eve', sd, bd, 'Abschaltzeit|Handy weg', 'Abschaltzeit, Handy weg: ' + hm(shutdown()) + ' bis ' + s.bed); iv.push([sd, bd]); }
@@ -13,7 +13,7 @@ function laneSegs(dy, v) {
     const e = b[2], a = Math.min(b[0], span), z = Math.min(e.s ? b[1] : Math.max(sd, 1), span);
     if (z <= a) continue;
     const tt = e.t.replace(/\|/g, '/'), sh = tt.length > 16 ? tt.slice(0, 15).trim() + '…' : '';
-    segs += seg('cal' + (e.s ? '' : ' all'), a, z, (e.s ? [tt, sh, 'Termin'] : [tt + ', ganztägig', tt, sh, 'Ganztägig']).filter(Boolean).join('|'), 'Termin: ' + e.t + ', ' + calTime(e));
+    segs += seg('cal' + (e.source?' imported':'') + (e.s ? '' : ' all'), a, z, (e.s ? [tt, sh, 'Termin'] : [tt + ', ganztägig', tt, sh, 'Ganztägig']).filter(Boolean).join('|'), 'Termin: ' + e.t + ', ' + calTime(e), null, null, e.source?.color);
     iv.push([a, z]);
   }
   let gap = null, gc = 0;

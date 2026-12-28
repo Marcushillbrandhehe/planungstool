@@ -23,6 +23,7 @@ function bind() {
     // Aktion im kleinen Fenster unter dem Zeitstrahl: erst schließen, dann ausführen
     const wb = ui.dq && act === 'why' ? ui.qBack : '', inEv = !!b.closest('#ev');
     if ((ui.tq || ui.q || ui.dq) && b.closest('#dlg') && ['why', 'start', 'end', 'done', 'undone', 'pull', 'pp', 'edit', 'del', 'goto', 'caldel', 'calskip', 'calgo', 'sl'].includes(act)) closeDlg();
+    if(act.startsWith('ics-')){icsAction(b);return;}
     if(act==='visit'){visitOpen(b);return;}
     if(act.startsWith('fr-')){friendAction(b);return;}
     if (act === 'acopen') { if (acSigned()) acProfileModal(); else if (!liveHost()) toast(AC.status || 'Anmeldung ist erst auf der veröffentlichten PlayDo-Seite verfügbar.'); else acModal('login'); }
@@ -400,6 +401,8 @@ function bind() {
       S.set[k] = ['unit', 'buffer', 'extra'].includes(k) ? Math.max(0, +t.value || DEF[k]) : t.value;
       save(); render();
     }
+    if(t.id==='ics-file'&&t.files?.[0]){icsPreview(t.files[0]);t.value='';}
+    if(t.id==='ics-from'||t.id==='ics-to')icsPreview();
     if (t.id === 's-file' && t.files && t.files[0]) { const fr = new FileReader(); fr.onload = () => importJson(String(fr.result)); fr.readAsText(t.files[0]); t.value = ''; }
   });
   document.addEventListener('focusin', e => { if (e.target.id === 'nb-out' || e.target.id === 'lv-id') e.target.select(); });

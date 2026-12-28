@@ -111,6 +111,7 @@ function quickOpen(o) {
 }
 // Termin im Zeitstrahl angeklickt: gleich hier ändern, löschen oder diesen einen Tag einer Serie absagen
 function calQuick(id) {
+  if(id.startsWith('ics-'))return icsDetails(id);
   const e = S.cal.find(x => x.id === id), k = dkey(); if (!e) return;
   quickOpen({k: 't', ed: id, t: e.t, s: e.s, e: e.e, all: !e.s, d: e.s && !calOn(k).includes(e) ? addD(k, 1) : k});
 }

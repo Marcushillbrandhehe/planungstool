@@ -12,7 +12,7 @@ function vKal() {
   const cb = calNowB();
   if (cb) head = cb[2].s ? 'Gerade: ' + calQ(cb[2]) + ' bis ' + cb[2].e : 'Heute ganztägig: ' + calQ(cb[2]);
   else { const nx = calUpcoming(60, 1)[0]; if (nx) head = 'Nächster Termin: ' + calQ(nx[1]) + ', ' + dRel(nx[0]) + (nx[1].s ? ' um ' + nx[1].s : ', ganztägig'); }
-  return '<h2 class="finding calh" id="cal-head" tabindex="-1">' + esc(head) + '</h2><p class="mute calsub">Trag Termine ein, die deine Lernzeit blockieren. In dieser Zeit plant das Tool keine Aufgaben, und Starten ist gesperrt.</p>' +
+  return '<h2 class="finding calh" id="cal-head" tabindex="-1">' + esc(head) + '</h2><p class="mute calsub">PlayDo plant deine Aufgaben um sichtbare Termine herum.</p>' + icsCard() +
     '<div class="calgrid2"><div class="calcol"><section class="card calmon" id="cal-mon">' + calMonHtml() + '</section><section class="card calday" id="cal-day">' + calDayHtml() + '</section></div>' +
     '<div class="calcol">' + calFormHtml(ed) + calNextHtml() + calInfoCard() + '</div></div>';
 }
@@ -26,7 +26,7 @@ function calMonHtml() {
       const k = addD(start, r * 7 + c), d = pYmd(k), es = calOn(k), out = d.getMonth() !== mon, off = es.some(e => !e.s);
       const lab = DAYS[d.getDay()] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + (k === t ? ', heute' : '') + (es.length ? ', ' + (es.length === 1 ? '1 Termin' : es.length + ' Termine') + (off ? ', ganztägig blockiert' : '') : ', keine Termine');
       tds += '<td><button type="button" class="cmd' + (out ? ' out' : '') + (k === t ? ' today' : '') + (off ? ' off' : '') + '" data-act="calday" data-k="' + k + '" tabindex="' + (k === tab ? 0 : -1) + '" aria-pressed="' + (k === sel) + '"' + (k === t ? ' aria-current="date"' : '') + ' aria-label="' + esc(lab) + '"><span class="cn" aria-hidden="true">' + d.getDate() + '</span>' +
-        es.slice(0, 2).map(e => '<span class="cme' + (e.s ? '' : ' all') + '" aria-hidden="true">' + (e.s ? '<b>' + e.s + '</b> ' : '') + esc(e.t) + '</span>').join('') + (es.length > 2 ? '<span class="cmore" aria-hidden="true">+' + (es.length - 2) + '</span>' : '') + '</button></td>';
+        es.slice(0, 2).map(e => '<span class="cme' + (e.s ? '' : ' all') + '"'+icsStyle(e)+' aria-hidden="true">' + (e.s ? '<b>' + e.s + '</b> ' : '') + esc(e.t) + '</span>').join('') + (es.length > 2 ? '<span class="cmore" aria-hidden="true">+' + (es.length - 2) + '</span>' : '') + '</button></td>';
     }
     rows += '<tr>' + tds + '</tr>';
   }
@@ -36,10 +36,11 @@ function calMonHtml() {
 }
 function calDayHtml() {
   const k = ui.calD, t = today(), es = calOn(k), off = es.some(e => !e.s), f = winBlk(k);
-  const list = es.length ? '<ul class="cdl">' + es.map(e => '<li class="crow' + (e.s ? '' : ' all') + '"><div class="cri"><b>' + esc(e.t) + '</b><span>' + calTime(e) + (e.r ? ', ' + esc(calRepTxt(e)) : '') + '</span></div><div class="cra">' +
+  const list = es.length ? '<ul class="cdl">' + es.map(e => '<li class="crow' + (e.s ? '' : ' all') + '"'+icsStyle(e)+'><div class="cri"><b>' + esc(e.t) + '</b><span>' + calTime(e) + (e.r ? ', ' + esc(calRepTxt(e)) : '') + (e.source?' · '+esc(e.source.name)+(e.series?' · Serie':''):'') + '</span></div><div class="cra">' +
+      (e.source?'<button class="link" data-act="ics-edit" data-c="'+e.source.id+'">Kalender verwalten</button>':
       '<button type="button" class="link" data-act="caledit" data-c="' + e.id + '">Bearbeiten<span class="vh"> ' + esc(e.t) + '</span></button>' +
       (e.r ? '<button type="button" class="link" data-act="calskip" data-c="' + e.id + '" data-k="' + k + '">Nur diesmal absagen<span class="vh"> ' + esc(e.t) + '</span></button>' : '') +
-      '<button type="button" class="link" data-act="caldel" data-c="' + e.id + '">' + (e.r ? 'Serie löschen' : 'Löschen') + '<span class="vh"> ' + esc(e.t) + '</span></button></div></li>').join('') + '</ul>'
+      '<button type="button" class="link" data-act="caldel" data-c="' + e.id + '">' + (e.r ? 'Serie löschen' : 'Löschen') + '<span class="vh"> ' + esc(e.t) + '</span></button>')+'</div></li>').join('') + '</ul>'
     : '<p class="mute">Keine Termine an diesem Tag.</p>';
   const fr = off ? 'Der ganze Tag ist blockiert. Er zählt nicht als Arbeitstag bis zu einer Frist.' : f.lost ? 'In deinen Arbeitsfenstern bleiben ' + dur(f.free) + ' von ' + dur(f.all) + ' frei.' : 'Deine Arbeitsfenster sind frei, ' + dur(f.all) + ' insgesamt.';
   return '<h2 id="cd-h" tabindex="-1">' + (k === t ? 'Heute, ' : k === addD(t, 1) ? 'Morgen, ' : '') + esc(dLong(k)) + '</h2>' + list + '<p class="small cdfree">' + fr + '</p><p><button type="button" class="btn" data-act="calnew" data-k="' + k + '">Termin an diesem Tag eintragen</button></p>';
@@ -61,12 +62,12 @@ function calFormHtml(ed) {
 }
 function calNextHtml() {
   const up = calUpcoming(28, 8), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  return '<section class="card calnext"><h2>Nächste Termine</h2>' + (up.length ? '<ul class="cag">' + up.map(([k, e]) => '<li><button type="button" class="cagi" data-act="calday" data-k="' + k + '"><span class="cagd">' + esc(cap(dRel(k))) + '</span><span class="cagt">' + calTime(e) + '</span><span class="cagn">' + esc(e.t) + (calDaily(e) ? '<span class="cagr"> ' + esc(calRepTxt(e)) + '</span>' : '') + '</span></button></li>').join('') + '</ul>'
+  return '<section class="card calnext"><h2>Nächste Termine</h2>' + (up.length ? '<ul class="cag">' + up.map(([k, e]) => '<li><button type="button" class="cagi"'+icsStyle(e)+' data-act="calday" data-k="' + k + '"><span class="cagd">' + esc(cap(dRel(k))) + '</span><span class="cagt">' + calTime(e) + '</span><span class="cagn">' + esc(e.t) + (calDaily(e) ? '<span class="cagr"> ' + esc(calRepTxt(e)) + '</span>' : '') + '</span></button></li>').join('') + '</ul>'
     : '<p class="mute">In den nächsten vier Wochen steht nichts an. Trag zum Beispiel Klausuren, Arzttermine oder Schichten im Nebenjob ein.</p>') + '</section>';
 }
 function calInfoCard() {
   return '<section class="card calinfo"><div class="cbhead"><h2>So weiß das Tool Bescheid</h2>' + whyBtn('w-cal') + '</div><ul class="smrules">' +
-    '<li><b>Zeitstrahl:</b> Termine erscheinen blau gestreift. Deine Aufgaben rücken dahinter, und „Verplant“ zählt nur die freie Zeit. Mit dem Plus im Zeitstrahl trägst du Termine auch direkt dort ein.</li>' +
+    '<li><b>Zeitstrahl:</b> Importierte Termine erscheinen in der Farbe ihres Kalenders. Deine Aufgaben rücken dahinter, und „Verplant“ zählt nur die freie Zeit. Mit dem Plus im Zeitstrahl trägst du Termine auch direkt dort ein.</li>' +
     '<li><b>Starten:</b> Während eines Termins ist der Timer gesperrt. Kurz vorher erinnert dich das Tool.</li>' +
     '<li><b>Ganztägig:</b> Der Tag zählt nicht als Arbeitstag bis zu einer Frist. Trägst du ihn vorher ein, pausiert deine Lernserie, statt zu reißen. Für einen Urlaub wählst du bei „Wiederholen“ „jeden Tag“.</li></ul>' +
     '<p class="small mute">Deine Freunde sehen deine Termine nicht. Mit Konto werden sie synchronisiert.</p></section>';

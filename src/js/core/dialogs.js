@@ -35,6 +35,7 @@ function toast(msg, label, fn) {
 }
 function dlg(html) { if(AC.removing)return; document.getElementById('dlg').classList.remove('vzdlg', 'smdlg', 'hdlg', 'acctdlg'); document.getElementById('dlg').innerHTML = html; document.getElementById('ov').hidden = false; const f = document.querySelector('#dlg input, #dlg button'); if (f) f.focus(); }
 function closeDlg() {
+  icsDraft=null;
   if(AC.removing)return;
   const ov = document.getElementById('ov'), d = document.getElementById('dlg'), sb = d.classList.contains('smdlg') ? ui.smBack : '', hw = d.classList.contains('hdlg') ? hdlgOff() : null;
   if (sb) smHold();

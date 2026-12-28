@@ -93,7 +93,7 @@ function laneHtml(pl, pc, sd, span, k) {
   const pv = qSpan(); if (pv) { bl = bl.filter(v => v[2].id !== q.ed); if (pv[0] < span) bl.push([pv[0], Math.min(pv[1], span), null]); }
   bl.sort((x, y) => x[0] - y[0] || y[1] - x[1]);
   for (const [a, z, e, r, n] of calRows(bl)) {
-    const st = pos(a, z) + (n > 1 ? ';--r:' + r + ';--n:' + n : ''), cls = 'tcal' + (n > 1 ? ' half' : '') + (e && !e.s ? ' all' : '');
+    const st = pos(a, z) + (e?.source?';--ics:'+e.source.color:'') + (n > 1 ? ';--r:' + r + ';--n:' + n : ''), cls = 'tcal' + (e?.source?' imported':'') + (n > 1 ? ' half' : '') + (e && !e.s ? ' all' : '');
     if (!e) { add(a, '<span class="' + cls + ' prev" style="' + st + '" aria-hidden="true"><span class="tw"><span class="tt">' + esc(q.t.trim() || 'Neuer Termin') + '</span>' + sub(q.s + ' bis ' + q.e + '|' + q.s) + '</span></span>'); continue; }
     const lab = 'Termin: ' + e.t + ', ' + calTime(e);
     add(a, '<button type="button" class="' + cls + (td && z <= nr ? ' old' : '') + (ui.qNew === e.id ? ' fresh' : '') + '" data-act="calq" data-c="' + e.id + '" aria-haspopup="dialog" style="' + st + '" title="' + esc(lab) + '" aria-label="' + esc(lab) + '"><span class="tw"><span class="tt">' + esc(e.t) + '</span>' + sub(e.s ? e.s + ' bis ' + e.e + '|' + e.s : 'ganztägig') + '</span></button>');

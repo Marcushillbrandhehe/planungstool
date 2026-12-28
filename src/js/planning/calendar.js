@@ -1,6 +1,6 @@
 // Kalender (v23, 2026-12-21): wichtige Termine eintragen. In dieser Zeit plant das Tool keine Aufgaben, und Starten ist gesperrt.
 // Ganztägige Termine blockieren den ganzen Tag: Er zählt nicht als Arbeitstag bis zu einer Frist, und wer ihn vorher einträgt,
-// verliert an diesem Tag nicht seine Lernserie. Die Termine bleiben auf diesem Gerät, weder im Code für Nachbarn noch live.
+// verliert an diesem Tag nicht seine Lernserie. Kalender werden nicht mit Freunden geteilt.
 const CALMAX = 1000, calT = x => typeof x === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
 const CALREP = ['w', 'wd', 'd'];  // jede Woche, jeden Werktag, jeden Tag
 const okDay = v => okD(v) && ymd(pYmd(v)) === v;
@@ -22,11 +22,11 @@ function normCal(o) {
     if (okDay(e.c)) c.c = e.c;
     out.push(c);
   }
-  o.cal = out; calV++;
+  o.cal = out; o.calendars=icsNormalize(o.calendars); calV++;
 }
 // alle Termine am Kalendertag k: ganztägige zuerst, dann nach Beginn
 function calOn(k) {
-  if (calMemo.v !== calV) calMemo = {v: calV, m: new Map()};
+  if (calMemo.v !== calV || calMemo.state!==S) calMemo = {v: calV, state:S, m: new Map(), imports:icsIndex()};
   let r = calMemo.m.get(k); if (r) return r;
   const wd = pYmd(k).getDay();
   const on = e => {
@@ -35,7 +35,7 @@ function calOn(k) {
     if (k < e.d || (e.u && k > e.u)) return false;
     return e.r === 'd' || (e.r === 'wd' ? wd > 0 && wd < 6 : pYmd(e.d).getDay() === wd);
   };
-  r = ((S && S.cal) || []).filter(on).sort((a, b) => (a.s ? 1 : 0) - (b.s ? 1 : 0) || a.s.localeCompare(b.s) || a.e.localeCompare(b.e) || a.t.localeCompare(b.t, 'de'));
+  r = icsAppend(k,((S && S.cal) || []).filter(on)).sort((a, b) => (a.s ? 1 : 0) - (b.s ? 1 : 0) || a.s.localeCompare(b.s) || a.e.localeCompare(b.e) || a.t.localeCompare(b.t, 'de'));
   calMemo.m.set(k, r);
   return r;
 }
