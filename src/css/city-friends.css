@@ -1,4 +1,4 @@
-.st-friend{display:grid;gap:12px;border-top:1px solid var(--line);margin-top:12px;padding-top:14px}
+.st-friend{display:grid;gap:12px;border-top:1px solid var(--line);margin:0 16px 12px;padding-top:14px}
 .st-friend>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
 .st-friend b,.st-friend small{flex:1 0 100%;overflow-wrap:anywhere}
 .st-friend .st-ask{background:rgba(15,169,141,.09);padding:14px;border-radius:16px}
@@ -41,3 +41,18 @@
 @keyframes st-flash{0%,30%,100%{opacity:.05}50%,75%{opacity:1}}
 @keyframes st-rotor{to{transform:scaleX(.45)}}
 @media(prefers-reduced-motion:reduce){.st-airmail,.st-route{display:none}}
+
+/* Im Vollbild bleiben die Taler auch bei geschlossenem Shop bedienbar. */
+.gscard.fs .bals.st-wallet .bal{pointer-events:auto;touch-action:manipulation;min-height:36px;min-width:44px}
+.gscard.fs .bals.st-wallet .bal:focus-visible{outline:3px solid var(--pri);outline-offset:3px}
+#dlg:has(.st-coin-info){max-width:440px}
+.st-coin-info .kick{display:flex;align-items:center;gap:8px}
+.st-coin-info .coin{width:26px;height:26px}
+.st-coin-info h2{overflow-wrap:anywhere}
+.st-coin-info{display:grid;gap:12px}
+.st-coin-info .dacts{margin:0}
+.st-coin-info .dacts button{margin-left:auto}
+html.gsfs:has(#ov:not([hidden]) .st-coin-info) :is(#toast,.friend-flash){visibility:hidden}
+.gscard.fs:not(.so) .bals.st-wallet .bal{background:rgba(255,255,255,.96)}
+.st-friend [data-act="fr-city-invite"],.st-friend [data-act="fr-city-ask"]{width:100%;justify-content:center}
+.st-friend>div+div{padding-top:12px;border-top:1px solid var(--line)}

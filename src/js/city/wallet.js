@@ -29,9 +29,18 @@ function stToken(night) {
     '<g fill="#fff"><circle cx="10" cy="10" r="3.1"/><circle cx="18" cy="12" r="2.6"/><path d="M4.6 18q.6-9 10.6-3-3 2-2 5H6Zm9 2q0-7.5 8-4 2 1 1 4Z"/></g></svg>';
 }
 const STDAY=stToken(false), STNIGHT=stToken(true);
-function stMoneyBar() {
-  return '<div class="bals st-wallet">'+[false,true].map(night=>'<button type="button" class="bal" data-act="c-wallet" title="Guthaben und Verlauf">'+
+function stMoneyBar(short=false) {
+  return '<div class="bals st-wallet">'+[false,true].map(night=>'<button type="button" class="bal" data-act="'+(short?'c-taler-info':'c-wallet')+
+    '" data-night="'+Number(night)+'" aria-haspopup="dialog" title="'+(short?stCurrency({night})+' erklärt':'Guthaben und Verlauf')+'">'+
     (night?STNIGHT:STDAY)+'<b data-stmoney="'+Number(night)+'">'+tsd(stBalance({night}))+'</b><span>'+stCurrency({night})+'</span></button>').join('')+'</div>';
+}
+function stTalerInfo(night) {
+  const hint=night
+    ? 'Legt ihr beide rechtzeitig das Handy weg, verdient ihr diese Taler mit eurer Nachtserie. Im Shop unter „Nacht“ bezahlt ihr damit Gebäude und Ausbauten.'
+    : 'Eure gemeinsame Lernserie bringt euch beiden Taler für jeden gemeinsamen Lerntag. Damit bezahlst du Gebäude, Wege, mehr Fläche und Ausbauten.';
+  dlg('<div class="st-coin-info"><p class="kick">'+(night?STNIGHT:STDAY)+'Dein Guthaben · '+tsd(stBalance({night}))+'</p>'+
+    '<h2 id="dlg-h">'+stCurrency({night})+'</h2><p>'+hint+'</p>'+
+    '<div class="dacts"><button type="button" class="btn pri" data-act="close">Verstanden</button></div></div>');
 }
 function stWalletDialog() {
   dlg('<p class="kick">Stadtkasse</p><h2 id="dlg-h">Deine Freundschaftstaler</h2>'+stMoneyBar()+
