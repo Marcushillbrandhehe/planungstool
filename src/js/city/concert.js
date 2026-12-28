@@ -1,6 +1,8 @@
 // Ein gemeinsamer Fahrplan für Fußwege, Anleger, Überfahrt und Konzert.
 // Alle Positionen sind relativ zum Steg, auch auf einer erweiterten Karte.
 let portTrip=null;
+// Sekunden zwischen automatischen Aufbrüchen am selben Haus.
+const TRIP_REST=20;
 const tripDistance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function tripPath(points){
   const stops=[{point:points[0],at:0}];
@@ -192,7 +194,8 @@ function tripTick(dt){
   if(!o?.boat.isConnected)return;
   o.time+=dt;
   if(o.time>=o.end){
-    o.time=0;o.follow=false;o.round++;tripSchedule(o);
+    // Die Konzertgruppe fährt gemeinsam. In der Pause bleibt die Fähre am Steg.
+    o.time=-TRIP_REST;o.follow=false;o.round++;tripSchedule(o);
   }
   const t=o.time,returning=t>=o.back;
   const u=Math.max(0,Math.min(1,(t-(returning?o.back:o.sail))/4.4));

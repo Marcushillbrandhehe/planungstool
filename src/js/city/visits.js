@@ -151,14 +151,23 @@ function visitPose(o,p,pos,walk,item='',time=0){
 function visitPlan(o,p,site){
   const paths=tripRoutes(stBoard(),site,o.occ);
   p.site=site;p.paths=paths;p.scene=visitScene(site);
-  if(!paths.length){p.el.style.visibility='hidden';p.path=null;return;}
+  if(!paths.length){p.el.style.visibility='hidden';p.path=null;p.readyAt=null;return;}
   visitStart(p);
 }
 function visitStart(p){
   p.path=p.paths[(p.id+p.round)%p.paths.length];
   p.walk=Math.min(19,p.path.length/26);
   p.end=2*p.walk+p.scene.duration;
-  p.t=0;
+  p.t=0;p.readyAt=null;
+}
+// Erst nach der Heimkehr neu starten. Wer länger wartet, geht zuerst.
+const visitHome=p=>p.path.stops[0].point[2];
+function visitCanLeave(o,p){
+  const home=visitHome(p);
+  if(o.time<p.readyAt||o.time<(o.nextDeparture.get(home)??0))return false;
+  if(o.people.some(q=>q.readyAt!=null&&q.readyAt<p.readyAt&&visitHome(q)===home))return false;
+  // Die Gruppe für die Fähre behält ihren gemeinsamen Fahrplan.
+  return !portTrip?.people.some(q=>q.city.stops[0].point[2]===home&&Math.abs(portTrip.time-q.start)<TRIP_REST);
 }
 function visitKick(){
   const root=document.querySelector('#gsstage .stw:not(.gsold)'),street=stLay('st-tr');
@@ -170,7 +179,7 @@ function visitKick(){
   sites.sort((a,b)=>priority(a)-priority(b));
   const key=tripKey(board),prev=cityVisits?.key===key?cityVisits:null;
   const o=cityVisits={key,street,sites,shapes:new Map(),people:[],occ:prev?.occ||stOcc(board.p),
-    follow:prev?.follow??null,time:prev?.time||0,next:prev?.next??6};
+    nextDeparture:prev?.nextDeparture||new Map(),follow:prev?.follow??null,time:prev?.time||0,next:prev?.next??6};
   root.querySelectorAll('.sto').forEach(g=>o.shapes.set(+g.dataset.i,g));
   for(let id=0;id<Math.min(6,sites.length);id++){
     const el=tripGroup(street,tripPerson(id%4),'city-visitor');
@@ -178,7 +187,8 @@ function visitKick(){
       walking:null,item:null,front:null,prop:tripGroup(el,'','visit-prop')};
     if(!prev){
       visitPlan(o,p,sites[id]);
-      if(p.path)p.t=id===0?0:((id*.39)%1)*p.end;
+      if(p.path&&id===0)p.readyAt=0;
+      else if(p.path)p.t=((id*.39)%1)*p.end;
     }
     o.people.push(p);
   }
@@ -189,8 +199,10 @@ function visitTick(dt){
   o.time+=dt;
   for(const p of o.people){
     if(!p.path)continue;
-    p.t+=dt;
+    if(p.readyAt==null)p.t+=dt;
+    // Die Kamera schon kurz nach Ankunft freigeben, auch bei längerer Pause.
     if(p.t>p.end+1.6){
+      const readyAt=o.time+TRIP_REST-(p.t-p.end);
       if(o.follow===p.id)o.follow=null;
       p.round++;
       if(o.sites.length>o.people.length){
@@ -202,6 +214,15 @@ function visitTick(dt){
         }
       }else visitStart(p);
       if(!p.path)continue;
+      p.readyAt=readyAt;
+    }
+    if(p.readyAt!=null){
+      if(!visitCanLeave(o,p)){
+        p.el.style.visibility='hidden';
+        continue;
+      }
+      p.readyAt=null;
+      o.nextDeparture.set(visitHome(p),o.time+TRIP_REST);
     }
     const t=p.t-p.walk,scene=p.scene;
     if(p.t>=p.end)visitPose(o,p,p.path.stops[0].point,false,'home');
@@ -226,6 +247,7 @@ function visitWatch(i){
   let p=o.people.find(p=>p.site.i===i);
   if(!p){p=o.people.at(-1);visitPlan(o,p,site);}
   if(!p.path)return toast('Hier ist noch kein Fußweg vom Wohnhaus möglich.');
-  p.t=0;o.follow=p.id;
+  p.t=0;p.readyAt=null;o.follow=p.id;
+  o.nextDeparture.set(visitHome(p),o.time+TRIP_REST);
   tripZoom(3.2);visitTick(0);
 }
