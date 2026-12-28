@@ -79,7 +79,7 @@ function vzLauf(nt) {
       const k = vzRank(q[0], nt), e = S.vz.g[k]; S.vz.g[k] = [Math.min(9999, (e ? e[0] : 0) + 1), q[1], nb.n];
       if (!e) S.vz.u.push(k);
       const bonus = friendBonus(q[0]);
-      (nt ? earnN : earn)(bonus, (nt ? "Nachtserie" : "Lernserie") + " mit " + nb.n + " · " + (nt ? "Abend " : "Tag ") + q[0]);
+      stBook(bonus, (nt ? "Nachtserie" : "Lernserie") + " mit " + nb.n + " · " + (nt ? "Abend " : "Tag ") + q[0], nt);
       vzNews.push({bonus, r: k, n: q[0], d: q[1], w: nb.n, neu: !e});
     });
   });
@@ -99,12 +99,12 @@ function vzTell() {
   const l = vzNews, p = l[0]; vzNews = [];
   if (view === 'haus' && ui.hv === 'vz') { if (l.some(q => !q.s)) vzRedraw(); if (l.length > 1) return; } // dort stehen sie schon mit „Neu“ im Fach
   if (l.length > 1) { toast(l.length + ' neue Sammelstücke aus ' + (new Set(l.map(q => q.w)).size > 1 || new Set(l.map(q => vzNt(q.r))).size > 1 ? 'euren gemeinsamen Serien.' : (vzNt(p.r) ? 'deiner Nachtserie mit ' : 'deiner Serie mit ') + p.w + '.'), 'Ansehen', () => goVz(l.every(q => vzNt(q.r)))); document.getElementById('toast').dataset.vz = '1'; }
-  else toast((p.neu ? 'Neues Sammelstück: ' + vzName(p.r) : 'Sammelstück: ' + vzName(p.r) + ', jetzt ' + S.vz.g[p.r][0] + '-mal') + (vzNt(p.r) ? '. Abend ' : '. Tag ') + p.n + ' mit ' + p.w + ' · +' + talK(p.bonus) + (vzNt(p.r) ? ' Nachttaler' : ' Taler'), 'Ansehen', () => vzOpen(p.r, p.neu));
+  else toast((p.neu ? 'Neues Sammelstück: ' + vzName(p.r) : 'Sammelstück: ' + vzName(p.r) + ', jetzt ' + S.vz.g[p.r][0] + '-mal') + (vzNt(p.r) ? '. Abend ' : '. Tag ') + p.n + ' mit ' + p.w + ' · +' + talK(p.bonus) + ' ' + stCurrency({night:vzNt(p.r)}), 'Ansehen', () => vzOpen(p.r, p.neu));
 }
 // Zeile für die Feier: das beste Stück von heute, dazu die gemeinsamen Tage
 function vzCel(a) {
   const p = a[0]; if (!p) return '';
-  return '<div class="celvz">' + vzPic(p.r) + '<div><b>' + (p.neu ? 'Neues Sammelstück: ' : 'Sammelstück: ') + vzName(p.r) + '</b><p class="celfr">' + (vzNt(p.r) ? NMOON : FLAME) + '<span>' + (vzNt(p.r) ? (p.n === 1 ? 'Erster gemeinsamer Abend' : p.n + ' gemeinsame Abende') : p.n === 1 ? 'Erster gemeinsamer Tag' : p.n + ' gemeinsame Tage') + ' mit ' + esc(p.w) + ' · +' + talK(p.bonus) + (vzNt(p.r) ? ' Nachttaler' : ' Taler') + '</span></p>' + (a.length > 1 ? '<span>Dazu ' + (a.length === 2 ? 'ein Stück mit ' + esc(a[1].w) : (a.length - 1) + ' weitere Stücke') + '</span>' : '') + '</div></div>';
+  return '<div class="celvz">' + vzPic(p.r) + '<div><b>' + (p.neu ? 'Neues Sammelstück: ' : 'Sammelstück: ') + vzName(p.r) + '</b><p class="celfr">' + (vzNt(p.r) ? NMOON : FLAME) + '<span>' + (vzNt(p.r) ? (p.n === 1 ? 'Erster gemeinsamer Abend' : p.n + ' gemeinsame Abende') : p.n === 1 ? 'Erster gemeinsamer Tag' : p.n + ' gemeinsame Tage') + ' mit ' + esc(p.w) + ' · +' + talK(p.bonus) + ' ' + stCurrency({night:vzNt(p.r)}) + '</span></p>' + (a.length > 1 ? '<span>Dazu ' + (a.length === 2 ? 'ein Stück mit ' + esc(a[1].w) : (a.length - 1) + ' weitere Stücke') + '</span>' : '') + '</div></div>';
 }
 const vzPlan = () => { if (vzNews.length && !vzTm) vzTm = setTimeout(vzTell, 700); };
 // die Stücke von heute für die Feier, das beste zuerst

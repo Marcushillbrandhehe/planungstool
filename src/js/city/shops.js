@@ -56,6 +56,6 @@ Object.assign(STU, {
 const stBed = e => Math.max(e, 15); // so viele Leute werden mindestens gerechnet
 function stRat(i, m) {
   if (m.b[i] >= 1) return null; const f = stBed(m.e) * (1 - m.b[i]), L = STBER[i][1].map(stIt).filter(t => !t.night && t.te == null && t.id !== 'rat' && !paZu(t.id) && (stFrei(t.id) > 0 || stOwn(t.id) < STMAX)).sort((a, b) => a.p - b.p); if (!L.length) return paL() < PAN - 1 ? {id: 'rat', t: 'mehr Auswahl mit Parlament Stufe ' + (paSt() + 1)} : null;
-  const t = L.find(o => STREI[o.id] >= f - 0.01), g = t || [...L].sort((a, b) => STREI[b.id] - STREI[a.id])[0]; return {id: g.id, t: g.n + (t ? ' reicht, ' : ' hilft, ') + (stFrei(g.id) > 0 ? 'steht im Bauhof' : tsd(g.p) + ' Taler')};
+  const t = L.find(o => STREI[o.id] >= f - 0.01), g = t || [...L].sort((a, b) => STREI[b.id] - STREI[a.id])[0]; return {id: g.id, t: g.n + (t ? ' reicht, ' : ' hilft, ') + (stFrei(g.id) > 0 ? 'steht im Bauhof' : tsd(g.p) + ' ' + stCurrency(g))};
 }
 const stFuer = it => (STREI[it.id] ? ' Reicht für ' + tsd(STREI[it.id]) + ' Einwohner.' : '');

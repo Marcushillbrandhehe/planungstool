@@ -1,8 +1,8 @@
 // Freiwillige, kontogebundene Freundschaften. Namen sind exakt abrufbar, die Liste ist privat.
-const friendCount=()=>(AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0)+unreadPokes().length+pendingSeries().length;
+const friendCount=()=>(AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0)+unreadPokes().length+pendingSeries().length+stPending().length;
 function friendPlot(){
   const p=S.plot, own=Object.keys(p.own).filter(k=>ITEM[k]&&!NBNEU.includes(k)||/^(wall|roof)-/.test(k));
-  return JSON.stringify({k:'ptg',v:1,id:AC.user.uid,legacy:S.nbId,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p,...sharedProgress(),pokes:outgoingPokes(),invites:inviteWire()});
+  return stShare({k:'ptg',v:1,id:AC.user.uid,legacy:S.nbId,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p,...sharedProgress(),pokes:outgoingPokes(),invites:inviteWire()});
 }
 function friendPublish(s){
   if(!acCurrent(s)||!s.handle||AC.conflict||s.dirty)return;
@@ -25,7 +25,7 @@ function friendPanel(){
   const pending=links.filter(x=>!x.accepted), requests=pending.filter(x=>x.recipient===s.uid), sent=pending.filter(x=>x.sender===s.uid);
   const cards=links.filter(x=>x.accepted).map((x,i)=>{
     const peer=x.sender===s.uid?x.recipient:x.sender, nb=s.pics.get(peer);
-    return '<article class="card nbcard">'+(nb?nbPic(nb,'friend'+i,peer,'@'+(x.sender===s.uid?x.toName:x.fromName)):'<p class="mute">'+(s.pics.has(peer)?'Grundstück ist gerade nicht verfügbar.':'Grundstück wird geladen …')+'</p>')+'<div class="fr-card-head"><strong>@'+esc(x.sender===s.uid?x.toName:x.fromName)+'</strong>'+inviteRow(nb)+'</div>'+friendRows(nb,peer)+'<div class="fr-card-end"><button type="button" class="btn ghost" data-act="fr-remove" data-pair="'+esc(x.id)+'">Freund entfernen</button></div>'+'</article>';
+    return '<article class="card nbcard" data-nbid="user:'+esc(peer)+'">'+(nb?nbPic(nb,'friend'+i,peer,'@'+(x.sender===s.uid?x.toName:x.fromName)):'<p class="mute">'+(s.pics.has(peer)?'Grundstück ist gerade nicht verfügbar.':'Grundstück wird geladen …')+'</p>')+'<div class="fr-card-head"><strong>@'+esc(x.sender===s.uid?x.toName:x.fromName)+'</strong>'+inviteRow(nb)+'</div>'+friendRows(nb,peer)+stFriendRow(nb)+'<div class="fr-card-end"><button type="button" class="btn ghost" data-act="fr-remove" data-pair="'+esc(x.id)+'">Freund entfernen</button></div>'+'</article>';
   });
   return '<section class="card friends"><h2>'+(me?'Freund hinzufügen':'Dein Benutzername')+'</h2>'+
     '<p class="mute">'+(me?'Du bist <b>@'+esc(me)+'</b>. Gib den genauen Benutzernamen ein.':'Wähle einmalig einen eindeutigen Namen mit 3 bis 20 Zeichen. Beginne mit einem Buchstaben und nutze a–z, Zahlen oder _. Die bisherige Live-ID wird dadurch deaktiviert.')+'</p>'+
@@ -72,6 +72,7 @@ function friendBoot(s){
       friendTransitions(s,field,rows);
       s[field]=rows;
       s.links=s.sender.concat(s.recipient);
+      stCheckPeers(s,field);
       const active=new Set(s.links.filter(x=>x.accepted).map(x=>x.sender===s.uid?x.recipient:x.sender));
       for(const [id,off] of s.watch)if(!active.has(id)){off();s.watch.delete(id);s.pics.delete(id);forgetInvite(id);}
       for(const id of active)if(!s.watch.has(id)){
@@ -87,8 +88,10 @@ function friendBoot(s){
             nb.id='user:'+id;nb.peer=id;nb.n='@'+(row.sender===id?row.fromName:row.toName);
             nb.liveUpdate=s.pics.has(id);
             nb.invites=s.pics.get(id)?.invites||[];
+            nb.town=s.pics.get(id)?.town;
             nb.inbox=s.pics.get(id)?.inbox||[];
             s.pics.set(id,nb);
+            stReceive(s,nb,raw).catch(()=>{if(acCurrent(s))toast('Stadtanfragen konnten nicht geladen werden.');});
             if(inviteStatus(nb)==='active'){
               if(myInvites().some(x=>x.peer===id && !x.no))
                 friendFlash(s,'streak','Eure Serien sind aktiv!',nb.n+' ist dabei.');
@@ -124,6 +127,7 @@ async function friendAction(b){
       s.cardPeers?.delete(b.closest('[data-nbid]').dataset.nbid);
       updateLegacyInvites();return;
     }
+    if(act.startsWith('city-'))return await stFriendAction(s,b,act.slice(5));
     if(act.startsWith('invite-'))return await inviteAction(s,b,act.slice(7));
     if(['poke','alerts','read','series'].includes(act))return await pokeAction(s,b,act);
     if(act==='claim'||act==='send'){

@@ -61,7 +61,7 @@ function stRoll(d) { // Schwung nach dem Loslassen
 function stHin() { // einmal erklären, wie es geht
   if (!ui.fs || S.set.pz || !matchMedia('(pointer: coarse)').matches) return; S.set.pz = 1; save(); setTimeout(() => { if (ui.fs && stNow()) toast('Mit zwei Fingern zoomst du, mit einem Finger verschiebst du die Karte.'); }, 700);
 }
-const stLinH = (t, p) => (t === 'x' ? (p.ch.length ? stFeld(p.ch.length) : 'Nichts zum Wegräumen') : p.ch.length ? stFeld(p.ch.length) + (p.preis ? ', ' + tsd(p.preis) + ' Taler' : ' aus dem Bauhof') : '');
+const stLinH = (t, p) => (t === 'x' ? (p.ch.length ? stFeld(p.ch.length) : 'Nichts zum Wegräumen') : p.ch.length ? stFeld(p.ch.length) + (p.preis ? ', ' + tsd(p.preis) + ' Freundschaftstaler' : ' aus dem Bauhof') : '');
 function stDown(e) {
   stNoCl = false; if (sdr) stStop(); if (!stNow() || e.button || !(e.target instanceof Element) || e.target.id !== 'stpad' || !document.getElementById('ov').hidden) return; const f = stZu(e.clientX, e.clientY), t = e.pointerType === 'touch', a = {id: e.pointerId, t, sx: e.clientX, sy: e.clientY, f, on: false}; if (ui.sck) { ui.sck = 0; stNeu(); }
   if (ui.sb) { if (!stIn(f)) return; sdr = Object.assign(a, {m: 'l', a: stInt(f), l: [stInt(f)]}); stLinZ(); return; }
@@ -116,7 +116,14 @@ function stKeyd(e) {
 }
 function stAct(act, b, e) {
   const it = b.dataset.it;
-  if (act === 'c-go') stGo(); else if (act === 'c-out' || act === 'c-heim') stOut(); else if (act === 'c-name') stNameDlg(); else if (act === 'c-zoom') stZoom(); else if (act === 'c-off') stOff(); else if (act === 'c-build') stBuild(); else if (act === 'c-tile') stTile(it); else if (act === 'c-more') stTile(it);
+  if(act==='c-visit-zoom'){
+    const box=document.querySelector('.st-visit');if(!box)return;
+    const zoom=box.classList.toggle('zoom');b.setAttribute('aria-pressed',String(zoom));
+    b.textContent=zoom?'Übersicht':'Vergrößern';
+    if(zoom)box.querySelector('text[font-size="11"]')?.scrollIntoView({block:'center',inline:'center'});
+    return;
+  }
+  if (act === 'c-wallet') stWalletDialog(); else if (act === 'c-go') stGo(); else if (act === 'c-out' || act === 'c-heim') stOut(); else if (act === 'c-name') stNameDlg(); else if (act === 'c-zoom') stZoom(); else if (act === 'c-off') stOff(); else if (act === 'c-build') stBuild(); else if (act === 'c-tile') stTile(it); else if (act === 'c-more') stTile(it);
   else if (act === 'c-tab') { if (b.dataset.t !== ui.sk) ui.ntDay = false; ui.sk = b.dataset.t; stClear(); render(); inFoc('.intabs [data-t="' + ui.sk + '"]'); }
   else if (act === 'c-rot') { stRot(); inFoc('[data-act=c-rot]'); } else if (act === 'c-move') stMove(ui.sp); else if (act === 'c-away') stAway(ui.sp);
   else if (act === 'c-col') { const c = +b.dataset.c, q = ui.sg || S.st.p[ui.sp]; if (!q) return; if (ui.sg) q.c = c; else { q[4] = c; save(); } render(); inFoc('.indot[data-c="' + c + '"]'); }

@@ -1,0 +1,43 @@
+.st-friend{display:grid;gap:12px;border-top:1px solid var(--line);margin-top:12px;padding-top:14px}
+.st-friend>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.st-friend b,.st-friend small{flex:1 0 100%;overflow-wrap:anywhere}
+.st-friend .st-ask{background:rgba(15,169,141,.09);padding:14px;border-radius:16px}
+.st-friend .btn{font-size:14px;min-height:38px;padding:7px 12px}
+.st-friend small{font-size:13px;color:var(--mute)}
+.st-visit{overflow:auto;max-height:58vh;border-radius:18px;background:#a0c784}
+.st-visit svg{width:100%;display:block}
+.st-visit.zoom svg{width:max(190%,850px);max-width:none}
+#dlg:has(.st-visit){width:min(94vw,980px);max-width:94vw}
+.st-wallet.bals{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
+.st-wallet.bals .bal{display:flex;align-items:center;gap:5px;color:var(--ink);border:0;border-radius:14px;background:rgba(11,168,146,.10);padding:5px 9px;min-height:36px;font-size:13px;cursor:pointer;line-height:1.2}
+.st-wallet.bals .bal:last-child{background:rgba(132,101,224,.13)}
+.st-wallet .coin,.st-ledger .coin{width:23px;height:23px;flex-shrink:0}
+.st-wallet.bals .bal span{overflow-wrap:anywhere;white-space:normal;max-width:12em;font-size:12px}
+.st-ledger{padding:0;max-height:35vh;overflow:auto}
+.st-ledger li{display:flex;align-items:center;gap:8px;font-size:14px;border-bottom:1px solid var(--line);padding:8px 0}
+.st-ledger li b{margin-left:auto}
+.st-ledger small{display:block;color:var(--mute)}
+.stc .gsneed,.stc .stbuy p,.stc .gstile b{overflow-wrap:anywhere}
+.st-airmail{pointer-events:none}
+@media(max-width:600px){
+  .stc:not(.fs) .st-wallet.bals{width:100%;flex-direction:row;justify-content:center}
+  .stc:not(.fs) .st-wallet.bals .bal{flex:1;display:grid;grid-template-columns:1fr 1fr;justify-items:start;gap:3px}
+  .stc:not(.fs) .st-wallet.bals .bal svg{justify-self:end}
+  .stc:not(.fs) .st-wallet.bals .bal span{position:static;display:block;width:auto;height:auto;clip-path:none;grid-column:1/-1;justify-self:center}
+}
+@media(prefers-reduced-motion:no-preference){
+ .st-beam{animation:st-sweep 5.2s ease-in-out infinite}
+ .st-float{animation:st-float 6s ease-in-out infinite}
+ .st-note,.st-mist,.st-scan{animation:st-rise 2.8s ease-out infinite}
+ .st-mist{animation-direction:reverse;animation-duration:1.65s}
+ .st-locker{animation:st-flash 3.5s ease-in-out infinite}
+ .st-robot{animation:st-drive 5.5s ease-in-out infinite}
+ .st-blade{transform-box:fill-box;transform-origin:center;animation:st-rotor .16s linear infinite alternate}
+}
+@keyframes st-sweep{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@keyframes st-float{0%,100%{transform:translateY(6px)}50%{transform:translateY(-5px)}}
+@keyframes st-rise{0%{opacity:0;transform:translateY(3px)}30%{opacity:1}100%{opacity:0;transform:translateY(-13px)}}
+@keyframes st-drive{0%,100%{transform:translate(0,0)}45%,60%{transform:translate(-9px,5px)}}
+@keyframes st-flash{0%,30%,100%{opacity:.05}50%,75%{opacity:1}}
+@keyframes st-rotor{to{transform:scaleX(.45)}}
+@media(prefers-reduced-motion:reduce){.st-airmail,.st-route{display:none}}

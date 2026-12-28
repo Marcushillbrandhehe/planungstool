@@ -85,7 +85,7 @@ const TUTK = {
     {id: 'ende', h: 'froh', v: () => { tutSeite('heute'); scrollTo(0, 0); tutKonfetti(); }, k: 'Los geht’s', t: () => 'Stadt, Handy und Rückblick zeige ich dir, wenn du sie zum ersten Mal öffnest. Viel Spaß!'}
   ],
   st: [
-    {id: 'stadt', h: 'wink', rein: 1, v: () => tutStadt(), z: () => tutQ('#gsstage'), t: () => 'Willkommen in deiner Stadt! Hier baust du Straßen, Häuser und Parks, und bald ziehen Leute ein.'},
+    {id: 'stadt', h: 'wink', rein: 1, v: () => tutStadt(), z: () => tutQ('#gsstage'), t: () => 'Willkommen in deiner Stadt! Für die Stadt verdient ihr mit gemeinsamen Lern- und Nachtserien Freundschaftstaler. Im Tab „Freunde“ könnt ihr einander um einen Platz in der Stadt bitten.'},
     {id: 'parl', v: () => tutStadt(), z: () => { const i = S.st && Array.isArray(S.st.p) ? S.st.p.findIndex(e => e && e[0] === 'rat') : -1; return i < 0 ? null : tutQ('#gsstage .sto[data-i="' + i + '"]'); }, k: 'Alles klar', t: () => 'Das ist dein Parlament. Verbessere es, dann kannst du immer mehr Gebäude bauen.'}
   ],
   handy: [

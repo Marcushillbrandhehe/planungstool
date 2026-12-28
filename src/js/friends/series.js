@@ -6,7 +6,7 @@ function friendBonusLabel(k, night) {
   if (!k || k.st) return '';
   const n = k.n + (k.on ? 0 : 1);
   return '<span class="fr-amount">' + (k.on ? 'Heute erreicht' : 'Nächster Bonus') +
-    ' · +' + talK(friendBonus(n)) + (night ? ' Nachttaler' : ' Taler') + '</span>';
+    ' · +' + talK(friendBonus(n)) + ' ' + stCurrency({night}) + '</span>';
 }
 function sharedSince() {
   return S.friendSeries?.uid === AC.session?.uid && okD(S.friendSeries?.since) ? S.friendSeries.since : '';
@@ -26,7 +26,7 @@ function seriesFriends() {
 function friendSettings() {
   const enabled = sharedSince();
   return '<section class="fr-options"><div><h3>Gemeinsame Serien</h3>' +
-    '<p class="small">Für jeden gemeinsamen Lerntag und Abend bekommt ihr je ein Sammelstück und den doppelten Einzelbonus in Talern oder Nachttalern. Ab 7.000 steigt er je Freundschaft um 1.000 pro weiterem Tag.</p>' +
+    '<p class="small">Für jeden gemeinsamen Lerntag und Abend bekommt ihr je ein Sammelstück und den doppelten Einzelbonus in Freundschaftstalern oder Freundschafts-Nachttalern für die Stadt. Ab 7.000 steigt er je Freundschaft um 1.000 pro weiterem Tag.</p>' +
     '<p class="small mute">Wenn ihr beide mitmacht, zählen eure Serien ab der Freigabe. Alle bestätigten Freunde sehen für bis zu 100 Tage, ob Lernen und Handyweglegen geklappt haben. Auch geschützte Lerntage sind erkennbar. Aufgaben und Uhrzeiten bleiben privat.</p></div>' +
     '<button type="button" class="btn '+(enabled?'ghost':'pri')+'" data-act="fr-series">'+(enabled?'Freigabe beenden':'Serien aktivieren')+'</button></section>' + pokeSettings();
 }

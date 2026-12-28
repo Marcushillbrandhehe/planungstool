@@ -401,7 +401,7 @@ details.tv summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;a
       <article id="w-weekrv"><h4>Wochenrückblick</h4><p>Startverzögerung und Zubettgehen der Nacht davor stehen nebeneinander. So wird der Teufelskreis aus Schlaf und Aufschieben sichtbar.</p><p class="src">Herzog-Krzywoszanska et al. (2024); Pilcher und Huffcutt (1996)</p></article>
     </div>
     <h3 class="kgroup">Grundstück</h3>
-    <p class="kdesc">Taler und Nachttaler verdienen, ein Haus mit Garten und eine ganze Stadt bauen und die Grundstücke von Freunden ansehen.</p>
+    <p class="kdesc">Mit Talern und Nachttalern richtest du dein Grundstück ein. Gemeinsame Serien bringen Freundschaftstaler für die Stadt. Unter „Freunde“ kannst du den Beitritt zur Stadt eines Freundes anfragen.</p>
     <div class="know">
       <article id="w-coins"><h4>Taler als Selbstverstärkung</h4><p>Beim Aufschieben wirkt die Verstärkung sofort: Du weichst einem unangenehmen Gefühl aus oder fühlst dich mit einer Ersatztätigkeit kurz besser. Die Nachteile kommen erst später und steuern das Verhalten kaum. Taler setzen eine sofortige Belohnung dagegen, für jede erledigte Aufgabe: 10 Taler je 20 Minuten geplanter Aufgabenzeit, ohne Angabe 10. Für eine eingehaltene Frist gibt es 5 mehr, und solange deine Lernserie läuft, kommt für die erste Aufgabe des Tages ein Serienbonus dazu. Kleine Beträge gibt es auch für abgehakte Schritte und für den Neustart nach einem verpassten Tag. Fürs weggelegte Handy gibt es eine eigene Währung, die Nachttaler.</p><p>Die Taler sind als Starthilfe gedacht. Eine Belohnung von außen gilt in der Selbstbestimmungstheorie als externale Kontrolle, also als fremdbestimmt. Auf Dauer trägt mehr, wenn dir die Aufgabe selbst wichtig ist.</p><p>Die Chronik zeigt, wann du welche Aufgabe erledigt hast und wie viel Lernzeit dafür erfasst ist. So bleibt nachvollziehbar, wofür es Taler gab. Unter „Freunde“ kannst du die geteilten Grundstücke antippen und vergrößern. Gemeinsam dranzubleiben spricht das Bedürfnis nach sozialer Eingebundenheit an.</p><p class="src">Lerntheoretisches Bedingungsmodell und „Möglichkeiten der Selbstverstärkung“ im Modul „Realistischer Plan“ (Engberding et al., 2017); Verstärkung und Anreiz (Bak, 2019); Selbstbestimmungstheorie mit dem Bedürfnis nach sozialer Eingebundenheit (Deci &amp; Ryan, 2000)</p></article>
       <article id="w-earn"><h4>So verdienst du Taler und Nachttaler</h4><div id="earning-rules"></div></article>
@@ -4579,6 +4579,49 @@ html:has(#visit[open]){overflow:hidden}
 @keyframes fx-burst{0%{opacity:0;transform:rotate(var(--angle)) translateY(-18px) scale(.4)}28%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(-62px) rotate(115deg)}}
 @media(max-width:410px){.fx-card{padding:10px 14px;gap:10px;border-radius:22px}.fx-art{width:66px;height:64px}.fx-message span{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.friend-flash *{animation:none!important}}
+.st-friend{display:grid;gap:12px;border-top:1px solid var(--line);margin-top:12px;padding-top:14px}
+.st-friend>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.st-friend b,.st-friend small{flex:1 0 100%;overflow-wrap:anywhere}
+.st-friend .st-ask{background:rgba(15,169,141,.09);padding:14px;border-radius:16px}
+.st-friend .btn{font-size:14px;min-height:38px;padding:7px 12px}
+.st-friend small{font-size:13px;color:var(--mute)}
+.st-visit{overflow:auto;max-height:58vh;border-radius:18px;background:#a0c784}
+.st-visit svg{width:100%;display:block}
+.st-visit.zoom svg{width:max(190%,850px);max-width:none}
+#dlg:has(.st-visit){width:min(94vw,980px);max-width:94vw}
+.st-wallet.bals{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
+.st-wallet.bals .bal{display:flex;align-items:center;gap:5px;color:var(--ink);border:0;border-radius:14px;background:rgba(11,168,146,.10);padding:5px 9px;min-height:36px;font-size:13px;cursor:pointer;line-height:1.2}
+.st-wallet.bals .bal:last-child{background:rgba(132,101,224,.13)}
+.st-wallet .coin,.st-ledger .coin{width:23px;height:23px;flex-shrink:0}
+.st-wallet.bals .bal span{overflow-wrap:anywhere;white-space:normal;max-width:12em;font-size:12px}
+.st-ledger{padding:0;max-height:35vh;overflow:auto}
+.st-ledger li{display:flex;align-items:center;gap:8px;font-size:14px;border-bottom:1px solid var(--line);padding:8px 0}
+.st-ledger li b{margin-left:auto}
+.st-ledger small{display:block;color:var(--mute)}
+.stc .gsneed,.stc .stbuy p,.stc .gstile b{overflow-wrap:anywhere}
+.st-airmail{pointer-events:none}
+@media(max-width:600px){
+  .stc:not(.fs) .st-wallet.bals{width:100%;flex-direction:row;justify-content:center}
+  .stc:not(.fs) .st-wallet.bals .bal{flex:1;display:grid;grid-template-columns:1fr 1fr;justify-items:start;gap:3px}
+  .stc:not(.fs) .st-wallet.bals .bal svg{justify-self:end}
+  .stc:not(.fs) .st-wallet.bals .bal span{position:static;display:block;width:auto;height:auto;clip-path:none;grid-column:1/-1;justify-self:center}
+}
+@media(prefers-reduced-motion:no-preference){
+ .st-beam{animation:st-sweep 5.2s ease-in-out infinite}
+ .st-float{animation:st-float 6s ease-in-out infinite}
+ .st-note,.st-mist,.st-scan{animation:st-rise 2.8s ease-out infinite}
+ .st-mist{animation-direction:reverse;animation-duration:1.65s}
+ .st-locker{animation:st-flash 3.5s ease-in-out infinite}
+ .st-robot{animation:st-drive 5.5s ease-in-out infinite}
+ .st-blade{transform-box:fill-box;transform-origin:center;animation:st-rotor .16s linear infinite alternate}
+}
+@keyframes st-sweep{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@keyframes st-float{0%,100%{transform:translateY(6px)}50%{transform:translateY(-5px)}}
+@keyframes st-rise{0%{opacity:0;transform:translateY(3px)}30%{opacity:1}100%{opacity:0;transform:translateY(-13px)}}
+@keyframes st-drive{0%,100%{transform:translate(0,0)}45%,60%{transform:translate(-9px,5px)}}
+@keyframes st-flash{0%,30%,100%{opacity:.05}50%,75%{opacity:1}}
+@keyframes st-rotor{to{transform:scaleX(.45)}}
+@media(prefers-reduced-motion:reduce){.st-airmail,.st-route{display:none}}
 .home-expand,.home-dock,.home-build{display:none}
 .top.home{overflow-anchor:none}
 .top.home .hero{min-height:0;height:clamp(390px,52svh,510px);isolation:isolate}
@@ -5288,7 +5331,7 @@ function grouped(list) {
   return '<div class="tlist">' + [...gs.entries()].map(([p, xs]) => '<div class="tgroup"><span class="pdot" style="background:' + pcol(p) + '"></span><span class="tgn">' + (p ? esc(p) : 'Ohne Projekt') + '</span><span class="n">' + xs.length + '</span></div>' + xs.map(x => card(x)).join('')).join('') + '</div>';
 }
 function whyBtn(w, label) { return '<button type="button" class="why" data-act="why" data-w="' + w + '">' + (label || 'Warum?') + '</button>'; }
-function earningRules(){ const sd=shutdown(); return '<ul><li><b>10 Taler</b> je 20 Minuten Aufgabenzeit, die du beim Planen festlegst (ohne Angabe 10), <b>5 mehr</b>, wenn du die Frist einhältst</li><li><b>Serienbonus</b> für die erste erledigte Aufgabe des Tages: ' + BONP + ' Taler extra an Tag 1 deiner <button type="button" class="link" data-act="streak">Lernserie</button>, an Tag 2 doppelt so viel, an Tag 7 schon ' + bonOf(7) + ' und danach jeden Tag 1,5-mal so viel wie am Tag davor. Ab ' + tsd(BONMAX) + ' Talern kommen jeden Tag ' + BONPL + ' dazu. Er kommt, sobald du auch ' + stkThr() + ' Minuten mit dem Timer gelernt hast.</li><li><b>' + STP + ' Taler</b> für jeden kleinen Schritt, den du abhakst, höchstens ' + STPMAX + '-mal je Aufgabe</li><li><b>' + CBP + ' Taler</b> Comeback-Bonus, wenn du nach einem verpassten Tag wieder lernst, und <b>' + CBG + ' Taler</b>, wenn du danach ' + CBN + ' Tage am Stück schaffst. Beides höchstens einmal in sieben Tagen.</li><li><b>10 Nachttaler</b> fürs weggelegte Handy ab ' + hm(sd - 60) + ', <b>15</b>, wenn es bis ' + hm(sd + 10) + ' weg ist. Einmal pro Abend, im Abendritual unter „Heute“. Damit kaufst du die <button type="button" class="link" data-act="tonight">Nachtschätze</button> und trägst Maulwurfshügel ab. Die gibt es, wenn das Handy nach der Abschaltzeit noch an war und du das unter „Handy“ prüfen lässt.</li><li><b>Nachtbonus</b> in Nachttalern, wenn das Handy mehrere Abende am Stück bis ' + hm(sd + 10) + ' weg ist: ' + BONP + ' am ersten Abend deiner <button type="button" class="link" data-act="nstreak">Nachtserie</button>, dann steigt er wie der Serienbonus.</li><li><b>Freundesserien</b> bringen pro gemeinsamem Tag ein Sammelstück und den doppelten Bonus der gleichen Serienstufe. An Tag 14 gibt es 7.000 Taler, danach täglich 1.000 mehr. Gemeinsame Nachtserien bringen genauso viele Nachttaler.</li><li><b>20 Taler</b> für jeden Tag unter deinem Social-Media-Plan, den du unter <button type="button" class="link" data-v="handy">Handy</button> einträgst. Darüber oder ohne Eintrag wühlt ein Wildschwein ein Loch in deinen Rasen.</li></ul>'; }
+function earningRules(){ const sd=shutdown(); return '<ul><li><b>10 Taler</b> je 20 Minuten Aufgabenzeit, die du beim Planen festlegst (ohne Angabe 10), <b>5 mehr</b>, wenn du die Frist einhältst</li><li><b>Serienbonus</b> für die erste erledigte Aufgabe des Tages: ' + BONP + ' Taler extra an Tag 1 deiner <button type="button" class="link" data-act="streak">Lernserie</button>, an Tag 2 doppelt so viel, an Tag 7 schon ' + bonOf(7) + ' und danach jeden Tag 1,5-mal so viel wie am Tag davor. Ab ' + tsd(BONMAX) + ' Talern kommen jeden Tag ' + BONPL + ' dazu. Er kommt, sobald du auch ' + stkThr() + ' Minuten mit dem Timer gelernt hast.</li><li><b>' + STP + ' Taler</b> für jeden kleinen Schritt, den du abhakst, höchstens ' + STPMAX + '-mal je Aufgabe</li><li><b>' + CBP + ' Taler</b> Comeback-Bonus, wenn du nach einem verpassten Tag wieder lernst, und <b>' + CBG + ' Taler</b>, wenn du danach ' + CBN + ' Tage am Stück schaffst. Beides höchstens einmal in sieben Tagen.</li><li><b>10 Nachttaler</b> fürs weggelegte Handy ab ' + hm(sd - 60) + ', <b>15</b>, wenn es bis ' + hm(sd + 10) + ' weg ist. Einmal pro Abend, im Abendritual unter „Heute“. Damit kaufst du die <button type="button" class="link" data-act="tonight">Nachtschätze</button> und trägst Maulwurfshügel ab. Die gibt es, wenn das Handy nach der Abschaltzeit noch an war und du das unter „Handy“ prüfen lässt.</li><li><b>Nachtbonus</b> in Nachttalern, wenn das Handy mehrere Abende am Stück bis ' + hm(sd + 10) + ' weg ist: ' + BONP + ' am ersten Abend deiner <button type="button" class="link" data-act="nstreak">Nachtserie</button>, dann steigt er wie der Serienbonus.</li><li><b>Freundesserien</b> bringen pro gemeinsamem Tag ein Sammelstück und den doppelten Bonus der gleichen Serienstufe. An Tag 14 gibt es 7.000 Freundschaftstaler, danach täglich 1.000 mehr. Gemeinsame Nachtserien bringen genauso viele Freundschafts-Nachttaler. Beide Währungen gelten ausschließlich in der Stadt.</li><li><b>20 Taler</b> für jeden Tag unter deinem Social-Media-Plan, den du unter <button type="button" class="link" data-v="handy">Handy</button> einträgst. Darüber oder ohne Eintrag wühlt ein Wildschwein ein Loch in deinen Rasen.</li></ul>'; }
 function whyBody(a) { if(a.id==='w-earn')return earningRules(); return [...a.querySelectorAll('p')].map(p => '<p' + (p.classList.contains('src') ? ' class="src"' : '') + '>' + p.innerHTML + '</p>').join(''); }
 function whyInline(id) { const a = document.getElementById(id); return a ? '<div class="whyb"><h3>' + esc(a.querySelector('h4').textContent) + '</h3>' + whyBody(a) + '</div>' : ''; }
 function openWhy(id) {
@@ -5468,10 +5511,24 @@ function earn(n, w) { S.coins += n; coinLog(n, w); coinFx = {n: n + (coinFx && !
 function earnN(n, w) { S.ncoins += n; coinLog(n, w, true); coinFx = {n, nt: true}; }
 function renderCoins() {
   const chip = document.getElementById('coinchip'); if (!chip) return;
-  document.getElementById('coins').textContent = talK(S.coins);
-  document.getElementById('ncoins').textContent = tsd(S.ncoins);
-  chip.setAttribute('aria-label', tsd(S.coins) + ' Taler und ' + tsd(S.ncoins) + ' Nachttaler, Verlauf öffnen');
-  const mc = document.getElementById('mini-c'); if (mc) { mc.querySelector('.mt').textContent = talK(S.coins); mc.querySelector('.mn').textContent = tsd(S.ncoins); }
+  const city=stNow(), day=city?stBalance():S.coins, night=city?stBalance({night:true}):S.ncoins;
+  if((chip.dataset.act==='c-wallet')!==city){
+    chip.dataset.act=city?'c-wallet':'hbalance';
+    const labels=chip.querySelectorAll('.ct');
+    for(const box of [chip,document.getElementById('mini-c')]){
+      if(!box)continue;
+      const icons=box.querySelectorAll('svg');
+      icons[0].outerHTML=city?STDAY:COIN;
+      icons[1].outerHTML=city?STNIGHT:MOON;
+    }
+    labels[0].textContent=city?'Freundschaft':'Taler';
+    labels[1].textContent=city?'Nacht':'Nachttaler';
+  }
+  document.getElementById('coins').textContent = talK(day);
+  document.getElementById('ncoins').textContent = tsd(night);
+  chip.setAttribute('aria-label', tsd(day)+(city?' Freundschaftstaler und ':' Taler und ')+tsd(night)+(city?' Freundschafts-Nachttaler':' Nachttaler')+', Verlauf öffnen');
+  const mc = document.getElementById('mini-c'); if (mc) { mc.querySelector('.mt').textContent = talK(day); mc.querySelector('.mn').textContent = tsd(night); }
+  if (city) {coinFx=null;return;}
   if (!coinFx) return;
   const f = coinFx; coinFx = null;
   [chip, mc].forEach(el => {
@@ -10450,7 +10507,7 @@ const STI = [
   {g: 'stadt', id: 'rat', n: 'Parlament', a: 'das Parlament', p: 0, w: 2, h: 2, z: 128, tx: 'Hier wird die Stadt geplant.'},
   {g: 'stadt', id: 'buch', n: 'Bücherschrank', a: 'den Bücherschrank', p: 12, w: 1, h: 1, z: 58, tx: 'Nimm ein Buch, stell eins hinein.'},
   {g: 'stadt', id: 'kiosk', n: 'Kiosk', a: 'den Kiosk', p: 15, w: 1, h: 1, z: 48, tx: 'Zeitung, Eis und ein Schwatz.'},
-  {g: 'stadt', id: 'spritz', n: 'Spritzenhaus', a: 'das Spritzenhaus', p: 25, w: 1, h: 1, z: 88, tx: 'Die kleine Feuerwehr für den Anfang.'},
+  {g: 'stadt', id: 'spritz', n: 'Dorfwache', a: 'die Dorfwache', p: 25, w: 1, h: 1, z: 88, tx: 'Die kleine Feuerwehr für den Anfang.'},
   {g: 'stadt', id: 'praxis', n: 'Arztpraxis', a: 'die Arztpraxis', p: 30, w: 1, h: 1, z: 66, tx: 'Hier kennt man sich noch.'},
   {g: 'stadt', id: 'dorfs', n: 'Dorfschule', a: 'die Dorfschule', p: 40, w: 1, h: 1, z: 90, tx: 'Ein Klassenzimmer, eine Glocke und viel Platz zum Spielen.'},
   {g: 'stadt', id: 'baeck', n: 'Bäckerei', a: 'die Bäckerei', p: 45, w: 1, h: 1, z: 66, tx: 'Es riecht nach frischen Brötchen.'},
@@ -10467,6 +10524,13 @@ const STI = [
   {g: 'stadt', id: 'wind', n: 'Windrad', a: 'das Windrad', p: 90, w: 1, h: 1, z: 215, tx: 'Strom für die ganze Stadt.'},
   {g: 'stadt', id: 'klinik', n: 'Krankenhaus', a: 'das Krankenhaus', p: 180, w: 2, h: 2, z: 142, tx: 'Vom Dach startet ein Hubschrauber und hilft Leuten in der Stadt.'},
   {g: 'stadt', id: 'uni', n: 'Universität', a: 'die Universität', p: 250, w: 2, h: 2, z: 142, tx: 'Kuppel, Säulen und eine Wiese für die Pause.'},
+  {g:'stadt',id:'postamt',n:'Postamt',a:'das Postamt',p:55,w:1,h:1,z:97,tx:'Am gelben Briefkasten beginnt die Paketroute der Drohnen.'},
+  {g:'gruen',id:'florist',n:'Blumenhaus',a:'das Blumenhaus',p:35,w:1,h:1,z:78,tx:'Ein Glashaus voller Blüten mit kleinen Verkaufsständen.'},
+  {g:'nacht',night:true,id:'teehaus',n:'Teehaus',a:'das Teehaus',p:30,w:1,h:1,z:92,tx:'Warme Fenster und Lampions unter zwei geschwungenen Dächern.'},
+  {g:'nacht',night:true,id:'basar',n:'Nachtmarkt',a:'den Nachtmarkt',p:55,w:2,h:1,z:96,tx:'Zwischen den bunten Buden glühen abends Lichterketten.'},
+  {g:'nacht',night:true,id:'bake',n:'Leuchtturm',a:'den Leuchtturm',p:85,w:1,h:1,z:164,tx:'Sein Licht streicht über die Dächer der Stadt.'},
+  {g:'nacht',night:true,id:'jazz',n:'Jazzclub',a:'den Jazzclub',p:110,w:1,h:1,z:118,tx:'Über der kleinen Bühne tanzen goldene Noten.'},
+  {g:'nacht',night:true,id:'ballon',n:'Ballonhafen',a:'den Ballonhafen',p:150,w:1,h:1,z:198,tx:'Ein gestreifter Heißluftballon schwebt im Licht der Brenner.'},
   {g: 'nacht', night: true, id: 'licht', n: 'Lichtergarten', a: 'den Lichtergarten', p: 25, w: 1, h: 1, z: 52, tx: 'Bunte Lampions zwischen den Bäumen.'},
   {g: 'nacht', night: true, id: 'kino', n: 'Nachtkino', a: 'das Nachtkino', p: 45, w: 1, h: 1, z: 88, tx: 'Die Leuchtschrift sieht man schon von Weitem.'},
   {g: 'nacht', night: true, id: 'stern', n: 'Sternwarte', a: 'die Sternwarte', p: 60, w: 1, h: 1, z: 94, tx: 'Bei klarem Himmel geht die Kuppel auf.'},
@@ -10487,7 +10551,7 @@ const TKI = [
   {id: 't24', n: 'Lieferroboter', a: 'die Lieferroboter', pl: 1, z: 54, be: 3, tx: 'Bringen den Einkauf bis an die Haustür.'},
   {id: 't25', n: 'Lernkapsel', a: 'die Lernkapsel', z: 72, be: 2, tx: 'Tür zu, Ruhe an, und das Thema schwebt vor dir im Raum.'},
   {id: 't26', n: 'Nebelfänger', a: 'die Nebelfänger', pl: 1, z: 88, be: 4, tx: 'Machen aus Morgennebel Trinkwasser.'},
-  {id: 't31', n: 'Drohnenhafen', a: 'den Drohnenhafen', z: 118, be: 3, tx: 'Bringt Bücher und Medizin in jede Straße.'},
+  {id: 't31', n: 'Drohnenhafen', a: 'den Drohnenhafen', z: 118, be: 3, tx: 'Drohnen fliegen zu Gebäuden, setzen Pakete ab und kehren zum Hafen zurück.'},
   {id: 't32', n: 'Gewächsturm', a: 'den Gewächsturm', z: 168, be: 4, tx: 'Salat und Erdbeeren auf acht Etagen, auch im Winter.'},
   {id: 't33', n: 'Hausdrucker', a: 'den Hausdrucker', z: 104, be: 2, tx: 'Druckt in einem Tag ein kleines Haus.'},
   {id: 't34', n: 'Gesundheitskapsel', a: 'die Gesundheitskapsel', z: 78, be: 0, tx: 'Untersucht in einer Minute und ruft bei Bedarf die Ärztin.'},
@@ -10505,7 +10569,10 @@ const TKI = [
   {id: 't54', n: 'Schwebender Garten', a: 'den schwebenden Garten', w: 2, h: 2, z: 208, be: 4, tx: 'Eine Insel, die einfach oben bleibt.'},
   {id: 't55', n: 'Raketenbahnhof', a: 'den Raketenbahnhof', w: 2, h: 2, z: 226, be: 2, tx: 'Jeden Freitag ein Ausflug zum Mond.'},
   {id: 't56', n: 'Sturmschild', a: 'das Sturmschild', z: 134, be: 1, tx: 'Spannt bei Unwetter eine Kuppel aus Licht über die Stadt.'}
-].map(e => Object.assign({g: 'tech', p: 0, w: 1, h: 1, te: +e.id[1] - 1}, e)); STI.push(...TKI);
+].map(e => {
+  const scale=e.w===2 ? .46 : e.id==='t31' ? .64 : .74;
+  return {...e,g:'tech',p:0,te:+e.id[1]-1,scale,artW:e.w||1,artH:e.h||1,w:1,h:1,z:Math.ceil(e.z*scale)};
+}); STI.push(...TKI);
 const STM = {}; STI.forEach(it => { STM[it.id] = it; });
 const STHOF = {id: 'hof', n: 'Dein Grundstück', w: 2, h: 2, z: 100, e: 1, hof: 1};
 const stIt = id => (id === 'hof' ? STHOF : /^nb:/.test(id) ? {id, n: 'Grundstück', w: 2, h: 2, z: 100, e: 1, hof: 1, nb: id.slice(3)} : Object.prototype.hasOwnProperty.call(STM, id) ? STM[id] : null);
@@ -10663,7 +10730,7 @@ function stDraw(id, q, r, c, P, l) { // gleiche Bauwerke werden nur einmal gezei
   if (P || stIt(id).hof || PR !== PRS) return stDraw1(id, q, r, c, P, l); const k = [id, q.k, q.se, r, c, l || 0].join(); if (!stDM[k]) { if (++stDN > 260) { stDM = {}; stDN = 1; } stDM[k] = stDraw1(id, q, r, c, P, l); } return stDM[k];
 }
 function stDraw1(id, q, r, c, P, l) {
-  const it = stIt(id), K = stKit(q, r), m = r & 1; const s = it.hof ? stHof(K, P) : stBau(id, K, it.c ? (STC[it.c][c] || STC[it.c][0])[1] : '', r, l || 0), t = gsTint(s, q.k);
+  const it = stIt(id), K = stKit(q, r), m = r & 1; const s = it.hof ? stHof(K, P) : it.te!=null ? stMiniTech(it,K,r) : stBau(id, K, it.c ? (STC[it.c][c] || STC[it.c][0])[1] : '', r, l || 0), t = gsTint(s, q.k);
   return m ? '<g transform="scale(-1 1)">' + t + '</g>' : t;
 }
 const stQ0 = (k, se) => { const gr = {spring: ['#a5d18a', '#94c578'], summer: ['#8fc672', '#80b963'], autumn: ['#bcbd74', '#adae65'], winter: ['#edf3f8', '#e2ebf3']}[se]; return {k, se, win: se === 'winter', lit: k === 'night' || k === 'dusk', c: {gr: gr[0], g2: gr[1]}}; };
@@ -10671,7 +10738,7 @@ const stDefs = () => '<defs><radialGradient id="hg-stg"><stop offset="0" stop-co
 // --- Die Stadt als Hintergrund des Grundstücks: was auf der Karte hinter und neben dem Grundstück e steht, sieht man über dem Zaun.
 // d ist die Entfernung in Feldern. Weiter weg wird alles kleiner und rückt nach oben und zur Mitte
 const stUmT = d => 1 / (1 + 0.14 * d), stUmX = (e, x, d) => 400 + (x - e[1] - 1) * 112 * stUmT(d), stUmY = d => 264 + 42 * stUmT(d);
-const stUmK = () => JSON.stringify([S.st.p, S.st.t, S.nbs.map(n => [n.id, n.own, n.wall, n.roof])]);
+const stUmK = () => JSON.stringify([S.st.p, S.st.t, stResidents().map(n => [n.id, n.own, n.wall, n.roof])]);
 const stHofE = () => S.st.p.find(e => e[0] === 'hof');
 let stUmM = {};
 function stUm(q, e) {
@@ -10735,10 +10802,10 @@ Object.assign(STD, {
   t21(K) { const T = tkK(K); let s = T.bo(1, 1, K.gras) + K.disc(50, 50, 0, 34, K.pf) + K.disc(52, 54, 0, 30, '#1d2a20', gO(0.15)) + K.bank(30, 40, 1) + K.cyl(50, 50, 6, 0, 62, TKW, TKW, 3); const B = [[22, 30, 70], [50, 16, 84], [78, 30, 74], [84, 60, 68], [54, 50, 94], [20, 60, 66], [48, 82, 64]]; s += B.map(b => K.ln(TKW, 2.2, [50, 50, 50], [(50 + b[0]) / 2, (50 + b[1]) / 2, b[2] - 10], b)).join(''); return s + B.map(([x, y, z]) => K.pg('#24407a', [x - 13, y - 9, z + 4], [x + 13, y - 9, z + 4], [x + 13, y + 9, z - 2], [x - 13, y + 9, z - 2]) + K.ln('#8fb2e6', 0.6, [x, y - 9, z + 4], [x, y + 9, z - 2]) + K.ln('#8fb2e6', 0.6, [x - 13, y, z + 1], [x + 13, y, z + 1]) + K.ln(K.W ? '#ffffff' : TKC.g, 0.9, [x - 13, y + 9, z - 2], [x + 13, y + 9, z - 2])).join('') + K.bank(60, 84) + K.man(72, 74, '#e08b48') + K.bush(16, 88, 0.8, '#f3a5bd'); },
   t22(K) { const T = tkK(K), l = (x, y, h) => K.disc(x, y, 0, 13, '#1d2a20', gO(0.16)) + K.cyl(x, y, 11, 0, 8, TKD) + K.cyl(x, y, 9, 8, h, 'rgb(72,178,104)', TKC.g) + T.pu([0.25, 0.5, 0.75].map((t, i) => gC(stX(x, y) + [-2, 1.6, -0.6][i], stY(x, y, 8 + (h - 8) * t), 1.1, 'rgb(206,255,206)')).join('')) + gL('M' + gn(stX(x, y) - 2.4) + ' ' + gn(stY(x, y, 12)) + 'V' + gn(stY(x, y, h - 3)), '#ffffff', 1.1, gO(0.6)) + K.cyl(x, y, 11, h, h + 5, TKW) + T.gl(x, y, h / 2 + 6, 13, TKC.g); return T.bo(1, 1) + l(26, 30, 60) + l(72, 26, 48) + K.bank(30, 66) + l(66, 66, 72) + K.bush(16, 86, 0.9) + K.bush(88, 88, 0.8, '#ffffff') + K.man(42, 82, '#7f6bb0'); },
   t23(K) { const T = tkK(K), U = stKitU(K); return T.bo(1, 1, K.W ? '#cfd6dd' : '#9aa5b2') + [32, 58, 84].map(x => K.ln('#ffffff', 0.9, [x, 34, 0], [x, 88, 0])).join('') + [[14, 20], [86, 20]].map(p => K.ln(TKW, 2.4, [p[0], p[1], 0], [p[0], p[1], 46])).join('') + [22, 46, 72].map((x, i) => K.box(x - 4, x + 4, 24, 30, 0, 22, TKW) + K.L(x - 3, x + 3, 30.2, 12, 19, TKC.g) + K.ln(TKD, 0.8, [x + 3, 30, 12], [x + 8, 38, 3], [x + 4, 46, 6])).join('') + stCar(K, 20, 62, 1, '#4f8fc4') + stCar(K, 72, 64, 1, '#e4e8ec') + T.le(20, 46, 14, TKC.g) + T.le(72, 48, 14, TKC.g) + K.box(8, 92, 12, 46, 46, 50, TKW) + U.pv(12, 88, 16, 42, 50, 5) + K.man(48, 72, '#e08b48'); },
-  t24(K) { const T = tkK(K); return T.bo(1, 1) + K.tree(88, 14, 0.7) + K.sh(12, 72, 14, 46) + K.box(12, 72, 14, 46, 0, 34, '#e08b48') + [14, 34, 54].map((x, i) => K.L(x, x + 16, 46.3, 0, 20, '#24324a') + K.L(x + 1, x + 15, 46.5, i === 1 ? 14 : 2, 19, i === 1 ? '#c9d2da' : '#3b4c68') + T.le(x + 8, 46.5, 24, i === 1 ? TKC.g : TKC.o, 0.8)).join('') + K.box(10, 74, 12, 50, 34, 37, TKW) + K.wR(72, 16, 44, 8, 28, 2, 1, 0.6, 0.7) + T.bot(42, 60, '#5fa278') + T.bot(70, 80, '#e08b48') + T.bot(24, 80, '#4f8fc4') + K.man(88, 66, '#c65a50'); },
+  t24(K) { const T = tkK(K); return T.bo(1, 1) + K.tree(88, 14, 0.7) + K.sh(12, 72, 14, 46) + K.box(12, 72, 14, 46, 0, 34, '#e08b48') + [14, 34, 54].map((x, i) => K.L(x, x + 16, 46.3, 0, 20, '#24324a') + K.L(x + 1, x + 15, 46.5, i === 1 ? 14 : 2, 19, i === 1 ? '#c9d2da' : '#3b4c68') + T.le(x + 8, 46.5, 24, i === 1 ? TKC.g : TKC.o, 0.8)).join('') + K.box(10, 74, 12, 50, 34, 37, TKW) + K.wR(72, 16, 44, 8, 28, 2, 1, 0.6, 0.7) + '<g class="st-robot">' + T.bot(42, 60, '#5fa278') + '</g>' + T.bot(70, 80, '#e08b48') + T.bot(24, 80, '#4f8fc4') + K.man(88, 66, '#c65a50'); },
   t25(K) { const T = tkK(K), X = stX(50, 48), Y = stY(50, 48, 0); return T.bo(1, 1, K.gras) + K.gr(42, 58, 60, 96, K.pf) + K.tree(14, 20, 0.95) + K.tree(84, 18, 0.8, 1) + gE(X, Y + 1, 21, 9.500, '#1d2a20', gO(0.18)) + gP('M' + gn(X - 18) + ' ' + gn(Y - 5) + 'C' + gn(X - 20) + ' ' + gn(Y - 29) + ' ' + gn(X + 20) + ' ' + gn(Y - 29) + ' ' + gn(X + 18) + ' ' + gn(Y - 5) + 'C' + gn(X + 14) + ' ' + gn(Y + 7) + ' ' + gn(X - 14) + ' ' + gn(Y + 7) + ' ' + gn(X - 18) + ' ' + gn(Y - 5) + 'Z', TKW) + gP('M' + gn(X + 8) + ' ' + gn(Y - 22) + 'C' + gn(X + 19) + ' ' + gn(Y - 19) + ' ' + gn(X + 19) + ' ' + gn(Y - 10) + ' ' + gn(X + 18) + ' ' + gn(Y - 5) + 'Q' + gn(X + 14) + ' ' + gn(Y + 3) + ' ' + gn(X + 5) + ' ' + gn(Y + 3.8) + 'Q' + gn(X + 15) + ' ' + gn(Y - 8) + ' ' + gn(X + 8) + ' ' + gn(Y - 22) + 'Z', '#d3dbe3') + gP('M' + gn(X - 11) + ' ' + gn(Y - 5) + 'C' + gn(X - 12) + ' ' + gn(Y - 20) + ' ' + gn(X + 9) + ' ' + gn(Y - 21) + ' ' + gn(X + 9) + ' ' + gn(Y - 4) + 'Q' + gn(X - 1) + ' ' + gn(Y + 1.6) + ' ' + gn(X - 11) + ' ' + gn(Y - 5) + 'Z', K.lit ? 'rgb(74,92,150)' : '#33487a') + T.o(50, 48, 0, T.pu(gE(-1, -10, 6, 1.9, 'none', ' stroke="' + TKC.c + '" stroke-width=".7"') + gE(-1, -10, 2, 6, 'none', ' stroke="' + TKC.c + '" stroke-width=".7"') + gC(-1, -10, 1.6, TKC.o)) + gR(-2.4, -4.600, 3, 3.200, '#e08b48', ' rx="1"') + gC(-0.9, -5.900, 1.300, '#eab98f')) + T.gl(48, 50, 24, 14, TKC.c) + K.bush(26, 82, 0.9, '#c99ae0') + K.bush(82, 78, 0.9, '#ffd84d'); },
   t26(K) { const T = tkK(K), n = (y, h) => { let d = ''; for (let i = 0; i <= 8; i++) d += 'M' + sP(16 + i * 8.5, y, 12) + 'L' + sP(16 + i * 8.5, y, h); for (let k = 0; k <= 6; k++) d += 'M' + sP(16, y, 12 + (h - 12) * k / 6) + 'L' + sP(84, y, 12 + (h - 12) * k / 6); return K.pg('#d9f0f6', [16, y, 12], [84, y, 12], [84, y, h], [16, y, h]).replace('/>', gO(0.55) + '/>') + gL(d, '#5e93a8', 0.4) + K.ln('#7d5a3c', 2, [15, y, 0], [15, y, h + 5]) + K.ln('#7d5a3c', 2, [85, y, 0], [85, y, h + 5]) + K.ln(TKG, 2, [16, y + 1, 11], [84, y + 1, 9]) + T.pu([26, 44, 60, 76].map((x, i) => gC(...T.p(x, y, 16 + i * 7 % 20), 0.9, TKC.b)).join('')); }; return T.bo(1, 1, K.gras) + K.fir(12, 8, 0.8) + n(26, 72) + n(54, 62) + K.ln(TKG, 1.8, [84, 55, 9], [84, 74, 8]) + K.cyl(80, 80, 12, 0, 20, '#4f8fc4', K.W ? '#dff0f7' : '#7ccbe0') + K.bush(16, 84, 0.8, '#ffffff') + K.man(56, 82, '#c65a50'); },
-  t31(K) { const T = tkK(K); return T.bo(1, 1) + K.sh(22, 78, 22, 72) + K.box(24, 76, 24, 70, 0, 40, '#4a5a75') + K.wL(24, 76, 70, 6, 34, 4, 2, 0.76, 0.7, 0) + K.wR(76, 24, 70, 6, 34, 4, 2, 0.76, 0.7, 0) + K.box(16, 84, 16, 78, 40, 46, TKW, K.W ? STSN : '#c5ced7') + K.L(16, 84, 78.3, 42, 44, TKC.o) + K.R(84.3, 16, 78, 42, 44, TKC.o) + [[34, 34], [66, 34], [34, 62], [66, 62]].map(p => K.disc(p[0], p[1], 46, 12, TKD) + T.ri(p[0], p[1], 46, 9, TKC.c, 0.9)).join('') + T.dro(66, 34, 52, TKC.g, 0.8) + T.dro(34, 62, 52, TKC.o, 0.8) + T.sw(T.dro(50, 40, 104, TKC.r, 1.15) + T.o(50, 40, 104, gL('M0 2V6', '#6b7482', 0.6) + gR(-2.600, 6, 5.200, 4, '#c79a66') + gR(-0.500, 6, 1, 4, '#8a6236'))) + K.man(30, 88, '#5fa278') + K.bush(90, 88, 0.8, '#f3a5bd'); },
+  t31(K) { const T = tkK(K); return T.bo(1, 1) + K.sh(22, 78, 22, 72) + K.box(24, 76, 24, 70, 0, 40, '#4a5a75') + K.wL(24, 76, 70, 6, 34, 4, 2, 0.76, 0.7, 0) + K.wR(76, 24, 70, 6, 34, 4, 2, 0.76, 0.7, 0) + K.box(16, 84, 16, 78, 40, 46, TKW, K.W ? STSN : '#c5ced7') + K.L(16, 84, 78.3, 42, 44, TKC.o) + K.R(84.3, 16, 78, 42, 44, TKC.o) + [[34, 34], [66, 34], [34, 62], [66, 62]].map(p => K.disc(p[0], p[1], 46, 12, TKD) + T.ri(p[0], p[1], 46, 9, TKC.c, 0.9)).join('') + T.dro(66, 34, 52, TKC.g, 0.8) + T.dro(34, 62, 52, TKC.o, 0.8) + K.man(30, 88, '#5fa278') + K.bush(90, 88, 0.8, '#f3a5bd'); },
   t32(K) { const T = tkK(K), U = stKitU(K); let s = T.bo(1, 1) + K.sh(22, 78, 22, 78); for (let i = 0; i < 8; i++) { const z = 4 + i * 19, y = ['#5fae54', '#79bf62', '#c4504f', '#8fcf6c'][i % 4]; s += K.box(24, 76, 24, 76, z - 4, z, TKW) + K.box(29, 71, 29, 71, z, z + 5, '#7a5a3c', y) + [32, 42, 52, 62, 71].map((x, k) => gC(...T.p(x, 71, z + 7), 2, y) + gC(...T.p(71, x - 1, z + 7), 2, k % 2 ? y : '#5fae54')).join('') + K.L(29, 71, 72, z + 12, z + 13, 'rgb(236,150,255)') + T.gls(stPo([24, 76, z], [76, 76, z], [76, 76, z + 15], [24, 76, z + 15]), 0.28) + T.gls(stPo([76, 76, z], [76, 24, z], [76, 24, z + 15], [76, 76, z + 15]), 0.4); } return s + K.box(24, 76, 24, 76, 152, 156, TKW) + U.pv(28, 72, 32, 66, 156, 4) + [[24, 76], [76, 76], [76, 24]].map(p => K.ln('#ffffff', 1.2, [p[0], p[1], 0], [p[0], p[1], 154])).join('') + K.man(36, 88, '#5fa278') + K.box(50, 60, 84, 92, 0, 7, '#c79a66', '#d8576a') + K.bush(90, 86, 0.8); },
   t33(K) { const T = tkK(K), g = '#e8a33a', h = '#d9cfc0'; let s = T.bo(1, 1) + K.sh(28, 72, 30, 66) + K.box(28, 72, 30, 66, 0, 34, h, h); for (let z = 4; z < 34; z += 4) s += K.ln('#b5a994', 0.6, [28, 66, z], [72, 66, z], [72, 30, z]); s += K.gr(33, 67, 35, 61, '#8d8371', 34) + K.L(44, 54, 66.3, 0, 22, '#5c4a3a') + K.L(32, 40, 66.3, 12, 24, '#6f8ea3') + K.R(72.3, 42, 54, 12, 24, '#6f8ea3'); const b = (x, y) => K.ln(g, 3, [x, y, 0], [x, y, 86]) + K.ln('#a06f1e', 0.7, [x, y, 6], [x, y, 84]); return b(14, 18) + s + b(86, 18) + K.ln(g, 3, [14, 18, 86], [14, 82, 86]) + K.ln(g, 3, [86, 18, 86], [86, 82, 86]) + b(14, 82) + K.ln(TKD, 2.6, [14, 60, 88], [86, 60, 88]) + '<g class="tk-hi">' + K.box(46, 56, 55, 64, 78, 94, TKW) + K.ln(TKD, 2.4, [51, 62, 78], [51, 64, 44]) + T.le(51, 64, 40, TKC.o) + '</g>' + b(86, 82) + K.ln(g, 2, [14, 82, 86], [86, 82, 86]) + K.man(24, 94, '#e08b48', '#ffd23f'); },
   t34(K) { const T = tkK(K); return T.bo(1, 1) + K.tree(16, 16, 0.85) + K.disc(52, 50, 0, 34, '#1d2a20', gO(0.15)) + K.cyl(52, 50, 30, 0, 7, TKD, '#c9d2da') + K.cyl(52, 50, 25, 7, 40, '#bfe3ec', '#d8f0f5') + K.ln('#ffffff', 1.4, [36, 69, 8], [36, 69, 38]) + K.man(56, 62, '#4f8f86') + T.pu(T.ri(52, 50, 16, 24, TKC.g, 1.4) + T.ri(52, 50, 26, 24, TKC.g, 1)) + K.cyl(52, 50, 28, 40, 45, TKW) + K.dome(52, 50, 26, 45, 18, TKW) + stKreuz(62, 66, 54, 4.8) + K.bank(24, 84) + K.man(82, 82, '#fffdf6', '#8a5b3c') + K.bush(90, 58, 0.8, '#ffffff'); },
@@ -10904,6 +10971,98 @@ const STU = {
 };
 const a1 = r => (r & 1 ? 0.83 : 1), b1 = r => (r & 1 ? 1 : 0.83);
 const stBau = (id, K, c, r, l) => (K.l = l, lbGB(id, l > 0 ? STU[id].d(K, stKitU(K), c, r, l, STD[id](K, c, r)) : STD[id](K, c, r)));
+// Kleine Betriebe und Nachtleben. Alle Stufen benutzen dieselbe isometrische Projektion.
+const stFestoon = (K,x,y,z,n,dx,dy) => {
+  const T=tkK(K), point=i=>[x+i*dx,y+i*dy,z-9*Math.sin(i*Math.PI/n)];
+  let s=K.ln('#39374f',.75,...Array.from({length:n+1},(_,i)=>point(i)));
+  for(let i=0;i<=n;i++){
+    const [a,b,h]=point(i), c=[STLIT,'rgb(251,119,124)','rgb(111,237,226)'][i%3];
+    s+=T.le(a,b,h-3,c,1.3);
+  }
+  return s;
+};
+function stQuarter(K,id,l){
+  const T=tkK(K), gold=STLIT, ink='#334161', ruby='#b34542', teal='#317a79', cream='#f9e3b6';
+  const w=id==='basar'?200:100;
+  let s=K.gr(3,w-3,3,97,K.gras)+K.gr(9,w-9,9,91,K.W?'#e4e6ed':'#d6c6ab');
+  const bulbs=(x,y,z,n,dx,dy)=>stFestoon(K,x,y,z,n,dx,dy);
+  const post=(x,y,h)=>K.cyl(x,y,1.7,0,h,ink);
+  const at=(x,y,z,art)=>T.o(x,y,z,art);
+  const glow=(x,y,z,r,c)=>K.lit?T.gl(x,y,z,r,c):'';
+  const floating=(cls,art)=>'<g class="st-'+cls+'">'+art+'</g>';
+  const facade=(c,h)=>K.sh(16,82,14,70)+K.box(16,82,14,70,0,h,c)+K.wR(82,17,68,6,h-5,3,Math.max(1,Math.floor(h/24)),.58,.65)+
+    K.wL(18,54,70,7,28,2,1,.73,.85)+K.L(58,73,70.2,0,26,ink)+K.L(61,70,70.3,9,23,K.lit?gold:'#a9d8df');
+  if(id==='postamt'){
+    s+=K.tree(11,28,.76)+facade('#e8b052',39)+K.sat(14,84,12,72,39,20,teal,cream,0,3)+
+      K.box(22,45,24,49,40,67,cream)+K.walm(20,47,22,51,67,17,teal)+
+      at(34,49,59,gC(0,0,3.2,ink)+gC(0,0,2.7,'#fff4d8')+gL('M0-2V0L1.6 1',ink,.65))+
+      K.box(18,78,69,79,29,33,ruby)+at(43,79,37,gR(-5,-3,10,6,'#fff6dc')+gL('M-5-3 0 1 5-3',ruby,.8))+
+      K.box(18,31,81,92,0,19,'#ffb620')+K.L(20,29,92,12,15,ink);
+    if(l)s+=K.box(76,93,76,88,0,14,'#bd7940')+K.L(83,86,88,0,14,cream)+bulbs(17,79,29,5,12,0);
+    if(l===2)s+=K.ln(ink,1,[34,36,82],[34,36,106])+K.L(34,56,36,94,105,ruby)+K.man(48,88,teal);
+  }else if(id==='florist'){
+    s+=K.box(12,86,14,65,0,31,'#70b5ad')+K.sat(12,86,14,65,31,24,'#9bddd8','#75b7ae',0,2);
+    for(let i=0;i<6;i++){
+      const x=12+14.8*i;
+      s+=K.ln('#fffae4',.9,[x,65,2],[x,65,31],[x,39.5,55],[x,14,31]);
+    }
+    s+=K.ln(cream,1,[12,65,30],[86,65,30],[86,14,30])+K.L(42,56,65,0,25,teal);
+    for(let i=0;i<5+l*2;i++){
+      const x=i<5?16+i*17:92,y=i<5?80:16+(i-5)*16;
+      s+=K.cyl(x,y,6,0,9,'#b76043')+K.bush(x,y-2,.66,['#ff8b8b','#f4bd38','#bc7eda'][i%3]);
+    }
+    if(l===2)s+=K.tree(12,8,.95)+bulbs(13,66,34,8,9,0);
+  }else if(id==='teehaus'){
+    s+=K.tree(12,16,1.1)+K.box(12,88,12,88,0,6,'#986344')+K.box(22,78,22,78,6,39,ruby)+K.wL(22,78,78,10,37,4,1,.78,.9)+K.wR(78,22,78,10,37,4,1,.78,.9)+
+      K.walm(10,90,10,90,39,22,teal,4,.2)+K.box(33,67,33,67,51,65,ruby)+K.walm(26,74,26,74,65,19,ink)+T.le(50,50,86,gold,1.5);
+    for(const x of [18,82])s+=K.cyl(x,83,5,21,35,'rgb(246,102,79)')+glow(x,83,28,8,gold);
+    if(l)s+=bulbs(13,84,40,6,12,0)+K.bush(86,28,.8,'#ffafbb');
+    if(l===2)s+=K.tree(91,15,.9)+K.man(45,90,ruby)+K.man(58,90,teal);
+  }else if(id==='basar'){
+    for(let i=0;i<3;i++){
+      const x=12+62*i,c=[ruby,teal,'#895594'][i];
+      s+=K.sh(x,x+46,17,60)+K.box(x,x+46,17,60,0,36,'#aa6548')+K.L(x+3,x+43,60,11,33,K.lit?gold:cream)+
+        K.walm(x-3,x+49,12,66,36,22,c)+K.box(x-1,x+47,59,68,0,14,c);
+      for(let j=0;j<4;j++)s+=K.disc(x+5+j*11,64,15,5,[ruby,'#e7ae31','#76a34d',cream][j]);
+      if(i<=l)s+=K.man(x+23,79,c);
+    }
+    s+=post(9,72,66)+post(191,72,66)+bulbs(9,72,66,14,13,0);
+    if(l)s+=K.lamp(105,86,14);
+    if(l===2)s+=bulbs(10,18,70,12,15,0)+K.man(71,86,ink);
+  }else if(id==='bake'){
+    s+=K.disc(50,45,0,44,'#99aeba')+K.cyl(50,45,31,0,12,ink);
+    for(let i=0;i<5;i++)s+=K.cyl(50,45,25-i*2,12+i*19,31+i*19,i%2?ruby:'#fff4dd',null,23-i*2);
+    s+=K.cyl(50,45,24,107,114,ink)+K.cyl(50,45,15,114,134,gold)+K.cone(50,45,21,134,17,ruby)+glow(50,45,123,17,gold)+
+      at(50,45,123,floating('beam',gP('M0 0 32-6 32 6Z',gold,gO(K.lit?.44:.21))))+
+      K.box(48,87,56,82,0,25,cream)+K.sat(48,87,56,82,25,16,ruby,cream);
+    if(l)s+=K.fir(18,58,1)+K.lamp(76,88,15);
+    if(l===2)s+=bulbs(18,85,42,6,11,0)+K.man(42,88,ink);
+  }else if(id==='jazz'){
+    s+=facade('#594777',61)+K.box(13,85,11,73,60,66,ink)+K.box(15,83,69,86,29,37,ruby)+bulbs(16,87,37,8,8,0)+
+      K.L(21,77,70.2,40,56,ink)+at(49,71,48,'<text text-anchor="middle" fill="rgb(255,215,132)" font-size="5" font-weight="900" transform="skewY(28)">JAZZ</text>');
+    for(let i=0;i<l+1;i++)s+=at(31+i*19,40,76+i%2*13,floating('note',gE(0,0,2.5,1.7,gold)+gL('M2 0V-8l4 2',gold,1.3)));
+    if(l)s+=K.man(36,87,ruby);
+    if(l===2)s+=K.man(48,84,ink)+K.lamp(83,80,16);
+  }else{
+    s+=K.cyl(50,50,43,0,9,teal)+K.disc(50,50,10,36,'#dbc68c');
+    for(let i=0;i<8;i++){const a=i*Math.PI/4;s+=T.le(50+40*Math.cos(a),50+40*Math.sin(a),11,gold,1.4);}
+    s+=at(50,50,88,floating('float',gL('M-4 0 -7-14M4 0 7-14',ink,1)+gR(-5,-2,10,7,'#a46741')+
+      gP('M-5-9C-24-26-16-43 0-43S24-26 5-9Z',ruby)+gP('M-3-9C-14-26-10-43 0-43S14-26 3-9Z',cream)+
+      gP('M-1-9C-6-28-3-43 0-43S6-28 1-9Z',teal)+gE(0,-8,3,2,gold)+gE(0,-5,1.8,3,'rgb(255,183,68)')));
+    if(l)s+=K.man(82,78,ruby)+K.tree(13,40,.8);
+    if(l===2)s+=K.box(8,38,64,88,0,22,cream)+K.walm(6,40,62,90,22,15,teal);
+  }
+  return s;
+}
+for(const [id,t] of Object.entries({
+  postamt:['Paketstation','Briefträger und Fahne'],florist:['Weitere Pflanztische','Blütengarten mit Girlande'],
+  teehaus:['Lampionkette','Teegarten mit Gästen'],basar:['Beleuchteter Platz','Zweite Lichterkette und Gäste'],
+  bake:['Uferweg mit Laterne','Festbeleuchtung'],jazz:['Zweite Note und Gast','Trio und Straßenlaterne'],
+  ballon:['Bodencrew','Fahrkartenschalter']
+})){
+  STD[id]=K=>stQuarter(K,id,0);
+  STU[id]={t,d:(K,U,c,r,l)=>stQuarter(K,id,l)};
+}
 // --- Kleines für den Anfang (v41d): Für ein paar Einwohner reichen günstige Angebote, große Häuser lohnen sich später
 const stKreuz = (x, y, z, r) => { const X = stX(x, y), Y = stY(x, y, z), a = r * 0.34, b = r * 0.72; return gR(X - r, Y - r, 2 * r, 2 * r, '#ffffff', ' rx="' + gn(r * 0.3) + '" stroke="#1f8f5c" stroke-width=".7"') + gP('M' + gn(X - a) + ' ' + gn(Y - b) + 'h' + gn(2 * a) + 'v' + gn(b - a) + 'h' + gn(b - a) + 'v' + gn(2 * a) + 'h' + gn(a - b) + 'v' + gn(b - a) + 'h' + gn(-2 * a) + 'v' + gn(a - b) + 'h' + gn(a - b) + 'v' + gn(-2 * a) + 'h' + gn(b - a) + 'Z', '#1f9a63'); };
 const stReihe = (K, x0, x1, y, z, h, n, s) => { const c = ['#c4523f', '#3f7fb0', '#e0a24a', '#5fa278', '#7f6bb0', '#f2e0b8'], w = (x1 - x0) / n; return Array.from({length: n}, (_, i) => K.L(x0 + i * w + w * 0.12, x0 + (i + 1) * w - w * 0.12, y, z, z + h * (0.74 + 0.26 * ((i * 7 + s * 3) % 5) / 4), c[(i * 5 + s) % 6])).join('') + K.L(x0 - 0.6, x1 + 0.6, y + 0.1, z - 1.4, z, '#8a5a34'); }; // Bücher auf einem Brett
@@ -10962,7 +11121,7 @@ Object.assign(STU, {
 const stBed = e => Math.max(e, 15); // so viele Leute werden mindestens gerechnet
 function stRat(i, m) {
   if (m.b[i] >= 1) return null; const f = stBed(m.e) * (1 - m.b[i]), L = STBER[i][1].map(stIt).filter(t => !t.night && t.te == null && t.id !== 'rat' && !paZu(t.id) && (stFrei(t.id) > 0 || stOwn(t.id) < STMAX)).sort((a, b) => a.p - b.p); if (!L.length) return paL() < PAN - 1 ? {id: 'rat', t: 'mehr Auswahl mit Parlament Stufe ' + (paSt() + 1)} : null;
-  const t = L.find(o => STREI[o.id] >= f - 0.01), g = t || [...L].sort((a, b) => STREI[b.id] - STREI[a.id])[0]; return {id: g.id, t: g.n + (t ? ' reicht, ' : ' hilft, ') + (stFrei(g.id) > 0 ? 'steht im Bauhof' : tsd(g.p) + ' Taler')};
+  const t = L.find(o => STREI[o.id] >= f - 0.01), g = t || [...L].sort((a, b) => STREI[b.id] - STREI[a.id])[0]; return {id: g.id, t: g.n + (t ? ' reicht, ' : ' hilft, ') + (stFrei(g.id) > 0 ? 'steht im Bauhof' : tsd(g.p) + ' ' + stCurrency(g))};
 }
 const stFuer = it => (STREI[it.id] ? ' Reicht für ' + tsd(STREI[it.id]) + ' Einwohner.' : '');
 // --- See mit Naherholungsgebiet (v41e): vier mal drei Felder mit Uferweg, Steg, Strand und Wiese. Passanten kommen von den Wegen zum Angeln.
@@ -11783,8 +11942,8 @@ STD.eis = K => eisBild(K, null, 0);
 STU.eis = {t: ['Lange Rutsche und Lichterketten', 'Sprungturm und Eiskunstlauf'], d: (K, U, c, r, l) => eisBild(K, U, l)};
 // --- Stimmung (v40): Zufriedenheit und Populismus. Je mehr Einwohner, desto mehr Angebote braucht der Ort.
 // Jedes Gebäude reicht für so viele Leute (STREI), mit jedem Ausbau für die Hälfte mehr, das Parlament je Stufe wie in PAR. Sechs Bereiche zählen gleich viel.
-const STREI = {buch: 15, kiosk: 20, spritz: 35, praxis: 35, dorfs: 40, klinik: 220, feuer: 160, schule: 120, bib: 100, uni: 240, markt: 60, baeck: 40, cafe: 40, laden: 120, park: 30, wald: 20, teich: 40, see: 150, spiel: 50, garten: 25, brunnen: 50, sport: 110, wind: 60, halt: 70, radst: 60, bahn: 220, kino: 80, stern: 80, licht: 40, rad: 100, rat: 40, film: 140, schach: 45, eis: 160};
-const STBER = [['Gesundheit', ['klinik', 'praxis']], ['Sicherheit', ['feuer', 'spritz']], ['Bildung', ['schule', 'bib', 'uni', 'dorfs', 'buch']], ['Einkaufen', ['markt', 'laden', 'baeck', 'cafe', 'kiosk']], ['Grün und Energie', ['park', 'spiel', 'brunnen', 'sport', 'schach', 'eis', 'teich', 'see', 'wald', 'garten', 'wind']], ['Unterwegs und Kultur', ['halt', 'bahn', 'radst', 'rat', 'film', 'kino', 'stern', 'licht', 'rad']]];
+const STREI = {postamt:70, florist:50, teehaus:55, basar:95, bake:95, jazz:130, ballon:170, buch: 15, kiosk: 20, spritz: 35, praxis: 35, dorfs: 40, klinik: 220, feuer: 160, schule: 120, bib: 100, uni: 240, markt: 60, baeck: 40, cafe: 40, laden: 120, park: 30, wald: 20, teich: 40, see: 150, spiel: 50, garten: 25, brunnen: 50, sport: 110, wind: 60, halt: 70, radst: 60, bahn: 220, kino: 80, stern: 80, licht: 40, rad: 100, rat: 40, film: 140, schach: 45, eis: 160};
+const STBER = [['Gesundheit', ['klinik', 'praxis']], ['Sicherheit', ['feuer', 'spritz', 'bake']], ['Bildung', ['schule', 'bib', 'uni', 'dorfs', 'buch']], ['Einkaufen', ['markt', 'laden', 'baeck', 'cafe', 'kiosk', 'basar', 'postamt']], ['Grün und Energie', ['park', 'spiel', 'brunnen', 'sport', 'schach', 'eis', 'teich', 'see', 'wald', 'garten', 'wind', 'florist']], ['Unterwegs und Kultur', ['halt', 'bahn', 'radst', 'rat', 'film', 'kino', 'stern', 'licht', 'rad', 'teehaus', 'jazz', 'ballon']]];
 const STBI = STBER[2][1], STRUHE = 50; // ab dieser Zufriedenheit breitet sich der Populismus nicht weiter aus
 function stMood(p) { // p: Bauwerke, sonst die auf der Karte
   p = p || S.st.p; const e = p.reduce((s, q) => s + stEw(stIt(q[0]), stLv(q)), 0), n = stBed(e), druck = Math.min(1, e / 60);
@@ -11968,7 +12127,7 @@ const PAZ = [128, 159, 177, 140, 178, 190, 202]; // Höhe je Stufe, damit Kachel
 // Es steht in jeder Stadt genau einmal (Kennung rat, früher das Rathaus), kostet am Anfang nichts und lässt sich versetzen, aber nicht wegräumen.
 // Gesperrt wird nur Neues: Was schon steht oder im Bauhof liegt, bleibt, wie es ist. Wege, Fläche und Erfindungen hängen nicht davon ab
 const PAN = 7, PAF = {}; // so viele Stufen; ab welcher Stufe es ein Bauwerk gibt
-[['efh', 'park', 'wald', 'garten', 'buch', 'kiosk', 'spritz', 'praxis', 'halt', 'schule', 'licht'], ['reihe', 'teich', 'spiel', 'dorfs', 'baeck', 'cafe', 'schach', 'radst', 'uni'], ['alt', 'brunnen', 'markt', 'laden', 'feuer', 'kino'], ['hoch', 'sport', 'bib', 'wind', 'stern'], ['wg', 'eis', 'film', 'bahn', 'klinik'], ['see', 'rad']].forEach((l, i) => l.forEach(id => { PAF[id] = i + 1; }));
+[['efh', 'park', 'wald', 'garten', 'buch', 'kiosk', 'spritz', 'praxis', 'halt', 'schule', 'licht', 'teehaus', 'florist', 'postamt'], ['reihe', 'teich', 'spiel', 'dorfs', 'baeck', 'cafe', 'schach', 'radst', 'uni', 'basar'], ['alt', 'brunnen', 'markt', 'laden', 'feuer', 'kino', 'bake'], ['hoch', 'sport', 'bib', 'wind', 'stern', 'jazz'], ['wg', 'eis', 'film', 'bahn', 'klinik', 'ballon'], ['see', 'rad']].forEach((l, i) => l.forEach(id => { PAF[id] = i + 1; }));
 const PAB = [['efh', 'park', 'kiosk', 'spritz', 'praxis'], ['reihe', 'spiel', 'dorfs', 'baeck'], ['alt', 'markt', 'schule', 'feuer'], ['hoch', 'bib', 'wind', 'uni'], ['wg', 'film', 'bahn', 'klinik'], ['see', 'sport', 'brunnen', 'laden']]; // was für die nächste Stufe auf der Karte stehen muss
 const PAP = [100, 250, 500, 900, 1400, 2000], PAR = [40, 100, 240, 300, 380, 460, 550]; // was sie kostet; für so viele Einwohner reicht das Parlament je Stufe
 const paE = () => S.st.p.find(e => e[0] === 'rat'), paL = () => { const e = paE(); return e ? stLv(e) : stLag('rat')[0] || 0; }, paSt = () => paL() + 1; // Bauwerk, Ausbauten, Stufe
@@ -11977,14 +12136,14 @@ const paAb = id => PAF[id] || 1, paZu = id => paAb(id) > paSt() && stFrei(id) < 
 const paBis = (it, l) => (!PAF[it.id] ? 1 : it.id === 'hoch' ? [4, 4, 5, 5, 5, 6, 6, 6][l] || PAN : Math.min(PAN, PAF[it.id] + l + 1));
 const paMx = (it, s) => { let l = 0; while (l < stMx(it) && paBis(it, l) <= s) l++; return l; }; // so viele Ausbauten gehen auf Stufe s
 const paNeu = s => STI.filter(i => PAF[i.id] === s), paMehr = s => STI.filter(i => PAF[i.id] < s && paMx(i, s) > paMx(i, s - 1));
-const paFehlt = () => (PAB[paL()] || []).filter(id => !stCnt(id)), paGeht = () => paL() < PAN - 1 && !paFehlt().length && S.coins >= PAP[paL()];
+const paFehlt = () => (PAB[paL()] || []).filter(id => !stCnt(id)), paGeht = () => paL() < PAN - 1 && !paFehlt().length && stBalance() >= PAP[paL()];
 const stReich = (id, l) => (id === 'rat' ? PAR[l] : STREI[id] * (1 + l / 2)); // so viele Einwohner versorgt ein Bauwerk
 const PAUF = LI('<path d="M12 19V6M6 11.500 12 5.500l6 6"/>'), PAOK = LI('<path d="m5 12.500 4.500 4.500L19 7.500"/>'), PAWEI = LI('<path d="m9 5 7 7-7 7"/>');
 const paNam = l => listDe(l.map(i => (i.n ? i : STM[i]).n));
 const paWann = ids => ids.filter(paZu).map(id => ' ' + cap1(STM[id].a) + ' gibt es ab Parlament Stufe ' + paAb(id) + '.').join(''); // „Die Universität gibt es ab Parlament Stufe 2.“
 function paStand(z) { // in einem Satz: was bis zur nächsten Stufe fehlt
-  const l = paL(), f = paFehlt(), sh = PAP[l] - S.coins; z = z || 'Für Stufe ' + (l + 2); if (l >= PAN - 1) return 'Du kannst alles bauen und voll ausbauen.';
-  return f.length ? z + (f.length > 1 ? ' fehlen' : ' fehlt') + ' noch: ' + paNam(f) + '.' : sh > 0 ? z + ' steht alles, was du brauchst. ' + gsLack(sh) : z + ' ist alles da.';
+  const l = paL(), f = paFehlt(), sh = PAP[l] - stBalance(); z = z || 'Für Stufe ' + (l + 2); if (l >= PAN - 1) return 'Du kannst alles bauen und voll ausbauen.';
+  return f.length ? z + (f.length > 1 ? ' fehlen' : ' fehlt') + ' noch: ' + paNam(f) + '.' : sh > 0 ? z + ' steht alles, was du brauchst. ' + stLack(sh) : z + ' ist alles da.';
 }
 // --- Shop: graue Kachel mit Schloss, die Karte dazu, die Kachel des Parlaments selbst
 const paSort = l => l.slice().sort((a, b) => (paZu(a.id) ? paAb(a.id) : 0) - (paZu(b.id) ? paAb(b.id) : 0)); // Gesperrtes ans Ende, nach Stufen
@@ -11998,7 +12157,7 @@ function paSperre(box) { // Karte zu einer grauen Kachel
 }
 function paKarte(box, e, tl) { // Karte zum Parlament auf der Karte
   const l = stLv(e), voll = l >= PAN - 1, g = paGeht(); return box(STM.rat.n, stStern(STM.rat, l), (voll ? '' : '<b>Stufe ' + (l + 2) + ':</b> ' + STU.rat.t[l] + '. ') + paStand('Dafür'), tl,
-    '<button type="button" class="btn' + (g ? ' pri gsgo' : '') + '" data-act="c-parl">' + (voll ? 'Alle Stufen ansehen' : g ? '<span>Verbessern</span><i>' + COIN + tsd(PAP[l]) + '</i>' : 'Was fehlt noch?') + '</button>', voll ? '' : stVor(STM.rat, 0, l));
+    '<button type="button" class="btn' + (g ? ' pri gsgo' : '') + '" data-act="c-parl">' + (voll ? 'Alle Stufen ansehen' : g ? '<span>Verbessern</span><i>' + STDAY + tsd(PAP[l]) + '</i>' : 'Was fehlt noch?') + '</button>', voll ? '' : stVor(STM.rat, 0, l));
 }
 function paPin(skip) { // Pfeil über dem Parlament, sobald die nächste Stufe möglich ist
   const i = S.st.p.findIndex(e => e[0] === 'rat'), q = S.st.p[i]; if (ui.sb || ui.sg || !q || i === skip || i === ui.sp || !paGeht()) return ''; const X = (q[1] + 1) * 100, Y = (q[2] + 1) * 100, t = 'Parlament auf Stufe ' + (stLv(q) + 2) + ' verbessern';
@@ -12006,14 +12165,14 @@ function paPin(skip) { // Pfeil über dem Parlament, sobald die nächste Stufe m
 }
 // --- Fenster: jetzige und nächste Stufe, was dafür fehlt, was sie bringt, alle Stufen
 function paDlg() {
-  const it = STM.rat, l = paL(), voll = l >= PAN - 1, p = PAP[l], sh = p - S.coins, bild = (I, q) => stThumb(I.id, q);
-  const zeile = id => { const I = STM[id], da = stCnt(id); return da ? '<li class="da">' + PAOK + '<b>' + I.n + '</b><small>' + (I.pl ? 'stehen' : 'steht') + '</small></li>' : '<li><button type="button" data-act="c-parlb" data-it="' + id + '"><i></i><b>' + I.n + '</b><small>' + (stFrei(id) > 0 ? 'im Bauhof' : tsd(I.p) + ' Taler') + '</small>' + PAWEI + '</button></li>'; };
+  const it = STM.rat, l = paL(), voll = l >= PAN - 1, p = PAP[l], sh = p - stBalance(), bild = (I, q) => stThumb(I.id, q);
+  const zeile = id => { const I = STM[id], da = stCnt(id); return da ? '<li class="da">' + PAOK + '<b>' + I.n + '</b><small>' + (I.pl ? 'stehen' : 'steht') + '</small></li>' : '<li><button type="button" data-act="c-parlb" data-it="' + id + '"><i></i><b>' + I.n + '</b><small>' + (stFrei(id) > 0 ? 'im Bauhof' : tsd(I.p) + ' Freundschaftstaler') + '</small>' + PAWEI + '</button></li>'; };
   const mehr = s => { const m = paMehr(s), h = m.some(i => i.id === 'hoch'), n = m.length - (h ? 1 : 0); return n ? n + ' Gebäude lassen sich eine Stufe weiter verbessern' + (h ? ', das Hochhaus bis Ausbau ' + paMx(STM.hoch, s) : '') + '.' : ''; };
-  const alle = Array.from({length: PAN}, (_, i) => '<li' + (i === l ? ' class="hier"' : '') + '>' + bild(it, i) + '<div><b>Stufe ' + (i + 1) + (i === l ? ', da bist du' : '') + '</b><p>' + (paNeu(i + 1).length ? 'Neu: ' + paNam(paNeu(i + 1)) + '.' : 'Alles lässt sich bis zur letzten Stufe verbessern.') + '</p>' + (i ? '<small>Dafür nötig: ' + paNam([...PAB[i - 1], {n: tsd(PAP[i - 1]) + ' Taler'}]) + '</small>' : '<small>Steht von Anfang an in deiner Stadt</small>') + '</div></li>').join('');
+  const alle = Array.from({length: PAN}, (_, i) => '<li' + (i === l ? ' class="hier"' : '') + '>' + bild(it, i) + '<div><b>Stufe ' + (i + 1) + (i === l ? ', da bist du' : '') + '</b><p>' + (paNeu(i + 1).length ? 'Neu: ' + paNam(paNeu(i + 1)) + '.' : 'Alles lässt sich bis zur letzten Stufe verbessern.') + '</p>' + (i ? '<small>Dafür nötig: ' + paNam([...PAB[i - 1], {n: tsd(PAP[i - 1]) + ' Freundschaftstaler'}]) + '</small>' : '<small>Steht von Anfang an in deiner Stadt</small>') + '</div></li>').join('');
   dlg('<p class="kick">' + esc(S.st.n) + '</p><h2 id="dlg-h">Dein Parlament</h2><div class="pako' + (voll ? '' : ' zwei') + '"><div>' + (voll ? '<div class="stvor eins">' + bild(it, l) + '</div>' : stVor(it, 0, l)) + stStern(it, l) + '<p>' + (voll ? 'Höher geht es nicht. ' + paStand() : 'Seine Stufe bestimmt, was du bauen und wie weit du es verbessern kannst.') + '</p></div>' +
-    (voll ? '</div>' : '<div><h3 class="erh">Für Stufe ' + (l + 2) + ' brauchst du</h3><ul class="pal">' + PAB[l].map(zeile).join('') + '<li class="' + (sh > 0 ? 'ta' : 'ta da') + '">' + (sh > 0 ? '<i></i>' : PAOK) + '<b>' + tsd(p) + ' Taler</b><small>' + (sh > 0 ? tsd(sh) + ' fehlen noch' : 'du hast ' + tsd(S.coins)) + '</small></li></ul></div></div>' +
+    (voll ? '</div>' : '<div><h3 class="erh">Für Stufe ' + (l + 2) + ' brauchst du</h3><ul class="pal">' + PAB[l].map(zeile).join('') + '<li class="' + (sh > 0 ? 'ta' : 'ta da') + '">' + (sh > 0 ? '<i></i>' : PAOK) + '<b>' + tsd(p) + ' Freundschaftstaler</b><small>' + (sh > 0 ? tsd(sh) + ' fehlen noch' : 'du hast ' + tsd(stBalance())) + '</small></li></ul></div></div>' +
       '<h3 class="erh">Das bringt Stufe ' + (l + 2) + '</h3>' + (paNeu(l + 2).length ? '<ul class="pan">' + paNeu(l + 2).map(I => '<li>' + bild(I) + '<b>' + stShy(I.n) + '</b></li>').join('') + '</ul>' : '') + '<p>' + mehr(l + 2) + '</p>') +
-    '<details class="paal"><summary>Alle sieben Stufen</summary><ol>' + alle + '</ol></details><div class="dacts">' + (voll ? '' : '<button type="button" class="btn pri" data-act="c-parlk"' + (paGeht() ? '' : ' disabled') + '>Für ' + tsd(p) + ' Taler verbessern</button>') + '<button type="button" class="btn ' + (voll ? 'pri' : 'ghost') + '" data-act="close">Zur Stadt</button></div>');
+    '<details class="paal"><summary>Alle sieben Stufen</summary><ol>' + alle + '</ol></details><div class="dacts">' + (voll ? '' : '<button type="button" class="btn pri" data-act="c-parlk"' + (paGeht() ? '' : ' disabled') + '>Für ' + tsd(p) + ' Freundschaftstaler verbessern</button>') + '<button type="button" class="btn ' + (voll ? 'pri' : 'ghost') + '" data-act="close">Zur Stadt</button></div>');
   document.getElementById('dlg').scrollTop = 0; document.getElementById('toast').hidden = true; // die Meldung läge über dem Knopf zum Verbessern
 }
 function paBau(id) { closeDlg(); ui.sk = STM[id].g; ui.ntDay = false; stClear(); stTile(id); stHer(); } // aus der Liste gleich zur Vorschau auf der Karte
@@ -12029,10 +12188,340 @@ function paHol(id) { // Kachel im Shop zeigen: Im Vollbild geht er dafür auf, s
 }
 function paBesser() {
   const l = paL(), p = PAP[l], was = 'Parlament, Stufe ' + (l + 2), e = paE(); if (!paGeht()) { paDlg(); return; } closeDlg(); const vor = JSON.stringify(S.st);
-  if (e) e[5] = l + 1; else S.st.l = Object.assign({}, S.st.l, {rat: [l + 1]}); inPay(p); coinLog(-p, was); stClear(); if (e) { ui.sp = ui.snew = S.st.p.indexOf(e); ui.sup = ui.szf = 1; }
+  if (e) e[5] = l + 1; else S.st.l = Object.assign({}, S.st.l, {rat: [l + 1]}); stBook(-p, was); stClear(); if (e) { ui.sp = ui.snew = S.st.p.indexOf(e); ui.sup = ui.szf = 1; }
   const nach = JSON.stringify(S.st), N = paNeu(l + 2); save(); render(); inFoc('[data-act=c-parl]') || stFoc();
   toast('Dein Parlament hat jetzt Stufe ' + (l + 2) + ': ' + STU.rat.t[l] + '. ' + (N.length ? 'Neu im Shop: ' + (N.length > 4 ? listDe([...N.slice(0, 3).map(i => i.n), (N.length - 3) + ' weitere']) : paNam(N)) + '.' : 'Jetzt kannst du alles voll ausbauen.'), 'Rückgängig', () => {
-    if (JSON.stringify(S.st) !== nach) { setTimeout(() => toast('Das geht nicht mehr, inzwischen hat sich die Stadt verändert.'), 0); return; } S.st = JSON.parse(vor); stClear(); inPay(-p); inUnlog(-p, was); save(); render(); });
+    if (JSON.stringify(S.st) !== nach) { setTimeout(() => toast('Das geht nicht mehr, inzwischen hat sich die Stadt verändert.'), 0); return; } S.st = JSON.parse(vor); stClear(); stRefund(p, was); save(); render(); });
+}
+// Eigene Stadtkasse. Alte Einzelboni bleiben auf den bisherigen Konten.
+function normFriendMoney(o) {
+  const clean = n => Number.isSafeInteger(n) && n > 0 ? n : 0, w = o.friendMoney;
+  o.friendMoney = {day:clean(w?.day), night:clean(w?.night),
+    log:(Array.isArray(w?.log) ? w.log : []).filter(e => e && Number.isSafeInteger(e.n) &&
+      typeof e.w === 'string' && typeof e.d === 'string').slice(0,40)};
+}
+const stCurrency = it => it?.night ? 'Freundschafts-Nachttaler' : 'Freundschaftstaler';
+const stBalance = it => S.friendMoney[it?.night ? 'night' : 'day'];
+const stLack = (n,night) => 'Dir fehlen noch ' + tsd(n) + ' ' + stCurrency({night}) +
+  '. Mit einer gemeinsamen ' + (night ? 'Nachtserie' : 'Lernserie') + ' verdient ihr beide welche.';
+function stBook(n,w,night=false) {
+  const wallet = S.friendMoney, k = night ? 'night' : 'day';
+  if (!Number.isSafeInteger(n) || wallet[k]+n < 0) throw Error('Ungültiger Stadtbetrag');
+  wallet[k]+=n;
+  wallet.log.unshift({d:today(),w,n,night:!!night});
+  wallet.log.length=Math.min(40,wallet.log.length);
+  document.querySelectorAll('[data-stmoney]').forEach(el=>{el.textContent=tsd(stBalance({night:el.dataset.stmoney==='1'}));});
+}
+function stRefund(n,w,night=false) {
+  const wallet=S.friendMoney, i=wallet.log.findIndex(e=>e.n===-n && e.w===w && e.night===!!night);
+  if(i>=0)wallet.log.splice(i,1);
+  wallet[night?'night':'day']+=n;
+}
+function stToken(night) {
+  const edge=night?'#5031ac':'#087b75', fill=night?'#795ce2':'#11a897';
+  return '<svg class="coin" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="'+edge+'"/><circle cx="14" cy="13" r="11" fill="'+fill+'" stroke="'+(night?'#cfc4ff':'#8af5d9')+'" stroke-width="1.5"/>'+
+    (night?'<path fill="#ffe392" d="M16 3a5 5 0 0 0 6 6 5 5 0 0 1-6-6"/>':'')+
+    '<g fill="#fff"><circle cx="10" cy="10" r="3.1"/><circle cx="18" cy="12" r="2.6"/><path d="M4.6 18q.6-9 10.6-3-3 2-2 5H6Zm9 2q0-7.5 8-4 2 1 1 4Z"/></g></svg>';
+}
+const STDAY=stToken(false), STNIGHT=stToken(true);
+function stMoneyBar() {
+  return '<div class="bals st-wallet">'+[false,true].map(night=>'<button type="button" class="bal" data-act="c-wallet" title="Guthaben und Verlauf">'+
+    (night?STNIGHT:STDAY)+'<b data-stmoney="'+Number(night)+'">'+tsd(stBalance({night}))+'</b><span>'+stCurrency({night})+'</span></button>').join('')+'</div>';
+}
+function stWalletDialog() {
+  dlg('<p class="kick">Stadtkasse</p><h2 id="dlg-h">Deine Freundschaftstaler</h2>'+stMoneyBar()+
+    '<p>Gemeinsam lernen bringt euch beiden Freundschaftstaler. Legt ihr abends beide das Handy rechtzeitig weg, verdient ihr Freundschafts-Nachttaler für das Nachtleben. Dein Guthaben gilt nur für deine Stadt.</p>'+
+    '<ul class="st-ledger">'+S.friendMoney.log.map(e=>'<li>'+(e.night?STNIGHT:STDAY)+'<span>'+esc(e.w)+'<small>'+esc(e.d.split('-').reverse().join('.'))+'</small></span><b>'+(e.n>0?'+':'')+tsd(e.n)+'</b></li>').join('')+
+    '</ul><div class="dacts"><button class="btn pri" data-act="tonb">Zu Freunden</button><button class="btn ghost" data-act="close">Schließen</button></div>');
+}
+// Beitritte sind gerichtet. Eine Zusage gilt nur für die konkrete Anfrage.
+// Die Marken im Freunde-Dokument enthalten keine Namen oder fremden Konto-IDs.
+const STGUESTS=32;
+const stLimit = () => STNX + 2*(S.st.districts||0);
+const stGuests = () => (S.st.links||[]).filter(x=>x.type==='yes');
+const stResidents = () => stGuests().map(x=>(x.owner===AC.session?.uid && AC.session?.pics?.get(x.peer)) ||
+  {id:'user:'+x.peer,n:x.name,own:[],wall:'weiss',roof:'rot',vz:[],vp:[]});
+function stReadLinks(h,n) {
+  const validId = id => typeof id==='string' && /^[a-zA-Z0-9-]{1,128}$/.test(id);
+  const seen=new Set();
+  n.links=[];
+  for(const x of (Array.isArray(h.links)?h.links:[]).slice(0,128)){
+    if(!x || !validId(x.owner) || !validId(x.peer) || !['ask','yes','no'].includes(x.type) ||
+       !/^[a-f0-9]{32}$/.test(x.tag) || !/^[a-f0-9]{12}$/.test(x.id))continue;
+    const key=x.peer+(x.type==='ask'?'?':'!');
+    if(seen.has(key))continue;
+    seen.add(key);
+    n.links.push({owner:x.owner,peer:x.peer,type:x.type,id:x.id,tag:x.tag,name:stName(x.name)});
+  }
+  n.districts=Math.max(0,Math.min(STGUESTS,Math.floor(+h.districts||0)));
+}
+const stLink = (peer,ask) => S.st.links.find(x=>x.owner===AC.session?.uid && x.peer===peer && (x.type==='ask')===ask);
+function stWire() {
+  return S.st.links.filter(x=>x.owner===AC.session?.uid).map(x=>[x.tag,x.id,x.type]);
+}
+function stIncoming(nb) {
+  return nb?.town?.ask && stLink(nb.peer,false)?.id!==nb.town.ask;
+}
+function stPending() {
+  const s=AC.session;
+  return s?.pics && acCurrent(s)?[...s.pics.values()].filter(nb=>stIncoming(nb) && confirmedPeer(s,nb.peer)):[];
+}
+function stBanner() {
+  const list=stPending();
+  return list.length?'<aside class="fr-inbox"><div>'+list.map(nb=>'<p><b>'+esc(nb.n)+'</b> möchte deiner Stadt beitreten.</p>').join('')+
+    '</div><button class="btn" data-act="fr-city-show">Anfrage ansehen</button></aside>':'';
+}
+function stFriendRow(nb) {
+  if(!nb?.town || !confirmedPeer(AC.session,nb.peer))return '';
+  const mine=stLink(nb.peer,true), guest=stLink(nb.peer,false)?.type==='yes';
+  const reply=mine && mine.id===nb.town.reply ? nb.town.type : '';
+  const btn=(act,t,pri=false)=>'<button type="button" class="btn '+(pri?'pri':'ghost')+'" data-act="fr-city-'+act+'" data-peer="'+esc(nb.peer)+'">'+t+'</button>';
+  const outgoing=reply==='yes'?'<b>Du bist Mitglied ✓</b>'+btn('visit','Stadt ansehen',true)+btn('cancel','Austreten'):
+    mine && !reply?'<span>Beitritt angefragt</span>'+btn('cancel','Zurückziehen'):
+    (reply==='no'?'<span>Anfrage abgelehnt</span>':'')+btn('ask','Stadtbeitritt anfragen');
+  const incoming=stIncoming(nb)?'<div class="st-ask"><b>'+esc(nb.n)+' möchte in deine Stadt ziehen</b><small>Bei Zusage bekommt das Grundstück Platz am Rand. Bestätigte Freunde können den Stadtplan ohne Mitgliedernamen empfangen.</small>'+btn('yes','Annehmen',true)+btn('no','Ablehnen')+'</div>':
+    guest?'<div class="st-ask"><b>In deiner Stadt</b>'+btn('home','Zum Grundstück')+btn('remove','Ausziehen lassen')+'</div>':'';
+  return '<section class="st-friend">'+incoming+'<div><b>Stadt von '+esc(nb.n)+'</b>'+outgoing+'</div></section>';
+}
+// Der neue Streifen liegt rechts und unten. So passen auch bei voller Karte
+// zwei zusammenhängende Reihen für das Grundstück neben die alte Zufahrt.
+function stSettle(peer) {
+  stMass();stGift();stClear();ui.sc=null;ui.sxy=null;stSim=[];
+  const id='nb:user:'+peer, it=stIt(id);
+  if(S.st.p.some(e=>e[0]===id))return;
+  const old=STN, y=STAUS;
+  if(stGuests().length <= S.st.districts){
+    const q=stPlatz(it,old-1,y-1,S.st.t,stOcc(S.st.p));
+    if(q){S.st.p.push([id,q.x,q.y,q.r,0]);return;}
+  }
+  if(S.st.districts>=STGUESTS)throw Error('full');
+  const road=stRd(stAt(old-1,y));
+  S.st.districts++;S.st.z=old+2;
+  S.st.p.push([id,old,y-2,0,0]);
+  if(road==='s'||road==='f'){
+    for(const k of [old+','+y,old+','+(y+1),(old+1)+','+(y+1)])S.st.t[k]='s';
+    S.st.own.s=stOwn('s')+3;
+  }
+  stMass();
+}
+function stForget(peer,all=false) {
+  const links=S.st.links;
+  S.st.links=links.filter(x=>x.peer!==peer || (!all && x.type==='ask'));
+  if(links.length===S.st.links.length)return false;
+  const pos=S.st.p.findIndex(e=>e[0]==='nb:user:'+peer);
+  if(pos>=0){S.st.p.splice(pos,1);stClear();stSim=[];}
+  return true;
+}
+function stCheckPeers(s,field) {
+  (s.cityReady ||= new Set()).add(field);
+  if(s.cityReady.size<2 || AC.conflict || s.friendError)return;
+  let changed=false;
+  for(const x of S.st.links){
+    if(x.owner!==s.uid || !confirmedPeer(s,x.peer))changed=stForget(x.peer,true)||changed;
+  }
+  if(changed){save();if(stNow())render();}
+}
+async function stReceive(s,nb,raw) {
+  const tag=await pokeTag(nb.peer,s.uid,'town','v1');
+  if(!confirmedPeer(s,nb.peer)||s.pics.get(nb.peer)!==nb)return;
+  const state={};
+  for(const row of (Array.isArray(raw.town)?raw.town:[]).slice(0,128)){
+    if(!Array.isArray(row)||row[0]!==tag||typeof row[1]!=='string'||!/^[a-f0-9]{12}$/.test(row[1]))continue;
+    if(row[2]==='ask')state.ask=row[1];
+    if(['yes','no'].includes(row[2])){state.reply=row[1];state.type=row[2];}
+  }
+  const prev=nb.town;
+  nb.town=state;
+  const answer=stLink(nb.peer,false), mine=stLink(nb.peer,true);
+  if(!AC.conflict && answer && answer.id!==state.ask && stForget(nb.peer))save();
+  if(state.type==='yes' && mine?.id===state.reply) {
+    nb.town.plan=raw.plan;
+    if(nb.liveUpdate && prev?.reply!==state.reply)friendFlash(s,'friends','Willkommen in der Stadt!',nb.n+' hat deinen Beitritt bestätigt.');
+  }
+  if(stNow() && answer?.type==='yes')render();
+  friendPaint(s);
+}
+async function stFriendAction(s,b,act) {
+  if(act==='show'){
+    closeDlg();goHaus();ui.hv='nb';render();
+    document.querySelector('.st-ask [data-act="fr-city-yes"]')?.focus();return;
+  }
+  const peer=b.dataset.peer,nb=s.pics.get(peer);
+  if(!confirmedPeer(s,peer)||!nb?.town)return;
+  if(act==='visit'){
+    if(nb.town.type==='yes' && nb.town.reply===stLink(peer,true)?.id)stVisit(nb);
+    return;
+  }
+  if(act==='home'){
+    stGo();ui.sp=S.st.p.findIndex(e=>e[0]==='nb:user:'+peer);ui.szf=1;render();return;
+  }
+  if(!s.handle || AC.conflict || !navigator.onLine)return toast('Bitte prüfe deine Verbindung und Kontosynchronisierung.');
+  const tag=await pokeTag(s.uid,peer,'town','v1');
+  if(!confirmedPeer(s,peer)||s.pics.get(peer)!==nb||AC.conflict)return;
+  const mine=stLink(peer,true);
+  const row={peer,owner:s.uid,name:nb.n,tag,type:act};
+  let message='';
+  if(act==='ask'||act==='cancel'){
+    if(act==='ask' && !mine && S.st.links.length>=96)return toast('Ziehe zuerst eine offene Stadtanfrage zurück.');
+    if(act==='ask' && mine && !(nb.town.type==='no' && nb.town.reply===mine.id))return;
+    if(act==='cancel' && !mine)return;
+    if(act==='cancel' && nb.town.type==='yes' && !confirm('Die Stadt von '+nb.n+' verlassen?'))return;
+    S.st.links=S.st.links.filter(x=>x!==mine);
+    if(act==='ask'){
+      row.id=Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>v.toString(16).padStart(2,'0')).join('');
+      S.st.links.push(row);message='Beitritt angefragt';
+    }else message=nb.town.type==='yes'?'Stadt verlassen':'Anfrage zurückgezogen';
+  } else if(act==='yes'||act==='no'){
+    if(!stIncoming(nb))return;
+    if(S.st.links.length>=128)return toast('Es gibt zu viele offene Stadtanfragen.');
+    if(act==='yes' && stGuests().length>=STGUESTS)return toast('Alle Wohnplätze sind belegt.');
+    row.id=nb.town.ask;
+    S.st.links.push(row);
+    if(act==='yes'){
+      try{stSettle(peer);stSync();}catch(e){S.st.links.pop();if(e.message==='full')return toast('Bitte zuerst zwei mal zwei Felder freimachen.');throw e;}
+      message='Eingezogen · '+STN+' × '+STN+' Felder';
+    }else message='Anfrage abgelehnt';
+  } else if(act==='remove' && stLink(peer,false)?.type==='yes'){
+    if(!confirm(nb.n+' aus deiner Stadt entfernen? Die Fläche bleibt erhalten.'))return;
+    stLink(peer,false).type='no';stSync();message='Aus der Stadt entfernt';
+  } else return;
+  save();render();
+  const ok=await acFlush(s);
+  if(!acCurrent(s))return;
+  const posted=ok && await friendPublish(s);
+  if(!acCurrent(s))return;
+  if(!posted)return toast('Änderung noch nicht bestätigt. Bitte Synchronisierung prüfen.');
+  if(act==='ask'||act==='yes')friendFlash(s,'friends',message,nb.n);
+  else toast(message+'.');
+}
+// Ein Stadtplan ohne Kontonamen, Inventar, Guthaben oder fremde Grundstücksdaten.
+// Andere Mitglieder werden beim Besuch durch neutrale Häuser dargestellt.
+function stShare(plot) {
+  const town=stWire();
+  if(!town.length)return JSON.stringify(plot);
+  const post={...plot,town};
+  if(town.some(x=>x[2]==='yes')){
+    const plan={z:S.st.z||STN0,p:[],t:[]}, houses=[];
+    for(const e of S.st.p){
+      const it=stIt(e[0]);
+      if(it.nb){
+        const link=stGuests().find(x=>'user:'+x.peer===it.nb);
+        if(link)plan.p.push(['guest',e[1],e[2],e[3],link.id]);
+      }else if(it.hof)plan.p.push(e);
+      else houses.push(e);
+    }
+    const room=19800-JSON.stringify(post).length-JSON.stringify(plan).length;
+    if(room>0){
+      const roads=Object.entries(S.st.t).map(([k,v])=>{
+        const [x,y]=k.split(',').map(Number);
+        return (y*plan.z+x)*8+STCOD.indexOf(v);
+      });
+      // Auch bei sehr großen Städten bleibt Platz für Anfragen und Antworten.
+      let left=room;
+      for(const e of houses.slice(0,320)){
+        left-=JSON.stringify(e).length+1;
+        if(left<0)break;
+        plan.p.push(e);
+      }
+      plan.t=roads.slice(0,Math.max(0,Math.min(1500,Math.floor(left/6))));
+      plan.partial=plan.p.length<S.st.p.length || plan.t.length<roads.length;
+      post.plan=plan;
+    }
+  }
+  return JSON.stringify(post);
+}
+function stVisit(nb) {
+  const plan=nb.town.plan;
+  if(!plan || !Array.isArray(plan.p) || !Array.isArray(plan.t) || !Number.isInteger(plan.z) ||
+    plan.z<STN0 || plan.z>STNX+2*STGUESTS || plan.z%2)return toast('Der Stadtplan ist gerade nicht verfügbar.');
+  const saved=[S.st,STN,STAUS,STMAX,STTMAX,STO,STV], st={p:[],t:{},z:plan.z}, q=stQ0(gsK(),gsSea());
+  let svg='',marker='';
+  try{
+    S.st=st;stGr(plan.z);
+    const occ={}, plots=new Map();
+    for(const row of plan.p.slice(0,353)){
+      if(!Array.isArray(row)||typeof row[0]!=='string')continue;
+      const [id,x,y,r,c,l=0]=row, guest=id==='guest', it=guest?STHOF:stIt(id);
+      if(typeof id!=='string'||!it||it.nb||it.t||![x,y,r,l].every(Number.isInteger)||
+         r<0 || r>=(it.ro||2) || l<0 || l>stMx(it) || !stPasst(it,x,y,r,st.t,occ))continue;
+      const e=[it.id,x,y,r,!guest && it.c && Number.isInteger(c) && STC[it.c][c]?c:0,l];
+      st.p.push(e);stFelder(it,x,y,r).forEach(k=>{occ[k]=1;});
+      if(it.hof){
+        const me=guest && c===nb.town.reply;
+        plots.set(e,me?stMein():guest?{own:{},wall:'weiss',roof:'rot',vz:[],vp:[]}:
+          {own:Object.fromEntries(nb.own.map(k=>[k,1])),wall:nb.wall,roof:nb.roof,vz:nb.vz,vp:nb.vp});
+        if(me)marker='<g transform="translate('+sP(100*x+100,100*y+100,114)+')"><path d="M-5 -2L0 5 5 -2" fill="#087b75"/><rect x="-15" y="-17" width="30" height="16" rx="8" fill="#087b75"/><text fill="white" text-anchor="middle" y="-5" font-size="11" font-weight="700">Du</text></g>';
+      }
+    }
+    for(const v of plan.t.slice(0,1500)){
+      if(!Number.isInteger(v)||v<0||v>=8*STN*STN||!STCOD[v%8])continue;
+      const k=(Math.floor(v/8)%STN)+','+Math.floor(v/8/STN);
+      if(!occ[k])st.t[k]=STCOD[v%8];
+    }
+    stMass();
+    const art=st.p.sort((a,b)=>a[1]+a[2]-b[1]-b[2]).map(e=>'<g transform="'+stTf(stIt(e[0]),e[1],e[2],e[3])+'">'+
+      stDraw(e[0],q,e[3],e[4],plots.get(e),e[5])+'</g>').join('');
+    svg='<svg style="background:'+gsTint(q.c.g2,q.k)+'" '+stVB()+' role="img" aria-label="Stadtplan mit deinem Grundstück">'+stDefs()+'<g transform="translate('+STO.join(' ')+')">'+
+      stBoden(q)+stNetz(q).join('')+art+stFlights()+marker+'</g></svg>';
+  }finally{[S.st,STN,STAUS,STMAX,STTMAX,STO,STV]=saved;}
+  dlg('<p class="kick">Stadtbesuch · '+plan.z+' × '+plan.z+' Felder</p><h2 id="dlg-h">Stadt von '+esc(nb.n)+'</h2>'+
+    '<div class="st-visit">'+svg+'</div><p class="small mute">Dein Grundstück ist mit „Du“ markiert. '+(plan.partial?'Die Vorschau zeigt einen Teil der Stadt. ':'')+
+    'Bauen und Versetzen übernimmt '+esc(nb.n)+'.</p><div class="dacts"><button class="btn" data-act="c-visit-zoom" aria-pressed="false">Vergrößern</button><button class="btn pri" data-act="close">Schließen</button></div>');
+}
+// Zeichnungen im ursprünglichen Maßstab zentriert auf einem Feld.
+function stMiniTech(it,K,r) {
+  const scale=it.scale, x=50-it.artW*50*scale, y=50-it.artH*50*scale;
+  const T=tkK(K);
+  let detail='';
+  if(it.id==='t12'&&!K.W){
+    for(let i=0;i<6;i++)detail+=T.o(29+i*8,50,45,'<circle class="st-mist" style="animation-delay:-'+i*.27+'s" r="1.5" fill="#ffffff"/>');
+  }
+  if(it.id==='t13')detail='<g class="st-locker">'+K.L(51,60,58.8,15,25,'rgb(255,200,76)')+'</g>';
+  if(it.id==='t34'||it.id==='t42')detail='<g class="st-scan">'+T.ri(50,50,16,30,TKC.c,1.3)+'</g>';
+  if(it.id==='t21'||it.id==='t35'||it.id==='t51'){
+    for(let i=0;i<3;i++)detail+=T.o(it.artW*50,it.artH*50,24,'<g class="st-scan" style="animation-delay:-'+i*.78+'s">'+gL('M-3 -2 0 -5 3 -2',TKC.g,1.4)+'</g>');
+  }
+  return '<g transform="translate('+sP(x,y)+') scale('+scale+')">'+STD[it.id](K,'',r)+detail+'</g>';
+}
+// Routen hängen an den Koordinaten der wirklich platzierten Gebäude.
+// Hinflug mit Nutzlast, Übergabe, Rückflug ohne Paket. Kein zusätzlicher Timer.
+function stFlights(skip=-1) {
+  if(gsCalm())return '';
+  const sites=S.st.p.filter((e,i)=>i!==skip), ports=sites.filter(e=>e[0]==='t31');
+  if(!ports.length)return '';
+  const targets=sites.filter(e=>stIt(e[0]).hof || ['wohnen','stadt','nacht'].includes(stIt(e[0]).g));
+  const point=e=>{
+    const it=stIt(e[0]),[w,h]=stWh(it,e[3]),x=(e[1]+w/2)*100,y=(e[2]+h/2)*100;
+    return [stX(x,y),stY(x,y)];
+  };
+  const routes=[];
+  for(const port of ports.slice(0,6)){
+    const [x,y]=point(port),base=y-19;
+    const distance=e=>{const [a,b]=point(e);return Math.hypot(a-x,b-y);};
+    const sorted=targets.slice().sort((a,b)=>distance(a)-distance(b));
+    const stops=[...sorted.filter(e=>['postamt','klinik','bib'].includes(e[0])),...sorted.filter(e=>stIt(e[0]).hof),...sorted];
+    const unique=[...new Set(stops)].slice(0,4);
+    if(!unique.length)continue;
+    for(let i=0;i<unique.length;i++){
+      const e=unique[i],[a,b]=point(e),roof=b-Math.max(13,stZ(e[0],stLv(e))*.31);
+      const duration=unique.length*10, offset=-((unique.length-i)*10+ports.indexOf(port)*1.3);
+      const skyline=Math.max(-74,Math.min(base,roof)-36);
+      const cycle=' dur="'+duration+'s" begin="'+offset+'s" repeatCount="indefinite"';
+      const keys=times=>times.map(t=>t/duration).join(';')+';1';
+      const dx=gn(a-x),dy=gn(roof-base),high=gn(skyline-base);
+      const fly='<animateTransform attributeName="transform" type="translate"'+cycle+
+        ' keyTimes="'+keys([0,.9,1.5,3.8,4.6,5.6,6.6,8.6,9.5])+'" values="0 0;0 '+high+';'+dx*.08+' '+high+';'+dx+' '+high+';'+dx+' '+dy+';'+dx+' '+dy+';'+dx+' '+high+';0 '+high+';0 0;0 0"/>';
+      const show=(start,end)=>'<animate attributeName="opacity" calcMode="discrete"'+cycle+' keyTimes="'+keys([0,start,end])+'" values="0;1;0;0"/>';
+      const parcel=gP('M-4 4 0 2 4 4 4 9 0 11 -4 9Z','#cf7835')+gP('M-4 4 0 6 4 4 0 2Z','#ffcb76')+gL('M-2 3 2 5V10','#fff0b0',1.25);
+      const body=gL('M-7 -2 7 1M-7 1 7 -2','#30435a',1.6)+gR(-4,-2.5,8,5,'#fff9ed',' rx="2.2" stroke="#324960" stroke-width=".7"')+
+        gC(0,.1,1.2,i%2?'#ff7b32':'#06b5b4')+[-7,7].map(xx=>gL('M'+xx+' 0v-3','#253955',1)+
+          '<g class="st-blade">'+gE(xx,-3,4,1.1,'#c7eafa',' stroke="#33546e" stroke-width=".5"')+'</g>').join('');
+      routes.push('<g transform="translate('+gn(x)+' '+gn(base)+')"><g class="st-route" opacity="0">'+fly+show(.01,9.6)+
+        '<g>'+show(.01,5)+parcel+'</g>'+body+'</g></g><g transform="translate('+gn(a)+' '+gn(roof)+')" opacity="0">'+
+        show(5,7.8)+parcel+gL('M-3 -2 0 1 5 -5','rgb(99,255,164)',2)+'</g>');
+    }
+  }
+  return routes.join('');
 }
 // --- Stände bis v72 umstellen: Die Kirche gibt es nicht mehr, sie wird mit allen Ausbauten zurückgezahlt. Aus dem besten Rathaus wird das Parlament,
 // es bringt gleich eine höhere Stufe mit (3, voll ausgebaut 4), damit niemand etwas verliert. Weitere Rathäuser werden auch zurückgezahlt
@@ -12052,21 +12541,21 @@ function paNews(u) { // einmal beim ersten Besuch danach, für alle, die schon e
   dlg('<p class="kick">Neu in ' + esc(S.st.n) + '</p><h2 id="dlg-h">' + (u.r ? 'Aus dem Rathaus wird das Parlament' : 'Deine Stadt hat ein Parlament') + '</h2><div class="stvor eins">' + stThumb('rat', paL()) + '</div>' + stStern(STM.rat, paL()) + '<p>Seine Stufe bestimmt ab jetzt, was du bauen und wie weit du es verbessern kannst. Stehen die richtigen Gebäude, baust du es aus, bis Stufe 7.</p><ul class="eriu"><li>Was schon steht, bleibt, wie es ist.</li>' +
     (u.k ? '<li>' + (u.a > 1 ? 'Kirchen gibt es nicht mehr' : 'Die Kirche gibt es nicht mehr') + ', dafür hast du <b>' + tsd(u.k) + ' Taler</b> zurückbekommen.</li>' : '') + (u.z ? '<li>Ein Parlament genügt: Für weitere Rathäuser hast du <b>' + tsd(u.z) + ' Taler</b> zurückbekommen.</li>' : '') + '</ul><div class="dacts"><button type="button" class="btn pri" data-act="c-parl">Parlament ansehen</button><button type="button" class="btn ghost" data-act="close">Zur Stadt</button></div>');
 }
-// --- Mehr Fläche: jeder Kauf legt rundherum einen Streifen Felder an, bis die Karte achtmal so groß ist wie am Anfang
+// --- Mehr Fläche: jeder Kauf legt rundherum einen Streifen Felder an, bis zur aktuellen Ausbaugrenze
 const stLandN = () => (STN + 2) * (STN + 2) - STN * STN, stLandP = () => Math.round(stLandN() * 2 / 5) * 5;
 const stLandBild = () => { const a = 96 * STN / (STN + 2), o = (96 - a) / 2 + 2; return '<svg viewBox="0 0 100 100" focusable="false"><g transform="translate(50 2) scale(.7 .42) rotate(45)"><rect width="96" height="96" rx="3" fill="#cfe8bf" stroke="#1c9a50" stroke-width="3" stroke-dasharray="7 5"/><rect x="' + gn(o + 6) + '" y="' + gn(o + 6) + '" width="' + gn(a - 16) + '" height="' + gn(a - 16) + '" rx="2" fill="#8fc672"/></g><path d="M50 26v36M32 44h36" stroke="#157a3f" stroke-width="8" stroke-linecap="round"/></svg>'; };
-const stLandK = () => { const da = STN < STNX, p = stLandP(), sh = p > S.coins; return '<button type="button" class="gstile ' + (da ? sh ? 'is-short' : 'is-can' : 'is-own') + '" data-act="c-land" data-it="land"><span class="gsth" aria-hidden="true">' + stLandBild() + '</span><b>Mehr Fläche</b><span class="gst' + (da ? sh ? ' short' : ' can' : '') + '">' + (da ? COIN + tsd(p) + '<span class="vh"> Taler</span>' : 'alles gekauft') + '</span></button>'; };
+const stLandK = () => { const da = STN < stLimit(), p = stLandP(), sh = p > stBalance(); return '<button type="button" class="gstile ' + (da ? sh ? 'is-short' : 'is-can' : 'is-own') + '" data-act="c-land" data-it="land"><span class="gsth" aria-hidden="true">' + stLandBild() + '</span><b>Mehr Fläche</b><span class="gst' + (da ? sh ? ' short' : ' can' : '') + '">' + (da ? STDAY + tsd(p) + '<span class="vh"> Freundschaftstaler</span>' : 'alles gekauft') + '</span></button>'; };
 function stLandDlg() {
-  const m = STN + 2, p = stLandP(), sh = p - S.coins, x = v => tsd(Math.round(v * v / STN0 / STN0 * 10) / 10);
-  if (STN >= STNX) { dlg('<p class="kick">' + esc(S.st.n) + '</p><h2 id="dlg-h">Mehr geht nicht</h2><p>Deine Stadt hat ' + STN + ' mal ' + STN + ' Felder. Das ist achtmal so viel wie am Anfang.</p><div class="dacts"><button type="button" class="btn pri" data-act="close">Zur Stadt</button></div>'); return; }
-  dlg('<p class="kick">' + esc(S.st.n) + '</p><h2 id="dlg-h">Mehr Fläche kaufen</h2><p>Rund um die Stadt kommen <b>' + stLandN() + ' Felder</b> dazu. Aus ' + STN + ' mal ' + STN + ' werden ' + m + ' mal ' + m + ' Felder, das ist ' + x(m) + '-mal so viel wie am Anfang.</p><p class="mute small">Du kannst so oft kaufen, bis die Stadt achtmal so groß ist. Was schon steht, bleibt an seinem Platz.' + (sh > 0 ? ' <b>Dir fehlen noch ' + tsd(sh) + ' Taler.</b>' : '') + '</p><div class="dacts"><button type="button" class="btn pri" data-act="c-landk"' + (sh > 0 ? ' disabled' : '') + '>Für ' + tsd(p) + ' Taler kaufen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>');
+  const m = STN + 2, p = stLandP(), sh = p - stBalance(), x = v => tsd(Math.round(v * v / STN0 / STN0 * 10) / 10);
+  if (STN >= stLimit()) { dlg('<p class="kick">' + esc(S.st.n) + '</p><h2 id="dlg-h">Mehr geht nicht</h2><p>Deine Stadt hat ' + STN + ' mal ' + STN + ' Felder. Das ist die aktuelle Grenze. Bei einem neuen Mitglied wächst sie mit.</p><div class="dacts"><button type="button" class="btn pri" data-act="close">Zur Stadt</button></div>'); return; }
+  dlg('<p class="kick">' + esc(S.st.n) + '</p><h2 id="dlg-h">Mehr Fläche kaufen</h2><p>Rund um die Stadt kommen <b>' + stLandN() + ' Felder</b> dazu. Aus ' + STN + ' mal ' + STN + ' werden ' + m + ' mal ' + m + ' Felder, das ist ' + x(m) + '-mal so viel wie am Anfang.</p><p class="mute small">Du kannst bis auf ' + stLimit() + ' × ' + stLimit() + ' Felder ausbauen. Was schon steht, bleibt an seinem Platz.' + (sh > 0 ? ' <b>Dir fehlen noch ' + tsd(sh) + ' Freundschaftstaler.</b>' : '') + '</p><div class="dacts"><button type="button" class="btn pri" data-act="c-landk"' + (sh > 0 ? ' disabled' : '') + '>Für ' + tsd(p) + ' Freundschaftstaler kaufen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>');
 }
 function stLand() {
-  const p = stLandP(); closeDlg(); if (STN >= STNX || S.coins < p) return; const vor = JSON.stringify(S.st), tor = stRd(stAt(STN - 1, STAUS)), was = 'Mehr Fläche, ' + (STN + 2) + ' mal ' + (STN + 2); stClear(); ui.sc = null; ui.sck = 0; stSim = [];
+  const p = stLandP(); closeDlg(); if (STN >= stLimit() || stBalance() < p) return; const vor = JSON.stringify(S.st), tor = stRd(stAt(STN - 1, STAUS)), was = 'Mehr Fläche, ' + (STN + 2) + ' mal ' + (STN + 2); stClear(); ui.sc = null; ui.sck = 0; stSim = [];
   const t = {}; Object.entries(S.st.t).forEach(([k, c]) => { const [x, y] = k.split(',').map(Number); t[(x + 1) + ',' + (y + 1)] = c; }); S.st.t = t; S.st.p.forEach(e => { e[1]++; e[2]++; }); S.st.z = STN + 2; stMass();
   if (tor === 's' || tor === 'f') { S.st.t[(STN - 1) + ',' + STAUS] = 's'; S.st.own.s = stOwn('s') + 1; } // die Landstraße schließt wieder an
-  S.coins -= p; coinLog(-p, was); ui.sxy = null; const nach = JSON.stringify(S.st); save(); render(); inFoc('[data-act=c-land]');
-  toast('Deine Stadt hat jetzt ' + STN + ' mal ' + STN + ' Felder.', 'Rückgängig', () => { if (JSON.stringify(S.st) !== nach) { toast('Inzwischen hat sich die Stadt verändert.'); return; } S.st = JSON.parse(vor); stMass(); stClear(); stSim = []; ui.sxy = null; S.coins += p; inUnlog(-p, was); save(); render(); });
+  stBook(-p, was); ui.sxy = null; const nach = JSON.stringify(S.st); save(); render(); inFoc('[data-act=c-land]');
+  toast('Deine Stadt hat jetzt ' + STN + ' mal ' + STN + ' Felder.', 'Rückgängig', () => { if (JSON.stringify(S.st) !== nach) { toast('Inzwischen hat sich die Stadt verändert.'); return; } S.st = JSON.parse(vor); stMass(); stClear(); stSim = []; ui.sxy = null; stRefund(p, was); save(); render(); });
 }
 // --- Stand: S.st = {v 2, n Ortsname, t Wege je Feld ('x,y' zu s Straße, f Fahrradstraße, w Fußweg, k Kanal, ks kf kw Brücke über den Kanal),
 // p Bauwerke [Kennung, x, y, Drehung, Farbe, Ausbau], l Ausbau der Stücke im Bauhof, own gekaufte Stücke je Kennung, g Startgeschenk verteilt, z Felder je Seite, pop {v Populismus 0 bis 100, d Tag}, pa 1 Parlament eingeführt, nu was es dazu einmal zu melden gibt}. Was nicht auf der Karte steht, liegt im Bauhof.
@@ -12082,7 +12571,7 @@ const stMx = it => (STU[it.id] ? STU[it.id].t.length : 0); // so oft lässt es s
 const stRd = c => (c && c !== 'k' ? c.slice(-1) : ''), stKa = c => !!c && c[0] === 'k', stAt = (x, y) => S.st.t[x + ',' + y] || '';
 const stWh = (it, r) => (r & 1 ? [it.h, it.w] : [it.w, it.h]), stOwn = id => S.st.own[id] || 0;
 const stCnt = id => (STWEG.includes(id) ? Object.values(S.st.t).filter(c => c.includes(id)).length : S.st.p.filter(e => e[0] === id).length), stFrei = id => stOwn(id) - stCnt(id);
-const stNb = id => S.nbs.find(n => n.id === id), stName = o => String(o == null ? '' : o).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24);
+const stNb = id => stResidents().find(n => n.id === id), stName = o => String(o == null ? '' : o).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24);
 const stFelder = (it, x, y, r) => { const [w, h] = stWh(it, r), l = []; for (let i = 0; i < w; i++) for (let k = 0; k < h; k++) l.push((x + i) + ',' + (y + k)); return l; };
 const stDrin = (it, x, y, r) => { const [w, h] = stWh(it, r); return x >= 0 && y >= 0 && x + w <= STN && y + h <= STN; };
 function stOcc(p, skip) { const m = {}; p.forEach((e, i) => { if (i !== skip) stFelder(stIt(e[0]), e[1], e[2], e[3]).forEach(k => { m[k] = i + 1; }); }); return m; }
@@ -12094,14 +12583,16 @@ function stPlatz(it, cx, cy, t, occ) {
   return b;
 }
 function normSt(o) {
+  normFriendMoney(o);
   const ob = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), hop = (q, k) => Object.prototype.hasOwnProperty.call(q, k), h = paWandel(o, ob(o.st)), n = {v: 2, n: stName(typeof h.n === 'string' ? h.n : '') || STNAME, t: {}, p: [], own: {}, g: h.g ? 1 : 0, pa: 1}, c = {}, occ = {}, lg = {}, alt = h.v !== 2, lz = (v, id) => { v = Math.max(0, Math.floor(+v || 0)); return id === 'hoch' ? Math.min(10, alt ? Math.min(2, v) * 2 : v) : Math.min(id === 'rat' ? PAN - 1 : 2, v); }, zz = Math.floor(+h.z || 0); // bis v39 hatte das Hochhaus nur zwei Ausbauten
-  if (zz > STN0) n.z = Math.min(STNX, zz - zz % 2); stGr(n.z);
+  stReadLinks(h,n);
+  if (zz > STN0) n.z = Math.min(STNX + 2*n.districts, zz - zz % 2); stGr(n.z);
   Object.entries(ob(h.own)).forEach(([k, v]) => { const z = Math.min(STWEG.includes(k) ? STTMAX : STMAX, Math.floor(+v || 0)); if (hop(STM, k) && z > 0) n.own[k] = z; }); n.own.rat = 1;
   const nim = (k, m) => { c[k] = (c[k] || 0) + 1; if (c[k] <= m) return true; c[k]--; return false; };
   Object.entries(ob(h.t)).forEach(([k, v]) => { const m = /^(\d{1,2}),(\d{1,2})$/.exec(k); if (!m || String(+m[1]) !== m[1] || String(+m[2]) !== m[2] || +m[1] >= STN || +m[2] >= STN || !STCOD.includes(v)) return; const w = [...v].filter(q => nim(q, n.own[q] || 0)).join(''); if (w) n.t[k] = w; });
   const ein = e => { const z = n.p.length; ein1(e); if (n.p.length === z && Array.isArray(e) && typeof e[0] === 'string' && hop(STM, e[0]) && !STM[e[0]].t && lz(e[5], e[0])) (lg[e[0]] = lg[e[0]] || []).push(lz(e[5], e[0])); };
-  const ein1 = e => { if (!Array.isArray(e) || typeof e[0] !== 'string') return; const it = stIt(e[0]); if (!it || it.t || (it.nb && !(o.nbs || []).some(q => q.id === it.nb))) return; const x = Math.floor(+e[1]), y = Math.floor(+e[2]), r = Math.abs(Math.floor(+e[3] || 0)) % (it.ro || 2), f = it.c ? Math.max(0, Math.min(STC[it.c].length - 1, Math.floor(+e[4] || 0))) : 0; if (!Number.isFinite(x) || !Number.isFinite(y) || !stPasst(it, x, y, r, n.t, occ) || !nim(it.id, it.hof ? 1 : n.own[it.id] || 0)) return; n.p.push([it.id, x, y, r, f, ...(!it.hof && lz(e[5], it.id) ? [lz(e[5], it.id)] : [])]); stFelder(it, x, y, r).forEach(k => { occ[k] = 1; }); };
-  const l = Array.isArray(h.p) ? h.p.slice(0, 900) : []; l.filter(e => Array.isArray(e) && e[0] === 'hof').slice(0, 1).forEach(ein); l.filter(e => !Array.isArray(e) || e[0] !== 'hof').forEach(ein);
+  const ein1 = e => { if (!Array.isArray(e) || typeof e[0] !== 'string') return; const it = stIt(e[0]); if (!it || it.t || (it.nb && !n.links.some(q => q.type==='yes' && 'user:'+q.peer === it.nb))) return; const x = Math.floor(+e[1]), y = Math.floor(+e[2]), r = Math.abs(Math.floor(+e[3] || 0)) % (it.ro || 2), f = it.c ? Math.max(0, Math.min(STC[it.c].length - 1, Math.floor(+e[4] || 0))) : 0; if (!Number.isFinite(x) || !Number.isFinite(y) || !stPasst(it, x, y, r, n.t, occ) || !nim(it.id, it.hof ? 1 : n.own[it.id] || 0)) return; n.p.push([it.id, x, y, r, f, ...(!it.hof && lz(e[5], it.id) ? [lz(e[5], it.id)] : [])]); stFelder(it, x, y, r).forEach(k => { occ[k] = 1; }); };
+  const l = Array.isArray(h.p) ? h.p.slice(0, STN*STN) : []; l.filter(e => Array.isArray(e) && e[0] === 'hof').slice(0, 1).forEach(ein); l.filter(e => !Array.isArray(e) || e[0] !== 'hof').forEach(ein);
   if (!n.p.some(e => e[0] === 'hof')) { // Ohne eigenes Grundstück geht es nicht: nächster freier Platz, sonst wird einer freigeräumt
     const q = stPlatz(STHOF, 6, 6, n.t, occ); if (q) n.p.unshift(['hof', q.x, q.y, q.r, 0]); else { const F = stFelder(STHOF, 5, 5, 0); F.forEach(k => { delete n.t[k]; }); n.p = n.p.filter(e => !stFelder(stIt(e[0]), e[1], e[2], e[3]).some(k => F.includes(k))); n.p.unshift(['hof', 5, 5, 0, 0]); }
   }
@@ -12120,15 +12611,15 @@ function stLagRein(id, l) { if (!l) return; S.st.l = S.st.l || {}; S.st.l[id] = 
 function stLagRaus(id, l) { const q = stLag(id).slice(), i = l == null ? 0 : q.indexOf(l); if (i < 0 || !q.length) return 0; const [v] = q.splice(i, 1); if (q.length) S.st.l[id] = q; else { delete S.st.l[id]; if (!Object.keys(S.st.l).length) delete S.st.l; } return v; }
 const stGl = g => (g.i != null ? stLv(S.st.p[g.i]) : stFrei(g.id) > 0 ? stLag(g.id)[0] || 0 : 0);
 function stBesser() {
-  const e = S.st.p[ui.sp], it = e && stIt(e[0]), l = stLv(e); if (!e || it.hof || l >= stMx(it)) return; if (it.id === 'rat') { paDlg(); return; } if (paBis(it, l) > paSt()) { toast('Weiter geht es ab Parlament Stufe ' + paBis(it, l) + '.', 'Zum Parlament', paDlg); return; } const p = stUpP(it, l), was = it.n + ', ' + stLn(it, l + 1), vor = stStand().i; if (balOf(it) < p) { toast('Dir fehlen noch ' + tsd(p - balOf(it)) + ' ' + curOf(it) + '.'); return; }
-  inPay(p, it.night); e[5] = l + 1; const po = stBild1(it.id, p); coinLog(-p, was, it.night); ui.snew = ui.sp; ui.sup = 1; save(); render(); inFoc('[data-act=c-up]') || stFoc(); const z = stStand();
-  toast(it.n + (it.pl ? ' sind' : ' ist') + (it.id === 'hoch' ? ' jetzt bei Ausbau ' + (l + 1) : ' jetzt Stufe ' + (l + 2)) + ': ' + STU[it.id].t[l] + '.' + stPoT(po) + (z.i > vor ? ' ' + S.st.n + ' ist jetzt ' + (z.n === 'Dorf' ? 'ein ' : 'eine ') + z.n + '!' : ''), 'Rückgängig', () => { if (!S.st.p.includes(e) || stLv(e) !== l + 1) return; if (l) e[5] = l; else e.length = 5; stPoZ(po); inPay(-p, it.night); inUnlog(-p, was); save(); render(); });
+  const e = S.st.p[ui.sp], it = e && stIt(e[0]), l = stLv(e); if (!e || it.hof || l >= stMx(it)) return; if (it.id === 'rat') { paDlg(); return; } if (paBis(it, l) > paSt()) { toast('Weiter geht es ab Parlament Stufe ' + paBis(it, l) + '.', 'Zum Parlament', paDlg); return; } const p = stUpP(it, l), was = it.n + ', ' + stLn(it, l + 1), vor = stStand().i; if (stBalance(it) < p) { toast('Dir fehlen noch ' + tsd(p - stBalance(it)) + ' ' + stCurrency(it) + '.'); return; }
+  e[5] = l + 1; const po = stBild1(it.id, p); stBook(-p, was, it.night); ui.snew = ui.sp; ui.sup = 1; save(); render(); inFoc('[data-act=c-up]') || stFoc(); const z = stStand();
+  toast(it.n + (it.pl ? ' sind' : ' ist') + (it.id === 'hoch' ? ' jetzt bei Ausbau ' + (l + 1) : ' jetzt Stufe ' + (l + 2)) + ': ' + STU[it.id].t[l] + '.' + stPoT(po) + (z.i > vor ? ' ' + S.st.n + ' ist jetzt ' + (z.n === 'Dorf' ? 'ein ' : 'eine ') + z.n + '!' : ''), 'Rückgängig', () => { if (!S.st.p.includes(e) || stLv(e) !== l + 1) return; if (l) e[5] = l; else e.length = 5; stPoZ(po); stRefund(p, was, it.night); save(); render(); });
 }
 const stNow = () => view === 'haus' && ui.hv === 'st';
-// Neue Nachbarn bekommen von selbst einen Platz, entfernte verschwinden von der Karte. Gibt true zurück, wenn sich etwas geändert hat
+// Nur bestätigte Stadtmitglieder. Fehlende Plätze nach einem Import wiederherstellen.
 function stSync() {
   const a = JSON.stringify(S.st.p); S.st.p = S.st.p.filter(e => { const it = stIt(e[0]); return it && (!it.nb || stNb(it.nb)); }); const hof = S.st.p.find(e => e[0] === 'hof') || [0, 5, 5]; paStell(hof);
-  S.nbs.forEach(nb => { const id = 'nb:' + nb.id; if (S.st.p.some(e => e[0] === id)) return; const q = stPlatz(stIt(id), hof[1] + 1, hof[2] + 1, S.st.t, stOcc(S.st.p)); if (q) S.st.p.push([id, q.x, q.y, q.r, 0]); });
+  stResidents().forEach(nb => { const id = 'nb:' + nb.id; if (S.st.p.some(e => e[0] === id)) return; const q = stPlatz(stIt(id), hof[1] + 1, hof[2] + 1, S.st.t, stOcc(S.st.p)); if (q) S.st.p.push([id, q.x, q.y, q.r, 0]); });
   return a !== JSON.stringify(S.st.p);
 }
 // Startgeschenk: eine Straße vom Ortsschild bis vor die eigene Haustür
@@ -12206,11 +12697,11 @@ const stMein = () => ({eig: voEig() ? voVer() : 0, own: S.plot.own, wall: S.plot
 const stP = e => { const nb = e[0] === 'hof' ? null : stNb(e[0].slice(3)); return nb ? {own: Object.fromEntries(nb.own.map(k => [k, 1])), wall: nb.wall, roof: nb.roof, vz: nb.vz, vp: nb.vp} : stMein(); };
 // --- Feuerwerk: Was über einem Grundstück läuft oder wartet, steigt auch hier darüber auf. Die Minute ist dieselbe wie im Bild von vorn
 const stFwL = () => S.st.p.filter(e => stIt(e[0]).hof && (e[0] === 'hof' ? fwMe() : fwNb(stNb(e[0].slice(3)) || {}))).map(e => ({e, id: e[0] === 'hof' ? 'me' : e[0].slice(3)}));
-const stFwNb = () => S.nbs.some(n => S.st.p.some(e => e[0] === 'nb:' + n.id) && fwNb(n));
+const stFwNb = () => stResidents().some(n => S.st.p.some(e => e[0] === 'nb:' + n.id) && fwNb(n));
 const STFW = {w: 1240, h: 960, b: 600, z: 0.34}; // Ausschnitt um das Haus in Einheiten des Bildes von vorn, b unterer Rand, z Maßstab auf der Karte
 function stFwBild() {
   return stFwL().map(o => {
-    const [w, h] = stWh(stIt(o.e[0]), o.e[3]), X = (o.e[1] + w / 2) * 100, Y = (o.e[2] + h / 2) * 100, c = 'stfc-' + (o.id === 'me' ? 'me' : 'n' + S.nbs.findIndex(n => n.id === o.id)), alt = gsOld && [...gsOld.w.querySelectorAll('canvas.' + c)].some(v => v.dataset.f === o.id);
+    const [w, h] = stWh(stIt(o.e[0]), o.e[3]), X = (o.e[1] + w / 2) * 100, Y = (o.e[2] + h / 2) * 100, c = 'stfc-' + (o.id === 'me' ? 'me' : 'n' + stResidents().findIndex(n => n.id === o.id)), alt = gsOld && [...gsOld.w.querySelectorAll('canvas.' + c)].some(v => v.dataset.f === o.id);
     return '<div class="stfw" style="--x:' + gn(STO[0] + stX(X, Y)) + ';--y:' + gn(STO[1] + stY(X, Y) + (STFW.b - 344) * STFW.z - 8) + ';--w:' + gn(STFW.w * STFW.z) + ';--h:' + gn(STFW.h * STFW.z) + '"><i class="fwg" aria-hidden="true"></i>' + (alt ? '<i class="gs-keep" data-l="' + c + '"></i>' : fwCv(o.id).replace('class="fwc"', 'class="fwc ' + c + '" data-st="1"')) + '</div>';
   }).join('');
 }
@@ -12235,18 +12726,18 @@ function stLabel(q) {
 // --- Auswahl. ui.sb: Weg, der gerade gelegt wird, oder x zum Wegräumen. ui.sp: gewähltes Bauwerk, ui.sq: gewähltes Wegfeld,
 // ui.sl: gesperrtes Bauwerk aus dem Shop, ui.sg: Vorschau {id, x, y, r, c, i Nummer beim Versetzen}, ui.sc: Feld für die Tastatur
 function stClear() { ui.sb = ui.sl = ''; ui.sp = -1; ui.sq = ''; ui.sg = null; }
-const STTAB = [['weg', 'Wege', 'Straßen, Wege und Kanäle', LI('<path d="M4 21 8 3M20 21 16 3M12 4v3M12 11v3M12 18v3"/>')], ['wohnen', 'Wohnen', 'Häuser zum Wohnen', LI('<path d="M3 21V9l5-4 5 4v12M13 21V3h8v18M3 21h18M7 12h2M7 16h2M17 7h.01M17 11h.01M17 15h.01"/>')], ['gruen', 'Grün', 'Parks und Plätze', LI('<path d="M12 22v-7M12 15c-4 0-7-2.4-7-5.700C5 5.5 8.5 2 12 2s7 3.5 7 7.300c0 3.3-3 5.7-7 5.700ZM12 11l3-2.500M12 13.5 9.5 11"/>')], ['stadt', 'Stadt', 'Einrichtungen für die Stadt', LI('<path d="M3 21h18M5 21V10M19 21V10M9.5 21V10M14.5 21V10M3 10l9-6 9 6Z"/>')], ['nacht', 'Nacht', 'Nachtleben für Nachttaler', GTAB.find(t => t[0] === 'nacht')[3]], ['tech', 'Technik', 'Erfindungen aus Schule und Universität', LI('<path d="M9 18h6M10 21.500h4M8.500 15A7 7 0 1 1 15.500 15c-.6.5-1 1.200-1 2h-5c0-.8-.4-1.500-1-2Z"/>')]];
+const STTAB = [['weg', 'Wege', 'Straßen, Wege und Kanäle', LI('<path d="M4 21 8 3M20 21 16 3M12 4v3M12 11v3M12 18v3"/>')], ['wohnen', 'Wohnen', 'Häuser zum Wohnen', LI('<path d="M3 21V9l5-4 5 4v12M13 21V3h8v18M3 21h18M7 12h2M7 16h2M17 7h.01M17 11h.01M17 15h.01"/>')], ['gruen', 'Grün', 'Parks und Plätze', LI('<path d="M12 22v-7M12 15c-4 0-7-2.4-7-5.700C5 5.5 8.5 2 12 2s7 3.5 7 7.300c0 3.3-3 5.7-7 5.700ZM12 11l3-2.500M12 13.5 9.5 11"/>')], ['stadt', 'Stadt', 'Einrichtungen für die Stadt', LI('<path d="M3 21h18M5 21V10M19 21V10M9.5 21V10M14.5 21V10M3 10l9-6 9 6Z"/>')], ['nacht', 'Nacht', 'Nachtleben für Freundschafts-Nachttaler', GTAB.find(t => t[0] === 'nacht')[3]], ['tech', 'Technik', 'Erfindungen aus Schule und Universität', LI('<path d="M9 18h6M10 21.500h4M8.500 15A7 7 0 1 1 15.500 15c-.6.5-1 1.200-1 2h-5c0-.8-.4-1.500-1-2Z"/>')]];
 const stTab = () => (STTAB.some(t => t[0] === ui.sk) ? ui.sk : (ui.sk = 'weg'));
 const stFoc = () => { const p = document.getElementById('stpad'); if (p) p.focus({preventScroll: true}); };
 const stSag = t => { const e = document.getElementById('stlive'); if (e) e.textContent = t; };
 const stOkG = g => !!g && stPasst(stIt(g.id), g.x, g.y, g.r, S.st.t, stOcc(S.st.p, g.i));
 function stStage() {
-  const k = gsK(), se = gsSea(), q = stQ0(k, se), g = ui.sg, skip = g && g.i != null ? g.i : -1, plots = [stMein(), S.nbs.map(n => [n.id, n.own, n.wall, n.roof, n.vz, n.vp])];
+  const k = gsK(), se = gsSea(), q = stQ0(k, se), g = ui.sg, skip = g && g.i != null ? g.i : -1, plots = [stMein(), stResidents().map(n => [n.id, n.own, n.wall, n.roof, n.vz, n.vp])];
   const k1 = JSON.stringify(['st', k, se, S.st.t, STV, STO]), k2 = JSON.stringify(['so', k, se, S.st.p, skip, plots, S.st.t, S.st.n, STV, STO, stPop()]), old = gsOld && gsOld.lk ? gsOld.lk.split('\n') : [], s1 = old[0] === k1, s2 = old[1] === k2; gsLk = k1 + '\n' + k2; ui.hu = null;
   const lay = (c, s, ex) => '<svg class="gs-l ' + c + '" ' + stVB() + ' ' + (ex || 'aria-hidden="true"') + '><g transform="translate(' + STO[0] + ' ' + STO[1] + ')">' + s + '</g></svg>', keep = c => '<i class="gs-keep" data-l="' + c + '"></i>', L = stObj(q, skip), nz = s1 ? null : stNetz(q); stQ = {q, L};
   const lb = S.st.p.map((e, i) => ({e, i, it: stIt(e[0])})).filter(o => o.it.hof && o.i !== skip).map(o => { const [w, h] = stWh(o.it, o.e[3]), X = (o.e[1] + w / 2) * 100, Y = (o.e[2] + h / 2) * 100; return '<span class="stlb' + (o.it.nb ? '' : ' me') + '" style="--x:' + gn(STO[0] + stX(X, Y)) + ';--y:' + gn(STO[1] + stY(X, Y, 98)) + '">' + (o.it.nb ? esc((stNb(o.it.nb) || {}).n) : 'Zuhause') + '</span>'; }).join('');
   return '<div class="gsw stw" style="--vw:' + gn(STV[0]) + ';--vh:' + gn(STV[1]) + ';transform:' + stTrf(stK()) + '" data-key="stadt' + k + se + '" data-k="' + k + '" data-se="' + se + '"><div class="gs-sky" style="background:' + gsTint(q.c.g2, k) + '"></div>' + (s1 ? keep('st-bd') : lay('st-bd', stDefs() + stBoden(q) + nz[0])) + lay('st-bo', '') + (s1 ? keep('st-rd') : lay('st-rd', nz[1])) + lay('st-tr', '') + lay('st-sl', stMark()) +
-    (s2 ? keep('st-ob') : '<div class="gs-l st-ob" role="img" aria-label="' + esc(stLabel(q)) + '">' + stEb([...stObjT(L, q), '<g transform="translate(' + gn(stX(STN * 100 + 26, STAUS * 100 + 160) - 26) + ' ' + gn(stY(STN * 100 + 26, STAUS * 100 + 160) - 40) + ') scale(.37)">' + stSchild(k, q.win) + '</g>'], t => lay('st-oe', t)) + '</div>') + lay('st-pv', stGeist(q)) + lay('st-lu', '') + stFwBild() + '<div class="stlbs" style="--ik:' + stIk() + '" aria-hidden="true">' + lb + '</div>' +
+    (s2 ? keep('st-ob') : '<div class="gs-l st-ob" role="img" aria-label="' + esc(stLabel(q)) + '">' + stEb([...stObjT(L, q), '<g transform="translate(' + gn(stX(STN * 100 + 26, STAUS * 100 + 160) - 26) + ' ' + gn(stY(STN * 100 + 26, STAUS * 100 + 160) - 40) + ') scale(.37)">' + stSchild(k, q.win) + '</g>'], t => lay('st-oe', t)) + '</div>') + lay('st-pv', stGeist(q)) + lay('st-lu', '') + lay('st-airmail',stFlights(skip)) + stFwBild() + '<div class="stlbs" style="--ik:' + stIk() + '" aria-hidden="true">' + lb + '</div>' +
     erPins(skip) + paPin(skip) + '<div class="stpad' + (ui.sb || g ? ' tool' : '') + '" id="stpad" tabindex="0" role="application" aria-roledescription="Stadtkarte" aria-label="Karte von ' + esc(S.st.n) + '. Mit den Pfeiltasten wählst du ein Feld, mit der Eingabetaste baust oder wählst du aus."></div><p class="vh" id="stlive" aria-live="polite"></p>' + stOkB() + '</div>';
 }
 // Fläche unter Auswahl und Vorschau, Raster beim Bauen, Feld der Tastatur
@@ -12261,13 +12752,13 @@ function stMark() {
 }
 const stGeist = q => { const g = ui.sg; if (!g) return ''; const it = stIt(g.id); return '<g id="stgh" class="stgh' + (stOkG(g) ? '' : ' no') + '" transform="' + stTf(it, g.x, g.y, g.r) + '">' + stDraw(g.id, q, g.r, g.c, it.hof ? stP([g.id]) : null, stGl(g)) + '</g>'; };
 const stLay = c => document.querySelector('#gsstage .gsw:not(.gsold) .' + c + ' > g');
-const stOkB = () => { const g = ui.sg; if (!ui.fs || !g) return ''; const [w, h] = stWh(stIt(g.id), g.r), X = (g.x + w) * 100, Y = (g.y + h) * 100, ok = stOkG(g), f = stFrei(g.id) > 0 || g.i != null, geld = f || (balOf(stIt(g.id)) >= stIt(g.id).p && stOwn(g.id) < STMAX); return '<div class="stok" style="--ik:' + stIk() + ';--x:' + gn(STO[0] + stX(X, Y)) + ';--y:' + gn(STO[1] + stY(X, Y)) + '"><button type="button" class="nein" data-act="c-off" aria-label="Abbrechen">' + XI + '</button><button type="button" class="ja" data-act="c-build" aria-label="Hier hinstellen"' + (ok && geld ? '' : ' disabled') + '>' + LI('<path d="m5 12.5 4.5 4.5L19 7.5"/>') + '</button></div>'; };
+const stOkB = () => { const g = ui.sg; if (!ui.fs || !g) return ''; const [w, h] = stWh(stIt(g.id), g.r), X = (g.x + w) * 100, Y = (g.y + h) * 100, ok = stOkG(g), f = stFrei(g.id) > 0 || g.i != null, geld = f || (stBalance(stIt(g.id)) >= stIt(g.id).p && stOwn(g.id) < STMAX); return '<div class="stok" style="--ik:' + stIk() + ';--x:' + gn(STO[0] + stX(X, Y)) + ';--y:' + gn(STO[1] + stY(X, Y)) + '"><button type="button" class="nein" data-act="c-off" aria-label="Abbrechen">' + XI + '</button><button type="button" class="ja" data-act="c-build" aria-label="Hier hinstellen"' + (ok && geld ? '' : ' disabled') + '>' + LI('<path d="m5 12.5 4.5 4.5L19 7.5"/>') + '</button></div>'; };
 function stNeu() { const o = document.querySelector('#gsstage .stok'); if (o) o.outerHTML = stOkB(); const a = stLay('st-sl'), b = stLay('st-pv'); if (a) a.innerHTML = stMark(); if (b) b.innerHTML = stGeist(stQ.q); } // nur die Vorschau neu
 // --- Linie für Wege: erst in die Richtung, in die es weiter ist, dann um die Ecke
 function stLinie(a, b) { const l = [], dx = Math.sign(b[0] - a[0]), dy = Math.sign(b[1] - a[1]), xf = Math.abs(b[0] - a[0]) >= Math.abs(b[1] - a[1]); let [x, y] = a; l.push([x, y]); const gx = () => { while (x !== b[0]) { x += dx; l.push([x, y]); } }, gy = () => { while (y !== b[1]) { y += dy; l.push([x, y]); } }; if (xf) { gx(); gy(); } else { gy(); gx(); } return l; }
-// Was ein Weg auf jedem Feld der Linie ändert: [Feld, vorher, nachher], nur so viele, wie Taler und Bauhof hergeben
+// Was ein Weg auf jedem Feld der Linie ändert: [Feld, vorher, nachher], nur so viele, wie Freundschaftstaler und Bauhof hergeben
 function stPlan(tool, l) {
-  const occ = stOcc(S.st.p), out = [], it = STM[tool]; let vor = it ? stFrei(tool) : 0, geld = it ? Math.floor(S.coins / it.p) : 0, kauf = 0, weg = 0, hart = 0; const seen = {}, cap = it ? STTMAX - stOwn(tool) : 0;
+  const occ = stOcc(S.st.p), out = [], it = STM[tool]; let vor = it ? stFrei(tool) : 0, geld = it ? Math.floor(stBalance() / it.p) : 0, kauf = 0, weg = 0, hart = 0; const seen = {}, cap = it ? STTMAX - stOwn(tool) : 0;
   for (const [x, y] of l) {
     const k = x + ',' + y, c = S.st.t[k] || ''; if (seen[k]) continue; seen[k] = 1; if (occ[k]) { hart++; continue; } let n;
     if (tool === 'x') { if (!c) continue; n = stRd(c) && stKa(c) ? 'k' : ''; } else { n = tool === 'k' ? (stKa(c) ? c : 'k' + c) : (stKa(c) ? 'k' : '') + tool; if (n === c) continue; if (vor > 0) vor--; else if (geld > 0 && kauf < cap) { geld--; kauf++; } else { weg++; continue; } }
@@ -12281,14 +12772,14 @@ function stLinSvg(tool, l) { // Vorschau der Linie: grün gebaut, rot fehlt Geld
 }
 const stFeld = n => n + (n === 1 ? ' Feld' : ' Felder');
 function stBauWeg(tool, l) {
-  const p = stPlan(tool, l), it = STM[tool]; if (!p.ch.length) { if (p.weg) toast(stOwn(tool) >= STTMAX ? 'Mehr Felder passen nicht auf die Karte.' : 'Dir fehlen noch ' + tsd(it.p - S.coins) + ' Taler für ein Feld.'); else if (p.hart) toast('Hier steht schon etwas. Wege brauchen ein freies Feld.'); stNeu(); return; }
+  const p = stPlan(tool, l), it = STM[tool]; if (!p.ch.length) { if (p.weg) toast(stOwn(tool) >= STTMAX ? 'Mehr Felder passen nicht auf die Karte.' : 'Dir fehlen noch ' + tsd(it.p - stBalance()) + ' Freundschaftstaler für ein Feld.'); else if (p.hart) toast('Hier steht schon etwas. Wege brauchen ein freies Feld.'); stNeu(); return; }
   p.ch.forEach(c => { if (c[2]) S.st.t[c[0]] = c[2]; else delete S.st.t[c[0]]; }); const w = it ? it.n + ', ' + stFeld(p.kauf) : '';
-  if (p.kauf) { S.coins -= p.preis; S.st.own[tool] = stOwn(tool) + p.kauf; coinLog(-p.preis, w); }
+  if (p.kauf) { S.st.own[tool] = stOwn(tool) + p.kauf; stBook(-p.preis, w); }
   ui.fso = false; save(); render(); stFoc();
-  const neu = p.ch.filter(c => stKa(c[2]) && stRd(c[2]) && !(stKa(c[1]) && stRd(c[1]))).length, t = tool === 'x' ? stFeld(p.ch.length) + ' weggeräumt, alles liegt im Bauhof.' : it.n + ': ' + stFeld(p.ch.length) + ' gebaut' + (p.kauf ? ' für ' + tsd(p.preis) + ' Taler' : ' aus dem Bauhof') + '.' + (neu ? (neu === 1 ? ' Eine Brücke ist' : ' ' + neu + ' Brücken sind') + ' dabei.' : '') + (p.weg ? ' Für ' + (p.weg === 1 ? 'ein weiteres Feld' : p.weg + ' weitere') + ' reichen die Taler nicht.' : ''); stSag(t);
+  const neu = p.ch.filter(c => stKa(c[2]) && stRd(c[2]) && !(stKa(c[1]) && stRd(c[1]))).length, t = tool === 'x' ? stFeld(p.ch.length) + ' weggeräumt, alles liegt im Bauhof.' : it.n + ': ' + stFeld(p.ch.length) + ' gebaut' + (p.kauf ? ' für ' + tsd(p.preis) + ' Freundschaftstaler' : ' aus dem Bauhof') + '.' + (neu ? (neu === 1 ? ' Eine Brücke ist' : ' ' + neu + ' Brücken sind') + ' dabei.' : '') + (p.weg ? ' Für ' + (p.weg === 1 ? 'ein weiteres Feld' : p.weg + ' weitere') + ' reichen die Freundschaftstaler nicht.' : ''); stSag(t);
   toast(t, 'Rückgängig', () => {
     if (!p.ch.every(c => (S.st.t[c[0]] || '') === c[2]) || (it && stOwn(tool) < p.kauf)) return; const occ = stOcc(S.st.p); if (p.ch.some(c => c[1] && occ[c[0]])) return;
-    p.ch.forEach(c => { if (c[1]) S.st.t[c[0]] = c[1]; else delete S.st.t[c[0]]; }); if (p.kauf) { S.coins += p.preis; S.st.own[tool] -= p.kauf; if (S.st.own[tool] < 1) delete S.st.own[tool]; inUnlog(-p.preis, w); } save(); render();
+    p.ch.forEach(c => { if (c[1]) S.st.t[c[0]] = c[1]; else delete S.st.t[c[0]]; }); if (p.kauf) { S.st.own[tool] -= p.kauf; if (S.st.own[tool] < 1) delete S.st.own[tool]; stRefund(p.preis, w); } save(); render();
   });
 }
 // --- Bauwerke: Kachel antippen, Platz suchen, bauen
@@ -12300,16 +12791,16 @@ function stTile(id) {
   if (id === 'rat' && stFrei(id) < 1) { const i = S.st.p.indexOf(paE()), an = ui.sp === i; stClear(); if (!an) { ui.sp = i; ui.szf = 1; } render(); inFoc('.gstiles [data-it=rat]'); return; }
   if (it.te != null && stFrei(id) < 1) { const i = S.st.p.findIndex(e => e[0] === id), an = ui.sp === i; stClear(); if (!an) ui.sp = i; render(); inFoc('.gstiles [data-it="' + id + '"]'); return; }
   if (ui.sg && ui.sg.id === id && ui.sg.i == null) { stClear(); render(); inFoc('.gstiles [data-it="' + id + '"]'); return; }
-  const m = stMitte(), q = stPlatz(it, m[0], m[1], S.st.t, stOcc(S.st.p)); stClear(); if (!q) { render(); toast('Für ' + it.a + ' ist kein Platz mehr frei. Räum etwas weg' + (STN < STNX ? ' oder kauf unter „Wege“ mehr Fläche.' : '.')); return; }
+  const m = stMitte(), q = stPlatz(it, m[0], m[1], S.st.t, stOcc(S.st.p)); stClear(); if (!q) { render(); toast('Für ' + it.a + ' ist kein Platz mehr frei. Räum etwas weg' + (STN < stLimit() ? ' oder kauf unter „Wege“ mehr Fläche.' : '.')); return; }
   ui.sg = {id, x: q.x, y: q.y, r: it.ro === 4 ? (stCnt(id) * 3) % 4 : q.r, c: it.c ? stCnt(id) % STC[it.c].length : 0}; if (stEng()) ui.sz = true; ui.szf = 1; render(); inFoc('.gstiles [data-it="' + id + '"]');
 }
 function stBuild() {
   const g = ui.sg; if (!g) return; const it = stIt(g.id); if (!stOkG(g)) { toast('Hier passt es nicht hin. Such dir ein freies Feld.'); return; }
   if (g.i != null) { const e = S.st.p[g.i], a = e.slice(); e[1] = g.x; e[2] = g.y; e[3] = g.r; e[4] = g.c; ui.sg = null; ui.sp = S.st.p.indexOf(e); save(); render(); stFoc(); if (a.join() !== e.join()) toast(stTitel(e[0]) + (it.pl ? ' stehen' : ' steht') + ' jetzt hier.', 'Rückgängig', () => { const i = S.st.p.indexOf(e); if (i < 0 || !stPasst(it, a[1], a[2], a[3], S.st.t, stOcc(S.st.p, i))) return; e.splice(0, 5, ...a.slice(0, 5)); save(); render(); }); return; }
-  const frei = stFrei(g.id) > 0, bal = balOf(it); if (!frei && (it.te != null || paZu(g.id))) { stOff(); return; } if (!frei && stOwn(g.id) >= STMAX) { toast('Mehr als ' + STMAX + ' davon gibt es in keiner Stadt.'); return; } if (!frei && bal < it.p) { toast('Dir fehlen noch ' + tsd(it.p - bal) + ' ' + curOf(it) + '.'); return; }
-  const vor = stStand().i, lv = frei ? stLagRaus(g.id) : 0, e = [g.id, g.x, g.y, g.r, g.c, ...(lv ? [lv] : [])]; S.st.p.push(e); if (!frei) { inPay(it.p, it.night); S.st.own[g.id] = stOwn(g.id) + 1; coinLog(-it.p, it.n, it.night); } const po = frei ? null : stBild1(g.id, it.p);
+  const frei = stFrei(g.id) > 0, bal = stBalance(it); if (!frei && (it.te != null || paZu(g.id))) { stOff(); return; } if (!frei && stOwn(g.id) >= STMAX) { toast('Mehr als ' + STMAX + ' davon gibt es in keiner Stadt.'); return; } if (!frei && bal < it.p) { toast('Dir fehlen noch ' + tsd(it.p - bal) + ' ' + stCurrency(it) + '.'); return; }
+  const vor = stStand().i, lv = frei ? stLagRaus(g.id) : 0, e = [g.id, g.x, g.y, g.r, g.c, ...(lv ? [lv] : [])]; S.st.p.push(e); if (!frei) { S.st.own[g.id] = stOwn(g.id) + 1; stBook(-it.p, it.n, it.night); } const po = frei ? null : stBild1(g.id, it.p);
   stClear(); ui.fso = false; ui.snew = S.st.p.length - 1; kgSetz(); save(); render(); inFoc('.gstiles [data-it="' + g.id + '"]'); const z = stStand();
-  toast(it.n + (frei ? (it.pl ? ' stehen' : ' steht') + (it.te != null ? ' jetzt in der Stadt.' : ' wieder auf der Karte.') : ' gebaut.') + stPoT(po) + (z.i > vor ? ' ' + S.st.n + ' ist jetzt ' + (z.n === 'Dorf' ? 'ein ' : 'eine ') + z.n + '!' : ''), 'Rückgängig', () => { const i = S.st.p.indexOf(e); if (i < 0) return; if (!frei && stLv(e)) return; S.st.p.splice(i, 1); if (frei) stLagRein(g.id, stLv(e)); if (!frei) { stPoZ(po); inPay(-it.p, it.night); if (--S.st.own[g.id] < 1) delete S.st.own[g.id]; inUnlog(-it.p, it.n); } stClear(); save(); render(); });
+  toast(it.n + (frei ? (it.pl ? ' stehen' : ' steht') + (it.te != null ? ' jetzt in der Stadt.' : ' wieder auf der Karte.') : ' gebaut.') + stPoT(po) + (z.i > vor ? ' ' + S.st.n + ' ist jetzt ' + (z.n === 'Dorf' ? 'ein ' : 'eine ') + z.n + '!' : ''), 'Rückgängig', () => { const i = S.st.p.indexOf(e); if (i < 0) return; if (!frei && stLv(e)) return; S.st.p.splice(i, 1); if (frei) stLagRein(g.id, stLv(e)); if (!frei) { stPoZ(po); if (--S.st.own[g.id] < 1) delete S.st.own[g.id]; stRefund(it.p, it.n, it.night); } stClear(); save(); render(); });
 }
 function stAway(i) {
   const e = S.st.p[i]; if (!e || stIt(e[0]).hof || e[0] === 'rat') return; S.st.p.splice(i, 1); stLagRein(e[0], stLv(e)); stClear(); save(); render(); stFoc();
@@ -12338,20 +12829,20 @@ function stCard() {
   const x = '<button type="button" class="gsx" data-act="c-off" aria-label="Auswahl schließen">' + XI + '</button>', b = (act, ic, t, ex) => '<button type="button" class="intl" data-act="' + act + '"' + (ex || '') + '>' + ic + '<span>' + t + '</span></button>', dots = (it, c) => (it.c ? '<div class="indots" role="group" aria-label="Farbe">' + STC[it.c].map((k, i) => '<button type="button" class="indot" data-act="c-col" data-c="' + i + '" aria-pressed="' + (c === i) + '" title="' + k[0] + '" aria-label="Farbe ' + k[0] + '"><i style="background:' + k[1] + '"></i></button>').join('') + '</div>' : '');
   const box = (t, dt, p, tl, go, pic) => '<div class="gsbuy intool stbuy' + nw + '" id="gsbuy" role="group" aria-label="' + esc(t) + '" tabindex="-1"><div class="gsbt"><h3>' + esc(t) + '</h3>' + dt + '</div>' + (pic || '') + (p ? '<p>' + p + '</p>' : '') + (go || '') + (tl ? '<div class="intls">' + tl + '</div>' : '') + x + '</div>', MV = LI('<path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>');
   if (ui.sl) return paSperre(box); if (ui.sb === 'x') return box('Wege wegräumen', '', 'Tipp auf ein Feld oder zieh über mehrere. Alles kommt in den Bauhof und kostet beim nächsten Mal nichts.', '');
-  if (ui.sb) { const it = STM[ui.sb], f = stFrei(ui.sb), sh = it.p - S.coins; return box(it.n, '', (f > 0 ? '<b>' + stFeld(f) + ' im Bauhof.</b> ' : sh > 0 ? '<b>' + gsLack(sh, false) + '</b> ' : '<b>' + it.p + ' Taler je Feld.</b> ') + it.tx, ''); }
+  if (ui.sb) { const it = STM[ui.sb], f = stFrei(ui.sb), sh = it.p - stBalance(); return box(it.n, '', (f > 0 ? '<b>' + stFeld(f) + ' im Bauhof.</b> ' : sh > 0 ? '<b>' + stLack(sh, false) + '</b> ' : '<b>' + it.p + ' Freundschaftstaler je Feld.</b> ') + it.tx, ''); }
   if (g) {
     const it = stIt(g.id), ok = stOkG(g), rot = b('c-rot', inIc.rot, 'Drehen', ' title="Drehen, Taste R"'), no = '<p class="gsneed">Hier ist kein Platz. Tipp auf ein freies Feld.</p>'; if (g.i != null) return box(stTitel(g.id), '', ok ? 'Tipp auf ein freies Feld oder zieh.' : 'Hier ist kein Platz. Tipp auf ein freies Feld.', rot, '<button type="button" class="btn pri" data-act="c-build"' + (ok ? '' : ' disabled') + '>Hier hinstellen</button>');
-    const f = stFrei(g.id) > 0, sh = f ? 0 : it.p - balOf(it), cap = !f && stOwn(g.id) >= STMAX; return box(it.n, dots(it, g.c), sh > 0 ? gsLack(sh, it.night, it.p > 90) : ok ? it.tx + stFuer(it) + erKarte(it.id, 0) : 'Hier ist kein Platz. Tipp auf ein freies Feld.', rot, '<button type="button" class="btn pri gsgo" data-act="c-build"' + (sh > 0 || cap || !ok ? ' disabled' : '') + ' aria-label="' + esc(it.n) + (f ? ' aufstellen' : ' für ' + tsd(it.p) + ' ' + curOf(it) + ' bauen') + '"><span>' + (f ? 'Aufstellen' : 'Bauen') + '</span>' + (f ? '' : '<i>' + (it.night ? MOON : COIN) + tsd(it.p) + '</i>') + '</button>');
+    const f = stFrei(g.id) > 0, sh = f ? 0 : it.p - stBalance(it), cap = !f && stOwn(g.id) >= STMAX; return box(it.n, dots(it, g.c), sh > 0 ? stLack(sh, it.night, it.p > 90) : ok ? it.tx + stFuer(it) + erKarte(it.id, 0) : 'Hier ist kein Platz. Tipp auf ein freies Feld.', rot, '<button type="button" class="btn pri gsgo" data-act="c-build"' + (sh > 0 || cap || !ok ? ' disabled' : '') + ' aria-label="' + esc(it.n) + (f ? ' aufstellen' : ' für ' + tsd(it.p) + ' ' + stCurrency(it) + ' bauen') + '"><span>' + (f ? 'Aufstellen' : 'Bauen') + '</span>' + (f ? '' : '<i>' + (it.night ? STNIGHT : STDAY) + tsd(it.p) + '</i>') + '</button>');
   }
   if (e) {
     const it = stIt(e[0]), t = stTitel(e[0]), tl = b('c-move', MV, 'Versetzen') + b('c-rot', inIc.rot, 'Drehen', ' title="Drehen, Taste R"');
     if (it.hof) { const id = it.nb || 'me'; return box(t, '', it.nb ? '' : 'Dein Haus verbesserst du auf dem Grundstück.', tl + ((it.nb ? nbGz(stNb(it.nb)) : gzDay()) && !(FW.get(id) && FW.get(id).left > 0) ? b('c-fw', FWI, 'Feuerwerk', ' data-f="' + esc(id) + '"') : ''), '<button type="button" class="btn pri" data-act="' + (it.nb ? 'c-besuch' : 'c-heim') + '">' + (it.nb ? 'Besuchen' : 'Zum Grundstück') + '</button>', stFoto(e)); }
     if (it.id === 'rat') return paKarte(box, e, tl);
-    const l = stLv(e), pr = stUpP(it, l), sh = pr - balOf(it), mehr = stEw(it, l + 1) - stEw(it, l), voll = l >= stMx(it), zu = !voll && paBis(it, l) > paSt(), froh = voll ? 0 : stMood(S.st.p.map(x => (x === e ? [...e.slice(0, 5), l + 1] : x))).v - stMood().v, bi = !voll && STBI.includes(it.id) ? Math.min(stPop(), stBiN(pr)) : 0;
-    return box(t, (it.te != null ? '<p class="ststf">' + ERK[it.te][0] + ' erfunden</p>' : stStern(it, l)) + dots(it, e[4]), (it.e ? tsd(stEw(it, l)) + ' Einwohner. ' : it.id === 'film' && (!ui.fs || voll) ? 'Heute läuft „' + esc(kiFilm()) + '“. ' : '') + (it.te != null ? it.tx + stFuer(it) : voll ? 'Schöner geht es nicht.' : '<b>' + stLn(it, l + 1) + ':</b> ' + STU[it.id].t[l] + (mehr ? ', ' + mehr + ' Einwohner mehr' : '') + '.' + (froh > 0 ? ' Zufriedenheit plus ' + froh + '.' : '') + erKarte(it.id, l) + (bi ? ' Populismus minus ' + bi + '.' : '') + (zu ? ' <b class="pazu">' + LOCKI + 'Ab Parlament Stufe ' + paBis(it, l) + '</b>' : sh > 0 ? ' ' + gsLack(sh, it.night) : '')), tl + ((it.te != null ? stFrei(it.id) > 0 : stOwn(it.id) < STMAX && !paZu(it.id)) ? b('c-more', PLUSI, 'Noch eins', ' data-it="' + it.id + '"') : '') + b('c-away', inIc.box, 'Wegräumen'), voll ? '' : zu ? '<button type="button" class="btn" data-act="c-parl">Zum Parlament</button>' : '<button type="button" class="btn pri gsgo" data-act="c-up"' + (sh > 0 ? ' disabled' : '') + ' aria-label="' + esc(it.n) + ' für ' + tsd(pr) + ' ' + curOf(it) + ' verbessern"><span>Verbessern</span><i>' + (it.night ? MOON : COIN) + tsd(pr) + '</i></button>', voll ? '' : stVor(it, e[4], l));
+    const l = stLv(e), pr = stUpP(it, l), sh = pr - stBalance(it), mehr = stEw(it, l + 1) - stEw(it, l), voll = l >= stMx(it), zu = !voll && paBis(it, l) > paSt(), froh = voll ? 0 : stMood(S.st.p.map(x => (x === e ? [...e.slice(0, 5), l + 1] : x))).v - stMood().v, bi = !voll && STBI.includes(it.id) ? Math.min(stPop(), stBiN(pr)) : 0;
+    return box(t, (it.te != null ? '<p class="ststf">' + ERK[it.te][0] + ' erfunden</p>' : stStern(it, l)) + dots(it, e[4]), (it.e ? tsd(stEw(it, l)) + ' Einwohner. ' : it.id === 'film' && (!ui.fs || voll) ? 'Heute läuft „' + esc(kiFilm()) + '“. ' : '') + (it.te != null ? it.tx + stFuer(it) : voll ? 'Schöner geht es nicht.' : '<b>' + stLn(it, l + 1) + ':</b> ' + STU[it.id].t[l] + (mehr ? ', ' + mehr + ' Einwohner mehr' : '') + '.' + (froh > 0 ? ' Zufriedenheit plus ' + froh + '.' : '') + erKarte(it.id, l) + (bi ? ' Populismus minus ' + bi + '.' : '') + (zu ? ' <b class="pazu">' + LOCKI + 'Ab Parlament Stufe ' + paBis(it, l) + '</b>' : sh > 0 ? ' ' + stLack(sh, it.night) : '')), tl + ((it.te != null ? stFrei(it.id) > 0 : stOwn(it.id) < STMAX && !paZu(it.id)) ? b('c-more', PLUSI, 'Noch eins', ' data-it="' + it.id + '"') : '') + b('c-away', inIc.box, 'Wegräumen'), voll ? '' : zu ? '<button type="button" class="btn" data-act="c-parl">Zum Parlament</button>' : '<button type="button" class="btn pri gsgo" data-act="c-up"' + (sh > 0 ? ' disabled' : '') + ' aria-label="' + esc(it.n) + ' für ' + tsd(pr) + ' ' + stCurrency(it) + ' verbessern"><span>Verbessern</span><i>' + (it.night ? STNIGHT : STDAY) + tsd(pr) + '</i></button>', voll ? '' : stVor(it, e[4], l));
   }
   if (ui.sq) { const c = S.st.t[ui.sq], r = stRd(c), nm = r && stKa(c) ? 'Brücke mit ' + ({s: 'Straße', f: 'Fahrradstraße', w: 'Fußweg'})[r] : STM[r || 'k'].n; return box(nm, '', '', b('c-weiter', PLUSI, 'Weiterbauen', ' data-it="' + (r || 'k') + '"') + b('c-wegf', inIc.box, 'Wegräumen')); }
-  return '<div class="gsbuy none" id="gsbuy"><p>Such dir unten etwas aus und bau es auf ein freies Feld. Tipp auf ein Haus im Bild, um es zu verbessern oder zu versetzen.</p></div>';
+  return '<div class="gsbuy none" id="gsbuy"><p>Gemeinsame Serien bringen Freundschaftstaler. Unter „Freunde“ könnt ihr den Stadtbeitritt anfragen.</p></div>';
 }
 // --- Kacheln und Seite
 const stTh = {};
@@ -12364,11 +12855,11 @@ function stThumb(id, l) { // l Ausbauten, sonst so, wie man es kauft
   }
   return '<span class="gsth" aria-hidden="true">' + stTh[k] + '</span>';
 }
-const stShy = t => t.replace(/(Einfamilien|Bücher|Spritzen|Reihen|Studenten|Fahrrad|Wochen|Bus|Kranken|Brunnen|Lichter|Gesundheits|Hologramm|Magnet|Quanten|Fusions|Weltraum|Raketen|Rettungs|Gewächs|Algen|Liefer|Sortier)(?=[a-zäöü]{4})/g, '$1&shy;');
+const stShy = t => t.replace(/(Einfamilien|Bücher|Blumen|Leucht|Ballon|Reihen|Studenten|Fahrrad|Wochen|Bus|Kranken|Brunnen|Lichter|Gesundheits|Hologramm|Magnet|Quanten|Fusions|Weltraum|Raketen|Rettungs|Gewächs|Algen|Liefer|Sortier)(?=[a-zäöü]{4})/g, '$1&shy;');
 function stKach(it) {
   if (it.id === 'rat') return paKach();
-  const id = it.id, zu = paZu(id), fr = stFrei(id), n = stCnt(id), short = it.p > balOf(it), on = ui.sb === id || ui.sl === id || (ui.sg && ui.sg.id === id && ui.sg.i == null) || (it.te != null && ui.sp >= 0 && S.st.p[ui.sp] && S.st.p[ui.sp][0] === id);
-  const st = zu ? '<span class="gst glk">' + LOCKI + '<span><span class="vh">ab </span>Parlament <span class="vh">Stufe </span>' + paAb(id) + '</span></span>' : it.te != null && fr < 1 ? '<span class="gst gow">aufgestellt</span>' : fr > 0 ? '<span class="gst can">' + (fr > 1 ? fr + ' ' : '') + 'im Bauhof</span>' : '<span class="gst ' + (short ? 'short' : 'can') + '">' + (it.night ? MOON : COIN) + tsd(it.p) + '<span class="vh"> ' + curOf(it) + '</span>' + (it.t ? '<span class="stje">je Feld</span>' : '') + '</span>';
+  const id = it.id, zu = paZu(id), fr = stFrei(id), n = stCnt(id), short = it.p > stBalance(it), on = ui.sb === id || ui.sl === id || (ui.sg && ui.sg.id === id && ui.sg.i == null) || (it.te != null && ui.sp >= 0 && S.st.p[ui.sp] && S.st.p[ui.sp][0] === id);
+  const st = zu ? '<span class="gst glk">' + LOCKI + '<span><span class="vh">ab </span>Parlament <span class="vh">Stufe </span>' + paAb(id) + '</span></span>' : it.te != null && fr < 1 ? '<span class="gst gow">aufgestellt</span>' : fr > 0 ? '<span class="gst can">' + (fr > 1 ? fr + ' ' : '') + 'im Bauhof</span>' : '<span class="gst ' + (short ? 'short' : 'can') + '">' + (it.night ? STNIGHT : STDAY) + tsd(it.p) + '<span class="vh"> ' + stCurrency(it) + '</span>' + (it.t ? '<span class="stje">je Feld</span>' : '') + '</span>';
   return '<button type="button" class="gstile ' + (zu ? 'is-lock' : fr > 0 || !short ? 'is-can' : 'is-short') + '" data-act="c-tile" data-it="' + id + '" aria-pressed="' + !!on + '">' + (n ? '<i class="stn"><span class="vh">Auf der Karte: </span>' + n + '</i>' : paNeuI(id) ? '<i class="paneu">neu</i>' : '') + stThumb(id) + '<b>' + stShy(it.n) + '</b>' + st + '</button>';
 }
 const STPEN = LI('<path d="M12 20h9M16.5 3.500a2.120 2.120 0 0 1 3 3L7 19l-4 1 1-4Z"/>');
@@ -12377,10 +12868,10 @@ function vStadt() {
   if (stSync()) { stMass(); save(); } if (ui.sl && (!STM[ui.sl] || !paZu(ui.sl))) ui.sl = ''; if (ui.sp >= S.st.p.length) ui.sp = -1; if (ui.sq && !S.st.t[ui.sq]) ui.sq = ''; if (ui.sg && ui.sg.i != null && (!S.st.p[ui.sg.i] || S.st.p[ui.sg.i][0] !== ui.sg.id)) ui.sg = null;
   const tab = stTab(), nt = tab === 'nacht', z = stStand(), its = paSort(STI.filter(i => i.g === tab && (i.te == null || stOwn(i.id)))), all = STI.length, zb = stZoT();
   const tabs = '<div class="gstabs intabs" role="group" aria-label="Was möchtest du bauen?">' + STTAB.map(t => { const l = STI.filter(i => i.g === t[0]), o = l.filter(i => stCnt(i.id)).length; return '<button type="button" data-act="c-tab" data-t="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + t[3] + '<span>' + t[1] + '</span><i>' + o + '<span class="vh"> von </span><span aria-hidden="true">/</span>' + l.length + '</i></button>'; }).join('') + '</div>';
-  const los = S.nbs.filter(n => !S.st.p.some(e => e[0] === 'nb:' + n.id)), hint = !paE() ? 'Für dein Parlament ist gerade kein Platz. Mach zwei mal zwei Felder frei, dann steht es von selbst da.' : los.length ? 'Für ' + listDe(los.map(n => esc(n.n))) + ' ist gerade kein Platz. Mach zwei mal zwei Felder frei, dann zieht das Grundstück ein.' : tab === 'weg' ? 'Kreuzt ein Weg den Kanal, entsteht von selbst eine Brücke.' : tab === 'nacht' ? 'Diese Orte gibt es nur für Nachttaler, also fürs weggelegte Handy. Mit der Nachtansicht siehst du sie leuchten.' : tab === 'tech' ? (erPaar().length ? 'Jeden Tag kommt etwas Neues dazu. Erfindungen kosten nichts, du stellst sie einfach auf.' : 'Bau unter „Stadt“ eine Schule und eine Universität, dann erfinden die Leute jeden Tag eine Technologie für deine Stadt.' + paWann(['schule', 'uni'])) : tab === 'wohnen' ? 'Jedes Haus bringt Einwohner. Tipp es im Bild an und verbessere es, dann ziehen mehr Leute ein. Das Hochhaus wächst mit zehn Ausbauten.' : 'Tipp ein Gebäude im Bild an, um es zu verbessern. Was du wegräumst, kommt in den Bauhof und lässt sich kostenlos wieder aufstellen.';
+  const los = stResidents().filter(n => !S.st.p.some(e => e[0] === 'nb:' + n.id)), hint = !paE() ? 'Für dein Parlament ist gerade kein Platz. Mach zwei mal zwei Felder frei, dann steht es von selbst da.' : los.length ? 'Für ' + listDe(los.map(n => esc(n.n))) + ' ist gerade kein Platz. Mach zwei mal zwei Felder frei, dann zieht das Grundstück ein.' : tab === 'weg' ? 'Kreuzt ein Weg den Kanal, entsteht von selbst eine Brücke.' : tab === 'nacht' ? 'Diese Orte gibt es für Freundschafts-Nachttaler aus gemeinsamen Nachtserien. Mit der Nachtansicht siehst du sie leuchten.' : tab === 'tech' ? (erPaar().length ? 'Jeden Tag kommt etwas Neues dazu. Erfindungen kosten nichts, du stellst sie einfach auf.' : 'Bau unter „Stadt“ eine Schule und eine Universität, dann erfinden die Leute jeden Tag eine Technologie für deine Stadt.' + paWann(['schule', 'uni'])) : tab === 'wohnen' ? 'Jedes Haus bringt Einwohner. Tipp es im Bild an und verbessere es, dann ziehen mehr Leute ein. Das Hochhaus wächst mit zehn Ausbauten.' : 'Tipp ein Gebäude im Bild an, um es zu verbessern. Was du wegräumst, kommt in den Bauhof und lässt sich kostenlos wieder aufstellen.';
   const card = '<section class="card gscard plotcard inn stc' + (nt ? ' night' : '') + fsCl() + (ui.sz ? ' iz' : '') + '" id="gscard" aria-label="Deine Stadt ' + esc(S.st.n) + '"><div class="gsstick"><div class="inrooms stbar"><button type="button" class="inout" data-act="c-out" aria-label="Zurück zum Grundstück">' + inIc.out + '<span>Zum Grundstück</span></button><button type="button" class="stnm" data-act="c-name" title="Ort umbenennen" aria-label="' + esc(S.st.n) + ', Ort umbenennen"><b>' + esc(S.st.n) + '</b>' + STPEN + '</button></div>' + stMoodB() + erBtn() + '<div class="scene gsstage" id="gsstage"><div class="gspan" id="gspan"><div class="gsroom">' + stStage() + '</div><i class="stweit" style="' + stWeit() + '" aria-hidden="true"></i></div><div class="gsctl inctl">' + (stFwL().length ? '' : seaSw() + nightBtn()) + '<button type="button" class="nightbtn inzo" data-act="c-zoom" aria-pressed="' + !!ui.sz + '" title="' + zb + '" aria-label="' + zb + '">' + (ui.sz ? inIc.zout : inIc.zin) + '</button>' + kgBtn() + fsBtn().replace('Grundstück im Vollbild', 'Stadt im Vollbild') + '</div>' + stFwBar() + '</div>' + stCard() + '</div>' +
-    fsFeld() + '<div class="gsshop"><div class="gshead">' + (ui.fs ? fsKopf() : '') + tabs + '<div class="bals"><p class="bal">' + COIN + '<b>' + tsd(S.coins) + '</b><span> Taler</span></p><p class="bal nbal">' + MOON + '<b>' + tsd(S.ncoins) + '</b><span> Nachttaler</span></p></div></div><h3 class="vh" id="gstabh" tabindex="-1">' + STTAB.find(t => t[0] === tab)[2] + '</h3><div class="gsgrid"><div class="gstiles">' + its.map(i => erI(i.id, stKach(i))).join('') + (tab === 'weg' ? '<button type="button" class="gstile is-own" data-act="c-tile" data-it="x" aria-pressed="' + (ui.sb === 'x') + '">' + stThumb('x') + '<b>Wegräumen</b><span class="gst">kostenlos</span></button>' + stLandK() : tab === 'tech' ? erKach() : '') + '</div></div><p class="phint">' + (paE() && !los.length && its.some(i => paZu(i.id)) ? 'Was grau ist, gibt es mit einer höheren Stufe deines Parlaments. ' : '') + hint + '</p></div><svg class="gsshare" width="0" height="0" aria-hidden="true" focusable="false">' + stDefs().replace(/hg-/g, 'gt-') + '</svg></section>';
-  return {top: '<div class="gsprog stprog"><h2 id="sth" tabindex="-1">' + esc(S.st.n) + '</h2><div class="pbar" role="progressbar" aria-label="Weg zur nächsten Stufe" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(z.p * 100) + '"><i style="width:' + Math.round(z.p * 100) + '%"></i></div><p class="prow">' + z.n + ' mit ' + tsd(z.e) + (z.e === 1 ? ' Einwohner' : ' Einwohnern') + '</p>' + (z.t ? '<p class="stnx">' + z.t + '</p>' : '') + '</div>', card};
+    fsFeld() + '<div class="gsshop"><div class="gshead">' + (ui.fs ? fsKopf() : '') + tabs + stMoneyBar() + '</div><h3 class="vh" id="gstabh" tabindex="-1">' + STTAB.find(t => t[0] === tab)[2] + '</h3><div class="gsgrid"><div class="gstiles">' + its.map(i => erI(i.id, stKach(i))).join('') + (tab === 'weg' ? '<button type="button" class="gstile is-own" data-act="c-tile" data-it="x" aria-pressed="' + (ui.sb === 'x') + '">' + stThumb('x') + '<b>Wegräumen</b><span class="gst">kostenlos</span></button>' + stLandK() : tab === 'tech' ? erKach() : '') + '</div></div><p class="phint">' + (paE() && !los.length && its.some(i => paZu(i.id)) ? 'Was grau ist, gibt es mit einer höheren Stufe deines Parlaments. ' : '') + hint + '</p></div><svg class="gsshare" width="0" height="0" aria-hidden="true" focusable="false">' + stDefs().replace(/hg-/g, 'gt-') + '</svg></section>';
+  return {top: '<div class="gsprog stprog"><h2 id="sth" tabindex="-1">' + esc(S.st.n) + '</h2><div class="pbar" role="progressbar" aria-label="Weg zur nächsten Stufe" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(z.p * 100) + '"><i style="width:' + Math.round(z.p * 100) + '%"></i></div><p class="prow">' + (stGuests().length+1) + ' Grundstück' + (stGuests().length?'e':'') + ' · ' + STN + ' × ' + STN + ' Felder · max. ' + stLimit() + ' × ' + stLimit() + '</p><p class="prow">' + z.n + ' mit ' + tsd(z.e) + (z.e === 1 ? ' Einwohner' : ' Einwohnern') + '</p>' + (z.t ? '<p class="stnx">' + z.t + '</p>' : '') + '</div>', card};
 }
 // --- Lage auf dem Schirm, Lupe, Karte in eine freie Ecke
 function stVw() { const p = document.getElementById('gspan'), m = p && p.firstElementChild; if (!m) return null; const k = stK(), W = m.offsetWidth * k, H = m.offsetHeight * k; return {p, W, H, u: Math.min(W / STV[0], H / STV[1])}; }
@@ -12471,7 +12962,7 @@ function stRoll(d) { // Schwung nach dem Loslassen
 function stHin() { // einmal erklären, wie es geht
   if (!ui.fs || S.set.pz || !matchMedia('(pointer: coarse)').matches) return; S.set.pz = 1; save(); setTimeout(() => { if (ui.fs && stNow()) toast('Mit zwei Fingern zoomst du, mit einem Finger verschiebst du die Karte.'); }, 700);
 }
-const stLinH = (t, p) => (t === 'x' ? (p.ch.length ? stFeld(p.ch.length) : 'Nichts zum Wegräumen') : p.ch.length ? stFeld(p.ch.length) + (p.preis ? ', ' + tsd(p.preis) + ' Taler' : ' aus dem Bauhof') : '');
+const stLinH = (t, p) => (t === 'x' ? (p.ch.length ? stFeld(p.ch.length) : 'Nichts zum Wegräumen') : p.ch.length ? stFeld(p.ch.length) + (p.preis ? ', ' + tsd(p.preis) + ' Freundschaftstaler' : ' aus dem Bauhof') : '');
 function stDown(e) {
   stNoCl = false; if (sdr) stStop(); if (!stNow() || e.button || !(e.target instanceof Element) || e.target.id !== 'stpad' || !document.getElementById('ov').hidden) return; const f = stZu(e.clientX, e.clientY), t = e.pointerType === 'touch', a = {id: e.pointerId, t, sx: e.clientX, sy: e.clientY, f, on: false}; if (ui.sck) { ui.sck = 0; stNeu(); }
   if (ui.sb) { if (!stIn(f)) return; sdr = Object.assign(a, {m: 'l', a: stInt(f), l: [stInt(f)]}); stLinZ(); return; }
@@ -12526,7 +13017,14 @@ function stKeyd(e) {
 }
 function stAct(act, b, e) {
   const it = b.dataset.it;
-  if (act === 'c-go') stGo(); else if (act === 'c-out' || act === 'c-heim') stOut(); else if (act === 'c-name') stNameDlg(); else if (act === 'c-zoom') stZoom(); else if (act === 'c-off') stOff(); else if (act === 'c-build') stBuild(); else if (act === 'c-tile') stTile(it); else if (act === 'c-more') stTile(it);
+  if(act==='c-visit-zoom'){
+    const box=document.querySelector('.st-visit');if(!box)return;
+    const zoom=box.classList.toggle('zoom');b.setAttribute('aria-pressed',String(zoom));
+    b.textContent=zoom?'Übersicht':'Vergrößern';
+    if(zoom)box.querySelector('text[font-size="11"]')?.scrollIntoView({block:'center',inline:'center'});
+    return;
+  }
+  if (act === 'c-wallet') stWalletDialog(); else if (act === 'c-go') stGo(); else if (act === 'c-out' || act === 'c-heim') stOut(); else if (act === 'c-name') stNameDlg(); else if (act === 'c-zoom') stZoom(); else if (act === 'c-off') stOff(); else if (act === 'c-build') stBuild(); else if (act === 'c-tile') stTile(it); else if (act === 'c-more') stTile(it);
   else if (act === 'c-tab') { if (b.dataset.t !== ui.sk) ui.ntDay = false; ui.sk = b.dataset.t; stClear(); render(); inFoc('.intabs [data-t="' + ui.sk + '"]'); }
   else if (act === 'c-rot') { stRot(); inFoc('[data-act=c-rot]'); } else if (act === 'c-move') stMove(ui.sp); else if (act === 'c-away') stAway(ui.sp);
   else if (act === 'c-col') { const c = +b.dataset.c, q = ui.sg || S.st.p[ui.sp]; if (!q) return; if (ui.sg) q.c = c; else { q[4] = c; save(); } render(); inFoc('.indot[data-c="' + c + '"]'); }
@@ -13081,7 +13579,7 @@ function vzLauf(nt) {
       const k = vzRank(q[0], nt), e = S.vz.g[k]; S.vz.g[k] = [Math.min(9999, (e ? e[0] : 0) + 1), q[1], nb.n];
       if (!e) S.vz.u.push(k);
       const bonus = friendBonus(q[0]);
-      (nt ? earnN : earn)(bonus, (nt ? "Nachtserie" : "Lernserie") + " mit " + nb.n + " · " + (nt ? "Abend " : "Tag ") + q[0]);
+      stBook(bonus, (nt ? "Nachtserie" : "Lernserie") + " mit " + nb.n + " · " + (nt ? "Abend " : "Tag ") + q[0], nt);
       vzNews.push({bonus, r: k, n: q[0], d: q[1], w: nb.n, neu: !e});
     });
   });
@@ -13101,12 +13599,12 @@ function vzTell() {
   const l = vzNews, p = l[0]; vzNews = [];
   if (view === 'haus' && ui.hv === 'vz') { if (l.some(q => !q.s)) vzRedraw(); if (l.length > 1) return; } // dort stehen sie schon mit „Neu“ im Fach
   if (l.length > 1) { toast(l.length + ' neue Sammelstücke aus ' + (new Set(l.map(q => q.w)).size > 1 || new Set(l.map(q => vzNt(q.r))).size > 1 ? 'euren gemeinsamen Serien.' : (vzNt(p.r) ? 'deiner Nachtserie mit ' : 'deiner Serie mit ') + p.w + '.'), 'Ansehen', () => goVz(l.every(q => vzNt(q.r)))); document.getElementById('toast').dataset.vz = '1'; }
-  else toast((p.neu ? 'Neues Sammelstück: ' + vzName(p.r) : 'Sammelstück: ' + vzName(p.r) + ', jetzt ' + S.vz.g[p.r][0] + '-mal') + (vzNt(p.r) ? '. Abend ' : '. Tag ') + p.n + ' mit ' + p.w + ' · +' + talK(p.bonus) + (vzNt(p.r) ? ' Nachttaler' : ' Taler'), 'Ansehen', () => vzOpen(p.r, p.neu));
+  else toast((p.neu ? 'Neues Sammelstück: ' + vzName(p.r) : 'Sammelstück: ' + vzName(p.r) + ', jetzt ' + S.vz.g[p.r][0] + '-mal') + (vzNt(p.r) ? '. Abend ' : '. Tag ') + p.n + ' mit ' + p.w + ' · +' + talK(p.bonus) + ' ' + stCurrency({night:vzNt(p.r)}), 'Ansehen', () => vzOpen(p.r, p.neu));
 }
 // Zeile für die Feier: das beste Stück von heute, dazu die gemeinsamen Tage
 function vzCel(a) {
   const p = a[0]; if (!p) return '';
-  return '<div class="celvz">' + vzPic(p.r) + '<div><b>' + (p.neu ? 'Neues Sammelstück: ' : 'Sammelstück: ') + vzName(p.r) + '</b><p class="celfr">' + (vzNt(p.r) ? NMOON : FLAME) + '<span>' + (vzNt(p.r) ? (p.n === 1 ? 'Erster gemeinsamer Abend' : p.n + ' gemeinsame Abende') : p.n === 1 ? 'Erster gemeinsamer Tag' : p.n + ' gemeinsame Tage') + ' mit ' + esc(p.w) + ' · +' + talK(p.bonus) + (vzNt(p.r) ? ' Nachttaler' : ' Taler') + '</span></p>' + (a.length > 1 ? '<span>Dazu ' + (a.length === 2 ? 'ein Stück mit ' + esc(a[1].w) : (a.length - 1) + ' weitere Stücke') + '</span>' : '') + '</div></div>';
+  return '<div class="celvz">' + vzPic(p.r) + '<div><b>' + (p.neu ? 'Neues Sammelstück: ' : 'Sammelstück: ') + vzName(p.r) + '</b><p class="celfr">' + (vzNt(p.r) ? NMOON : FLAME) + '<span>' + (vzNt(p.r) ? (p.n === 1 ? 'Erster gemeinsamer Abend' : p.n + ' gemeinsame Abende') : p.n === 1 ? 'Erster gemeinsamer Tag' : p.n + ' gemeinsame Tage') + ' mit ' + esc(p.w) + ' · +' + talK(p.bonus) + ' ' + stCurrency({night:vzNt(p.r)}) + '</span></p>' + (a.length > 1 ? '<span>Dazu ' + (a.length === 2 ? 'ein Stück mit ' + esc(a[1].w) : (a.length - 1) + ' weitere Stücke') + '</span>' : '') + '</div></div>';
 }
 const vzPlan = () => { if (vzNews.length && !vzTm) vzTm = setTimeout(vzTell, 700); };
 // die Stücke von heute für die Feier, das beste zuerst
@@ -13425,7 +13923,7 @@ function vVitrine() {
   const cab = '<section class="vzcab m' + m + (nt ? ' nz' : '') + '" aria-label="' + (nt ? 'Nachtstücke' : 'Sammelstücke') + (m ? ' ' + VZM[m][0] : '') + '">' + VZT.map((t, k) => '<div class="vzf" style="--tc:' + t[1] + '"><h3>' + t[0] + '</h3><ol class="vzs">' + [1, 2, 3, 4, 5, 6].map(i => cell((nt ? NZ0 : 0) + m * VZN + k * 6 + i)).join('') + '</ol></div>').join('') + '</section>';
   const lead = own.length ? '' : nt ? '<p class="vzlead">Noch ist die Nachtvitrine leer. ' + (seriesFriends().length ? 'Legt an einem Abend beide das Handy rechtzeitig weg, dann liegt hier euer erstes Stück.' : 'Verbinde dich zuerst unter „Freunde“. Legt ihr am selben Abend beide das Handy rechtzeitig weg, liegt hier euer erstes Stück.') + '</p>' : '<p class="vzlead">Noch ist alles leer. ' + (seriesFriends().length ? 'Lernt an einem Tag beide mindestens ' + stkThr() + ' Minuten mit dem Timer, dann liegt hier euer erstes Stück.' : 'Verbinde dich zuerst unter „Freunde“. Lernt ihr am selben Tag, liegt hier euer erstes Stück.') + '</p>';
   const fr = '<section class="card vzfr"><h2>' + (nt ? 'Eure gemeinsamen Nachtserien' : 'Eure gemeinsamen Serien') + '</h2>' + (nt ? nfrList() : frList()) + '</section>';
-  const how = nt ? nHow() : '<section class="card earn vzhow"><div class="earnh"><h2>So füllt sich die Vitrine</h2>' + whyBtn('w-streak', 'Warum gemeinsam?') + '</div><ul><li><b>Ein Stück pro gemeinsamem Tag.</b> Es zählt, wenn du und dein Freund am selben Tag beide mindestens ' + stkThr() + ' Minuten mit dem Timer gelernt habt. Ihr bekommt beide zusätzlich den doppelten Serienbonus in Talern. An Tag 14 gibt es 7.000, danach jeden Tag 1.000 mehr.</li><li><b>Jeden Tag ein schöneres.</b> Tag 1 eurer Serie bringt einen Kieselstein. Was an Tag ' + VZN + ' wartet, seht ihr erst dort.</li><li><b>Reißt die Serie,</b> geht es wieder bei Tag 1 los. Deine Stücke bleiben, doppelte werden gezählt. Ein Serienschutz hält die Serie, bringt aber kein Stück.</li><li><b>Ab Tag ' + (VZN + 1) + '</b> kommen alle Stücke noch einmal aus Gold, ab Tag ' + (2 * VZN + 1) + ' aus Kristall und ab Tag ' + (3 * VZN + 1) + ' aus Sternenlicht.</li><li><b>Stell sie beim Haus auf.</b> Jedes Stück darf ins Bild von deinem Grundstück, doppelte auch mehrmals. Deine Freunde sehen sie dort. Oder stell sie drinnen in ein Zimmer, dort siehst nur du sie.</li></ul></section>';
+  const how = nt ? nHow() : '<section class="card earn vzhow"><div class="earnh"><h2>So füllt sich die Vitrine</h2>' + whyBtn('w-streak', 'Warum gemeinsam?') + '</div><ul><li><b>Ein Stück pro gemeinsamem Tag.</b> Es zählt, wenn du und dein Freund am selben Tag beide mindestens ' + stkThr() + ' Minuten mit dem Timer gelernt habt. Ihr bekommt beide zusätzlich den doppelten Serienbonus in Freundschaftstalern. An Tag 14 gibt es 7.000, danach jeden Tag 1.000 mehr.</li><li><b>Jeden Tag ein schöneres.</b> Tag 1 eurer Serie bringt einen Kieselstein. Was an Tag ' + VZN + ' wartet, seht ihr erst dort.</li><li><b>Reißt die Serie,</b> geht es wieder bei Tag 1 los. Deine Stücke bleiben, doppelte werden gezählt. Ein Serienschutz hält die Serie, bringt aber kein Stück.</li><li><b>Ab Tag ' + (VZN + 1) + '</b> kommen alle Stücke noch einmal aus Gold, ab Tag ' + (2 * VZN + 1) + ' aus Kristall und ab Tag ' + (3 * VZN + 1) + ' aus Sternenlicht.</li><li><b>Stell sie beim Haus auf.</b> Jedes Stück darf ins Bild von deinem Grundstück, doppelte auch mehrmals. Deine Freunde sehen sie dort. Oder stell sie drinnen in ein Zimmer, dort siehst nur du sie.</li></ul></section>';
   return {top: '<div class="gsprog"><h2>' + (nt ? 'Deine Nachtvitrine' : 'Deine Vitrine') + '</h2><div class="pbar" role="progressbar" aria-label="Gefundene Sammelstücke" aria-valuemin="0" aria-valuemax="' + VZN + '" aria-valuenow="' + cnt + '"><i style="width:' + Math.round(cnt / VZN * 100) + '%"></i></div><p class="prow">' + cnt + ' von ' + VZN + ' Stücken' + (m ? ' ' + VZM[m][0] : '') + '</p></div>', body: art + (tabs || own.length ? '<div class="vztop">' + tabs + (own.length ? '<button type="button" class="btn vpgo" data-act="vpgo">' + GTAB[0][3] + '<span>Beim Haus aufstellen</span></button>' : '') + '</div>' : '') + lead + cab + '<div class="haus vzbelow"><div class="plotcol">' + fr + '</div><div class="shop">' + how + '</div></div>'};
 }
 // Chronik: erledigte Aufgaben mit Zeitpunkt, Talern und erfasster Lernzeit
@@ -13531,7 +14029,7 @@ function friendBonusLabel(k, night) {
   if (!k || k.st) return '';
   const n = k.n + (k.on ? 0 : 1);
   return '<span class="fr-amount">' + (k.on ? 'Heute erreicht' : 'Nächster Bonus') +
-    ' · +' + talK(friendBonus(n)) + (night ? ' Nachttaler' : ' Taler') + '</span>';
+    ' · +' + talK(friendBonus(n)) + ' ' + stCurrency({night}) + '</span>';
 }
 function sharedSince() {
   return S.friendSeries?.uid === AC.session?.uid && okD(S.friendSeries?.since) ? S.friendSeries.since : '';
@@ -13551,7 +14049,7 @@ function seriesFriends() {
 function friendSettings() {
   const enabled = sharedSince();
   return '<section class="fr-options"><div><h3>Gemeinsame Serien</h3>' +
-    '<p class="small">Für jeden gemeinsamen Lerntag und Abend bekommt ihr je ein Sammelstück und den doppelten Einzelbonus in Talern oder Nachttalern. Ab 7.000 steigt er je Freundschaft um 1.000 pro weiterem Tag.</p>' +
+    '<p class="small">Für jeden gemeinsamen Lerntag und Abend bekommt ihr je ein Sammelstück und den doppelten Einzelbonus in Freundschaftstalern oder Freundschafts-Nachttalern für die Stadt. Ab 7.000 steigt er je Freundschaft um 1.000 pro weiterem Tag.</p>' +
     '<p class="small mute">Wenn ihr beide mitmacht, zählen eure Serien ab der Freigabe. Alle bestätigten Freunde sehen für bis zu 100 Tage, ob Lernen und Handyweglegen geklappt haben. Auch geschützte Lerntage sind erkennbar. Aufgaben und Uhrzeiten bleiben privat.</p></div>' +
     '<button type="button" class="btn '+(enabled?'ghost':'pri')+'" data-act="fr-series">'+(enabled?'Freigabe beenden':'Serien aktivieren')+'</button></section>' + pokeSettings();
 }
@@ -13712,7 +14210,7 @@ function paintInbox() {
   const el = g$('friend-inbox');
   if (!el) return;
   const messages = unreadPokes();
-  const html = inviteBanner() + (messages.length ? '<aside class="fr-inbox"><div>'+messages.map(p=>'<p>'+(p.night?NMOON:FLAME)+'<span>'+esc(p.body)+(p.d===today()?'':' (gestern)')+'</span></p>').join('')+'</div><button type="button" class="btn ghost" data-act="fr-read">Gelesen</button></aside>' : '');
+  const html = stBanner() + inviteBanner() + (messages.length ? '<aside class="fr-inbox"><div>'+messages.map(p=>'<p>'+(p.night?NMOON:FLAME)+'<span>'+esc(p.body)+(p.d===today()?'':' (gestern)')+'</span></p>').join('')+'</div><button type="button" class="btn ghost" data-act="fr-read">Gelesen</button></aside>' : '');
   if (el.innerHTML !== html) el.innerHTML = html;
 }
 async function notifyPoke(body,tag) {
@@ -13875,10 +14373,10 @@ async function inviteAction(s,b,act) {
   toast(posted?msg[act]:'Änderung noch nicht bestätigt. Bitte Synchronisierung prüfen.');
 }
 // Freiwillige, kontogebundene Freundschaften. Namen sind exakt abrufbar, die Liste ist privat.
-const friendCount=()=>(AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0)+unreadPokes().length+pendingSeries().length;
+const friendCount=()=>(AC.session?.links?.filter(x=>!x.accepted && x.recipient===AC.session.uid).length||0)+unreadPokes().length+pendingSeries().length+stPending().length;
 function friendPlot(){
   const p=S.plot, own=Object.keys(p.own).filter(k=>ITEM[k]&&!NBNEU.includes(k)||/^(wall|roof)-/.test(k));
-  return JSON.stringify({k:'ptg',v:1,id:AC.user.uid,legacy:S.nbId,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p,...sharedProgress(),pokes:outgoingPokes(),invites:inviteWire()});
+  return stShare({k:'ptg',v:1,id:AC.user.uid,legacy:S.nbId,own,wall:p.wall,roof:p.roof,vz:vzShown(),vp:S.vz.p,...sharedProgress(),pokes:outgoingPokes(),invites:inviteWire()});
 }
 function friendPublish(s){
   if(!acCurrent(s)||!s.handle||AC.conflict||s.dirty)return;
@@ -13901,7 +14399,7 @@ function friendPanel(){
   const pending=links.filter(x=>!x.accepted), requests=pending.filter(x=>x.recipient===s.uid), sent=pending.filter(x=>x.sender===s.uid);
   const cards=links.filter(x=>x.accepted).map((x,i)=>{
     const peer=x.sender===s.uid?x.recipient:x.sender, nb=s.pics.get(peer);
-    return '<article class="card nbcard">'+(nb?nbPic(nb,'friend'+i,peer,'@'+(x.sender===s.uid?x.toName:x.fromName)):'<p class="mute">'+(s.pics.has(peer)?'Grundstück ist gerade nicht verfügbar.':'Grundstück wird geladen …')+'</p>')+'<div class="fr-card-head"><strong>@'+esc(x.sender===s.uid?x.toName:x.fromName)+'</strong>'+inviteRow(nb)+'</div>'+friendRows(nb,peer)+'<div class="fr-card-end"><button type="button" class="btn ghost" data-act="fr-remove" data-pair="'+esc(x.id)+'">Freund entfernen</button></div>'+'</article>';
+    return '<article class="card nbcard" data-nbid="user:'+esc(peer)+'">'+(nb?nbPic(nb,'friend'+i,peer,'@'+(x.sender===s.uid?x.toName:x.fromName)):'<p class="mute">'+(s.pics.has(peer)?'Grundstück ist gerade nicht verfügbar.':'Grundstück wird geladen …')+'</p>')+'<div class="fr-card-head"><strong>@'+esc(x.sender===s.uid?x.toName:x.fromName)+'</strong>'+inviteRow(nb)+'</div>'+friendRows(nb,peer)+stFriendRow(nb)+'<div class="fr-card-end"><button type="button" class="btn ghost" data-act="fr-remove" data-pair="'+esc(x.id)+'">Freund entfernen</button></div>'+'</article>';
   });
   return '<section class="card friends"><h2>'+(me?'Freund hinzufügen':'Dein Benutzername')+'</h2>'+
     '<p class="mute">'+(me?'Du bist <b>@'+esc(me)+'</b>. Gib den genauen Benutzernamen ein.':'Wähle einmalig einen eindeutigen Namen mit 3 bis 20 Zeichen. Beginne mit einem Buchstaben und nutze a–z, Zahlen oder _. Die bisherige Live-ID wird dadurch deaktiviert.')+'</p>'+
@@ -13948,6 +14446,7 @@ function friendBoot(s){
       friendTransitions(s,field,rows);
       s[field]=rows;
       s.links=s.sender.concat(s.recipient);
+      stCheckPeers(s,field);
       const active=new Set(s.links.filter(x=>x.accepted).map(x=>x.sender===s.uid?x.recipient:x.sender));
       for(const [id,off] of s.watch)if(!active.has(id)){off();s.watch.delete(id);s.pics.delete(id);forgetInvite(id);}
       for(const id of active)if(!s.watch.has(id)){
@@ -13963,8 +14462,10 @@ function friendBoot(s){
             nb.id='user:'+id;nb.peer=id;nb.n='@'+(row.sender===id?row.fromName:row.toName);
             nb.liveUpdate=s.pics.has(id);
             nb.invites=s.pics.get(id)?.invites||[];
+            nb.town=s.pics.get(id)?.town;
             nb.inbox=s.pics.get(id)?.inbox||[];
             s.pics.set(id,nb);
+            stReceive(s,nb,raw).catch(()=>{if(acCurrent(s))toast('Stadtanfragen konnten nicht geladen werden.');});
             if(inviteStatus(nb)==='active'){
               if(myInvites().some(x=>x.peer===id && !x.no))
                 friendFlash(s,'streak','Eure Serien sind aktiv!',nb.n+' ist dabei.');
@@ -14000,6 +14501,7 @@ async function friendAction(b){
       s.cardPeers?.delete(b.closest('[data-nbid]').dataset.nbid);
       updateLegacyInvites();return;
     }
+    if(act.startsWith('city-'))return await stFriendAction(s,b,act.slice(5));
     if(act.startsWith('invite-'))return await inviteAction(s,b,act.slice(7));
     if(['poke','alerts','read','series'].includes(act))return await pokeAction(s,b,act);
     if(act==='claim'||act==='send'){
@@ -14497,7 +14999,7 @@ function nbStk(nb) {
 }
 const tage = n => n + (n === 1 ? ' Tag' : ' Tage');
 function frList() {
-  if (!seriesFriends().length) return '<p class="small mute">Füg unter „Grundstück“ bei „Freunde“ Freunde hinzu. Dann seht ihr hier, wie viele Tage am Stück ihr beide gelernt habt, und bekommt für jeden davon ein Sammelstück und Taler.</p><p><button type="button" class="btn" data-act="tonb">Zu Freunden</button></p>';
+  if (!seriesFriends().length) return '<p class="small mute">Füg unter „Grundstück“ bei „Freunde“ Freunde hinzu. Dann seht ihr hier, wie viele Tage am Stück ihr beide gelernt habt, und bekommt für jeden davon ein Sammelstück und Freundschaftstaler.</p><p><button type="button" class="btn" data-act="tonb">Zu Freunden</button></p>';
   return '<ul class="frl">' + seriesFriends().map(nb => { const k = nbStk(nb); return '<li class="' + (k && k.n ? 'on' : '') + '">' + FLAME + '<span class="fn">' + esc(nb.n) + '</span><b>' + (k ? tage(k.n) : '') + '</b><span class="fs">' + esc(k ? k.txt : 'Für eure Serie braucht ' + nb.n + ' die neue Version und einen neuen Code.') + '</span>' + friendBonusLabel(k,false) + (nb.peer ? (stkFr(nb,today())==='0' ? pokeButton(nb.peer,false,nb.n) : '') : faBtn(nb, 'btn frbt')) + (k ? vzTrack(k) : '') + '</li>'; }).join('') + '</ul>';
 }
 function stkWeek() {
@@ -14514,7 +15016,7 @@ function openStreak(focusSel) {
   dlg('<p class="kick">Lernserie</p><div class="stkhero' + (on ? ' on' : '') + '">' + FLAME + '<div><h2 id="dlg-h">' + (neu ? 'Bereit für den Neustart' : tage(n) + ' am Stück') + '</h2><p>' + esc(td) + '</p></div></div>' + stkWeek() + '<p class="celre"><button type="button" class="link" data-act="celre">' + (on && st.cel === t ? 'Feier noch einmal ansehen' : 'Animation ansehen') + '</button></p>' +
     '<p class="mute small">' + (best > n ? 'Deine längste Serie: ' + tage(best) + '. ' : n > 1 ? 'Das ist deine längste Serie bisher. ' : '') + 'Ein Tag zählt, sobald du an ihm mindestens ' + thr + ' Minuten mit dem Timer gelernt hast. Er beginnt mit deiner Aufstehzeit um ' + esc(S.set.wake) + '. Ganztägige Termine, die du vorher in den Kalender einträgst, unterbrechen die Serie nicht.</p>' +
     cbSec() + bonSec() + nSec() + '<section class="stksec"><h3>Serienschutz</h3><p class="small">Verpasst du einen Tag, rettet ein Serienschutz deine Serie. Er wird dann von selbst eingesetzt. Du kannst zwei auf Vorrat haben. Reißt die Serie doch, gibt es für den Neustart ' + CBP + ' Taler, höchstens einmal in sieben Tagen.</p><div class="frzrow"><span class="frzn">' + shields + st.frz + ' von ' + FRZMAX + ' auf Vorrat</span>' + (st.frz < FRZMAX ? '<button type="button" class="btn" data-act="frzbuy">' + COIN + 'Für ' + FRZP + ' Taler kaufen</button>' : '') + '</div>' + (st.fd.length ? '<p class="mute small">Zuletzt eingesetzt am ' + dLabel(st.fd[st.fd.length - 1]) + '.</p>' : '') + '</section>' +
-    '<section class="stksec"><h3>Freundesserien</h3>' + (seriesFriends().length ? '<p class="small">Für jeden Tag, an dem ihr beide lernt, bekommt ihr ein Stück in eure <button type="button" class="link" data-act="vzgo">Vitrine</button>. Dazu gibt es den doppelten Serienbonus in Talern. Ab 7.000 steigt er jeden weiteren Lerntag um 1.000.</p>' : '') + frList() + '</section>' +
+    '<section class="stksec"><h3>Freundesserien</h3>' + (seriesFriends().length ? '<p class="small">Für jeden Tag, an dem ihr beide lernt, bekommt ihr ein Stück in eure <button type="button" class="link" data-act="vzgo">Vitrine</button>. Dazu gibt es den doppelten Serienbonus in Freundschaftstalern. Ab 7.000 steigt er jeden weiteren Lerntag um 1.000.</p>' : '') + frList() + '</section>' +
     '<div class="dacts"><button type="button" class="btn pri" data-act="close">Schließen</button>' + whyBtn('w-streak', 'Warum eine Serie?') + '</div>');
   const f = (focusSel && document.querySelector('#dlg ' + focusSel)) || document.querySelector('#dlg [data-act=close]'); if (f) f.focus({preventScroll: !focusSel}); if (!focusSel) g$('dlg').scrollTop = 0;
 }
@@ -14875,17 +15377,17 @@ function nbNst(nb) {
   return {n, txt, on: me && fr, st: stale};
 }
 function nfrList() {
-  if (!seriesFriends().length) return '<p class="small mute">Mit Freunden zählt PlayDo auch eure gemeinsamen Abende. Für jeden bekommt ihr ein Nachtstück und Nachttaler.</p><p><button type="button" class="btn" data-act="tonb">Zu Freunden</button></p>';
+  if (!seriesFriends().length) return '<p class="small mute">Mit Freunden zählt PlayDo auch eure gemeinsamen Abende. Für jeden bekommt ihr ein Nachtstück und Freundschafts-Nachttaler.</p><p><button type="button" class="btn" data-act="tonb">Zu Freunden</button></p>';
   return '<ul class="frl nfrl">' + seriesFriends().map(nb => { const k = nbNst(nb); return '<li class="' + (k && k.n ? 'on' : '') + '">' + NMOON + '<span class="fn">' + esc(nb.n) + '</span><b>' + (k ? abende(k.n) : '') + '</b><span class="fs">' + esc(k ? k.txt : 'Für eure Nachtserie braucht ' + nb.n + ' die neue Version von PlayDo' + (nb.lid ? '.' : ' und einen neuen Code.')) + '</span>' + friendBonusLabel(k,true) + (nb.peer && nFr(nb,today())==='0' ? pokeButton(nb.peer,true,nb.n) : '') + (k ? vzTrack(k, true) : '') + '</li>'; }).join('') + '</ul>';
 }
-const nfrSec = () => '<div class="nfr"><h4>Mit Freunden</h4>' + (seriesFriends().length ? '<p class="small">Für jeden Abend, an dem ihr beide das Handy rechtzeitig weglegt, bekommt ihr ein Stück in eure <button type="button" class="link" data-act="vzgo" data-nt="1">Nachtvitrine</button> und den doppelten Bonus in Nachttalern. Ab 7.000 steigt er je Abend um 1.000.</p>' : '') + nfrList() + '</div>';
+const nfrSec = () => '<div class="nfr"><h4>Mit Freunden</h4>' + (seriesFriends().length ? '<p class="small">Für jeden Abend, an dem ihr beide das Handy rechtzeitig weglegt, bekommt ihr ein Stück in eure <button type="button" class="link" data-act="vzgo" data-nt="1">Nachtvitrine</button> und den doppelten Bonus in Freundschafts-Nachttalern. Ab 7.000 steigt er je Abend um 1.000.</p>' : '') + nfrList() + '</div>';
 function nbNstHtml(nb) {
   const k = nbNst(nb); if (!k) return '';
   return '<div class="nbstk nbnst' + (k.n ? ' on' : '') + '">' + NMOON + '<p><b>' + abende(k.n) + ' gemeinsame Nachtserie.</b> ' + esc(k.txt) + (nb.nn != null ? '<span class="small"> ' + esc(nb.n) + ' allein: ' + abende(nb.nn) + ' am Stück.</span>' : '') + '</p>' + friendBonusLabel(k,true) + vzTrack(k, true) + '</div>';
 }
 function nHow() {
   const sd = shutdown();
-  return '<section class="card earn vzhow"><div class="earnh"><h2>So füllt sich die Nachtvitrine</h2>' + whyBtn('w-night', 'Warum früh weglegen?') + '</div><ul><li>Zusätzlich zum Nachtstück bekommt ihr je den doppelten Nachtbonus. Ab 7.000 Nachttalern steigt er je Abend um 1.000.</li><li><b>Ein Stück pro gemeinsamem Abend.</b> Es zählt, wenn du und dein Freund am selben Abend beide das Handy rechtzeitig weglegt, bei dir zwischen ' + hm(sd - 60) + ' und ' + hm(sd + 10) + '. Bei deinem Freund gilt die eigene Abschaltzeit. Ihr bekommt das Stück beide.</li>' +
+  return '<section class="card earn vzhow"><div class="earnh"><h2>So füllt sich die Nachtvitrine</h2>' + whyBtn('w-night', 'Warum früh weglegen?') + '</div><ul><li>Zusätzlich zum Nachtstück bekommt ihr je den doppelten Nachtbonus. Ab 7.000 Freundschafts-Nachttalern steigt er je Abend um 1.000.</li><li><b>Ein Stück pro gemeinsamem Abend.</b> Es zählt, wenn du und dein Freund am selben Abend beide das Handy rechtzeitig weglegt, bei dir zwischen ' + hm(sd - 60) + ' und ' + hm(sd + 10) + '. Bei deinem Freund gilt die eigene Abschaltzeit. Ihr bekommt das Stück beide.</li>' +
     '<li><b>Das Handy darf liegen bleiben.</b> Legt dein Freund das Handy nach dir weg, liegt das Stück am nächsten Tag in deiner Vitrine.</li><li><b>Jeden Abend ein schöneres.</b> Abend 1 bringt einen Kerzenstummel. Was am Abend ' + VZN + ' wartet, seht ihr erst dort.</li><li><b>Reißt die Nachtserie,</b> geht es wieder bei Abend 1 los. Deine Stücke bleiben, doppelte werden gezählt.</li>' +
     '<li><b>Ab Abend ' + (VZN + 1) + '</b> kommen alle Stücke noch einmal aus Gold, ab Abend ' + (2 * VZN + 1) + ' aus Kristall und ab Abend ' + (3 * VZN + 1) + ' aus Sternenlicht.</li><li><b>Stell sie auf.</b> Nachtstücke passen beim Haus, auf den Sockel und in jedes Zimmer. Draußen leuchten sie, sobald es dunkel wird.</li></ul></section>';
 }
@@ -14913,7 +15415,7 @@ function gotoTask(id) {
 const VIEWS = ['heute', 'schlaf', 'handy', 'rueck', 'kal', 'haus', 'wissen', 'set'];
 const inArtifact = !!(window.claude && typeof window.claude.use === 'function');
 
-function fresh() { return {v:1, set:normSet({unplanned:true, wake:'00:00', bed:'00:00', wins:[]}), tasks:[], days:{}, sleep:{}, timer:null, tab:'heute', sampled:false, coins:0, ncoins:0, coinLog:[], plot:{own:{}, wall:'weiss', roof:'rot', ho:{}, mh:{}}, nbs:[], scr:{plan:60, d:{}, apps:{}, h:{}, ev:{}}, stk:{frz:0, fd:[], chk:'', spent:0, cel:'', fa:{d:'', t:[], x:0}, cb:{d:'', g:'', x:''}}, cal:[], vz:{f:{}, fn:{}, g:{}, u:[], s:0, p:[]}, wm:[], fwn:{}, hm: normHm({}).hm, st: normSt({}).st}; }
+function fresh() { return {v:1, set:normSet({unplanned:true, wake:'00:00', bed:'00:00', wins:[]}), tasks:[], days:{}, sleep:{}, timer:null, tab:'heute', sampled:false, coins:0, ncoins:0, friendMoney:{day:0,night:0,log:[]}, coinLog:[], plot:{own:{}, wall:'weiss', roof:'rot', ho:{}, mh:{}}, nbs:[], scr:{plan:60, d:{}, apps:{}, h:{}, ev:{}}, stk:{frz:0, fd:[], chk:'', spent:0, cel:'', fa:{d:'', t:[], x:0}, cb:{d:'', g:'', x:''}}, cal:[], vz:{f:{}, fn:{}, g:{}, u:[], s:0, p:[]}, wm:[], fwn:{}, hm: normHm({}).hm, st: normSt({}).st}; }
 function load() { try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch (e) { return mem; } }
 function save() { if(AC.removing==='data') return; try { daySnap(); } catch (e) {} try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { mem = JSON.parse(JSON.stringify(S)); } liveTouch(); apiTouch(); acTouch(); }
 
@@ -19762,7 +20264,7 @@ const TUTK = {
     {id: 'ende', h: 'froh', v: () => { tutSeite('heute'); scrollTo(0, 0); tutKonfetti(); }, k: 'Los geht’s', t: () => 'Stadt, Handy und Rückblick zeige ich dir, wenn du sie zum ersten Mal öffnest. Viel Spaß!'}
   ],
   st: [
-    {id: 'stadt', h: 'wink', rein: 1, v: () => tutStadt(), z: () => tutQ('#gsstage'), t: () => 'Willkommen in deiner Stadt! Hier baust du Straßen, Häuser und Parks, und bald ziehen Leute ein.'},
+    {id: 'stadt', h: 'wink', rein: 1, v: () => tutStadt(), z: () => tutQ('#gsstage'), t: () => 'Willkommen in deiner Stadt! Für die Stadt verdient ihr mit gemeinsamen Lern- und Nachtserien Freundschaftstaler. Im Tab „Freunde“ könnt ihr einander um einen Platz in der Stadt bitten.'},
     {id: 'parl', v: () => tutStadt(), z: () => { const i = S.st && Array.isArray(S.st.p) ? S.st.p.findIndex(e => e && e[0] === 'rat') : -1; return i < 0 ? null : tutQ('#gsstage .sto[data-i="' + i + '"]'); }, k: 'Alles klar', t: () => 'Das ist dein Parlament. Verbessere es, dann kannst du immer mehr Gebäude bauen.'}
   ],
   handy: [

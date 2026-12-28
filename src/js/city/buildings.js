@@ -22,7 +22,7 @@ const STI = [
   {g: 'stadt', id: 'rat', n: 'Parlament', a: 'das Parlament', p: 0, w: 2, h: 2, z: 128, tx: 'Hier wird die Stadt geplant.'},
   {g: 'stadt', id: 'buch', n: 'Bücherschrank', a: 'den Bücherschrank', p: 12, w: 1, h: 1, z: 58, tx: 'Nimm ein Buch, stell eins hinein.'},
   {g: 'stadt', id: 'kiosk', n: 'Kiosk', a: 'den Kiosk', p: 15, w: 1, h: 1, z: 48, tx: 'Zeitung, Eis und ein Schwatz.'},
-  {g: 'stadt', id: 'spritz', n: 'Spritzenhaus', a: 'das Spritzenhaus', p: 25, w: 1, h: 1, z: 88, tx: 'Die kleine Feuerwehr für den Anfang.'},
+  {g: 'stadt', id: 'spritz', n: 'Dorfwache', a: 'die Dorfwache', p: 25, w: 1, h: 1, z: 88, tx: 'Die kleine Feuerwehr für den Anfang.'},
   {g: 'stadt', id: 'praxis', n: 'Arztpraxis', a: 'die Arztpraxis', p: 30, w: 1, h: 1, z: 66, tx: 'Hier kennt man sich noch.'},
   {g: 'stadt', id: 'dorfs', n: 'Dorfschule', a: 'die Dorfschule', p: 40, w: 1, h: 1, z: 90, tx: 'Ein Klassenzimmer, eine Glocke und viel Platz zum Spielen.'},
   {g: 'stadt', id: 'baeck', n: 'Bäckerei', a: 'die Bäckerei', p: 45, w: 1, h: 1, z: 66, tx: 'Es riecht nach frischen Brötchen.'},
@@ -39,6 +39,13 @@ const STI = [
   {g: 'stadt', id: 'wind', n: 'Windrad', a: 'das Windrad', p: 90, w: 1, h: 1, z: 215, tx: 'Strom für die ganze Stadt.'},
   {g: 'stadt', id: 'klinik', n: 'Krankenhaus', a: 'das Krankenhaus', p: 180, w: 2, h: 2, z: 142, tx: 'Vom Dach startet ein Hubschrauber und hilft Leuten in der Stadt.'},
   {g: 'stadt', id: 'uni', n: 'Universität', a: 'die Universität', p: 250, w: 2, h: 2, z: 142, tx: 'Kuppel, Säulen und eine Wiese für die Pause.'},
+  {g:'stadt',id:'postamt',n:'Postamt',a:'das Postamt',p:55,w:1,h:1,z:97,tx:'Am gelben Briefkasten beginnt die Paketroute der Drohnen.'},
+  {g:'gruen',id:'florist',n:'Blumenhaus',a:'das Blumenhaus',p:35,w:1,h:1,z:78,tx:'Ein Glashaus voller Blüten mit kleinen Verkaufsständen.'},
+  {g:'nacht',night:true,id:'teehaus',n:'Teehaus',a:'das Teehaus',p:30,w:1,h:1,z:92,tx:'Warme Fenster und Lampions unter zwei geschwungenen Dächern.'},
+  {g:'nacht',night:true,id:'basar',n:'Nachtmarkt',a:'den Nachtmarkt',p:55,w:2,h:1,z:96,tx:'Zwischen den bunten Buden glühen abends Lichterketten.'},
+  {g:'nacht',night:true,id:'bake',n:'Leuchtturm',a:'den Leuchtturm',p:85,w:1,h:1,z:164,tx:'Sein Licht streicht über die Dächer der Stadt.'},
+  {g:'nacht',night:true,id:'jazz',n:'Jazzclub',a:'den Jazzclub',p:110,w:1,h:1,z:118,tx:'Über der kleinen Bühne tanzen goldene Noten.'},
+  {g:'nacht',night:true,id:'ballon',n:'Ballonhafen',a:'den Ballonhafen',p:150,w:1,h:1,z:198,tx:'Ein gestreifter Heißluftballon schwebt im Licht der Brenner.'},
   {g: 'nacht', night: true, id: 'licht', n: 'Lichtergarten', a: 'den Lichtergarten', p: 25, w: 1, h: 1, z: 52, tx: 'Bunte Lampions zwischen den Bäumen.'},
   {g: 'nacht', night: true, id: 'kino', n: 'Nachtkino', a: 'das Nachtkino', p: 45, w: 1, h: 1, z: 88, tx: 'Die Leuchtschrift sieht man schon von Weitem.'},
   {g: 'nacht', night: true, id: 'stern', n: 'Sternwarte', a: 'die Sternwarte', p: 60, w: 1, h: 1, z: 94, tx: 'Bei klarem Himmel geht die Kuppel auf.'},
@@ -59,7 +66,7 @@ const TKI = [
   {id: 't24', n: 'Lieferroboter', a: 'die Lieferroboter', pl: 1, z: 54, be: 3, tx: 'Bringen den Einkauf bis an die Haustür.'},
   {id: 't25', n: 'Lernkapsel', a: 'die Lernkapsel', z: 72, be: 2, tx: 'Tür zu, Ruhe an, und das Thema schwebt vor dir im Raum.'},
   {id: 't26', n: 'Nebelfänger', a: 'die Nebelfänger', pl: 1, z: 88, be: 4, tx: 'Machen aus Morgennebel Trinkwasser.'},
-  {id: 't31', n: 'Drohnenhafen', a: 'den Drohnenhafen', z: 118, be: 3, tx: 'Bringt Bücher und Medizin in jede Straße.'},
+  {id: 't31', n: 'Drohnenhafen', a: 'den Drohnenhafen', z: 118, be: 3, tx: 'Drohnen fliegen zu Gebäuden, setzen Pakete ab und kehren zum Hafen zurück.'},
   {id: 't32', n: 'Gewächsturm', a: 'den Gewächsturm', z: 168, be: 4, tx: 'Salat und Erdbeeren auf acht Etagen, auch im Winter.'},
   {id: 't33', n: 'Hausdrucker', a: 'den Hausdrucker', z: 104, be: 2, tx: 'Druckt in einem Tag ein kleines Haus.'},
   {id: 't34', n: 'Gesundheitskapsel', a: 'die Gesundheitskapsel', z: 78, be: 0, tx: 'Untersucht in einer Minute und ruft bei Bedarf die Ärztin.'},
@@ -77,7 +84,10 @@ const TKI = [
   {id: 't54', n: 'Schwebender Garten', a: 'den schwebenden Garten', w: 2, h: 2, z: 208, be: 4, tx: 'Eine Insel, die einfach oben bleibt.'},
   {id: 't55', n: 'Raketenbahnhof', a: 'den Raketenbahnhof', w: 2, h: 2, z: 226, be: 2, tx: 'Jeden Freitag ein Ausflug zum Mond.'},
   {id: 't56', n: 'Sturmschild', a: 'das Sturmschild', z: 134, be: 1, tx: 'Spannt bei Unwetter eine Kuppel aus Licht über die Stadt.'}
-].map(e => Object.assign({g: 'tech', p: 0, w: 1, h: 1, te: +e.id[1] - 1}, e)); STI.push(...TKI);
+].map(e => {
+  const scale=e.w===2 ? .46 : e.id==='t31' ? .64 : .74;
+  return {...e,g:'tech',p:0,te:+e.id[1]-1,scale,artW:e.w||1,artH:e.h||1,w:1,h:1,z:Math.ceil(e.z*scale)};
+}); STI.push(...TKI);
 const STM = {}; STI.forEach(it => { STM[it.id] = it; });
 const STHOF = {id: 'hof', n: 'Dein Grundstück', w: 2, h: 2, z: 100, e: 1, hof: 1};
 const stIt = id => (id === 'hof' ? STHOF : /^nb:/.test(id) ? {id, n: 'Grundstück', w: 2, h: 2, z: 100, e: 1, hof: 1, nb: id.slice(3)} : Object.prototype.hasOwnProperty.call(STM, id) ? STM[id] : null);
@@ -235,7 +245,7 @@ function stDraw(id, q, r, c, P, l) { // gleiche Bauwerke werden nur einmal gezei
   if (P || stIt(id).hof || PR !== PRS) return stDraw1(id, q, r, c, P, l); const k = [id, q.k, q.se, r, c, l || 0].join(); if (!stDM[k]) { if (++stDN > 260) { stDM = {}; stDN = 1; } stDM[k] = stDraw1(id, q, r, c, P, l); } return stDM[k];
 }
 function stDraw1(id, q, r, c, P, l) {
-  const it = stIt(id), K = stKit(q, r), m = r & 1; const s = it.hof ? stHof(K, P) : stBau(id, K, it.c ? (STC[it.c][c] || STC[it.c][0])[1] : '', r, l || 0), t = gsTint(s, q.k);
+  const it = stIt(id), K = stKit(q, r), m = r & 1; const s = it.hof ? stHof(K, P) : it.te!=null ? stMiniTech(it,K,r) : stBau(id, K, it.c ? (STC[it.c][c] || STC[it.c][0])[1] : '', r, l || 0), t = gsTint(s, q.k);
   return m ? '<g transform="scale(-1 1)">' + t + '</g>' : t;
 }
 const stQ0 = (k, se) => { const gr = {spring: ['#a5d18a', '#94c578'], summer: ['#8fc672', '#80b963'], autumn: ['#bcbd74', '#adae65'], winter: ['#edf3f8', '#e2ebf3']}[se]; return {k, se, win: se === 'winter', lit: k === 'night' || k === 'dusk', c: {gr: gr[0], g2: gr[1]}}; };
@@ -243,7 +253,7 @@ const stDefs = () => '<defs><radialGradient id="hg-stg"><stop offset="0" stop-co
 // --- Die Stadt als Hintergrund des Grundstücks: was auf der Karte hinter und neben dem Grundstück e steht, sieht man über dem Zaun.
 // d ist die Entfernung in Feldern. Weiter weg wird alles kleiner und rückt nach oben und zur Mitte
 const stUmT = d => 1 / (1 + 0.14 * d), stUmX = (e, x, d) => 400 + (x - e[1] - 1) * 112 * stUmT(d), stUmY = d => 264 + 42 * stUmT(d);
-const stUmK = () => JSON.stringify([S.st.p, S.st.t, S.nbs.map(n => [n.id, n.own, n.wall, n.roof])]);
+const stUmK = () => JSON.stringify([S.st.p, S.st.t, stResidents().map(n => [n.id, n.own, n.wall, n.roof])]);
 const stHofE = () => S.st.p.find(e => e[0] === 'hof');
 let stUmM = {};
 function stUm(q, e) {
