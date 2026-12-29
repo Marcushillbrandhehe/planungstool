@@ -29,9 +29,9 @@ function dqHint() {
   let tx = '';
   if (q.t === 'st') { tx = stBad(q.k, q.v); g$('st-b').textContent = calT(q.v) ? hm(tMin(q.v) + S.set.buffer) : ''; }
   else {
-    const f = winBlk(q.k), r = g$('pr-v'); g$('pr-o').textContent = q.v ? dur(q.v) : 'noch nicht geplant'; r.setAttribute('aria-valuetext', q.v ? dur(q.v) : 'noch nicht geplant');
-    tx = q.v > f.free ? (f.free ? 'Das ist mehr, als in deine Arbeitsfenster passt.' : 'An diesem Tag blockieren Termine deine Arbeitsfenster.') : '';
-    g$('pr-fr').textContent = f.free ? 'In deine Arbeitsfenster passen ' + dur(f.free) + (f.lost ? ', die Zeit deiner Termine ist schon abgezogen' : '') + '.' : '';
+    const f = fixedBlocks() ? winBlk(q.k) : null, r = g$('pr-v'); g$('pr-o').textContent = q.v ? dur(q.v) : 'noch nicht geplant'; r.setAttribute('aria-valuetext', q.v ? dur(q.v) : 'noch nicht geplant');
+    tx = f && q.v > f.free ? (f.free ? 'Das ist mehr, als in deine Arbeitsfenster passt.' : 'An diesem Tag blockieren Termine deine Arbeitsfenster.') : '';
+    g$('pr-fr').textContent = f?.free ? 'In deine Arbeitsfenster passen ' + dur(f.free) + (f.lost ? ', die Zeit deiner Termine ist schon abgezogen' : '') + '.' : '';
   }
   if (h.textContent !== tx) h.textContent = tx;
 }

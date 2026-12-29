@@ -97,7 +97,7 @@ function timerHtml() {
 }
 function lockHtml(m, d) {
   const cb = calNowB();
-  if (cb && m !== 'shutdown' && m !== 'sleep') return '<div class="lock calk"><p>' + (cb[2].s ? 'Gerade läuft dein Termin ' + esc(calQ(cb[2])) + ' bis ' + cb[2].e + '. Bis dahin ist Starten gesperrt, Planen geht immer.' : 'Heute ist ganztägig ' + esc(calQ(cb[2])) + ' eingetragen. Starten ist heute gesperrt, Planen geht immer.') + '</p><button type="button" class="btn" data-v="kal">Zum Kalender</button></div>';
+  if (cb && (!fixedBlocks() || m !== 'shutdown' && m !== 'sleep')) return '<div class="lock calk"><p>' + (cb[2].s ? 'Gerade läuft dein Termin ' + esc(calQ(cb[2])) + ' bis ' + cb[2].e + '. Bis dahin ist Starten gesperrt, Planen geht immer.' : 'Heute ist ganztägig ' + esc(calQ(cb[2])) + ' eingetragen. Starten ist heute gesperrt, Planen geht immer.') + '</p><button type="button" class="btn" data-v="kal">Zum Kalender</button></div>';
   const s = S.set, ws = wins(), list = ws.map(w => w.s + ' bis ' + w.e);
   const lst = list.length > 1 ? list.slice(0, -1).join(', ') + ' und ' + list[list.length - 1] : list[0];
   const txt = !ws.length?'Heute ist ein freier Tag. Du kannst im Kalenderraster ein Arbeitsfenster wiederherstellen.':(m === 'shutdown' || m === 'sleep') ? 'Jetzt ist Abschaltzeit. Gearbeitet wird erst morgen wieder, Planen geht immer.' : 'Außerhalb ' + (ws.length > 1 ? 'deiner Arbeitsfenster' : 'deines Arbeitsfensters') + ' (' + lst + ') ist Starten gesperrt. Planen geht immer.';
@@ -135,7 +135,7 @@ function card(x, kind, slot) {
     if (projOf(x)) h += '<span class="chip proj" style="--pc:' + pcol(projOf(x)) + '">' + esc(projOf(x)) + '</span>';
     if (dl) h += '<span class="chip ' + dl.cls + '">' + dl.cat + (wd ? ', noch ' + wd : '') + '</span>';
     if (x.dur) h += '<span class="chip dur" title="Geplante Aufgabenzeit">' + CLOCK + dur(x.dur) + '</span>';
-    if (hasW) h += '<span class="chip win" title="Arbeitsfenster">' + winChip(x) + '</span>';
+    if (hasW) h += '<span class="chip win" title="Geplanter Start">' + winChip(x) + '</span>';
     h += '<span class="chip' + (boring ? ' warm' : '') + '">Langeweile ' + x.bor + '/7</span>';
     if (x.pp) h += '<span class="chip hot">' + x.pp + '× verschoben</span>';
     if (x.rep) h += '<span class="chip rep" title="Wiederkehrende Aufgabe">' + REPI + repTxt(x.rep.k, x.rep.a) + '</span>';

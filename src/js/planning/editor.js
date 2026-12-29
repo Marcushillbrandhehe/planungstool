@@ -25,7 +25,7 @@ function quickHtml() {
       (ev && (ev.r || q.all) ? '<p class="qnote">' + esc([q.all ? 'Ganztägig' : '', ev.r ? calRepTxt(ev) : ''].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase())).replace(/\.?$/, '.') + (ev.r ? ' Änderungen gelten für die ganze Serie.' : '') + '</p>' : '')
     : '<div><label for="q-t">Was willst du tun?</label><input id="q-t" autocomplete="off" value="' + esc(q.t) + '" placeholder="z. B. Kapitel 5 zusammenfassen"></div>' +
       '<div class="q1"><label for="q-then">Womit fängst du genau an?</label><input id="q-then" list="q-thl" maxlength="200" autocomplete="off" value="' + esc(q.then) + '" placeholder="z. B. Folien öffnen und Seite 1 lesen">' + thenList('q-thl') + '<p class="qhint" id="q-thh" aria-live="polite"></p></div>' +
-      '<div class="q5"><div class="qw"><label for="q-win">Arbeitsfenster</label><select id="q-win">' + qwOpts(q.win) + '</select></div><div class="qa">' + atFld('q-at', q.at, 'q-hint') + '</div>' +
+      '<div class="q5">' + (fixedBlocks() ? '<div class="qw"><label for="q-win">Arbeitsfenster</label><select id="q-win">' + qwOpts(q.win) + '</select></div>' : '') + '<div class="qa">' + atFld('q-at', q.at, 'q-hint') + '</div>' +
       '<div class="qd"><label for="q-dur">Dauer <span class="lt" id="q-tl">' + qTl(q) + '</span></label>' + durFld('q-dur', q.dur, true) + '</div><div class="qf"><label for="q-dl">Frist</label><input type="date" id="q-dl" value="' + esc(q.dl) + '"></div>' +
       '<div class="qp"><label for="q-proj">Projekt</label><input id="q-proj" list="q-projs" autocomplete="off" value="' + esc(q.proj) + '" placeholder="z. B. Klausur"><datalist id="q-projs">' + projects().map(p => '<option value="' + esc(p) + '">').join('') + '</datalist></div></div>' +
       (q.more ? '<div><label for="q-when">In welchem Moment? (wann und wo)</label><input id="q-when" list="q-whl" autocomplete="off" value="' + esc(q.when) + '" placeholder="z. B. 9:00 in der Bibliothek">' + whenList('q-whl') + '</div>' +
@@ -48,7 +48,7 @@ function qRead() {
   const q = ui.q, v = id => (g$(id) ? g$(id).value : ''); if (!q || !g$('qf')) return;
   q.t = v('q-t');
   if (q.k === 't') { q.s = v('q-s').slice(0, 5); q.e = v('q-e').slice(0, 5); }
-  else { q.dur = +v('q-dur') || 0; q.win = v('q-win') === '' ? null : +v('q-win'); q.at = v('q-at').slice(0, 5); q.proj = v('q-proj').trim(); q.dl = v('q-dl'); q.then = v('q-then'); if (g$('q-when')) { q.when = v('q-when'); q.bor = +v('q-bor') || 0; q.rep = v('q-rep'); g$('q-bo').textContent = q.bor; } }
+  else { q.dur = +v('q-dur') || 0; q.at = v('q-at').slice(0, 5); q.win = !fixedBlocks() ? (calT(q.at) ? FLEX_WIN : null) : v('q-win') === '' ? null : +v('q-win'); q.proj = v('q-proj').trim(); q.dl = v('q-dl'); q.then = v('q-then'); if (g$('q-when')) { q.when = v('q-when'); q.bor = +v('q-bor') || 0; q.rep = v('q-rep'); g$('q-bo').textContent = q.bor; } }
 }
 // Hinweis unter den Feldern: passt es ins Fenster, überschneidet es sich?
 function qHint() {
@@ -57,9 +57,11 @@ function qHint() {
   if (q.k === 'a') {
     const p = q.win == null ? null : dayPlan(k, null, qPrev()).find(x => x.w.i === q.win);
     t = atBad(q.at, k) || atNote(p, 'neu', k);
-    if (t) ; else if (p?.w.flex) t = 'Deine gewählte Uhrzeit bleibt beim Verschieben eines Arbeitsfensters erhalten.';
-    else if (p && p.cap <= 0) t = 'Dieses Fenster ist durch einen Termin belegt.';
-    else if (p && p.used > p.cap) t = 'Das Fenster ist damit um ' + dur(p.used - p.cap) + ' überplant.';
+    if (!t && fixedBlocks() && p) {
+      if (p.w.flex) t = 'Deine gewählte Uhrzeit bleibt beim Verschieben eines Arbeitsfensters erhalten.';
+      else if (p.cap <= 0) t = 'Dieses Fenster ist durch einen Termin belegt.';
+      else if (p.used > p.cap) t = 'Das Fenster ist damit um ' + dur(p.used - p.cap) + ' überplant.';
+    }
     const tl = g$('q-tl'); if (tl) tl.textContent = qTl(q);
     // beim Tippen still, erst nach dem Verlassen des Feldes
     const th = g$('q-thh'), tv = q.vg && q.vg === q.then ? thVag(q.then, q.t) : ''; if (th && th.textContent !== tv) th.textContent = tv;
@@ -88,8 +90,8 @@ function quickOpen(o) {
   ui.q = Object.assign({k: 'a', t: t0, dur: c ? qDur(c.m) : 0, win: c ? c.w : null, at: '', proj: S.lastProj || '', dl: '', when: '', then: '', bor: 3, rep: '', more: false, s: '', e: '', ed: ''}, o);
   // Termin ohne angeklickte Uhrzeit: die erste freie Stunde außerhalb der Arbeitsfenster und Termine, sonst die nächste halbe Stunde
   if (!ui.q.s && !ui.q.all) {
-    const n0 = k === today() ? Math.ceil((rel(nowMin()) + 1 + wk) / 30) * 30 - wk : 60, bl = wins(k).map(w => [rel(tMin(w.s)), rel(tMin(w.e))]).concat(calRel(k)).sort((p, q) => p[0] - q[0]);
-    const v = calFree(n0, rel(shutdown()), bl).find(v => v[1] - v[0] >= 60), s = Math.max(0, Math.min(v ? v[0] : n0, 1439 - wk - 60));
+    const n0 = k === today() ? Math.ceil((rel(nowMin()) + 1 + wk) / 30) * 30 - wk : 60, bl = (fixedBlocks()?wins(k):[]).map(w => [rel(tMin(w.s)), rel(tMin(w.e))]).concat(calRel(k)).sort((p, q) => p[0] - q[0]);
+    const v = calFree(n0, workLimit(), bl).find(v => v[1] - v[0] >= 60), s = Math.max(0, Math.min(v ? v[0] : n0, 1439 - wk - 60));
     ui.q.s = hm(s + wk); ui.q.e = hm(s + wk + 60);
   }
   // Freies Stück angetippt: Liegt der Platz, den das Tool wählen würde, woanders, steht der Beginn des Stücks schon als Startuhrzeit da
@@ -165,10 +167,10 @@ function taskHtml(x) {
   const bt = (act, l, c, dis) => '<button type="button" class="btn' + (c ? ' ' + c : '') + '" data-act="' + act + '" data-id="' + x.id + '"' + (dis ? ' disabled' : '') + '>' + l + '</button>', lk = (act, l) => '<button type="button" class="link" data-act="' + act + '" data-id="' + x.id + '">' + l + '</button>';
   const acts = x.done ? bt('undone', 'Wieder öffnen') : later ? bt('pull', 'Auf heute holen', 'pri') : (run ? bt('end', 'Einheit beenden', 'pri') : bt('start', S.set.unit + ' Min starten', 'pri', !!sw)) + bt('done', 'Erledigt') + bt('pp', 'Verschieben');
   const so = x.done ? null : stOpen(x);
-  const note = split && !x.done ? 'Diese Aufgabe hat zwei Teile. Änderungen an Start, Fenster oder Dauer planen sie wieder am Stück.' : it && it.at != null && !x.done && atNote(p, x.id, k) || (it && !x.done && (it.parts.length > vis.length || it.z > p.z) ? (vis.length ? 'Passt nicht mehr ganz ins Fenster.' : 'Passt nicht mehr ins Fenster.') : '');
+  const note = split && !x.done ? 'Diese Aufgabe hat zwei Teile. Änderungen an der Zeit planen sie wieder am Stück.' : it && it.at != null && !x.done && atNote(p, x.id, k) || (it && !x.done && (it.parts.length > vis.length || it.z > p.z) ? (vis.length ? 'Passt nicht mehr ganz ins Fenster.' : 'Passt nicht mehr ins Fenster.') : '');
   return '<div class="qtop"><h2 id="dlg-h">' + esc(x.title) + '</h2>' + qxBtn + '</div><div class="tqi" id="tq-m">' + (m.length ? '<p class="tqm">' + m.join('') + '</p>' : '') + (so ? '<p class="tqs"><b>' + (stN(x) ? 'Nächster Schritt:' : 'Erster Schritt:') + '</b> ' + esc(so.t) + '</p>' : '') + '</div>' +
     '<div class="tqa">' + acts + '</div><div class="tqi" id="tq-n">' + (sw || note ? '<p class="qnote' + (note ? ' hotn' : '') + '">' + esc([note, sw].filter(Boolean).join(' ')) + '</p>' : '') + '</div>' +
-    (x.done ? '' : '<div class="q3 tqf"><div class="qw"><label for="t-win">Arbeitsfenster</label><select id="t-win">' + qwOpts(x.win) + '</select></div><div class="qa">' + atFld('t-at', atOf(x, k), 'tq-n') + '</div><div class="qd"><label for="t-dur">Dauer</label>' + durFld('t-dur', x.dur, true) + '</div></div>') +
+    (x.done ? '' : '<div class="q3 tqf">' + (fixedBlocks() ? '<div class="qw"><label for="t-win">Arbeitsfenster</label><select id="t-win">' + qwOpts(x.win) + '</select></div>' : '') + '<div class="qa">' + atFld('t-at', atOf(x, k), 'tq-n') + '</div><div class="qd"><label for="t-dur">Dauer</label>' + durFld('t-dur', x.dur, true) + '</div></div>') +
     '<p class="qacts qlinks">' + (x.done ? '' : (run || S.timer ? '' : lk('sl', 'Hilfe zum Loslegen')) + lk('edit', 'Bearbeiten')) + lk('goto', 'In der Liste zeigen') + lk('del', 'Löschen') + '</p>';
 }
 function taskOpen(id) {
@@ -183,8 +185,8 @@ function taskField(t) {
     atTgl(t); if (t.validity.badInput) return;
     const k = dkey(), v = t.value.slice(0, 5), w = calT(v) ? winFor(v, k) : null, n = atBad(v, k);
     if (n) { g$('tq-n').innerHTML = '<p class="qnote hotn">' + esc(n) + '</p>'; return; }
-    const a = w ? atStd(v, w) : undefined; if (a !== x.at || (w && w.i !== x.win)) { if (w) { x.win = w.i; x.at = a; } else {delete x.at; if (x.win===FLEX_WIN) delete x.win;} save(); render(); }
-    const h = document.createElement('div'); h.innerHTML = taskHtml(x); ['tq-m', 'tq-n'].forEach(i => { g$(i).innerHTML = h.querySelector('#' + i).innerHTML; }); g$('t-win').value = x.win == null ? '' : String(x.win); return;
+    const a = w ? atStd(v, w) : undefined; if (a !== x.at || (w && w.i !== x.win)) { if (w) { x.win = w.i; x.at = a; } else {delete x.at; if (!fixedBlocks() || x.win===FLEX_WIN) delete x.win;} save(); render(); }
+    const h = document.createElement('div'); h.innerHTML = taskHtml(x); ['tq-m', 'tq-n'].forEach(i => { g$(i).innerHTML = h.querySelector('#' + i).innerHTML; }); if (g$('t-win')) g$('t-win').value = x.win == null ? '' : String(x.win); return;
   }
   if (t.id === 't-win') { if (t.value === '') { delete x.win; delete x.at; } else { x.win = +t.value; if (!atOf(x, dkey())) delete x.at; } } else if (+t.value) x.dur = +t.value; else delete x.dur;
   save(); render(); g$('dlg').innerHTML = taskHtml(x);
@@ -224,7 +226,7 @@ function openEdit(id) {
   '<div><label for="e-proj">Projekt</label><input id="e-proj" list="e-projs" value="' + esc(projOf(x)) + '" placeholder="z. B. Klausur Wirtschaftspolitik"><datalist id="e-projs">' + projects().map(q => '<option value="' + esc(q) + '">').join('') + '</datalist></div>' +
   '<div><label for="e-dl">Frist</label><input type="date" id="e-dl" value="' + esc(x.dl) + '"></div>' +
   '<div><label for="e-dur">Dauer insgesamt</label>' + durFld('e-dur', x.dur) + '</div>' +
-  '<div class="q2 qew"><div><label for="e-win">Arbeitsfenster</label><select id="e-win">' + winOpts(x.win, x.id, ui.ek) + '</select></div><div>' + atFld('e-at', atOf(x, ui.ek)) + '</div></div>' +
+  '<div class="q2 qew">' + (fixedBlocks() ? '<div><label for="e-win">Arbeitsfenster</label><select id="e-win">' + winOpts(x.win, x.id, ui.ek) + '</select></div>' : '') + '<div>' + atFld('e-at', atOf(x, ui.ek)) + '</div></div>' +
   '<div><label for="e-bor">Langeweile <output id="e-bo">' + x.bor + '</output>/7</label><input type="range" id="e-bor" min="0" max="7" value="' + x.bor + '"' + rgV(x.bor, 7) + '></div>' +
   '<div><label for="e-rep">Wiederholen</label><select id="e-rep">' + repOpts(x.rep ? x.rep.k : '', x.rep ? x.rep.a : x.plan) + '</select></div>' +
   '<div><label for="e-when">In welchem Moment? (wann und wo)</label><input id="e-when" list="e-whl" value="' + esc(x.when) + '" placeholder="z. B. 9:00 in der Bibliothek">' + whenList('e-whl') + '</div>' +

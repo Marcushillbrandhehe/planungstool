@@ -16,7 +16,8 @@ function renderHead() {
   else if (m === 'shutdown') { h = 'Abschaltzeit: Handy weg'; p = 'Schlafenszeit um ' + s.bed + ', in ' + until(s.bed) + '. Leg das Handy weg und notier drei Aufgaben für morgen.'; }
   else { h = 'Schlafenszeit'; p = first?'Gute Nacht. Morgen geht es um ' + first.s + ' weiter.':'Gute Nacht. Morgen ist frei.'; }
   if (s.unplanned) { h = 'Dein Tag'; p = 'Noch keine festen Zeiten. Du kannst jederzeit lernen.'; }
-  else if (!fixedBlocks() && m !== 'sleep' && m !== 'shutdown') { h='Flexibler Tag'; p='Bis '+hm(shutdown())+' Uhr kannst du freie Zeiten nutzen.'; }
+  else if (!fixedBlocks() && m !== 'sleep' && m !== 'shutdown') { h='Flexibler Tag'; p='Du kannst außerhalb deiner Termine jederzeit starten.'; }
+  if (!fixedBlocks() && m==='sleep') p='Deine geplante Schlafenszeit hat begonnen.';
   if (ex) p = 'Verdiente Zusatzzeit läuft noch ' + dur(d.extraUntil - nm) + '.';
   // Termine: was gerade läuft oder gleich beginnt
   const cb = calNowB(), dayM = ['morning', 'work', 'pause', 'free'].includes(m);

@@ -62,7 +62,7 @@ function apiNeu(o, q, staged=false) {
   if (has('start')) {
     if (!calT(o.start)) return bad('„start“ muss eine Uhrzeit wie 09:45 sein.');
     const n = atBad(o.start, k); if (n) return bad(n);
-    const w = winFor(o.start, k); if (win != null && w.i !== win) return bad('Die Startuhrzeit liegt nicht in Arbeitsfenster ' + (win + 1) + '.');
+    const w = winFor(o.start, k); if (fixedBlocks() && win != null && w.i !== win) return bad('Die Startuhrzeit liegt nicht in Arbeitsfenster ' + (win + 1) + '.');
     win = w.i;
   }
   if (has('schritte') && (typeof o.schritte !== 'object' || Object.values(o.schritte).length > STPN)) return bad('„schritte“ muss eine Liste mit höchstens ' + STPN + ' Texten sein.');
@@ -94,7 +94,7 @@ function apiEdit(x,o){
     if(o.start==='')delete y.at;
     else{
       const w=calT(o.start)&&winFor(o.start,k);
-      if(!w||has('fenster')&&w.i!==y.win)return fail('Ungültiger Start.');
+      if(!w||fixedBlocks()&&has('fenster')&&w.i!==y.win)return fail('Ungültiger Start.');
       y.win=w.i;y.at=atStd(o.start,w);
     }
   }

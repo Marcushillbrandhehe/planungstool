@@ -25,7 +25,7 @@ function changeDayWindow(i,k,restore=false) {
   if(!restore) toast((wins(k).length?'Fenster entfernt.':'Freier Tag.')+' Aufgaben bleiben im Plan.', 'Rückgängig',()=>changeDayWindow(i,k,true));
 }
 function restoreWindows(k) {
-  const box=g$('win-restore'), list=k>=today()?S.winSkip?.[k]:null;
+  const box=g$('win-restore'), list=fixedBlocks() && k>=today()?S.winSkip?.[k]:null;
   const html=list?.length ? '<span>'+(wins(k).length?'Pausiert':'Freier Tag')+'</span>'+list.map(i=>'<button type="button" class="link" data-act="wrestore" data-w="'+i+'" data-k="'+k+'">'+S.set.wins[i].s+' – '+S.set.wins[i].e+' wiederherstellen</button>').join(''):'';
   if(box.innerHTML!==html) box.innerHTML=html;
 }
@@ -140,6 +140,7 @@ function phase() {
   const t = rel(nowMin()), sd = rel(shutdown()), ws = wins(), st = w => rel(tMin(w.s));
   if (t >= rel(tMin(S.set.bed))) return {k: 'sleep'};
   if (t >= sd) return {k: 'shutdown'};
+  if (!fixedBlocks()) return {k:'free'};
   const cur = ws.find(w => t >= st(w) && t < rel(tMin(w.e)));
   if (cur) return {k: 'work', w: cur, last: !ws.some(x => st(x) > st(cur) && st(x) < sd)};
   const next = ws.find(w => st(w) > t && st(w) < sd);

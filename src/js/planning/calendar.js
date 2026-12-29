@@ -73,6 +73,7 @@ function winBlk(k) {
 }
 // so viel Fensterzeit nimmt ein einzelner Termin weg
 function winLoss(e, k) {
+  if (!fixedBlocks()) return 0;
   if (!e.s) return winBlk(k || today()).all;
   const w = tMin(S.set.wake), a = tMin(e.s) - w, z = tMin(e.e) - w, sd = rel(shutdown()); let n = 0;
   for (const x of k ? wins(k) : winStd()) { const p = rel(tMin(x.s)), q = Math.max(p, Math.min(rel(tMin(x.e)), sd)); n += Math.max(0, Math.min(q, z) - Math.max(p, a)); }
@@ -101,16 +102,16 @@ function addMon(k, n) { const d = pYmd(k), y = d.getFullYear(), m = d.getMonth()
 function calInfo(k, pl) {
   const es = calOn(k); if (!es.length) return '';
   const td = k === today(), w = td ? 'Heute' : k === addD(today(), 1) ? 'Morgen' : dLabel(k), ad = es.find(e => !e.s);
-  if (ad) return '<span class="calnote"><b>' + w + ' ganztägig: ' + esc(calQ(ad)) + '.</b> Deine Arbeitsfenster sind ' + (td ? 'blockiert, Starten ist heute gesperrt.' : 'dann blockiert.') + '</span>';
+  if (ad) return '<span class="calnote"><b>' + w + ' ganztägig: ' + esc(calQ(ad)) + '.</b> An diesem Tag kannst du keinen Timer starten.</span>';
   const lost = pl.reduce((a, p) => a + Math.max(0, p.z - p.a - p.cap), 0);
-  return '<span class="calnote"><span class="cll"><b>' + w + ' im Kalender:</b> ' + calList(es, 2) + '. </span>' + (lost ? 'Durch Termine fallen in deinen Arbeitsfenstern ' + dur(lost) + ' weg.' : '') + '</span>';
+  return '<span class="calnote"><span class="cll"><b>' + w + ' im Kalender:</b> ' + calList(es, 2) + '. </span>' + (fixedBlocks() && lost ? 'Durch Termine fallen in deinen Arbeitsfenstern ' + dur(lost) + ' weg.' : '') + '</span>';
 }
 function calDayNote(k, lbl) {
   const es = calOn(k); if (!es.length) return '';
   const ad = es.find(e => !e.s);
-  if (ad) return '<p class="dycal">' + lbl + ' ganztägig: ' + esc(calQ(ad)) + '. Deine Arbeitsfenster sind dann blockiert.</p>';
-  const f = winBlk(k);
-  return '<p class="dycal">' + lbl + ' im Kalender: ' + calList(es, 2) + '.' + (f.lost ? ' In deinen Arbeitsfenstern bleiben ' + dur(f.free) + ' frei.' : '') + '</p>';
+  if (ad) return '<p class="dycal">' + lbl + ' ganztägig: ' + esc(calQ(ad)) + '. An diesem Tag kannst du keinen Timer starten.</p>';
+  const f = fixedBlocks() ? winBlk(k) : null;
+  return '<p class="dycal">' + lbl + ' im Kalender: ' + calList(es, 2) + '.' + (f?.lost ? ' In deinen Arbeitsfenstern bleiben ' + dur(f.free) + ' frei.' : '') + '</p>';
 }
 function calTimerMsg() {
   const b = calNowB(); if (b) return b[2].s ? 'Dein Termin ' + calQ(b[2]) + ' hat begonnen. Beende die Einheit.' : '';

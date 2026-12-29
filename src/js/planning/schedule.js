@@ -1,7 +1,7 @@
 // Startuhrzeit einer Aufgabe im Arbeitsfenster (v31, 2026-12-22, zum Beispiel 09:45 im Fenster 9 bis 12), freiwillig: x.at. Ohne Uhrzeit ordnet das Tool
 // die Aufgabe wie bisher selbst ein. x.at gilt für die übliche Lage des Fensters: Ist es an einem Tag verschoben, zieht der Start mit. Liegt er
 // nach einer Änderung in den Einstellungen nicht mehr im Fenster, zählt er nicht. Alle Rechnungen in Minuten ab dem Aufstehen.
-const atShift = w => (w.m ? rel(tMin(w.s)) - rel(tMin(w.m)) : 0), winEnd = w => w.flex ? workLimit() : Math.min(rel(tMin(w.e)), workLimit());
+const atShift = w => (w.m ? rel(tMin(w.s)) - rel(tMin(w.m)) : 0), winEnd = w => w.flex ? 1440 : Math.min(rel(tMin(w.e)), eveningStart());
 // Vor ihrer Startuhrzeit erledigt: Die Zeit ist hinfällig, die Aufgabe steht wie jede erledigte vorn im Fenster.
 function atRel(x, w) { if (!calT(x.at) || (x.done && calT(x.doneT) && rel(tMin(x.doneT)) < rel(tMin(x.at)) + atShift(w))) return null; const v = rel(tMin(x.at)) + atShift(w); return v >= rel(tMin(w.s)) && v < winEnd(w) ? v : null; }
 // Uhrzeit am Tag k, leer ohne festen Start, und umgekehrt der Wert, der gespeichert wird
@@ -10,8 +10,9 @@ function atOf(x, k) { const w = x.win == null ? null : winAt(x.win, k), v = w &&
 function atNow(x, k) { if (!atOf(x, k)) return ''; const p = dayPlan(k).find(q => q.w.i === x.win), it = p && p.items.find(i => i.x.id === x.id); return it && it.at != null && it.a < p.z ? hm(it.a + tMin(S.set.wake)) : ''; }
 const atStd = (t, w) => hm(rel(tMin(t)) - atShift(w) + tMin(S.set.wake));
 const winFor = (t, k) => {
+  if (!fixedBlocks()) return flexWindow();
   const r=rel(tMin(t));
-  return wins(k).find(w=>r>=rel(tMin(w.s)) && r<winEnd(w)) || (!fixedBlocks() && r<workLimit() ? flexWindow() : null);
+  return wins(k).find(w=>r>=rel(tMin(w.s)) && r<winEnd(w)) || null;
 };
 function atBad(t, k) {
   if (!calT(t) || winFor(t, k)) return '';
@@ -26,7 +27,7 @@ const atHalf = f => (f && f.validity.badInput ? 'Die Startuhrzeit ist noch nicht
 // Uhrzeit und Fenster gehören zusammen: Eine Uhrzeit wählt ihr Fenster. Ein anderes Fenster leert die Uhrzeit, wenn sie nicht hineinpasst.
 function atSync(t) {
   const p = t.id.slice(0, 2), we = g$(p + 'win'), ae = g$(p + 'at'), v = ae.value.slice(0, 5), w = calT(v) ? winFor(v, p === 'e-' ? ui.ek : dkey()) : null;
-  if (calT(v)) { if (t === ae) { if (w) we.value = String(w.i); } else if (!w || String(w.i) !== we.value) ae.value = ''; }
+  if (we && calT(v)) { if (t === ae) { if (w) we.value = String(w.i); } else if (!w || String(w.i) !== we.value) ae.value = ''; }
   atTgl(ae);
 }
 // Was mit einer Startuhrzeit nicht aufgeht, in einem Satz. p Fenster aus dayPlan, id Aufgabe

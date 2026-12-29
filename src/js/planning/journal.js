@@ -52,7 +52,7 @@ function dkMin() {
 const dayWord = k => { const t = today(); return k === t ? 'heute' : k === addD(t, 1) ? 'morgen' : k === addD(t, -1) ? 'gestern' : dLabel(k); };
 const planOf = k => { const d = S.days[k]; return d && calT(d.plan) ? d.plan : firstStart(k); };
 // Das Fähnchen steht fest, sobald die erste Einheit des Tages gelaufen ist
-const stFree = k => { const t = today(), d = S.days[k]; return k >= t && !calOff(k) && !(d && d.first) && (k > t || rel(nowMin()) < rel(shutdown()) - 5); };
+const stFree = k => { const t = today(), d = S.days[k]; return k >= t && !calOff(k) && !(d && d.first) && (k > t || rel(nowMin()) < workLimit() - 5); };
 const ago7 = () => { const t = today(); return [...Array(7)].map((_, i) => prodMins(S.days[addD(t, -1 - i)])).filter(v => v > 0); };
 
 function dyLine(k) {
@@ -75,8 +75,8 @@ function dyLine(k) {
 const rgV = (v, max) => ' style="--v:' + (v / max * 100).toFixed(1) + '%"', rgSet = r => r.style.setProperty('--v', ((r.value - r.min) / (r.max - r.min) * 100).toFixed(1) + '%');
 
 const FSTEP = 5;
-const stRange = k => { const wk = tMin(S.set.wake), up = v => Math.ceil((v + wk) / FSTEP) * FSTEP - wk; return [k === today() ? up(rel(nowMin())) : up(0), rel(shutdown()) - FSTEP]; };
-const stBad = (k, v) => { if (!calT(v)) return 'Gib eine Uhrzeit an.'; if (planOf(k) === v) return ''; const s = rel(tMin(v)); return k === today() && s < rel(nowMin()) ? 'Diese Uhrzeit ist schon vorbei.' : s >= rel(shutdown()) ? 'Um ' + hm(shutdown()) + ' beginnt die Abschaltzeit. Plan den Start davor.' : ''; };
+const stRange = k => { const wk = tMin(S.set.wake), up = v => Math.ceil((v + wk) / FSTEP) * FSTEP - wk; return [k === today() ? up(rel(nowMin())) : up(0), workLimit() - FSTEP]; };
+const stBad = (k, v) => { if (!calT(v)) return 'Gib eine Uhrzeit an.'; if (planOf(k) === v) return ''; const s = rel(tMin(v)); return k === today() && s < rel(nowMin()) ? 'Diese Uhrzeit ist schon vorbei.' : fixedBlocks() && s >= rel(shutdown()) ? 'Um ' + hm(shutdown()) + ' beginnt die Abschaltzeit. Plan den Start davor.' : ''; };
 function stSet(k, v) {
   if (!stFree(k) || stBad(k, v)) return false;
   const o = planOf(k); if (o === v) return false;

@@ -28,7 +28,7 @@ function jtAt(x) {
   return v && winFor(v, k) ? rel(tMin(v)) : null;
 }
 function jtNow() {
-  const t = today(), m = mode(); if (S.timer || calNow() || !['morning', 'work', 'pause', 'free'].includes(m) || (S.brk && brkLeft() > 0)) return null;
+  const t = today(), m = mode(); if (S.timer || calNow() || (fixedBlocks() && !['morning', 'work', 'pause', 'free'].includes(m)) || (S.brk && brkLeft() > 0)) return null;
   const r = rel(nowMin()), dm = dayMins(t); let b = null;
   for (const x of S.tasks) {
     if (x.done || x.plan > t || x.jx === t || dm[x.id]) continue;

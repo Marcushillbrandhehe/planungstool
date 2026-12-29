@@ -73,7 +73,18 @@ function bind() {
       if (g('e-title')) x.title = g('e-title');
       x.proj = g('e-proj'); x.dl = g('e-dl'); x.bor = +document.getElementById('e-bor').value; const pk = planKey(x); planSet(x, g('e-when'), g('e-then'));
       const rk = g('e-rep'); if (!REPN[rk]) delete x.rep; else if (!x.rep) x.rep = {k: rk, a: x.plan, on: x.plan}; else x.rep.k = rk;
-      const du = +g('e-dur') || 0, wi = g('e-win'); if (du) x.dur = du; else delete x.dur; if (wi !== '' && +wi!==FLEX_WIN && winAt(+wi,ui.ek)) x.win = +wi; else delete x.win; if (aw) { x.win = aw.i; x.at = atStd(at, aw); } else delete x.at;
+      const du = +g('e-dur') || 0;
+      if (du) x.dur = du; else delete x.dur;
+      // Bei reinen Textänderungen bleiben frühere Zuweisungen und geteilte Aufgaben intakt.
+      if (fixedBlocks() || at!==atOf(x,ui.ek)) {
+        const wi=g$('e-win')?.value || '';
+        if (aw) { x.win=aw.i; x.at=atStd(at,aw); }
+        else {
+          delete x.at;
+          if (wi!=='' && +wi!==FLEX_WIN && winAt(+wi,ui.ek)) x.win=+wi;
+          else delete x.win;
+        }
+      }
       const pn = planNew(x, pk); closeDlg(); save(); render(); if (!pn || !wrAsk(x, 'Gespeichert.')) toast('Gespeichert.');
     }
     else if (act === 'del' && x) {
@@ -147,7 +158,7 @@ function bind() {
       if (asl && slLat(bed, asl) == null) { toast('Eingeschlafen bist du erst nach dem Zubettgehen. Prüf bitte die Uhrzeit.'); if (af) af.focus(); return; }
       S.sleep[today()] = {bed, asl: asl || null, fat: f ? +f.value : null, en: en ? en.value : null}; save(); render(); toast('Schlafprotokoll gespeichert.');
     }
-    else if (act === 'ppnow') { closeDlg(); if (canStart()) startUnit(id); else toast('Gerade ist kein Arbeitsfenster. Leg mit dem Wenn-dann-Plan fest, wann du startest.'); }
+    else if (act === 'ppnow') { closeDlg(); if (canStart()) startUnit(id); else toast(startWhy()); }
     else if (act === 'ppok' && x) {
       const r = document.querySelector('#dlg input[name=rs]:checked'), date = document.getElementById('pp-date').value;
       const pk = planKey(x); x.plan = date; delete x.sl; planSet(x, document.getElementById('pp-when').value, document.getElementById('pp-then').value);

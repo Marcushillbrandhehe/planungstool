@@ -37,7 +37,7 @@ function hoSay() {
   const h = m === 'sleep' ? 'Gute Nacht' : nm < 660 && rel(nm) < 720 ? 'Guten Morgen' : nm < 1080 && m !== 'shutdown' ? 'Guten Tag' : 'Guten Abend';
   let p = m === 'work' ? fn(ph.w) + ' läuft noch ' + bis(ph.w.e) : m === 'morning' ? fn(ph.next) + ' beginnt in ' + bis(ph.next.s) : m === 'pause' ? 'Pause, weiter um ' + ph.next.s : m === 'free' ? (eveSoon() ? 'Abschaltzeit in ' + dur(rel(shutdown()) - rel(nm)) : !ws.length?'Heute ist frei':first?'Feierabend bis morgen '+first.s:'Morgen ist frei') : m === 'shutdown' ? 'Abschaltzeit, Schlafen um ' + S.set.bed : first?'Morgen geht es um ' + first.s + ' weiter':'Morgen ist frei';
   if (S.set.unplanned) p = 'Dein Tag ist noch frei planbar.';
-  else if (!fixedBlocks() && m !== 'sleep' && m !== 'shutdown') p = 'Flexibel planen bis '+hm(shutdown())+' Uhr';
+  else if (!fixedBlocks() && m !== 'shutdown') p = m==='sleep'?'Erinnerung an deine Schlafenszeit':'Heute flexibel planen';
   if (extraActive()) p = 'Zusatzzeit läuft noch ' + dur(day().extraUntil - nm); else if (cb && m !== 'shutdown' && m !== 'sleep') p = cb[2].s ? calQ(cb[2]) + ' bis ' + cb[2].e : calQ(cb[2]) + ', ganztägig';
   const set = (id, t) => { const e = g$(id); if (e.textContent !== t) e.textContent = t; };
   set('hi-d', DAYS[nd.getDay()] + ', ' + nd.getDate() + '. ' + MONTHS[nd.getMonth()] + (S.set.demo ? ', Demo-Uhr' : '')); set('hi-h', h + (S.nbName && !HO.nav.matches && !focusOn() ? ', ' + S.nbName : '')); set('hi-p', p);

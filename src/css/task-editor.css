@@ -32,3 +32,11 @@
 @media(max-width:370px){.tabs .wrap{padding-inline:2px}.tabs button{padding-inline:5px;font-size:14px}.tabs .ico{min-width:34px;padding-inline:6px}}
 @media(max-width:340px){.tabs button{padding-inline:4px;font-size:13px}.tabs .ico{min-width:32px;padding-inline:5px}.tabs svg{width:19px;height:19px}}
 
+
+/* Ohne feste Blöcke teilen sich Beginn und Dauer die ganze Zeile. */
+.q5:not(:has(.qw)),.q3:not(:has(.qw)){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"a d"}
+.q5:not(:has(.qw)){grid-template-areas:"a d" "f p"}
+.q2.qew:not(:has(#e-win)){grid-template-columns:1fr}
+@media(max-width:400px){
+ .q5:not(:has(.qw)){grid-template-areas:"a" "d" "f" "p";grid-template-columns:minmax(0,1fr)}
+}
