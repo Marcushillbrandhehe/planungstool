@@ -112,8 +112,8 @@ function card(x, kind) {
   const t = today(), dl = dlInfo(x.dl), cs = canStart(), later = x.plan > t, slim = kind !== 'next';
   const boring = x.bor >= 5, run = !!(S.timer && S.timer.id === x.id), lm = taskMins()[x.id] || 0, hasW = x.win != null && !!winAt(x.win,x.plan>today()?x.plan:today());
   const wd = dl && dl.wd != null && dl.diff > 0 ? dl.wd + ' Arbeitstag' + (dl.wd === 1 ? '' : 'e') : '';
-  const hm = !slim && !run && hoOn(); let hd = '';
-  let h = '<article class="task ' + (slim ? 'slim' : 'next') + '" data-id="' + x.id + '">' + (slim ? '' : '<p class="kick">' + (run ? 'Gerade dran' : 'Als Nächstes' + (hoOn() ? (x.dur ? ', ' + dur(x.dur) : '') + (dl && dl.cls === 'hot' ? ', <span class="hot">' + dl.cat + '</span>' : '') : '')) + '</p>') + '<h3>' + esc(x.title) + '</h3>';
+  const hm = !slim && !run && hoOn(), linked = hm && dkey()===t && barGoal()?.x===x; let hd = '';
+  let h = '<article class="task ' + (slim ? 'slim' : linked ? 'next goal-task' : 'next') + '" data-id="' + x.id + '">' + (slim ? '' : '<p class="kick">' + (run ? 'Gerade dran' : (linked ? 'Aufgabe zum Ziel' : 'Als Nächstes') + (hoOn() ? (x.dur ? ', ' + dur(x.dur) : '') + (dl && dl.cls === 'hot' ? ', <span class="hot">' + dl.cat + '</span>' : '') : '')) + '</p>') + '<h3>' + esc(x.title) + '</h3>';
   if (slim) {
     if (hoOn()) h = h.replace('<h3>', () => hoRow(x, dl, lm, later) + '<h3>').replace('class="task slim"', 'class="task slim' + (ui.tauf === x.id ? ' auf' : '') + '"');
     const mp = [];
@@ -143,7 +143,7 @@ function card(x, kind) {
   }
   // Plan als strenger Satz. Fehlt der erste Schritt, fragt die große Karte danach
   const wb = slim ? '' : ' ' + whyBtn('w-plan'), then = thenOf(x), sit = wennS(x), slb = slim ? '' : slBar(x), ask = !slim && !slb && !then && !stOpen(x), so = hm && stOpen(x), st1 = so ? so.t : then;
-  if (hm) { const c = h; h = hd + (st1 && !slb ? '<p class="hst">' + esc(st1) + '</p>' : ''); hd = c; }
+  if (hm) { const c = h; h = hd + (st1 && !slb && !linked ? '<p class="hst">' + esc(st1) + '</p>' : ''); hd = c; }
   h += slb; const h1 = h.length;
   if (then && sit) h += '<p class="plan">' + planSatz(x) + (slim ? '' : (x.wr || run ? '' : ' <button type="button" class="link plk" data-act="wr">Einmal wiederholen</button>') + wb) + '</p>';
   else if (then) h += slim ? '<p class="plan"><b>Erster Schritt:</b> ' + esc(then) + '</p>' : run ? '' : '<p class="plan">Dein erster Schritt steht. <button type="button" class="link plk" data-act="edit">Wann und wo fängst du an?</button>' + wb + '</p>';

@@ -45,7 +45,7 @@ function timeGuide(resumeTour = false) {
       }
       if (S.es && S.es.d === oldDay) S.es.d = today();
       ui.dk = ''; dsKey = ''; calV++;
-      S.set.dayx = true;
+      // Die Tagesleiste bleibt sichtbar, sofern die Detailansicht nicht bereits offen war.
     }
     if (resumeTour && S.tut) S.tut.timesDone = true;
     save(); render();

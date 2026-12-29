@@ -172,9 +172,11 @@ function startWhy() {
 }
 function taskHtml(x) {
   const k = dkey(), t = today(), later = !x.done && x.plan > t, run = !!(S.timer && S.timer.id === x.id), lm = taskMins()[x.id] || 0, dl = dlInfo(x.dl), pr = projOf(x), wk = tMin(S.set.wake), sw = x.done || later || run ? '' : startWhy();
-  const p = dayPlan(k).find(q => q.items.some(i => i.x.id === x.id)), it = p && p.items.find(i => i.x.id === x.id), vis = it ? it.parts.filter(v => v[0] < p.z) : [];
+  const pl = dayPlan(k), p = pl.find(q => q.items.some(i => i.x.id === x.id)), it = p && p.items.find(i => i.x.id === x.id), vis = it ? it.parts.filter(v => v[0] < p.z) : [];
+  const split = barBooking(x,k)?.parts.length===2;
   const m = [];
-  if (vis.length) m.push('<b>' + hm(vis[0][0] + wk) + ' bis ' + hm(Math.min(p.z, vis[vis.length - 1][1]) + wk) + '</b>');
+  if (split) m.push('<b>'+pl.flatMap(q=>q.items.filter(i=>i.x.id===x.id).map(i=>i.clash?'Zeit belegt':barRange(i.a,i.z))).join(' und ')+'</b>');
+  else if (vis.length) m.push('<b>' + hm(vis[0][0] + wk) + ' bis ' + hm(Math.min(p.z, vis[vis.length - 1][1]) + wk) + '</b>');
   if (pr) m.push('<span class="tqp" style="--pc:' + pcol(pr) + '">' + esc(pr) + '</span>');
   if (dl && !x.done) m.push('<span class="due ' + dl.cls + '">' + dl.cat + '</span>');
   if (lm > 0) m.push('<span>' + (x.dur ? dur(lm) + ' von ' + dur(x.dur) : dur(lm)) + ' gelernt</span>');
@@ -184,7 +186,7 @@ function taskHtml(x) {
   const bt = (act, l, c, dis) => '<button type="button" class="btn' + (c ? ' ' + c : '') + '" data-act="' + act + '" data-id="' + x.id + '"' + (dis ? ' disabled' : '') + '>' + l + '</button>', lk = (act, l) => '<button type="button" class="link" data-act="' + act + '" data-id="' + x.id + '">' + l + '</button>';
   const acts = x.done ? bt('undone', 'Wieder öffnen') : later ? bt('pull', 'Auf heute holen', 'pri') : (run ? bt('end', 'Einheit beenden', 'pri') : bt('start', S.set.unit + ' Min starten', 'pri', !!sw)) + bt('done', 'Erledigt') + bt('pp', 'Verschieben');
   const so = x.done ? null : stOpen(x);
-  const note = it && it.at != null && !x.done && atNote(p, x.id, k) || (it && !x.done && (it.parts.length > vis.length || it.z > p.z) ? (vis.length ? 'Passt nicht mehr ganz ins Fenster.' : 'Passt nicht mehr ins Fenster.') : '');
+  const note = split && !x.done ? 'Diese Aufgabe hat zwei Teile. Änderungen an Start, Fenster oder Dauer planen sie wieder am Stück.' : it && it.at != null && !x.done && atNote(p, x.id, k) || (it && !x.done && (it.parts.length > vis.length || it.z > p.z) ? (vis.length ? 'Passt nicht mehr ganz ins Fenster.' : 'Passt nicht mehr ins Fenster.') : '');
   return '<div class="qtop"><h2 id="dlg-h">' + esc(x.title) + '</h2>' + qxBtn + '</div><div class="tqi" id="tq-m">' + (m.length ? '<p class="tqm">' + m.join('') + '</p>' : '') + (so ? '<p class="tqs"><b>' + (stN(x) ? 'Nächster Schritt:' : 'Erster Schritt:') + '</b> ' + esc(so.t) + '</p>' : '') + '</div>' +
     '<div class="tqa">' + acts + '</div><div class="tqi" id="tq-n">' + (sw || note ? '<p class="qnote' + (note ? ' hotn' : '') + '">' + esc([note, sw].filter(Boolean).join(' ')) + '</p>' : '') + '</div>' +
     (x.done ? '' : '<div class="q3 tqf"><div class="qw"><label for="t-win">Arbeitsfenster</label><select id="t-win">' + qwOpts(S.set.wins[x.win] ? x.win : null) + '</select></div><div class="qa">' + atFld('t-at', atOf(x, k), 'tq-n') + '</div><div class="qd"><label for="t-dur">Dauer</label>' + durFld('t-dur', x.dur, true) + '</div></div>') +
@@ -212,10 +214,10 @@ function taskField(t) {
 
 // Ziehen mit der Maus: Wo du die Aufgabe loslässt, startet sie, in Viertelstunden. Auf dem Handy und per Tastatur geht das über das kleine Fenster.
 function moveTo(x, w, s) {
-  const o = [x.win, x.at], k = dkey(), wk = tMin(S.set.wake), a = atStd(hm(s + wk), winAt(w, k)); if (x.win === w && x.at === a) { renderHead(); return; }
+  const o = [x.win, x.at], k = dkey(), booking=barBooking(x,k), wk = tMin(S.set.wake), a = atStd(hm(s + wk), winAt(w, k)); if (x.win === w && x.at === a) { renderHead(); return; }
   x.win = w; x.at = a; ui.qNew = x.id; save(); render(); qShow();
   const p = dayPlan(k).find(q => q.w.i === w), it = p.items.find(i => i.x === x), n = atNote(p, x.id, k);
-  toast('„' + x.title + '“ ' + (it.a < p.z ? 'startet jetzt um ' + hm(it.a + wk) : 'liegt jetzt in ' + winLab(w)) + '.' + (n ? ' ' + n.replace(/ Diese Aufgabe startet deshalb um [\d:]+\.$/, '') : '') + (p.used > p.cap ? ' Das Fenster ist damit um ' + dur(p.used - p.cap) + ' überplant.' : ''), 'Rückgängig', () => { if (!S.tasks.includes(x)) return; if (o[0] == null) delete x.win; else x.win = o[0]; if (o[1]) x.at = o[1]; else delete x.at; save(); render(); });
+  toast('„' + x.title + '“ ' + (it.a < p.z ? 'startet jetzt um ' + hm(it.a + wk) : 'liegt jetzt in ' + winLab(w)) + '.' + (n ? ' ' + n.replace(/ Diese Aufgabe startet deshalb um [\d:]+\.$/, '') : '') + (p.used > p.cap ? ' Das Fenster ist damit um ' + dur(p.used - p.cap) + ' überplant.' : ''), 'Rückgängig', () => { if (!S.tasks.includes(x)) return; if (o[0] == null) delete x.win; else x.win = o[0]; if (o[1]) x.at = o[1]; else delete x.at; if (booking && !barBooking(x,k)) (day(k).bookings??=[]).push(booking); save(); render(); });
 }
 function dragStop() {
   const d = drag; drag = null; if (!d || !d.on) return null;

@@ -30,6 +30,7 @@ function atSync(t) {
 function atNote(p, id, k) {
   const it = p && p.items.find(i => i.x.id === id); if (!it || it.at == null) return '';
   const wk = tMin(S.set.wake), t = hm(it.at + wk), on = v => v[0] <= it.at && v[1] > it.at, nm = x => '„' + (x.title.length > 40 ? x.title.slice(0, 39).trim() + '…' : x.title) + '“';
+  if (it.clash) return 'Die gewählte Zeit ist belegt. Wähle im Tagesziel eine andere Zeit.';
   if (it.a >= p.z) return 'Ab ' + t + ' ist in diesem Fenster kein Platz mehr.';
   if (it.a > it.at) { const b = p.blk.find(v => on(v) && v[2]), o = p.items.find(i => i !== it && i.parts.some(on)); return 'Um ' + t + (b ? ' hast du ' + calQ(b[2]) : ' liegt schon ' + (o ? nm(o.x) : 'eine Aufgabe')) + '. Diese Aufgabe startet deshalb um ' + hm(it.a + wk) + '.'; }
   const n = p.items.find(i => i !== it && i.at != null && i.at >= it.at && i.at < it.z && i.a > i.at);
@@ -40,18 +41,34 @@ function dayPlan(k, skipId, o) {
   const old = k < t, mins = old ? dayMins(k) : taskMins(), run = S.timer && !old ? S.timer.id : '';
   const xs = old ? dayTasks(k).filter(x => wins(k).some(w => w.i === x.win)) : S.tasks.filter(x => x.id !== skipId && x.win != null && S.set.wins[x.win] && (x.done ? x.doneAt === k : k === t ? x.plan <= t : x.plan === k));
   if (o && o.x) xs.push(o.x);
+  const booked = new Map();
+  for (const x of xs) {
+    const b = barBooking(x,k);
+    if (b) booked.set(x,b);
+  }
   const ord = x => (x.done ? 0 : x.id === run ? 1 : 2);
   let bl = calBlk(k);
   if (o && o.pv) bl = bl.filter(v => v[2].id !== o.ed).concat([[o.pv[0], o.pv[1], null]]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
   return (o && o.wv ? winPv(k, o.wv) : wins(k)).map(w => {
     const a = rel(tMin(w.s)), z = Math.max(a, Math.min(rel(tMin(w.e)), sd));
-    const its = xs.filter(x => x.win === w.i).sort((p, q) => ord(p) - ord(q) || (ord(p) ? rank(p) - rank(q) || q.bor - p.bor : (+p.doneTs || 0) - (+q.doneTs || 0)));
+    const its = xs.filter(x => x.win === w.i && !booked.has(x)).sort((p, q) => ord(p) - ord(q) || (ord(p) ? rank(p) - rank(q) || q.bor - p.bor : (+p.doneTs || 0) - (+q.doneTs || 0)));
     // Termine nehmen Zeit aus dem Fenster; Aufgaben füllen die freien Stücke der Reihe nach und werden am Termin geteilt
     const fr = calFree(a, z, bl), blk = bl.filter(v => v[1] > a && v[0] < z).map(v => [Math.max(a, v[0]), Math.min(z, v[1]), v[2]]);
     const cap = fr.reduce((q, p) => q + p[1] - p[0], 0);
     // Aufgaben mit Startuhrzeit liegen zuerst. Die übrigen füllen die freien Stücke der Reihe nach, jede das erste, in das sie ganz passt. Ein Termin
     // teilt eine Aufgabe, eine andere Aufgabe nur, wenn sonst kein Platz ist. Was nicht mehr passt, läuft hinten über.
     let fp = fr.map(p => [p[0], p[1]]), ov = z, used = 0; const fix = [], items = [], at = new Map(its.map(x => [x, atRel(x, w)]));
+    // Fest bestätigte Teilzeiten vor der automatischen Verteilung reservieren.
+    for (const [x,b] of booked) {
+      for (const slot of barReserve(b,w,fp,bl)) {
+        const {a:start,z:end,index,before,clash} = slot;
+        const parts = clash ? [] : [[start,end]], d = end-start;
+        fix.push(...parts);
+        if (!clash) used += d;
+        const measured = Math.max(0,(mins[x.id] || 0) - before - (b.measured || 0));
+        items.push({x,a:clash?z:start,z:clash?z:end,d,m:measured,parts,at:start,clash,index});
+      }
+    }
     const put = (x, ok) => {
       const d = x.dur || u, f = at.get(x), parts = []; let r = d;
       for (const p of fp) { if (r <= 0) break; if (!ok(p)) continue; const n = Math.min(r, p[1] - p[0]); parts.push([p[0], p[0] + n]); p[0] += n; r -= n; }
@@ -108,13 +125,14 @@ function laneHtml(pl, pc, sd, span, k) {
       const vis = it.parts.filter(v => v[0] < p.z), x = it.x, prev = x.id === 'neu';
       if (!vis.length) { if (!prev) more++; continue; }
       const isRun = x.id === run, lm = it.m + (isRun ? el : 0), cut = it.parts.length > vis.length || it.parts[it.parts.length - 1][1] > p.z, z = Math.min(p.z, vis[vis.length - 1][1]);
-      const fx = it.at != null, lab = x.title + ', ' + at(vis[0][0]) + ' bis ' + at(z) + (fx ? ', feste Startuhrzeit' : '') + (vis.length > 1 ? ', geteilt durch ' + (vis.some((v, j) => j && p.blk.some(b => b[0] < v[0] && b[1] > vis[j - 1][1])) ? 'einen Termin' : 'eine andere Aufgabe') : '') + ', ' + (x.dur ? dur(x.dur) : 'ohne Dauer, zählt als ' + dur(it.d)) + (x.done ? ', erledigt' : old ? (x.st === 2 ? ', verschoben' : ', offen geblieben') : isRun ? ', läuft gerade' : '') + (lm > 0 && !isRun && !x.done ? ', ' + dur(lm) + ' gelernt' : '') + (cut && !old ? ', passt nicht mehr ganz ins Fenster' : '');
+      const label = it.index ? 'Weiter · ' + (barBooking(x,k)?.resume || x.title) : x.title;
+      const fx = it.at != null, lab = label + ', ' + at(vis[0][0]) + ' bis ' + at(z) + (fx ? ', feste Startuhrzeit' : '') + (vis.length > 1 ? ', geteilt durch ' + (vis.some((v, j) => j && p.blk.some(b => b[0] < v[0] && b[1] > vis[j - 1][1])) ? 'einen Termin' : 'eine andere Aufgabe') : '') + ', ' + (x.dur ? dur(x.dur) : 'ohne Dauer, zählt als ' + dur(it.d)) + (x.done ? ', erledigt' : old ? (x.st === 2 ? ', verschoben' : ', offen geblieben') : isRun ? ', läuft gerade' : '') + (lm > 0 && !isRun && !x.done ? ', ' + dur(lm) + ' gelernt' : '') + (cut && !old ? ', passt nicht mehr ganz ins Fenster' : '');
       let before = 0;
       vis.forEach((v, j) => {
         const len = v[1] - v[0], cov = Math.max(0, Math.min(len, lm - before)), last = j === vis.length - 1;
         before += len;
         const cls = 'tb' + (j ? ' cont' : '') + (x.done ? ' done' : '') + (isRun ? ' run' : '') + (cut && last && !old ? ' over' : '') + (old && !x.done ? ' open' : '') + (prev ? ' prev' : '') + (ui.qNew === x.id ? ' fresh' : ''), st = pos(v[0], Math.min(v[1], p.z)) + ';--pc:' + pcol(projOf(x));
-        const inner = (x.done && !j ? CHECK : '') + '<span class="tw"><span class="tt">' + esc(x.title) + '</span>' + sub(j ? 'Fortsetzung' : old && !x.done ? (x.st === 2 ? 'verschoben' : 'offen geblieben|offen') : fx ? at(v[0]) + ', ' + dur(it.d) + '|' + at(v[0]) + ', ' + durK(it.d) + '|' + at(v[0]) : x.dur ? dur(it.d) + '|' + durK(it.d) : dur(it.d) + ', ohne Dauer|ohne Dauer|' + dur(it.d)) + '</span>' + (!x.done && cov > 0 ? '<i class="tp" style="width:' + (cov / len * 100).toFixed(1) + '%"></i>' : '');
+        const inner = (x.done && !j ? CHECK : '') + '<span class="tw"><span class="tt">' + esc(label) + '</span>' + sub(j ? 'Fortsetzung' : old && !x.done ? (x.st === 2 ? 'verschoben' : 'offen geblieben|offen') : fx ? at(v[0]) + ', ' + dur(it.d) + '|' + at(v[0]) + ', ' + durK(it.d) + '|' + at(v[0]) : x.dur ? dur(it.d) + '|' + durK(it.d) : dur(it.d) + ', ohne Dauer|ohne Dauer|' + dur(it.d)) + '</span>' + (!x.done && cov > 0 ? '<i class="tp" style="width:' + (cov / len * 100).toFixed(1) + '%"></i>' : '');
         add(v[0], prev ? '<span class="' + cls + '"' + lw + ' style="' + st + '" aria-hidden="true">' + inner + '</span>'
           : old ? '<button type="button" class="' + cls + '" data-act="dyopen" data-o="' + out.length + '"' + (j ? ' tabindex="-1"' : '') + ' aria-haspopup="dialog" style="' + st + '" title="' + esc(lab) + '" aria-label="' + esc(lab) + '">' + inner + '</button>'
           : j ? '<span class="' + cls + '" data-act="tgo" data-id="' + x.id + '"' + lw + ' style="' + st + '" title="' + esc(lab) + '" aria-hidden="true">' + inner + '</span>'
@@ -142,7 +160,9 @@ function laneHtml(pl, pc, sd, span, k) {
 // Aufgaben ohne Arbeitsfenster oder ohne Platz darin stehen als kurze Leiste unter dem Tag
 function trayHtml(k, pl) {
   if (k < today()) return oldTray(k);
-  const full = pl.flatMap(p => p.items.filter(i => !i.x.done && i.x.id !== 'neu' && !i.parts.some(v => v[0] < p.z)).map(i => i.x)), no = noWin(k), n = full.length + no.length;
+  const no = noWin(k);
+  const full = [...new Set(pl.flatMap(p => p.items.filter(i => !i.x.done && i.x.id !== 'neu' && !i.parts.some(v => v[0] < p.z)).map(i => i.x)))].filter(x=>!no.includes(x));
+  const n = full.length + no.length;
   if (!n) return '';
   let left = ui.trAll || n <= 4 ? n : 3; const rest = n - left;
   const chip = x => '<button type="button" class="nw' + (ui.qNew === x.id ? ' fresh' : '') + (drag && drag.on && drag.id === x.id ? ' src' : '') + '" data-act="tgo" data-id="' + x.id + '" aria-haspopup="dialog" style="--pc:' + pcol(projOf(x)) + '" title="' + esc(x.title + (x.dur ? ', ' + dur(x.dur) : ', ohne Dauer')) + '"><span>' + esc(x.title) + '</span></button>';
@@ -166,7 +186,7 @@ function oldInfo(k) {
 function planInfo(pl, k) {
   if (S.set.unplanned && k >= today()) return 'Du kannst ohne feste Zeiten lernen oder deinen Tag mit Toni einrichten.';
   if (k < today()) return oldInfo(k);
-  const withW = pl.reduce((a, p) => a + p.items.length, 0), n = pl.length;
+  const withW = new Set(pl.flatMap(p=>p.items.map(i=>i.x.id))).size, n = pl.length;
   const used = pl.reduce((a, p) => a + p.used, 0), cap = pl.reduce((a, p) => a + p.cap, 0), parts = [];
   const cn = calInfo(k, pl);
   if (cn) parts.push(cn);
@@ -198,7 +218,8 @@ const ppOn = (x, k) => (x.ppLog || []).some(l => l && l.d === k) && (x.done ? x.
 function daySnap() {
   const t = today(), d = S.days[t]; if (!d) return;
   const p = [], fit = x => x.win != null && !!winAt(x.win,t), row = (x, w, s) => p.push([x.id, w, String(x.title || '').slice(0, 80), projOf(x).slice(0, 40), +x.dur || 0, s].concat(w >= 0 && calT(x.at) ? [x.at] : []));
-  dayPlan(t).forEach(q => q.items.forEach(i => row(i.x, q.w.i, i.x.done ? 1 : 0)));
+  if (d.bookings) d.bookings = d.bookings.filter(b=>S.tasks.some(x=>x.id===b.id && barBooking(x,t)===b && (x.done ? x.doneAt===t : x.plan<=t)));
+  dayPlan(t).forEach(q => q.items.forEach(i => { if (!i.index) row(i.x, q.w.i, i.x.done ? 1 : 0); }));
   for (const x of S.tasks) {
     if (x.done ? x.doneAt === t : x.plan <= t) { if (!fit(x)) row(x, -1, x.done ? 1 : 0); }
     else if (ppOn(x, t)) row(x, fit(x) ? x.win : -1, 2);

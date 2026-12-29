@@ -86,8 +86,15 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid rgb
     </div>
     <button type="button" class="home-build" data-act="hdetails" title="Grundstück, Chronik und Talerverlauf"><span id="home-progress-title">Baufortschritt</span><progress id="home-progress" aria-labelledby="home-progress-title"></progress><b id="home-parts"></b><span class="home-detail-label">Details</span><span aria-hidden="true">›</span></button>
     <div id="home-clock"></div>
-    <div class="hnext" id="hnext"></div>
-    <div class="dstrip" id="dstrip"><button type="button" id="dayx" data-act="dayx" aria-controls="dayw"><span class="dsr"><b>Dein Tag</b><em id="ds-action">Öffnen</em><span id="ds-t"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span><span class="dsb2" aria-hidden="true"><span class="mtrack" id="ds-b" style="display:block"></span></span></button><p id="ds-n" hidden></p></div>
+    <section class="dstrip" id="dstrip" aria-label="Dein Tag">
+      <button type="button" id="dayx" data-act="dayx" aria-controls="dayw">
+        <span class="dsr"><svg class="bar-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>Dein Tag</b>
+          <span id="ds-t"></span><em id="ds-action">Details</em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </button>
+      <div id="bar-overview"></div>
+      <div id="bar-goal"></div>
+    </section>
     <button id="setup-times" class="btn" type="button" data-act="times" hidden>Mit Toni Zeiten einrichten</button>
     <div id="dayw">
     <div class="statrow">
@@ -125,6 +132,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid rgb
     <div id="win-restore"></div>
     <div class="legend" id="legend" hidden><span data-k="work"><i style="background:var(--work)"></i>Arbeitsfenster</span><span data-k="gap"><i style="background:var(--free);box-shadow:inset 0 0 0 1px var(--field)"></i>Freie Zeit</span><span data-k="eve"><i style="background:var(--eve)"></i>Abschaltzeit, Handy weg</span><span data-k="sleep"><i style="background:var(--sleep)"></i>Schlaf</span><span data-k="cal"><i style="background:#c7d7f8;box-shadow:inset 0 0 0 2px var(--sky)"></i>Termin</span></div>
     </div>
+    <div class="hnext" id="hnext"></div>
     <div class="hunt" id="hunt"></div>
   </div>
 </header>
@@ -3693,13 +3701,6 @@ html.gsfs .toast{top:66px;bottom:auto}
 .dsr{display:flex;align-items:center;gap:6px;font-size:15px}
 .dsr > span{margin-left:auto;color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}
 .dsr > svg{flex:none;width:18px;height:18px;color:var(--mute)}.dstrip.auf .dsr > svg{transform:rotate(180deg)}
-.dsb2{position:relative;display:block;margin-top:9px}
-.dsb2 .mtrack{height:16px;margin:0;border-radius:9px;overflow:visible}.top .dsb2 .mtrack .seg{border-radius:0}.top .dsb2 .mtrack .seg.sleep{border-radius:0 9px 9px 0}
-.dsb2 .mtrack .seg.cal{opacity:1}
-.dsb2 .mtrack .mu{height:5px}
-.top .dsb2 .mtrack .seg.work{background:var(--work)}.top .dsb2 .mtrack .seg.eve{background:var(--eve)}.top .dsb2 .mtrack .seg.sleep{padding:0;background:var(--sleep)}
-.dsb2 .mnow{z-index:2;top:-5px;bottom:-5px;width:4px;margin-left:-2px;border-radius:3px;background:var(--pri-hover);box-shadow:0 0 0 2px #fff}
-.dstrip.auf .dsb2{display:none}
 .dstrip p{margin:0 2px 6px;font-size:14px;color:var(--mute)}
 .top.home .statrow{margin-top:0}
 .top.home .statrow .status{margin-top:4px}
@@ -4905,6 +4906,166 @@ html.gsfs:has(#ov:not([hidden]) .st-coin-info) :is(#toast,.friend-flash){visibil
 .top.home #setup-times{margin:8px 0 0;justify-self:start}
 #times-manual{display:grid;gap:12px}
 @media(max-width:365px){#time-guide .time-toni{flex-basis:58px;height:62px}#time-guide .time-toni svg{width:72px}#time-guide fieldset{padding:8px}.time-pair{gap:6px}#time-guide input{padding:6px}}
+/* Tagesübersicht und freiwillige Planung */
+.top.home .dstrip{margin:10px 0 8px;padding:10px 20px 14px;border:1px solid #dfe6ed;border-radius:22px;box-shadow:0 4px 16px #1638580a;background:#fff;line-height:1.35}
+.dstrip #dayx{padding:4px 0 7px;min-height:40px;color:var(--ink)}
+.dstrip .dsr{gap:7px;font-size:19px;letter-spacing:-.02em}
+.dstrip .dsr .bar-clock{width:21px;height:21px;color:var(--pri);transform:none}
+.dstrip #ds-t{font-size:13px;font-weight:600;letter-spacing:0}
+.dstrip #ds-action{padding:3px 0 3px 5px;background:none;color:var(--pri);font-size:14px;font-weight:700;letter-spacing:0}
+.dstrip .dsr>svg:last-child{margin-left:-5px;color:var(--pri)}
+.bar-rail{position:relative;padding-top:33px;isolation:isolate;font-variant-numeric:tabular-nums}
+.bar-track,.bar-past,.bar-units{position:relative;display:flex;overflow:hidden;height:38px;border-radius:13px}
+.bar-work{--tone:#43b678}
+.bar-free{--tone:#e8eef4;--symbol:#60728a}
+.bar-task{--tone:#158154}
+.bar-sleep{--tone:#36366f}
+.bar-eve{--tone:#9981da}
+.bar-cal{--tone:#4d80da}
+.bar-walk{--tone:#f1bc68;--symbol:#6b461c}
+.bar-slice,.bar-pin,.bar-arrow,.bar-invite{appearance:none;cursor:pointer;border:0;padding:0;display:grid;place-items:center}
+.bar-slice{position:relative;container-type:inline-size;flex:none;min-width:0;background:var(--tone);color:var(--symbol,#fff);height:100%;border-radius:0}
+.bar-slice+.bar-slice{box-shadow:inset 2px 0 #fff}
+.bar-slice:is(:hover,.chosen){background:color-mix(in srgb,var(--tone) 93%,#142a3b)}
+.bar-slice.chosen:after{position:absolute;content:"";inset:0 0 0 2px;border-bottom:3px solid #16234444}
+.bar-slice:focus-visible{outline:3px solid #15193a;outline-offset:-3px}
+.bar-slice svg,.bar-badge svg,.bar-arrow svg{width:20px;height:20px}
+.bar-slice svg{display:none}
+@container (min-width:31px){.bar-slice svg{display:block}}
+.bar-cal svg{filter:drop-shadow(0 1px 2px #12204e50)}
+.bar-past,.bar-units{position:absolute;inset:0;pointer-events:none}
+.bar-past{width:var(--at);border-radius:0;background:repeating-linear-gradient(120deg,#ffffff32 0 3px,transparent 3px 8px)}
+.bar-units i{position:absolute;bottom:2px;min-width:2px;height:4px;border-radius:5px;background:#ffc94f;box-shadow:0 0 0 1px #fff}
+.bar-rail .bar-pin{position:absolute;top:0;left:clamp(43px,var(--at),100% - 43px);transform:translateX(-50%);background:#fff1eb;color:#ab351c;border-radius:9px;height:25px;width:86px;font-size:12px;font-weight:750;z-index:2}
+.bar-hand{position:absolute;left:var(--at);width:3px;transform:translateX(-50%);top:29px;height:46px;border-radius:3px;pointer-events:none;background:#ef6447;box-shadow:0 0 0 2px #fff}
+.bar-hand:before{content:"";position:absolute;top:-2px;left:-3px;width:9px;height:9px;border-radius:50%;background:#ef6447;box-shadow:0 0 0 2px #fff}
+.bar-axis{height:31px;position:relative;font-size:12px;font-weight:650;color:var(--mute)}
+.bar-axis span{position:absolute;top:8px;transform:translateX(-50%)}
+.bar-axis span:before{content:"";position:absolute;top:-7px;left:50%;height:4px;width:1px;background:#adb9cc}
+.bar-readout{display:flex;gap:8px;align-items:center;margin:3px 0 14px}
+.bar-desc,.bar-goal-copy{display:grid;gap:3px;text-align:left;overflow-wrap:anywhere;flex:1}
+.bar-desc strong,.bar-goal-copy strong{font-size:17px}
+.bar-desc span,.bar-goal-copy>span,.bar-next{font-size:14px;font-weight:550;color:var(--mute)}
+.bar-badge{display:grid;place-items:center;background:color-mix(in srgb,var(--tone) 17%,#fff);color:color-mix(in srgb,var(--symbol,var(--tone)) 78%,#12172f);height:43px;width:43px;flex:none;border-radius:15px;margin-right:3px}
+.bar-badge.bar-cal{background:var(--tone);color:#fff}
+.bar-next{max-width:37%;text-align:right;margin-right:10px;overflow-wrap:anywhere}
+.bar-arrow{width:36px;height:36px;border-radius:50%;background:#f2f5f9;color:#34425a;flex:none}
+.bar-arrow:disabled{opacity:.42;cursor:default}
+.bar-arrow:enabled:hover,.bar-invite:hover{background:#e8f1ec}
+#bar-goal:not(:empty){border-top:1px solid var(--line);padding-top:12px}
+.bar-invite{display:flex;gap:11px;width:100%;background:#f1f8f4;border-radius:14px;text-align:left;font-size:15px;font-weight:650;padding:7px 12px;color:#213b36;overflow-wrap:anywhere}
+.bar-invite .time-toni{flex-basis:40px;height:40px;border-radius:14px;background:transparent}
+.bar-invite .time-toni svg{width:53px;margin:0 -6px}
+.bar-invite b{display:flex;align-items:center;margin-left:auto;justify-content:end;color:#126a40;white-space:nowrap;flex:none;font-size:14px}
+.bar-invite b svg,.bar-tools svg,.bar-eyebrow svg{width:17px;height:17px;margin:0}
+.bar-focus,.bar-tools,.bar-eyebrow,.bar-tools .btn{display:flex;align-items:center;gap:8px}
+.bar-goal-copy .bar-eyebrow{font-size:13px;color:var(--pri);font-weight:700}
+.bar-eyebrow svg{flex:none}
+.bar-tools{flex-wrap:wrap}
+.bar-tools .btn,.bar-tools .link{min-height:39px;font-size:14px;padding:6px 10px}
+.dstrip.auf #bar-goal:empty,.top.home.lauf #bar-goal{display:none}
+#day-sheet{padding:0;width:min(530px,95vw);max-height:92dvh;border:0;border-radius:24px;color:var(--ink);box-shadow:0 18px 90px #0e1e3d3d}
+#day-sheet::backdrop{background:#13234278;backdrop-filter:blur(4px)}
+#day-sheet form{display:grid;gap:12px;padding:22px;line-height:1.32}
+#day-sheet header,#day-sheet footer{display:flex;gap:12px;align-items:center}
+#day-sheet .time-toni{flex-basis:62px;height:63px;border-radius:18px}
+#day-sheet .time-toni svg{width:77px}
+#day-sheet header{margin-bottom:3px}
+#day-sheet h2{margin:3px 0 0;font-size:22px;outline:none}
+#day-sheet .kick{color:var(--pri);margin:0}
+#day-sheet label,#day-sheet legend{font-size:14px;font-weight:650;margin:0}
+#day-sheet small{font-size:13px;font-weight:500;color:var(--mute)}
+#day-sheet select,#day-sheet input:not([type=radio]){display:block;width:100%;margin:5px 0 0;border-radius:11px;padding:8px 11px;background:#fff;border:1px solid var(--field);color:inherit;min-height:41px;font-size:16px;font-weight:500}
+.bar-fields{display:flex;gap:10px}
+.bar-fields label{flex:1}
+#day-sheet fieldset{margin:0;padding:0;border:0;display:grid;gap:6px}
+#day-sheet legend{margin-bottom:7px;padding:0;font-size:15px}
+#day-sheet .bar-choice{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);cursor:pointer}
+#day-sheet .bar-choice:has(:checked){background:#effaf2;border-color:var(--pri)}
+#day-sheet .bar-choice span{display:grid;gap:1px}
+#day-sheet input[type=radio]{appearance:auto;margin:0;height:18px;width:18px;flex:none;accent-color:var(--pri)}
+#day-sheet .bar-error{color:#ac3227;margin:0;font-size:14px}
+#day-sheet :empty:is(small,.bar-error){display:none}
+#day-sheet footer .pri{flex:1}
+#day-sheet footer .btn{min-height:44px}
+@media(max-width:699px){
+ .top.home .dstrip{padding:9px 13px 12px;border-radius:19px}
+ .dstrip .dsr{font-size:17px;gap:5px}
+ .dstrip #ds-t{font-size:11px}
+ .dstrip #ds-action{font-size:13px}
+ .bar-next{display:none}
+ .bar-slice+.bar-slice{box-shadow:inset 1px 0 #fff}
+ .bar-readout{gap:5px}
+ .bar-badge{width:35px;height:36px;border-radius:12px}
+ .bar-desc strong,.bar-goal-copy strong{font-size:15px}
+ .bar-desc span,.bar-goal-copy>span{font-size:13px}
+ .bar-focus{display:grid;gap:10px}
+ .bar-invite{padding:8px;gap:6px;font-size:14px}
+ .bar-invite b{font-size:13px}
+ .bar-tools{gap:5px}
+ #day-sheet form{gap:11px;padding:16px}
+ #day-sheet h2{font-size:19px}
+ #day-sheet .bar-fields{gap:6px}
+ #day-sheet .bar-fields label{font-size:12px;display:flex;flex-direction:column;justify-content:space-between}
+ #day-sheet .bar-fields input:not([type=radio]){padding:6px}
+}
+@media(max-width:390px){
+ .dstrip #ds-t{max-width:85px;text-align:right}
+ .bar-invite{display:grid;grid-template-columns:38px 1fr;justify-items:start;gap:1px 9px}
+ .bar-invite .time-toni{grid-row:span 2}
+ .bar-invite b{margin:0}
+ .bar-readout .bar-reset{font-size:12px}
+ .bar-desc span{font-size:12px}
+ .bar-tools .btn,.bar-tools .link{padding-inline:7px}
+ .bar-tools .btn{gap:4px}
+ .bar-tools .btn svg{width:15px}
+}
+
+.bar-pointer{position:absolute;top:24px;width:10px;height:10px;border-radius:3px;transform:translateX(-50%) rotate(45deg);background:#263556;box-shadow:0 0 0 2px #fff;pointer-events:none}
+#bar-overview .bar-slice svg{pointer-events:none}
+.bar-invite span:not(.time-toni){text-align:left}
+#day-sheet strong,#day-sheet small{overflow-wrap:anywhere}
+#day-sheet form>footer{position:sticky;bottom:0;background:#fff;padding-top:8px;box-shadow:0 -10px 12px #fff}
+@media(max-width:699px){
+ .bar-readout{flex-wrap:wrap}
+ .bar-next{display:block;flex-basis:100%;order:1;max-width:none;text-align:left;margin:1px 0 0 43px;font-size:12px}
+ .bar-readout .bar-desc{flex-basis:30%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .bar-slice,.bar-invite,.bar-arrow{transition:background .16s ease}
+ .bar-pointer{animation:bar-in .18s ease-out}
+ @keyframes bar-in{from{opacity:0;translate:0 -5px}}
+}
+/* Gleiche Farbcodierung im Kalender und in der Übersicht. */
+.top.home:not(.compact) #track .seg.work:not(.pv,.drop){background:linear-gradient(#43b678,#43b678) 0 0/100% 4px no-repeat #edf9f2}
+.top.home:not(.compact) #track .seg.work :is(.sl,.sx),.top.home .lane .tfree{color:#14673f}
+.top.home .lane .tfree{border-color:#6bb990}
+.top.home:not(.compact) #track .seg.eve{background:linear-gradient(#9981da,#9981da) 0 0/100% 4px no-repeat #f3effd}
+.top.home:not(.compact) #track .seg.eve .sl,.top.home #ev .evt{color:#63489f}
+.top.home #ev .evb:disabled{color:#63489f;border-color:#ac96d9}
+.top.home #ev.go .evb{background:#63489f;border-color:#63489f}
+.top.home #dayin .now,.top.home #dayin .nowt{background:#ef6447}
+.top.home #dayin .nowlab{background:#ab351c;color:#fff}
+.top.home:has(#bar-goal [data-act="bar-start"]) .task.next.goal-task>.acts>[data-act="start"]{display:none}
+.hnext .task.next.goal-task{background:#f5f8fb;padding:12px 16px}
+.hnext .task.next.goal-task h3{font-size:18px}
+@media(min-width:700px){
+ .top.home:has(#bar-goal [data-act="bar-start"]) .task.next.goal-task:not(:has(.thq,.slbar)){
+  display:grid;grid-template-columns:1fr auto;align-items:center
+ }
+ .top.home .task.next.goal-task>.acts{grid-column:2;grid-row:1/3;margin:0}
+ .top.home .task.next.goal-task .hmo{grid-column:1/-1}
+}
+@media(max-width:699px){
+ #day-sheet form{padding:14px 16px;gap:8px}
+ #day-sheet .time-toni{flex-basis:50px;height:53px}
+ #day-sheet .time-toni svg{width:63px}
+ #day-sheet .bar-choice{padding:6px 10px}
+ #day-sheet select,#day-sheet input:not([type=radio]){min-height:38px;margin-top:3px;padding-block:6px}
+ #day-sheet fieldset{gap:4px}
+ #day-sheet form>footer{position:static;box-shadow:none;padding-top:0}
+ #day-sheet header{margin:0}
+}
 </style>
 <footer>
   <div class="wrap"><p>Begleit-App zur Hausarbeit „Mir selbst im Weg: Prokrastination bei der Klausurvorbereitung und beim Zubettgehen“, Universität Münster, Wintersemester 2026/27. Ohne Konto bleiben deine Daten in diesem Browser, sofern du keine Freigabe aktivierst. Mit Konto synchronisiert PlayDo deine Daten über Firebase.</p><p>Fassung 83 vom 27. Dezember 2026</p></div>
@@ -17904,6 +18065,111 @@ function icsAction(b){
   else if(act==='ics-remove')dlg('<h2 id="dlg-h">Kalender entfernen?</h2><p>Alle Einträge von „'+esc(c.name)+'“ werden aus PlayDo entfernt. Deine Originaldatei bleibt erhalten.</p><div class="dacts"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn pri" data-act="ics-delete"'+key+'>Entfernen</button></div>');
   else if(act==='ics-delete')icsCommit(list.filter(item=>item!==c),'Kalender entfernt.');
 }
+// Termine und Reservierungen in Minuten ab dem Aufstehen. Eine Aufteilung bleibt
+// eine Aufgabe mit einer Zeitmessung, einer Wiederholung und einer Belohnung.
+const barTime = m => hm(m + tMin(S.set.wake));
+const barRange = (a,z) => barTime(a) + '–' + barTime(z);
+const barNow = () => rel(nowMin());
+function barBooking(x,k) {
+  const b = S.days[k]?.bookings?.find(v => v.id === x.id);
+  if (!b || b.dur !== x.dur || b.parts[0].w !== x.win || b.parts[0].at !== x.at) return null;
+  return b;
+}
+function barNormalize(d) {
+  if (d.goal && (typeof d.goal.id !== 'string' || typeof d.goal.title !== 'string')) delete d.goal;
+  if (d.goal) {
+    if (!['done','some','open'].includes(d.goal.review)) delete d.goal.review;
+    if (typeof d.goal.next!=='string') delete d.goal.next;
+  }
+  if (d.bookings === undefined) return;
+  const valid = (n,lo,hi) => Number.isInteger(n) && n >= lo && n <= hi;
+  d.bookings = (Array.isArray(d.bookings) ? d.bookings : []).filter(b =>
+    b && typeof b.id === 'string' && valid(b.dur,5,600) && valid(b.pad,0,120) &&
+    Array.isArray(b.parts) && valid(b.parts.length,1,2) &&
+    b.parts.every(p => p && valid(p.w,0,MAXWIN-1) && calT(p.at) && valid(p.m,1,600)) &&
+    b.parts.reduce((n,p) => n+p.m,0) <= b.dur);
+  for (const b of d.bookings) {
+    if (!valid(b.measured,0,1440)) b.measured=0;
+    b.resume=typeof b.resume==='string'?b.resume.slice(0,180):'';
+  }
+}
+// Eine bewusst gewählte Uhrzeit wird bei einem neuen Termin nicht still verschoben.
+// Der betroffene Abschnitt wartet auf eine neue Wahl, der andere bleibt bestehen.
+function barReserve(booking,w,free,calendar) {
+  const slots = [];
+  let before = 0;
+  booking.parts.forEach((p,index) => {
+    if (p.w === w.i) {
+      const a = rel(tMin(p.at)) + atShift(w), z = a + p.m;
+      const i = free.findIndex(v => v[0] <= a && v[1] >= z);
+      const clash = i < 0 || calendar.some(v => v[1] <= a && v[1]+booking.pad > a);
+      slots.push({a,z,index,before,clash});
+      if (!clash) {
+        const [l,h] = free[i];
+        free.splice(i,1,...[[l,a],[z,h]].filter(v => v[1] > v[0]));
+      }
+    }
+    before += p.m;
+  });
+  return slots;
+}
+// Nur zusammenhängende Lücken anbieten. Bereits laufende Pausen und die selbst
+// gewählte Wegzeit nach einem Termin gelten auch bei überlappenden Terminen.
+function barGaps(x,pad,earliest=0) {
+  const k = today(), now = barNow(), cal = calBlk(k), free = [];
+  const start = Math.max(earliest,now+Math.max(0,Math.ceil(brkLeft()/60)));
+  const busy = cal.map(b => [b[0],b[1]+pad]);
+  for (const p of dayPlan(k,x?.id)) {
+    for (const [a,z] of p.left) {
+      for (const [from,to] of calFree(Math.max(a,start),z,busy)) {
+        if (to-from >= 5) free.push({a:from,z:to,w:p.w});
+      }
+    }
+  }
+  return free.sort((p,q)=>p.a-q.a);
+}
+function barChoices(free,minutes) {
+  const options = [];
+  const portion = (gap,m) => ({a:gap.a,z:gap.a+m,w:gap.w});
+  const first = free[0];
+  if (first && first.z-first.a < minutes) {
+    const n = Math.min(first.z-first.a,minutes-5);
+    const second = free.slice(1).find(p => p.a>=first.a+n && p.z-p.a >= minutes-n);
+    if (n >= 5 && second) options.push([portion(first,n),portion(second,minutes-n)]);
+  }
+  for (const gap of free) {
+    if (gap.z-gap.a >= minutes) options.push([portion(gap,minutes)]);
+  }
+  return options;
+}
+const barResult = g => ({done:'Geschafft',some:'Teilweise geschafft',open:'Noch offen'})[g.review] || '';
+function barGoal(k=today()) {
+  const g = S.days[k]?.goal;
+  const x = g && S.tasks.find(t => t.id === g.id && (t.done ? t.doneAt === k : t.plan <= k));
+  return x ? {g,x} : null;
+}
+function barStatus(x,pl) {
+  const b = barBooking(x,today()), now = barNow();
+  const parts = pl.flatMap(p => p.items.filter(i=>i.x.id===x.id)
+    .flatMap(i=>i.parts.filter(v=>v[0]<p.z).map(v=>[v[0],Math.min(v[1],p.z)]))).sort((a,b)=>a[0]-b[0]);
+  const total = parts.reduce((m,p)=>m+p[1]-p[0],0);
+  const clash = b ? parts.length!==b.parts.length : x.win!=null && (!parts.length || total<(x.dur||S.set.unit));
+  const next = parts.find(v => v[1]>now);
+  const missed = parts.length && !next;
+  return {clash,missed,next,parts};
+}
+function barCompare(x) {
+  if (!x) return '';
+  const key = t => String(t).trim().toLowerCase();
+  const mins = taskMins();
+  const same = S.tasks.filter(t => t.done && t.id!==x.id && key(t.title)===key(x.title) && mins[t.id]>0);
+  const values = same.map(t=>mins[t.id]).sort((a,b)=>a-b);
+  const n = values.length;
+  if (!n) return '';
+  const typical = Math.round((values[Math.floor(n/2)]+values[Math.floor((n-1)/2)])/2);
+  return n===1 ? 'Beim letzten Mal hast du '+dur(typical)+' gemessen.' :
+    'Bei '+n+' erledigten Aufgaben mit diesem Titel lag der Median bei '+dur(typical)+'.';
+}
 // Startuhrzeit einer Aufgabe im Arbeitsfenster (v31, 2026-12-22, zum Beispiel 09:45 im Fenster 9 bis 12), freiwillig: x.at. Ohne Uhrzeit ordnet das Tool
 // die Aufgabe wie bisher selbst ein. x.at gilt für die übliche Lage des Fensters: Ist es an einem Tag verschoben, zieht der Start mit. Liegt er
 // nach einer Änderung in den Einstellungen nicht mehr im Fenster, zählt er nicht. Alle Rechnungen in Minuten ab dem Aufstehen.
@@ -17936,6 +18202,7 @@ function atSync(t) {
 function atNote(p, id, k) {
   const it = p && p.items.find(i => i.x.id === id); if (!it || it.at == null) return '';
   const wk = tMin(S.set.wake), t = hm(it.at + wk), on = v => v[0] <= it.at && v[1] > it.at, nm = x => '„' + (x.title.length > 40 ? x.title.slice(0, 39).trim() + '…' : x.title) + '“';
+  if (it.clash) return 'Die gewählte Zeit ist belegt. Wähle im Tagesziel eine andere Zeit.';
   if (it.a >= p.z) return 'Ab ' + t + ' ist in diesem Fenster kein Platz mehr.';
   if (it.a > it.at) { const b = p.blk.find(v => on(v) && v[2]), o = p.items.find(i => i !== it && i.parts.some(on)); return 'Um ' + t + (b ? ' hast du ' + calQ(b[2]) : ' liegt schon ' + (o ? nm(o.x) : 'eine Aufgabe')) + '. Diese Aufgabe startet deshalb um ' + hm(it.a + wk) + '.'; }
   const n = p.items.find(i => i !== it && i.at != null && i.at >= it.at && i.at < it.z && i.a > i.at);
@@ -17946,18 +18213,34 @@ function dayPlan(k, skipId, o) {
   const old = k < t, mins = old ? dayMins(k) : taskMins(), run = S.timer && !old ? S.timer.id : '';
   const xs = old ? dayTasks(k).filter(x => wins(k).some(w => w.i === x.win)) : S.tasks.filter(x => x.id !== skipId && x.win != null && S.set.wins[x.win] && (x.done ? x.doneAt === k : k === t ? x.plan <= t : x.plan === k));
   if (o && o.x) xs.push(o.x);
+  const booked = new Map();
+  for (const x of xs) {
+    const b = barBooking(x,k);
+    if (b) booked.set(x,b);
+  }
   const ord = x => (x.done ? 0 : x.id === run ? 1 : 2);
   let bl = calBlk(k);
   if (o && o.pv) bl = bl.filter(v => v[2].id !== o.ed).concat([[o.pv[0], o.pv[1], null]]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
   return (o && o.wv ? winPv(k, o.wv) : wins(k)).map(w => {
     const a = rel(tMin(w.s)), z = Math.max(a, Math.min(rel(tMin(w.e)), sd));
-    const its = xs.filter(x => x.win === w.i).sort((p, q) => ord(p) - ord(q) || (ord(p) ? rank(p) - rank(q) || q.bor - p.bor : (+p.doneTs || 0) - (+q.doneTs || 0)));
+    const its = xs.filter(x => x.win === w.i && !booked.has(x)).sort((p, q) => ord(p) - ord(q) || (ord(p) ? rank(p) - rank(q) || q.bor - p.bor : (+p.doneTs || 0) - (+q.doneTs || 0)));
     // Termine nehmen Zeit aus dem Fenster; Aufgaben füllen die freien Stücke der Reihe nach und werden am Termin geteilt
     const fr = calFree(a, z, bl), blk = bl.filter(v => v[1] > a && v[0] < z).map(v => [Math.max(a, v[0]), Math.min(z, v[1]), v[2]]);
     const cap = fr.reduce((q, p) => q + p[1] - p[0], 0);
     // Aufgaben mit Startuhrzeit liegen zuerst. Die übrigen füllen die freien Stücke der Reihe nach, jede das erste, in das sie ganz passt. Ein Termin
     // teilt eine Aufgabe, eine andere Aufgabe nur, wenn sonst kein Platz ist. Was nicht mehr passt, läuft hinten über.
     let fp = fr.map(p => [p[0], p[1]]), ov = z, used = 0; const fix = [], items = [], at = new Map(its.map(x => [x, atRel(x, w)]));
+    // Fest bestätigte Teilzeiten vor der automatischen Verteilung reservieren.
+    for (const [x,b] of booked) {
+      for (const slot of barReserve(b,w,fp,bl)) {
+        const {a:start,z:end,index,before,clash} = slot;
+        const parts = clash ? [] : [[start,end]], d = end-start;
+        fix.push(...parts);
+        if (!clash) used += d;
+        const measured = Math.max(0,(mins[x.id] || 0) - before - (b.measured || 0));
+        items.push({x,a:clash?z:start,z:clash?z:end,d,m:measured,parts,at:start,clash,index});
+      }
+    }
     const put = (x, ok) => {
       const d = x.dur || u, f = at.get(x), parts = []; let r = d;
       for (const p of fp) { if (r <= 0) break; if (!ok(p)) continue; const n = Math.min(r, p[1] - p[0]); parts.push([p[0], p[0] + n]); p[0] += n; r -= n; }
@@ -18014,13 +18297,14 @@ function laneHtml(pl, pc, sd, span, k) {
       const vis = it.parts.filter(v => v[0] < p.z), x = it.x, prev = x.id === 'neu';
       if (!vis.length) { if (!prev) more++; continue; }
       const isRun = x.id === run, lm = it.m + (isRun ? el : 0), cut = it.parts.length > vis.length || it.parts[it.parts.length - 1][1] > p.z, z = Math.min(p.z, vis[vis.length - 1][1]);
-      const fx = it.at != null, lab = x.title + ', ' + at(vis[0][0]) + ' bis ' + at(z) + (fx ? ', feste Startuhrzeit' : '') + (vis.length > 1 ? ', geteilt durch ' + (vis.some((v, j) => j && p.blk.some(b => b[0] < v[0] && b[1] > vis[j - 1][1])) ? 'einen Termin' : 'eine andere Aufgabe') : '') + ', ' + (x.dur ? dur(x.dur) : 'ohne Dauer, zählt als ' + dur(it.d)) + (x.done ? ', erledigt' : old ? (x.st === 2 ? ', verschoben' : ', offen geblieben') : isRun ? ', läuft gerade' : '') + (lm > 0 && !isRun && !x.done ? ', ' + dur(lm) + ' gelernt' : '') + (cut && !old ? ', passt nicht mehr ganz ins Fenster' : '');
+      const label = it.index ? 'Weiter · ' + (barBooking(x,k)?.resume || x.title) : x.title;
+      const fx = it.at != null, lab = label + ', ' + at(vis[0][0]) + ' bis ' + at(z) + (fx ? ', feste Startuhrzeit' : '') + (vis.length > 1 ? ', geteilt durch ' + (vis.some((v, j) => j && p.blk.some(b => b[0] < v[0] && b[1] > vis[j - 1][1])) ? 'einen Termin' : 'eine andere Aufgabe') : '') + ', ' + (x.dur ? dur(x.dur) : 'ohne Dauer, zählt als ' + dur(it.d)) + (x.done ? ', erledigt' : old ? (x.st === 2 ? ', verschoben' : ', offen geblieben') : isRun ? ', läuft gerade' : '') + (lm > 0 && !isRun && !x.done ? ', ' + dur(lm) + ' gelernt' : '') + (cut && !old ? ', passt nicht mehr ganz ins Fenster' : '');
       let before = 0;
       vis.forEach((v, j) => {
         const len = v[1] - v[0], cov = Math.max(0, Math.min(len, lm - before)), last = j === vis.length - 1;
         before += len;
         const cls = 'tb' + (j ? ' cont' : '') + (x.done ? ' done' : '') + (isRun ? ' run' : '') + (cut && last && !old ? ' over' : '') + (old && !x.done ? ' open' : '') + (prev ? ' prev' : '') + (ui.qNew === x.id ? ' fresh' : ''), st = pos(v[0], Math.min(v[1], p.z)) + ';--pc:' + pcol(projOf(x));
-        const inner = (x.done && !j ? CHECK : '') + '<span class="tw"><span class="tt">' + esc(x.title) + '</span>' + sub(j ? 'Fortsetzung' : old && !x.done ? (x.st === 2 ? 'verschoben' : 'offen geblieben|offen') : fx ? at(v[0]) + ', ' + dur(it.d) + '|' + at(v[0]) + ', ' + durK(it.d) + '|' + at(v[0]) : x.dur ? dur(it.d) + '|' + durK(it.d) : dur(it.d) + ', ohne Dauer|ohne Dauer|' + dur(it.d)) + '</span>' + (!x.done && cov > 0 ? '<i class="tp" style="width:' + (cov / len * 100).toFixed(1) + '%"></i>' : '');
+        const inner = (x.done && !j ? CHECK : '') + '<span class="tw"><span class="tt">' + esc(label) + '</span>' + sub(j ? 'Fortsetzung' : old && !x.done ? (x.st === 2 ? 'verschoben' : 'offen geblieben|offen') : fx ? at(v[0]) + ', ' + dur(it.d) + '|' + at(v[0]) + ', ' + durK(it.d) + '|' + at(v[0]) : x.dur ? dur(it.d) + '|' + durK(it.d) : dur(it.d) + ', ohne Dauer|ohne Dauer|' + dur(it.d)) + '</span>' + (!x.done && cov > 0 ? '<i class="tp" style="width:' + (cov / len * 100).toFixed(1) + '%"></i>' : '');
         add(v[0], prev ? '<span class="' + cls + '"' + lw + ' style="' + st + '" aria-hidden="true">' + inner + '</span>'
           : old ? '<button type="button" class="' + cls + '" data-act="dyopen" data-o="' + out.length + '"' + (j ? ' tabindex="-1"' : '') + ' aria-haspopup="dialog" style="' + st + '" title="' + esc(lab) + '" aria-label="' + esc(lab) + '">' + inner + '</button>'
           : j ? '<span class="' + cls + '" data-act="tgo" data-id="' + x.id + '"' + lw + ' style="' + st + '" title="' + esc(lab) + '" aria-hidden="true">' + inner + '</span>'
@@ -18048,7 +18332,9 @@ function laneHtml(pl, pc, sd, span, k) {
 // Aufgaben ohne Arbeitsfenster oder ohne Platz darin stehen als kurze Leiste unter dem Tag
 function trayHtml(k, pl) {
   if (k < today()) return oldTray(k);
-  const full = pl.flatMap(p => p.items.filter(i => !i.x.done && i.x.id !== 'neu' && !i.parts.some(v => v[0] < p.z)).map(i => i.x)), no = noWin(k), n = full.length + no.length;
+  const no = noWin(k);
+  const full = [...new Set(pl.flatMap(p => p.items.filter(i => !i.x.done && i.x.id !== 'neu' && !i.parts.some(v => v[0] < p.z)).map(i => i.x)))].filter(x=>!no.includes(x));
+  const n = full.length + no.length;
   if (!n) return '';
   let left = ui.trAll || n <= 4 ? n : 3; const rest = n - left;
   const chip = x => '<button type="button" class="nw' + (ui.qNew === x.id ? ' fresh' : '') + (drag && drag.on && drag.id === x.id ? ' src' : '') + '" data-act="tgo" data-id="' + x.id + '" aria-haspopup="dialog" style="--pc:' + pcol(projOf(x)) + '" title="' + esc(x.title + (x.dur ? ', ' + dur(x.dur) : ', ohne Dauer')) + '"><span>' + esc(x.title) + '</span></button>';
@@ -18072,7 +18358,7 @@ function oldInfo(k) {
 function planInfo(pl, k) {
   if (S.set.unplanned && k >= today()) return 'Du kannst ohne feste Zeiten lernen oder deinen Tag mit Toni einrichten.';
   if (k < today()) return oldInfo(k);
-  const withW = pl.reduce((a, p) => a + p.items.length, 0), n = pl.length;
+  const withW = new Set(pl.flatMap(p=>p.items.map(i=>i.x.id))).size, n = pl.length;
   const used = pl.reduce((a, p) => a + p.used, 0), cap = pl.reduce((a, p) => a + p.cap, 0), parts = [];
   const cn = calInfo(k, pl);
   if (cn) parts.push(cn);
@@ -18104,7 +18390,8 @@ const ppOn = (x, k) => (x.ppLog || []).some(l => l && l.d === k) && (x.done ? x.
 function daySnap() {
   const t = today(), d = S.days[t]; if (!d) return;
   const p = [], fit = x => x.win != null && !!winAt(x.win,t), row = (x, w, s) => p.push([x.id, w, String(x.title || '').slice(0, 80), projOf(x).slice(0, 40), +x.dur || 0, s].concat(w >= 0 && calT(x.at) ? [x.at] : []));
-  dayPlan(t).forEach(q => q.items.forEach(i => row(i.x, q.w.i, i.x.done ? 1 : 0)));
+  if (d.bookings) d.bookings = d.bookings.filter(b=>S.tasks.some(x=>x.id===b.id && barBooking(x,t)===b && (x.done ? x.doneAt===t : x.plan<=t)));
+  dayPlan(t).forEach(q => q.items.forEach(i => { if (!i.index) row(i.x, q.w.i, i.x.done ? 1 : 0); }));
   for (const x of S.tasks) {
     if (x.done ? x.doneAt === t : x.plan <= t) { if (!fit(x)) row(x, -1, x.done ? 1 : 0); }
     else if (ppOn(x, t)) row(x, fit(x) ? x.win : -1, 2);
@@ -18128,6 +18415,7 @@ function normDays(o) {
     if (d.z !== undefined) { const z = normZ(d.z); if (z) d.z = z; else delete d.z; }
     if (d.gz !== undefined && !calT(d.gz)) delete d.gz;
     if (d.fw !== undefined) { const v = Math.floor(+d.fw); if (v > 0 && v <= FWS) d.fw = v; else delete d.fw; }
+    barNormalize(d);
     out[k] = d;
   }
   o.days = out;
@@ -18589,6 +18877,311 @@ function fitLabels() {
 
 // „Handy ist weg“ braucht auf schmalen Bildschirmen weniger Platz
 function evFit() { const e = g$('ev'); if (!e || e.hidden) return; const w = e.getBoundingClientRect().width; e.classList.toggle('nar', w < 104); e.classList.toggle('tiny', w < 62); }
+// Kompakte Tagesleiste für „Heute“. Der große Kalender bleibt der Editor.
+const BAR_ICONS = {
+  free:'<path d="M4 7h12v5a6 6 0 0 1-12 0ZM16 8h2a3 3 0 0 1 0 6h-2M3 21h16M8 2v2m4-2v2"/>',
+  work:'<path d="M12 6C8 3 5 4 2 4v14q5-1 10 2 5-3 10-2V4q-5-1-10 2zm0 0v14"/>',
+  task:'<rect x="4" y="5" width="16" height="16" rx="3"/><path d="m8 13 3 3 5-6M9 3h6v4H9z"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/>',
+  sleep:'<path d="M20.5 14.3A9 9 0 0 1 9.7 3.5a9 9 0 1 0 10.8 10.8Z"/>',
+  eve:'<path d="M2 17h20M6 17a6 6 0 0 1 12 0M12 4v3M4 8l2 2m12 0 2-2M6 21h12"/>',
+  walk:'<circle cx="14" cy="4" r="2"/><path d="m5 13 2-4 5-1 4 5h4m-8-5-2 7 5 2 1 5m-6-7-2 4-4 3"/>',
+  back:'<path d="m15 6-6 6 6 6"/>', forward:'<path d="m9 6 6 6-6 6"/>',
+  goal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12h.01"/>',
+  edit:'<path d="m16 4 4 4M4 20l5-1L21 7a3 3 0 0 0-4-4L5 15z"/>'
+};
+const barIcon = key => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+BAR_ICONS[key]+'</svg>';
+const barPct = n => (n/14.4).toFixed(4)+'%';
+const barColor = v => /^#[0-9a-f]{6}$/i.test(v) ? v : '';
+function barSegments(pl,goal) {
+  const k = today(), s = S.set, layers = [];
+  const add = (a,z,type,name,extra={}) => {
+    a=Math.max(0,a); z=Math.min(1440,z);
+    if (z>a) layers.push({a,z,type,name,...extra});
+  };
+  add(0,1440,'free',s.unplanned?'Frei planbar':'Freie Zeit');
+  for (const p of pl) add(p.a,p.z,'work','Arbeitsfenster'+(pl.length>1?' '+(p.w.i+1):''),{p});
+  const cal = calBlk(k), pad = goal && barBooking(goal.x,k)?.pad;
+  if (pad) for (const [,z] of cal) add(z,z+pad,'walk','Wegzeit');
+  for (const p of pl) for (const i of p.items) {
+    for (const [a,z] of i.parts) {
+      const title = i.index && barBooking(i.x,k)?.resume || i.x.title;
+      add(a,Math.min(p.z,z),'task',title,{x:i.x});
+    }
+  }
+  if (!s.unplanned) {
+    const bed = rel(tMin(s.bed));
+    add(rel(shutdown()),bed,'eve','Abschaltzeit');
+    add(bed,1440,'sleep','Schlaf');
+  }
+  if (brkLeft()>0) add(barNow(),barNow()+Math.ceil(brkLeft()/60),'free','Pause');
+  for (const [a,z,e] of cal) add(a,z,'cal',e.t,{color:barColor(e.source?.color),all:!e.s});
+  // Die oberste Schicht bestimmt die Farbe. Grenzen überdeckter Zeiten verschwinden.
+  const cuts = [...new Set(layers.flatMap(v=>[v.a,v.z]))].sort((a,b)=>a-b);
+  const parts = [];
+  for (let j=1;j<cuts.length;j++) {
+    const a=cuts[j-1],z=cuts[j],v=layers.findLast(l=>l.a<=a && l.z>=z);
+    if (parts.at(-1)?.layer===v) parts.at(-1).z=z;
+    else parts.push({...v,a,z,layer:v});
+  }
+  return parts;
+}
+function barOverview(pl,goal) {
+  const parts=barSegments(pl,goal), n=barNow();
+  const live=parts.findIndex(p=>p.a<=n && p.z>n);
+  const pick=ui.barDay===today() && ui.barUntil>Date.now() ? parts.findIndex(p=>p.a===ui.barAt) : -1;
+  const index=pick<0?live:pick, v=parts[index], current=index===live;
+  const empty = parts.length===1 && S.set.unplanned && v.type==='free';
+  const detail = p => empty?'Noch keine festen Zeiten':p.all?'Ganztägig':barRange(p.a,p.z)+' · '+(p.a<=n && n<p.z?'noch '+dur(p.z-n):dur(p.z-p.a));
+  const controls = (dir,label,p) => '<button type="button" class="bar-arrow" data-act="bar-pick" data-at="'+(p?p.a:'')+'" aria-label="'+label+'"'+(p?'':' disabled')+'>'+barIcon(dir)+'</button>';
+  const track = parts.map((p,j)=>{
+    const text=esc(p.name+' · '+detail(p));
+    return '<button type="button" data-act="bar-pick" data-at="'+p.a+'" class="bar-slice bar-'+p.type+(j===index?' chosen':'')+'" style="width:'+barPct(p.z-p.a)+(p.color?';--tone:'+p.color:'')+'" title="'+text+'" aria-label="'+text+'" aria-pressed="'+(j===index)+'">'+(empty?'':barIcon(p.type))+'</button>';
+  }).join('');
+  let ticks='';
+  for (let a=(240-tMin(S.set.wake)%240)%240;a<1440;a+=240) {
+    ticks+='<span style="left:clamp(9px,'+barPct(a)+',100% - 9px)">'+barTime(a).slice(0,2)+'</span>';
+  }
+  const units=dayUnits(today()).map(u=>'<i style="left:'+barPct(u.a)+';width:'+barPct(u.z-u.a)+'"></i>').join('');
+  const free = parts.find(p=>p.type==='work' && p.z>n && p.z-Math.max(n,p.a)>=5);
+  const hint = free && !S.set.unplanned ? (free.a>n?'Ab '+barTime(free.a)+' · ':'')+dur(free.z-Math.max(n,free.a))+' frei' : '';
+  const next=parts[index+1];
+  const note = hint && v!==free ? hint : next ? 'Danach · '+next.name : '';
+  const pointer = current ? '' : '<span class="bar-pointer" style="left:'+barPct((v.a+v.z)/2)+'"></span>';
+  return '<div class="bar-rail" style="--at:'+barPct(n)+'"><div class="bar-track" role="group" aria-label="Tagesleiste">'+track+
+    '<span class="bar-past"></span><span class="bar-units">'+units+'</span></div>'+
+    '<button type="button" data-act="bar-live" class="bar-pin" aria-label="Zur aktuellen Uhrzeit">Jetzt '+hm(nowMin())+'</button>'+
+    pointer+'<i class="bar-hand"></i><div class="bar-axis" aria-hidden="true">'+ticks+'</div></div>'+
+    '<div class="bar-readout"><span class="bar-badge bar-'+v.type+'"'+(v.color?' style="--tone:'+v.color+'"':'')+'>'+barIcon(v.type)+'</span>'+
+    '<div class="bar-desc" aria-live="polite"><strong>'+esc(v.name)+(v.x?.done?' ✓':'')+'</strong><span>'+detail(v)+'</span></div>'+
+    (current ? (note?'<span class="bar-next">'+esc(note)+'</span>':'') : '<button type="button" class="link bar-reset" data-act="bar-live">Jetzt</button>')+
+    (parts.length>1 ? controls('back','Vorheriger Abschnitt',parts[index-1])+controls('forward','Nächster Abschnitt',next) : '')+'</div>';
+}
+const barToni = () => '<span class="time-toni t-froh" aria-hidden="true">'+TUTF+'</span>';
+function barGoalHtml(pl,goal) {
+  if (S.timer) return '';
+  if (dkey()!==today()) {
+    const past = S.days[dkey()]?.goal;
+    if (!past || dkey()>today()) return '';
+    return '<div class="bar-goal-copy"><strong>'+esc(past.title)+'</strong><span>'+
+      esc(barResult(past) || 'Tagesziel')+(past.next?' · '+esc(past.next):'')+'</span></div>';
+  }
+  const yesterday=barGoal(addD(today(),-1));
+  if (!goal) {
+    const carry = yesterday && !yesterday.x.done && yesterday.g.next;
+    return '<button class="bar-invite" type="button" data-act="bar-plan" aria-haspopup="dialog">'+barToni()+
+      '<span>'+(carry?'Weiter mit „'+esc(carry)+'“?':'Was möchtest du heute schaffen?')+'</span><b>'+(carry?'Weiterplanen':'Ziel wählen')+barIcon('forward')+'</b></button>';
+  }
+  const {x,g}=goal, {clash,missed,next,parts}=barStatus(x,pl), book=barBooking(x,today());
+  const m=barNow(), within=next && next[0]<=m;
+  const second = next && parts.indexOf(next)>0;
+  const step = (second && book?.resume) || stOpen(x)?.t || '';
+  const can = !x.done && !clash && canStart() && brkLeft()<=0 && (within || !book);
+  const info = x.done ? 'Aufgabe erledigt' : clash ? 'Die geplante Zeit ist belegt' :
+    missed ? 'Neue Zeit wählen oder offenlassen' : parts.map(v=>barRange(...v)).join('  ·  ') || 'Ohne feste Uhrzeit';
+  const review = barResult(g);
+  return '<div class="bar-focus"><div class="bar-goal-copy"><span class="bar-eyebrow">'+barIcon('goal')+' Heute · '+esc(info)+'</span>'+
+    '<strong>'+esc(g.title || x.title)+'</strong>'+
+    (review?'<span>'+review+(g.next?' · '+esc(g.next):'')+'</span>':!x.done && step?'<span>'+esc(!second && x.when?x.when+' → ':'')+esc(step)+'</span>':'')+
+    '</div><div class="bar-tools">'+(can?'<button type="button" class="btn pri" data-act="bar-start">'+PLAYI+' Jetzt starten</button>':'')+
+    '<button type="button" class="btn" data-act="bar-plan">'+barIcon('edit')+(x.done?'Neues Ziel':clash||missed?'Neu planen':'Ändern')+'</button>'+
+    '<button type="button" class="link" data-act="bar-review">'+(review?'Rückblick':'Bilanz')+'</button></div></div>';
+}
+function barPaint() {
+  const goal=barGoal(), pl=dayPlan(today()), flat=g$('bar-overview'), open=dayX();
+  const fill=(el,html)=>{
+    if (el.barContent===html) return;
+    const focus = el.contains(document.activeElement) ? document.activeElement.dataset : null;
+    el.innerHTML=html; el.barContent=html;
+    if (focus) [...el.querySelectorAll('button')].find(b=>b.dataset.act===focus.act && b.dataset.at===focus.at)?.focus({preventScroll:true});
+  };
+  flat.hidden=open || focusOn();
+  fill(flat,flat.hidden?'':barOverview(pl,goal));
+  fill(g$('bar-goal'),barGoalHtml(pl,goal));
+}
+function barAction(b) {
+  switch (b.dataset.act) {
+    case 'bar-live': ui.barUntil=0; barPaint(); break;
+    case 'bar-pick':
+      ui.barAt=+b.dataset.at; ui.barDay=today(); ui.barUntil=Date.now()+120000; barPaint();
+      break;
+    case 'bar-plan': barDialog(); break;
+    case 'bar-review': barReview(); break;
+    case 'bar-start': {
+      const goal=barGoal();
+      if (!goal || goal.x.done || S.timer || brkLeft()>0) return barPaint();
+      const status=barStatus(goal.x,dayPlan(today()));
+      if (status.clash || (barBooking(goal.x,today()) && !(status.next?.[0]<=barNow()))) return barPaint();
+      const current = phase().w;
+      const end = current ? winEnd(current) : 1440;
+      const inside = status.next?.[0]<=barNow();
+      const limit=Math.min(inside?status.next[1]:end,end,calNext(1440)?.a??1440)-barNow();
+      if (limit>0) startUnit(goal.x.id,limit<+S.set.unit?{m:limit}:undefined);
+      break;
+    }
+  }
+}
+// Die Vorschau arbeitet nur mit dem Formular. Erst „Speichern“ schreibt in den Tag.
+function barSheet(title,content,submit) {
+  const box=document.createElement('dialog');
+  box.id='day-sheet';
+  box.setAttribute('aria-labelledby','bar-heading');
+  box.innerHTML='<form><header>'+barToni()+'<div><span class="kick">Dein Tag mit Toni</span><h2 id="bar-heading" tabindex="-1" autofocus>'+title+'</h2></div></header>'+
+    content+'<p class="bar-error" role="alert"></p><footer><button type="button" class="btn" data-cancel>Abbrechen</button><button type="submit" class="btn pri">'+submit+'</button></footer></form>';
+  document.body.appendChild(box);
+  box.querySelector('[data-cancel]').onclick=()=>box.close();
+  box.addEventListener('close',()=>box.remove(),{once:true});
+  box.showModal();
+  return box;
+}
+function barDialog() {
+  const k=today(), goal=barGoal(), prev=barGoal(addD(k,-1)), open=dkOpen(k);
+  const preferred=(goal && !goal.x.done && goal.x) || (prev?.g.next && !prev.x.done && prev.x) || open[0];
+  const options=open.map(x=>'<option value="'+esc(x.id)+'"'+(preferred===x?' selected':'')+'>'+esc(x.title)+'</option>').join('');
+  const box=barSheet('Was möchtest du heute schaffen?',
+    '<label'+(open.length?'':' hidden')+'>Aufgabe<select name="task">'+options+'<option value="">+ Neue Aufgabe</option></select></label>'+
+    '<label><span id="bar-outcome">Ergebnis für heute</span><input name="goal" maxlength="160" placeholder="Der erste Absatz steht"></label>'+
+    '<label>Erster Schritt <small>optional</small><input name="first" maxlength="200" placeholder="Forschungsfrage notieren"></label>'+
+    '<label>Wann oder wo fängst du an? <small>optional</small><input name="trigger" maxlength="180" placeholder="Wenn ich in der Bibliothek bin"></label>'+
+    '<div class="bar-fields"><label>Dauer in Min.<input type="number" inputmode="numeric" name="minutes" min="5" max="600" required></label>'+
+    '<label>Frühestens ab<input type="time" name="earliest"></label>'+
+    '<label>Wegzeit in Min.<input type="number" inputmode="numeric" name="pad" min="0" max="120" required></label></div>'+
+    '<small id="bar-guidance"></small><fieldset id="bar-choices"></fieldset>'+
+    '<label id="bar-resume" hidden>Wie geht es im zweiten Teil weiter? <small>optional</small><input name="resume" maxlength="180" placeholder="Begründen, warum die Frage wichtig ist"></label>'+
+    (goal?'<button type="button" class="link" data-clear>Ziel lösen und Aufgabe behalten</button>':''),'Speichern');
+  const form=box.querySelector('form'), f=form.elements, err=box.querySelector('.bar-error');
+  let task=null, initial='', chosen, spent=0;
+  const pick = () => open.find(t=>t.id===f.task.value);
+  const timing = () => [f.minutes.value,f.earliest.value,f.pad.value].join('|');
+  const slotKey = slots => slots.map(p=>[p.w.i,p.a,p.z].join('-')).join('_');
+  const updateResume = () => {
+    const n=f.slot.value==='keep' ? barBooking(task,k)?.parts.length : chosen.get(f.slot.value)?.length;
+    g$('bar-resume').hidden=n!==2;
+  };
+  function preview() {
+    chosen=new Map();
+    const m=+f.minutes.value, pad=+f.pad.value;
+    const free=barGaps(task,pad,f.earliest.value?rel(tMin(f.earliest.value)):0);
+    const valid=f.minutes.validity.valid && f.pad.validity.valid && f.earliest.validity.valid;
+    const suggestions=valid?barChoices(free,m):[];
+    const status=task && barStatus(task,dayPlan(k));
+    const keep=task && task.win!=null && initial===timing() && !status.clash && !status.missed && status.next;
+    const lines=[];
+    function option(id,label,sub,select) {
+      lines.push('<label class="bar-choice"><input type="radio" name="slot" value="'+id+'" required'+(select?' checked':'')+'><span><b>'+esc(label)+'</b><small>'+esc(sub)+'</small></span></label>');
+    }
+    if (keep) option('keep','Zeit beibehalten',status.parts.map(v=>barRange(...v)).join(' und '),true);
+    for (const slots of suggestions.slice(0,6)) {
+      if (keep && slots.length===status.parts.length && slots.every((s,i)=>s.a===status.parts[i][0] && s.z===status.parts[i][1])) continue;
+      const key=slotKey(slots);
+      chosen.set(key,slots);
+      const label=slots.length===2 ? 'Aufteilen · '+slots.map(v=>dur(v.z-v.a)).join(' + ') : 'Am Stück · '+barRange(slots[0].a,slots[0].z);
+      const text=slots.length===2 ? slots.map(v=>barRange(v.a,v.z)).join(' und ') : 'Arbeitsfenster '+(slots[0].w.i+1);
+      option(key,label,text,false);
+    }
+    option('open','Heute offenlassen',task?.win!=null?'Die Aufgabe bleibt ohne Zeit in deiner Liste.':'Du kannst später eine Zeit wählen.',!keep && !suggestions.length);
+    let note='';
+    if (S.set.unplanned) note='Ohne Arbeitsfenster kannst du jederzeit außerhalb von Terminen starten.';
+    else if (!valid) note='Prüfe Dauer und Wegzeit.';
+    else if (!suggestions.length) note='Dafür ist heute kein passender Zeitraum frei. Du kannst die Dauer ändern.';
+    else if (free[0].z-free[0].a<m) note='Von '+barTime(free[0].a)+' bis '+barTime(free[0].z)+' bleiben '+dur(free[0].z-free[0].a)+'. Was passt für dich?';
+    else note='Wähle die Zeit, die zu dir passt.';
+    if (status?.clash) note='Der bisherige Zeitraum ist belegt. '+note;
+    const fieldset=g$('bar-choices');
+    fieldset.innerHTML='<legend>'+esc(note)+'</legend>'+lines.join('');
+    updateResume();
+  }
+  function loadTask() {
+    task=pick();
+    const b=task && barBooking(task,k), active=goal && goal.x===task, again=prev && prev.x===task;
+    const old=task && stOpen(task);
+    spent=task ? Math.round(dayMins(k)[task.id] || 0) : 0;
+    f.goal.value=active?goal.g.title:task?.title || '';
+    f.goal.required=!task;
+    g$('bar-outcome').textContent=task?'Ergebnis für heute':'Neue Aufgabe und Ziel für heute';
+    f.first.value=again && !active && prev.g.next || (old?.f?old.t:'');
+    f.trigger.value=task?.when || '';
+    f.resume.value=b?.resume || '';
+    const minutes=task?.dur || +S.set.unit || 20;
+    f.minutes.value=Math.max(5,minutes-spent);
+    f.earliest.value='';
+    f.pad.value=b?.pad || 0;
+    f.earliest.closest('label').hidden=f.pad.closest('label').hidden=!!S.set.unplanned;
+    const estimates=barCompare(task);
+    g$('bar-guidance').textContent=[estimates,spent?'Heute bereits '+dur(spent)+' gemessen. Trage die verbleibende Dauer ein.':'',S.set.unplanned?'':'Die Wegzeit gilt nach jedem Termin.'].filter(Boolean).join(' ');
+    initial=timing(); err.textContent=''; preview();
+  }
+  form.addEventListener('input',e=>{
+    if (['minutes','earliest','pad'].includes(e.target.name)) preview();
+  });
+  form.addEventListener('change',e=>{
+    if (e.target.name==='task') loadTask();
+    if (e.target.name==='slot') updateResume();
+  });
+  function finish(msg) {
+    box.close(); save(); render(); toast(msg);
+    g$('dstrip').scrollIntoView({block:'nearest',behavior:rm()});
+  }
+  const clear=box.querySelector('[data-clear]');
+  if (clear) clear.onclick=()=>{ if (today()!==k) return box.close(); delete day().goal; finish('Die Aufgabe bleibt in deinem Plan.'); };
+  form.onsubmit=e=>{
+    e.preventDefault();
+    if (k!==today() || S.timer || task && (!dkOpen(k).includes(task) || task!==pick())) {
+      err.textContent='Dein Tag hat sich geändert. Öffne die Planung bitte erneut.'; return;
+    }
+    const choice=f.slot.value, title=f.goal.value.trim() || task?.title, m=+f.minutes.value;
+    if (!title) { err.textContent='Gib deiner Aufgabe einen Namen.'; f.goal.focus(); return; }
+    const pad=+f.pad.value;
+    // Auch nach Minutenwechsel, Kalenderimport oder neuer Pause nie ungeprüft speichern.
+    const options=barChoices(barGaps(task,pad,f.earliest.value?rel(tMin(f.earliest.value)):0),m);
+    const slots=options.find(parts=>slotKey(parts)===choice);
+    const status=task && barStatus(task,dayPlan(k));
+    const invalid = choice==='keep' ? !status?.next || status.clash || timing()!==initial : choice!=='open' && !slots;
+    if (invalid) {
+      preview(); err.textContent='Die Zeit hat sich geändert. Wähle bitte neu.'; return;
+    }
+    const x=task || planTask({title,plan:k,dur:m});
+    const key=planKey(x);
+    if (f.first.value.trim() || stOpen(x)?.f) planSet(x,f.trigger.value,f.first.value);
+    else x.when=f.trigger.value.trim();
+    const d=day(), prior=d.goal?.id===x.id ? d.goal : {};
+    d.goal={...prior,id:x.id,title};
+    if (choice==='keep') {
+      const current=barBooking(x,k);
+      if (current?.parts.length===2) current.resume=f.resume.value.trim();
+    } else {
+      x.dur=Math.min(600,spent+m);
+      d.bookings=(d.bookings||[]).filter(b=>b.id!==x.id);
+      if (slots) {
+        const parts=slots.map(p=>({w:p.w.i,at:atStd(barTime(p.a),p.w),m:p.z-p.a}));
+        x.win=parts[0].w; x.at=parts[0].at;
+        d.bookings.push({id:x.id,dur:x.dur,pad,parts,measured:spent,resume:parts.length>1?f.resume.value.trim():''});
+      } else { delete x.win; delete x.at; }
+    }
+    planNew(x,key);
+    ui.barUntil=0;
+    finish(slots?.length===2?'Auf zwei Zeiten verteilt. Es bleibt eine Aufgabe.':'Dein Ziel für heute ist gespeichert.');
+  };
+  loadTask();
+}
+function barReview() {
+  const k=today(), goal=barGoal();
+  if (!goal) return;
+  const {g,x}=goal;
+  const box=barSheet('Was hast du heute geschafft?',
+    '<strong>'+esc(g.title)+'</strong><fieldset><legend>Mein Ergebnis</legend>'+
+    [['done','Geschafft'],['some','Teilweise geschafft'],['open','Noch offen']].map(([value,label])=>
+      '<label class="bar-choice"><input type="radio" name="state" required value="'+value+'"'+(g.review===value?' checked':'')+'>'+label+'</label>').join('')+
+    '</fieldset><label>Wie möchtest du weitermachen? <small>optional</small><input maxlength="180" name="nextStep" value="'+esc(g.next)+'" placeholder="Als Nächstes …"></label>'+
+    '<small>Die Bilanz gehört zu deinem Tagesziel. Deine Aufgabe hakst du wie gewohnt in der Liste ab.</small>','Bilanz speichern');
+  const form=box.querySelector('form');
+  form.onsubmit=e=>{
+    e.preventDefault();
+    if (k!==today() || barGoal()?.x!==x) return box.close();
+    g.review=form.elements.state.value; g.next=form.elements.nextStep.value.trim();
+    box.close(); save(); render(); toast('Deine Tagesbilanz ist gespeichert.');
+  };
+}
 // Hilfen aus der Forschung (v34, 2026-12-23): acht Ideen, die Studien dazu stehen im Bereich Wissen unter „Über die Hausarbeit hinausgehende Quellen“.
 // --- Kleine Schritte. x.steps: id, t Text, done, f 1: erster Schritt aus dem Wenn-dann-Plan (x.then), p 1: schon belohnt. x.sp: wie viele Schritte
 // dieser Aufgabe schon Taler gebracht haben. Jeder abgehakte Schritt bekommt ein Lob und 2 Taler, höchstens fünf je Aufgabe.
@@ -18795,7 +19388,7 @@ function jtNow() {
 }
 const jtKey = () => { const j = jtNow(); return j ? j.x.id + j.p : ''; };
 function jtBar() {
-  const j = jtNow(); if (!j) return '';
+  const j = jtNow(); if (!j || (hoOn() && dkey()===today() && barGoal()?.x===j.x)) return '';
   const x = j.x, u = hm(j.a + tMin(S.set.wake)), cs = canStart();
   return '<section class="jtbar ' + j.p + '" aria-labelledby="jt-h"><span class="jtic" aria-hidden="true">' + CLOCK + '</span><div><h2 id="jt-h">' + {v: 'Gleich ist es so weit', j: 'Jetzt ist dein Moment', n: 'Ein später Start ist besser als keiner'}[j.p] + '</h2><p class="jts">' + (wennS(x) ? planSatz(x) : '<b>Um ' + u + ':</b> ' + esc(thenOf(x))) + '</p><p class="small mute">' + esc(x.title) + '</p></div>' +
     '<button type="button" class="btn pri" data-act="start" data-id="' + x.id + '"' + (cs ? '' : ' disabled') + '>' + (cs ? 'Jetzt anfangen' : 'Ab ' + u) + '</button><button type="button" class="qx" data-act="jthide" data-id="' + x.id + '" aria-label="Für heute ausblenden" title="Für heute ausblenden">' + XICO + '</button></section>';
@@ -19025,8 +19618,8 @@ function card(x, kind) {
   const t = today(), dl = dlInfo(x.dl), cs = canStart(), later = x.plan > t, slim = kind !== 'next';
   const boring = x.bor >= 5, run = !!(S.timer && S.timer.id === x.id), lm = taskMins()[x.id] || 0, hasW = x.win != null && !!winAt(x.win,x.plan>today()?x.plan:today());
   const wd = dl && dl.wd != null && dl.diff > 0 ? dl.wd + ' Arbeitstag' + (dl.wd === 1 ? '' : 'e') : '';
-  const hm = !slim && !run && hoOn(); let hd = '';
-  let h = '<article class="task ' + (slim ? 'slim' : 'next') + '" data-id="' + x.id + '">' + (slim ? '' : '<p class="kick">' + (run ? 'Gerade dran' : 'Als Nächstes' + (hoOn() ? (x.dur ? ', ' + dur(x.dur) : '') + (dl && dl.cls === 'hot' ? ', <span class="hot">' + dl.cat + '</span>' : '') : '')) + '</p>') + '<h3>' + esc(x.title) + '</h3>';
+  const hm = !slim && !run && hoOn(), linked = hm && dkey()===t && barGoal()?.x===x; let hd = '';
+  let h = '<article class="task ' + (slim ? 'slim' : linked ? 'next goal-task' : 'next') + '" data-id="' + x.id + '">' + (slim ? '' : '<p class="kick">' + (run ? 'Gerade dran' : (linked ? 'Aufgabe zum Ziel' : 'Als Nächstes') + (hoOn() ? (x.dur ? ', ' + dur(x.dur) : '') + (dl && dl.cls === 'hot' ? ', <span class="hot">' + dl.cat + '</span>' : '') : '')) + '</p>') + '<h3>' + esc(x.title) + '</h3>';
   if (slim) {
     if (hoOn()) h = h.replace('<h3>', () => hoRow(x, dl, lm, later) + '<h3>').replace('class="task slim"', 'class="task slim' + (ui.tauf === x.id ? ' auf' : '') + '"');
     const mp = [];
@@ -19056,7 +19649,7 @@ function card(x, kind) {
   }
   // Plan als strenger Satz. Fehlt der erste Schritt, fragt die große Karte danach
   const wb = slim ? '' : ' ' + whyBtn('w-plan'), then = thenOf(x), sit = wennS(x), slb = slim ? '' : slBar(x), ask = !slim && !slb && !then && !stOpen(x), so = hm && stOpen(x), st1 = so ? so.t : then;
-  if (hm) { const c = h; h = hd + (st1 && !slb ? '<p class="hst">' + esc(st1) + '</p>' : ''); hd = c; }
+  if (hm) { const c = h; h = hd + (st1 && !slb && !linked ? '<p class="hst">' + esc(st1) + '</p>' : ''); hd = c; }
   h += slb; const h1 = h.length;
   if (then && sit) h += '<p class="plan">' + planSatz(x) + (slim ? '' : (x.wr || run ? '' : ' <button type="button" class="link plk" data-act="wr">Einmal wiederholen</button>') + wb) + '</p>';
   else if (then) h += slim ? '<p class="plan"><b>Erster Schritt:</b> ' + esc(then) + '</p>' : run ? '' : '<p class="plan">Dein erster Schritt steht. <button type="button" class="link plk" data-act="edit">Wann und wo fängst du an?</button>' + wb + '</p>';
@@ -19182,12 +19775,12 @@ function hoSay() {
 }
 function hoStrip() {
   g$('setup-times').hidden = !S.set.unplanned || !!S.timer;
-  const t = today(), d = S.days[t], pt = d ? +d.prod || 0 : 0, sum = Math.floor(prodMins(d) + (S.timer ? Math.max(0, (Date.now() - S.timer.ts) / 60000) : 0)), x = dayX(), nx = calNext(180), b = g$('dayx');
+  const t = today(), d = S.days[t], pt = d ? +d.prod || 0 : 0, sum = Math.floor(prodMins(d) + (S.timer ? Math.max(0, (Date.now() - S.timer.ts) / 60000) : 0)), x = dayX(), b = g$('dayx');
   g$('dayw').hidden = !x; g$('dstrip').classList.toggle('auf', x); b.setAttribute('aria-expanded', x);
-  g$('ds-action').textContent=x?'Zuklappen':'Öffnen';
-  g$('ds-t').innerHTML = pt ? '<b>' + hc(sum) + '</b> von ' + hc(pt) + ' Std gelernt' : sum ? '<b>' + dur(sum) + '</b> gelernt' : 'Noch nichts gelernt';
-  g$('ds-b').innerHTML = laneSegs(t, null).replace(/<span class="s[lx]"[^>]*><\/span>/g, '') + '<span class="mnow" style="left:' + laneGeo().pc(rel(nowMin())) + '"></span>';
-  g$('ds-n').textContent = nx && !calNowB() ? 'Um ' + nx.e.s + ' beginnt ' + calQ(nx.e) + '.' : ''; g$('ds-n').hidden = !g$('ds-n').textContent;
+  g$('ds-action').textContent=x?'Tagesleiste':'Details';
+  g$('ds-t').innerHTML = pt ? '<b>' + hc(sum) + '</b> / ' + hc(pt) + ' Std gelernt' : sum ? '<b>' + dur(sum) + '</b> gelernt' : '';
+  barPaint();
+
 }
 function hoHead() { const o = hoOn(); g$('top').classList.toggle('home', o); g$('top').classList.toggle('lauf', o && focusOn()); if (!o) { g$('dayw').hidden = false; if (HO.k) { HO.k = ''; g$('hero-p').innerHTML = ''; } return; } heroPic(); hoSay(); hoStrip(); homeProgress(); }
 // Zeitstrahl auf und zu. auto: nur solange ein kleines Fenster darin offen ist
@@ -21637,9 +22230,11 @@ function startWhy() {
 }
 function taskHtml(x) {
   const k = dkey(), t = today(), later = !x.done && x.plan > t, run = !!(S.timer && S.timer.id === x.id), lm = taskMins()[x.id] || 0, dl = dlInfo(x.dl), pr = projOf(x), wk = tMin(S.set.wake), sw = x.done || later || run ? '' : startWhy();
-  const p = dayPlan(k).find(q => q.items.some(i => i.x.id === x.id)), it = p && p.items.find(i => i.x.id === x.id), vis = it ? it.parts.filter(v => v[0] < p.z) : [];
+  const pl = dayPlan(k), p = pl.find(q => q.items.some(i => i.x.id === x.id)), it = p && p.items.find(i => i.x.id === x.id), vis = it ? it.parts.filter(v => v[0] < p.z) : [];
+  const split = barBooking(x,k)?.parts.length===2;
   const m = [];
-  if (vis.length) m.push('<b>' + hm(vis[0][0] + wk) + ' bis ' + hm(Math.min(p.z, vis[vis.length - 1][1]) + wk) + '</b>');
+  if (split) m.push('<b>'+pl.flatMap(q=>q.items.filter(i=>i.x.id===x.id).map(i=>i.clash?'Zeit belegt':barRange(i.a,i.z))).join(' und ')+'</b>');
+  else if (vis.length) m.push('<b>' + hm(vis[0][0] + wk) + ' bis ' + hm(Math.min(p.z, vis[vis.length - 1][1]) + wk) + '</b>');
   if (pr) m.push('<span class="tqp" style="--pc:' + pcol(pr) + '">' + esc(pr) + '</span>');
   if (dl && !x.done) m.push('<span class="due ' + dl.cls + '">' + dl.cat + '</span>');
   if (lm > 0) m.push('<span>' + (x.dur ? dur(lm) + ' von ' + dur(x.dur) : dur(lm)) + ' gelernt</span>');
@@ -21649,7 +22244,7 @@ function taskHtml(x) {
   const bt = (act, l, c, dis) => '<button type="button" class="btn' + (c ? ' ' + c : '') + '" data-act="' + act + '" data-id="' + x.id + '"' + (dis ? ' disabled' : '') + '>' + l + '</button>', lk = (act, l) => '<button type="button" class="link" data-act="' + act + '" data-id="' + x.id + '">' + l + '</button>';
   const acts = x.done ? bt('undone', 'Wieder öffnen') : later ? bt('pull', 'Auf heute holen', 'pri') : (run ? bt('end', 'Einheit beenden', 'pri') : bt('start', S.set.unit + ' Min starten', 'pri', !!sw)) + bt('done', 'Erledigt') + bt('pp', 'Verschieben');
   const so = x.done ? null : stOpen(x);
-  const note = it && it.at != null && !x.done && atNote(p, x.id, k) || (it && !x.done && (it.parts.length > vis.length || it.z > p.z) ? (vis.length ? 'Passt nicht mehr ganz ins Fenster.' : 'Passt nicht mehr ins Fenster.') : '');
+  const note = split && !x.done ? 'Diese Aufgabe hat zwei Teile. Änderungen an Start, Fenster oder Dauer planen sie wieder am Stück.' : it && it.at != null && !x.done && atNote(p, x.id, k) || (it && !x.done && (it.parts.length > vis.length || it.z > p.z) ? (vis.length ? 'Passt nicht mehr ganz ins Fenster.' : 'Passt nicht mehr ins Fenster.') : '');
   return '<div class="qtop"><h2 id="dlg-h">' + esc(x.title) + '</h2>' + qxBtn + '</div><div class="tqi" id="tq-m">' + (m.length ? '<p class="tqm">' + m.join('') + '</p>' : '') + (so ? '<p class="tqs"><b>' + (stN(x) ? 'Nächster Schritt:' : 'Erster Schritt:') + '</b> ' + esc(so.t) + '</p>' : '') + '</div>' +
     '<div class="tqa">' + acts + '</div><div class="tqi" id="tq-n">' + (sw || note ? '<p class="qnote' + (note ? ' hotn' : '') + '">' + esc([note, sw].filter(Boolean).join(' ')) + '</p>' : '') + '</div>' +
     (x.done ? '' : '<div class="q3 tqf"><div class="qw"><label for="t-win">Arbeitsfenster</label><select id="t-win">' + qwOpts(S.set.wins[x.win] ? x.win : null) + '</select></div><div class="qa">' + atFld('t-at', atOf(x, k), 'tq-n') + '</div><div class="qd"><label for="t-dur">Dauer</label>' + durFld('t-dur', x.dur, true) + '</div></div>') +
@@ -21677,10 +22272,10 @@ function taskField(t) {
 
 // Ziehen mit der Maus: Wo du die Aufgabe loslässt, startet sie, in Viertelstunden. Auf dem Handy und per Tastatur geht das über das kleine Fenster.
 function moveTo(x, w, s) {
-  const o = [x.win, x.at], k = dkey(), wk = tMin(S.set.wake), a = atStd(hm(s + wk), winAt(w, k)); if (x.win === w && x.at === a) { renderHead(); return; }
+  const o = [x.win, x.at], k = dkey(), booking=barBooking(x,k), wk = tMin(S.set.wake), a = atStd(hm(s + wk), winAt(w, k)); if (x.win === w && x.at === a) { renderHead(); return; }
   x.win = w; x.at = a; ui.qNew = x.id; save(); render(); qShow();
   const p = dayPlan(k).find(q => q.w.i === w), it = p.items.find(i => i.x === x), n = atNote(p, x.id, k);
-  toast('„' + x.title + '“ ' + (it.a < p.z ? 'startet jetzt um ' + hm(it.a + wk) : 'liegt jetzt in ' + winLab(w)) + '.' + (n ? ' ' + n.replace(/ Diese Aufgabe startet deshalb um [\d:]+\.$/, '') : '') + (p.used > p.cap ? ' Das Fenster ist damit um ' + dur(p.used - p.cap) + ' überplant.' : ''), 'Rückgängig', () => { if (!S.tasks.includes(x)) return; if (o[0] == null) delete x.win; else x.win = o[0]; if (o[1]) x.at = o[1]; else delete x.at; save(); render(); });
+  toast('„' + x.title + '“ ' + (it.a < p.z ? 'startet jetzt um ' + hm(it.a + wk) : 'liegt jetzt in ' + winLab(w)) + '.' + (n ? ' ' + n.replace(/ Diese Aufgabe startet deshalb um [\d:]+\.$/, '') : '') + (p.used > p.cap ? ' Das Fenster ist damit um ' + dur(p.used - p.cap) + ' überplant.' : ''), 'Rückgängig', () => { if (!S.tasks.includes(x)) return; if (o[0] == null) delete x.win; else x.win = o[0]; if (o[1]) x.at = o[1]; else delete x.at; if (booking && !barBooking(x,k)) (day(k).bookings??=[]).push(booking); save(); render(); });
 }
 function dragStop() {
   const d = drag; drag = null; if (!d || !d.on) return null;
@@ -21798,6 +22393,7 @@ function bind() {
     // Aktion im kleinen Fenster unter dem Zeitstrahl: erst schließen, dann ausführen
     const wb = ui.dq && act === 'why' ? ui.qBack : '', inEv = !!b.closest('#ev');
     if ((ui.tq || ui.q || ui.dq) && b.closest('#dlg') && ['why', 'start', 'end', 'done', 'undone', 'pull', 'pp', 'edit', 'del', 'goto', 'caldel', 'calskip', 'calgo', 'sl'].includes(act)) closeDlg();
+    if(act.startsWith('bar-')){barAction(b);return;}
     if(act.startsWith('xt-')){xtAction(b);return;}
     if(act.startsWith('ics-')){icsAction(b);return;}
     if(act==='visit'){visitOpen(b);return;}
@@ -22827,7 +23423,7 @@ const TUTK = {
     {id: 'heim', wenn: () => view !== 'heute', z: () => tutTab('heute'), tu: tutGeh('heute'), t: () => 'Neue Taler bekommst du für erledigte Aufgaben. Tipp auf „Heute“!'},
     {id: 'plan', wenn: () => !S.tasks.length, v: () => tutSeite('heute'), z: () => tutQ('#hunt [data-act=qnew],#v-heute [data-act=qnew],#hnext [data-act=qnew]'), tu: () => { const b = TUT.e; if (b) b.click(); else { ui.qBack = '#qbtn'; quickOpen(); } }, t: () => 'Was möchtest du schaffen? Plane deine erste Aufgabe!'},
     {id: 'form', wenn: () => !S.tasks.length && !g$('ov').hidden && !!g$('qf'), form: 1, t: () => 'Schreib kurz auf, was du vorhast. Tipp dann auf „Aufgabe planen“.'},
-    {id: 'neu', wenn: () => !TUT.neu && TUT.alt, v: () => tutSeite('heute'), z: () => tutQ('#dstrip'), t: () => 'Tipp auf deinen Tag, dann öffnet sich der große Zeitstrahl. Dort trägst du neue Aufgaben ein.'},
+    {id: 'neu', wenn: () => !TUT.neu && TUT.alt, v: () => tutSeite('heute'), z: () => tutQ('#dstrip'), t: () => 'Unter „Dein Tag“ kannst du ein Ziel wählen. Tipp auf die Überschrift, um zwischen der Tagesleiste und dem großen Zeitstrahl zu wechseln.'},
     {id: 'start', wenn: () => S.tasks.some(x => !x.done), h: () => (TUT.neu ? 'froh' : ''), v: () => tutSeite('heute'), z: () => tutQ('#hnext [data-act=start],#v-heute [data-act=start]'), t: () => (TUT.neu ? 'Super! ' : '') + (tutQ('#hnext [data-act=start],#v-heute [data-act=start]') ? 'Hier startest du 20 Minuten.' : 'In deinem Arbeitsfenster erscheint die Aufgabe hier mit einem großen Startknopf.') + ' Bist du fertig, hakst du sie ab und bekommst Taler.'},
     {id: 'schritte', wenn: () => !!S.es, v: () => tutSeite('heute'), z: () => tutQ('.esk'), t: () => 'Das sind deine ersten Schritte. Für jeden gibt es ein paar Taler extra.'},
     {id: 'ende', h: 'froh', v: () => { tutSeite('heute'); scrollTo(0, 0); tutKonfetti(); }, k: 'Los geht’s', t: () => 'Stadt, Handy und Rückblick zeige ich dir, wenn du sie zum ersten Mal öffnest. Viel Spaß!'}
@@ -23013,7 +23609,7 @@ function timeGuide(resumeTour = false) {
       }
       if (S.es && S.es.d === oldDay) S.es.d = today();
       ui.dk = ''; dsKey = ''; calV++;
-      S.set.dayx = true;
+      // Die Tagesleiste bleibt sichtbar, sofern die Detailansicht nicht bereits offen war.
     }
     if (resumeTour && S.tut) S.tut.timesDone = true;
     save(); render();

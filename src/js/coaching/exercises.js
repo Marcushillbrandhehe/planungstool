@@ -40,7 +40,7 @@ function jtNow() {
 }
 const jtKey = () => { const j = jtNow(); return j ? j.x.id + j.p : ''; };
 function jtBar() {
-  const j = jtNow(); if (!j) return '';
+  const j = jtNow(); if (!j || (hoOn() && dkey()===today() && barGoal()?.x===j.x)) return '';
   const x = j.x, u = hm(j.a + tMin(S.set.wake)), cs = canStart();
   return '<section class="jtbar ' + j.p + '" aria-labelledby="jt-h"><span class="jtic" aria-hidden="true">' + CLOCK + '</span><div><h2 id="jt-h">' + {v: 'Gleich ist es so weit', j: 'Jetzt ist dein Moment', n: 'Ein später Start ist besser als keiner'}[j.p] + '</h2><p class="jts">' + (wennS(x) ? planSatz(x) : '<b>Um ' + u + ':</b> ' + esc(thenOf(x))) + '</p><p class="small mute">' + esc(x.title) + '</p></div>' +
     '<button type="button" class="btn pri" data-act="start" data-id="' + x.id + '"' + (cs ? '' : ' disabled') + '>' + (cs ? 'Jetzt anfangen' : 'Ab ' + u) + '</button><button type="button" class="qx" data-act="jthide" data-id="' + x.id + '" aria-label="Für heute ausblenden" title="Für heute ausblenden">' + XICO + '</button></section>';

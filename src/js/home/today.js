@@ -45,12 +45,12 @@ function hoSay() {
 }
 function hoStrip() {
   g$('setup-times').hidden = !S.set.unplanned || !!S.timer;
-  const t = today(), d = S.days[t], pt = d ? +d.prod || 0 : 0, sum = Math.floor(prodMins(d) + (S.timer ? Math.max(0, (Date.now() - S.timer.ts) / 60000) : 0)), x = dayX(), nx = calNext(180), b = g$('dayx');
+  const t = today(), d = S.days[t], pt = d ? +d.prod || 0 : 0, sum = Math.floor(prodMins(d) + (S.timer ? Math.max(0, (Date.now() - S.timer.ts) / 60000) : 0)), x = dayX(), b = g$('dayx');
   g$('dayw').hidden = !x; g$('dstrip').classList.toggle('auf', x); b.setAttribute('aria-expanded', x);
-  g$('ds-action').textContent=x?'Zuklappen':'Öffnen';
-  g$('ds-t').innerHTML = pt ? '<b>' + hc(sum) + '</b> von ' + hc(pt) + ' Std gelernt' : sum ? '<b>' + dur(sum) + '</b> gelernt' : 'Noch nichts gelernt';
-  g$('ds-b').innerHTML = laneSegs(t, null).replace(/<span class="s[lx]"[^>]*><\/span>/g, '') + '<span class="mnow" style="left:' + laneGeo().pc(rel(nowMin())) + '"></span>';
-  g$('ds-n').textContent = nx && !calNowB() ? 'Um ' + nx.e.s + ' beginnt ' + calQ(nx.e) + '.' : ''; g$('ds-n').hidden = !g$('ds-n').textContent;
+  g$('ds-action').textContent=x?'Tagesleiste':'Details';
+  g$('ds-t').innerHTML = pt ? '<b>' + hc(sum) + '</b> / ' + hc(pt) + ' Std gelernt' : sum ? '<b>' + dur(sum) + '</b> gelernt' : '';
+  barPaint();
+
 }
 function hoHead() { const o = hoOn(); g$('top').classList.toggle('home', o); g$('top').classList.toggle('lauf', o && focusOn()); if (!o) { g$('dayw').hidden = false; if (HO.k) { HO.k = ''; g$('hero-p').innerHTML = ''; } return; } heroPic(); hoSay(); hoStrip(); homeProgress(); }
 // Zeitstrahl auf und zu. auto: nur solange ein kleines Fenster darin offen ist

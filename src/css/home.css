@@ -63,13 +63,6 @@
 .dsr{display:flex;align-items:center;gap:6px;font-size:15px}
 .dsr > span{margin-left:auto;color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}
 .dsr > svg{flex:none;width:18px;height:18px;color:var(--mute)}.dstrip.auf .dsr > svg{transform:rotate(180deg)}
-.dsb2{position:relative;display:block;margin-top:9px}
-.dsb2 .mtrack{height:16px;margin:0;border-radius:9px;overflow:visible}.top .dsb2 .mtrack .seg{border-radius:0}.top .dsb2 .mtrack .seg.sleep{border-radius:0 9px 9px 0}
-.dsb2 .mtrack .seg.cal{opacity:1}
-.dsb2 .mtrack .mu{height:5px}
-.top .dsb2 .mtrack .seg.work{background:var(--work)}.top .dsb2 .mtrack .seg.eve{background:var(--eve)}.top .dsb2 .mtrack .seg.sleep{padding:0;background:var(--sleep)}
-.dsb2 .mnow{z-index:2;top:-5px;bottom:-5px;width:4px;margin-left:-2px;border-radius:3px;background:var(--pri-hover);box-shadow:0 0 0 2px #fff}
-.dstrip.auf .dsb2{display:none}
 .dstrip p{margin:0 2px 6px;font-size:14px;color:var(--mute)}
 .top.home .statrow{margin-top:0}
 .top.home .statrow .status{margin-top:4px}

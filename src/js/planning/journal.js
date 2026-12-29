@@ -8,6 +8,7 @@ function normDays(o) {
     if (d.z !== undefined) { const z = normZ(d.z); if (z) d.z = z; else delete d.z; }
     if (d.gz !== undefined && !calT(d.gz)) delete d.gz;
     if (d.fw !== undefined) { const v = Math.floor(+d.fw); if (v > 0 && v <= FWS) d.fw = v; else delete d.fw; }
+    barNormalize(d);
     out[k] = d;
   }
   o.days = out;
