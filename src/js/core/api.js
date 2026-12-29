@@ -23,7 +23,7 @@ function apiStand() {
       if (!apiId(it.x.id)) return;
       const vis = it.parts.filter(v => v[0] < p.z);
       if (!vis.length) { if (!it.x.done) ohne.push(it.x.id); return; }
-      vis.forEach(v => e.push([v[0], {art: 'aufgabe', id: it.x.id, titel: it.x.title, von: hm(v[0] + wk), bis: hm(Math.min(p.z, v[1]) + wk), fenster: p.w.i + 1, erledigt: !!it.x.done}]));
+      vis.forEach(v => e.push([v[0], {art: 'aufgabe', id: it.x.id, titel: it.x.title, von: hm(v[0] + wk), bis: hm(Math.min(p.z, v[1]) + wk), fenster: p.w.flex ? null : p.w.i + 1, erledigt: !!it.x.done}]));
       if (!von[it.x.id]) von[it.x.id] = [hm(vis[0][0] + wk), hm(Math.min(p.z, vis[vis.length - 1][1]) + wk)];
     }));
     noWin(k).forEach(x => { if (apiId(x.id)) ohne.push(x.id); });
@@ -35,7 +35,7 @@ function apiStand() {
   S.tasks.forEach(x => {
     if (!apiId(x.id) || (x.done && !(x.doneAt >= alt))) return;
     const z = von[x.id] || [];
-    auf[x.id] = apiObj({titel: x.title, projekt: projOf(x), tag: x.plan, frist: okD(x.dl) ? x.dl : '', dauer: x.dur, gelernt: lm[x.id] || 0, fenster: x.win != null && winAt(x.win,x.plan>t?x.plan:t) ? x.win + 1 : '', von: z[0], bis: z[1], langeweile: x.bor, wiederholen: apiRepOf(x), erledigt: !!x.done, erledigt_am: x.done ? x.doneAt : '', erledigt_um: x.done && calT(x.doneT) ? x.doneT : '', auftrag: x.api,
+    auf[x.id] = apiObj({titel: x.title, projekt: projOf(x), tag: x.plan, frist: okD(x.dl) ? x.dl : '', dauer: x.dur, gelernt: lm[x.id] || 0, fenster: x.win != null && x.win!==FLEX_WIN && winAt(x.win,x.plan>t?x.plan:t) ? x.win + 1 : '', von: z[0], bis: z[1], langeweile: x.bor, wiederholen: apiRepOf(x), erledigt: !!x.done, erledigt_am: x.done ? x.doneAt : '', erledigt_um: x.done && calT(x.doneT) ? x.doneT : '', auftrag: x.api,
       schritte: x.steps && x.steps.length ? x.steps.map(s => ({text: s.t, erledigt: !!s.done})) : ''});
   });
   const r = S.timer && S.tasks.find(x => x.id === S.timer.id);
@@ -58,7 +58,7 @@ function apiNeu(o, q, staged=false) {
   if (has('langeweile') && !(Number.isInteger(o.langeweile) && o.langeweile >= 0 && o.langeweile <= 7)) return bad('„langeweile“ muss eine ganze Zahl von 0 bis 7 sein.');
   if (has('wiederholen') && !Object.prototype.hasOwnProperty.call(APIREP, o.wiederholen)) return bad('„wiederholen“ kann sein: ' + Object.keys(APIREP).join(', ') + '.');
   let win = null;
-  if (has('fenster')) { win = o.fenster - 1; if (!Number.isInteger(o.fenster) || !winAt(win,k)) return bad('„fenster“ muss eine Zahl von 1 bis ' + S.set.wins.length + ' sein.'); }
+  if (has('fenster')) { win = o.fenster - 1; if (!Number.isInteger(o.fenster) || win===FLEX_WIN || !winAt(win,k)) return bad('„fenster“ muss eine Zahl von 1 bis ' + S.set.wins.length + ' sein.'); }
   if (has('start')) {
     if (!calT(o.start)) return bad('„start“ muss eine Uhrzeit wie 09:45 sein.');
     const n = atBad(o.start, k); if (n) return bad(n);
@@ -87,7 +87,7 @@ function apiEdit(x,o){
   if(has('fenster')){
     delete y.at;
     if(o.fenster===null)delete y.win;
-    else if(!Number.isInteger(o.fenster)||!winAt(o.fenster-1,k))return fail('Ungültiges Arbeitsfenster.');
+    else if(!Number.isInteger(o.fenster)||o.fenster-1===FLEX_WIN||!winAt(o.fenster-1,k))return fail('Ungültiges Arbeitsfenster.');
     else y.win=o.fenster-1;
   }
   if(has('start')){
@@ -98,7 +98,7 @@ function apiEdit(x,o){
       y.win=w.i;y.at=atStd(o.start,w);
     }
   }
-  if(y.win!=null&&!winAt(y.win,k)){delete y.win;delete y.at;}
+  if(y.win!=null&&(!winAt(y.win,k) || y.win===FLEX_WIN&&!y.at)){delete y.win;delete y.at;}
   delete x.win;delete x.at;Object.assign(x,y);
   return {ok:true,id:x.id,text:'Aufgabe geändert.'};
 }

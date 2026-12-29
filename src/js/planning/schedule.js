@@ -1,7 +1,7 @@
 // Startuhrzeit einer Aufgabe im Arbeitsfenster (v31, 2026-12-22, zum Beispiel 09:45 im Fenster 9 bis 12), freiwillig: x.at. Ohne Uhrzeit ordnet das Tool
 // die Aufgabe wie bisher selbst ein. x.at gilt für die übliche Lage des Fensters: Ist es an einem Tag verschoben, zieht der Start mit. Liegt er
 // nach einer Änderung in den Einstellungen nicht mehr im Fenster, zählt er nicht. Alle Rechnungen in Minuten ab dem Aufstehen.
-const atShift = w => (w.m ? rel(tMin(w.s)) - rel(tMin(w.m)) : 0), winEnd = w => Math.min(rel(tMin(w.e)), rel(shutdown()));
+const atShift = w => (w.m ? rel(tMin(w.s)) - rel(tMin(w.m)) : 0), winEnd = w => w.flex ? workLimit() : Math.min(rel(tMin(w.e)), workLimit());
 // Vor ihrer Startuhrzeit erledigt: Die Zeit ist hinfällig, die Aufgabe steht wie jede erledigte vorn im Fenster.
 function atRel(x, w) { if (!calT(x.at) || (x.done && calT(x.doneT) && rel(tMin(x.doneT)) < rel(tMin(x.at)) + atShift(w))) return null; const v = rel(tMin(x.at)) + atShift(w); return v >= rel(tMin(w.s)) && v < winEnd(w) ? v : null; }
 // Uhrzeit am Tag k, leer ohne festen Start, und umgekehrt der Wert, der gespeichert wird
@@ -9,7 +9,10 @@ function atOf(x, k) { const w = x.win == null ? null : winAt(x.win, k), v = w &&
 // Die Uhrzeit, zu der sie im Zeitstrahl wirklich beginnt: Ist die gewünschte belegt, zählt der nächste freie Platz
 function atNow(x, k) { if (!atOf(x, k)) return ''; const p = dayPlan(k).find(q => q.w.i === x.win), it = p && p.items.find(i => i.x.id === x.id); return it && it.at != null && it.a < p.z ? hm(it.a + tMin(S.set.wake)) : ''; }
 const atStd = (t, w) => hm(rel(tMin(t)) - atShift(w) + tMin(S.set.wake));
-const winFor = (t, k) => { const r = rel(tMin(t)); return wins(k).find(w => r >= rel(tMin(w.s)) && r < winEnd(w)) || null; };
+const winFor = (t, k) => {
+  const r=rel(tMin(t));
+  return wins(k).find(w=>r>=rel(tMin(w.s)) && r<winEnd(w)) || (!fixedBlocks() && r<workLimit() ? flexWindow() : null);
+};
 function atBad(t, k) {
   if (!calT(t) || winFor(t, k)) return '';
   const l = wins(k).filter(w => winEnd(w) > rel(tMin(w.s))).map(w => w.s + ' bis ' + w.e);
@@ -30,16 +33,16 @@ function atSync(t) {
 function atNote(p, id, k) {
   const it = p && p.items.find(i => i.x.id === id); if (!it || it.at == null) return '';
   const wk = tMin(S.set.wake), t = hm(it.at + wk), on = v => v[0] <= it.at && v[1] > it.at, nm = x => '„' + (x.title.length > 40 ? x.title.slice(0, 39).trim() + '…' : x.title) + '“';
-  if (it.clash) return 'Die gewählte Zeit ist belegt. Wähle im Tagesziel eine andere Zeit.';
+  if (it.clash) return 'Die gewählte Zeit ist belegt. Wähle im Kalenderraster eine andere Zeit.';
   if (it.a >= p.z) return 'Ab ' + t + ' ist in diesem Fenster kein Platz mehr.';
   if (it.a > it.at) { const b = p.blk.find(v => on(v) && v[2]), o = p.items.find(i => i !== it && i.parts.some(on)); return 'Um ' + t + (b ? ' hast du ' + calQ(b[2]) : ' liegt schon ' + (o ? nm(o.x) : 'eine Aufgabe')) + '. Diese Aufgabe startet deshalb um ' + hm(it.a + wk) + '.'; }
   const n = p.items.find(i => i !== it && i.at != null && i.at >= it.at && i.at < it.z && i.a > i.at);
   return n ? nm(n.x) + ' startet dadurch erst um ' + hm(n.a + wk) + '.' : it.z > p.z ? 'Das Fenster endet um ' + hm(p.z + wk) + '. Die Aufgabe passt nicht mehr ganz hinein.' : k === today() && !it.x.done && it.a < rel(nowMin()) - 5 ? t + ' ist heute schon vorbei.' : '';
 }
 function dayPlan(k, skipId, o) {
-  const t = today(), sd = rel(shutdown()), u = Math.max(5, +S.set.unit || 20); k = k || t;
+  const t = today(), u = Math.max(5, +S.set.unit || 20); k = k || t;
   const old = k < t, mins = old ? dayMins(k) : taskMins(), run = S.timer && !old ? S.timer.id : '';
-  const xs = old ? dayTasks(k).filter(x => wins(k).some(w => w.i === x.win)) : S.tasks.filter(x => x.id !== skipId && x.win != null && S.set.wins[x.win] && (x.done ? x.doneAt === k : k === t ? x.plan <= t : x.plan === k));
+  const xs = old ? dayTasks(k).filter(x => x.win===FLEX_WIN || wins(k).some(w => w.i === x.win)) : S.tasks.filter(x => x.id !== skipId && x.win != null && (S.set.wins[x.win] || x.win===FLEX_WIN) && (x.done ? x.doneAt === k : k === t ? x.plan <= t : x.plan === k));
   if (o && o.x) xs.push(o.x);
   const booked = new Map();
   for (const x of xs) {
@@ -49,8 +52,8 @@ function dayPlan(k, skipId, o) {
   const ord = x => (x.done ? 0 : x.id === run ? 1 : 2);
   let bl = calBlk(k);
   if (o && o.pv) bl = bl.filter(v => v[2].id !== o.ed).concat([[o.pv[0], o.pv[1], null]]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
-  return (o && o.wv ? winPv(k, o.wv) : wins(k)).map(w => {
-    const a = rel(tMin(w.s)), z = Math.max(a, Math.min(rel(tMin(w.e)), sd));
+  const plan = (o && o.wv ? winPv(k, o.wv) : wins(k)).map(w => {
+    const a = rel(tMin(w.s)), z = Math.max(a, winEnd(w));
     const its = xs.filter(x => x.win === w.i && !booked.has(x)).sort((p, q) => ord(p) - ord(q) || (ord(p) ? rank(p) - rank(q) || q.bor - p.bor : (+p.doneTs || 0) - (+q.doneTs || 0)));
     // Termine nehmen Zeit aus dem Fenster; Aufgaben füllen die freien Stücke der Reihe nach und werden am Termin geteilt
     const fr = calFree(a, z, bl), blk = bl.filter(v => v[1] > a && v[0] < z).map(v => [Math.max(a, v[0]), Math.min(z, v[1]), v[2]]);
@@ -83,6 +86,7 @@ function dayPlan(k, skipId, o) {
     items.sort((p, q) => p.a - q.a);
     return {w, a, z, items, used, cap, blk, left: fp};
   });
+  return addFlexTasks(plan,xs,booked,bl,mins);
 }
 const PLUS = '<svg class="pl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>';
 // Tag im Tageskalender: heute oder mit den Pfeilen ein anderer Tag, höchstens zwei Wochen voraus und zurück bis zum ersten Eintrag
@@ -120,7 +124,7 @@ function laneHtml(pl, pc, sd, span, k) {
     let more = 0; const lw = ' data-lw="' + p.w.i + '"', wn0 = wmWho(wmNr(p.w.i));
     // Kopf des Fensters: gedrückt halten und ziehen, ein Klick öffnet die Uhrzeit
     if (old) { if (p.w.m) add(p.a - 0.5, '<span class="twin mvd" style="' + pos(p.a, p.z) + '" title="' + wn0 + ' war verschoben, sonst ab ' + p.w.m + '"><span class="twr" aria-hidden="true">' + WMICO + '</span></span>'); }
-    else add(p.a - 0.5, '<button type="button" class="twin' + (p.w.m ? ' mvd' : '') + '" data-act="wopen" data-w="' + p.w.i + '"' + lw + ' aria-haspopup="dialog" style="' + pos(p.a, p.z) + '" title="Gedrückt halten und ziehen, um ' + wn0 + ' zu verschieben" aria-label="' + wn0 + ', ' + p.w.s + ' bis ' + at(p.z) + (p.w.m ? ', verschoben, sonst ab ' + p.w.m : '') + '. Verschieben"><span class="twr" aria-hidden="true">' + (p.w.m ? WMICO : '') + GRIP + '</span></button>');
+    else if (!p.w.flex) add(p.a - 0.5, '<button type="button" class="twin' + (p.w.m ? ' mvd' : '') + '" data-act="wopen" data-w="' + p.w.i + '"' + lw + ' aria-haspopup="dialog" style="' + pos(p.a, p.z) + '" title="Gedrückt halten und ziehen, um ' + wn0 + ' zu verschieben" aria-label="' + wn0 + ', ' + p.w.s + ' bis ' + at(p.z) + (p.w.m ? ', verschoben, sonst ab ' + p.w.m : '') + '. Verschieben"><span class="twr" aria-hidden="true">' + (p.w.m ? WMICO : '') + GRIP + '</span></button>');
     for (const it of p.items) {
       const vis = it.parts.filter(v => v[0] < p.z), x = it.x, prev = x.id === 'neu';
       if (!vis.length) { if (!prev) more++; continue; }
@@ -149,7 +153,7 @@ function laneHtml(pl, pc, sd, span, k) {
   }
   // freie Stunden außerhalb der Fenster: Plus für einen Termin
   if (!dg && !old) {
-    const busy = pl.filter(p => p.z > p.a).map(p => [p.a, p.z]).concat(bl.filter(v => v[2]).map(v => [v[0], v[1]])).sort((x, y) => x[0] - y[0]);
+    const busy = pl.flatMap(p => p.w.flex ? p.items.flatMap(it=>it.parts) : [[p.a,p.z]]).concat(bl.filter(v => v[2]).map(v => [v[0], v[1]])).sort((x, y) => x[0] - y[0]);
     for (const v of calFree(0, sd, busy)) {
       const a = Math.max(v[0], Math.ceil(nr / 30) * 30); if (v[1] - a < 30) continue;
       add(a, '<button type="button" class="tgap' + (pv && pv[0] < v[1] && pv[1] > a ? ' cov' : '') + '" data-act="qgap" data-a="' + a + '" data-z="' + v[1] + '" aria-haspopup="dialog" style="' + pos(a, v[1]) + '" title="Termin eintragen" aria-label="Termin zwischen ' + at(a) + ' und ' + at(v[1]) + ' eintragen">' + PLUS + '<span class="gapg" aria-hidden="true">' + PLUS + '<b></b></span></button>');
@@ -171,7 +175,7 @@ function trayHtml(k, pl) {
 }
 // An früheren Tagen: was ohne Arbeitsfenster erledigt wurde, offen blieb oder verschoben wurde
 function oldTray(k) {
-  const ws = wins(k), xs = dayTasks(k).filter(x => !ws.some(w => w.i === x.win)), n = xs.length; let left = ui.trAll || n <= 4 ? n : 3; const rest = n - left;
+  const ws = wins(k), xs = dayTasks(k).filter(x => x.win!==FLEX_WIN && !ws.some(w => w.i === x.win)), n = xs.length; let left = ui.trAll || n <= 4 ? n : 3; const rest = n - left;
   const grp = (t, s) => { const l = xs.filter(x => x.st === s).slice(0, left); left -= l.length; return l.length ? '<span class="trl">' + t + '</span>' + l.map(x => '<button type="button" class="nw' + (x.done ? ' done' : '') + '" data-act="dyopen" data-o="t' + xs.indexOf(x) + '" aria-haspopup="dialog" style="--pc:' + pcol(x.proj) + '" title="' + esc(x.title) + '"><span>' + esc(x.title) + '</span></button>').join('') : ''; };
   return grp('Erledigt ohne Fenster', 1) + grp('Offen geblieben', 0) + grp('Verschoben', 2) + (rest ? '<button type="button" class="link" data-act="trall">' + rest + ' weitere</button>' : '');
 }
@@ -184,11 +188,11 @@ function oldInfo(k) {
   return a === n ? '<b>Alle ' + n + ' geplanten Aufgaben erledigt.</b>' : '<b>' + a + ' von ' + n + ' geplanten Aufgaben erledigt.</b>' + (b ? ' ' + b + (b === 1 ? ' blieb' : ' blieben') + ' offen.' : '') + (v ? ' ' + v + ' hast du verschoben.' : '');
 }
 function planInfo(pl, k) {
-  if (S.set.unplanned && k >= today()) return 'Du kannst ohne feste Zeiten lernen oder deinen Tag mit Toni einrichten.';
+  if (!fixedBlocks() && k >= today()) return 'Flexibler Tag. Freie Zeiten kannst du direkt im Kalenderraster belegen.';
   if (k < today()) return oldInfo(k);
-  const withW = new Set(pl.flatMap(p=>p.items.map(i=>i.x.id))).size, n = pl.length;
+  const withW = new Set(pl.flatMap(p=>p.items.map(i=>i.x.id))).size, n = pl.filter(p=>!p.w.flex).length;
   const used = pl.reduce((a, p) => a + p.used, 0), cap = pl.reduce((a, p) => a + p.cap, 0), parts = [];
-  const cn = calInfo(k, pl);
+  const cn = calInfo(k, pl.filter(p=>!p.w.flex));
   if (cn) parts.push(cn);
   if (calOff(k)) { if (withW) parts.push((withW === 1 ? '1 Aufgabe mit Fenster steht' : withW + ' Aufgaben mit Fenster stehen') + dotE(' trotzdem auf ' + dRel(k)) + ' Verschieb sie auf einen freien Tag.'); }
   else if (!withW) parts.push(dkOpen(k).length ? 'Wähl eine Aufgabe und gib ihr ein Arbeitsfenster, dann entsteht hier dein Tagesplan.' : dotE('Wähl ein Plus im Zeitstrahl und plane dort deine erste Aufgabe' + (k === today() ? '' : ' ' + qFor(k))));
@@ -230,6 +234,6 @@ function normZ(z) {
   if (!z || typeof z !== 'object' || !calT(z.w) || !calT(z.b) || !Array.isArray(z.f) || !Array.isArray(z.p)) return null;
   const f = z.f.slice(0, MAXWIN).filter(w => Array.isArray(w) && calT(w[0]) && calT(w[1])).map(w => w[3]===true ? [w[0],w[1],null,true] : (calT(w[2]) ? [w[0], w[1], w[2]] : [w[0], w[1]]));
   if (!f.length && !z.unplanned) return null;
-  const p = z.p.slice(0, ZMAX).filter(a => Array.isArray(a) && typeof a[0] === 'string').map(a => [a[0], Number.isInteger(a[1]) && f[a[1]] ? a[1] : -1, String(a[2] == null ? '' : a[2]).slice(0, 80), String(a[3] == null ? '' : a[3]).slice(0, 40), a[4] > 0 && a[4] <= 1440 ? Math.round(a[4]) : 0, a[5] === 1 || a[5] === 2 ? a[5] : 0].concat(calT(a[6]) ? [a[6]] : []));
+  const p = z.p.slice(0, ZMAX).filter(a => Array.isArray(a) && typeof a[0] === 'string').map(a => [a[0], Number.isInteger(a[1]) && (f[a[1]] || a[1]===FLEX_WIN) ? a[1] : -1, String(a[2] == null ? '' : a[2]).slice(0, 80), String(a[3] == null ? '' : a[3]).slice(0, 40), a[4] > 0 && a[4] <= 1440 ? Math.round(a[4]) : 0, a[5] === 1 || a[5] === 2 ? a[5] : 0].concat(calT(a[6]) ? [a[6]] : []));
   return {w: z.w, b: z.b, offAt:calT(z.offAt)?z.offAt:undefined, unplanned:z.unplanned===true, f, p};
 }

@@ -11,7 +11,7 @@ function wmOf(i, k) { const l = S.wm || []; for (let n = l.length - 1; n >= 0; n
 // Fenster am Tag k, ohne Angabe heute. m: der Beginn aus den Einstellungen, wenn das Fenster an diesem Tag verschoben ist
 // Ein früherer Tag kennt seine Fenster aus dem Tagesbild (v30).
 function wins(k) { k = k || today(); const z = zOf(k); if (z) return z.f.map((w, i) => (w[2] ? {s: w[0], e: w[1], i, m: w[2]} : {s: w[0], e: w[1], i})).filter(w=>!z.f[w.i][3]).sort(wSort); return S.set.wins.map((w, i) => { const m = wmOf(i, k); return m ? {s: m.t, e: m.e, i, m: w.s} : {s: w.s, e: w.e, i}; }).filter(w=>!S.winSkip?.[k]?.includes(w.i)).sort(wSort); }
-const winAt = (i, k) => wins(k).find(w => w.i === i) || null;
+const winAt = (i, k) => i===FLEX_WIN ? flexWindow() : wins(k).find(w => w.i === i) || null;
 const winLen = w => rel(tMin(w.e)) - rel(tMin(w.s));
 const winPv = (k, v) => wins(k).map(w => (w.i === v.w ? Object.assign({}, w, {s: v.s, e: v.e, m: v.s === S.set.wins[v.w].s ? undefined : S.set.wins[v.w].s}) : w)).sort(wSort);
 const wmWho = n => 'Arbeitsfenster' + (n ? ' ' + n : ''), wmNr = i => (S.set.wins.length > 1 ? i + 1 : 0);

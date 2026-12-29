@@ -1,4 +1,4 @@
-// --- Startseite (v41): oben das eigene Haus mit Begrüßung, darunter eine Sache mit einem großen Knopf, der Tag in einer Zeile und eine schlanke Liste.
+// Startseite: Grundstück, nächster Schritt, Kalenderraster und Aufgabenliste.
 // Der große Zeitstrahl klappt auf Tippen auf (S.set.dayx merkt es sich). Während einer Einheit stehen darunter nur Uhr und Aufgabe.
 const hoOn = () => view === 'heute';
 const dayX = () => !!(S.set.dayx || ui.dayA);
@@ -39,15 +39,16 @@ function hoSay() {
   const h = m === 'sleep' ? 'Gute Nacht' : nm < 660 && rel(nm) < 720 ? 'Guten Morgen' : nm < 1080 && m !== 'shutdown' ? 'Guten Tag' : 'Guten Abend';
   let p = m === 'work' ? fn(ph.w) + ' läuft noch ' + bis(ph.w.e) : m === 'morning' ? fn(ph.next) + ' beginnt in ' + bis(ph.next.s) : m === 'pause' ? 'Pause, weiter um ' + ph.next.s : m === 'free' ? (eveSoon() ? 'Abschaltzeit in ' + dur(rel(shutdown()) - rel(nm)) : !ws.length?'Heute ist frei':first?'Feierabend bis morgen '+first.s:'Morgen ist frei') : m === 'shutdown' ? 'Abschaltzeit, Schlafen um ' + S.set.bed : first?'Morgen geht es um ' + first.s + ' weiter':'Morgen ist frei';
   if (S.set.unplanned) p = 'Dein Tag ist noch frei planbar.';
+  else if (!fixedBlocks() && m !== 'sleep' && m !== 'shutdown') p = 'Flexibel planen bis '+hm(shutdown())+' Uhr';
   if (extraActive()) p = 'Zusatzzeit läuft noch ' + dur(day().extraUntil - nm); else if (cb && m !== 'shutdown' && m !== 'sleep') p = cb[2].s ? calQ(cb[2]) + ' bis ' + cb[2].e : calQ(cb[2]) + ', ganztägig';
   const set = (id, t) => { const e = g$(id); if (e.textContent !== t) e.textContent = t; };
   set('hi-d', DAYS[nd.getDay()] + ', ' + nd.getDate() + '. ' + MONTHS[nd.getMonth()] + (S.set.demo ? ', Demo-Uhr' : '')); set('hi-h', h + (S.nbName && !HO.nav.matches && !focusOn() ? ', ' + S.nbName : '')); set('hi-p', p);
 }
 function hoStrip() {
-  g$('setup-times').hidden = !S.set.unplanned || !!S.timer;
   const t = today(), d = S.days[t], pt = d ? +d.prod || 0 : 0, sum = Math.floor(prodMins(d) + (S.timer ? Math.max(0, (Date.now() - S.timer.ts) / 60000) : 0)), x = dayX(), b = g$('dayx');
   g$('dayw').hidden = !x; g$('dstrip').classList.toggle('auf', x); b.setAttribute('aria-expanded', x);
-  g$('ds-action').textContent=x?'Tagesleiste':'Details';
+  g$('grid-view-name').textContent=x?'Zum Kalenderraster':'Zeitstrahl';
+  g$('ds-action').textContent=x?'':'Details';
   g$('ds-t').innerHTML = pt ? '<b>' + hc(sum) + '</b> / ' + hc(pt) + ' Std gelernt' : sum ? '<b>' + dur(sum) + '</b> gelernt' : '';
   barPaint();
 
@@ -73,27 +74,34 @@ function hoRit(d) {
 // Kopfzeile einer schlanken Aufgabe: abhaken, Name, Frist oder Dauer. Tippen zeigt den Rest
 
 function hoRow(x, dl, lm, later) {
+  const assign=!later && !S.timer && (x.win==null || !winAt(x.win,today()))
+    ? '<button type="button" class="dg-assign" data-act="grid-task" aria-haspopup="dialog" aria-label="'+esc(x.title)+' einplanen">'+gridIcon('cal')+'<span>Einplanen</span></button>' : '';
   const o = ui.tauf === x.id, r = (dl && dl.cls === 'hot' ? '<em>' + dl.cat + '</em>' : '') + (later ? dLabel(x.plan) : x.dur ? (lm > 0 ? dur(lm) + ' von ' + dur(x.dur) : dur(x.dur)) : '');
-  return '<div class="trow">' + (later ? '' : '<button type="button" class="tck" data-act="done" aria-label="' + esc(x.title) + ' erledigt" title="Erledigt" style="--pc:' + pcol(projOf(x)) + '">' + CHECK + '</button>') + '<button type="button" class="tti" data-act="tauf" aria-expanded="' + o + '"><b>' + esc(x.title) + '</b><span>' + r + '</span>' + CHEV + '</button></div>';
+  return '<div class="trow">' + (later ? '' : '<button type="button" class="tck" data-act="done" aria-label="' + esc(x.title) + ' erledigt" title="Erledigt" style="--pc:' + pcol(projOf(x)) + '">' + CHECK + '</button>') + '<button type="button" class="tti" data-act="tauf" aria-expanded="' + o + '"><b>' + esc(x.title) + '</b><span>' + r + '</span>' + CHEV + '</button>'+assign+'</div>';
 }
 function hoHtml(p) { // p: die Teile aus vHeute
   g$('home-clock').innerHTML=S.timer?timerHtml():'';
   if (focusOn()) { g$('top').classList.remove('leer'); g$('hunt').innerHTML = ''; g$('hnext').innerHTML = p.karte; return ''; }
   const rows = (p.schlaf ? '<details class="hdue" data-ui="hslp"' + (ui.hslp ? ' open' : '') + '><summary><b>Wie war die letzte Nacht?</b><span>eintragen</span>' + CHEV + '</summary>' + p.schlaf + '</details>' : '') + p.scrc;
-  // Alle Aufgaben stehen gemeinsam unter dem Zeitstrahl. Die laufende Uhr bleibt oben.
-  const h=g$('hnext'); h.innerHTML=(p.eveq?ritKarte(p.d):'')+p.oben+p.karte; g$('hunt').innerHTML='';
+  // Das Abendritual und die Protokolle folgen nach den offenen Aufgaben.
+  const h=g$('hnext'); h.innerHTML=p.oben+p.karte; g$('hunt').innerHTML='';
   g$('top').classList.toggle('leer', !h.textContent.trim());
-  return (p.n?'<h2 class="sec">Danach <span class="n">'+p.n+'</span></h2>':'')+'<div class="hli">'+p.side+p.addt+'</div><div class="home-extras">'+rows+(p.start&&S.es?'<details class="first-guide"><summary class="disc">Deine ersten Schritte</summary>'+p.start+'</details>':p.start)+'</div>';
+  return (p.n?'<h2 class="sec">Weitere offene Aufgaben <span class="n">'+p.n+'</span></h2>':'')+'<div class="hli">'+p.side+p.addt+'</div><div class="home-extras">'+(p.eveq?ritKarte(p.d):'')+rows+(p.start&&S.es?'<details class="first-guide"><summary class="disc">Deine ersten Schritte</summary>'+p.start+'</details>':p.start)+'</div>';
 }
 function mehrZu() { document.querySelector('nav.tabs').classList.remove('more'); g$('mbtn').setAttribute('aria-expanded', 'false'); }
 function vHeute() {
   const t = today(), d = day(), m = mode(), cs = canStart();
-  const ph = phase(), fw = ph.k === 'work' ? ph.w.i : ph.next ? ph.next.i : -1, inW = x => (x.win === fw ? 0 : 1);
-  const pos = {}, nr = rel(nowMin()); dayPlan(t).filter(p => p.w.i === fw).forEach(p => p.items.forEach(i => { pos[i.x.id] = i.at != null && i.at <= nr ? i.at - 1440 : i.a; }));
-  const open = S.tasks.filter(x => !x.done && x.plan <= t).sort((a, b) => inW(a) - inW(b) || (inW(a) ? 0 : pos[a.id] - pos[b.id]) || rank(a) - rank(b) || b.bor - a.bor);
+  const slots=new Map(), nr=barNow();
+  for (const [a,z,it] of gridParts(dayPlan(t))) {
+    if (z>nr && !slots.has(it.x)) slots.set(it.x,{a,z});
+  }
+  const order=x=>slots.get(x)?.a ?? 1440;
+  const open=dkOpen(t).sort((a,b)=>order(a)-order(b) || rank(a)-rank(b) || b.bor-a.bor);
   const later = S.tasks.filter(x => !x.done && x.plan > t).sort((a, b) => a.plan.localeCompare(b.plan));
   const done = S.tasks.filter(x => x.done).sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || ''));
   const ni = S.timer ? Math.max(0, open.findIndex(x => x.id === S.timer.id)) : 0, rest = open.filter((x, i) => i !== ni);
+  const nextSlot=slots.get(open[ni]);
+  HO.nextEnd=nextSlot?.z;
   const eve = m === 'shutdown' || m === 'sleep', soon = eveSoon(), ho = hoOn(), abd = ho && (eve || soon) && !S.timer;
 
   let nowc = '';
@@ -105,7 +113,7 @@ function vHeute() {
   const side = (rest.length ? grouped(rest) : '') +
     (later.length ? '<details class="laterbox" data-ui="later"' + (ui.later ? ' open' : '') + '><summary class="disc">Später geplant (' + later.length + ')</summary>' + grouped(later) + '</details>' : '') +
     (done.length ? '<details class="donebox" data-ui="done"' + (ui.done ? ' open' : '') + '><summary class="disc">Erledigt (' + done.length + ')</summary>' + done.map(x => '<div class="drow"><s>' + esc(x.title) + '</s>' + (tlAuf(x).g ? '<span class="drt">' + COIN + '+' + tsd(tlAuf(x).g) + '<span class="vh"> Taler</span></span>' : '') + '<button type="button" class="link" data-act="undone" data-id="' + x.id + '">Wieder öffnen</button></div>').join('') + '</details>' : '');
-  const start = S.es ? esKarte() : S.tasks.length ? '' : '<section class="card start"><h2>Neu bei PlayDo?</h2><p>Die ersten Schritte findest du im kurzen Tutorial.</p><button type="button" class="link" data-act="tutneu">Tutorial ansehen</button></section>', karte = (open.length ? card(open[ni], 'next') : '<div class="card none0"><p>' + (S.tasks.length ? 'Für heute ist nichts offen.' : 'Noch steht keine Aufgabe in deinem Plan.') + '</p><p><button type="button" class="btn" data-act="qnew">Aufgabe planen</button></p></div>'), addt = (open.length && !focusOn() ? '<button type="button" class="addt" id="addt" data-act="qnew" aria-haspopup="dialog">' + PLUSI + '<span>Aufgabe planen</span></button>' : '');
+  const start = S.es ? esKarte() : S.tasks.length ? '' : '<section class="card start"><h2>Neu bei PlayDo?</h2><p>Die ersten Schritte findest du im kurzen Tutorial.</p><button type="button" class="link" data-act="tutneu">Tutorial ansehen</button></section>', karte = (open.length ? card(open[ni], 'next', nextSlot) : '<div class="card none0"><p>' + (S.tasks.length ? 'Für heute ist nichts offen.' : 'Noch steht keine Aufgabe in deinem Plan.') + '</p><p><button type="button" class="btn" data-act="qnew">Aufgabe planen</button></p></div>'), addt = (open.length && !focusOn() ? '<button type="button" class="addt" id="addt" data-act="qnew" aria-haspopup="dialog">' + PLUSI + '<span>Aufgabe planen</span></button>' : '');
   if (ho) return hoHtml({start, oben: brkHtml() + jtBar() + '<div id="fabar">' + (ui.fah = faBar()) + '</div>' + cbBar(), eveq: abd, d, schlaf: nowc && !eve && !soon ? sleepFields(null, S.set.bed, 'hs') + '<p><button type="button" class="link" data-act="sleeplater">Später</button></p>' : '', scrc, karte, n: rest.length, side, addt});
   g$('hnext').innerHTML = '';
   return start +

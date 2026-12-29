@@ -35,7 +35,8 @@ function start(hot) {
   setInterval(() => {
     const a = document.activeElement;
     const typing = a && ((a.tagName === 'INPUT' && !['checkbox', 'radio', 'range', 'button'].includes(a.type)) || a.tagName === 'TEXTAREA');
-    if (stateKey() !== lastKey && !typing && !ind && !vg && document.getElementById('ov').hidden) render(); else renderHead();
+    const nextExpired = hoOn() && !S.timer && HO.nextEnd<=barNow();
+    if ((stateKey() !== lastKey || nextExpired) && !typing && !ind && !vg && document.getElementById('ov').hidden) render(); else renderHead();
     jtToast();
   }, 30000);
   if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => S);

@@ -23,6 +23,7 @@ function bind() {
     // Aktion im kleinen Fenster unter dem Zeitstrahl: erst schließen, dann ausführen
     const wb = ui.dq && act === 'why' ? ui.qBack : '', inEv = !!b.closest('#ev');
     if ((ui.tq || ui.q || ui.dq) && b.closest('#dlg') && ['why', 'start', 'end', 'done', 'undone', 'pull', 'pp', 'edit', 'del', 'goto', 'caldel', 'calskip', 'calgo', 'sl'].includes(act)) closeDlg();
+    if(act.startsWith('grid-')){gridAction(b);return;}
     if(act.startsWith('bar-')){barAction(b);return;}
     if(act.startsWith('xt-')){xtAction(b);return;}
     if(act.startsWith('ics-')){icsAction(b);return;}
@@ -50,6 +51,8 @@ function bind() {
     else if(act==='start'){
       if(!S.timer&&!canStart()){
         dlg('<h2 id="dlg-h">Wann kann ich starten?</h2>'+lockHtml(mode(),d)+'<div class="dacts"><button type="button" class="btn" data-act="close">Schließen</button></div>');
+      }else if (x && b.closest('.dg-next') && x.win!=null) {
+        startPlannedUnit(x,barStatus(x,dayPlan(today())).next);
       }else startUnit(id);
     }
     else if (['hgo','hbuild','hdetails','hbalance','hcity','hcollection','hfriends'].includes(act)) homePlot(act,b);
@@ -71,7 +74,7 @@ function bind() {
       if (g('e-title')) x.title = g('e-title');
       x.proj = g('e-proj'); x.dl = g('e-dl'); x.bor = +document.getElementById('e-bor').value; const pk = planKey(x); planSet(x, g('e-when'), g('e-then'));
       const rk = g('e-rep'); if (!REPN[rk]) delete x.rep; else if (!x.rep) x.rep = {k: rk, a: x.plan, on: x.plan}; else x.rep.k = rk;
-      const du = +g('e-dur') || 0, wi = g('e-win'); if (du) x.dur = du; else delete x.dur; if (wi !== '' && S.set.wins[+wi]) x.win = +wi; else delete x.win; if (aw) { x.win = aw.i; x.at = atStd(at, aw); } else delete x.at;
+      const du = +g('e-dur') || 0, wi = g('e-win'); if (du) x.dur = du; else delete x.dur; if (wi !== '' && +wi!==FLEX_WIN && winAt(+wi,ui.ek)) x.win = +wi; else delete x.win; if (aw) { x.win = aw.i; x.at = atStd(at, aw); } else delete x.at;
       const pn = planNew(x, pk); closeDlg(); save(); render(); if (!pn || !wrAsk(x, 'Gespeichert.')) toast('Gespeichert.');
     }
     else if (act === 'del' && x) {
@@ -330,7 +333,7 @@ function bind() {
       if(ui.wq) closeDlg();
       const savedSkips=JSON.stringify(S.winSkip||{});
       const moved = [], bakW = JSON.stringify(S.wm), gone = planFollow(() => { const g = S.set.wins.splice(i, 1)[0]; wmDrop(i); for(const [k,l] of Object.entries(S.winSkip||{})) S.winSkip[k]=l.filter(j=>j!==i).map(j=>j>i?j-1:j); return g; });
-      S.tasks.forEach(x => { if (x.win == null) return; if (x.win === i) { moved.push([x,x.win,x.at]); delete x.win; delete x.at; } else if (x.win > i) { moved.push([x, x.win]); x.win--; } });
+      S.tasks.forEach(x => { if (x.win == null || x.win === FLEX_WIN) return; if (x.win === i) { moved.push([x,x.win,x.at]); delete x.win; delete x.at; } else if (x.win > i) { moved.push([x, x.win]); x.win--; } });
       save(); render();
       const nt = moved.filter(m => m[1] === i).length;
       toast('Arbeitsfenster ' + (i + 1) + ' entfernt.' + (nt ? ' ' + nt + (nt === 1 ? ' Aufgabe hat' : ' Aufgaben haben') + ' jetzt kein festes Fenster.' : ''), 'Rückgängig', () => { if (S.set.wins.length < MAXWIN) { planFollow(() => { S.set.wins.splice(i, 0, gone); S.winSkip=JSON.parse(savedSkips); S.wm = JSON.parse(bakW); normWm(S); }); moved.forEach(m => { if (S.tasks.includes(m[0])) {m[0].win=m[1];if(m[2])m[0].at=m[2];} }); save(); render(); } });

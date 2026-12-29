@@ -86,16 +86,18 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid rgb
     </div>
     <button type="button" class="home-build" data-act="hdetails" title="Grundstück, Chronik und Talerverlauf"><span id="home-progress-title">Baufortschritt</span><progress id="home-progress" aria-labelledby="home-progress-title"></progress><b id="home-parts"></b><span class="home-detail-label">Details</span><span aria-hidden="true">›</span></button>
     <div id="home-clock"></div>
+    <div class="hnext" id="hnext"></div>
     <section class="dstrip" id="dstrip" aria-label="Dein Tag">
+      <div id="day-grid"></div>
       <button type="button" id="dayx" data-act="dayx" aria-controls="dayw">
-        <span class="dsr"><svg class="bar-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>Dein Tag</b>
+        <span class="dsr"><svg class="bar-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b id="grid-view-name">Zeitstrahl</b>
           <span id="ds-t"></span><em id="ds-action">Details</em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </span>
       </button>
       <div id="bar-overview"></div>
       <div id="bar-goal"></div>
     </section>
-    <button id="setup-times" class="btn" type="button" data-act="times" hidden>Mit Toni Zeiten einrichten</button>
+
     <div id="dayw">
     <div class="statrow">
       <div class="status" aria-live="polite">
@@ -132,7 +134,6 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid rgb
     <div id="win-restore"></div>
     <div class="legend" id="legend" hidden><span data-k="work"><i style="background:var(--work)"></i>Arbeitsfenster</span><span data-k="gap"><i style="background:var(--free);box-shadow:inset 0 0 0 1px var(--field)"></i>Freie Zeit</span><span data-k="eve"><i style="background:var(--eve)"></i>Abschaltzeit, Handy weg</span><span data-k="sleep"><i style="background:var(--sleep)"></i>Schlaf</span><span data-k="cal"><i style="background:#c7d7f8;box-shadow:inset 0 0 0 2px var(--sky)"></i>Termin</span></div>
     </div>
-    <div class="hnext" id="hnext"></div>
     <div class="hunt" id="hunt"></div>
   </div>
 </header>
@@ -386,7 +387,12 @@ details.tv summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;a
       <article id="w-plan"><h4>Wenn-dann-Plan</h4><p>Jede Aufgabe bekommt eine Situation und einen ersten Schritt. Der Start hängt dann an einem Auslöser statt an der Tagesform.</p><p class="src">Implementation Intentions (Gollwitzer, 1999); Rubikon-Modell (Heckhausen &amp; Gollwitzer, 1987)</p></article>
       <article id="w-start20"><h4>20 Minuten starten</h4><p>Ein fester Startzeitpunkt, ein Puffer und eine kurze Mindesteinheit senken die Hürde. Danach darfst du neu entscheiden.</p><p class="src">Modul „Pünktlicher Start“ des Münsteraner Interventionskonzepts (Engberding et al., 2017; Höcker et al., 2017)</p></article>
       <article id="w-diary"><h4>Arbeitstagebuch</h4><p>Für ein bereits mehrfach verschobenes persönliches Projekt hält ein (Online-)Arbeitstagebuch täglich die geplante und die tatsächliche Startzeit sowie die Dauer der ersten Arbeitseinheit fest. Zusätzlich legst du am Vortag fest, wie lange du produktiv sein willst. Am Abend siehst du, ob dein Plan realistisch war.</p><p class="src">Modul „Selbstbeobachtung“ (Engberding et al., 2017); Arbeitszeit an der eigenen Baseline ausrichten, Modul „Arbeitszeitrestriktion“ (Engberding et al., 2017)</p></article>
-      <article id="w-windows"><h4>Arbeitsfenster und Zusatzzeit</h4><p>Gearbeitet wird nur in festen Arbeitsfenstern, voreingestellt sind zwei. Unter Einstellungen kannst du weitere hinzufügen. Zusatzzeit gibt es erst, wenn du die im Arbeitstagebuch geplante Zeit geschafft hast. Knappe Zeit wird wertvoller, und der Feierabend bleibt frei.</p><p>Gibst du einer Aufgabe eine Dauer und ein Arbeitsfenster, steht sie oben im Zeitstrahl. So siehst du schon morgens, ob dein Plan in die Fenster passt. Klick sie dort an, um sie zu starten, abzuhaken oder zu verschieben. Soll sie zu einer bestimmten Uhrzeit beginnen, trägst du sie bei „Start um“ ein, zum Beispiel 09:45 im Fenster von 09:00 bis 12:00. Am Computer kannst du sie auch mit der Maus dorthin ziehen. Mit den Pfeilen über dem Zeitstrahl planst du auch den nächsten Tag.</p><p class="src">Modul „Arbeitszeitrestriktion“ (Engberding et al., 2017)</p></article>
+      <article id="w-windows"><h4>Feste Zeitblöcke und Aufschieben</h4>
+        <p>„Ich habe ja noch den ganzen Tag.“ Dann ist es leicht, den Anfang zu verschieben. Ein Zeitblock setzt einen klaren Anfang und ein Ende. Zum Beispiel schreibst du um 10 Uhr die Einleitung und legst die Arbeit um 11 Uhr weg.</p>
+        <p><b>Die Methode aus Münster</b><br>Im Training arbeiteten Studierende nur in zwei vorher festgelegten Zeitfenstern an ihrem Vorhaben. Erst wenn sie die Zeiten gut nutzten, durften sie länger arbeiten. Das nennt sich Arbeitszeitrestriktion.</p>
+        <p><b>Was ergab die Studie?</b><br>116 Studierende nahmen teil. Im Schnitt berichteten sie von weniger Aufschieben. Sie übten auch, Ablenkungen zu reduzieren. Wie viel die Zeitfenster allein bewirkten, bleibt offen.</p>
+        <p><b>In PlayDo</b><br>Mit festen Blöcken planst du Aufgaben in deinen Arbeitsfenstern. Zusatzzeit kannst du nach Erreichen deines Plans im Arbeitstagebuch freischalten. Schaltest du die Blöcke aus, bleiben Termine, Abschaltzeit und Schlaf geschützt. Deine Aufgaben bleiben erhalten.</p>
+        <p class="src">Höcker et al. (2012) · Engberding, Höcker &amp; Rist (2017)</p></article>
       <article id="w-cal"><h4>Termine im Kalender</h4><p>Ein realistischer Plan rechnet nur mit der Zeit, die wirklich frei ist. Liegt ein Termin in deinem Arbeitsfenster, zieht das Tool diese Zeit ab: Im Zeitstrahl rücken deine Aufgaben hinter den Termin, und „Verplant“ zeigt, was übrig bleibt. Während des Termins ist Starten gesperrt, wie außerhalb der Arbeitsfenster.</p><p>Ganztägige Termine wie eine Klausur zählen bei Fristen nicht als Arbeitstag. Trägst du sie vorher ein, pausiert deine Lernserie an diesem Tag, statt zu reißen. So bleibt der Plan ehrlich, auch wenn der Kalender voll ist.</p><p class="src">Module „Realistischer Plan“ und „Arbeitszeitrestriktion“ (Engberding et al., 2017)</p></article>
       <article id="w-streak"><h4>Lernserie und Serienschutz</h4><p>Jeder Tag mit mindestens 20 Minuten Lernzeit verlängert deine Serie. Je öfter du in derselben Situation anfängst, desto mehr wird der Start zur Gewohnheit. Gewohnheit gehört neben Antrieb und Anreiz zu den Größen, die nach Hull Verhalten erklären.</p><p>Im Alltag dauerte es in einer Studie zwischen 18 und 254 Tagen, bis ein neues Verhalten automatisch ablief. Ein einzelner verpasster Tag schadete dabei kaum. Deshalb gibt es den Serienschutz: Ein freier Tag soll nicht die ganze Serie kosten. Auch ein ganztägiger Termin, den du vorher in den Kalender einträgst, unterbricht sie nicht.</p><p>Eine Freundesserie wächst nur an Tagen, an denen ihr beide gelernt habt. Soziale Unterstützung kann eine Situation günstiger machen und die Erwartung stärken, durch eigenes Handeln ans Ziel zu kommen. Für jeden gemeinsamen Tag gibt es im Tool ein Sammelstück für die Vitrine. Je länger die Serie läuft, desto ausgefallener wird es.</p><p>Sobald dein Tag zählt, feiert das Tool kurz mit dir. Kurzfristige Folgen steuern Verhalten stärker als langfristige, deshalb soll der Erfolg der ersten Arbeitseinheit sofort sichtbar werden. Das ist eine kleine Selbstverstärkung. Dazu kommt der Serienbonus: Die erste erledigte Aufgabe des Tages bringt an Tag 1 deiner Serie 10 Taler extra, an Tag 2 schon 20, an Tag 7 279 und danach jeden Tag 1,5-mal so viel wie am Tag davor. Ab 5.000 Talern kommen jeden Tag 500 dazu.</p><p class="src">Verhalten als Funktion von Gewohnheit, Antrieb und Anreiz (Hull, nach Bak, 2019); Gewohnheitsbildung im Alltag (Lally et al., 2010); soziale Unterstützung und Handlungs-Ergebnis-Erwartung (Bak, 2019); kurzfristige Konsequenzen und Selbstverstärkung (Engberding et al., 2017)</p></article>
       <article id="w-pp"><h4>Verschieben-Bremse</h4><p>Wer verschiebt, sieht die bisherigen Aufschübe und die verbleibenden Arbeitstage und legt einen neuen konkreten Plan fest. Fühlst du dich überfordert oder unsicher, gibt es dort auch eine Übung für eine Minute.</p><p class="src">Aufwand wird über die Zeit stärker abgewertet als Belohnung; Aufschieben entsteht aus täglich wiederholten Entscheidungen (Le Bouc &amp; Pessiglione, 2022)</p></article>
@@ -427,6 +433,7 @@ details.tv summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;a
       <p>Bak, P. M. (2019). <i>Lernen, Motivation und Emotion: Allgemeine Psychologie II. Das Wichtigste, prägnant und anwendungsorientiert</i>. Springer. https://doi.org/10.1007/978-3-662-59691-3</p>
       <p>Cheever, N. A., Rosen, L. D., Carrier, L. M., &amp; Chavez, A. (2014). Out of sight is not out of mind: The impact of restricting wireless mobile device use on anxiety levels among low, moderate and high users. <i>Computers in Human Behavior, 37</i>, 290-297. https://doi.org/10.1016/j.chb.2014.05.002</p>
       <p>Deci, E. L., &amp; Ryan, R. M. (2000). The “what” and “why” of goal pursuits: Human needs and the self-determination of behavior. <i>Psychological Inquiry, 11</i>(4), 227-268. https://doi.org/10.1207/S15327965PLI1104_01</p>
+      <p>Höcker, A., Engberding, M., Haferkamp, R., &amp; Rist, F. (2012). Effectiveness of Working Time Restriction in the Treatment of Procrastination. <i>Verhaltenstherapie, 22</i>, 9–16. https://doi.org/10.1159/000334970</p>
       <p>Engberding, M., Höcker, A., &amp; Rist, F. (2017). Prokrastination: Ursachen, Auswirkungen, Behandlungsmodule. <i>Psychotherapeut, 62</i>(5), 417-421. https://doi.org/10.1007/s00278-017-0219-3</p>
       <p>Fischer, P., Asal, K., &amp; Krueger, J. I. (2013). <i>Sozialpsychologie für Bachelor: Lesen, Hören, Lernen im Web</i>. Springer. https://doi.org/10.1007/978-3-642-30272-5</p>
       <p>Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. <i>American Psychologist, 54</i>(7), 493-503. https://doi.org/10.1037/0003-066X.54.7.493</p>
@@ -5046,16 +5053,6 @@ html.gsfs:has(#ov:not([hidden]) .st-coin-info) :is(#toast,.friend-flash){visibil
 .top.home #ev.go .evb{background:#63489f;border-color:#63489f}
 .top.home #dayin .now,.top.home #dayin .nowt{background:#ef6447}
 .top.home #dayin .nowlab{background:#ab351c;color:#fff}
-.top.home:has(#bar-goal [data-act="bar-start"]) .task.next.goal-task>.acts>[data-act="start"]{display:none}
-.hnext .task.next.goal-task{background:#f5f8fb;padding:12px 16px}
-.hnext .task.next.goal-task h3{font-size:18px}
-@media(min-width:700px){
- .top.home:has(#bar-goal [data-act="bar-start"]) .task.next.goal-task:not(:has(.thq,.slbar)){
-  display:grid;grid-template-columns:1fr auto;align-items:center
- }
- .top.home .task.next.goal-task>.acts{grid-column:2;grid-row:1/3;margin:0}
- .top.home .task.next.goal-task .hmo{grid-column:1/-1}
-}
 @media(max-width:699px){
  #day-sheet form{padding:14px 16px;gap:8px}
  #day-sheet .time-toni{flex-basis:50px;height:53px}
@@ -5065,6 +5062,159 @@ html.gsfs:has(#ov:not([hidden]) .st-coin-info) :is(#toast,.friend-flash){visibil
  #day-sheet fieldset{gap:4px}
  #day-sheet form>footer{position:static;box-shadow:none;padding-top:0}
  #day-sheet header{margin:0}
+}
+/* Heute – das Raster verwendet echte Zeitgrenzen. Freie Abschnitte und kurze
+   Termine haben dieselbe Mindesthöhe, damit auch fünf Minuten antippbar sind. */
+.top.home .dstrip:not(.auf){padding:17px 20px 14px}
+.top.home .hnext{z-index:4}
+#day-grid{--dg-leaf:#10764b;--dg-mint:#e7f6ed;--dg-blue:#275b9a;text-align:left;color:var(--ink)}
+#day-grid svg,.dg-edit-row svg,.dg-reschedule svg{width:18px;height:18px;flex-shrink:0}
+#day-grid button{background:none;border:0;padding:0;cursor:pointer;color:inherit;text-align:inherit;min-height:44px}
+#day-grid :is(.dg-heading,.dg-heading span,.dg-summary,.dg-switch,.dg-times,.dg-night,.dg-add,.dg-all,.dg-alert),
+.dg-edit-row,.dg-actions,.dg-slots{display:flex;align-items:center;gap:8px}
+#day-grid .dg-heading,.dg-summary{justify-content:space-between;flex-wrap:wrap}
+#day-grid .dg-heading{margin-bottom:5px}
+#day-grid .dg-heading h2{margin:0;font-size:23px;line-height:1.15;letter-spacing:-.04em}
+#day-grid .dg-heading span{font-size:14px;font-weight:650;color:var(--dg-leaf);gap:6px}
+#day-grid .dg-switch{gap:1px;font-size:16px}
+#day-grid .dg-info{width:44px;display:grid;place-content:center;color:#506484}
+#day-grid .dg-info svg{width:21px;height:21px}
+#day-grid [role=switch]{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;font-weight:650;margin-left:auto}
+#day-grid [role=switch] i{border-radius:24px;width:46px;height:26px;padding:3px;background:#a4b2c4}
+#day-grid [role=switch] i::before{content:'';display:block;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #12284928}
+#day-grid [aria-checked=true]{color:var(--dg-leaf)}
+#day-grid [aria-checked=true] i{background:var(--dg-leaf)}
+#day-grid [aria-checked=true] i::before{transform:translateX(20px)}
+#day-grid .dg-times{width:100%;margin:1px 0 0;padding:9px 13px;border-radius:13px;font-weight:650;font-size:14px;background:var(--dg-mint);color:#105c40;min-height:44px}
+#day-grid .dg-times span{line-height:1.55}
+#day-grid .dg-times b,#day-grid #setup-times svg:last-child{margin-left:auto}
+#day-grid .dg-flex{background:#f3f6fb;color:#506484;font-weight:550}
+#day-grid .dg-summary{margin:13px 0 7px;font-size:13px;color:#516482;font-weight:600}
+#day-grid .dg-summary span:last-child{color:#10613f}
+.dg-rows{display:grid;gap:5px}
+.dg-row{display:grid;position:relative;grid-template-columns:57px minmax(0,1fr);align-items:stretch;--dg-tone:var(--dg-blue);--dg-bg:#edf4ff}
+.dg-hours{display:flex;flex-direction:column;justify-content:space-between;align-items:start;gap:4px;padding-block:5px;font-size:12px;font-variant-numeric:tabular-nums;color:#5a6f88}
+.dg-hours b{font-size:13px}
+#day-grid .dg-entry{position:relative;display:flex;gap:11px;align-items:center;padding:8px 14px;min-height:54px;border-radius:14px;background:var(--dg-bg);color:var(--dg-tone)}
+#day-grid .dg-cal .dg-entry{background:color-mix(in srgb,var(--dg-tone) 9%,white);color:#213d63}
+#day-grid .dg-cal .dg-symbol{background:var(--dg-tone);color:white}
+#day-grid .dg-cal[style] .dg-symbol{color:#17223c;background:color-mix(in srgb,var(--dg-tone) 34%,white)}
+.dg-symbol,.dg-end{display:grid;place-items:center;flex:none;width:31px;height:31px;border-radius:10px}
+.dg-symbol{background:color-mix(in srgb,var(--dg-tone) 9%,var(--dg-bg))}
+.dg-end{margin-left:auto}
+#day-grid .dg-end svg{height:16px;width:16px}
+.dg-copy{overflow-wrap:anywhere;line-height:1.2}
+.dg-copy strong,.dg-copy small,.dg-alert small{display:block}
+.dg-copy strong{font-size:16px;font-weight:700}
+.dg-copy small,.dg-alert small{font-size:13px;font-weight:550;margin-top:3px}
+.dg-task,.dg-gap{--dg-tone:#0c6140;--dg-bg:var(--dg-mint)}
+.dg-task .dg-symbol{background:var(--dg-leaf);color:white}
+.dg-task .dg-end,.dg-warn .dg-end{background:#fff}
+#day-grid .dg-gap .dg-entry{border:1px dashed #48966b;background:#f8fcf9}
+.dg-warn{--dg-tone:#9f3b1a;--dg-bg:#fff0e8}
+.dg-walk,.dg-pause{--dg-tone:#854e10;--dg-bg:#fff4df}
+.dg-done,.dg-rest{--dg-tone:#516681;--dg-bg:#f3f6fa}
+#day-grid .dg-rest .dg-entry{background:repeating-linear-gradient(-50deg,#f6f9fc 0 7px,#e6edf7 7px 8px);min-height:48px}
+#day-grid .dg-rest .dg-copy{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 9px;background:#fff;padding:5px 9px;border-radius:9px}
+.dg-rest .dg-copy strong{font-size:14px;font-weight:600}
+.dg-rest .dg-copy small{margin:0}
+.dg-rest .dg-symbol{background:#fff}
+.dg-task .dg-entry::before,.dg-gap .dg-entry::before{content:'';position:absolute;inset:5px auto 5px -9px;width:5px;border:2px solid #269561;border-radius:6px 0 0 6px;border-right:none}
+.dg-current .dg-hours b{color:#ae3f26}
+.dg-now{position:absolute;pointer-events:none;right:4px;left:45px;height:2px;background:linear-gradient(to right,#ef6447,transparent 11px,transparent calc(100% - 14px),#ef6447)}
+.dg-current .dg-entry{box-shadow:inset 0 0 0 1px #e85c3333}
+.dg-now::before{content:'';position:absolute;left:0;top:-3px;background:#e95837;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+#day-grid .dg-all,#day-grid .dg-alert{width:100%;padding:10px 12px;border-radius:13px;overflow-wrap:anywhere;font-weight:650;font-size:15px}
+#day-grid .dg-all{background:#edf4ff;color:var(--dg-blue)}
+#day-grid .dg-alert{background:#fff0e8;color:#9f3b1a}
+#day-grid .dg-night{font-size:13px;color:#53617c;margin:12px 0 0}
+.dg-empty{display:grid;gap:4px;text-align:center;padding:15px 10px;background:#f6f8fc;color:#526282;font-size:14px;border-radius:14px}
+.dg-empty strong{color:var(--ink);font-size:16px}
+.dg-add{margin:14px 0 10px}
+#day-grid .dg-add button{display:flex;flex:1;align-items:center;justify-content:center;gap:6px;background:#f1f5fb;color:#33496f;border-radius:13px;font-size:15px;font-weight:650}
+#day-grid .dg-add button:first-child{background:var(--dg-mint);color:#0c6140}
+#day-grid:not([hidden])+#dayx{border-top:1px solid var(--line);border-radius:0;padding:5px 0;min-height:48px}
+#day-grid:not([hidden])+#dayx .dsr{font-size:15px}
+#day-grid:not([hidden])+#dayx #ds-t{font-size:12px}
+#ds-action:empty{display:none}
+#day-sheet .dg-edit-row .bar-choice{flex:1}
+#day-sheet .dg-edit-row input[type=checkbox]{width:21px;height:21px;min-height:0;margin:0;padding:0;appearance:auto;accent-color:var(--pri)}
+#day-sheet :is(.dg-actions,.dg-slots){flex-wrap:wrap}
+#day-sheet .dg-actions{justify-content:space-between}
+#day-sheet .dg-slots:empty{display:none}
+#day-sheet .dg-slots button{padding:9px 12px;border:1px solid var(--line);color:#2f4768;background:#fff;border-radius:12px;font-size:14px;cursor:pointer;font-weight:600}
+#day-sheet .dg-slots [aria-pressed=true]{background:#e8f7ed;color:#106240;border-color:#22884d}
+#day-sheet :is(.dg-slots button,.link,.btn,.bar-choice),#day-sheet form :is(input[type=time],input[type=number],input[type=text],select){min-height:44px}
+#day-sheet [data-note]{overflow-wrap:anywhere}
+#day-sheet .bar-fields input{min-width:0;max-width:100%}
+#day-sheet .bar-fields{flex-wrap:wrap}
+#day-sheet .bar-fields label{flex:1 1 112px}
+#day-sheet form footer{flex-wrap:wrap}
+#day-sheet form footer .btn{padding-inline:13px;white-space:normal}
+@media(hover:hover){
+ #day-grid button:is(.dg-entry,.dg-info,.dg-times):hover,#day-grid .dg-add button:hover{box-shadow:inset 0 0 0 2px #258a5a55}
+ #day-grid .dg-info:hover{border-radius:50%}
+}
+@media(min-width:700px){
+ #day-grid .dg-copy{display:flex;gap:15px;align-items:baseline;flex-wrap:wrap}
+ #day-grid .dg-copy small{margin:0}
+ #day-grid .dg-entry{min-height:50px}
+ #day-grid .dg-heading{margin-block:2px 6px}
+}
+@media(max-width:699px){
+ .top.home .dstrip:not(.auf){padding:15px 12px 12px}
+ #day-grid .dg-heading h2{font-size:21px}
+ #day-grid .dg-heading span{font-size:13px}
+ #day-grid .dg-entry{padding:7px 9px;gap:8px}
+ .dg-row{grid-template-columns:50px minmax(0,1fr)}
+ .dg-hours,.dg-hours b{font-size:12px}
+ .dg-now{left:38px}
+ .dg-copy strong{font-size:15px}
+ .dg-copy small{font-size:12px}
+ #day-grid .dg-times{font-size:13px;padding:8px 10px;gap:6px}
+ #day-grid .dg-times b{display:none}
+ #day-grid .dg-times svg:last-child{margin-left:auto}
+ .dg-symbol,.dg-end{width:28px;height:28px}
+}
+@media(max-width:369px){
+ #day-grid .dg-switch{font-size:14px}
+ #day-grid [role=switch] span,#day-grid .dg-gap .dg-end{display:none}
+ #day-grid .dg-entry{gap:6px;padding:7px}
+ .dg-copy strong{font-size:14px}
+ .dg-symbol,.dg-end{width:24px;height:26px}
+ #day-grid .dg-night{font-size:12px}
+ #day-grid .dg-heading span{font-size:12px}
+ #day-grid .dg-summary{font-size:12px}
+ #day-grid:not([hidden])+#dayx #ds-action{display:none}
+}
+/* Die Hauptaktionen bleiben über dem Raster, der erste Schritt und die
+   bisherigen Bearbeitungsfunktionen im aufklappbaren Aufgabenteil. */
+.hnext .task.next.dg-next{padding:13px 15px 0;border-radius:20px;position:relative}
+.hnext .task.dg-next h3{font-size:20px}
+.hnext .task.dg-next>.acts{display:flex;flex-wrap:nowrap;gap:6px;align-items:stretch;margin-top:10px}
+.hnext .task.next.dg-next>.acts .btn{min-height:44px;font-size:15px;line-height:1.2;padding:7px 9px;justify-content:center;gap:6px}
+.hnext .task.next.dg-next>.acts .pri{flex:1 1 auto;border-radius:13px}
+.hnext .task.next.dg-next>.acts .btn:not(.pri){display:flex;align-items:center;background:white;border-radius:13px;color:#0c6140}
+.dg-check svg{width:21px;height:21px}
+.dg-assign{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;border:0;border-radius:12px;padding:8px 11px;background:#e7f6ed;color:#106240;font-size:14px;font-weight:650;cursor:pointer}
+.dg-assign svg{width:18px;height:18px}
+.trow:has(.dg-assign) .tti{flex-wrap:wrap;gap:4px 8px}
+.trow:has(.dg-assign) .tti span{white-space:normal}
+.dg-check,.dg-reschedule{min-width:44px;flex-shrink:0}
+.dg-next .hmo{margin:8px -15px 0;padding-inline:15px}
+.dg-next .hmo>summary{min-height:44px;font-size:14px}
+.dg-next .hmo .acts{flex-wrap:wrap;gap:7px 14px}
+.dg-next .hmo .acts .link{min-height:44px;font-size:14px}
+.dg-next .thq{margin-bottom:10px}
+@media(min-width:800px){
+ .hnext .task.next.dg-next:not(:has(.slbar)){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}
+ .hnext .task.next.dg-next:not(:has(.slbar))>.acts{grid-row:1/3;grid-column:2;margin:0;align-items:center}
+ .dg-next .hmo,.dg-next .hst{grid-column:1/-1}
+}
+@media(max-width:420px){
+ .dg-next .dg-reschedule span,.dg-assign span{display:none}
+ .hnext .task.next.dg-next>.acts .btn{font-size:14px}
+ .dg-next .dg-reschedule svg{width:20px;height:20px}
 }
 </style>
 <footer>
@@ -5122,6 +5272,8 @@ const okT = x => typeof x === 'string' && /^\d\d:\d\d/.test(x);
 function normSet(set) {
   set = set || {};
   const s = Object.assign({}, DEF, set);
+  // Alte Detailansichten einmalig im neuen Raster öffnen, danach die Wahl merken.
+  if (typeof set.flexible!=='boolean') { delete s.dayx; s.flexible=!!s.unplanned; }
   let w = Array.isArray(set.wins) ? set.wins : [];
   if (!w.length && set.win1s) w = [{s: set.win1s, e: set.win1e}, {s: set.win2s, e: set.win2e}];
   w = w.filter(x => x && okT(x.s) && okT(x.e)).slice(0, MAXWIN).map(x => ({s: x.s.slice(0, 5), e: x.e.slice(0, 5)}));
@@ -5841,12 +5993,12 @@ function duInit() {
 }
 // Fenster werden über ihre Nummer in den Einstellungen gemerkt (Arbeitsfenster 1 = Index 0)
 const winLab = i => (S.set.wins.length > 1 ? 'Arbeitsfenster ' + (i + 1) : 'deinem Arbeitsfenster');
-const winShort = (i, k) => { const w = winAt(i, k); if(!w)return "ohne festes Fenster"; return (S.set.wins.length > 1 ? 'Fenster ' + (i + 1) + ', ' : 'Fenster ') + w.s + ' bis ' + w.e; };
+const winShort = (i, k) => { const w = winAt(i, k); if(!w || w.flex)return "ohne festes Fenster"; return (S.set.wins.length > 1 ? 'Fenster ' + (i + 1) + ', ' : 'Fenster ') + w.s + ' bis ' + w.e; };
 const winChip = x => { const k = x.done ? x.doneAt : x.plan > today() ? x.plan : today(), a = atNow(x, k); return a ? 'Start um ' + a : winShort(x.win, k); };
 function winOpts(v, skipId, k) {
   const ws = wins(k), fr = {};
   dayPlan(k, skipId).forEach(p => { fr[p.w.i] = p.cap - p.used; });
-  return '<option value="">kein festes Fenster</option>' + ws.map(w => '<option value="' + w.i + '"' + (w.i === v ? ' selected' : '') + '>' + (ws.length > 1 ? 'Fenster ' + (w.i + 1) + ', ' : '') + w.s + ' bis ' + w.e + (fr[w.i] == null ? '' : fr[w.i] > 0 ? ', ' + dur(fr[w.i]) + ' frei' : ', voll') + '</option>').join('');
+  return '<option value="">kein festes Fenster</option>' + flexOption(v) + ws.map(w => '<option value="' + w.i + '"' + (w.i === v ? ' selected' : '') + '>' + (ws.length > 1 ? 'Fenster ' + (w.i + 1) + ', ' : '') + w.s + ' bis ' + w.e + (fr[w.i] == null ? '' : fr[w.i] > 0 ? ', ' + dur(fr[w.i]) + ' frei' : ', voll') + '</option>').join('');
 }
 const needTxt = id => 'Erst ' + ITEM[id].a + ' ' + (ITEM[id].i || {eingebaut: 'einbauen', gebaut: 'bauen'}[ITEM[id].v] || 'kaufen');
 const listDe = a => (a.length > 1 ? a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1] : (a[0] || ''));
@@ -16886,8 +17038,9 @@ function normTasks(o) {
   (o.tasks || []).forEach(x => {
     if (!x) return;
     if (x.dur != null) { const v = Math.round(+x.dur); if (isFinite(v) && v >= 5 && v <= 600) x.dur = v; else delete x.dur; }
-    if (x.win != null && !(Number.isInteger(x.win) && x.win >= 0 && x.win < n)) delete x.win;
+    if (x.win != null && !(Number.isInteger(x.win) && x.win >= 0 && (x.win < n || x.win===FLEX_WIN))) delete x.win;
     if (x.at !== undefined && (x.win == null || !calT(x.at))) delete x.at;
+    if (x.win===FLEX_WIN && !x.at) delete x.win;
     normSteps(x);
   });
 }
@@ -17410,7 +17563,7 @@ function wmOf(i, k) { const l = S.wm || []; for (let n = l.length - 1; n >= 0; n
 // Fenster am Tag k, ohne Angabe heute. m: der Beginn aus den Einstellungen, wenn das Fenster an diesem Tag verschoben ist
 // Ein früherer Tag kennt seine Fenster aus dem Tagesbild (v30).
 function wins(k) { k = k || today(); const z = zOf(k); if (z) return z.f.map((w, i) => (w[2] ? {s: w[0], e: w[1], i, m: w[2]} : {s: w[0], e: w[1], i})).filter(w=>!z.f[w.i][3]).sort(wSort); return S.set.wins.map((w, i) => { const m = wmOf(i, k); return m ? {s: m.t, e: m.e, i, m: w.s} : {s: w.s, e: w.e, i}; }).filter(w=>!S.winSkip?.[k]?.includes(w.i)).sort(wSort); }
-const winAt = (i, k) => wins(k).find(w => w.i === i) || null;
+const winAt = (i, k) => i===FLEX_WIN ? flexWindow() : wins(k).find(w => w.i === i) || null;
 const winLen = w => rel(tMin(w.e)) - rel(tMin(w.s));
 const winPv = (k, v) => wins(k).map(w => (w.i === v.w ? Object.assign({}, w, {s: v.s, e: v.e, m: v.s === S.set.wins[v.w].s ? undefined : S.set.wins[v.w].s}) : w)).sort(wSort);
 const wmWho = n => 'Arbeitsfenster' + (n ? ' ' + n : ''), wmNr = i => (S.set.wins.length > 1 ? i + 1 : 0);
@@ -18086,7 +18239,7 @@ function barNormalize(d) {
   d.bookings = (Array.isArray(d.bookings) ? d.bookings : []).filter(b =>
     b && typeof b.id === 'string' && valid(b.dur,5,600) && valid(b.pad,0,120) &&
     Array.isArray(b.parts) && valid(b.parts.length,1,2) &&
-    b.parts.every(p => p && valid(p.w,0,MAXWIN-1) && calT(p.at) && valid(p.m,1,600)) &&
+    b.parts.every(p => p && valid(p.w,0,FLEX_WIN) && calT(p.at) && valid(p.m,1,600)) &&
     b.parts.reduce((n,p) => n+p.m,0) <= b.dur);
   for (const b of d.bookings) {
     if (!valid(b.measured,0,1440)) b.measured=0;
@@ -18116,17 +18269,7 @@ function barReserve(booking,w,free,calendar) {
 // Nur zusammenhängende Lücken anbieten. Bereits laufende Pausen und die selbst
 // gewählte Wegzeit nach einem Termin gelten auch bei überlappenden Terminen.
 function barGaps(x,pad,earliest=0) {
-  const k = today(), now = barNow(), cal = calBlk(k), free = [];
-  const start = Math.max(earliest,now+Math.max(0,Math.ceil(brkLeft()/60)));
-  const busy = cal.map(b => [b[0],b[1]+pad]);
-  for (const p of dayPlan(k,x?.id)) {
-    for (const [a,z] of p.left) {
-      for (const [from,to] of calFree(Math.max(a,start),z,busy)) {
-        if (to-from >= 5) free.push({a:from,z:to,w:p.w});
-      }
-    }
-  }
-  return free.sort((p,q)=>p.a-q.a);
+  return gridGaps(dayPlan(today(),x?.id),pad,earliest);
 }
 function barChoices(free,minutes) {
   const options = [];
@@ -18158,6 +18301,15 @@ function barStatus(x,pl) {
   const missed = parts.length && !next;
   return {clash,missed,next,parts};
 }
+// Beide Startknöpfe beachten das Ende des aktuellen Abschnitts, auch wenn
+// die Aufgabe auf mehrere Arbeitsfenster verteilt ist.
+function startPlannedUnit(x,next) {
+  const now=barNow(), current=phase().w;
+  const end=!fixedBlocks()?workLimit():current?winEnd(current):1440;
+  const until=next?.[0]<=now?next[1]:end;
+  const limit=Math.min(until,end,calNext(1440)?.a??1440)-now;
+  if (limit>0) startUnit(x.id,limit<+S.set.unit?{m:limit}:undefined);
+}
 function barCompare(x) {
   if (!x) return '';
   const key = t => String(t).trim().toLowerCase();
@@ -18173,7 +18325,7 @@ function barCompare(x) {
 // Startuhrzeit einer Aufgabe im Arbeitsfenster (v31, 2026-12-22, zum Beispiel 09:45 im Fenster 9 bis 12), freiwillig: x.at. Ohne Uhrzeit ordnet das Tool
 // die Aufgabe wie bisher selbst ein. x.at gilt für die übliche Lage des Fensters: Ist es an einem Tag verschoben, zieht der Start mit. Liegt er
 // nach einer Änderung in den Einstellungen nicht mehr im Fenster, zählt er nicht. Alle Rechnungen in Minuten ab dem Aufstehen.
-const atShift = w => (w.m ? rel(tMin(w.s)) - rel(tMin(w.m)) : 0), winEnd = w => Math.min(rel(tMin(w.e)), rel(shutdown()));
+const atShift = w => (w.m ? rel(tMin(w.s)) - rel(tMin(w.m)) : 0), winEnd = w => w.flex ? workLimit() : Math.min(rel(tMin(w.e)), workLimit());
 // Vor ihrer Startuhrzeit erledigt: Die Zeit ist hinfällig, die Aufgabe steht wie jede erledigte vorn im Fenster.
 function atRel(x, w) { if (!calT(x.at) || (x.done && calT(x.doneT) && rel(tMin(x.doneT)) < rel(tMin(x.at)) + atShift(w))) return null; const v = rel(tMin(x.at)) + atShift(w); return v >= rel(tMin(w.s)) && v < winEnd(w) ? v : null; }
 // Uhrzeit am Tag k, leer ohne festen Start, und umgekehrt der Wert, der gespeichert wird
@@ -18181,7 +18333,10 @@ function atOf(x, k) { const w = x.win == null ? null : winAt(x.win, k), v = w &&
 // Die Uhrzeit, zu der sie im Zeitstrahl wirklich beginnt: Ist die gewünschte belegt, zählt der nächste freie Platz
 function atNow(x, k) { if (!atOf(x, k)) return ''; const p = dayPlan(k).find(q => q.w.i === x.win), it = p && p.items.find(i => i.x.id === x.id); return it && it.at != null && it.a < p.z ? hm(it.a + tMin(S.set.wake)) : ''; }
 const atStd = (t, w) => hm(rel(tMin(t)) - atShift(w) + tMin(S.set.wake));
-const winFor = (t, k) => { const r = rel(tMin(t)); return wins(k).find(w => r >= rel(tMin(w.s)) && r < winEnd(w)) || null; };
+const winFor = (t, k) => {
+  const r=rel(tMin(t));
+  return wins(k).find(w=>r>=rel(tMin(w.s)) && r<winEnd(w)) || (!fixedBlocks() && r<workLimit() ? flexWindow() : null);
+};
 function atBad(t, k) {
   if (!calT(t) || winFor(t, k)) return '';
   const l = wins(k).filter(w => winEnd(w) > rel(tMin(w.s))).map(w => w.s + ' bis ' + w.e);
@@ -18202,16 +18357,16 @@ function atSync(t) {
 function atNote(p, id, k) {
   const it = p && p.items.find(i => i.x.id === id); if (!it || it.at == null) return '';
   const wk = tMin(S.set.wake), t = hm(it.at + wk), on = v => v[0] <= it.at && v[1] > it.at, nm = x => '„' + (x.title.length > 40 ? x.title.slice(0, 39).trim() + '…' : x.title) + '“';
-  if (it.clash) return 'Die gewählte Zeit ist belegt. Wähle im Tagesziel eine andere Zeit.';
+  if (it.clash) return 'Die gewählte Zeit ist belegt. Wähle im Kalenderraster eine andere Zeit.';
   if (it.a >= p.z) return 'Ab ' + t + ' ist in diesem Fenster kein Platz mehr.';
   if (it.a > it.at) { const b = p.blk.find(v => on(v) && v[2]), o = p.items.find(i => i !== it && i.parts.some(on)); return 'Um ' + t + (b ? ' hast du ' + calQ(b[2]) : ' liegt schon ' + (o ? nm(o.x) : 'eine Aufgabe')) + '. Diese Aufgabe startet deshalb um ' + hm(it.a + wk) + '.'; }
   const n = p.items.find(i => i !== it && i.at != null && i.at >= it.at && i.at < it.z && i.a > i.at);
   return n ? nm(n.x) + ' startet dadurch erst um ' + hm(n.a + wk) + '.' : it.z > p.z ? 'Das Fenster endet um ' + hm(p.z + wk) + '. Die Aufgabe passt nicht mehr ganz hinein.' : k === today() && !it.x.done && it.a < rel(nowMin()) - 5 ? t + ' ist heute schon vorbei.' : '';
 }
 function dayPlan(k, skipId, o) {
-  const t = today(), sd = rel(shutdown()), u = Math.max(5, +S.set.unit || 20); k = k || t;
+  const t = today(), u = Math.max(5, +S.set.unit || 20); k = k || t;
   const old = k < t, mins = old ? dayMins(k) : taskMins(), run = S.timer && !old ? S.timer.id : '';
-  const xs = old ? dayTasks(k).filter(x => wins(k).some(w => w.i === x.win)) : S.tasks.filter(x => x.id !== skipId && x.win != null && S.set.wins[x.win] && (x.done ? x.doneAt === k : k === t ? x.plan <= t : x.plan === k));
+  const xs = old ? dayTasks(k).filter(x => x.win===FLEX_WIN || wins(k).some(w => w.i === x.win)) : S.tasks.filter(x => x.id !== skipId && x.win != null && (S.set.wins[x.win] || x.win===FLEX_WIN) && (x.done ? x.doneAt === k : k === t ? x.plan <= t : x.plan === k));
   if (o && o.x) xs.push(o.x);
   const booked = new Map();
   for (const x of xs) {
@@ -18221,8 +18376,8 @@ function dayPlan(k, skipId, o) {
   const ord = x => (x.done ? 0 : x.id === run ? 1 : 2);
   let bl = calBlk(k);
   if (o && o.pv) bl = bl.filter(v => v[2].id !== o.ed).concat([[o.pv[0], o.pv[1], null]]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
-  return (o && o.wv ? winPv(k, o.wv) : wins(k)).map(w => {
-    const a = rel(tMin(w.s)), z = Math.max(a, Math.min(rel(tMin(w.e)), sd));
+  const plan = (o && o.wv ? winPv(k, o.wv) : wins(k)).map(w => {
+    const a = rel(tMin(w.s)), z = Math.max(a, winEnd(w));
     const its = xs.filter(x => x.win === w.i && !booked.has(x)).sort((p, q) => ord(p) - ord(q) || (ord(p) ? rank(p) - rank(q) || q.bor - p.bor : (+p.doneTs || 0) - (+q.doneTs || 0)));
     // Termine nehmen Zeit aus dem Fenster; Aufgaben füllen die freien Stücke der Reihe nach und werden am Termin geteilt
     const fr = calFree(a, z, bl), blk = bl.filter(v => v[1] > a && v[0] < z).map(v => [Math.max(a, v[0]), Math.min(z, v[1]), v[2]]);
@@ -18255,6 +18410,7 @@ function dayPlan(k, skipId, o) {
     items.sort((p, q) => p.a - q.a);
     return {w, a, z, items, used, cap, blk, left: fp};
   });
+  return addFlexTasks(plan,xs,booked,bl,mins);
 }
 const PLUS = '<svg class="pl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>';
 // Tag im Tageskalender: heute oder mit den Pfeilen ein anderer Tag, höchstens zwei Wochen voraus und zurück bis zum ersten Eintrag
@@ -18292,7 +18448,7 @@ function laneHtml(pl, pc, sd, span, k) {
     let more = 0; const lw = ' data-lw="' + p.w.i + '"', wn0 = wmWho(wmNr(p.w.i));
     // Kopf des Fensters: gedrückt halten und ziehen, ein Klick öffnet die Uhrzeit
     if (old) { if (p.w.m) add(p.a - 0.5, '<span class="twin mvd" style="' + pos(p.a, p.z) + '" title="' + wn0 + ' war verschoben, sonst ab ' + p.w.m + '"><span class="twr" aria-hidden="true">' + WMICO + '</span></span>'); }
-    else add(p.a - 0.5, '<button type="button" class="twin' + (p.w.m ? ' mvd' : '') + '" data-act="wopen" data-w="' + p.w.i + '"' + lw + ' aria-haspopup="dialog" style="' + pos(p.a, p.z) + '" title="Gedrückt halten und ziehen, um ' + wn0 + ' zu verschieben" aria-label="' + wn0 + ', ' + p.w.s + ' bis ' + at(p.z) + (p.w.m ? ', verschoben, sonst ab ' + p.w.m : '') + '. Verschieben"><span class="twr" aria-hidden="true">' + (p.w.m ? WMICO : '') + GRIP + '</span></button>');
+    else if (!p.w.flex) add(p.a - 0.5, '<button type="button" class="twin' + (p.w.m ? ' mvd' : '') + '" data-act="wopen" data-w="' + p.w.i + '"' + lw + ' aria-haspopup="dialog" style="' + pos(p.a, p.z) + '" title="Gedrückt halten und ziehen, um ' + wn0 + ' zu verschieben" aria-label="' + wn0 + ', ' + p.w.s + ' bis ' + at(p.z) + (p.w.m ? ', verschoben, sonst ab ' + p.w.m : '') + '. Verschieben"><span class="twr" aria-hidden="true">' + (p.w.m ? WMICO : '') + GRIP + '</span></button>');
     for (const it of p.items) {
       const vis = it.parts.filter(v => v[0] < p.z), x = it.x, prev = x.id === 'neu';
       if (!vis.length) { if (!prev) more++; continue; }
@@ -18321,7 +18477,7 @@ function laneHtml(pl, pc, sd, span, k) {
   }
   // freie Stunden außerhalb der Fenster: Plus für einen Termin
   if (!dg && !old) {
-    const busy = pl.filter(p => p.z > p.a).map(p => [p.a, p.z]).concat(bl.filter(v => v[2]).map(v => [v[0], v[1]])).sort((x, y) => x[0] - y[0]);
+    const busy = pl.flatMap(p => p.w.flex ? p.items.flatMap(it=>it.parts) : [[p.a,p.z]]).concat(bl.filter(v => v[2]).map(v => [v[0], v[1]])).sort((x, y) => x[0] - y[0]);
     for (const v of calFree(0, sd, busy)) {
       const a = Math.max(v[0], Math.ceil(nr / 30) * 30); if (v[1] - a < 30) continue;
       add(a, '<button type="button" class="tgap' + (pv && pv[0] < v[1] && pv[1] > a ? ' cov' : '') + '" data-act="qgap" data-a="' + a + '" data-z="' + v[1] + '" aria-haspopup="dialog" style="' + pos(a, v[1]) + '" title="Termin eintragen" aria-label="Termin zwischen ' + at(a) + ' und ' + at(v[1]) + ' eintragen">' + PLUS + '<span class="gapg" aria-hidden="true">' + PLUS + '<b></b></span></button>');
@@ -18343,7 +18499,7 @@ function trayHtml(k, pl) {
 }
 // An früheren Tagen: was ohne Arbeitsfenster erledigt wurde, offen blieb oder verschoben wurde
 function oldTray(k) {
-  const ws = wins(k), xs = dayTasks(k).filter(x => !ws.some(w => w.i === x.win)), n = xs.length; let left = ui.trAll || n <= 4 ? n : 3; const rest = n - left;
+  const ws = wins(k), xs = dayTasks(k).filter(x => x.win!==FLEX_WIN && !ws.some(w => w.i === x.win)), n = xs.length; let left = ui.trAll || n <= 4 ? n : 3; const rest = n - left;
   const grp = (t, s) => { const l = xs.filter(x => x.st === s).slice(0, left); left -= l.length; return l.length ? '<span class="trl">' + t + '</span>' + l.map(x => '<button type="button" class="nw' + (x.done ? ' done' : '') + '" data-act="dyopen" data-o="t' + xs.indexOf(x) + '" aria-haspopup="dialog" style="--pc:' + pcol(x.proj) + '" title="' + esc(x.title) + '"><span>' + esc(x.title) + '</span></button>').join('') : ''; };
   return grp('Erledigt ohne Fenster', 1) + grp('Offen geblieben', 0) + grp('Verschoben', 2) + (rest ? '<button type="button" class="link" data-act="trall">' + rest + ' weitere</button>' : '');
 }
@@ -18356,11 +18512,11 @@ function oldInfo(k) {
   return a === n ? '<b>Alle ' + n + ' geplanten Aufgaben erledigt.</b>' : '<b>' + a + ' von ' + n + ' geplanten Aufgaben erledigt.</b>' + (b ? ' ' + b + (b === 1 ? ' blieb' : ' blieben') + ' offen.' : '') + (v ? ' ' + v + ' hast du verschoben.' : '');
 }
 function planInfo(pl, k) {
-  if (S.set.unplanned && k >= today()) return 'Du kannst ohne feste Zeiten lernen oder deinen Tag mit Toni einrichten.';
+  if (!fixedBlocks() && k >= today()) return 'Flexibler Tag. Freie Zeiten kannst du direkt im Kalenderraster belegen.';
   if (k < today()) return oldInfo(k);
-  const withW = new Set(pl.flatMap(p=>p.items.map(i=>i.x.id))).size, n = pl.length;
+  const withW = new Set(pl.flatMap(p=>p.items.map(i=>i.x.id))).size, n = pl.filter(p=>!p.w.flex).length;
   const used = pl.reduce((a, p) => a + p.used, 0), cap = pl.reduce((a, p) => a + p.cap, 0), parts = [];
-  const cn = calInfo(k, pl);
+  const cn = calInfo(k, pl.filter(p=>!p.w.flex));
   if (cn) parts.push(cn);
   if (calOff(k)) { if (withW) parts.push((withW === 1 ? '1 Aufgabe mit Fenster steht' : withW + ' Aufgaben mit Fenster stehen') + dotE(' trotzdem auf ' + dRel(k)) + ' Verschieb sie auf einen freien Tag.'); }
   else if (!withW) parts.push(dkOpen(k).length ? 'Wähl eine Aufgabe und gib ihr ein Arbeitsfenster, dann entsteht hier dein Tagesplan.' : dotE('Wähl ein Plus im Zeitstrahl und plane dort deine erste Aufgabe' + (k === today() ? '' : ' ' + qFor(k))));
@@ -18402,7 +18558,7 @@ function normZ(z) {
   if (!z || typeof z !== 'object' || !calT(z.w) || !calT(z.b) || !Array.isArray(z.f) || !Array.isArray(z.p)) return null;
   const f = z.f.slice(0, MAXWIN).filter(w => Array.isArray(w) && calT(w[0]) && calT(w[1])).map(w => w[3]===true ? [w[0],w[1],null,true] : (calT(w[2]) ? [w[0], w[1], w[2]] : [w[0], w[1]]));
   if (!f.length && !z.unplanned) return null;
-  const p = z.p.slice(0, ZMAX).filter(a => Array.isArray(a) && typeof a[0] === 'string').map(a => [a[0], Number.isInteger(a[1]) && f[a[1]] ? a[1] : -1, String(a[2] == null ? '' : a[2]).slice(0, 80), String(a[3] == null ? '' : a[3]).slice(0, 40), a[4] > 0 && a[4] <= 1440 ? Math.round(a[4]) : 0, a[5] === 1 || a[5] === 2 ? a[5] : 0].concat(calT(a[6]) ? [a[6]] : []));
+  const p = z.p.slice(0, ZMAX).filter(a => Array.isArray(a) && typeof a[0] === 'string').map(a => [a[0], Number.isInteger(a[1]) && (f[a[1]] || a[1]===FLEX_WIN) ? a[1] : -1, String(a[2] == null ? '' : a[2]).slice(0, 80), String(a[3] == null ? '' : a[3]).slice(0, 40), a[4] > 0 && a[4] <= 1440 ? Math.round(a[4]) : 0, a[5] === 1 || a[5] === 2 ? a[5] : 0].concat(calT(a[6]) ? [a[6]] : []));
   return {w: z.w, b: z.b, offAt:calT(z.offAt)?z.offAt:undefined, unplanned:z.unplanned===true, f, p};
 }
 // Tage aus dem Speicher oder aus einer Datei: nur lesbare Einträge, Uhrzeiten und Minuten geprüft
@@ -18652,7 +18808,7 @@ function dyHtml(k) {
 }
 function eveSoon() { if (S.set.unplanned) return false; const m = mode(); return (m === 'free' || m === 'pause') && rel(shutdown()) - rel(nowMin()) <= 60; }
 function extraActive() { const d = day(); return !!(d.extraUntil && nowMin() < d.extraUntil && ['morning', 'pause', 'free'].includes(mode())); }
-function canStart() { return (S.set.unplanned || mode() === 'work' || extraActive()) && !calNow(); }
+function canStart() { return (!fixedBlocks() ? barNow()<workLimit() : mode() === 'work' || extraActive()) && !calNow(); }
 
 function dlInfo(dl) {
   if (!dl) return null;
@@ -18722,6 +18878,7 @@ function renderHead() {
   else if (m === 'shutdown') { h = 'Abschaltzeit: Handy weg'; p = 'Schlafenszeit um ' + s.bed + ', in ' + until(s.bed) + '. Leg das Handy weg und notier drei Aufgaben für morgen.'; }
   else { h = 'Schlafenszeit'; p = first?'Gute Nacht. Morgen geht es um ' + first.s + ' weiter.':'Gute Nacht. Morgen ist frei.'; }
   if (s.unplanned) { h = 'Dein Tag'; p = 'Noch keine festen Zeiten. Du kannst jederzeit lernen.'; }
+  else if (!fixedBlocks() && m !== 'sleep' && m !== 'shutdown') { h='Flexibler Tag'; p='Bis '+hm(shutdown())+' Uhr kannst du freie Zeiten nutzen.'; }
   if (ex) p = 'Verdiente Zusatzzeit läuft noch ' + dur(d.extraUntil - nm) + '.';
   // Termine: was gerade läuft oder gleich beginnt
   const cb = calNowB(), dayM = ['morning', 'work', 'pause', 'free'].includes(m);
@@ -18900,7 +19057,7 @@ function barSegments(pl,goal) {
     if (z>a) layers.push({a,z,type,name,...extra});
   };
   add(0,1440,'free',s.unplanned?'Frei planbar':'Freie Zeit');
-  for (const p of pl) add(p.a,p.z,'work','Arbeitsfenster'+(pl.length>1?' '+(p.w.i+1):''),{p});
+  for (const p of pl) if (fixedBlocks() && !p.w.flex) add(p.a,p.z,'work','Arbeitsfenster'+(S.set.wins.length>1?' '+(p.w.i+1):''),{p});
   const cal = calBlk(k), pad = goal && barBooking(goal.x,k)?.pad;
   if (pad) for (const [,z] of cal) add(z,z+pad,'walk','Wegzeit');
   for (const p of pl) for (const i of p.items) {
@@ -18995,7 +19152,10 @@ function barPaint() {
     el.innerHTML=html; el.barContent=html;
     if (focus) [...el.querySelectorAll('button')].find(b=>b.dataset.act===focus.act && b.dataset.at===focus.at)?.focus({preventScroll:true});
   };
-  flat.hidden=open || focusOn();
+  const grid=g$('day-grid');
+  grid.hidden=open || focusOn();
+  if (!grid.hidden) gridPaint(grid,pl,goal);
+  flat.hidden=!open || focusOn() || dkey()!==today();
   fill(flat,flat.hidden?'':barOverview(pl,goal));
   fill(g$('bar-goal'),barGoalHtml(pl,goal));
 }
@@ -19012,11 +19172,7 @@ function barAction(b) {
       if (!goal || goal.x.done || S.timer || brkLeft()>0) return barPaint();
       const status=barStatus(goal.x,dayPlan(today()));
       if (status.clash || (barBooking(goal.x,today()) && !(status.next?.[0]<=barNow()))) return barPaint();
-      const current = phase().w;
-      const end = current ? winEnd(current) : 1440;
-      const inside = status.next?.[0]<=barNow();
-      const limit=Math.min(inside?status.next[1]:end,end,calNext(1440)?.a??1440)-barNow();
-      if (limit>0) startUnit(goal.x.id,limit<+S.set.unit?{m:limit}:undefined);
+      startPlannedUnit(goal.x,status.next);
       break;
     }
   }
@@ -19076,10 +19232,10 @@ function barDialog() {
       const key=slotKey(slots);
       chosen.set(key,slots);
       const label=slots.length===2 ? 'Aufteilen · '+slots.map(v=>dur(v.z-v.a)).join(' + ') : 'Am Stück · '+barRange(slots[0].a,slots[0].z);
-      const text=slots.length===2 ? slots.map(v=>barRange(v.a,v.z)).join(' und ') : 'Arbeitsfenster '+(slots[0].w.i+1);
+      const text=slots.length===2 ? slots.map(v=>barRange(v.a,v.z)).join(' und ') : slots[0].w.flex ? 'Flexible Zeit' : 'Arbeitsfenster '+(slots[0].w.i+1);
       option(key,label,text,false);
     }
-    option('open','Heute offenlassen',task?.win!=null?'Die Aufgabe bleibt ohne Zeit in deiner Liste.':'Du kannst später eine Zeit wählen.',!keep && !suggestions.length);
+    option('open','Heute offenlassen',task?.win!=null?'Die Aufgabe bleibt ohne Zeit in deiner Liste.':'Du kannst später eine Zeit wählen.',!keep && (S.set.unplanned || !suggestions.length));
     let note='';
     if (S.set.unplanned) note='Ohne Arbeitsfenster kannst du jederzeit außerhalb von Terminen starten.';
     else if (!valid) note='Prüfe Dauer und Wegzeit.';
@@ -19106,9 +19262,9 @@ function barDialog() {
     f.minutes.value=Math.max(5,minutes-spent);
     f.earliest.value='';
     f.pad.value=b?.pad || 0;
-    f.earliest.closest('label').hidden=f.pad.closest('label').hidden=!!S.set.unplanned;
+
     const estimates=barCompare(task);
-    g$('bar-guidance').textContent=[estimates,spent?'Heute bereits '+dur(spent)+' gemessen. Trage die verbleibende Dauer ein.':'',S.set.unplanned?'':'Die Wegzeit gilt nach jedem Termin.'].filter(Boolean).join(' ');
+    g$('bar-guidance').textContent=[estimates,spent?'Heute bereits '+dur(spent)+' gemessen. Trage die verbleibende Dauer ein.':'','Die Wegzeit gilt nach jedem Termin.'].filter(Boolean).join(' ');
     initial=timing(); err.textContent=''; preview();
   }
   form.addEventListener('input',e=>{
@@ -19181,6 +19337,301 @@ function barReview() {
     g.review=form.elements.state.value; g.next=form.elements.nextStep.value.trim();
     box.close(); save(); render(); toast('Deine Tagesbilanz ist gespeichert.');
   };
+}
+// Arbeitsfenster haben die Indizes 0…MAXWIN-1. Eine flexible Uhrzeit gehört
+// keinem dieser Fenster und bleibt auch beim Verschieben eines Fensters stehen.
+const FLEX_WIN = MAXWIN;
+const fixedBlocks = () => !S.set.unplanned && S.set.flexible !== true;
+const workLimit = () => S.set.unplanned ? 1440 : Math.min(rel(shutdown()),rel(tMin(S.set.bed)));
+const flexWindow = () => ({i:FLEX_WIN,flex:true,s:S.set.wake,e:barTime(workLimit())});
+const flexOption = v => v===FLEX_WIN || !fixedBlocks()
+  ? '<option value="'+FLEX_WIN+'"'+(v===FLEX_WIN?' selected':'')+'>Flexible Uhrzeit</option>' : '';
+const gridSort = (a,b) => a[0]-b[0] || a[1]-b[1];
+const gridParts = plan => plan.flatMap(p=>p.items.flatMap(it=>it.parts
+  .filter(([a])=>a<p.z).map(([a,z])=>[a,Math.min(p.z,z),it,p.w]))).sort(gridSort);
+
+// Erst die bestehenden Zuweisungen berechnen. Danach die absolut gebuchten
+// Zeiten prüfen, ohne die Zuordnung oder die Reihenfolge der anderen zu ändern.
+function addFlexTasks(plan,xs,booked,calendar,mins) {
+  const tasks=xs.filter(x=>x.win===FLEX_WIN);
+  if (!tasks.length) return plan;
+  const w=flexWindow(), z=workLimit(), items=[], taken=[];
+  const free=calFree(0,z,[...calendar,...gridParts(plan)].sort(gridSort));
+  for (const x of tasks) {
+    const b=booked.get(x) || {pad:0,parts:[{w:FLEX_WIN,at:x.at,m:x.dur || +S.set.unit || 20}]};
+    if (!calT(b.parts[0].at)) continue;
+    for (const slot of barReserve(b,w,free,calendar)) {
+      const {a,z:end,index,before,clash}=slot;
+      const parts=clash?[]:[[a,end]];
+      taken.push(...parts);
+      items.push({x,index,at:a,a:clash?z:a,z:clash?z:end,clash,d:end-a,parts,
+        m:Math.max(0,(mins[x.id]||0)-before-(b.measured||0))});
+    }
+  }
+  if (!items.length) return plan;
+  taken.sort(gridSort);
+  for (const p of plan) p.left=p.left.flatMap(([a,b])=>calFree(a,b,taken));
+  return plan.concat({w,a:0,z,items,cap:0,used:0,blk:calendar,left:[]});
+}
+
+// Gemeinsame Grundlage für Raster, Platzierung und das Tagesziel. Zeiten
+// relativ zum Aufstehen lassen auch Tage mit Schlafbeginn nach Mitternacht zu.
+function gridGaps(plan,pad=0,earliest=0) {
+  const start=Math.max(earliest,barNow()+Math.max(0,Math.ceil(brkLeft()/60)));
+  const busy=calBlk(today()).map(([a,z])=>[a,z+pad]).concat(gridParts(plan)).sort(gridSort);
+  const windows=fixedBlocks()?plan.filter(p=>!p.w.flex):[{a:0,z:workLimit(),w:flexWindow()}];
+  const gaps=[];
+  for (const p of [...windows].sort((a,b)=>a.a-b.a)) {
+    const from=Math.max(start,p.a,gaps.at(-1)?.z||0);
+    for (const [a,z] of calFree(from,p.z,busy)) if (z-a>=5) gaps.push({a,z,w:p.w});
+  }
+  return gaps;
+}
+
+const gridIcons={
+  info:'<circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.3"/>',
+  plus:'<path d="M5 12h14M12 5v14"/>',
+  lock:'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  move:'<path d="M5 8h15l-4-4M19 16H4l4 4"/>',
+  leaf:'<path d="M20 3C20 7 22 17 15 20 8 23 3 18 4 13S13 8 20 3ZM3 22 14 11"/>',
+  done:'<path d="m4 12 5 5L20 6"/>'
+};
+const gridIcon = key => gridIcons[key]?LI(gridIcons[key]):barIcon(key);
+const gridEnd = z => z===1440 && S.set.unplanned?'24:00':barTime(z);
+const gridRange = (a,z) => barTime(a)+'–'+gridEnd(z);
+function gridControl() {
+  const on=fixedBlocks(), ws=wins();
+  const toggle='<div class="dg-switch"><strong>Feste Zeitblöcke</strong>'+
+    '<button type="button" class="dg-info" data-act="grid-info" aria-haspopup="dialog" aria-label="Wie helfen Zeitblöcke bei Prokrastination?">'+gridIcon('info')+'</button>'+
+    '<button type="button" data-act="grid-toggle" role="switch" aria-label="Feste Zeitblöcke" aria-checked="'+on+'"><span>'+(on?'An':'Aus')+'</span><i></i></button></div>';
+  const edit=on?'<button type="button" class="dg-times" data-act="grid-times" aria-haspopup="dialog">'+gridIcon('clock')+
+    '<span>'+(ws.map(w=>w.s+'–'+w.e).join(' · ') || 'Heute keine aktiven Blöcke')+'</span><b>Ändern</b>'+gridIcon('edit')+'</button>':
+    S.set.unplanned?'<button type="button" class="dg-times" id="setup-times" data-act="times">'+gridIcon('clock')+'Mit Toni Zeiten einrichten'+gridIcon('forward')+'</button>':
+    '<div class="dg-times dg-flex">'+gridIcon('clock')+'Freie Zeiten bis '+gridEnd(workLimit())+' Uhr nutzen</div>';
+  return toggle+edit;
+}
+
+function gridRows(pl,goal) {
+  const k=today(), now=barNow(), fixed=fixedBlocks(), end=workLimit();
+  const rows=[], cal=calRel(k), all=calOn(k).filter(e=>!e.s);
+  const pad=goal && barBooking(goal.x,k)?.pad || 0;
+  const gaps=gridGaps(pl,pad);
+  const available=gaps.reduce((sum,g)=>sum+g.z-g.a,0);
+  const parts=gridParts(pl), missed=new Set();
+  const windows=pl.filter(p=>!p.w.flex);
+  const windowAt=(a,z)=>fixed && windows.find(p=>p.a<=a && z<=p.z);
+  const block=p=>p?'Block '+(p.w.i+1)+' · ':'';
+  const push=(a,z,type,title,info,icon,action='',data='',endIcon='',tone='')=>{
+    if (z>a) rows.push({a,z,type,title,info,icon,action,data,endIcon,tone});
+  };
+  for (const [a,z,e] of cal) {
+    const meal=!e.source && /^(frühstück|mittagspause|mittagessen|mensa|pause|abendessen)\b/i.test(e.t);
+    push(a,z,meal?'pause':'cal',e.t,(e.source?.name || calRepTxt(e)),meal?'free':'cal','cal','data-c="'+esc(e.id)+'"','lock',barColor(e.source?.color));
+  }
+  for (const [a,z,it] of parts) {
+    const x=it.x, p=windowAt(a,z), outside=fixed && !p && !x.done;
+    const name=it.index?barBooking(x,k)?.resume || x.title:x.title;
+    const label=x.done?'Erledigt':outside?'Außerhalb der Blöcke':block(p)+(it.index?'Fortsetzung':dur(z-a));
+    push(a,z,outside?'warn':x.done?'done':'task',name,label,x.done?'done':'edit','task','data-id="'+esc(x.id)+'"',x.done?'forward':'move');
+  }
+  for (const p of pl) for (const it of p.items) {
+    if (!it.x.done && (it.clash || it.z>p.z)) missed.add(it.x);
+  }
+  for (const x of dkOpen(k)) {
+    if (x.win==null) continue;
+    const expected=barBooking(x,k)?.parts.length || 1;
+    if (parts.filter(v=>v[2].x===x).length<expected) missed.add(x);
+  }
+  const blank=S.set.unplanned && !all.length && !rows.length && !missed.size && !(brkLeft()>0);
+  if (!blank) {
+    for (const g of gaps) push(g.a,g.z,'gap','Aufgabe einplanen',block(windowAt(g.a,g.z))+dur(g.z-g.a)+' frei','plus','slot','data-a="'+g.a+'" data-z="'+g.z+'"','forward');
+    const occupied=()=>rows.map(r=>[r.a,r.z]).sort(gridSort);
+    const pauseEnd=now+Math.max(0,Math.ceil(brkLeft()/60));
+    if (pauseEnd>now) for (const [a,z] of calFree(now,Math.min(pauseEnd,end),occupied())) push(a,z,'pause','Pause',dur(z-a),'free');
+    if (!all.length) {
+      if (pad) for (const [,to] of cal) for (const [a,z] of calFree(to,Math.min(to+pad,end),occupied())) push(a,z,'walk','Wegzeit',dur(z-a),'walk');
+      // Längere Lücken zusammenfassen. Kein leeres 24-Stunden-Raster beim Einstieg.
+      for (const [a,z] of calFree(0,end,occupied())) {
+        if (z-a<5 || z<=now) continue;
+        push(a,z,'rest','Freizeit',dur(z-a),'leaf');
+      }
+    }
+  }
+  const allDay=all.map(e=>'<button type="button" class="dg-all" data-act="grid-cal" data-c="'+esc(e.id)+'">'+gridIcon('cal')+'Ganztägig · '+esc(e.t)+'</button>').join('');
+  const alerts=[...missed].map(x=>'<button type="button" data-act="grid-task" data-id="'+esc(x.id)+'" class="dg-alert">'+gridIcon('move')+'<span>'+esc(x.title)+(x.at?' · '+esc(atOf(x,k)||x.at):'')+'<small>Passt nicht vollständig · Neu planen</small></span></button>').join('');
+  const intro=blank?'<div class="dg-empty"><strong>Noch keine Zeiten eingetragen</strong><span>Plane flexibel oder richte mit Toni feste Zeiten ein.</span></div>':'';
+  const output=rows.sort((a,b)=>a.a-b.a || a.z-b.z).map((r,i)=>gridRow(r,now,rows[i+1])).join('');
+  const evening=S.set.unplanned?'':'<div class="dg-night">'+gridIcon('sleep')+'<span>Abschalten ab '+hm(shutdown())+' · Schlaf ab '+S.set.bed+'</span></div>';
+  return {html:allDay+alerts+intro+output+evening,available,blank};
+}
+
+function gridRow(r,now,next) {
+  const current=r.a<=now && now<r.z, point=100*(now-r.a)/(r.z-r.a);
+  const elem=r.action?'button':'div', attributes=r.action?' type="button" data-act="grid-'+r.action+'" '+r.data:'';
+  const marker=current?'<i class="dg-now" style="top:'+point.toFixed(2)+'%" aria-label="Jetzt '+barTime(now)+'"></i>':'';
+  return '<div class="dg-row '+(current?'dg-current ':'')+'dg-'+r.type+'"'+(r.tone?' style="--dg-tone:'+r.tone+'"':'')+'>'+
+    '<div class="dg-hours"><b>'+barTime(r.a)+'</b>'+(next?.a===r.z?'':'<span>'+gridEnd(r.z)+'</span>')+'</div>'+
+    '<'+elem+attributes+' class="dg-entry"><span class="dg-symbol">'+gridIcon(r.icon)+'</span>'+
+    '<span class="dg-copy"><strong>'+esc(r.title)+'</strong>'+(r.info?'<small>'+esc(r.info)+'</small>':'')+'</span>'+
+    (r.endIcon?'<span class="dg-end">'+gridIcon(r.endIcon)+'</span>':'')+'</'+elem+'>'+marker+'</div>';
+}
+function gridPaint(el,pl,goal) {
+  const {html,available,blank}=gridRows(pl,goal);
+  const buttons='<div class="dg-add"><button type="button" data-act="grid-new">'+gridIcon('plus')+'Aufgabe</button>'+
+    '<button type="button" data-act="grid-event">'+gridIcon('cal')+'Termin</button></div>';
+  const content='<div class="dg-heading"><h2>Mein Tag</h2><span>'+gridIcon('clock')+'Jetzt '+hm(nowMin())+'</span></div>'+
+    gridControl()+'<div class="dg-summary"><span>'+dLabel(today())+'</span><span>'+(blank?'Frei planbar':available?dur(available)+' planbar':'Keine Zeit mehr frei')+'</span></div>'+
+    '<div class="dg-rows">'+html+'</div>'+buttons;
+  if (el.gridContent===content) return;
+  const active=el.contains(document.activeElement)?document.activeElement.dataset:null;
+  el.innerHTML=content; el.gridContent=content;
+  if (active) [...el.querySelectorAll('button')].find(b=>['act','id','c','z'].every(key=>b.dataset[key]===active[key]))?.focus({preventScroll:true});
+}
+
+function gridAction(b) {
+  const action=b.dataset.act, id=b.dataset.id || b.closest('[data-id]')?.dataset.id;
+  const task=S.tasks.find(x=>x.id===id);
+  if (action==='grid-info') {
+    ui.whyBack='#day-grid .dg-info';
+    openWhy('w-windows');
+    g$('dlg').scrollTop=0;
+    return;
+  }
+  if (action==='grid-cal') {
+    ui.qBack='#day-grid [data-act="grid-event"]';
+    return calQuick(b.dataset.c);
+  }
+  if (action==='grid-event') {
+    ui.qBack='#day-grid [data-act="grid-event"]';
+    return quickOpen({k:'t'});
+  }
+  if (action==='grid-task' && task?.done) return taskOpen(id);
+  if (S.timer) return toast('Beende zuerst die laufende Einheit.');
+  if (action==='grid-toggle') {
+    if (S.set.unplanned) return timeGuide();
+    S.set.flexible=fixedBlocks();
+    save(); render();
+    g$('day-grid').querySelector('[role=switch]').focus({preventScroll:true});
+  } else if (action==='grid-times') gridTimeSheet();
+  else if (action==='grid-slot') gridTaskSheet(null,+b.dataset.a,+b.dataset.z);
+  else if (action==='grid-new') gridTaskSheet(null);
+  else if (action==='grid-task' && task) gridTaskSheet(task);
+}
+
+// Für heute dürfen auch einzelne Fenster ausgesetzt werden. Die gespeicherten
+// Standardzeiten bleiben bestehen, ebenso die bisherige Verschiebechronik.
+function gridTimeSheet() {
+  const k=today(), state=S, ws=winStd(), paused=S.winSkip?.[k]||[];
+  const box=barSheet('Deine Zeitblöcke',
+    '<small>Wähle die Blöcke für heute. Über den Stift kannst du einen Beginn verschieben.</small>'+
+    ws.map(w=>{
+      const m=wmOf(w.i,k), start=m?.t || w.s;
+      return '<div class="dg-edit-row"><label class="bar-choice"><input type="checkbox" value="'+w.i+'"'+(paused.includes(w.i)?'':' checked')+'>'+
+        '<span>Block '+(w.i+1)+'<small>'+start+'–'+(m?.e || w.e)+' Uhr</small></span></label>'+
+        (paused.includes(w.i)?'':'<button type="button" class="btn" data-shift="'+w.i+'" aria-label="Block '+(w.i+1)+' verschieben">'+gridIcon('edit')+'</button>')+'</div>';
+    }).join('')+'<button type="button" class="link" data-settings>Zeiten für alle Tage ändern oder hinzufügen</button>',
+    'Übernehmen');
+  box.querySelector('[data-settings]').onclick=()=>{
+    box.close(); view=S.tab='set'; save(); render();
+    g$('s-wins').scrollIntoView({block:'center',behavior:rm()});
+  };
+  for (const b of box.querySelectorAll('[data-shift]')) b.onclick=()=>{
+    box.close(); ui.qBack='#day-grid .dg-times'; winOpen(+b.dataset.shift);
+  };
+  box.querySelector('form').onsubmit=e=>{
+    e.preventDefault();
+    if (k!==today() || state!==S || S.timer) return box.close();
+    const list=[...box.querySelectorAll('[type=checkbox]:not(:checked)')].map(b=>+b.value);
+    planFollow(()=>{
+      if (list.length) (S.winSkip ||= {})[k]=list;
+      else if (S.winSkip) delete S.winSkip[k];
+    });
+    box.close(); save(); render();
+    g$('day-grid').querySelector('.dg-times')?.focus({preventScroll:true});
+  };
+}
+
+// Eine vom Nutzer gewählte Zeit reservieren. Die Vorschau verändert weder
+// das Tagesziel noch die Aufgabenliste. Beim Speichern erneut prüfen.
+function gridTaskSheet(original,a,z) {
+  const k=today(), state=S, open=dkOpen(k), fromSlot=a!=null;
+  const scheduled=original?.win!=null;
+  const options=fromSlot && open.length?'<label>Aufgabe<select name="task"><option value="">Neue Aufgabe</option>'+
+    open.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join('')+'</select></label>':'';
+  const box=barSheet(scheduled?'Aufgabe verschieben':fromSlot || original?'Aufgabe einplanen':'Neue Aufgabe',
+    (fromSlot?'<small>'+gridRange(a,z)+' Uhr · '+dur(z-a)+' frei</small>':'')+options+
+    '<label data-title>Was möchtest du tun?<input name="title" maxlength="180" autocomplete="off" placeholder="z. B. Einleitung schreiben"></label>'+
+    '<div class="bar-fields"><label>Beginn<input type="time" name="start"></label>'+
+    '<label>Dauer in Min.<input type="number" inputmode="numeric" name="minutes" min="5" max="600" required></label></div>'+
+    '<small data-note></small><div class="dg-slots" aria-label="Freie Zeiten"></div>'+
+    (original?'<div class="dg-actions"><button type="button" class="link" data-more>Alle Details</button><button type="button" class="link" data-release>Aus dem Raster nehmen</button></div>':''),
+    scheduled?'Verschieben':'Einplanen');
+  const form=box.querySelector('form'), f=form.elements, error=box.querySelector('.bar-error');
+  const picker=box.querySelector('.dg-slots'), note=box.querySelector('[data-note]');
+  let x=null, spent=0, draft='', pad=0;
+  const gaps=()=>gridGaps(dayPlan(k,x?.id),pad);
+  const fresh=()=>state===S && today()===k && !S.timer && (!x || dkOpen(k).includes(x));
+  function showGaps() {
+    const m=+f.minutes.value;
+    const free=gaps().filter(g=>g.z-g.a>=m);
+    error.textContent='';
+    picker.innerHTML=free.map(g=>'<button type="button" data-at="'+barTime(g.a)+'" aria-pressed="'+(barTime(g.a)===f.start.value)+'">'+gridRange(g.a,g.z)+'</button>').join('');
+    note.textContent=(x?'„'+x.title+'“ · ':'')+(x && barBooking(x,k)?.parts.length>1?'Die beiden Teile werden zu einem Block. ':'')+
+      (free.length?'Tippe auf eine freie Zeit oder wähle den Beginn selbst.':'Keine passende Lücke. Ändere die Dauer oder die Zeitblöcke.')+
+      (!original&&!fromSlot?' Ohne Beginn bleibt die Aufgabe offen.':'');
+  }
+  function selectTask() {
+    x=original || open.find(t=>t.id===f.task?.value) || null;
+    const prior=x && barBooking(x,k);
+    const goal=barGoal();
+    pad=prior?.pad ?? (goal && barBooking(goal.x,k)?.pad) ?? 0;
+    spent=x?Math.round(dayMins(k)[x.id]||0):0;
+    f.title.closest('label').hidden=!!x;
+    f.title.required=!x;
+    f.title.value=x?'':draft;
+    f.minutes.value=x?Math.max(5,(x.dur||+S.set.unit)-spent):fromSlot?Math.min(60,z-a):+S.set.unit;
+    f.start.required=!!original || fromSlot;
+    f.start.value=fromSlot?barTime(a):x?atOf(x,k)||'':'';
+    showGaps();
+  }
+  if (f.task) f.task.onchange=selectTask;
+  f.title.oninput=()=>{draft=f.title.value;};
+  f.minutes.oninput=f.start.oninput=showGaps;
+  picker.onclick=e=>{
+    const b=e.target.closest('[data-at]'); if (!b) return;
+    f.start.value=b.dataset.at; showGaps();
+  };
+  if (original) {
+    box.querySelector('[data-release]').hidden=!scheduled;
+    box.querySelector('[data-more]').onclick=()=>{box.close(); if (fresh()) taskOpen(original.id);};
+    box.querySelector('[data-release]').onclick=()=>{
+      if (!fresh()) return box.close();
+      delete x.win; delete x.at;
+      box.close(); save(); render(); toast('Die Aufgabe bleibt in deiner Liste.');
+    };
+  }
+  form.onsubmit=e=>{
+    e.preventDefault();
+    if (!fresh()) return box.close();
+    const m=+f.minutes.value, start=f.start.value?rel(tMin(f.start.value)):null;
+    const title=f.title.value.trim();
+    if (!x && !title) {error.textContent='Gib der Aufgabe einen Namen.';f.title.focus();return;}
+    const slot=start==null?null:gaps().find(g=>g.a<=start && start+m<=g.z);
+    if (!slot && (start!=null || f.start.required)) {
+      showGaps(); error.textContent='Dieser Zeitraum ist nicht frei. Wähle eine passende Zeit.'; return;
+    }
+    const task=x || planTask({title,dur:m,plan:k});
+    if (slot) {
+      const d=day(), at=atStd(barTime(start),slot.w);
+      task.dur=Math.min(600,spent+m); task.win=slot.w.i; task.at=at;
+      d.bookings=(d.bookings||[]).filter(b=>b.id!==task.id);
+      d.bookings.push({id:task.id,dur:task.dur,pad,measured:spent,parts:[{at,w:task.win,m}]});
+    }
+    box.close(); save(); render();
+    toast(slot?'Eingeplant für '+gridRange(start,start+m)+' Uhr.':'Aufgabe ohne feste Uhrzeit gespeichert.');
+  };
+  selectTask();
 }
 // Hilfen aus der Forschung (v34, 2026-12-23): acht Ideen, die Studien dazu stehen im Bereich Wissen unter „Über die Hausarbeit hinausgehende Quellen“.
 // --- Kleine Schritte. x.steps: id, t Text, done, f 1: erster Schritt aus dem Wenn-dann-Plan (x.then), p 1: schon belohnt. x.sp: wie viele Schritte
@@ -19514,7 +19965,7 @@ function normBrk(o) { const b = o.brk; if (!b || typeof b !== 'object' || !(b.ts
 // r: was unitStop liefert. Endet das Arbeitsfenster ohnehin gleich, startet keine Pause
 function brkStart(r) {
   if (S.set.pause === false || (r.kl && r.min < 10 ? !r.rw : r.min < 10)) return 0;
-  const p = phase(), m = r.min < 10 ? 3 : brkLen(r.min), left = p.k === 'work' ? winEnd(p.w) - rel(nowMin()) : extraActive() ? day().extraUntil - nowMin() : 0;
+  const p = phase(), m = r.min < 10 ? 3 : brkLen(r.min), left = !fixedBlocks() ? workLimit()-barNow() : p.k === 'work' ? winEnd(p.w) - rel(nowMin()) : extraActive() ? day().extraUntil - nowMin() : 0;
   if (left < m + 5) return 0;
   S.brk = Object.assign({ts: Date.now(), m, id: r.id}, r.rw ? {rw: r.rw} : {});
   if (S.set.gong) tonInit();
@@ -19614,12 +20065,15 @@ function lockHtml(m, d) {
   }
   return '<div class="lock"><p>' + txt + '</p>' + side + '</div>';
 }
-function card(x, kind) {
+function card(x, kind, slot) {
   const t = today(), dl = dlInfo(x.dl), cs = canStart(), later = x.plan > t, slim = kind !== 'next';
   const boring = x.bor >= 5, run = !!(S.timer && S.timer.id === x.id), lm = taskMins()[x.id] || 0, hasW = x.win != null && !!winAt(x.win,x.plan>today()?x.plan:today());
   const wd = dl && dl.wd != null && dl.diff > 0 ? dl.wd + ' Arbeitstag' + (dl.wd === 1 ? '' : 'e') : '';
   const hm = !slim && !run && hoOn(), linked = hm && dkey()===t && barGoal()?.x===x; let hd = '';
-  let h = '<article class="task ' + (slim ? 'slim' : linked ? 'next goal-task' : 'next') + '" data-id="' + x.id + '">' + (slim ? '' : '<p class="kick">' + (run ? 'Gerade dran' : (linked ? 'Aufgabe zum Ziel' : 'Als Nächstes') + (hoOn() ? (x.dur ? ', ' + dur(x.dur) : '') + (dl && dl.cls === 'hot' ? ', <span class="hot">' + dl.cat + '</span>' : '') : '')) + '</p>') + '<h3>' + esc(x.title) + '</h3>';
+  const timing=slot?' · '+gridRange(slot.a,slot.z):x.dur?' · '+dur(x.dur):'';
+  const heading=run?'Gerade dran':(linked?'Aufgabe zum Ziel':'Dein nächster Schritt')+(hoOn()?timing+(dl?.cls==='hot'?' · <span class="hot">'+dl.cat+'</span>':''):'');
+  let h = '<article class="task ' + (slim ? 'slim' : linked ? 'next goal-task' : 'next') + (hm?' dg-next':'') + '" data-id="' + x.id + '">' + (slim ? '' : '<p class="kick">'+heading+'</p>') + '<h3>' + esc(x.title) + '</h3>';
+
   if (slim) {
     if (hoOn()) h = h.replace('<h3>', () => hoRow(x, dl, lm, later) + '<h3>').replace('class="task slim"', 'class="task slim' + (ui.tauf === x.id ? ' auf' : '') + '"');
     const mp = [];
@@ -19657,6 +20111,7 @@ function card(x, kind) {
   else if (!ask) h += '<p class="plan none">Noch kein Wenn-dann-Plan. <button type="button" class="link" data-act="edit">Jetzt festlegen</button>' + wb + '</p>';
   if (hm) { hd += h.slice(h1); h = h.slice(0, h1); }
   if (ask) h += '<div class="thq"><div class="thqh"><label for="th-' + x.id + '">Womit fängst du genau an?</label>' + whyBtn('w-anfang') + '</div><div class="stepadd"><input id="th-' + x.id + '" list="thl-' + x.id + '" maxlength="200" autocomplete="off" placeholder="z. B. Folien öffnen und Seite 1 lesen">' + thenList('thl-' + x.id) + '<button type="button" class="btn" data-act="thenset">Festlegen</button></div><p class="qhint" id="thh-' + x.id + '" aria-live="polite"></p></div>';
+  if (hm && ask) { hd=h.slice(h1)+hd; h=h.slice(0,h1); }
   const h2 = h.length;
   if (!slim && dl && dl.ms) h += '<p class="ms">Wirkt weit weg? Setz dir einen Meilenstein bis ' + dl.ms + '.</p>';
   let bor = '';
@@ -19671,10 +20126,14 @@ function card(x, kind) {
   h += '<div class="acts">';
   if (later) h += '<button type="button" class="btn" data-act="pull">Auf heute holen</button>' + menu(mi('edit', 'Bearbeiten') + mi('del', 'Löschen', 'dang'));
   else {
-    h += '<button type="button" class="btn' + (slim ? '' : ' pri') + '" data-act="start"' + (S.timer?' disabled':!cs?' aria-haspopup="dialog"':'') + '>' + (run ? 'Läuft gerade' : slim || !hoOn() ? S.set.unit + ' Min starten' : cs || S.timer ? PLAYI + S.set.unit + ' Min starten' : 'Wann kann ich starten?') + '</button>';
-    h += '<button type="button" class="btn" data-act="done">Erledigt</button>' + menu((run ? '' : mi('sl', 'Hilfe zum Loslegen')) + mi('pp', 'Verschieben') + mi('edit', 'Bearbeiten') + mi('del', 'Löschen', 'dang'));
+    h += '<button type="button" class="btn' + (slim ? '' : ' pri') + '" data-act="start"' + (S.timer?' disabled':!cs?' aria-haspopup="dialog"':'') + '>' + (run ? 'Läuft gerade' : slim || !hoOn() ? S.set.unit + ' Min starten' : cs || S.timer ? PLAYI + (hm && x.win!=null?'Jetzt starten':S.set.unit + ' Min starten') : (hm?'Startzeit prüfen':'Wann kann ich starten?')) + '</button>';
+    if (hm) {
+      h+='<button type="button" class="btn dg-reschedule" data-act="grid-task" aria-haspopup="dialog" aria-label="Zeit für '+esc(x.title)+' ändern">'+gridIcon('move')+'<span>'+(slot?'Verschieben':'Einplanen')+'</span></button>';
+      hd+='<div class="acts">'+mi('sl','Starthilfe','link')+mi('pp','Auf später verschieben','link')+mi('edit','Bearbeiten','link')+mi('del','Löschen','link dang')+'</div>';
+      h+='<button type="button" class="btn dg-check" data-act="done" aria-label="'+esc(x.title)+' erledigt" title="Erledigt">'+gridIcon('done')+'</button>';
+    } else h += '<button type="button" class="btn" data-act="done">Erledigt</button>' + menu((run ? '' : mi('sl', 'Hilfe zum Loslegen')) + mi('pp', 'Verschieben') + mi('edit', 'Bearbeiten') + mi('del', 'Löschen', 'dang'));
   }
-  h += '</div>' + (slim ? bor : '') + (hm ? '<details class="hmo" data-ui="hmo"' + (ui.hmo ? ' open' : '') + '><summary><span>Einzelheiten</span>' + CHEV + '</summary>' + hd + '</details>' : '') + '</article>';
+  h += '</div>' + (slim ? bor : '') + (hm ? '<details class="hmo" data-ui="hmo"' + (ui.hmo ? ' open' : '') + '><summary><span>'+(ask?'Erster Schritt und Details':'Einzelheiten')+'</span>' + CHEV + '</summary>' + hd + '</details>' : '') + '</article>';
   return h;
 }
 // Heute bleibt der Ausgangspunkt für die Detailansichten und das Vollbild.
@@ -19728,7 +20187,7 @@ function backToToday() {
   ui.in = ui.gs = ''; ui.arr = ui.vo = false;
   view = S.tab = 'heute'; save(); render(); homeRestore();
 }
-// --- Startseite (v41): oben das eigene Haus mit Begrüßung, darunter eine Sache mit einem großen Knopf, der Tag in einer Zeile und eine schlanke Liste.
+// Startseite: Grundstück, nächster Schritt, Kalenderraster und Aufgabenliste.
 // Der große Zeitstrahl klappt auf Tippen auf (S.set.dayx merkt es sich). Während einer Einheit stehen darunter nur Uhr und Aufgabe.
 const hoOn = () => view === 'heute';
 const dayX = () => !!(S.set.dayx || ui.dayA);
@@ -19769,15 +20228,16 @@ function hoSay() {
   const h = m === 'sleep' ? 'Gute Nacht' : nm < 660 && rel(nm) < 720 ? 'Guten Morgen' : nm < 1080 && m !== 'shutdown' ? 'Guten Tag' : 'Guten Abend';
   let p = m === 'work' ? fn(ph.w) + ' läuft noch ' + bis(ph.w.e) : m === 'morning' ? fn(ph.next) + ' beginnt in ' + bis(ph.next.s) : m === 'pause' ? 'Pause, weiter um ' + ph.next.s : m === 'free' ? (eveSoon() ? 'Abschaltzeit in ' + dur(rel(shutdown()) - rel(nm)) : !ws.length?'Heute ist frei':first?'Feierabend bis morgen '+first.s:'Morgen ist frei') : m === 'shutdown' ? 'Abschaltzeit, Schlafen um ' + S.set.bed : first?'Morgen geht es um ' + first.s + ' weiter':'Morgen ist frei';
   if (S.set.unplanned) p = 'Dein Tag ist noch frei planbar.';
+  else if (!fixedBlocks() && m !== 'sleep' && m !== 'shutdown') p = 'Flexibel planen bis '+hm(shutdown())+' Uhr';
   if (extraActive()) p = 'Zusatzzeit läuft noch ' + dur(day().extraUntil - nm); else if (cb && m !== 'shutdown' && m !== 'sleep') p = cb[2].s ? calQ(cb[2]) + ' bis ' + cb[2].e : calQ(cb[2]) + ', ganztägig';
   const set = (id, t) => { const e = g$(id); if (e.textContent !== t) e.textContent = t; };
   set('hi-d', DAYS[nd.getDay()] + ', ' + nd.getDate() + '. ' + MONTHS[nd.getMonth()] + (S.set.demo ? ', Demo-Uhr' : '')); set('hi-h', h + (S.nbName && !HO.nav.matches && !focusOn() ? ', ' + S.nbName : '')); set('hi-p', p);
 }
 function hoStrip() {
-  g$('setup-times').hidden = !S.set.unplanned || !!S.timer;
   const t = today(), d = S.days[t], pt = d ? +d.prod || 0 : 0, sum = Math.floor(prodMins(d) + (S.timer ? Math.max(0, (Date.now() - S.timer.ts) / 60000) : 0)), x = dayX(), b = g$('dayx');
   g$('dayw').hidden = !x; g$('dstrip').classList.toggle('auf', x); b.setAttribute('aria-expanded', x);
-  g$('ds-action').textContent=x?'Tagesleiste':'Details';
+  g$('grid-view-name').textContent=x?'Zum Kalenderraster':'Zeitstrahl';
+  g$('ds-action').textContent=x?'':'Details';
   g$('ds-t').innerHTML = pt ? '<b>' + hc(sum) + '</b> / ' + hc(pt) + ' Std gelernt' : sum ? '<b>' + dur(sum) + '</b> gelernt' : '';
   barPaint();
 
@@ -19803,27 +20263,34 @@ function hoRit(d) {
 // Kopfzeile einer schlanken Aufgabe: abhaken, Name, Frist oder Dauer. Tippen zeigt den Rest
 
 function hoRow(x, dl, lm, later) {
+  const assign=!later && !S.timer && (x.win==null || !winAt(x.win,today()))
+    ? '<button type="button" class="dg-assign" data-act="grid-task" aria-haspopup="dialog" aria-label="'+esc(x.title)+' einplanen">'+gridIcon('cal')+'<span>Einplanen</span></button>' : '';
   const o = ui.tauf === x.id, r = (dl && dl.cls === 'hot' ? '<em>' + dl.cat + '</em>' : '') + (later ? dLabel(x.plan) : x.dur ? (lm > 0 ? dur(lm) + ' von ' + dur(x.dur) : dur(x.dur)) : '');
-  return '<div class="trow">' + (later ? '' : '<button type="button" class="tck" data-act="done" aria-label="' + esc(x.title) + ' erledigt" title="Erledigt" style="--pc:' + pcol(projOf(x)) + '">' + CHECK + '</button>') + '<button type="button" class="tti" data-act="tauf" aria-expanded="' + o + '"><b>' + esc(x.title) + '</b><span>' + r + '</span>' + CHEV + '</button></div>';
+  return '<div class="trow">' + (later ? '' : '<button type="button" class="tck" data-act="done" aria-label="' + esc(x.title) + ' erledigt" title="Erledigt" style="--pc:' + pcol(projOf(x)) + '">' + CHECK + '</button>') + '<button type="button" class="tti" data-act="tauf" aria-expanded="' + o + '"><b>' + esc(x.title) + '</b><span>' + r + '</span>' + CHEV + '</button>'+assign+'</div>';
 }
 function hoHtml(p) { // p: die Teile aus vHeute
   g$('home-clock').innerHTML=S.timer?timerHtml():'';
   if (focusOn()) { g$('top').classList.remove('leer'); g$('hunt').innerHTML = ''; g$('hnext').innerHTML = p.karte; return ''; }
   const rows = (p.schlaf ? '<details class="hdue" data-ui="hslp"' + (ui.hslp ? ' open' : '') + '><summary><b>Wie war die letzte Nacht?</b><span>eintragen</span>' + CHEV + '</summary>' + p.schlaf + '</details>' : '') + p.scrc;
-  // Alle Aufgaben stehen gemeinsam unter dem Zeitstrahl. Die laufende Uhr bleibt oben.
-  const h=g$('hnext'); h.innerHTML=(p.eveq?ritKarte(p.d):'')+p.oben+p.karte; g$('hunt').innerHTML='';
+  // Das Abendritual und die Protokolle folgen nach den offenen Aufgaben.
+  const h=g$('hnext'); h.innerHTML=p.oben+p.karte; g$('hunt').innerHTML='';
   g$('top').classList.toggle('leer', !h.textContent.trim());
-  return (p.n?'<h2 class="sec">Danach <span class="n">'+p.n+'</span></h2>':'')+'<div class="hli">'+p.side+p.addt+'</div><div class="home-extras">'+rows+(p.start&&S.es?'<details class="first-guide"><summary class="disc">Deine ersten Schritte</summary>'+p.start+'</details>':p.start)+'</div>';
+  return (p.n?'<h2 class="sec">Weitere offene Aufgaben <span class="n">'+p.n+'</span></h2>':'')+'<div class="hli">'+p.side+p.addt+'</div><div class="home-extras">'+(p.eveq?ritKarte(p.d):'')+rows+(p.start&&S.es?'<details class="first-guide"><summary class="disc">Deine ersten Schritte</summary>'+p.start+'</details>':p.start)+'</div>';
 }
 function mehrZu() { document.querySelector('nav.tabs').classList.remove('more'); g$('mbtn').setAttribute('aria-expanded', 'false'); }
 function vHeute() {
   const t = today(), d = day(), m = mode(), cs = canStart();
-  const ph = phase(), fw = ph.k === 'work' ? ph.w.i : ph.next ? ph.next.i : -1, inW = x => (x.win === fw ? 0 : 1);
-  const pos = {}, nr = rel(nowMin()); dayPlan(t).filter(p => p.w.i === fw).forEach(p => p.items.forEach(i => { pos[i.x.id] = i.at != null && i.at <= nr ? i.at - 1440 : i.a; }));
-  const open = S.tasks.filter(x => !x.done && x.plan <= t).sort((a, b) => inW(a) - inW(b) || (inW(a) ? 0 : pos[a.id] - pos[b.id]) || rank(a) - rank(b) || b.bor - a.bor);
+  const slots=new Map(), nr=barNow();
+  for (const [a,z,it] of gridParts(dayPlan(t))) {
+    if (z>nr && !slots.has(it.x)) slots.set(it.x,{a,z});
+  }
+  const order=x=>slots.get(x)?.a ?? 1440;
+  const open=dkOpen(t).sort((a,b)=>order(a)-order(b) || rank(a)-rank(b) || b.bor-a.bor);
   const later = S.tasks.filter(x => !x.done && x.plan > t).sort((a, b) => a.plan.localeCompare(b.plan));
   const done = S.tasks.filter(x => x.done).sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || ''));
   const ni = S.timer ? Math.max(0, open.findIndex(x => x.id === S.timer.id)) : 0, rest = open.filter((x, i) => i !== ni);
+  const nextSlot=slots.get(open[ni]);
+  HO.nextEnd=nextSlot?.z;
   const eve = m === 'shutdown' || m === 'sleep', soon = eveSoon(), ho = hoOn(), abd = ho && (eve || soon) && !S.timer;
 
   let nowc = '';
@@ -19835,7 +20302,7 @@ function vHeute() {
   const side = (rest.length ? grouped(rest) : '') +
     (later.length ? '<details class="laterbox" data-ui="later"' + (ui.later ? ' open' : '') + '><summary class="disc">Später geplant (' + later.length + ')</summary>' + grouped(later) + '</details>' : '') +
     (done.length ? '<details class="donebox" data-ui="done"' + (ui.done ? ' open' : '') + '><summary class="disc">Erledigt (' + done.length + ')</summary>' + done.map(x => '<div class="drow"><s>' + esc(x.title) + '</s>' + (tlAuf(x).g ? '<span class="drt">' + COIN + '+' + tsd(tlAuf(x).g) + '<span class="vh"> Taler</span></span>' : '') + '<button type="button" class="link" data-act="undone" data-id="' + x.id + '">Wieder öffnen</button></div>').join('') + '</details>' : '');
-  const start = S.es ? esKarte() : S.tasks.length ? '' : '<section class="card start"><h2>Neu bei PlayDo?</h2><p>Die ersten Schritte findest du im kurzen Tutorial.</p><button type="button" class="link" data-act="tutneu">Tutorial ansehen</button></section>', karte = (open.length ? card(open[ni], 'next') : '<div class="card none0"><p>' + (S.tasks.length ? 'Für heute ist nichts offen.' : 'Noch steht keine Aufgabe in deinem Plan.') + '</p><p><button type="button" class="btn" data-act="qnew">Aufgabe planen</button></p></div>'), addt = (open.length && !focusOn() ? '<button type="button" class="addt" id="addt" data-act="qnew" aria-haspopup="dialog">' + PLUSI + '<span>Aufgabe planen</span></button>' : '');
+  const start = S.es ? esKarte() : S.tasks.length ? '' : '<section class="card start"><h2>Neu bei PlayDo?</h2><p>Die ersten Schritte findest du im kurzen Tutorial.</p><button type="button" class="link" data-act="tutneu">Tutorial ansehen</button></section>', karte = (open.length ? card(open[ni], 'next', nextSlot) : '<div class="card none0"><p>' + (S.tasks.length ? 'Für heute ist nichts offen.' : 'Noch steht keine Aufgabe in deinem Plan.') + '</p><p><button type="button" class="btn" data-act="qnew">Aufgabe planen</button></p></div>'), addt = (open.length && !focusOn() ? '<button type="button" class="addt" id="addt" data-act="qnew" aria-haspopup="dialog">' + PLUSI + '<span>Aufgabe planen</span></button>' : '');
   if (ho) return hoHtml({start, oben: brkHtml() + jtBar() + '<div id="fabar">' + (ui.fah = faBar()) + '</div>' + cbBar(), eveq: abd, d, schlaf: nowc && !eve && !soon ? sleepFields(null, S.set.bed, 'hs') + '<p><button type="button" class="link" data-act="sleeplater">Später</button></p>' : '', scrc, karte, n: rest.length, side, addt});
   g$('hnext').innerHTML = '';
   return start +
@@ -22060,7 +22527,7 @@ let drag = null, dragEnd = false;
 // Aufgabe für die Vorschau: die neue aus dem kleinen Fenster oder die, die gerade gezogen wird
 const qTask = () => {
   if (drag && drag.on) { const w = drag.w != null ? drag.w : drag.from; return w == null ? null : Object.assign({}, drag.x, {id: 'neu', win: w}, drag.w != null && drag.s != null ? {at: atStd(hm(drag.s + tMin(S.set.wake)), winAt(w, dkey()))} : {}); }
-  const q = ui.q; return q && q.k === 'a' && q.win != null && S.set.wins[q.win] ? {id: 'neu', title: q.t.trim() || 'Neue Aufgabe', proj: q.proj, dl: okDay(q.dl) ? q.dl : '', bor: 3, dur: q.dur || 0, win: q.win, at: calT(q.at) ? atStd(q.at, winAt(q.win, dkey())) : '', plan: dkey(), done: false} : null;
+  const q = ui.q; return q && q.k === 'a' && q.win != null && winAt(q.win,dkey()) ? {id: 'neu', title: q.t.trim() || 'Neue Aufgabe', proj: q.proj, dl: okDay(q.dl) ? q.dl : '', bor: 3, dur: q.dur || 0, win: q.win, at: calT(q.at) ? atStd(q.at, winAt(q.win, dkey())) : '', plan: dkey(), done: false} : null;
 };
 // Uhrzeiten des Termins im kleinen Fenster in Minuten ab dem Aufstehen, null solange sie nicht passen. Vor dem Aufstehen heißt: in der Nacht danach.
 function qSpan() {
@@ -22074,7 +22541,7 @@ const qDur = m => DURS.filter(d => d <= Math.min(m, 60)).pop() || 20;
 const qFor = k => (k === today() ? '' : 'für ' + dRel(k));
 const XICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const qxBtn = '<button type="button" class="qx" data-act="close" aria-label="Schließen" title="Schließen">' + XICO + '</button>';
-const qwOpts = v => '<option value="">ohne Fenster</option>' + wins(dkey()).map(w => '<option value="' + w.i + '"' + (w.i === v ? ' selected' : '') + '>' + w.s + ' bis ' + w.e + '</option>').join('');
+const qwOpts = v => '<option value="">ohne Fenster</option>' + flexOption(v) + wins(dkey()).map(w => '<option value="' + w.i + '"' + (w.i === v ? ' selected' : '') + '>' + w.s + ' bis ' + w.e + '</option>').join('');
 const qTl = o => '+' + reward({dur: +o.dur || 0, dl: okDay(o.dl) ? o.dl : ''}) + ' Taler';
 function quickHtml() {
   const q = ui.q, cal = q.k === 't', k = dkey(), ev = q.ed ? S.cal.find(e => e.id === q.ed) : null, kb = (v, t) => '<button type="button" data-act="qkind" data-k="' + v + '" aria-pressed="' + (q.k === v) + '">' + t + '</button>';
@@ -22096,7 +22563,7 @@ function quickHtml() {
     (!cal && k === today() && !winsLeft() ? '<p class="qnote">Deine Arbeitsfenster sind für heute vorbei. <button type="button" class="link" data-act="qtom">Für ' + dRel(calFreeDay(addD(k, 1))) + ' planen</button></p>' : '') +
     (ev ? '<p class="qacts qlinks">' + (ev.r ? lk('calskip', 'Nur diesmal absagen', dc + ' data-k="' + q.d + '"') : '') + lk('calgo', 'Im Kalender bearbeiten', dc) + '</p>' : '') + '</form>';
 }
-const winsLeft = () => S.set.unplanned || wins().some(w => rel(tMin(w.e)) > rel(nowMin()));
+const winsLeft = () => !fixedBlocks() ? barNow()<workLimit() : wins().some(w => rel(tMin(w.e)) > rel(nowMin()));
 // abends aus dem kleinen Fenster auf den nächsten freien Tag wechseln, die Angaben bleiben stehen
 function quickTom() {
   qRead(); setDay(calFreeDay(addD(today(), 1))); const q = ui.q, c = calCand(dkey());
@@ -22116,7 +22583,8 @@ function qHint() {
   if (q.k === 'a') {
     const p = q.win == null ? null : dayPlan(k, null, qPrev()).find(x => x.w.i === q.win);
     t = atBad(q.at, k) || atNote(p, 'neu', k);
-    if (t) ; else if (p && p.cap <= 0) t = 'Dieses Fenster ist durch einen Termin belegt.';
+    if (t) ; else if (p?.w.flex) t = 'Deine gewählte Uhrzeit bleibt beim Verschieben eines Arbeitsfensters erhalten.';
+    else if (p && p.cap <= 0) t = 'Dieses Fenster ist durch einen Termin belegt.';
     else if (p && p.used > p.cap) t = 'Das Fenster ist damit um ' + dur(p.used - p.cap) + ' überplant.';
     const tl = g$('q-tl'); if (tl) tl.textContent = qTl(q);
     // beim Tippen still, erst nach dem Verlassen des Feldes
@@ -22149,6 +22617,7 @@ function popPlace(show) {
 function qSync() { qRead(); renderHead(); qHint(); popPlace(); }
 // das erste Fenster des Tages, in dem noch etwas frei ist
 function calCand(k) {
+  if (!fixedBlocks()) return null;
   const nr = k === today() ? rel(nowMin()) : 0;
   for (const p of dayPlan(k)) { const m = p.left.reduce((n, v) => n + Math.max(0, v[1] - Math.max(v[0], nr)), 0); if (m >= 10) return {w: p.w.i, m}; }
   const nx = wins(k).find(w => rel(tMin(w.e)) > nr); return nx ? {w: nx.i, m: 20} : null;
@@ -22247,7 +22716,7 @@ function taskHtml(x) {
   const note = split && !x.done ? 'Diese Aufgabe hat zwei Teile. Änderungen an Start, Fenster oder Dauer planen sie wieder am Stück.' : it && it.at != null && !x.done && atNote(p, x.id, k) || (it && !x.done && (it.parts.length > vis.length || it.z > p.z) ? (vis.length ? 'Passt nicht mehr ganz ins Fenster.' : 'Passt nicht mehr ins Fenster.') : '');
   return '<div class="qtop"><h2 id="dlg-h">' + esc(x.title) + '</h2>' + qxBtn + '</div><div class="tqi" id="tq-m">' + (m.length ? '<p class="tqm">' + m.join('') + '</p>' : '') + (so ? '<p class="tqs"><b>' + (stN(x) ? 'Nächster Schritt:' : 'Erster Schritt:') + '</b> ' + esc(so.t) + '</p>' : '') + '</div>' +
     '<div class="tqa">' + acts + '</div><div class="tqi" id="tq-n">' + (sw || note ? '<p class="qnote' + (note ? ' hotn' : '') + '">' + esc([note, sw].filter(Boolean).join(' ')) + '</p>' : '') + '</div>' +
-    (x.done ? '' : '<div class="q3 tqf"><div class="qw"><label for="t-win">Arbeitsfenster</label><select id="t-win">' + qwOpts(S.set.wins[x.win] ? x.win : null) + '</select></div><div class="qa">' + atFld('t-at', atOf(x, k), 'tq-n') + '</div><div class="qd"><label for="t-dur">Dauer</label>' + durFld('t-dur', x.dur, true) + '</div></div>') +
+    (x.done ? '' : '<div class="q3 tqf"><div class="qw"><label for="t-win">Arbeitsfenster</label><select id="t-win">' + qwOpts(x.win) + '</select></div><div class="qa">' + atFld('t-at', atOf(x, k), 'tq-n') + '</div><div class="qd"><label for="t-dur">Dauer</label>' + durFld('t-dur', x.dur, true) + '</div></div>') +
     '<p class="qacts qlinks">' + (x.done ? '' : (run || S.timer ? '' : lk('sl', 'Hilfe zum Loslegen')) + lk('edit', 'Bearbeiten')) + lk('goto', 'In der Liste zeigen') + lk('del', 'Löschen') + '</p>';
 }
 function taskOpen(id) {
@@ -22262,7 +22731,7 @@ function taskField(t) {
     atTgl(t); if (t.validity.badInput) return;
     const k = dkey(), v = t.value.slice(0, 5), w = calT(v) ? winFor(v, k) : null, n = atBad(v, k);
     if (n) { g$('tq-n').innerHTML = '<p class="qnote hotn">' + esc(n) + '</p>'; popPlace(); return; }
-    const a = w ? atStd(v, w) : undefined; if (a !== x.at || (w && w.i !== x.win)) { if (w) { x.win = w.i; x.at = a; } else delete x.at; save(); render(); }
+    const a = w ? atStd(v, w) : undefined; if (a !== x.at || (w && w.i !== x.win)) { if (w) { x.win = w.i; x.at = a; } else {delete x.at; if (x.win===FLEX_WIN) delete x.win;} save(); render(); }
     const h = document.createElement('div'); h.innerHTML = taskHtml(x); ['tq-m', 'tq-n'].forEach(i => { g$(i).innerHTML = h.querySelector('#' + i).innerHTML; }); g$('t-win').value = x.win == null ? '' : String(x.win); popPlace(); return;
   }
   if (t.id === 't-win') { if (t.value === '') { delete x.win; delete x.at; } else { x.win = +t.value; if (!atOf(x, dkey())) delete x.at; } } else if (+t.value) x.dur = +t.value; else delete x.dur;
@@ -22316,7 +22785,7 @@ function planTask(o) {
   x.then = x.then.slice(0, 200); thenSync(x);
   if (REPN[o.rep]) x.rep = {k: o.rep, a: pl, on: pl};
   if (o.dur) x.dur = o.dur;
-  if (o.win != null && winAt(o.win,pl)) x.win = o.win;
+  if (o.win != null && winAt(o.win,pl) && (o.win!==FLEX_WIN || calT(o.at))) x.win = o.win;
   if (x.win != null && calT(o.at)) { const w = winAt(x.win, pl); x.at = atStd(o.at, w); if (atRel(x, w) == null) delete x.at; }
   S.tasks.push(x); S.lastProj = x.proj; ritNoted(pl);
   return x;
@@ -22324,7 +22793,8 @@ function planTask(o) {
 function planMsg(x) {
   const k = x.plan > today() ? x.plan : today();
   let msg = 'Aufgabe ' + (k === today() ? '' : qFor(k) + ' ') + 'geplant.';
-  if (x.win != null) { const p = dayPlan(k).find(q => q.w.i === x.win), it = p && p.items.find(i => i.x === x); msg += it && it.at != null && it.a < p.z ? ' Sie startet um ' + hm(it.a + tMin(S.set.wake)) + ' in ' + winLab(x.win) + '.' : ' Sie steht oben im Zeitstrahl in ' + winLab(x.win) + '.'; if (p && p.used > p.cap) msg += ' Das Fenster ist damit um ' + dur(p.used - p.cap) + ' überplant' + (p.cap < p.z - p.a ? ', Termine eingerechnet.' : '.'); }
+  if (x.win === FLEX_WIN) msg += atNow(x,k) ? ' Sie startet um '+atNow(x,k)+' Uhr.' : ' Prüfe die Uhrzeit im Kalenderraster.';
+  else if (x.win != null) { const p = dayPlan(k).find(q => q.w.i === x.win), it = p && p.items.find(i => i.x === x); msg += it && it.at != null && it.a < p.z ? ' Sie startet um ' + hm(it.a + tMin(S.set.wake)) + ' in ' + winLab(x.win) + '.' : ' Sie steht oben im Zeitstrahl in ' + winLab(x.win) + '.'; if (p && p.used > p.cap) msg += ' Das Fenster ist damit um ' + dur(p.used - p.cap) + ' überplant' + (p.cap < p.z - p.a ? ', Termine eingerechnet.' : '.'); }
   if (x.rep) msg += ' Sie wiederholt sich ' + repTxt(x.rep.k, x.rep.a) + '.';
   return msg;
 }
@@ -22393,6 +22863,7 @@ function bind() {
     // Aktion im kleinen Fenster unter dem Zeitstrahl: erst schließen, dann ausführen
     const wb = ui.dq && act === 'why' ? ui.qBack : '', inEv = !!b.closest('#ev');
     if ((ui.tq || ui.q || ui.dq) && b.closest('#dlg') && ['why', 'start', 'end', 'done', 'undone', 'pull', 'pp', 'edit', 'del', 'goto', 'caldel', 'calskip', 'calgo', 'sl'].includes(act)) closeDlg();
+    if(act.startsWith('grid-')){gridAction(b);return;}
     if(act.startsWith('bar-')){barAction(b);return;}
     if(act.startsWith('xt-')){xtAction(b);return;}
     if(act.startsWith('ics-')){icsAction(b);return;}
@@ -22420,6 +22891,8 @@ function bind() {
     else if(act==='start'){
       if(!S.timer&&!canStart()){
         dlg('<h2 id="dlg-h">Wann kann ich starten?</h2>'+lockHtml(mode(),d)+'<div class="dacts"><button type="button" class="btn" data-act="close">Schließen</button></div>');
+      }else if (x && b.closest('.dg-next') && x.win!=null) {
+        startPlannedUnit(x,barStatus(x,dayPlan(today())).next);
       }else startUnit(id);
     }
     else if (['hgo','hbuild','hdetails','hbalance','hcity','hcollection','hfriends'].includes(act)) homePlot(act,b);
@@ -22441,7 +22914,7 @@ function bind() {
       if (g('e-title')) x.title = g('e-title');
       x.proj = g('e-proj'); x.dl = g('e-dl'); x.bor = +document.getElementById('e-bor').value; const pk = planKey(x); planSet(x, g('e-when'), g('e-then'));
       const rk = g('e-rep'); if (!REPN[rk]) delete x.rep; else if (!x.rep) x.rep = {k: rk, a: x.plan, on: x.plan}; else x.rep.k = rk;
-      const du = +g('e-dur') || 0, wi = g('e-win'); if (du) x.dur = du; else delete x.dur; if (wi !== '' && S.set.wins[+wi]) x.win = +wi; else delete x.win; if (aw) { x.win = aw.i; x.at = atStd(at, aw); } else delete x.at;
+      const du = +g('e-dur') || 0, wi = g('e-win'); if (du) x.dur = du; else delete x.dur; if (wi !== '' && +wi!==FLEX_WIN && winAt(+wi,ui.ek)) x.win = +wi; else delete x.win; if (aw) { x.win = aw.i; x.at = atStd(at, aw); } else delete x.at;
       const pn = planNew(x, pk); closeDlg(); save(); render(); if (!pn || !wrAsk(x, 'Gespeichert.')) toast('Gespeichert.');
     }
     else if (act === 'del' && x) {
@@ -22700,7 +23173,7 @@ function bind() {
       if(ui.wq) closeDlg();
       const savedSkips=JSON.stringify(S.winSkip||{});
       const moved = [], bakW = JSON.stringify(S.wm), gone = planFollow(() => { const g = S.set.wins.splice(i, 1)[0]; wmDrop(i); for(const [k,l] of Object.entries(S.winSkip||{})) S.winSkip[k]=l.filter(j=>j!==i).map(j=>j>i?j-1:j); return g; });
-      S.tasks.forEach(x => { if (x.win == null) return; if (x.win === i) { moved.push([x,x.win,x.at]); delete x.win; delete x.at; } else if (x.win > i) { moved.push([x, x.win]); x.win--; } });
+      S.tasks.forEach(x => { if (x.win == null || x.win === FLEX_WIN) return; if (x.win === i) { moved.push([x,x.win,x.at]); delete x.win; delete x.at; } else if (x.win > i) { moved.push([x, x.win]); x.win--; } });
       save(); render();
       const nt = moved.filter(m => m[1] === i).length;
       toast('Arbeitsfenster ' + (i + 1) + ' entfernt.' + (nt ? ' ' + nt + (nt === 1 ? ' Aufgabe hat' : ' Aufgaben haben') + ' jetzt kein festes Fenster.' : ''), 'Rückgängig', () => { if (S.set.wins.length < MAXWIN) { planFollow(() => { S.set.wins.splice(i, 0, gone); S.winSkip=JSON.parse(savedSkips); S.wm = JSON.parse(bakW); normWm(S); }); moved.forEach(m => { if (S.tasks.includes(m[0])) {m[0].win=m[1];if(m[2])m[0].at=m[2];} }); save(); render(); } });
@@ -22944,7 +23417,7 @@ function apiStand() {
       if (!apiId(it.x.id)) return;
       const vis = it.parts.filter(v => v[0] < p.z);
       if (!vis.length) { if (!it.x.done) ohne.push(it.x.id); return; }
-      vis.forEach(v => e.push([v[0], {art: 'aufgabe', id: it.x.id, titel: it.x.title, von: hm(v[0] + wk), bis: hm(Math.min(p.z, v[1]) + wk), fenster: p.w.i + 1, erledigt: !!it.x.done}]));
+      vis.forEach(v => e.push([v[0], {art: 'aufgabe', id: it.x.id, titel: it.x.title, von: hm(v[0] + wk), bis: hm(Math.min(p.z, v[1]) + wk), fenster: p.w.flex ? null : p.w.i + 1, erledigt: !!it.x.done}]));
       if (!von[it.x.id]) von[it.x.id] = [hm(vis[0][0] + wk), hm(Math.min(p.z, vis[vis.length - 1][1]) + wk)];
     }));
     noWin(k).forEach(x => { if (apiId(x.id)) ohne.push(x.id); });
@@ -22956,7 +23429,7 @@ function apiStand() {
   S.tasks.forEach(x => {
     if (!apiId(x.id) || (x.done && !(x.doneAt >= alt))) return;
     const z = von[x.id] || [];
-    auf[x.id] = apiObj({titel: x.title, projekt: projOf(x), tag: x.plan, frist: okD(x.dl) ? x.dl : '', dauer: x.dur, gelernt: lm[x.id] || 0, fenster: x.win != null && winAt(x.win,x.plan>t?x.plan:t) ? x.win + 1 : '', von: z[0], bis: z[1], langeweile: x.bor, wiederholen: apiRepOf(x), erledigt: !!x.done, erledigt_am: x.done ? x.doneAt : '', erledigt_um: x.done && calT(x.doneT) ? x.doneT : '', auftrag: x.api,
+    auf[x.id] = apiObj({titel: x.title, projekt: projOf(x), tag: x.plan, frist: okD(x.dl) ? x.dl : '', dauer: x.dur, gelernt: lm[x.id] || 0, fenster: x.win != null && x.win!==FLEX_WIN && winAt(x.win,x.plan>t?x.plan:t) ? x.win + 1 : '', von: z[0], bis: z[1], langeweile: x.bor, wiederholen: apiRepOf(x), erledigt: !!x.done, erledigt_am: x.done ? x.doneAt : '', erledigt_um: x.done && calT(x.doneT) ? x.doneT : '', auftrag: x.api,
       schritte: x.steps && x.steps.length ? x.steps.map(s => ({text: s.t, erledigt: !!s.done})) : ''});
   });
   const r = S.timer && S.tasks.find(x => x.id === S.timer.id);
@@ -22979,7 +23452,7 @@ function apiNeu(o, q, staged=false) {
   if (has('langeweile') && !(Number.isInteger(o.langeweile) && o.langeweile >= 0 && o.langeweile <= 7)) return bad('„langeweile“ muss eine ganze Zahl von 0 bis 7 sein.');
   if (has('wiederholen') && !Object.prototype.hasOwnProperty.call(APIREP, o.wiederholen)) return bad('„wiederholen“ kann sein: ' + Object.keys(APIREP).join(', ') + '.');
   let win = null;
-  if (has('fenster')) { win = o.fenster - 1; if (!Number.isInteger(o.fenster) || !winAt(win,k)) return bad('„fenster“ muss eine Zahl von 1 bis ' + S.set.wins.length + ' sein.'); }
+  if (has('fenster')) { win = o.fenster - 1; if (!Number.isInteger(o.fenster) || win===FLEX_WIN || !winAt(win,k)) return bad('„fenster“ muss eine Zahl von 1 bis ' + S.set.wins.length + ' sein.'); }
   if (has('start')) {
     if (!calT(o.start)) return bad('„start“ muss eine Uhrzeit wie 09:45 sein.');
     const n = atBad(o.start, k); if (n) return bad(n);
@@ -23008,7 +23481,7 @@ function apiEdit(x,o){
   if(has('fenster')){
     delete y.at;
     if(o.fenster===null)delete y.win;
-    else if(!Number.isInteger(o.fenster)||!winAt(o.fenster-1,k))return fail('Ungültiges Arbeitsfenster.');
+    else if(!Number.isInteger(o.fenster)||o.fenster-1===FLEX_WIN||!winAt(o.fenster-1,k))return fail('Ungültiges Arbeitsfenster.');
     else y.win=o.fenster-1;
   }
   if(has('start')){
@@ -23019,7 +23492,7 @@ function apiEdit(x,o){
       y.win=w.i;y.at=atStd(o.start,w);
     }
   }
-  if(y.win!=null&&!winAt(y.win,k)){delete y.win;delete y.at;}
+  if(y.win!=null&&(!winAt(y.win,k) || y.win===FLEX_WIN&&!y.at)){delete y.win;delete y.at;}
   delete x.win;delete x.at;Object.assign(x,y);
   return {ok:true,id:x.id,text:'Aufgabe geändert.'};
 }
@@ -23423,7 +23896,7 @@ const TUTK = {
     {id: 'heim', wenn: () => view !== 'heute', z: () => tutTab('heute'), tu: tutGeh('heute'), t: () => 'Neue Taler bekommst du für erledigte Aufgaben. Tipp auf „Heute“!'},
     {id: 'plan', wenn: () => !S.tasks.length, v: () => tutSeite('heute'), z: () => tutQ('#hunt [data-act=qnew],#v-heute [data-act=qnew],#hnext [data-act=qnew]'), tu: () => { const b = TUT.e; if (b) b.click(); else { ui.qBack = '#qbtn'; quickOpen(); } }, t: () => 'Was möchtest du schaffen? Plane deine erste Aufgabe!'},
     {id: 'form', wenn: () => !S.tasks.length && !g$('ov').hidden && !!g$('qf'), form: 1, t: () => 'Schreib kurz auf, was du vorhast. Tipp dann auf „Aufgabe planen“.'},
-    {id: 'neu', wenn: () => !TUT.neu && TUT.alt, v: () => tutSeite('heute'), z: () => tutQ('#dstrip'), t: () => 'Unter „Dein Tag“ kannst du ein Ziel wählen. Tipp auf die Überschrift, um zwischen der Tagesleiste und dem großen Zeitstrahl zu wechseln.'},
+    {id: 'neu', wenn: () => !TUT.neu && TUT.alt, v: () => tutSeite('heute'), z: () => tutQ('#dstrip'), t: () => 'Unter „Mein Tag“ planst du Aufgaben in freien Zeiten. Das kleine i erklärt feste Zeitblöcke. Über „Zeitstrahl“ findest du dein Arbeitstagebuch.'},
     {id: 'start', wenn: () => S.tasks.some(x => !x.done), h: () => (TUT.neu ? 'froh' : ''), v: () => tutSeite('heute'), z: () => tutQ('#hnext [data-act=start],#v-heute [data-act=start]'), t: () => (TUT.neu ? 'Super! ' : '') + (tutQ('#hnext [data-act=start],#v-heute [data-act=start]') ? 'Hier startest du 20 Minuten.' : 'In deinem Arbeitsfenster erscheint die Aufgabe hier mit einem großen Startknopf.') + ' Bist du fertig, hakst du sie ab und bekommst Taler.'},
     {id: 'schritte', wenn: () => !!S.es, v: () => tutSeite('heute'), z: () => tutQ('.esk'), t: () => 'Das sind deine ersten Schritte. Für jeden gibt es ein paar Taler extra.'},
     {id: 'ende', h: 'froh', v: () => { tutSeite('heute'); scrollTo(0, 0); tutKonfetti(); }, k: 'Los geht’s', t: () => 'Stadt, Handy und Rückblick zeige ich dir, wenn du sie zum ersten Mal öffnest. Viel Spaß!'}
@@ -23603,7 +24076,7 @@ function timeGuide(resumeTour = false) {
     if (state !== S || !S.set.unplanned) return;
     if (apply) {
       const oldDay = today();
-      Object.assign(S.set,draft,{unplanned:false});
+      Object.assign(S.set,draft,{unplanned:false,flexible:false});
       for (const [k,d] of Object.entries(S.days)) {
         if (k >= today() && !d.first && !d.plan) d.plan = firstStart(k);
       }
@@ -25284,7 +25757,8 @@ function start(hot) {
   setInterval(() => {
     const a = document.activeElement;
     const typing = a && ((a.tagName === 'INPUT' && !['checkbox', 'radio', 'range', 'button'].includes(a.type)) || a.tagName === 'TEXTAREA');
-    if (stateKey() !== lastKey && !typing && !ind && !vg && document.getElementById('ov').hidden) render(); else renderHead();
+    const nextExpired = hoOn() && !S.timer && HO.nextEnd<=barNow();
+    if ((stateKey() !== lastKey || nextExpired) && !typing && !ind && !vg && document.getElementById('ov').hidden) render(); else renderHead();
     jtToast();
   }, 30000);
   if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => S);

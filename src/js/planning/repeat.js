@@ -51,8 +51,9 @@ function normTasks(o) {
   (o.tasks || []).forEach(x => {
     if (!x) return;
     if (x.dur != null) { const v = Math.round(+x.dur); if (isFinite(v) && v >= 5 && v <= 600) x.dur = v; else delete x.dur; }
-    if (x.win != null && !(Number.isInteger(x.win) && x.win >= 0 && x.win < n)) delete x.win;
+    if (x.win != null && !(Number.isInteger(x.win) && x.win >= 0 && (x.win < n || x.win===FLEX_WIN))) delete x.win;
     if (x.at !== undefined && (x.win == null || !calT(x.at))) delete x.at;
+    if (x.win===FLEX_WIN && !x.at) delete x.win;
     normSteps(x);
   });
 }

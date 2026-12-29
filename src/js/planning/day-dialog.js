@@ -53,10 +53,10 @@ function barDialog() {
       const key=slotKey(slots);
       chosen.set(key,slots);
       const label=slots.length===2 ? 'Aufteilen · '+slots.map(v=>dur(v.z-v.a)).join(' + ') : 'Am Stück · '+barRange(slots[0].a,slots[0].z);
-      const text=slots.length===2 ? slots.map(v=>barRange(v.a,v.z)).join(' und ') : 'Arbeitsfenster '+(slots[0].w.i+1);
+      const text=slots.length===2 ? slots.map(v=>barRange(v.a,v.z)).join(' und ') : slots[0].w.flex ? 'Flexible Zeit' : 'Arbeitsfenster '+(slots[0].w.i+1);
       option(key,label,text,false);
     }
-    option('open','Heute offenlassen',task?.win!=null?'Die Aufgabe bleibt ohne Zeit in deiner Liste.':'Du kannst später eine Zeit wählen.',!keep && !suggestions.length);
+    option('open','Heute offenlassen',task?.win!=null?'Die Aufgabe bleibt ohne Zeit in deiner Liste.':'Du kannst später eine Zeit wählen.',!keep && (S.set.unplanned || !suggestions.length));
     let note='';
     if (S.set.unplanned) note='Ohne Arbeitsfenster kannst du jederzeit außerhalb von Terminen starten.';
     else if (!valid) note='Prüfe Dauer und Wegzeit.';
@@ -83,9 +83,9 @@ function barDialog() {
     f.minutes.value=Math.max(5,minutes-spent);
     f.earliest.value='';
     f.pad.value=b?.pad || 0;
-    f.earliest.closest('label').hidden=f.pad.closest('label').hidden=!!S.set.unplanned;
+
     const estimates=barCompare(task);
-    g$('bar-guidance').textContent=[estimates,spent?'Heute bereits '+dur(spent)+' gemessen. Trage die verbleibende Dauer ein.':'',S.set.unplanned?'':'Die Wegzeit gilt nach jedem Termin.'].filter(Boolean).join(' ');
+    g$('bar-guidance').textContent=[estimates,spent?'Heute bereits '+dur(spent)+' gemessen. Trage die verbleibende Dauer ein.':'','Die Wegzeit gilt nach jedem Termin.'].filter(Boolean).join(' ');
     initial=timing(); err.textContent=''; preview();
   }
   form.addEventListener('input',e=>{

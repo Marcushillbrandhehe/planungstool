@@ -19,7 +19,7 @@ function barNormalize(d) {
   d.bookings = (Array.isArray(d.bookings) ? d.bookings : []).filter(b =>
     b && typeof b.id === 'string' && valid(b.dur,5,600) && valid(b.pad,0,120) &&
     Array.isArray(b.parts) && valid(b.parts.length,1,2) &&
-    b.parts.every(p => p && valid(p.w,0,MAXWIN-1) && calT(p.at) && valid(p.m,1,600)) &&
+    b.parts.every(p => p && valid(p.w,0,FLEX_WIN) && calT(p.at) && valid(p.m,1,600)) &&
     b.parts.reduce((n,p) => n+p.m,0) <= b.dur);
   for (const b of d.bookings) {
     if (!valid(b.measured,0,1440)) b.measured=0;
@@ -49,17 +49,7 @@ function barReserve(booking,w,free,calendar) {
 // Nur zusammenhängende Lücken anbieten. Bereits laufende Pausen und die selbst
 // gewählte Wegzeit nach einem Termin gelten auch bei überlappenden Terminen.
 function barGaps(x,pad,earliest=0) {
-  const k = today(), now = barNow(), cal = calBlk(k), free = [];
-  const start = Math.max(earliest,now+Math.max(0,Math.ceil(brkLeft()/60)));
-  const busy = cal.map(b => [b[0],b[1]+pad]);
-  for (const p of dayPlan(k,x?.id)) {
-    for (const [a,z] of p.left) {
-      for (const [from,to] of calFree(Math.max(a,start),z,busy)) {
-        if (to-from >= 5) free.push({a:from,z:to,w:p.w});
-      }
-    }
-  }
-  return free.sort((p,q)=>p.a-q.a);
+  return gridGaps(dayPlan(today(),x?.id),pad,earliest);
 }
 function barChoices(free,minutes) {
   const options = [];
@@ -90,6 +80,15 @@ function barStatus(x,pl) {
   const next = parts.find(v => v[1]>now);
   const missed = parts.length && !next;
   return {clash,missed,next,parts};
+}
+// Beide Startknöpfe beachten das Ende des aktuellen Abschnitts, auch wenn
+// die Aufgabe auf mehrere Arbeitsfenster verteilt ist.
+function startPlannedUnit(x,next) {
+  const now=barNow(), current=phase().w;
+  const end=!fixedBlocks()?workLimit():current?winEnd(current):1440;
+  const until=next?.[0]<=now?next[1]:end;
+  const limit=Math.min(until,end,calNext(1440)?.a??1440)-now;
+  if (limit>0) startUnit(x.id,limit<+S.set.unit?{m:limit}:undefined);
 }
 function barCompare(x) {
   if (!x) return '';

@@ -1,11 +1,11 @@
 // Fenster werden über ihre Nummer in den Einstellungen gemerkt (Arbeitsfenster 1 = Index 0)
 const winLab = i => (S.set.wins.length > 1 ? 'Arbeitsfenster ' + (i + 1) : 'deinem Arbeitsfenster');
-const winShort = (i, k) => { const w = winAt(i, k); if(!w)return "ohne festes Fenster"; return (S.set.wins.length > 1 ? 'Fenster ' + (i + 1) + ', ' : 'Fenster ') + w.s + ' bis ' + w.e; };
+const winShort = (i, k) => { const w = winAt(i, k); if(!w || w.flex)return "ohne festes Fenster"; return (S.set.wins.length > 1 ? 'Fenster ' + (i + 1) + ', ' : 'Fenster ') + w.s + ' bis ' + w.e; };
 const winChip = x => { const k = x.done ? x.doneAt : x.plan > today() ? x.plan : today(), a = atNow(x, k); return a ? 'Start um ' + a : winShort(x.win, k); };
 function winOpts(v, skipId, k) {
   const ws = wins(k), fr = {};
   dayPlan(k, skipId).forEach(p => { fr[p.w.i] = p.cap - p.used; });
-  return '<option value="">kein festes Fenster</option>' + ws.map(w => '<option value="' + w.i + '"' + (w.i === v ? ' selected' : '') + '>' + (ws.length > 1 ? 'Fenster ' + (w.i + 1) + ', ' : '') + w.s + ' bis ' + w.e + (fr[w.i] == null ? '' : fr[w.i] > 0 ? ', ' + dur(fr[w.i]) + ' frei' : ', voll') + '</option>').join('');
+  return '<option value="">kein festes Fenster</option>' + flexOption(v) + ws.map(w => '<option value="' + w.i + '"' + (w.i === v ? ' selected' : '') + '>' + (ws.length > 1 ? 'Fenster ' + (w.i + 1) + ', ' : '') + w.s + ' bis ' + w.e + (fr[w.i] == null ? '' : fr[w.i] > 0 ? ', ' + dur(fr[w.i]) + ' frei' : ', voll') + '</option>').join('');
 }
 const needTxt = id => 'Erst ' + ITEM[id].a + ' ' + (ITEM[id].i || {eingebaut: 'einbauen', gebaut: 'bauen'}[ITEM[id].v] || 'kaufen');
 const listDe = a => (a.length > 1 ? a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1] : (a[0] || ''));

@@ -8,7 +8,7 @@ function normBrk(o) { const b = o.brk; if (!b || typeof b !== 'object' || !(b.ts
 // r: was unitStop liefert. Endet das Arbeitsfenster ohnehin gleich, startet keine Pause
 function brkStart(r) {
   if (S.set.pause === false || (r.kl && r.min < 10 ? !r.rw : r.min < 10)) return 0;
-  const p = phase(), m = r.min < 10 ? 3 : brkLen(r.min), left = p.k === 'work' ? winEnd(p.w) - rel(nowMin()) : extraActive() ? day().extraUntil - nowMin() : 0;
+  const p = phase(), m = r.min < 10 ? 3 : brkLen(r.min), left = !fixedBlocks() ? workLimit()-barNow() : p.k === 'work' ? winEnd(p.w) - rel(nowMin()) : extraActive() ? day().extraUntil - nowMin() : 0;
   if (left < m + 5) return 0;
   S.brk = Object.assign({ts: Date.now(), m, id: r.id}, r.rw ? {rw: r.rw} : {});
   if (S.set.gong) tonInit();
@@ -108,12 +108,15 @@ function lockHtml(m, d) {
   }
   return '<div class="lock"><p>' + txt + '</p>' + side + '</div>';
 }
-function card(x, kind) {
+function card(x, kind, slot) {
   const t = today(), dl = dlInfo(x.dl), cs = canStart(), later = x.plan > t, slim = kind !== 'next';
   const boring = x.bor >= 5, run = !!(S.timer && S.timer.id === x.id), lm = taskMins()[x.id] || 0, hasW = x.win != null && !!winAt(x.win,x.plan>today()?x.plan:today());
   const wd = dl && dl.wd != null && dl.diff > 0 ? dl.wd + ' Arbeitstag' + (dl.wd === 1 ? '' : 'e') : '';
   const hm = !slim && !run && hoOn(), linked = hm && dkey()===t && barGoal()?.x===x; let hd = '';
-  let h = '<article class="task ' + (slim ? 'slim' : linked ? 'next goal-task' : 'next') + '" data-id="' + x.id + '">' + (slim ? '' : '<p class="kick">' + (run ? 'Gerade dran' : (linked ? 'Aufgabe zum Ziel' : 'Als Nächstes') + (hoOn() ? (x.dur ? ', ' + dur(x.dur) : '') + (dl && dl.cls === 'hot' ? ', <span class="hot">' + dl.cat + '</span>' : '') : '')) + '</p>') + '<h3>' + esc(x.title) + '</h3>';
+  const timing=slot?' · '+gridRange(slot.a,slot.z):x.dur?' · '+dur(x.dur):'';
+  const heading=run?'Gerade dran':(linked?'Aufgabe zum Ziel':'Dein nächster Schritt')+(hoOn()?timing+(dl?.cls==='hot'?' · <span class="hot">'+dl.cat+'</span>':''):'');
+  let h = '<article class="task ' + (slim ? 'slim' : linked ? 'next goal-task' : 'next') + (hm?' dg-next':'') + '" data-id="' + x.id + '">' + (slim ? '' : '<p class="kick">'+heading+'</p>') + '<h3>' + esc(x.title) + '</h3>';
+
   if (slim) {
     if (hoOn()) h = h.replace('<h3>', () => hoRow(x, dl, lm, later) + '<h3>').replace('class="task slim"', 'class="task slim' + (ui.tauf === x.id ? ' auf' : '') + '"');
     const mp = [];
@@ -151,6 +154,7 @@ function card(x, kind) {
   else if (!ask) h += '<p class="plan none">Noch kein Wenn-dann-Plan. <button type="button" class="link" data-act="edit">Jetzt festlegen</button>' + wb + '</p>';
   if (hm) { hd += h.slice(h1); h = h.slice(0, h1); }
   if (ask) h += '<div class="thq"><div class="thqh"><label for="th-' + x.id + '">Womit fängst du genau an?</label>' + whyBtn('w-anfang') + '</div><div class="stepadd"><input id="th-' + x.id + '" list="thl-' + x.id + '" maxlength="200" autocomplete="off" placeholder="z. B. Folien öffnen und Seite 1 lesen">' + thenList('thl-' + x.id) + '<button type="button" class="btn" data-act="thenset">Festlegen</button></div><p class="qhint" id="thh-' + x.id + '" aria-live="polite"></p></div>';
+  if (hm && ask) { hd=h.slice(h1)+hd; h=h.slice(0,h1); }
   const h2 = h.length;
   if (!slim && dl && dl.ms) h += '<p class="ms">Wirkt weit weg? Setz dir einen Meilenstein bis ' + dl.ms + '.</p>';
   let bor = '';
@@ -165,9 +169,13 @@ function card(x, kind) {
   h += '<div class="acts">';
   if (later) h += '<button type="button" class="btn" data-act="pull">Auf heute holen</button>' + menu(mi('edit', 'Bearbeiten') + mi('del', 'Löschen', 'dang'));
   else {
-    h += '<button type="button" class="btn' + (slim ? '' : ' pri') + '" data-act="start"' + (S.timer?' disabled':!cs?' aria-haspopup="dialog"':'') + '>' + (run ? 'Läuft gerade' : slim || !hoOn() ? S.set.unit + ' Min starten' : cs || S.timer ? PLAYI + S.set.unit + ' Min starten' : 'Wann kann ich starten?') + '</button>';
-    h += '<button type="button" class="btn" data-act="done">Erledigt</button>' + menu((run ? '' : mi('sl', 'Hilfe zum Loslegen')) + mi('pp', 'Verschieben') + mi('edit', 'Bearbeiten') + mi('del', 'Löschen', 'dang'));
+    h += '<button type="button" class="btn' + (slim ? '' : ' pri') + '" data-act="start"' + (S.timer?' disabled':!cs?' aria-haspopup="dialog"':'') + '>' + (run ? 'Läuft gerade' : slim || !hoOn() ? S.set.unit + ' Min starten' : cs || S.timer ? PLAYI + (hm && x.win!=null?'Jetzt starten':S.set.unit + ' Min starten') : (hm?'Startzeit prüfen':'Wann kann ich starten?')) + '</button>';
+    if (hm) {
+      h+='<button type="button" class="btn dg-reschedule" data-act="grid-task" aria-haspopup="dialog" aria-label="Zeit für '+esc(x.title)+' ändern">'+gridIcon('move')+'<span>'+(slot?'Verschieben':'Einplanen')+'</span></button>';
+      hd+='<div class="acts">'+mi('sl','Starthilfe','link')+mi('pp','Auf später verschieben','link')+mi('edit','Bearbeiten','link')+mi('del','Löschen','link dang')+'</div>';
+      h+='<button type="button" class="btn dg-check" data-act="done" aria-label="'+esc(x.title)+' erledigt" title="Erledigt">'+gridIcon('done')+'</button>';
+    } else h += '<button type="button" class="btn" data-act="done">Erledigt</button>' + menu((run ? '' : mi('sl', 'Hilfe zum Loslegen')) + mi('pp', 'Verschieben') + mi('edit', 'Bearbeiten') + mi('del', 'Löschen', 'dang'));
   }
-  h += '</div>' + (slim ? bor : '') + (hm ? '<details class="hmo" data-ui="hmo"' + (ui.hmo ? ' open' : '') + '><summary><span>Einzelheiten</span>' + CHEV + '</summary>' + hd + '</details>' : '') + '</article>';
+  h += '</div>' + (slim ? bor : '') + (hm ? '<details class="hmo" data-ui="hmo"' + (ui.hmo ? ' open' : '') + '><summary><span>'+(ask?'Erster Schritt und Details':'Einzelheiten')+'</span>' + CHEV + '</summary>' + hd + '</details>' : '') + '</article>';
   return h;
 }

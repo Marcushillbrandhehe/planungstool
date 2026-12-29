@@ -21,7 +21,7 @@ function barSegments(pl,goal) {
     if (z>a) layers.push({a,z,type,name,...extra});
   };
   add(0,1440,'free',s.unplanned?'Frei planbar':'Freie Zeit');
-  for (const p of pl) add(p.a,p.z,'work','Arbeitsfenster'+(pl.length>1?' '+(p.w.i+1):''),{p});
+  for (const p of pl) if (fixedBlocks() && !p.w.flex) add(p.a,p.z,'work','Arbeitsfenster'+(S.set.wins.length>1?' '+(p.w.i+1):''),{p});
   const cal = calBlk(k), pad = goal && barBooking(goal.x,k)?.pad;
   if (pad) for (const [,z] of cal) add(z,z+pad,'walk','Wegzeit');
   for (const p of pl) for (const i of p.items) {
@@ -116,7 +116,10 @@ function barPaint() {
     el.innerHTML=html; el.barContent=html;
     if (focus) [...el.querySelectorAll('button')].find(b=>b.dataset.act===focus.act && b.dataset.at===focus.at)?.focus({preventScroll:true});
   };
-  flat.hidden=open || focusOn();
+  const grid=g$('day-grid');
+  grid.hidden=open || focusOn();
+  if (!grid.hidden) gridPaint(grid,pl,goal);
+  flat.hidden=!open || focusOn() || dkey()!==today();
   fill(flat,flat.hidden?'':barOverview(pl,goal));
   fill(g$('bar-goal'),barGoalHtml(pl,goal));
 }
@@ -133,11 +136,7 @@ function barAction(b) {
       if (!goal || goal.x.done || S.timer || brkLeft()>0) return barPaint();
       const status=barStatus(goal.x,dayPlan(today()));
       if (status.clash || (barBooking(goal.x,today()) && !(status.next?.[0]<=barNow()))) return barPaint();
-      const current = phase().w;
-      const end = current ? winEnd(current) : 1440;
-      const inside = status.next?.[0]<=barNow();
-      const limit=Math.min(inside?status.next[1]:end,end,calNext(1440)?.a??1440)-barNow();
-      if (limit>0) startUnit(goal.x.id,limit<+S.set.unit?{m:limit}:undefined);
+      startPlannedUnit(goal.x,status.next);
       break;
     }
   }

@@ -39,7 +39,7 @@ function timeGuide(resumeTour = false) {
     if (state !== S || !S.set.unplanned) return;
     if (apply) {
       const oldDay = today();
-      Object.assign(S.set,draft,{unplanned:false});
+      Object.assign(S.set,draft,{unplanned:false,flexible:false});
       for (const [k,d] of Object.entries(S.days)) {
         if (k >= today() && !d.first && !d.plan) d.plan = firstStart(k);
       }

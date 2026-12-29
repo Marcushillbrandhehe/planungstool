@@ -15,16 +15,18 @@
     </div>
     <button type="button" class="home-build" data-act="hdetails" title="Grundstück, Chronik und Talerverlauf"><span id="home-progress-title">Baufortschritt</span><progress id="home-progress" aria-labelledby="home-progress-title"></progress><b id="home-parts"></b><span class="home-detail-label">Details</span><span aria-hidden="true">›</span></button>
     <div id="home-clock"></div>
+    <div class="hnext" id="hnext"></div>
     <section class="dstrip" id="dstrip" aria-label="Dein Tag">
+      <div id="day-grid"></div>
       <button type="button" id="dayx" data-act="dayx" aria-controls="dayw">
-        <span class="dsr"><svg class="bar-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>Dein Tag</b>
+        <span class="dsr"><svg class="bar-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b id="grid-view-name">Zeitstrahl</b>
           <span id="ds-t"></span><em id="ds-action">Details</em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </span>
       </button>
       <div id="bar-overview"></div>
       <div id="bar-goal"></div>
     </section>
-    <button id="setup-times" class="btn" type="button" data-act="times" hidden>Mit Toni Zeiten einrichten</button>
+
     <div id="dayw">
     <div class="statrow">
       <div class="status" aria-live="polite">
@@ -61,7 +63,6 @@
     <div id="win-restore"></div>
     <div class="legend" id="legend" hidden><span data-k="work"><i style="background:var(--work)"></i>Arbeitsfenster</span><span data-k="gap"><i style="background:var(--free);box-shadow:inset 0 0 0 1px var(--field)"></i>Freie Zeit</span><span data-k="eve"><i style="background:var(--eve)"></i>Abschaltzeit, Handy weg</span><span data-k="sleep"><i style="background:var(--sleep)"></i>Schlaf</span><span data-k="cal"><i style="background:#c7d7f8;box-shadow:inset 0 0 0 2px var(--sky)"></i>Termin</span></div>
     </div>
-    <div class="hnext" id="hnext"></div>
     <div class="hunt" id="hunt"></div>
   </div>
 </header>

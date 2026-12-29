@@ -2,7 +2,7 @@ let drag = null, dragEnd = false;
 // Aufgabe für die Vorschau: die neue aus dem kleinen Fenster oder die, die gerade gezogen wird
 const qTask = () => {
   if (drag && drag.on) { const w = drag.w != null ? drag.w : drag.from; return w == null ? null : Object.assign({}, drag.x, {id: 'neu', win: w}, drag.w != null && drag.s != null ? {at: atStd(hm(drag.s + tMin(S.set.wake)), winAt(w, dkey()))} : {}); }
-  const q = ui.q; return q && q.k === 'a' && q.win != null && S.set.wins[q.win] ? {id: 'neu', title: q.t.trim() || 'Neue Aufgabe', proj: q.proj, dl: okDay(q.dl) ? q.dl : '', bor: 3, dur: q.dur || 0, win: q.win, at: calT(q.at) ? atStd(q.at, winAt(q.win, dkey())) : '', plan: dkey(), done: false} : null;
+  const q = ui.q; return q && q.k === 'a' && q.win != null && winAt(q.win,dkey()) ? {id: 'neu', title: q.t.trim() || 'Neue Aufgabe', proj: q.proj, dl: okDay(q.dl) ? q.dl : '', bor: 3, dur: q.dur || 0, win: q.win, at: calT(q.at) ? atStd(q.at, winAt(q.win, dkey())) : '', plan: dkey(), done: false} : null;
 };
 // Uhrzeiten des Termins im kleinen Fenster in Minuten ab dem Aufstehen, null solange sie nicht passen. Vor dem Aufstehen heißt: in der Nacht danach.
 function qSpan() {
@@ -16,7 +16,7 @@ const qDur = m => DURS.filter(d => d <= Math.min(m, 60)).pop() || 20;
 const qFor = k => (k === today() ? '' : 'für ' + dRel(k));
 const XICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const qxBtn = '<button type="button" class="qx" data-act="close" aria-label="Schließen" title="Schließen">' + XICO + '</button>';
-const qwOpts = v => '<option value="">ohne Fenster</option>' + wins(dkey()).map(w => '<option value="' + w.i + '"' + (w.i === v ? ' selected' : '') + '>' + w.s + ' bis ' + w.e + '</option>').join('');
+const qwOpts = v => '<option value="">ohne Fenster</option>' + flexOption(v) + wins(dkey()).map(w => '<option value="' + w.i + '"' + (w.i === v ? ' selected' : '') + '>' + w.s + ' bis ' + w.e + '</option>').join('');
 const qTl = o => '+' + reward({dur: +o.dur || 0, dl: okDay(o.dl) ? o.dl : ''}) + ' Taler';
 function quickHtml() {
   const q = ui.q, cal = q.k === 't', k = dkey(), ev = q.ed ? S.cal.find(e => e.id === q.ed) : null, kb = (v, t) => '<button type="button" data-act="qkind" data-k="' + v + '" aria-pressed="' + (q.k === v) + '">' + t + '</button>';
@@ -38,7 +38,7 @@ function quickHtml() {
     (!cal && k === today() && !winsLeft() ? '<p class="qnote">Deine Arbeitsfenster sind für heute vorbei. <button type="button" class="link" data-act="qtom">Für ' + dRel(calFreeDay(addD(k, 1))) + ' planen</button></p>' : '') +
     (ev ? '<p class="qacts qlinks">' + (ev.r ? lk('calskip', 'Nur diesmal absagen', dc + ' data-k="' + q.d + '"') : '') + lk('calgo', 'Im Kalender bearbeiten', dc) + '</p>' : '') + '</form>';
 }
-const winsLeft = () => S.set.unplanned || wins().some(w => rel(tMin(w.e)) > rel(nowMin()));
+const winsLeft = () => !fixedBlocks() ? barNow()<workLimit() : wins().some(w => rel(tMin(w.e)) > rel(nowMin()));
 // abends aus dem kleinen Fenster auf den nächsten freien Tag wechseln, die Angaben bleiben stehen
 function quickTom() {
   qRead(); setDay(calFreeDay(addD(today(), 1))); const q = ui.q, c = calCand(dkey());
@@ -58,7 +58,8 @@ function qHint() {
   if (q.k === 'a') {
     const p = q.win == null ? null : dayPlan(k, null, qPrev()).find(x => x.w.i === q.win);
     t = atBad(q.at, k) || atNote(p, 'neu', k);
-    if (t) ; else if (p && p.cap <= 0) t = 'Dieses Fenster ist durch einen Termin belegt.';
+    if (t) ; else if (p?.w.flex) t = 'Deine gewählte Uhrzeit bleibt beim Verschieben eines Arbeitsfensters erhalten.';
+    else if (p && p.cap <= 0) t = 'Dieses Fenster ist durch einen Termin belegt.';
     else if (p && p.used > p.cap) t = 'Das Fenster ist damit um ' + dur(p.used - p.cap) + ' überplant.';
     const tl = g$('q-tl'); if (tl) tl.textContent = qTl(q);
     // beim Tippen still, erst nach dem Verlassen des Feldes
@@ -91,6 +92,7 @@ function popPlace(show) {
 function qSync() { qRead(); renderHead(); qHint(); popPlace(); }
 // das erste Fenster des Tages, in dem noch etwas frei ist
 function calCand(k) {
+  if (!fixedBlocks()) return null;
   const nr = k === today() ? rel(nowMin()) : 0;
   for (const p of dayPlan(k)) { const m = p.left.reduce((n, v) => n + Math.max(0, v[1] - Math.max(v[0], nr)), 0); if (m >= 10) return {w: p.w.i, m}; }
   const nx = wins(k).find(w => rel(tMin(w.e)) > nr); return nx ? {w: nx.i, m: 20} : null;
@@ -189,7 +191,7 @@ function taskHtml(x) {
   const note = split && !x.done ? 'Diese Aufgabe hat zwei Teile. Änderungen an Start, Fenster oder Dauer planen sie wieder am Stück.' : it && it.at != null && !x.done && atNote(p, x.id, k) || (it && !x.done && (it.parts.length > vis.length || it.z > p.z) ? (vis.length ? 'Passt nicht mehr ganz ins Fenster.' : 'Passt nicht mehr ins Fenster.') : '');
   return '<div class="qtop"><h2 id="dlg-h">' + esc(x.title) + '</h2>' + qxBtn + '</div><div class="tqi" id="tq-m">' + (m.length ? '<p class="tqm">' + m.join('') + '</p>' : '') + (so ? '<p class="tqs"><b>' + (stN(x) ? 'Nächster Schritt:' : 'Erster Schritt:') + '</b> ' + esc(so.t) + '</p>' : '') + '</div>' +
     '<div class="tqa">' + acts + '</div><div class="tqi" id="tq-n">' + (sw || note ? '<p class="qnote' + (note ? ' hotn' : '') + '">' + esc([note, sw].filter(Boolean).join(' ')) + '</p>' : '') + '</div>' +
-    (x.done ? '' : '<div class="q3 tqf"><div class="qw"><label for="t-win">Arbeitsfenster</label><select id="t-win">' + qwOpts(S.set.wins[x.win] ? x.win : null) + '</select></div><div class="qa">' + atFld('t-at', atOf(x, k), 'tq-n') + '</div><div class="qd"><label for="t-dur">Dauer</label>' + durFld('t-dur', x.dur, true) + '</div></div>') +
+    (x.done ? '' : '<div class="q3 tqf"><div class="qw"><label for="t-win">Arbeitsfenster</label><select id="t-win">' + qwOpts(x.win) + '</select></div><div class="qa">' + atFld('t-at', atOf(x, k), 'tq-n') + '</div><div class="qd"><label for="t-dur">Dauer</label>' + durFld('t-dur', x.dur, true) + '</div></div>') +
     '<p class="qacts qlinks">' + (x.done ? '' : (run || S.timer ? '' : lk('sl', 'Hilfe zum Loslegen')) + lk('edit', 'Bearbeiten')) + lk('goto', 'In der Liste zeigen') + lk('del', 'Löschen') + '</p>';
 }
 function taskOpen(id) {
@@ -204,7 +206,7 @@ function taskField(t) {
     atTgl(t); if (t.validity.badInput) return;
     const k = dkey(), v = t.value.slice(0, 5), w = calT(v) ? winFor(v, k) : null, n = atBad(v, k);
     if (n) { g$('tq-n').innerHTML = '<p class="qnote hotn">' + esc(n) + '</p>'; popPlace(); return; }
-    const a = w ? atStd(v, w) : undefined; if (a !== x.at || (w && w.i !== x.win)) { if (w) { x.win = w.i; x.at = a; } else delete x.at; save(); render(); }
+    const a = w ? atStd(v, w) : undefined; if (a !== x.at || (w && w.i !== x.win)) { if (w) { x.win = w.i; x.at = a; } else {delete x.at; if (x.win===FLEX_WIN) delete x.win;} save(); render(); }
     const h = document.createElement('div'); h.innerHTML = taskHtml(x); ['tq-m', 'tq-n'].forEach(i => { g$(i).innerHTML = h.querySelector('#' + i).innerHTML; }); g$('t-win').value = x.win == null ? '' : String(x.win); popPlace(); return;
   }
   if (t.id === 't-win') { if (t.value === '') { delete x.win; delete x.at; } else { x.win = +t.value; if (!atOf(x, dkey())) delete x.at; } } else if (+t.value) x.dur = +t.value; else delete x.dur;
@@ -258,7 +260,7 @@ function planTask(o) {
   x.then = x.then.slice(0, 200); thenSync(x);
   if (REPN[o.rep]) x.rep = {k: o.rep, a: pl, on: pl};
   if (o.dur) x.dur = o.dur;
-  if (o.win != null && winAt(o.win,pl)) x.win = o.win;
+  if (o.win != null && winAt(o.win,pl) && (o.win!==FLEX_WIN || calT(o.at))) x.win = o.win;
   if (x.win != null && calT(o.at)) { const w = winAt(x.win, pl); x.at = atStd(o.at, w); if (atRel(x, w) == null) delete x.at; }
   S.tasks.push(x); S.lastProj = x.proj; ritNoted(pl);
   return x;
@@ -266,7 +268,8 @@ function planTask(o) {
 function planMsg(x) {
   const k = x.plan > today() ? x.plan : today();
   let msg = 'Aufgabe ' + (k === today() ? '' : qFor(k) + ' ') + 'geplant.';
-  if (x.win != null) { const p = dayPlan(k).find(q => q.w.i === x.win), it = p && p.items.find(i => i.x === x); msg += it && it.at != null && it.a < p.z ? ' Sie startet um ' + hm(it.a + tMin(S.set.wake)) + ' in ' + winLab(x.win) + '.' : ' Sie steht oben im Zeitstrahl in ' + winLab(x.win) + '.'; if (p && p.used > p.cap) msg += ' Das Fenster ist damit um ' + dur(p.used - p.cap) + ' überplant' + (p.cap < p.z - p.a ? ', Termine eingerechnet.' : '.'); }
+  if (x.win === FLEX_WIN) msg += atNow(x,k) ? ' Sie startet um '+atNow(x,k)+' Uhr.' : ' Prüfe die Uhrzeit im Kalenderraster.';
+  else if (x.win != null) { const p = dayPlan(k).find(q => q.w.i === x.win), it = p && p.items.find(i => i.x === x); msg += it && it.at != null && it.a < p.z ? ' Sie startet um ' + hm(it.a + tMin(S.set.wake)) + ' in ' + winLab(x.win) + '.' : ' Sie steht oben im Zeitstrahl in ' + winLab(x.win) + '.'; if (p && p.used > p.cap) msg += ' Das Fenster ist damit um ' + dur(p.used - p.cap) + ' überplant' + (p.cap < p.z - p.a ? ', Termine eingerechnet.' : '.'); }
   if (x.rep) msg += ' Sie wiederholt sich ' + repTxt(x.rep.k, x.rep.a) + '.';
   return msg;
 }
