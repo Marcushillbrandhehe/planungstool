@@ -18,9 +18,10 @@
 .gs-l{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
 .gs-cl{position:absolute;left:0;width:calc(190*var(--u)*var(--s));height:calc(56*var(--u)*var(--s));animation:gsdrift 200s linear infinite;will-change:transform}
 @keyframes gsdrift{from{transform:translateX(calc(-200*var(--u)))}to{transform:translateX(100cqw)}}
-.gs-au{overflow:visible;animation:gsaur 15s ease-in-out infinite alternate}
+.gs-au{overflow:visible;will-change:transform;animation:gsaur 15s ease-in-out infinite alternate}
 @keyframes gsaur{from{transform:translateX(-1.6%) scaleY(.97)}to{transform:translateX(1.6%) scaleY(1.03)}}
 .gs-tw{animation:gstw 3.6s ease-in-out infinite}
+.gscard .gs-tw{will-change:opacity}
 @keyframes gstw{50%{opacity:.25}}
 /* Teile: Vorschau, gerade gebaut */
 .gs-ghost{opacity:.96;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 2.5px #15803d);animation:gsgh 1.9s ease-in-out 3}

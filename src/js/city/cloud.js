@@ -27,8 +27,8 @@ function cityPublish(s){
     let data;
     if(prev)data=cityLoad(prev,host);
     else{
-      const {p,t,n,z,own,l,e,pop,districts,port}=S.st;
-      const board=JSON.parse(JSON.stringify({v:2,g:1,pa:1,n,p,t,z,own,l,e,pop,districts,port}));
+      const {p,t,n,z,own,l,e,pop,districts,port,pier,ferry}=S.st;
+      const board=JSON.parse(JSON.stringify({v:2,g:1,pa:1,n,p,t,z,own,l,e,pop,districts,port,pier,ferry}));
       data={board,people,money:{...income},earned:{...income},history:[]};
     }
     const b=data.board,left={};

@@ -66,6 +66,9 @@ function normSt(o,cityMembers=null) {
   const ob = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), hop = (q, k) => Object.prototype.hasOwnProperty.call(q, k), h = paWandel(o, ob(o.st)), n = {v: 2, n: stName(typeof h.n === 'string' ? h.n : '') || STNAME, t: {}, p: [], own: {}, g: h.g ? 1 : 0, pa: 1}, c = {}, occ = {}, lg = {}, alt = h.v !== 2, lz = (v, id) => { v = Math.max(0, Math.floor(+v || 0)); return id === 'hoch' ? Math.min(10, alt ? Math.min(2, v) * 2 : v) : Math.min(id === 'rat' ? PAN - 1 : 2, v); }, zz = Math.floor(+h.z || 0); // bis v39 hatte das Hochhaus nur zwei Ausbauten
   stReadLinks(h,n);
   if(Number.isInteger(h.port)&&h.port>=1&&h.port<=3)n.port=h.port;
+  for(const [part,kit] of Object.entries(PORT_KIT)){
+    if(n.port>=kit.requires&&Number.isInteger(h[part])&&h[part]>0&&h[part]<kit.levels.length)n[part]=h[part];
+  }
   if (zz > STN0) n.z = Math.min(STNX + 2*n.districts, zz - zz % 2); stGr(n.z);
   Object.entries(ob(h.own)).forEach(([k, v]) => { const z = Math.min(STWEG.includes(k) ? STTMAX : STMAX, Math.floor(+v || 0)); if (hop(STM, k) && z > 0) n.own[k] = z; }); n.own.rat = 1;
   const nim = (k, m) => { c[k] = (c[k] || 0) + 1; if (c[k] <= m) return true; c[k]--; return false; };

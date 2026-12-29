@@ -18,16 +18,32 @@ function portTile(){
   const p=PORT[portLevel()];
   return '<button type="button" class="gstile port-tile" data-act="c-port"><span class="gsth">'+portIcon()+'</span><b>Hafen</b><span class="gst">'+(portOpen()?p.name:'Mehr Fläche')+'</span></button>';
 }
-function portDialog(){
-  const level=portLevel(),p=PORT[level],need=p.price-stBalance(),open=portOpen();
+function portDialog(tab='main'){
+  const level=portLevel(),open=portOpen(),q=stQ0(gsK(),gsSea());
+  const options=Object.keys(PORT_KIT).filter(k=>open&&level>=PORT_KIT[k].requires);
+  const part=options.includes(tab)?tab:null,rank=part?portRank(part):level;
+  const kit=PORT_KIT[part],levels=kit?.levels||PORT,now=levels[rank],next=levels[rank+1];
+  const preview=part&&next?rank+1:rank,feature=levels[preview];
+  const price=part?next?.price:now.price,need=price-stBalance();
+  const tabs=options.length?'<div class="port-tabs" role="group" aria-label="Hafenbereiche">'+['main',...options].map(k=>
+    '<button type="button" data-act="c-marina" data-part="'+k+'" aria-pressed="'+(k===(part||'main'))+'">'+
+    (k==='main'?'Hafen':PORT_KIT[k].title+' <small>'+portRank(k)+'/3</small>')+'</button>').join('')+'</div>':'';
+  const picture=part?portDetail(q,part,preview):'<svg class="port-picture" aria-hidden="true" viewBox="'+(level>=2?'-62 -201 362 257':'-75 -116 210 163')+'">'+portScene(q,'preview')+'</svg>';
+  const badge=part?(next?'Vorschau · Stufe '+preview:'Maximal ausgebaut'):(open?'Stufe '+rank+' von 3':'Gesperrt');
+  const info=!open?'Für den Hafen brauchst du zwei Käufe von „Mehr Fläche“. Bisher hast du '+portExpansions()+' von 2 gekauft. Neue Mitglieder zählen separat.':
+    part?(feature.info+(part==='ferry'?' Überfahrt in '+String(portDuration(preview)).replace('.',',')+' Sekunden.':'')):now.info;
+  const watching=level===3&&open&&!part&&!gsCalm()&&portTrip;
   const buy=!open?'<button class="btn pri" data-act="c-land">Stadt erweitern</button>':
-    p.price?'<button class="btn pri" data-act="c-port-buy" data-level="'+level+'"'+(need>0?' disabled':'')+'>'+p.action+' · '+tsd(p.price)+' '+STDAY+'</button>':'';
-  dlg('<p class="kick">Hafen · '+esc(stBoard().n)+'</p><h2 id="dlg-h">'+p.name+'</h2>'+
-    '<svg class="port-picture" aria-hidden="true" viewBox="-58 -199 352 271">'+portScene(stQ0(gsK(),gsSea()),'preview')+'</svg>'+
-    '<p>'+(open?p.info:'Der Hafen öffnet nach zwei Käufen von „Mehr Fläche“. Du hast '+portExpansions()+' von 2 Erweiterungen gekauft. Fläche für neue Mitglieder zählt separat.')+'</p>'+
-    (open&&p.price?'<p class="small">'+(need>0?'Dir fehlen noch '+tsd(need)+' Freundschaftstaler.':'Stadtkasse · '+tsd(stBalance())+' Freundschaftstaler')+'</p>':'')+
-    (level===3&&open&&!gsCalm()&&portTrip?'<p class="small">Folge den Bewohnern von zu Hause zum Konzert und zurück. Ziehe die Karte, um die Kamerafahrt zu beenden.</p>':'')+
-    '<div class="dacts">'+buy+(level===3&&open&&!gsCalm()&&portTrip?'<button class="btn pri" data-act="c-concert">Ausflug begleiten</button>':'')+'<button class="btn ghost" data-act="close">Zur Karte</button></div>');
+    price?'<button class="btn pri" data-act="'+(part?'c-upgrade-port':'c-port-buy')+'" data-part="'+(part||'')+'" data-level="'+rank+'"'+(need>0?' disabled':'')+'>'+
+      (part?'Ausbauen':now.action)+' · '+tsd(price)+' '+STDAY+'</button>':'';
+  dlg('<div class="port-panel"><div class="port-caption"><b>'+portIcon()+esc(stBoard().n)+'</b><span title="Freundschaftstaler in der Stadtkasse">'+STDAY+tsd(stBalance())+'</span></div>'+
+    '<h2 id="dlg-h">'+feature.name+'</h2>'+tabs+
+    '<div class="port-art">'+picture+'<span>'+badge+'</span></div>'+
+    (part&&next?'<p class="port-current">Aktuell · '+now.name+'</p>':'')+'<p>'+info+'</p>'+
+    (open&&need>0?'<p class="port-lack">Es fehlen noch '+tsd(need)+' Freundschaftstaler.</p>':'')+
+    (watching?'<p class="small mute">Ziehe die Karte, um die Kamerafahrt zu beenden.</p>':'')+
+    '<div class="dacts">'+buy+(watching?'<button class="btn pri" data-act="c-concert">Ausflug begleiten</button>':'')+
+      '<button class="btn ghost" data-act="close">Zur Karte</button></div></div>');
 }
 function portBuy(level){
   const step=PORT[level];
@@ -41,7 +57,7 @@ function portBuy(level){
 function portHit(f){
   if(!f)return false;
   const [a,b]=portAnchor(),x=stX(f[0]*100,f[1]*100)-a,y=stY(f[0]*100,f[1]*100)-b;
-  return (x>-27&&x<94&&y<9&&y>-91) || (portLevel()>=2&&x>-52&&x<5&&y>-155&&y<-62) ||
+  return (x>-27&&x<94&&y<9&&y>-100) || (portLevel()===3&&x>=50&&x<162&&y>=-65&&y<=-10) || (portLevel()>=2&&x>-52&&x<5&&y>-155&&y<-62) ||
     (portLevel()>=2&&x>18&&x<74&&y>=-8&&y<=42) ||
     (portLevel()>=2&&x>117&&x<290&&y>-191&&y<-34);
 }

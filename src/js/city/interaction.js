@@ -201,6 +201,8 @@ function stAct(act, b, e) {
   if(act==='c-visit')return visitWatch(ui.sp);
   if(act==='c-concert')return tripWatch();
   if(act==='c-port')return portVisit();
+  if(act==='c-marina')return portDialog(b.dataset.part);
+  if(act==='c-upgrade-port')return portUpgrade(b.dataset.part,Number(b.dataset.level));
   if(act==='c-port-buy')return portBuy(Number(b.dataset.level));
   if(act==='c-history')return cityHistory();
   if (act === 'c-taler-info') stTalerInfo(b.dataset.night==='1'); else if (act === 'c-wallet') cityHistory(); else if (act === 'c-go') stGo(); else if (act === 'c-out' || act === 'c-heim') stOut(); else if (act === 'c-name') stNameDlg(); else if (act === 'c-zoom') stZoom(); else if (act === 'c-off') stOff(); else if (act === 'c-build') stBuild(); else if (act === 'c-tile') stTile(it); else if (act === 'c-more') stTile(it);

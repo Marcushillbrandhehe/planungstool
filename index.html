@@ -1891,9 +1891,10 @@ h2 + .qday{flex:none}
 .gs-l{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
 .gs-cl{position:absolute;left:0;width:calc(190*var(--u)*var(--s));height:calc(56*var(--u)*var(--s));animation:gsdrift 200s linear infinite;will-change:transform}
 @keyframes gsdrift{from{transform:translateX(calc(-200*var(--u)))}to{transform:translateX(100cqw)}}
-.gs-au{overflow:visible;animation:gsaur 15s ease-in-out infinite alternate}
+.gs-au{overflow:visible;will-change:transform;animation:gsaur 15s ease-in-out infinite alternate}
 @keyframes gsaur{from{transform:translateX(-1.6%) scaleY(.97)}to{transform:translateX(1.6%) scaleY(1.03)}}
 .gs-tw{animation:gstw 3.6s ease-in-out infinite}
+.gscard .gs-tw{will-change:opacity}
 @keyframes gstw{50%{opacity:.25}}
 /* Teile: Vorschau, gerade gebaut */
 .gs-ghost{opacity:.96;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 2.5px #15803d);animation:gsgh 1.9s ease-in-out 3}
@@ -3195,7 +3196,7 @@ html.gsfs .toast{left:16px;top:50%;bottom:auto;max-width:min(600px,calc(100vh - 
 .in-fly{animation:infly 5s ease-in-out infinite}
 @keyframes infly{0%,100%{transform:none}30%{transform:translate(4px,-3px)}65%{transform:translate(-3px,2px)}}
 .in-rec{transform-box:fill-box;transform-origin:50% 50%}
-.in-sn{animation:insn 9s linear infinite}
+.in-sn{animation:insn 9s linear infinite;will-change:transform}
 @keyframes insn{to{transform:translateY(var(--h))}}
 .in-st{position:absolute;left:calc(50cqw + (var(--x) - 400)*var(--u));top:calc(100cqh - (460 - var(--y))*var(--u));width:calc(11*var(--g)*var(--u));height:calc(11*var(--g)*var(--u));margin:calc(-6*var(--u)) 0 0 calc(-5*var(--u));border-radius:50%;background:rgba(255,255,255,.75);filter:blur(calc(2.4*var(--u)));opacity:0;animation:inst 3.3s ease-out infinite}
 @keyframes inst{0%{opacity:0;transform:none}22%{opacity:.62}100%{opacity:0;transform:translate(calc(5*var(--u)),calc(-30*var(--g)*var(--u))) scale(1.9)}}
@@ -3598,6 +3599,35 @@ html.gsfs .toast{top:66px;bottom:auto}
 @keyframes portGull{from{transform:translate(-8px,2px)}to{transform:translate(8px,-3px)}}
 @keyframes portBeam{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
 @keyframes portHalo{from{opacity:.4}to{opacity:1}}
+
+/* Hafenwerkstatt */
+#dlg:has(.port-panel){width:min(94vw,480px)}
+.port-panel .port-caption,.port-caption b,.port-caption span{display:flex;align-items:center;gap:7px}
+.port-panel .port-caption{justify-content:space-between;font-size:14px;color:#0f706b;margin:0 0 6px}
+.port-caption span{font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+.port-caption svg,.port-panel .dacts .coin{width:21px;height:21px;flex-shrink:0}
+.port-panel h2{margin-bottom:13px}
+.port-tabs{display:flex;background:#eaf1f6;padding:4px;border-radius:15px;gap:3px;margin:12px 0}
+.port-tabs button{flex:1;min-width:0;background:transparent;color:#36516b;border:0;border-radius:11px;font-weight:700;min-height:39px;font-size:14px;padding:4px}
+.port-tabs button[aria-pressed=true]{color:#fff;background:#174369;box-shadow:0 2px 6px #102f5629}
+.port-tabs small{font-size:11px;font-variant-numeric:tabular-nums;opacity:.86}
+.port-art{position:relative;margin:12px 0}
+.port-panel .port-picture{margin:0;display:block;width:100%;height:clamp(145px,26svh,242px);border-radius:16px}
+.port-panel .port-picture.detail{background:linear-gradient(155deg,#146898,#2ab5c2 60%,#7ce4d0)}
+.port-art>span{position:absolute;left:10px;bottom:10px;padding:5px 10px;background:#0a2e4cec;color:white;font-size:12px;font-weight:700;border-radius:12px}
+.port-panel p{font-size:15px;line-height:1.45;margin:8px 0}
+.port-panel .port-current{font-size:13px;font-weight:750;color:#137567}
+.port-panel .port-lack{font-size:13px;font-weight:600;color:#91460d}
+.port-panel .dacts{flex-wrap:wrap;margin-top:16px}
+.port-panel .dacts .pri{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+@media(max-height:520px) and (min-width:640px){
+  #dlg:has(.port-panel){width:min(94vw,800px)}
+  .port-panel .port-art{float:left;width:44%;margin:2px 18px 4px 0}
+  .port-panel .port-picture{height:170px}
+  .port-panel .dacts{margin-top:8px}
+  .port-panel::after{content:"";display:block;clear:both}
+}
+.port-art .port-picture:not(.detail)+span{top:10px;bottom:auto}
 /* v41: Startseite mit Haus, einer großen Aufgabe, kurzem Tag und schlanker Liste */
 .hero,.hi,.hnext,.dstrip,.tabs .pi,.tabs .mbtn,.brand{display:none}
 .top.home{padding:0;background:#fff}
@@ -8358,14 +8388,18 @@ function gsStage() {
   if (sel && sel.part) hsSetz(P, sel.part, sel.c[0]);
   if (voVornJa(sel)) P = voVorn(P);
   const fw = fwMe(), k = gh.includes('fly') || gh.includes('aurora') ? 'night' : gsK(), q = Object.assign(gsCtx(P, k, gsSea(), {gh, nw: ui.gnew}), {fall: vpFall, arr: ui.arr, bin: boNew(P), bout: boOut(), min: moNew(P), mout: moOut(), fw: !!fw}), sky = gsSky(q), t = performance.now() / 1000, c = q.k === 'night' ? 0.5 : q.k === 'dusk' ? 0.75 : 1;
+  // Sonne, Mond und der Sternenhimmel hängen nur von Zeit, Jahreszeit
+  // und Bildgröße ab. Bei einer Vorschau ohne Szenenwechsel bleiben sie erhalten.
+  const sceneKey=(P.eig?'eig':'')+q.k+q.se+P.wall+P.roof+HSK.map(p=>(P.st&&P.st[p])||'').join('');
+  const keepSky=gsOld?.key===sceneKey&&gsOld.w.dataset.full===String(!!ui.fs)&&!!gsOld.w.querySelector('.gs-hv');
   const cl = [[0, 1.0, 150, 4, 0.08], [1, 0.8, 190, 20, 0.52], [2, 0.62, 230, 10, 0.3], [1, 0.55, 260, 34, 0.86], [0, 0.5, 300, 27, 0.68]].slice(0, q.lit ? 3 : 5).map(p => '<svg class="gs-cl" viewBox="0 0 190 56" style="--s:' + p[1] + ';top:' + p[3] + '%;opacity:' + (0.95 * c) + ';animation-duration:' + p[2] + 's;animation-delay:-' + ((t + p[2] * p[4]) % p[2]).toFixed(2) + 's">' + gsCloud(p[0], q) + '</svg>').join('');
   // Gleiches Bild wie eben (etwa beim Wechsel des Reiters): die fertigen Ebenen bleiben, gsAfter setzt sie wieder ein
   const lk = JSON.stringify([q.k, q.se, P.wall, P.roof, P.st, Object.keys(P.own).sort(), P.ho, P.mh, gh, P.vz, P.vp, !!ui.arr, !!ui.fs, !!fw, stUmK(), P.eig || 0]), same = !!gsOld && gsOld.lk === lk && !ui.gnew && !vpFall && !q.bin && !q.bout;
   const lay = (cls, f, ex) => (same ? '<i class="gs-keep" data-l="' + cls + '"></i>' : '<svg class="gs-l ' + cls + '" ' + gsVB + ' ' + (ex || 'aria-hidden="true"') + '>' + f() + '</svg>');
   gsLk = ui.gnew || vpFall || q.bin || q.bout ? '' : lk;
   if (tiS) tiRaus(q); const hu = huLay(q), mo = moLay(q);
-  return '<div class="gsw' + (fw ? ' fwon' : '') + '"' + (q.bin || q.bout || q.min || q.mout ? ' style="' + boVar(q) + moVar(q) + '"' : '') + ' data-key="' + (P.eig ? 'eig' : '') + q.k + q.se + P.wall + P.roof + HSK.map(p => (P.st && P.st[p]) || '').join('') + '" data-k="' + q.k + '" data-se="' + q.se + '"><div class="gs-sky" style="background:linear-gradient(' + sky[0] + ',' + sky[1] + ' 36%,' + sky[2] + ' 64%)"></div>' +
-    lay('gs-hv', () => gsHeaven(q)) + (q.o('aurora') && q.lit ? lay('gs-au', () => '<defs>' + GAUD + '</defs>' + gsAurora(q)) : '') + (q.o('rainbow') ? lay('gs-rb', () => gsAir(q, ['rainbow'])) : '') + '<div class="gs-cls" aria-hidden="true">' + cl + '</div>' + (q.o('balloon') || q.o('dragon') ? lay('gs-sy', () => gsAir(q, ['balloon', 'dragon'])) : '') +
+  return '<div class="gsw' + (fw ? ' fwon' : '') + '"' + (q.bin || q.bout || q.min || q.mout ? ' style="' + boVar(q) + moVar(q) + '"' : '') + ' data-key="' + sceneKey + '" data-full="' + !!ui.fs + '" data-k="' + q.k + '" data-se="' + q.se + '"><div class="gs-sky" style="background:linear-gradient(' + sky[0] + ',' + sky[1] + ' 36%,' + sky[2] + ' 64%)"></div>' +
+    (keepSky?'<i class="gs-keep" data-l="gs-hv"></i>':lay('gs-hv', () => gsHeaven(q))) + (q.o('aurora') && q.lit ? lay('gs-au', () => '<defs>' + GAUD + '</defs>' + gsAurora(q)) : '') + (q.o('rainbow') ? lay('gs-rb', () => gsAir(q, ['rainbow'])) : '') + '<div class="gs-cls" aria-hidden="true">' + cl + '</div>' + (q.o('balloon') || q.o('dragon') ? lay('gs-sy', () => gsAir(q, ['balloon', 'dragon'])) : '') +
     // Beim Feuerwerk liegen die Berge in einer eigenen Ebene, damit die Raketen dahinter und vor dem Himmel, aber hinter dem Haus aufsteigen
     (fw ? lay('gs-bk', () => gsDefs(q) + gsBack(q, stUm(q, stHofE()))) + (same ? '<i class="gs-keep" data-l="fwc"></i>' : fwCv('me')) : '') + lay('gs-ld', () => gsDefs(q) + (fw ? '' : gsBack(q, stUm(q, stHofE()))) + gsLand(q), 'role="img" aria-label="' + esc(gsLabel(q)) + '" font-family="Figtree,system-ui,sans-serif"') + mo[0] + klLay(q) + wuLay(q) + hu[0] + kaLay(q) + ((huTop(q) || kaTop(q)) && (q.o('lamp') || vpList(q).some(e => e.slot === 96 || e.slot === 97)) ? lay('gs-mi', () => gsMid(q)) : '') + lay('gs-an', () => gsLiv(q)) + (gsTop(q) ? lay('gs-fr', () => gsFront(q)) : '') + mo[1] + hu[1] +
     (fw ? '<i class="fwg" aria-hidden="true"></i>' : '') + '<div class="gs-fx" aria-hidden="true">' + gsFx(q, t) + '</div>' + (ui.gnew && GPIN[ui.gnew] ? '<div class="gs-pf" aria-hidden="true" style="--x:' + GPIN[ui.gnew][0] + ';--y:' + GPIN[ui.gnew][1] + '">' + [...Array(10)].map((_, i) => '<i style="--a:' + i * 36 + 'deg;--r:' + (i % 2 ? 46 : 64) + '"></i>').join('') + '</div>' : '') + (ui.arr ? '<div class="vppad" data-act="vpat"></div><div class="gspins">' + stPin(q) + gsVzBtn(vzShown()) + vpBtns() + '</div>' : gsPins(sel)) + '</div>';
@@ -9902,7 +9936,8 @@ function inFit() {
   const st = document.getElementById('gsstage'), b = document.getElementById('gsbuy'); inPanTo(); const V = inVw(); if (!st || !b || !V || !inQ) return;
   const o = inFocus(), g = o && inBox(o), r = g && [V.X(g[0]), V.Y(g[1]), V.X(g[2]), V.Y(g[3])], W = st.clientWidth, H = st.clientHeight; b.style.left = b.style.top = ''; b.classList.toggle('up', !!r && (r[1] + r[3]) / 2 > H * 0.55); b.classList.toggle('rgt', !!r && (r[0] + r[2]) / 2 < V.p.clientWidth / 2);
   if (getComputedStyle(b).position !== 'absolute') return;
-  const w = b.offsetWidth, h = b.offsetHeight, m = 12, top = Math.min(62, H - h - m), cx = r ? (r[0] + r[2]) / 2 : W, cy = r ? (r[1] + r[3]) / 2 : H, on = (x, y) => { const p = iFl(400 + (x + V.p.scrollLeft - V.W / 2) / V.u, 460 - (V.H - y - V.p.scrollTop) / V.u), t = Math.max(0, -Math.min(p[0], p[1])); return p[0] + t < INL && p[1] + t < INT && t * IQ < INZ; }; let best = {c: 1 / 0, l: W - w - m, t: H - h - m}; // on: gehört der Punkt zum Zimmer?
+  const sl=V.p.scrollLeft, sy=V.p.scrollTop;
+  const w = b.offsetWidth, h = b.offsetHeight, m = 12, top = Math.min(62, H - h - m), cx = r ? (r[0] + r[2]) / 2 : W, cy = r ? (r[1] + r[3]) / 2 : H, on = (x, y) => { const p = iFl(400 + (x + sl - V.W / 2) / V.u, 460 - (V.H - y - sy) / V.u), t = Math.max(0, -Math.min(p[0], p[1])); return p[0] + t < INL && p[1] + t < INT && t * IQ < INZ; }; let best = {c: 1 / 0, l: W - w - m, t: H - h - m}; // on: gehört der Punkt zum Zimmer?
   const xs = [m, W - w - m].concat(r ? [r[2] + 14, r[0] - w - 14] : []).map(x => Math.max(m, Math.min(W - w - m, x)));
   for (const l of xs) for (let t = top; t <= H - h - m; t += 10) {
     const ov = r ? Math.max(0, Math.min(l + w, r[2] + 8) - Math.max(l, r[0] - 8)) * Math.max(0, Math.min(t + h, r[3] + 8) - Math.max(t, r[1] - 8)) : 0; let n = 0; for (let i = 0; i < 5; i++) for (let k = 0; k < 4; k++) if (on(l + w * i / 4, t + h * k / 3)) n++;
@@ -9919,7 +9954,15 @@ function inPanTo() {
   if (!o) return; const V = inVw(), b = inBox(o), f = (a, z, len) => (z - a > len ? (a + z - len) / 2 : a < 0 ? a : z > len ? z - len : 0), dx = f(V.X(b[0]) - 24, V.X(b[2]) + 24, p.clientWidth), dy = f(V.Y(b[1]) - 20, V.Y(b[3]) + 20, p.clientHeight);
   if (Math.abs(dx) > 1 || Math.abs(dy) > 1) p.scrollBy({left: dx, top: dy, behavior: n ? 'auto' : rm()});
 }
-function inZoom() { ui.iz = !ui.iz; ui.inx = null; render(); inFoc('[data-act=inzoom]'); }
+function inZoom() {
+  const card=g$('gscard'),pan=g$('gspan'),btn=card?.querySelector('[data-act=inzoom]');
+  if(!inNow()||!btn||!pan)return;
+  ui.iz=!ui.iz;ui.inx=null;
+  card.classList.toggle('iz',ui.iz);
+  if(!ui.iz){pan.onscroll=null;pan.scrollTo(0,0);}
+  btn.outerHTML=inZoomBtn();
+  inFit();inFoc('[data-act=inzoom]');
+}
 // Stück und Karte in den sichtbaren Bereich holen. Am Handy bleibt das Bild beim Aussuchen ohnehin stehen
 function inSee() {
   const st = document.getElementById('gsstage'), b = document.getElementById('gsbuy'), V = inVw(); if (!st || !b || !V || ui.fs || (!(ui.ip >= 0) && !ui.ig) || getComputedStyle(b).position !== 'absolute') return;
@@ -10014,7 +10057,7 @@ function inMv(e) {
     }
   }
   if (d.pan) { const x = d.sx - d.cx, y = d.sy - d.cy, rot = inRotd(); d.pan.scrollLeft = d.sl + (rot ? y : x); d.pan.scrollTop = d.st - (rot ? x : -y); return; }
-  inFollow();
+  d.moved=true;
 }
 // Am Rand fährt das vergrößerte Zimmer mit, kleine Stücke heben sich über den Finger
 function inLoop() {
@@ -10024,7 +10067,7 @@ function inLoop() {
     const r = p.getBoundingClientRect(), rot = inRotd(), x = rot ? d.cy - r.top : d.cx - r.left, y = rot ? r.right - d.cx : d.cy - r.top, W = p.clientWidth, H = p.clientHeight, f = (v, n) => (v < 38 ? v - 38 : v > n - 38 ? v - n + 38 : 0), a = [p.scrollLeft, p.scrollTop];
     p.scrollLeft += Math.max(-9, Math.min(9, f(x, W) / 5)); p.scrollTop += Math.max(-9, Math.min(9, f(y, H) / 5)); if (p.scrollLeft !== a[0] || p.scrollTop !== a[1]) mv = true;
   }
-  if (mv) inFollow();
+  if (mv||d.moved){d.moved=false;inFollow();}
   d.raf = requestAnimationFrame(inLoop);
 }
 // Eintrag für ein Stück, dessen Fußpunkt im Bild bei x, y liegen soll. r Drehung, fix: von Hand gedreht
@@ -10074,6 +10117,8 @@ function inOrdn(w, N, M) {
 function inStop() { const d = ind; ind = null; if (!d || !d.on) return null; cancelAnimationFrame(d.raf); document.body.classList.remove('dragging', 'indrag', 'inwl'); const m = document.getElementById('inmark'); if (m) m.remove(); dragEnd = true; return d; }
 function inDrop(e) {
   if (!ind || e.pointerId !== ind.id) return;
+  // Auch eine schnelle letzte Bewegung vor dem nächsten Bild übernehmen.
+  if(ind.moved)inFollow();
   const d = inStop(); if (!d || d.pan) return; const l = inPl(inQ.r.id), t = l[d.i]; if (!d.n || !t || t[0] !== d.o.it.id) { render(); return; }
   if (d.k.length) inMit(d.k, l, d.o, d.v); t.splice(0, 7, ...d.n); inSettle(inQ.r);
   ui.ip = d.i; ui.inew = d.fall > 2 ? {i: d.i, f: -d.fall} : null; save(); render(); inFoc('.inp[data-i="' + d.i + '"]');
@@ -12432,6 +12477,12 @@ function cityReduce(data,owner,op){
       if(plan.kauf)b.own[target]=stOwn(target)+plan.kauf;
       for(const [k,,v] of plan.ch){if(v)b.t[k]=v;else delete b.t[k];}
       what=(target==='x'?'Wege entfernt':it.n+' gebaut')+' · '+stFeld(plan.ch.length);
+    }else if(kind==='marina'){
+      const upgrade=portDeal(target,x);
+      cityRequire(upgrade,'Der Ausbau hat sich geändert. Öffne den Hafen erneut.');
+      pay(upgrade.price);
+      b[target]=x+1;
+      what=upgrade.done;
     }else if(kind==='port'){
       const step=PORT[portLevel()];
       cityRequire(portOpen() && target===portLevel() && step.price,'Der Hafen hat sich geändert. Öffne ihn erneut.');
@@ -12562,8 +12613,8 @@ function cityPublish(s){
     let data;
     if(prev)data=cityLoad(prev,host);
     else{
-      const {p,t,n,z,own,l,e,pop,districts,port}=S.st;
-      const board=JSON.parse(JSON.stringify({v:2,g:1,pa:1,n,p,t,z,own,l,e,pop,districts,port}));
+      const {p,t,n,z,own,l,e,pop,districts,port,pier,ferry}=S.st;
+      const board=JSON.parse(JSON.stringify({v:2,g:1,pa:1,n,p,t,z,own,l,e,pop,districts,port,pier,ferry}));
       data={board,people,money:{...income},earned:{...income},history:[]};
     }
     const b=data.board,left={};
@@ -13116,6 +13167,9 @@ function normSt(o,cityMembers=null) {
   const ob = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), hop = (q, k) => Object.prototype.hasOwnProperty.call(q, k), h = paWandel(o, ob(o.st)), n = {v: 2, n: stName(typeof h.n === 'string' ? h.n : '') || STNAME, t: {}, p: [], own: {}, g: h.g ? 1 : 0, pa: 1}, c = {}, occ = {}, lg = {}, alt = h.v !== 2, lz = (v, id) => { v = Math.max(0, Math.floor(+v || 0)); return id === 'hoch' ? Math.min(10, alt ? Math.min(2, v) * 2 : v) : Math.min(id === 'rat' ? PAN - 1 : 2, v); }, zz = Math.floor(+h.z || 0); // bis v39 hatte das Hochhaus nur zwei Ausbauten
   stReadLinks(h,n);
   if(Number.isInteger(h.port)&&h.port>=1&&h.port<=3)n.port=h.port;
+  for(const [part,kit] of Object.entries(PORT_KIT)){
+    if(n.port>=kit.requires&&Number.isInteger(h[part])&&h[part]>0&&h[part]<kit.levels.length)n[part]=h[part];
+  }
   if (zz > STN0) n.z = Math.min(STNX + 2*n.districts, zz - zz % 2); stGr(n.z);
   Object.entries(ob(h.own)).forEach(([k, v]) => { const z = Math.min(STWEG.includes(k) ? STTMAX : STMAX, Math.floor(+v || 0)); if (hop(STM, k) && z > 0) n.own[k] = z; }); n.own.rat = 1;
   const nim = (k, m) => { c[k] = (c[k] || 0) + 1; if (c[k] <= m) return true; c[k]--; return false; };
@@ -13227,16 +13281,32 @@ function portTile(){
   const p=PORT[portLevel()];
   return '<button type="button" class="gstile port-tile" data-act="c-port"><span class="gsth">'+portIcon()+'</span><b>Hafen</b><span class="gst">'+(portOpen()?p.name:'Mehr Fläche')+'</span></button>';
 }
-function portDialog(){
-  const level=portLevel(),p=PORT[level],need=p.price-stBalance(),open=portOpen();
+function portDialog(tab='main'){
+  const level=portLevel(),open=portOpen(),q=stQ0(gsK(),gsSea());
+  const options=Object.keys(PORT_KIT).filter(k=>open&&level>=PORT_KIT[k].requires);
+  const part=options.includes(tab)?tab:null,rank=part?portRank(part):level;
+  const kit=PORT_KIT[part],levels=kit?.levels||PORT,now=levels[rank],next=levels[rank+1];
+  const preview=part&&next?rank+1:rank,feature=levels[preview];
+  const price=part?next?.price:now.price,need=price-stBalance();
+  const tabs=options.length?'<div class="port-tabs" role="group" aria-label="Hafenbereiche">'+['main',...options].map(k=>
+    '<button type="button" data-act="c-marina" data-part="'+k+'" aria-pressed="'+(k===(part||'main'))+'">'+
+    (k==='main'?'Hafen':PORT_KIT[k].title+' <small>'+portRank(k)+'/3</small>')+'</button>').join('')+'</div>':'';
+  const picture=part?portDetail(q,part,preview):'<svg class="port-picture" aria-hidden="true" viewBox="'+(level>=2?'-62 -201 362 257':'-75 -116 210 163')+'">'+portScene(q,'preview')+'</svg>';
+  const badge=part?(next?'Vorschau · Stufe '+preview:'Maximal ausgebaut'):(open?'Stufe '+rank+' von 3':'Gesperrt');
+  const info=!open?'Für den Hafen brauchst du zwei Käufe von „Mehr Fläche“. Bisher hast du '+portExpansions()+' von 2 gekauft. Neue Mitglieder zählen separat.':
+    part?(feature.info+(part==='ferry'?' Überfahrt in '+String(portDuration(preview)).replace('.',',')+' Sekunden.':'')):now.info;
+  const watching=level===3&&open&&!part&&!gsCalm()&&portTrip;
   const buy=!open?'<button class="btn pri" data-act="c-land">Stadt erweitern</button>':
-    p.price?'<button class="btn pri" data-act="c-port-buy" data-level="'+level+'"'+(need>0?' disabled':'')+'>'+p.action+' · '+tsd(p.price)+' '+STDAY+'</button>':'';
-  dlg('<p class="kick">Hafen · '+esc(stBoard().n)+'</p><h2 id="dlg-h">'+p.name+'</h2>'+
-    '<svg class="port-picture" aria-hidden="true" viewBox="-58 -199 352 271">'+portScene(stQ0(gsK(),gsSea()),'preview')+'</svg>'+
-    '<p>'+(open?p.info:'Der Hafen öffnet nach zwei Käufen von „Mehr Fläche“. Du hast '+portExpansions()+' von 2 Erweiterungen gekauft. Fläche für neue Mitglieder zählt separat.')+'</p>'+
-    (open&&p.price?'<p class="small">'+(need>0?'Dir fehlen noch '+tsd(need)+' Freundschaftstaler.':'Stadtkasse · '+tsd(stBalance())+' Freundschaftstaler')+'</p>':'')+
-    (level===3&&open&&!gsCalm()&&portTrip?'<p class="small">Folge den Bewohnern von zu Hause zum Konzert und zurück. Ziehe die Karte, um die Kamerafahrt zu beenden.</p>':'')+
-    '<div class="dacts">'+buy+(level===3&&open&&!gsCalm()&&portTrip?'<button class="btn pri" data-act="c-concert">Ausflug begleiten</button>':'')+'<button class="btn ghost" data-act="close">Zur Karte</button></div>');
+    price?'<button class="btn pri" data-act="'+(part?'c-upgrade-port':'c-port-buy')+'" data-part="'+(part||'')+'" data-level="'+rank+'"'+(need>0?' disabled':'')+'>'+
+      (part?'Ausbauen':now.action)+' · '+tsd(price)+' '+STDAY+'</button>':'';
+  dlg('<div class="port-panel"><div class="port-caption"><b>'+portIcon()+esc(stBoard().n)+'</b><span title="Freundschaftstaler in der Stadtkasse">'+STDAY+tsd(stBalance())+'</span></div>'+
+    '<h2 id="dlg-h">'+feature.name+'</h2>'+tabs+
+    '<div class="port-art">'+picture+'<span>'+badge+'</span></div>'+
+    (part&&next?'<p class="port-current">Aktuell · '+now.name+'</p>':'')+'<p>'+info+'</p>'+
+    (open&&need>0?'<p class="port-lack">Es fehlen noch '+tsd(need)+' Freundschaftstaler.</p>':'')+
+    (watching?'<p class="small mute">Ziehe die Karte, um die Kamerafahrt zu beenden.</p>':'')+
+    '<div class="dacts">'+buy+(watching?'<button class="btn pri" data-act="c-concert">Ausflug begleiten</button>':'')+
+      '<button class="btn ghost" data-act="close">Zur Karte</button></div></div>');
 }
 function portBuy(level){
   const step=PORT[level];
@@ -13250,7 +13320,7 @@ function portBuy(level){
 function portHit(f){
   if(!f)return false;
   const [a,b]=portAnchor(),x=stX(f[0]*100,f[1]*100)-a,y=stY(f[0]*100,f[1]*100)-b;
-  return (x>-27&&x<94&&y<9&&y>-91) || (portLevel()>=2&&x>-52&&x<5&&y>-155&&y<-62) ||
+  return (x>-27&&x<94&&y<9&&y>-100) || (portLevel()===3&&x>=50&&x<162&&y>=-65&&y<=-10) || (portLevel()>=2&&x>-52&&x<5&&y>-155&&y<-62) ||
     (portLevel()>=2&&x>18&&x<74&&y>=-8&&y<=42) ||
     (portLevel()>=2&&x>117&&x<290&&y>-191&&y<-34);
 }
@@ -13271,6 +13341,183 @@ function portVisit(){
 function portLayer(q){
   const [a,b]=portAnchor();
   return '<g transform="translate('+gn(a)+' '+gn(b)+')">'+portDunes(q)+portScene(q,'map')+'</g>';
+}
+// Steg und Fähre entwickeln sich unabhängig vom Ausbau der Konzertinsel.
+// Der Index ist die gekaufte Stufe, der Preis gehört jeweils zur nächsten Ausstattung.
+const PORT_KIT={
+  pier:{title:'Steg',requires:1,levels:[
+    {name:'Holzsteg',price:0},
+    {name:'Yachtkai',price:150,info:'Ein breiterer Teakholzsteg mit Messinglampen, Sitzbank und einem Sonnensegel über dem Wartebereich.'},
+    {name:'Glaspassage',price:320,info:'Ein geschwungenes Glasdach, Edelstahl und beleuchtete Geländer führen zum Anleger.'},
+    {name:'Lichtkai',price:620,info:'Zwei leuchtende Bögen tragen das schwebend wirkende Dach. Türkise Lichtbänder markieren die Kaimauer.'}
+  ]},
+  ferry:{title:'Fähre',requires:3,levels:[
+    {name:'Hafenfähre',price:0},
+    {name:'Panoramafähre',price:200,info:'Ein verglastes Passagierdeck mit Sonnendach und mehr Platz am Bug.'},
+    {name:'Tragflächenboot',price:440,info:'Auf der Überfahrt heben Tragflächen den Rumpf aus dem Wasser.'},
+    {name:'Aurora',price:800,info:'Der schnelle Katamaran gleitet auf zwei Lichtspuren über das Wasser. Die Kabine leuchtet unter einem geschwungenen Solardach.'}
+  ]}
+};
+const portRank=part=>stBoard()[part]||0;
+const portDuration=rank=>[4.4,3.9,3.5,3.1][rank];
+function portDeal(part,rank){
+  if(typeof part!=='string'||!Object.hasOwn(PORT_KIT,part)||!Number.isInteger(rank))return null;
+  const kit=PORT_KIT[part];
+  if(!portOpen()||portLevel()<kit.requires||portRank(part)!==rank)return null;
+  const next=kit.levels[rank+1];
+  return next&&{price:next.price,done:kit.title+' verbessert · '+next.name};
+}
+function portUpgrade(part,rank){
+  const step=portDeal(part,rank);
+  if(!step||stBalance()<step.price)return portDialog(part);
+  if(cityShared())return citySend('marina',part,rank);
+  stBook(-step.price,step.done);
+  stBoard()[part]=rank+1;
+  closeDlg();save();portFocus();toast(step.done+'.');
+}
+
+// Anleger mit seitlicher Wartezone. Alle Teile verwenden die Projektion des
+// durchgehenden Decks, damit Dach, Reling und Gangway dieselbe Flucht haben.
+function portFittings(q,t,edge,at){
+  const cool=t>=2,future=t===3,steel=cool?'#34708b':'#4a5057',trim=cool?'#e7fbff':'#fae2ad';
+  const neon=future?'#71fff6':cool?'#89e9ff':'#ffe587';
+  const line=(u,a,v,b,h,color,w)=>gL('M'+at(u,a,h)+'L'+at(v,b,h),color,w);
+  const post=(u,v,h)=>gL('M'+at(u,v)+'v-'+h,steel,1.4)+gL('M'+at(u,v,h)+'v'+(h-.5),trim,.55);
+  let s='',light='';
+  // Fender am seeseitigen Rand und Poller, außerhalb des Einstiegs.
+  for(const u of [43,49,56]){
+    s+='<g transform="translate('+edge(u,1)+')">'+
+      gP('M-1 .4L1 -.6 1.8 6 -1 7Z','#132f44')+gL('M0 1l.5 4','#5b8291',.9)+
+      gE(0,-.8,1.6,.8,steel)+gL('M0 -1v-1.6',steel,1.3)+gE(0,-2.7,1.85,.85,trim)+'</g>';
+  }
+  for(const [u,side] of [[2,-1],[2,1],[27,1],[59,1],[58,-1]]){
+    const h=t?14:10;
+    s+='<g transform="translate('+edge(u,side)+')">'+gL('M0 0v-'+h,steel,1.35)+
+      gR(-1.5,-h-2,3,4,'#223b52',' rx="1"')+gR(-1.05,-h-1.4,2.1,2.5,neon,' rx=".5"')+
+      gE(0,-h-2,2,.75,trim)+'</g>';
+    if(q.lit)light+='<g transform="translate('+edge(u,side,h)+')">'+gC(0,0,4.7,neon,gO(.22))+gC(0,0,1.45,'#fff8cd')+'</g>';
+  }
+  if(t){
+    // Bank und Haltestellenanzeige am hinteren Rand.
+    s+=line(37,-11,52,-11,2,steel,3.8)+line(37,-11,52,-11,3,trim,2.4)+line(37,-13,52,-13,5,trim,1.8);
+    for(const u of [35,55])s+=post(u,-14,19)+post(u,-4,17);
+    const roof='M'+at(32,-17,18)+'Q'+at(44,-15,29)+' '+at(58,-17,18)+'L'+at(58,-1,16)+'Q'+at(44,0,27)+' '+at(32,-1,16)+'Z';
+    s+=gP(roof,cool?'#4aacc2':'#ffb53b',cool?gO(.79):'');
+    for(let i=0;i<6;i++){
+      const u=32+i*5,z=18+5.4*Math.sin(i*Math.PI/5);
+      s+=line(u,-16,u,-1,z-1,cool?'#cdffff':i%2?'#f38937':'#ffedcd',cool ? .8 : 2);
+    }
+    const rim='M'+at(32,-1,16)+'Q'+at(44,0,27)+' '+at(58,-1,16);
+    s+=gL(rim,steel,3)+gL(rim,trim,1.5)+post(18,9,13)+
+      '<g transform="translate('+at(18,9,13)+')">'+gP('M-5 -3L5 1V6L-5 2Z',steel)+gL('M-3 -.6l6 2.5m-6 -.8 4 1.6',neon,.7)+'</g>';
+    if(cool){
+      const path=(side,h)=>'M'+[0,28,43,60].map(u=>edge(u,side,h)).join('L');
+      for(const side of [-1,1]){
+        s+=gL(path(side,0),steel,2.7);
+        light+=gL(path(side,.4),neon,.88);
+      }
+      s+=line(2,0,55,0,.2,'#74a4b9',1.8)+line(2,0,55,0,.3,'#e5ffff',.5);
+      if(future){
+        for(const [u,h] of [[12,28],[30,35]]){
+          const arc='M'+at(u,-12)+'Q'+at(u-8,-10,h+9)+' '+at(u,0,h)+'Q'+at(u+3,14,h-3)+' '+at(u,12);
+          s+=gL(arc,'#203f70',4.4)+gL(arc,'#e4faff',2.8);
+          light+=gL(arc,neon,1.2);
+        }
+        const sail='M'+at(12,0,28)+'Q'+at(22,0,30)+' '+at(30,0,35)+'L'+at(52,-5,24)+'Q'+at(26,3,21)+' '+at(12,0,28);
+        s+=gP(sail,'#5072cd',gO(.8))+gL(sail,'#d0ecff',1.1);
+        light+=gL('M'+at(9,-2)+'L'+at(49,-2),'#bb91ff',1.1)+gL(rim,neon,1.1);
+      }
+    }
+  }
+  return gsTint(s,q.k)+light;
+}
+
+// Dieselbe Passagiergruppe fährt auf allen vier Schiffen mit. Der Bug ist
+// rechts, der Kapitän hat einen eigenen erhöhten Steuerstand.
+function portFerry(motion,q,t=portRank('ferry')){
+  const night=q.lit,foil=t>=2,aurora=t===3,glass=night?'#ffd880':'#357690';
+  const blue=aurora?'#202656':foil?'#114865':'#173e62',stripe=['#d74833','#1685ae','#1acbbf','#8865ff'][t];
+  const white=night?'#b8d5ee':'#fffced',led=aurora?'#69fff6':'#bafff8';
+  const metal=night?'#668db8':'#a7c7cf';
+  const water=gE(1,2,foil?35:30,4.9,'#103d5a',gO(.39))+
+    gL('M-28 3q14 4 25 2m4 0q13 1 24 -3','#e0ffff',1.25,gO(.77));
+  const foam=gL('M-23 0q-10 -2 -19 1M-22 2q-12 5 -25 2m23 0q-12 6 -17 5',aurora?led:'#edffff',1.1)+
+    gP('M-23 -1L-49 -1Q-32 2 -51 7L-24 4Z','#d4feff',gO(.29));
+  const wake='<g class="port-wake" opacity="0">'+foam+'</g>';
+  let hull='',roof='',trim='';
+  if(!foil){
+    hull=gP('M-27 -9Q-9 -5 28 -11L21 -.5Q1 5 -24 0Z',blue)+
+      gP('M-27 -10Q-6 -7 28 -12L25 -6Q-2 -2 -26 -5Z',white)+
+      gL('M-25 -4Q-2 -.7 24 -5',stripe,1.8)+gL('M-27 -10Q-3 -7 28 -12',metal,1.15)+
+      gP('M-24 -10L-20 -13H21L26 -11Q-1 -8 -24 -10',t?'#6e9aab':'#b68256');
+    for(let i=-19;i<=18;i+=5)hull+=gC(i,-6.8-.003*i*i,.76,blue);
+    // Fensterspiegelungen liegen hinter den vier offenen Sitzplätzen.
+    hull+=gP('M-20 -22H14L21 -12H-21Z',t?'#347993':'#765542')+
+      gR(-18,-20,31,9,t?'#85d5df':night?'#ffcd76':'#cfebed',' rx="1"');
+    roof=gP('M10 -23L12 -28H18L23 -14H12Z',white)+gP('M13 -25H18L20 -19H13Z',glass)+
+      gL('M11 -28h8',blue,1.6)+gL('M-21 -10v-12m32 12v-12',white,1.5);
+    if(!t){
+      roof+=gP('M-23 -22L-18 -26H12L10 -22Z',white)+gL('M-22 -22H11','#ea862f',2.4)+
+        gR(-14,-30,4,5,blue)+gR(-14,-29,4,1.3,'#f76843')+
+        gL('M0 -24v-10',blue,.94)+gP('M.5 -34L9 -32 .5 -30Z','#f34837');
+    }else{
+      roof+=gP('M-25 -20Q-20 -30 11 -27L13 -23Q-13 -23 -25 -20Z',white)+
+        gP('M-21 -22Q-15 -28 9 -26L8 -24Z','#2e5983')+gL('M-22 -20Q-12 -22 11 -22','#33b7dc',1.4);
+      for(const x of [-12,-6,0,6])roof+=gL('M'+x+' -26l-1 2','#92cae9',.64);
+      roof+=gP('M-20 -20L-18 -12 -15 -12 -16 -20M0 -21L3 -12 6 -12 3 -21','#ffffff',gO(.32));
+    }
+    // Niedrige Sitzbänke, handlaufhohe Fensterbrüstung und die Reling.
+    for(let i=0;i<4;i++)hull+=gR(-9.6+i*5,-14,4.35,4.4,t?'#24566d':'#985139',' rx=".9"');
+    for(let i=-1;i<=1;i++)roof+=gL('M'+(-5+i*10)+' -20v10.5',white,.7);
+    roof+=gL('M-20 -17L-18 -14M7 -19l2 3M14 -24l2 3','#ffffff',.9,gO(.5))+
+      gL('M-22 -10h34',white,1.3)+gL('M-20 -11.2H10',t?'#125773':'#8c4c32',.75)+
+      gL('M21 -11v-4h5l-1 3M-26 -10v-4h4',metal,.92)+gL('M16 -28v-2',blue,.8);
+    trim=gC(-18,-9,3.2,'#ee5638')+gC(-18,-9,1.75,white)+gL('M-22 -11v-4h5m29 1h11v2',white,.8)+
+      gL('M-23 -7v3m34 -4v3',blue,1.8)+gC(16,-30,1.2,'#ff815e');
+  }else{
+    // Getrennte Rümpfe, auskragende Tragflächen und getönte Panorama-Kuppel.
+    hull=gP('M-29 -6L-12 -15 32 -10 23 -4Z',blue)+
+      gP('M-29 -10Q-13 -12 -8 -18Q2 -24 11 -19L32 -11Q25 -2 -21 -3Z',white)+
+      gP('M-22 -11Q-10 -28 6 -24Q16 -23 23 -12Z',blue)+
+      gP('M-17 -12Q-10 -22 6 -22Q12 -21 19 -12Z',night?'#a1eaff':'#67c6d9')+
+      gP('M-29 -9L-17 -3 25 -4 33 -10Q11 -6 -29 -9Z',blue);
+    roof=gP('M-24 -15Q-9 -33 15 -22L24 -14Q1 -29 -24 -15',white)+
+      gP('M-13 -22Q1 -31 14 -22Q3 -26 -13 -22Z',stripe)+
+      gL('M-22 -14Q-2 -30 23 -14',led,.9)+gP('M-29 -11L-26 -21 -14 -12Z',blue)+
+      gL('M-26 -19l8 6',led,1)+gP('M-15 -19L-10 -12 -5 -12 -10 -21M4 -21L8 -12 14 -12 9 -20','#e0fcff',gO(.35));
+    trim=gP('M-31 -8L-26 -3Q2 3 28 -5L33 -10Q2 -5 -31 -8Z',blue)+
+      gL('M-29 -7Q-2 0 32 -9',stripe,2.4)+gL('M-29 -8Q-4 -1 31 -10',led,1.1);
+    if(aurora){
+      roof+=gP('M-23 -15Q-24 -28 -33 -30Q-21 -30 -13 -20Z','#6e6cde')+
+        gL('M-32 -30Q-22 -28 -18 -19',led,1.25)+
+        gP('M-16 -23Q7 -37 27 -14Q6 -29 -16 -23',white)+gL('M-15 -24Q5 -34 26 -15',led,1.2);
+      roof+=gL('M-11 -23Q2 -29 17 -21','#4272b0',.85)+gL('M-12 -17l3 4M10 -19l3 5','#ffffff',.72,gO(.7));
+      trim+=gP('M-35 -4L-20 -10 -6 -7 22 -6 35 -10 27 -3Q4 4 -29 1Z','#4c5398')+
+        gL('M-34 -4Q1 3 34 -9',led,1.7)+gL('M-23 -.4Q-4 3 26 -4','#daabff',1.1);
+    }
+  }
+  if(foil){
+    trim+=gL('M-21 -10Q0 -7 25 -11','#336183',1.25);
+    for(const x of [-21,-17,-13,13,17,21])trim+=gL('M'+x+' -6.5l1.2 -.1',led,.8);
+    roof+=gL('M-18 -13Q-3 -18 15 -13',white,.6,gO(.52));
+    if(aurora)trim+=gL('M-30 -3Q-7 0 16 -4',led,.86)+gL('M-27 -2h8m3 .5h3','#caa0ff',1.1);
+  }
+  trim+=gC(23,-10,1.15,night?'#fff5b3':'#fcfffe')+gC(-24,-10,1.1,'#ff6c49');
+  if(night)trim+=gE(17,-9,6,2,'#ffeb83',gO(.29));
+  const struts=foil?gL('M-16 -4l4 8h-7M15 -4l-3 8h6',blue,1.8):'';
+  const body=struts+hull+'<g class="port-seats"></g>'+roof+trim;
+  return '<g class="port-boat" transform="translate('+(motion?'82 -31':'103 -19')+')">'+water+wake+
+    '<g class="port-cabin">'+body+'</g></g>';
+}
+function portDetail(q,part,rank){
+  const pier=part==='pier',box=pier?'-47 -108 160 112':'56 -62 94 58',r=gRnd(839);
+  let s='';
+  for(let i=0;i<44;i++){
+    const x=pier?-82+230*r():27+150*r(),y=pier?-108+120*r():-65+67*r();
+    s+=gL('M'+gn(x)+' '+gn(y)+'q2 1 4 0t'+gn(1+r()*6)+' 0','#ccffff',.56,gO(.25+r()*.24));
+  }
+  return '<svg class="port-picture detail" viewBox="'+box+'" aria-hidden="true">'+s+
+    (pier?portPier(q,1,false,rank):portFerry(false,q,rank))+'</svg>';
 }
 // Projektion in Bildkoordinaten, relativ zum Fuß des Stegs.
 const portAt=(x,y,s,k=1)=>'<g transform="translate('+gn(x)+' '+gn(y)+') scale('+k+')">'+s+'</g>';
@@ -13379,7 +13626,7 @@ function portLight(q,motion){
   s=gsTint(s,q.k);
   if(q.lit)s+='<g'+(motion?' class="port-beam"':'')+'>'+gP('M0 -54L130 -74 130 -49Z','#fff2bc',gO(.22))+
     '</g>'+gC(0,-54,9,'#ffcc6f',gO(.3))+gC(0,-54,3.4,'#fff6b8');
-  return portAt(-21,-79,s);
+  return portAt(-21,-79,s,1.08);
 }
 // Fährhaus an Land, neben dem Zugang. Die rechte Traufe bleibt
 // vollständig auf der gepflasterten Fläche.
@@ -13407,12 +13654,17 @@ function portOffice(q){
   if(q.lit)s+=gP('M-10 -13L-6 -11.5V-6L-10 -7.5Z',pane)+
     gP('M6 -13L15 -17V-9L6 -5Z',pane)+gL('M10.5 -15v8M6 -9l9 -4','#714633',.8)+
     gE(-11,0,9,3,'#ffb148',gO(.32));
-  return portAt(47,32,s,.94);
+  // Holzterrasse mit Laterne und Fahrplankasten neben dem Eingang.
+  s+=gL('M-22 -6v-13','#174559',1.2)+gR(-24,-21,4,4,'#174559',' rx="1"')+
+    gR(-23.3,-20.4,2.6,2.9,'#ffe79d')+gP('M-25 -21l3 -2 3 2Z','#1d4160')+
+    gP('M-5 1l6 2v-8l-6 -2Z','#164560')+gL('M-4 -5l4 1.6m-4 .2 3 1.2m-3 .5 4 1.6','#f3e5b7',.58);
+  if(q.lit)s+=gC(-22,-19,5,'#ffb242',gO(.18));
+  return portAt(48,33,s,1.09);
 }
-function portPier(q,l,motion){
+function portPier(q,l,motion,rank=portRank("pier")){
   // Längs- und Querkoordinaten des durchgehenden Decks. Die letzten
   // Bohlen werden zum Anlegen breiter, ohne zweite Plattform.
-  const width=u=>10+Math.max(0,Math.min(9,.6*(u-28)));
+  const width=u=>(l?12+rank:10)+Math.max(0,Math.min(10,.67*(u-28)));
   const at=(u,v,h=0)=>gn(2+u+v)+' '+gn(-12-.95*u+.46*v-h);
   const edge=(u,side,h=0)=>at(u,side*width(u),h);
   const outline='M'+[0,28,43,60].map(u=>edge(u,-1)).join('L')+'L'+[60,43,28,0].map(u=>edge(u,1)).join('L')+'Z';
@@ -13428,16 +13680,20 @@ function portPier(q,l,motion){
     }
     s+=gL('M'+at(0,side*8,-2)+'L'+at(60,side*8,-2),'#683e2b',2.5);
   }
-  if(l)s+=gP(outline,'#5d3523',' transform="translate(0 3)"')+gP(outline,'#9b603a',' transform="translate(0 1.7)"')+gP(outline,'#99582e');
-  const wood=l?['#c98e57','#dca86d','#ce955d','#dfab74']:['#876649','#b18963','#926b46'];
+  if(l)s+=gP(outline,rank>=2?'#31486d':'#5d3523',' transform="translate(0 3)"')+gP(outline,rank>=2?'#31486d':'#9b603a',' transform="translate(0 1.7)"')+gP(outline,rank>=2?'#31486d':'#99582e');
+  const wood=!l?['#876649','#b18963','#926b46']:[
+    ['#bf8354','#dda96d','#ce955d','#e3b67e'],['#a96943','#bb7850','#d4945e','#c58356'],
+    ['#b2d7e2','#add0de','#dae9ec','#c2dbe3'],['#3c557d','#405987','#506e9c','#4d648b']
+  ][rank];
+  const metal=rank>=2;
   const cut=[0,3,6,9,12,15,18,21,24,26,28,31,34,37,40,43,46,49,52,55,58,60];
   for(let i=1;i<cut.length;i++){
     if(!l&&[4,5,11,14,15,19].includes(i))continue;
     const a=cut[i-1],b=cut[i],v=width(a);
     const plank=gP('M'+edge(a,-1)+'L'+edge(a,1)+'L'+edge(b,1)+'L'+edge(b,-1)+'Z',wood[i%wood.length],
-      ' stroke="#7e4c2b" stroke-width=".36"')+
-      gL('M'+at(a+.4,-v+.45)+'L'+at(a+.4,v-.45),'#ffe3ab',.44,gO(.8))+
-      gL('M'+at(a+1.3,-v+2)+'l'+gn(v*.81)+' '+gn(.46*v*.81),'#975932',.22,gO(.64))+
+      ' stroke="'+(metal?'#344d73':'#7e4c2b')+'" stroke-width=".36"')+
+      gL('M'+at(a+.4,-v+.45)+'L'+at(a+.4,v-.45),metal?'#cdf9ff':'#ffe3ab',.44,gO(.8))+
+      gL('M'+at(a+1.3,-v+2)+'l'+gn(v*.81)+' '+gn(.46*v*.81),metal?'#609fbb':'#975932',.22,gO(.64))+
       [-1,1].map(side=>'<circle transform="translate('+at((a+b)/2,side*(v-1.6))+')" r=".35" fill="#573e2e"/>').join('');
     s+=!l&&i%3===0?'<g transform="rotate(-13 '+at(a,0)+')">'+plank+'</g>':plank;
   }
@@ -13447,18 +13703,24 @@ function portPier(q,l,motion){
   }else{
     for(const side of [-1,1]){
       const posts=side<0?[1,12,22,28,36,43,51,60]:[1,12,22,28,34];
-      for(const u of posts)s+=gL('M'+edge(u,side)+'v-6.5','#73452d',1.55)+gL('M'+edge(u,side,6.6)+'h.55','#fbe5be',1.25);
+      for(const u of posts)s+=gL('M'+edge(u,side)+'v-6.5',rank>=2?'#31486d':'#73452d',1.55)+gL('M'+edge(u,side,6.6)+'h.55',rank>=2?'#dbfcff':'#fbe5be',1.25);
       const rail='M'+posts.map(u=>edge(u,side,6)).join('L');
-      s+=gL(rail,'#865734',1.75)+gL(rail,'#ffe0a6',.72,' transform="translate(0 -.65)"');
-      for(const u of posts.slice(1))s+=gL('M'+edge(posts[posts.indexOf(u)-1],side,3)+'L'+edge(u,side,3),'#e9c696',.72);
+      s+=gL(rail,rank>=2?'#31486d':'#865734',1.75)+gL(rail,rank>=2?'#dbfcff':'#ffe0a6',.72,' transform="translate(0 -.65)"');
+      for(const u of posts.slice(1))s+=gL('M'+edge(posts[posts.indexOf(u)-1],side,3)+'L'+edge(u,side,3),rank>=2?'#dbfcff':'#e9c696',.72);
     }
-    s+=gL('M'+edge(60,-1,6)+'L'+edge(60,1,6)+'v6','#7a4930',1.5)+
-      gL('M'+edge(60,-1,6.6)+'L'+edge(60,1,6.6),'#ffdfaa',.85)+
+    s+=gL('M'+edge(60,-1,6)+'L'+edge(60,1,6)+'v6',rank>=2?'#31486d':'#7a4930',1.5)+
+      gL('M'+edge(60,-1,6.6)+'L'+edge(60,1,6.6),rank>=2?'#dbfcff':'#ffdfaa',.85)+
       gC(35,-32,3.6,'none',' stroke="#e54a31" stroke-width="2.15"')+gL('M35 -36v1.1m0 5.7v1.1','#fff',1.9);
   }
   s=gsTint(s,q.k);
   if(q.lit&&l)for(const [u,side] of [[1,-1],[1,1],[28,-1],[34,1],[60,-1],[60,1]]){
     s+='<g transform="translate('+edge(u,side,6.6)+')">'+gC(0,0,4.2,'#ffd174',gO(.23))+gC(0,0,1.2,'#ffecac')+'</g>';
+  }
+  if(l)s+=portFittings(q,rank,edge,at);
+  if(l===3){
+    // Flache Gangway zum offenen Bereich des Passagierdecks.
+    s+=gP('M68 -51L75 -48 84 -39 77 -37Z','#e7e1ca',' stroke="#55677a" stroke-width=".8"')+
+       gL('M69 -50l9 12M75 -48l8 9','#fbfcff',1.25);
   }
   return (l>=2?portLight(q,motion)+portOffice(q):'')+s;
 }
@@ -13567,18 +13829,13 @@ function portHall(q,paint,animate){
     s+=gL('M'+gn(75*Math.cos(t))+' '+gn(35*Math.sin(t)-4)+'v-4','#526579',1.2)+gC(75*Math.cos(t),35*Math.sin(t)-8,1.1,glow);
   }
   s+='<g'+(animate?' class="port-halo"':'')+'>'+gL('M-24 43h42m-31 4h39m-47 4h26m-2 5h14m-25 4h11',n?'#ffd88a':'#abedf4',1.65,gO(.58))+'</g>';
+  s+=gP('M-71 24L-62 28 -71 41 -78 38Z','#cedbe2',' stroke="#42526a" stroke-width=".9"')+
+    gL('M-70 23l-8 14M-62 28l-9 12','#effbff',1.1)+
+    gP('M-79 37l10 4v3l-10 -4Z','#305065')+
+    gL('M-72 27l7 3m-9 .5 7 3m-9 0 7 3m-9 0 7 3','#879da6',.72)+
+    gL('M-70 23v-5l-8 14v5M-62 28v-5l-9 12v5','#476577',.82)+
+    gC(-78,32,1.25,glow)+gC(-71,35,1.25,glow);
   return portAt(202,-78,s);
-}
-function portFerry(motion,q){
-  const boat=gE(0,2,21,5,'#155979',gO(.5))+gP('M-18 -6L19 -7 14 1Q0 6 -14 1Z','#103f66')+
-    gP('M-19 -7L19 -8 16 -3Q0 1 -17 -3Z','#fff6da')+gL('M-16 -2Q0 1 16 -3','#ed5343',1.7)+
-    '<g class="port-seats"></g>'+
-    gR(-13,-20,26,2.4,'#ffb22e',' rx="1.2"')+gL('M-11 -7v-12M11 -7v-12','#fff5da',1.15)+
-    gP('M-14 -20L-9 -23H11L14 -20Z','#fff5e3')+gL('M3 -23v-6','#354354',1)+gP('M3 -30l7 2 -7 2Z','#ee4937')+
-    gC(-13,-5,2.7,'#e94d36')+gC(-13,-5,1.3,'#fff')+gC(13,-6,1.5,q.lit?'#fff793':'#fff');
-  const foam=gL('M-14 3q-9 4 -19 0m18 2q-10 5 -14 3M-15 0l-11 -1','#d5ffff',1.4);
-  return '<g class="port-boat" transform="translate('+(motion?'73 -41':'103 -28')+')">'+
-    '<g class="port-wake" opacity="0">'+foam+'</g>'+boat+'</g>';
 }
 // Ein gemeinsamer Fahrplan für Fußwege, Anleger, Überfahrt und Konzert.
 // Alle Positionen sind relativ zum Steg, auch auf einer erweiterten Karte.
@@ -13693,16 +13950,17 @@ function tripSchedule(o){
   const meet=longest/speed+2.7;
   o.people.forEach((p,i)=>{
     p.city=homes[i];
-    p.pier=tripPath([[2,-12],[21,-30],[46,-55],[57,-60],[68,-54],[65.5+5*i,-45]]);
-    p.island=tripPath([[124.5+5*i,-49],[138,-55],[147,-57],[156,-63],[161,-69],[166,-73],[169,-78]]);
+    p.pier=tripPath([[2,-12],[21,-30],[46,-55],[57,-60],[71,-49],[74.5+5*i,-38]]);
+    p.island=tripPath([[117.5+5*i,-39],[132,-51],[138,-55],[147,-57],[156,-63],[161,-69],[166,-73],[169,-78]]);
     p.start=meet-p.city.length/speed-(3-i)*.64;
   });
   o.speed=speed;
   o.sail=meet+3.9;
-  o.land=o.sail+4.4;
+  o.rank=portRank("ferry");o.duration=portDuration(o.rank);
+  o.land=o.sail+o.duration;
   o.encore=o.land+7.5;
   o.back=o.encore+4.7;
-  o.dock=o.back+4.4;
+  o.dock=o.back+o.duration;
   o.end=o.dock+4.8+longest/speed+1.6;
 }
 function tripKick(){
@@ -13718,10 +13976,19 @@ function tripKick(){
     return {el,legs,body:el.children[2]};
   });
   const o=portTrip={key,routes,people,street,boat,seats:boat.querySelector('.port-seats'),
-    foam:boat.querySelector('.port-wake'),door:root.querySelector('.port-door'),
+    cabin:boat.querySelector('.port-cabin'),foam:boat.querySelector('.port-wake'),door:root.querySelector('.port-door'),
     shapes:new Map(),time:prev?.time||0,round:prev?.round||0,follow:prev?.follow||false};
   document.querySelectorAll('#gsstage .stw:not(.gsold) .sto').forEach(g=>o.shapes.set(+g.dataset.i,g));
-  tripSchedule(o);tripTick(0);
+  tripSchedule(o);
+  if(prev&&o.rank!==prev.rank){
+    // Während einer laufenden Fahrt bleibt die Gruppe auf derselben Strecke.
+    const time=prev.time;
+    if(time>=prev.dock)o.time=o.dock+time-prev.dock;
+    else if(time>=prev.back)o.time=o.back+(time-prev.back)*o.duration/prev.duration;
+    else if(time>=prev.land)o.time=o.land+time-prev.land;
+    else if(time>=prev.sail)o.time=o.sail+(time-prev.sail)*o.duration/prev.duration;
+  }
+  tripTick(0);
 }
 // Wartende Gäste, Türen und die ruhende Fähre brauchen keine identischen
 // SVG-Änderungen in jedem Bild.
@@ -13762,7 +14029,7 @@ function tripPassenger(o,p,i){
     const u=Math.max(0,Math.min(1,(t-start)/s));
     tripPlace(o,p,tripPoint(path,path.length*(reverse?1-u:u)),true);
   };
-  const sit=()=>tripPlace(o,p,[o.bx-7.5+5*i,o.by-4],false,true);
+  const sit=()=>tripPlace(o,p,[o.bx-7.5+5*i,o.by-7],false,true);
   const inside=(path,at)=>tripPlace(o,p,tripPoint(path,at),false,false,false);
   if(t<p.start)inside(p.city,0);
   else if(t<arrive)go(p.city,p.start,walk);
@@ -13785,9 +14052,11 @@ function tripTick(dt){
     o.time=-TRIP_REST;o.follow=false;o.round++;tripSchedule(o);
   }
   const t=o.time,returning=t>=o.back;
-  const u=Math.max(0,Math.min(1,(t-(returning?o.back:o.sail))/4.4));
+  const u=Math.max(0,Math.min(1,(t-(returning?o.back:o.sail))/o.duration));
   const k=.5-.5*Math.cos(Math.PI*u),f=returning?1-k:k;
-  o.bx=73+59*f;o.by=-41-4*f+15*Math.sin(Math.PI*f)+.46*Math.sin(t*3);
+  o.bx=82+43*f;o.by=-31-f+13*Math.sin(Math.PI*f)+.46*Math.sin(t*3);
+  const lift=o.rank>=2?(o.rank===3?4.7:3.3)*Math.sin(Math.PI*u):0;
+  tripAttr(o.cabin,'transform','translate(0 '+gn(-lift)+')');
   tripAttr(o.boat,'transform','translate('+gn(o.bx)+' '+gn(o.by)+')');
   tripAttr(o.foam,'opacity',gn(Math.sin(Math.PI*u)));
   tripAttr(o.foam,'transform',returning?'scale(-1 1)':'scale(1)');
@@ -14130,7 +14399,7 @@ const stSag = t => { const e = document.getElementById('stlive'); if (e) e.textC
 const stOkG = g => !!g && stPasst(stIt(g.id), g.x, g.y, g.r, stBoard().t, stOcc(stBoard().p, g.i));
 function stStage() {
   const k = gsK(), se = gsSea(), q = stQ0(k, se), g = ui.sg, skip = g && g.i != null ? g.i : -1, plots = [stMein(), cityResidents().map(n => [n.id, n.own, n.wall, n.roof, n.vz, n.vp])];
-  const k1 = JSON.stringify(['st', k, se, stBoard().t, portLevel(), portOpen(), STV, STO]), k2 = JSON.stringify(['so', k, se, stBoard().p, skip, plots, stBoard().t, stBoard().n, STV, STO, stPop()]), old = gsOld && gsOld.lk ? gsOld.lk.split('\n') : [], s1 = old[0] === k1, s2 = old[1] === k2; gsLk = k1 + '\n' + k2; ui.hu = null;
+  const k1 = JSON.stringify(['st', k, se, stBoard().t, portLevel(), portRank("pier"), portRank("ferry"), portOpen(), STV, STO]), k2 = JSON.stringify(['so', k, se, stBoard().p, skip, plots, stBoard().t, stBoard().n, STV, STO, stPop()]), old = gsOld && gsOld.lk ? gsOld.lk.split('\n') : [], s1 = old[0] === k1, s2 = old[1] === k2; gsLk = k1 + '\n' + k2; ui.hu = null;
   const lay = (c, s, ex) => '<svg class="gs-l ' + c + '" ' + stVB() + ' ' + (ex || 'aria-hidden="true"') + '><g transform="translate(' + STO[0] + ' ' + STO[1] + ')">' + s + '</g></svg>', keep = c => '<i class="gs-keep" data-l="' + c + '"></i>', L = stObj(q, skip), nz = s1 ? null : stNetz(q); stQ = {q, L};
   const lb = stBoard().p.map((e, i) => ({e, i, it: stIt(e[0])})).filter(o => o.it.hof && o.i !== skip).map(o => { const [w, h] = stWh(o.it, o.e[3]), X = (o.e[1] + w / 2) * 100, Y = (o.e[2] + h / 2) * 100; return '<span class="stlb' + (o.it.nb ? '' : ' me') + '" style="--x:' + gn(STO[0] + stX(X, Y)) + ';--y:' + gn(STO[1] + stY(X, Y, 98)) + '">' + (o.it.nb ? esc((stNb(o.it.nb) || {}).n) : 'Zuhause') + '</span>'; }).join('');
   return '<div class="gsw stw" style="--vw:' + gn(STV[0]) + ';--vh:' + gn(STV[1]) + ';transform:' + stTrf(stK()) + '" data-key="stadt' + k + se + '" data-k="' + k + '" data-se="' + se + '"><div class="gs-sky" style="background:' + gsTint(q.c.g2, k) + '"></div>' + (s1 ? keep('st-bd') : lay('st-bd', stDefs() + stBoden(q) + portLayer(q) + nz[0])) + lay('st-bo', '') + (s1 ? keep('st-rd') : lay('st-rd', nz[1])) + lay('st-tr', '') + lay('st-sl', stMark()) +
@@ -14514,6 +14783,8 @@ function stAct(act, b, e) {
   if(act==='c-visit')return visitWatch(ui.sp);
   if(act==='c-concert')return tripWatch();
   if(act==='c-port')return portVisit();
+  if(act==='c-marina')return portDialog(b.dataset.part);
+  if(act==='c-upgrade-port')return portUpgrade(b.dataset.part,Number(b.dataset.level));
   if(act==='c-port-buy')return portBuy(Number(b.dataset.level));
   if(act==='c-history')return cityHistory();
   if (act === 'c-taler-info') stTalerInfo(b.dataset.night==='1'); else if (act === 'c-wallet') cityHistory(); else if (act === 'c-go') stGo(); else if (act === 'c-out' || act === 'c-heim') stOut(); else if (act === 'c-name') stNameDlg(); else if (act === 'c-zoom') stZoom(); else if (act === 'c-off') stOff(); else if (act === 'c-build') stBuild(); else if (act === 'c-tile') stTile(it); else if (act === 'c-more') stTile(it);
@@ -14820,8 +15091,9 @@ function gsZoom(anim) {
     z = {s, x: Math.max(W - W * s, Math.min(0, W / 2 - cx * s)), y: Math.max(H - H * s, Math.min(0, H - room / 2 - cy * s))};
   }
   const css = v => 'translate(' + v.x.toFixed(1) + 'px,' + v.y.toFixed(1) + 'px) scale(' + v.s.toFixed(3) + ')', p = ui.gz || {s: 1, x: 0, y: 0};
-  if (anim && !gsCalm() && (p.s !== z.s || p.x !== z.x || p.y !== z.y)) { w.style.transition = 'none'; w.style.transform = css(p); w.style.setProperty('--zs', p.s); void w.offsetWidth; w.style.transition = ''; }
-  w.style.transform = z.s === 1 ? '' : css(z); w.style.setProperty('--zs', z.s); w.classList.toggle('zoomed', z.s > 1); ui.gz = z;
+  const pins=w.querySelector('.gspins');
+  if (anim && !gsCalm() && !w.style.transform && (p.s !== z.s || p.x !== z.x || p.y !== z.y)) { w.style.transition = 'none'; w.style.transform = css(p); pins?.style.setProperty('--zs', p.s); void w.offsetWidth; w.style.transition = ''; }
+  w.style.transform = z.s === 1 ? '' : css(z); pins?.style.setProperty('--zs', z.s); w.classList.toggle('zoomed', z.s > 1); ui.gz = z;
 }
 function gsFit(anim) {
   if (stNow()) { stFit(); return; }
@@ -14848,10 +15120,36 @@ function gsFit(anim) {
   b.style.left = Math.round(best.l) + 'px'; b.style.top = Math.round(best.t) + 'px';
 }
 // from: 'pin' Plus im Bild, 'box' Knopf in der Karte, 'key' Kachel per Tastatur, 'tile' Kachel per Maus oder Finger
+// Eine Auswahl ohne Bauvorschau verändert nur Karte, Shop und Kamera.
+// Tiere und Effekte behalten ihre laufenden Animationen und DOM-Knoten.
+function gsSelection(prev,tab){
+  const card=g$('gscard'),stage=g$('gsstage'),w=stage?.querySelector('.gsw:not(.gsold)');
+  const next=gsSel(),unchanged=o=>!o||o.it&&owns(o.id);
+  if(!w||!card||tab!==gsTab()||tab==='stil'||ui.in||ui.arr||ui.vo||stNow()||TUT.el||
+     !unchanged(prev)||!unchanged(next)||voVornJa(prev)!==voVornJa(next)||
+     w.dataset.k!==gsK()||w.dataset.se!==gsSea()||ui.gnew||ui.bout||ui.mout)return render();
+  const box=gsBuyBox();
+  g$('gsbuy')?.remove();
+  if(box)stage.insertAdjacentHTML('afterend',box);
+  for(const b of card.querySelectorAll('.gstile[data-act=gssel]')){
+    const pressed=String(ui.gs===b.dataset.it);
+    if(b.getAttribute('aria-pressed')!==pressed)b.setAttribute('aria-pressed',pressed);
+  }
+  if(ui.fs){
+    const show=!next&&!!ui.fso;
+    fsSo(show);
+    card.classList.toggle('so',show);
+    card.classList.toggle('wa',!!next);
+    card.querySelector('.fsauf')?.setAttribute('aria-expanded',String(show));
+    if(show)fsStrip();
+  }
+  gsFit(true);
+}
 function gsPick(id, from) {
+  const prev=gsSel(),tab=gsTab();
   ui.gs = ui.gs === id && (from === 'tile' || from === 'key') ? '' : id;
   const it = ITEM[id]; if (it && ui.gs) { const g = it.night ? 'nacht' : it.g; if (g !== gsTab()) gsSetTab(g); }
-  render();
+  gsSelection(prev,tab);
   const el = ui.gs && from !== 'tile' ? document.querySelector('#gsbuy .gsgo:not(:disabled)') || document.getElementById('gsbuy') : document.querySelector('.gstiles [data-it="' + id + '"],.sws [data-it="' + id + '"]');
   if (el) el.focus({preventScroll: true});
   gsSee();
@@ -14869,7 +15167,7 @@ function gsSee() {
   if (Math.abs(d) > 1) window.scrollBy({top: d, behavior: rm()});
 }
 function gsOff() {
-  const id = ui.gs; if (!id) return; ui.gs = ''; render();
+  const id = ui.gs; if (!id) return; const prev=gsSel(),tab=gsTab(); ui.gs = ''; gsSelection(prev,tab);
   const el = document.querySelector('.gstiles [data-it="' + id + '"],.sws [data-it="' + id + '"],.gspin.fix[data-it="' + id + '"]'); if (el) el.focus({preventScroll: true});
 }
 // Sammelstücke aus den Freundesserien (v26, 2026-12-22): Stück n gibt es an Tag n einer gemeinsamen Serie, jedes ist etwas

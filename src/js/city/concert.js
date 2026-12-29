@@ -111,16 +111,17 @@ function tripSchedule(o){
   const meet=longest/speed+2.7;
   o.people.forEach((p,i)=>{
     p.city=homes[i];
-    p.pier=tripPath([[2,-12],[21,-30],[46,-55],[57,-60],[68,-54],[65.5+5*i,-45]]);
-    p.island=tripPath([[124.5+5*i,-49],[138,-55],[147,-57],[156,-63],[161,-69],[166,-73],[169,-78]]);
+    p.pier=tripPath([[2,-12],[21,-30],[46,-55],[57,-60],[71,-49],[74.5+5*i,-38]]);
+    p.island=tripPath([[117.5+5*i,-39],[132,-51],[138,-55],[147,-57],[156,-63],[161,-69],[166,-73],[169,-78]]);
     p.start=meet-p.city.length/speed-(3-i)*.64;
   });
   o.speed=speed;
   o.sail=meet+3.9;
-  o.land=o.sail+4.4;
+  o.rank=portRank("ferry");o.duration=portDuration(o.rank);
+  o.land=o.sail+o.duration;
   o.encore=o.land+7.5;
   o.back=o.encore+4.7;
-  o.dock=o.back+4.4;
+  o.dock=o.back+o.duration;
   o.end=o.dock+4.8+longest/speed+1.6;
 }
 function tripKick(){
@@ -136,10 +137,19 @@ function tripKick(){
     return {el,legs,body:el.children[2]};
   });
   const o=portTrip={key,routes,people,street,boat,seats:boat.querySelector('.port-seats'),
-    foam:boat.querySelector('.port-wake'),door:root.querySelector('.port-door'),
+    cabin:boat.querySelector('.port-cabin'),foam:boat.querySelector('.port-wake'),door:root.querySelector('.port-door'),
     shapes:new Map(),time:prev?.time||0,round:prev?.round||0,follow:prev?.follow||false};
   document.querySelectorAll('#gsstage .stw:not(.gsold) .sto').forEach(g=>o.shapes.set(+g.dataset.i,g));
-  tripSchedule(o);tripTick(0);
+  tripSchedule(o);
+  if(prev&&o.rank!==prev.rank){
+    // Während einer laufenden Fahrt bleibt die Gruppe auf derselben Strecke.
+    const time=prev.time;
+    if(time>=prev.dock)o.time=o.dock+time-prev.dock;
+    else if(time>=prev.back)o.time=o.back+(time-prev.back)*o.duration/prev.duration;
+    else if(time>=prev.land)o.time=o.land+time-prev.land;
+    else if(time>=prev.sail)o.time=o.sail+(time-prev.sail)*o.duration/prev.duration;
+  }
+  tripTick(0);
 }
 // Wartende Gäste, Türen und die ruhende Fähre brauchen keine identischen
 // SVG-Änderungen in jedem Bild.
@@ -180,7 +190,7 @@ function tripPassenger(o,p,i){
     const u=Math.max(0,Math.min(1,(t-start)/s));
     tripPlace(o,p,tripPoint(path,path.length*(reverse?1-u:u)),true);
   };
-  const sit=()=>tripPlace(o,p,[o.bx-7.5+5*i,o.by-4],false,true);
+  const sit=()=>tripPlace(o,p,[o.bx-7.5+5*i,o.by-7],false,true);
   const inside=(path,at)=>tripPlace(o,p,tripPoint(path,at),false,false,false);
   if(t<p.start)inside(p.city,0);
   else if(t<arrive)go(p.city,p.start,walk);
@@ -203,9 +213,11 @@ function tripTick(dt){
     o.time=-TRIP_REST;o.follow=false;o.round++;tripSchedule(o);
   }
   const t=o.time,returning=t>=o.back;
-  const u=Math.max(0,Math.min(1,(t-(returning?o.back:o.sail))/4.4));
+  const u=Math.max(0,Math.min(1,(t-(returning?o.back:o.sail))/o.duration));
   const k=.5-.5*Math.cos(Math.PI*u),f=returning?1-k:k;
-  o.bx=73+59*f;o.by=-41-4*f+15*Math.sin(Math.PI*f)+.46*Math.sin(t*3);
+  o.bx=82+43*f;o.by=-31-f+13*Math.sin(Math.PI*f)+.46*Math.sin(t*3);
+  const lift=o.rank>=2?(o.rank===3?4.7:3.3)*Math.sin(Math.PI*u):0;
+  tripAttr(o.cabin,'transform','translate(0 '+gn(-lift)+')');
   tripAttr(o.boat,'transform','translate('+gn(o.bx)+' '+gn(o.by)+')');
   tripAttr(o.foam,'opacity',gn(Math.sin(Math.PI*u)));
   tripAttr(o.foam,'transform',returning?'scale(-1 1)':'scale(1)');

@@ -8,7 +8,8 @@ function inFit() {
   const st = document.getElementById('gsstage'), b = document.getElementById('gsbuy'); inPanTo(); const V = inVw(); if (!st || !b || !V || !inQ) return;
   const o = inFocus(), g = o && inBox(o), r = g && [V.X(g[0]), V.Y(g[1]), V.X(g[2]), V.Y(g[3])], W = st.clientWidth, H = st.clientHeight; b.style.left = b.style.top = ''; b.classList.toggle('up', !!r && (r[1] + r[3]) / 2 > H * 0.55); b.classList.toggle('rgt', !!r && (r[0] + r[2]) / 2 < V.p.clientWidth / 2);
   if (getComputedStyle(b).position !== 'absolute') return;
-  const w = b.offsetWidth, h = b.offsetHeight, m = 12, top = Math.min(62, H - h - m), cx = r ? (r[0] + r[2]) / 2 : W, cy = r ? (r[1] + r[3]) / 2 : H, on = (x, y) => { const p = iFl(400 + (x + V.p.scrollLeft - V.W / 2) / V.u, 460 - (V.H - y - V.p.scrollTop) / V.u), t = Math.max(0, -Math.min(p[0], p[1])); return p[0] + t < INL && p[1] + t < INT && t * IQ < INZ; }; let best = {c: 1 / 0, l: W - w - m, t: H - h - m}; // on: gehört der Punkt zum Zimmer?
+  const sl=V.p.scrollLeft, sy=V.p.scrollTop;
+  const w = b.offsetWidth, h = b.offsetHeight, m = 12, top = Math.min(62, H - h - m), cx = r ? (r[0] + r[2]) / 2 : W, cy = r ? (r[1] + r[3]) / 2 : H, on = (x, y) => { const p = iFl(400 + (x + sl - V.W / 2) / V.u, 460 - (V.H - y - sy) / V.u), t = Math.max(0, -Math.min(p[0], p[1])); return p[0] + t < INL && p[1] + t < INT && t * IQ < INZ; }; let best = {c: 1 / 0, l: W - w - m, t: H - h - m}; // on: gehört der Punkt zum Zimmer?
   const xs = [m, W - w - m].concat(r ? [r[2] + 14, r[0] - w - 14] : []).map(x => Math.max(m, Math.min(W - w - m, x)));
   for (const l of xs) for (let t = top; t <= H - h - m; t += 10) {
     const ov = r ? Math.max(0, Math.min(l + w, r[2] + 8) - Math.max(l, r[0] - 8)) * Math.max(0, Math.min(t + h, r[3] + 8) - Math.max(t, r[1] - 8)) : 0; let n = 0; for (let i = 0; i < 5; i++) for (let k = 0; k < 4; k++) if (on(l + w * i / 4, t + h * k / 3)) n++;
@@ -25,7 +26,15 @@ function inPanTo() {
   if (!o) return; const V = inVw(), b = inBox(o), f = (a, z, len) => (z - a > len ? (a + z - len) / 2 : a < 0 ? a : z > len ? z - len : 0), dx = f(V.X(b[0]) - 24, V.X(b[2]) + 24, p.clientWidth), dy = f(V.Y(b[1]) - 20, V.Y(b[3]) + 20, p.clientHeight);
   if (Math.abs(dx) > 1 || Math.abs(dy) > 1) p.scrollBy({left: dx, top: dy, behavior: n ? 'auto' : rm()});
 }
-function inZoom() { ui.iz = !ui.iz; ui.inx = null; render(); inFoc('[data-act=inzoom]'); }
+function inZoom() {
+  const card=g$('gscard'),pan=g$('gspan'),btn=card?.querySelector('[data-act=inzoom]');
+  if(!inNow()||!btn||!pan)return;
+  ui.iz=!ui.iz;ui.inx=null;
+  card.classList.toggle('iz',ui.iz);
+  if(!ui.iz){pan.onscroll=null;pan.scrollTo(0,0);}
+  btn.outerHTML=inZoomBtn();
+  inFit();inFoc('[data-act=inzoom]');
+}
 // Stück und Karte in den sichtbaren Bereich holen. Am Handy bleibt das Bild beim Aussuchen ohnehin stehen
 function inSee() {
   const st = document.getElementById('gsstage'), b = document.getElementById('gsbuy'), V = inVw(); if (!st || !b || !V || ui.fs || (!(ui.ip >= 0) && !ui.ig) || getComputedStyle(b).position !== 'absolute') return;
@@ -120,7 +129,7 @@ function inMv(e) {
     }
   }
   if (d.pan) { const x = d.sx - d.cx, y = d.sy - d.cy, rot = inRotd(); d.pan.scrollLeft = d.sl + (rot ? y : x); d.pan.scrollTop = d.st - (rot ? x : -y); return; }
-  inFollow();
+  d.moved=true;
 }
 // Am Rand fährt das vergrößerte Zimmer mit, kleine Stücke heben sich über den Finger
 function inLoop() {
@@ -130,7 +139,7 @@ function inLoop() {
     const r = p.getBoundingClientRect(), rot = inRotd(), x = rot ? d.cy - r.top : d.cx - r.left, y = rot ? r.right - d.cx : d.cy - r.top, W = p.clientWidth, H = p.clientHeight, f = (v, n) => (v < 38 ? v - 38 : v > n - 38 ? v - n + 38 : 0), a = [p.scrollLeft, p.scrollTop];
     p.scrollLeft += Math.max(-9, Math.min(9, f(x, W) / 5)); p.scrollTop += Math.max(-9, Math.min(9, f(y, H) / 5)); if (p.scrollLeft !== a[0] || p.scrollTop !== a[1]) mv = true;
   }
-  if (mv) inFollow();
+  if (mv||d.moved){d.moved=false;inFollow();}
   d.raf = requestAnimationFrame(inLoop);
 }
 // Eintrag für ein Stück, dessen Fußpunkt im Bild bei x, y liegen soll. r Drehung, fix: von Hand gedreht
@@ -180,6 +189,8 @@ function inOrdn(w, N, M) {
 function inStop() { const d = ind; ind = null; if (!d || !d.on) return null; cancelAnimationFrame(d.raf); document.body.classList.remove('dragging', 'indrag', 'inwl'); const m = document.getElementById('inmark'); if (m) m.remove(); dragEnd = true; return d; }
 function inDrop(e) {
   if (!ind || e.pointerId !== ind.id) return;
+  // Auch eine schnelle letzte Bewegung vor dem nächsten Bild übernehmen.
+  if(ind.moved)inFollow();
   const d = inStop(); if (!d || d.pan) return; const l = inPl(inQ.r.id), t = l[d.i]; if (!d.n || !t || t[0] !== d.o.it.id) { render(); return; }
   if (d.k.length) inMit(d.k, l, d.o, d.v); t.splice(0, 7, ...d.n); inSettle(inQ.r);
   ui.ip = d.i; ui.inew = d.fall > 2 ? {i: d.i, f: -d.fall} : null; save(); render(); inFoc('.inp[data-i="' + d.i + '"]');

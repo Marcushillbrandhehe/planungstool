@@ -40,8 +40,9 @@ function gsZoom(anim) {
     z = {s, x: Math.max(W - W * s, Math.min(0, W / 2 - cx * s)), y: Math.max(H - H * s, Math.min(0, H - room / 2 - cy * s))};
   }
   const css = v => 'translate(' + v.x.toFixed(1) + 'px,' + v.y.toFixed(1) + 'px) scale(' + v.s.toFixed(3) + ')', p = ui.gz || {s: 1, x: 0, y: 0};
-  if (anim && !gsCalm() && (p.s !== z.s || p.x !== z.x || p.y !== z.y)) { w.style.transition = 'none'; w.style.transform = css(p); w.style.setProperty('--zs', p.s); void w.offsetWidth; w.style.transition = ''; }
-  w.style.transform = z.s === 1 ? '' : css(z); w.style.setProperty('--zs', z.s); w.classList.toggle('zoomed', z.s > 1); ui.gz = z;
+  const pins=w.querySelector('.gspins');
+  if (anim && !gsCalm() && !w.style.transform && (p.s !== z.s || p.x !== z.x || p.y !== z.y)) { w.style.transition = 'none'; w.style.transform = css(p); pins?.style.setProperty('--zs', p.s); void w.offsetWidth; w.style.transition = ''; }
+  w.style.transform = z.s === 1 ? '' : css(z); pins?.style.setProperty('--zs', z.s); w.classList.toggle('zoomed', z.s > 1); ui.gz = z;
 }
 function gsFit(anim) {
   if (stNow()) { stFit(); return; }
@@ -68,10 +69,36 @@ function gsFit(anim) {
   b.style.left = Math.round(best.l) + 'px'; b.style.top = Math.round(best.t) + 'px';
 }
 // from: 'pin' Plus im Bild, 'box' Knopf in der Karte, 'key' Kachel per Tastatur, 'tile' Kachel per Maus oder Finger
+// Eine Auswahl ohne Bauvorschau verändert nur Karte, Shop und Kamera.
+// Tiere und Effekte behalten ihre laufenden Animationen und DOM-Knoten.
+function gsSelection(prev,tab){
+  const card=g$('gscard'),stage=g$('gsstage'),w=stage?.querySelector('.gsw:not(.gsold)');
+  const next=gsSel(),unchanged=o=>!o||o.it&&owns(o.id);
+  if(!w||!card||tab!==gsTab()||tab==='stil'||ui.in||ui.arr||ui.vo||stNow()||TUT.el||
+     !unchanged(prev)||!unchanged(next)||voVornJa(prev)!==voVornJa(next)||
+     w.dataset.k!==gsK()||w.dataset.se!==gsSea()||ui.gnew||ui.bout||ui.mout)return render();
+  const box=gsBuyBox();
+  g$('gsbuy')?.remove();
+  if(box)stage.insertAdjacentHTML('afterend',box);
+  for(const b of card.querySelectorAll('.gstile[data-act=gssel]')){
+    const pressed=String(ui.gs===b.dataset.it);
+    if(b.getAttribute('aria-pressed')!==pressed)b.setAttribute('aria-pressed',pressed);
+  }
+  if(ui.fs){
+    const show=!next&&!!ui.fso;
+    fsSo(show);
+    card.classList.toggle('so',show);
+    card.classList.toggle('wa',!!next);
+    card.querySelector('.fsauf')?.setAttribute('aria-expanded',String(show));
+    if(show)fsStrip();
+  }
+  gsFit(true);
+}
 function gsPick(id, from) {
+  const prev=gsSel(),tab=gsTab();
   ui.gs = ui.gs === id && (from === 'tile' || from === 'key') ? '' : id;
   const it = ITEM[id]; if (it && ui.gs) { const g = it.night ? 'nacht' : it.g; if (g !== gsTab()) gsSetTab(g); }
-  render();
+  gsSelection(prev,tab);
   const el = ui.gs && from !== 'tile' ? document.querySelector('#gsbuy .gsgo:not(:disabled)') || document.getElementById('gsbuy') : document.querySelector('.gstiles [data-it="' + id + '"],.sws [data-it="' + id + '"]');
   if (el) el.focus({preventScroll: true});
   gsSee();
@@ -89,6 +116,6 @@ function gsSee() {
   if (Math.abs(d) > 1) window.scrollBy({top: d, behavior: rm()});
 }
 function gsOff() {
-  const id = ui.gs; if (!id) return; ui.gs = ''; render();
+  const id = ui.gs; if (!id) return; const prev=gsSel(),tab=gsTab(); ui.gs = ''; gsSelection(prev,tab);
   const el = document.querySelector('.gstiles [data-it="' + id + '"],.sws [data-it="' + id + '"],.gspin.fix[data-it="' + id + '"]'); if (el) el.focus({preventScroll: true});
 }

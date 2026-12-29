@@ -105,7 +105,7 @@ function portLight(q,motion){
   s=gsTint(s,q.k);
   if(q.lit)s+='<g'+(motion?' class="port-beam"':'')+'>'+gP('M0 -54L130 -74 130 -49Z','#fff2bc',gO(.22))+
     '</g>'+gC(0,-54,9,'#ffcc6f',gO(.3))+gC(0,-54,3.4,'#fff6b8');
-  return portAt(-21,-79,s);
+  return portAt(-21,-79,s,1.08);
 }
 // Fährhaus an Land, neben dem Zugang. Die rechte Traufe bleibt
 // vollständig auf der gepflasterten Fläche.
@@ -133,12 +133,17 @@ function portOffice(q){
   if(q.lit)s+=gP('M-10 -13L-6 -11.5V-6L-10 -7.5Z',pane)+
     gP('M6 -13L15 -17V-9L6 -5Z',pane)+gL('M10.5 -15v8M6 -9l9 -4','#714633',.8)+
     gE(-11,0,9,3,'#ffb148',gO(.32));
-  return portAt(47,32,s,.94);
+  // Holzterrasse mit Laterne und Fahrplankasten neben dem Eingang.
+  s+=gL('M-22 -6v-13','#174559',1.2)+gR(-24,-21,4,4,'#174559',' rx="1"')+
+    gR(-23.3,-20.4,2.6,2.9,'#ffe79d')+gP('M-25 -21l3 -2 3 2Z','#1d4160')+
+    gP('M-5 1l6 2v-8l-6 -2Z','#164560')+gL('M-4 -5l4 1.6m-4 .2 3 1.2m-3 .5 4 1.6','#f3e5b7',.58);
+  if(q.lit)s+=gC(-22,-19,5,'#ffb242',gO(.18));
+  return portAt(48,33,s,1.09);
 }
-function portPier(q,l,motion){
+function portPier(q,l,motion,rank=portRank("pier")){
   // Längs- und Querkoordinaten des durchgehenden Decks. Die letzten
   // Bohlen werden zum Anlegen breiter, ohne zweite Plattform.
-  const width=u=>10+Math.max(0,Math.min(9,.6*(u-28)));
+  const width=u=>(l?12+rank:10)+Math.max(0,Math.min(10,.67*(u-28)));
   const at=(u,v,h=0)=>gn(2+u+v)+' '+gn(-12-.95*u+.46*v-h);
   const edge=(u,side,h=0)=>at(u,side*width(u),h);
   const outline='M'+[0,28,43,60].map(u=>edge(u,-1)).join('L')+'L'+[60,43,28,0].map(u=>edge(u,1)).join('L')+'Z';
@@ -154,16 +159,20 @@ function portPier(q,l,motion){
     }
     s+=gL('M'+at(0,side*8,-2)+'L'+at(60,side*8,-2),'#683e2b',2.5);
   }
-  if(l)s+=gP(outline,'#5d3523',' transform="translate(0 3)"')+gP(outline,'#9b603a',' transform="translate(0 1.7)"')+gP(outline,'#99582e');
-  const wood=l?['#c98e57','#dca86d','#ce955d','#dfab74']:['#876649','#b18963','#926b46'];
+  if(l)s+=gP(outline,rank>=2?'#31486d':'#5d3523',' transform="translate(0 3)"')+gP(outline,rank>=2?'#31486d':'#9b603a',' transform="translate(0 1.7)"')+gP(outline,rank>=2?'#31486d':'#99582e');
+  const wood=!l?['#876649','#b18963','#926b46']:[
+    ['#bf8354','#dda96d','#ce955d','#e3b67e'],['#a96943','#bb7850','#d4945e','#c58356'],
+    ['#b2d7e2','#add0de','#dae9ec','#c2dbe3'],['#3c557d','#405987','#506e9c','#4d648b']
+  ][rank];
+  const metal=rank>=2;
   const cut=[0,3,6,9,12,15,18,21,24,26,28,31,34,37,40,43,46,49,52,55,58,60];
   for(let i=1;i<cut.length;i++){
     if(!l&&[4,5,11,14,15,19].includes(i))continue;
     const a=cut[i-1],b=cut[i],v=width(a);
     const plank=gP('M'+edge(a,-1)+'L'+edge(a,1)+'L'+edge(b,1)+'L'+edge(b,-1)+'Z',wood[i%wood.length],
-      ' stroke="#7e4c2b" stroke-width=".36"')+
-      gL('M'+at(a+.4,-v+.45)+'L'+at(a+.4,v-.45),'#ffe3ab',.44,gO(.8))+
-      gL('M'+at(a+1.3,-v+2)+'l'+gn(v*.81)+' '+gn(.46*v*.81),'#975932',.22,gO(.64))+
+      ' stroke="'+(metal?'#344d73':'#7e4c2b')+'" stroke-width=".36"')+
+      gL('M'+at(a+.4,-v+.45)+'L'+at(a+.4,v-.45),metal?'#cdf9ff':'#ffe3ab',.44,gO(.8))+
+      gL('M'+at(a+1.3,-v+2)+'l'+gn(v*.81)+' '+gn(.46*v*.81),metal?'#609fbb':'#975932',.22,gO(.64))+
       [-1,1].map(side=>'<circle transform="translate('+at((a+b)/2,side*(v-1.6))+')" r=".35" fill="#573e2e"/>').join('');
     s+=!l&&i%3===0?'<g transform="rotate(-13 '+at(a,0)+')">'+plank+'</g>':plank;
   }
@@ -173,18 +182,24 @@ function portPier(q,l,motion){
   }else{
     for(const side of [-1,1]){
       const posts=side<0?[1,12,22,28,36,43,51,60]:[1,12,22,28,34];
-      for(const u of posts)s+=gL('M'+edge(u,side)+'v-6.5','#73452d',1.55)+gL('M'+edge(u,side,6.6)+'h.55','#fbe5be',1.25);
+      for(const u of posts)s+=gL('M'+edge(u,side)+'v-6.5',rank>=2?'#31486d':'#73452d',1.55)+gL('M'+edge(u,side,6.6)+'h.55',rank>=2?'#dbfcff':'#fbe5be',1.25);
       const rail='M'+posts.map(u=>edge(u,side,6)).join('L');
-      s+=gL(rail,'#865734',1.75)+gL(rail,'#ffe0a6',.72,' transform="translate(0 -.65)"');
-      for(const u of posts.slice(1))s+=gL('M'+edge(posts[posts.indexOf(u)-1],side,3)+'L'+edge(u,side,3),'#e9c696',.72);
+      s+=gL(rail,rank>=2?'#31486d':'#865734',1.75)+gL(rail,rank>=2?'#dbfcff':'#ffe0a6',.72,' transform="translate(0 -.65)"');
+      for(const u of posts.slice(1))s+=gL('M'+edge(posts[posts.indexOf(u)-1],side,3)+'L'+edge(u,side,3),rank>=2?'#dbfcff':'#e9c696',.72);
     }
-    s+=gL('M'+edge(60,-1,6)+'L'+edge(60,1,6)+'v6','#7a4930',1.5)+
-      gL('M'+edge(60,-1,6.6)+'L'+edge(60,1,6.6),'#ffdfaa',.85)+
+    s+=gL('M'+edge(60,-1,6)+'L'+edge(60,1,6)+'v6',rank>=2?'#31486d':'#7a4930',1.5)+
+      gL('M'+edge(60,-1,6.6)+'L'+edge(60,1,6.6),rank>=2?'#dbfcff':'#ffdfaa',.85)+
       gC(35,-32,3.6,'none',' stroke="#e54a31" stroke-width="2.15"')+gL('M35 -36v1.1m0 5.7v1.1','#fff',1.9);
   }
   s=gsTint(s,q.k);
   if(q.lit&&l)for(const [u,side] of [[1,-1],[1,1],[28,-1],[34,1],[60,-1],[60,1]]){
     s+='<g transform="translate('+edge(u,side,6.6)+')">'+gC(0,0,4.2,'#ffd174',gO(.23))+gC(0,0,1.2,'#ffecac')+'</g>';
+  }
+  if(l)s+=portFittings(q,rank,edge,at);
+  if(l===3){
+    // Flache Gangway zum offenen Bereich des Passagierdecks.
+    s+=gP('M68 -51L75 -48 84 -39 77 -37Z','#e7e1ca',' stroke="#55677a" stroke-width=".8"')+
+       gL('M69 -50l9 12M75 -48l8 9','#fbfcff',1.25);
   }
   return (l>=2?portLight(q,motion)+portOffice(q):'')+s;
 }
@@ -293,16 +308,11 @@ function portHall(q,paint,animate){
     s+=gL('M'+gn(75*Math.cos(t))+' '+gn(35*Math.sin(t)-4)+'v-4','#526579',1.2)+gC(75*Math.cos(t),35*Math.sin(t)-8,1.1,glow);
   }
   s+='<g'+(animate?' class="port-halo"':'')+'>'+gL('M-24 43h42m-31 4h39m-47 4h26m-2 5h14m-25 4h11',n?'#ffd88a':'#abedf4',1.65,gO(.58))+'</g>';
+  s+=gP('M-71 24L-62 28 -71 41 -78 38Z','#cedbe2',' stroke="#42526a" stroke-width=".9"')+
+    gL('M-70 23l-8 14M-62 28l-9 12','#effbff',1.1)+
+    gP('M-79 37l10 4v3l-10 -4Z','#305065')+
+    gL('M-72 27l7 3m-9 .5 7 3m-9 0 7 3m-9 0 7 3','#879da6',.72)+
+    gL('M-70 23v-5l-8 14v5M-62 28v-5l-9 12v5','#476577',.82)+
+    gC(-78,32,1.25,glow)+gC(-71,35,1.25,glow);
   return portAt(202,-78,s);
-}
-function portFerry(motion,q){
-  const boat=gE(0,2,21,5,'#155979',gO(.5))+gP('M-18 -6L19 -7 14 1Q0 6 -14 1Z','#103f66')+
-    gP('M-19 -7L19 -8 16 -3Q0 1 -17 -3Z','#fff6da')+gL('M-16 -2Q0 1 16 -3','#ed5343',1.7)+
-    '<g class="port-seats"></g>'+
-    gR(-13,-20,26,2.4,'#ffb22e',' rx="1.2"')+gL('M-11 -7v-12M11 -7v-12','#fff5da',1.15)+
-    gP('M-14 -20L-9 -23H11L14 -20Z','#fff5e3')+gL('M3 -23v-6','#354354',1)+gP('M3 -30l7 2 -7 2Z','#ee4937')+
-    gC(-13,-5,2.7,'#e94d36')+gC(-13,-5,1.3,'#fff')+gC(13,-6,1.5,q.lit?'#fff793':'#fff');
-  const foam=gL('M-14 3q-9 4 -19 0m18 2q-10 5 -14 3M-15 0l-11 -1','#d5ffff',1.4);
-  return '<g class="port-boat" transform="translate('+(motion?'73 -41':'103 -28')+')">'+
-    '<g class="port-wake" opacity="0">'+foam+'</g>'+boat+'</g>';
 }

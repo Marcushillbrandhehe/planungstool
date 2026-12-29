@@ -169,3 +169,32 @@ html.gsfs .toast{top:66px;bottom:auto}
 @keyframes portGull{from{transform:translate(-8px,2px)}to{transform:translate(8px,-3px)}}
 @keyframes portBeam{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
 @keyframes portHalo{from{opacity:.4}to{opacity:1}}
+
+/* Hafenwerkstatt */
+#dlg:has(.port-panel){width:min(94vw,480px)}
+.port-panel .port-caption,.port-caption b,.port-caption span{display:flex;align-items:center;gap:7px}
+.port-panel .port-caption{justify-content:space-between;font-size:14px;color:#0f706b;margin:0 0 6px}
+.port-caption span{font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+.port-caption svg,.port-panel .dacts .coin{width:21px;height:21px;flex-shrink:0}
+.port-panel h2{margin-bottom:13px}
+.port-tabs{display:flex;background:#eaf1f6;padding:4px;border-radius:15px;gap:3px;margin:12px 0}
+.port-tabs button{flex:1;min-width:0;background:transparent;color:#36516b;border:0;border-radius:11px;font-weight:700;min-height:39px;font-size:14px;padding:4px}
+.port-tabs button[aria-pressed=true]{color:#fff;background:#174369;box-shadow:0 2px 6px #102f5629}
+.port-tabs small{font-size:11px;font-variant-numeric:tabular-nums;opacity:.86}
+.port-art{position:relative;margin:12px 0}
+.port-panel .port-picture{margin:0;display:block;width:100%;height:clamp(145px,26svh,242px);border-radius:16px}
+.port-panel .port-picture.detail{background:linear-gradient(155deg,#146898,#2ab5c2 60%,#7ce4d0)}
+.port-art>span{position:absolute;left:10px;bottom:10px;padding:5px 10px;background:#0a2e4cec;color:white;font-size:12px;font-weight:700;border-radius:12px}
+.port-panel p{font-size:15px;line-height:1.45;margin:8px 0}
+.port-panel .port-current{font-size:13px;font-weight:750;color:#137567}
+.port-panel .port-lack{font-size:13px;font-weight:600;color:#91460d}
+.port-panel .dacts{flex-wrap:wrap;margin-top:16px}
+.port-panel .dacts .pri{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+@media(max-height:520px) and (min-width:640px){
+  #dlg:has(.port-panel){width:min(94vw,800px)}
+  .port-panel .port-art{float:left;width:44%;margin:2px 18px 4px 0}
+  .port-panel .port-picture{height:170px}
+  .port-panel .dacts{margin-top:8px}
+  .port-panel::after{content:"";display:block;clear:both}
+}
+.port-art .port-picture:not(.detail)+span{top:10px;bottom:auto}
