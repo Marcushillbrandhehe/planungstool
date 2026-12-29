@@ -132,7 +132,7 @@ function apiDo(o, q, staged=false) {
 // Beim Tippen, Ziehen und bei offenen Fenstern wartet der Auftrag, damit nichts unter den Händen neu gezeichnet wird
 function apiWait() {
   const a = document.activeElement, c = document.getElementById('cel');
-  return !!visiting || !!(a && ((a.tagName === 'INPUT' && !['checkbox', 'radio', 'range', 'button'].includes(a.type)) || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT')) || !document.getElementById('ov').hidden || !!ind || !!drag || !!wdrag || !!(c && !c.hidden);
+  return !!visiting || !!(a && ((a.tagName === 'INPUT' && !['checkbox', 'radio', 'range', 'button'].includes(a.type)) || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT')) || !document.getElementById('ov').hidden || !!ind || !!gridDrag || !!(c && !c.hidden);
 }
 async function apiRun() {
   if (acSigned() || !AC.core || !LA.uid || LA.uid!==AC.core.au.currentUser?.uid || API.st !== 'ready' || !LA.on || API.busy) return;
@@ -218,11 +218,11 @@ function apiBoot() {
 function apiCard() {
   if(acSigned()) return '<h2>API für andere Programme</h2><p class="mute small">Verbinde Programme über dein Profil. Mit dem aktuellen API-Modul können Programme auch bei geschlossenem PlayDo Aufgaben bearbeiten und Termine eintragen.</p><button class="btn ghost" type="button" data-act="acapi">Zugänge verwalten</button>'+(LA.on?'<p class="mute small">Die bisherige Browser-API pausiert. Alte Adressen können noch den früheren Stand enthalten.</p>':'');
   if(!LA.on) return '<h2>API für andere Programme</h2><p class="mute small">Melde dich an, um Programme mit deinem Konto zu verbinden.</p><button type="button" class="btn ghost" data-act="acopen">Anmelden</button>';
-  if (!liveHost()) return '<h2>API für andere Programme</h2><p class="mute">Damit tragen andere Programme Aufgaben ein, haken sie ab und lesen deinen Zeitstrahl. Das geht nur auf deiner eigenen PlayDo-Seite im Internet, nicht in dieser Ansicht.</p>';
+  if (!liveHost()) return '<h2>API für andere Programme</h2><p class="mute">Damit tragen andere Programme Aufgaben ein, haken sie ab und lesen deinen Tagesplan. Das geht nur auf deiner eigenen PlayDo-Seite im Internet, nicht in dieser Ansicht.</p>';
   const bad = API.st === 'fail' || !!API.err || (API.st === 'ready' && !API.on);
   const msg = !LA.on ? '' : API.st === 'fail' ? 'Keine Verbindung. PlayDo versucht es alle 30 Sekunden noch einmal.' : API.err ? API.err : API.st !== 'ready' || !API.last ? (bad ? 'Noch keine Verbindung zur Datenbank.' : 'Verbinde …') : !API.on ? 'Gerade keine Verbindung. Aufträge werden danach nachgeholt.' : 'Verbunden. Zuletzt hochgeladen um ' + hhmm(API.at) + '.';
   return '<div class="lvhead"><h2>API für andere Programme</h2><label class="chk lvsw"><input type="checkbox" id="api-on"' + (LA.on ? ' checked' : '') + '> API einschalten</label></div>' +
-    '<p>Andere Programme können damit Aufgaben eintragen und abhaken und deinen Zeitstrahl lesen.</p>' +
+    '<p>Andere Programme können damit Aufgaben eintragen und abhaken und deinen Tagesplan lesen.</p>' +
     '<p class="mute small">' + (LA.on ? 'Deine Aufgaben und Termine liegen' : 'Dafür kommen deine Aufgaben und Termine') + ' bei Firebase (Google, Standort EU). Schlaf, Handy und Taler bleiben auf diesem Gerät. Ausschalten löscht alles dort. Aufträge führt PlayDo aus, solange es geöffnet ist, sonst beim nächsten Öffnen.</p>' +
     (LA.on ? '<div class="lvid"><label for="api-adr">Deine geheime Adresse</label><div class="lvrow"><input id="api-adr" readonly value="' + esc(apiAdr()) + '"><button type="button" class="btn" data-act="apicopy">Kopieren</button><button type="button" class="btn ghost" data-act="apineu">Neue Adresse</button></div><p class="mute small">Wer sie kennt, kann deine Aufgaben und Termine lesen und Aufgaben eintragen. Gib sie nur Programmen, denen du vertraust. Eine neue Adresse macht die alte ungültig.</p></div>' : '') +
     (msg ? '<p class="lvst' + (bad ? ' bad' : '') + '" role="status">' + esc(msg) + '</p>' : '');

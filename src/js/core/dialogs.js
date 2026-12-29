@@ -45,7 +45,7 @@ function closeDlg() {
   if (sb) { ui.smBack = ''; (document.querySelector(sb) || document.getElementById(view === 'handy' ? 'sm-head' : 'qbtn')).focus({preventScroll: true}); }
   const vb = ui.vzBack, wb = ui.whyBack && document.querySelector(ui.whyBack); ui.vzBack = 0; ui.whyBack = ''; if (vb) vzFocus(vb); else if (wb) wb.focus({preventScroll: true});
   if (!ov.classList.contains('pop')) return;
-  ov.classList.remove('pop'); ov.style.height = ''; d.removeAttribute('style'); d.classList.remove('noarr'); ui.q = null; ui.tq = ''; ui.wq = null; ui.dq = null; const da = ui.dayA; ui.dayA = 0; if (da && !S.set.dayx) ui.dk = '';
+  ov.classList.remove('pop'); ov.style.height = ''; d.removeAttribute('style'); d.classList.remove('noarr'); ui.q = null; ui.tq = ''; ui.wq = null; ui.dq = null;
   renderHead();
   const b = (ui.qBack && document.querySelector(ui.qBack)) || document.getElementById('qbtn'); ui.qBack = '';
   if (b && b.offsetParent) b.focus({preventScroll: true});

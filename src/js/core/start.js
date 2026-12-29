@@ -28,8 +28,8 @@ function start(hot) {
   window.addEventListener('scroll', () => { if (!ui.fs && !fsLiegt()) fsHy = scrollY; }, {passive: true});
   document.addEventListener('fullscreenchange', fsChange); document.addEventListener('webkitfullscreenchange', fsChange);
   document.addEventListener('visibilitychange', () => { tonPlan(); fwKick(); stKick(); });
-  let rz = 0; window.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { fitLabels(); dayScroll(); popPlace(); fsPlace(); gsFit(); }); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { gsFit(); fitLabels(); });
+  let rz = 0; window.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { fsPlace(); gsFit(); }); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { gsFit(); });
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { document.querySelector('.tabs').classList.toggle('scrolled', !es[es.length - 1].isIntersecting); }).observe(document.getElementById('top'));
   setInterval(tick, 1000);
   setInterval(() => {

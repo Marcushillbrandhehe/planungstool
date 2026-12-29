@@ -1,5 +1,4 @@
-// Arbeitsfenster verschieben (v28, 2026-12-22): im Zeitstrahl gedrückt halten und ziehen oder über den Kopf des Fensters die Uhrzeit
-// eingeben. Es gilt nur für den gezeigten Tag, die Einstellungen bleiben. Jede Verschiebung steht in S.wm, das Arbeitstagebuch und die
+// Arbeitsfenster im Kalenderraster über die Uhrzeit verschieben. Es gilt nur für den gezeigten Tag, die Einstellungen bleiben. Jede Verschiebung steht in S.wm, das Arbeitstagebuch und die
 // Chronik zeigen sie, auch bei den Nachbarn. S.wm: k Tag des Fensters, i Fenster (-1: gilt nicht mehr), n seine Nummer beim Verschieben
 // (0: einziges Fenster), f von, t auf, e neues Ende, d und c: Tag und Uhrzeit, an denen verschoben wurde.
 const WSTEP = 15, WMIN = 30, WMMAX = 300, WMDAYS = 14;
@@ -95,7 +94,7 @@ function winHtml() {
     (why ? '<p class="qnote hotn">' + why + '</p>' : '<form id="wf" class="qform" novalidate><div class="q2"><div><label for="w-s">Neuer Beginn</label><input type="time" id="w-s" step="900" value="' + esc(ui.wq.v) + '"></div><div class="wend"><span>Neues Ende</span><output id="w-e" for="w-s"></output></div></div><p class="qhint" id="w-hint" aria-live="polite"></p>' +
       '<p class="qacts"><button type="submit" class="btn pri">Verschieben</button>' + (back ? lk('wback', 'Zurück auf ' + st.s) : '') + (w.m ? lk('wall', 'Für jeden Tag übernehmen') : '') + '</p></form>') +
     (why || k<today() ? '' : '<details class="wremove"><summary>Entfernen</summary><p>Die Aufgaben bleiben erhalten. Ohne Fenster kannst du sie neu einplanen.</p><div class="qacts"><button type="button" class="btn" data-act="wskip">Nur für diesen Tag</button>'+(S.set.wins.length>1&&!wmLock(i,today())?'<button type="button" class="btn" data-act="delwin" data-w="'+i+'">Für alle Tage</button>':'')+'</div></details>') +
-    '<p class="qnote">Verschieben gilt nur für diesen Tag. Es steht danach im Arbeitstagebuch und in deiner Chronik' + (wmSeen() ? ', auch im geteilten Code oder über die Live-ID.' : '.') + (why ? '' : ' Schneller geht es, wenn du das Fenster im Zeitstrahl gedrückt hältst und ziehst.') + '</p>';
+    '<p class="qnote">Verschieben gilt nur für diesen Tag. Es steht danach im Arbeitstagebuch und in deiner Chronik' + (wmSeen() ? ', auch im geteilten Code oder über die Live-ID.' : '.') + '' + '</p>';
 }
 function winOpen(i) {
   const w = winAt(i, dkey()); if (!w) return;
@@ -109,93 +108,13 @@ function winHint() {
   const t = s == null ? 'Gib eine Uhrzeit an.' : b ? wmBadTxt(b) : cut > 0 && !same ? 'Durch die Abschaltzeit um ' + hm(shutdown()) + ' fallen ' + dur(cut) + ' weg.' : '';
   if (h.textContent !== t) h.textContent = t;
 }
-function winSync() { ui.wq.v = g$('w-s').value.slice(0, 5); renderHead(); winHint(); popPlace(); }
+function winSync() { ui.wq.v = g$('w-s').value.slice(0, 5); winHint(); }
 function winSubmit() {
   const q = ui.wq, f = g$('w-s'); if (!q || !f) return; ui.wq.v = f.value.slice(0, 5);
   const s = wqRel(), b = s == null || q.v === winAt(q.i, q.k).s ? '' : wmRoom(q.i, q.k).bad(s);
   if (s == null || b) { winHint(); f.focus(); return; }
-  closeDlg(); winMove(q.i, q.k, s); const t = document.querySelector('#lane .twin[data-w="' + q.i + '"]'); if (t) t.focus({preventScroll: true});
+  closeDlg(); winMove(q.i, q.k, s); const t = document.querySelector('#day-grid .dg-times'); if (t) t.focus({preventScroll: true});
 }
-// Ziehen im Zeitstrahl. Mit dem Finger: gedrückt halten, dann ziehen. Mit der Maus: am Kopf oder an freier Fläche gleich ziehen, auf
-// einer Aufgabe gedrückt halten. Während des Ziehens bleibt der Zeitstrahl stehen, nur das Abbild und der Umriss bewegen sich.
-let wdrag = null;
-function wAt(e) {
-  const t = e.target; if (!(t instanceof Element) || !t.closest('#dayin') || t.closest('.tcal,.tgap,.tmore,.flag,.real,.ev') || dkey() < today()) return null;
-  const s = [...document.querySelectorAll('#track .seg.work')].find(s => { const r = s.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
-  return s ? +s.dataset.w : null;
-}
-function wDown(e) {
-  if (wdrag) return; if (e.button || !e.isPrimary || !g$('ov').hidden || g$('top').classList.contains('compact')) return;
-  const w = wAt(e); if (w == null) return;
-  const touch = e.pointerType !== 'mouse';
-  wdrag = {w, k: dkey(), id: e.pointerId, sx: e.clientX, x: e.clientX, sy: e.clientY, touch, hold: touch || !!e.target.closest('.tb'), on: false};
-  wdrag.t = setTimeout(wLift, touch ? 380 : 450);
-}
-function wStop() {
-  const d = wdrag; wdrag = null; if (!d) return false;
-  clearTimeout(d.t); cancelAnimationFrame(d.raf); if (!d.on) return false;
-  d.g.remove(); d.o.remove(); d.b.remove(); document.querySelectorAll('#dayin .lifted').forEach(e => e.classList.remove('lifted')); document.body.classList.remove('wmoving');
-  return true;
-}
-function wLift() {
-  const d = wdrag; if (!d || d.on) return; clearTimeout(d.t);
-  const sg = document.querySelector('#track .seg.work[data-w="' + d.w + '"]'), tr = g$('track'), din = g$('dayin');
-  if (!sg || (drag && drag.on)) { wdrag = null; return; }
-  const why = wmLock(d.w, d.k), R = d.R = wmRoom(d.w, d.k); d.s0 = d.s = rel(tMin(winAt(d.w, d.k).s));
-  if (why || !R.out.some(v => v !== d.s0)) { wdrag = null; drag = null; dragEnd = true; toast(why || wmDay(d.k).replace(/^./, c => c.toUpperCase()) + ' ist für dieses Fenster kein anderer Platz mehr frei.'); return; }
-  drag = null; dragEnd = true; d.on = true; d.sl = g$('dayscroll').scrollLeft; d.px = tr.clientWidth / dayLen();
-  const g = d.g = document.createElement('div'), s2 = sg.cloneNode(true), l2 = document.createElement('div'); g.className = 'wghost'; g.setAttribute('aria-hidden', 'true'); l2.className = 'lane';
-  g.style.cssText = 'left:' + sg.offsetLeft + 'px;width:' + sg.offsetWidth + 'px'; s2.style.left = '0'; s2.style.width = '100%';
-  din.querySelectorAll('#lane [data-lw="' + d.w + '"]').forEach(e => { const c = e.cloneNode(true); c.style.left = e.offsetLeft - sg.offsetLeft + 'px'; c.style.width = e.offsetWidth + 'px'; c.tabIndex = -1; l2.appendChild(c); e.classList.add('lifted'); });
-  g.append(s2, l2); sg.classList.add('lifted'); d.b = document.createElement('div'); d.b.className = 'wbub'; d.b.setAttribute('aria-hidden', 'true'); document.body.appendChild(d.b);
-  d.o = document.createElement('div'); d.o.className = 'wdrop'; din.append(d.o, g); document.body.classList.add('wmoving');
-  if (d.touch && navigator.vibrate) navigator.vibrate(12);
-  wFollow(); d.raf = requestAnimationFrame(wEdge);
-}
-function wFollow() {
-  const d = wdrag, R = d.R, raw = Math.max(0, Math.min(R.sd - Math.min(R.len, WMIN), d.s0 + (d.x - d.sx + g$('dayscroll').scrollLeft - d.sl) / d.px));
-  // der nächste freie Platz, der alte ist immer einer davon
-  let s = d.s0; for (const v of R.out) if (Math.abs(v - raw) < Math.abs(s - raw)) s = v;
-  d.s = s; if (Math.abs(d.x - d.sx) > 6) d.far = true;
-  const z = Math.min(s + R.len, R.sd);
-  d.o.style.left = s * d.px + 'px'; d.o.style.width = (z - s) * d.px + 'px';
-  d.g.style.transform = 'translate(' + ((raw - d.s0) * d.px).toFixed(1) + 'px,-4px)';
-  const t = hm(s + R.wk) + ' bis ' + hm(z + R.wk), b = d.b; if (b.textContent !== t) { b.textContent = t; const sx = d.g.querySelector('.sx'); if (sx && sx.textContent) sx.textContent = t; }
-  const tr = g$('track').getBoundingClientRect(); b.style.transform = 'translate(' + Math.max(8, Math.min(document.documentElement.clientWidth - b.offsetWidth - 8, tr.left + raw * d.px)).toFixed(1) + 'px,' + Math.max(8, tr.top - b.offsetHeight - 12).toFixed(1) + 'px)';
-}
-// am Rand rollt der Tag weiter, auf schmalen Bildschirmen ist er breiter als das Bild
-function wEdge() {
-  const d = wdrag; if (!d || !d.on || d.end) return;
-  const c = g$('dayscroll'), r = c.getBoundingClientRect(), v = d.x < r.left + 52 ? d.x - r.left - 52 : d.x > r.right - 52 ? d.x - r.right + 52 : 0;
-  if (v && c.scrollWidth > c.clientWidth + 4) { const a = c.scrollLeft; c.scrollLeft = a + Math.sign(v) * Math.min(12, Math.max(1, Math.abs(v) * 0.22)); if (c.scrollLeft !== a) { d.far = true; wFollow(); } }
-  d.raf = requestAnimationFrame(wEdge);
-}
-function wMove(e) {
-  const d = wdrag; if (!d || d.end || e.pointerId !== d.id) return;
-  if (!d.on) {
-    if (drag && drag.on) { wStop(); return; }
-    const l = Math.hypot(e.clientX - d.sx, e.clientY - d.sy); if (l < 6) return;
-    if (d.hold) { if (l > (d.touch ? 10 : 6)) wStop(); return; }
-    d.x = e.clientX; wLift(); if (!wdrag) return;
-  }
-  d.x = e.clientX; wFollow();
-}
-function wEnd(e) {
-  const d = wdrag; if (!d || d.end || e.pointerId !== d.id) return;
-  if (!d.on) { wStop(); return; }
-  d.end = true; dsUser = Date.now();
-  const go = () => {
-    if (wdrag !== d) return; wStop();
-    if (d.s !== d.s0 && winMove(d.w, d.k, d.s)) return;
-    renderHead(); if (!d.far) { ui.qBack = '#lane .twin[data-w="' + d.w + '"]'; winOpen(d.w); }
-  };
-  if (!d.far || matchMedia('(prefers-reduced-motion: reduce)').matches) { go(); return; }
-  d.g.classList.add('set'); d.g.style.transform = 'translate(' + ((d.s - d.s0) * d.px).toFixed(1) + 'px,0)'; setTimeout(go, 170);
-}
-function wCancel() { const on = wdrag && wdrag.on; if (wStop() && on) { dragEnd = true; renderHead(); } return !!on; }
-// Länge des Tages im Zeitstrahl in Minuten: vom Aufstehen bis eine Stunde nach der Schlafenszeit
-const dayLen = () => Math.min(1440, Math.max(rel(tMin(S.set.bed)), rel(shutdown())) + 60);
-// Zeilen für die Chronik und das Arbeitstagebuch
 const wmRows = l => (l || []).map(m => ({mv: 1, d: m.d, t: m.c, k: m.k, n: m.n, f: m.f, to: m.t}));
 const chronMix = (a, b) => (b.length ? a.concat(b).sort((p, q) => (q.d + q.t).localeCompare(p.d + p.t)) : a);
 const chronMv = e => '<li class="chmv"><div class="chr1"><span class="cht">' + WMICO + wmWho(e.n) + ' verschoben</span></div><div class="chr2"><span class="chd">' + dLabel(e.d) + (e.t ? ', ' + esc(e.t) : '') + '</span><span class="chw">' + (e.k === e.d ? '' : 'für ' + dLabel(e.k) + ' ') + 'von ' + esc(e.f) + ' auf ' + esc(e.to) + '</span></div></li>';
@@ -212,7 +131,7 @@ function wmDiary(t) {
   const l = S.wm.slice().reverse(), up = l.filter(m => m.k >= t).sort((a, b) => a.k.localeCompare(b.k)), old = l.filter(m => m.k < t).slice(0, 30), n = wm7(S.wm, t);
   const cap = s => s.replace(/^./, c => c.toUpperCase()), li = m => '<li><b>' + cap(wmDay(m.k).replace(/^am /, '')) + ', ' + wmWho(m.n) + '</b><span>von ' + m.f + ' auf ' + m.t + '</span><small>verschoben ' + wmDay(m.d) + ' um ' + m.c + '</small></li>', ul = a => '<ul class="dymv">' + a.map(li).join('') + '</ul>';
   return '<div class="dysec"><p class="dyl">Verschobene Arbeitsfenster</p>' + (up.length ? ul(up) : '') +
-    (n || up.length ? '' : '<p class="mute small">' + (old.length ? 'In den letzten 7 Tagen keins.' : 'Bisher keins.') + ' Halte ein Fenster im Zeitstrahl gedrückt und zieh es an eine andere Uhrzeit, wenn es heute nicht passt.</p>') + (n ? '<p class="mute small">' + wmSum(n) + '</p>' : '') +
+    (n || up.length ? '' : '<p class="mute small">' + (old.length ? 'In den letzten 7 Tagen keins.' : 'Bisher keins.') + ' Über den Stift im Kalenderraster kannst du den Beginn verschieben.</p>') + (n ? '<p class="mute small">' + wmSum(n) + '</p>' : '') +
     (old.length ? '<details class="chmore" data-ui="wmold"' + (ui.wmold ? ' open' : '') + '><summary class="disc">Frühere Tage (' + old.length + ')</summary>' + ul(old) + '</details>' : '') + '</div>';
 }
 function lastWin() { const ws = winStd(); return ws.reduce((a, w) => rel(tMin(w.e)) > rel(tMin(a.e)) ? w : a, ws[0]); }

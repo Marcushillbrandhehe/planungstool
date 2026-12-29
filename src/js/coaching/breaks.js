@@ -100,7 +100,7 @@ function lockHtml(m, d) {
   if (cb && m !== 'shutdown' && m !== 'sleep') return '<div class="lock calk"><p>' + (cb[2].s ? 'Gerade läuft dein Termin ' + esc(calQ(cb[2])) + ' bis ' + cb[2].e + '. Bis dahin ist Starten gesperrt, Planen geht immer.' : 'Heute ist ganztägig ' + esc(calQ(cb[2])) + ' eingetragen. Starten ist heute gesperrt, Planen geht immer.') + '</p><button type="button" class="btn" data-v="kal">Zum Kalender</button></div>';
   const s = S.set, ws = wins(), list = ws.map(w => w.s + ' bis ' + w.e);
   const lst = list.length > 1 ? list.slice(0, -1).join(', ') + ' und ' + list[list.length - 1] : list[0];
-  const txt = !ws.length?'Heute ist ein freier Tag. Du kannst im Zeitstrahl ein Arbeitsfenster wiederherstellen.':(m === 'shutdown' || m === 'sleep') ? 'Jetzt ist Abschaltzeit. Gearbeitet wird erst morgen wieder, Planen geht immer.' : 'Außerhalb ' + (ws.length > 1 ? 'deiner Arbeitsfenster' : 'deines Arbeitsfensters') + ' (' + lst + ') ist Starten gesperrt. Planen geht immer.';
+  const txt = !ws.length?'Heute ist ein freier Tag. Du kannst im Kalenderraster ein Arbeitsfenster wiederherstellen.':(m === 'shutdown' || m === 'sleep') ? 'Jetzt ist Abschaltzeit. Gearbeitet wird erst morgen wieder, Planen geht immer.' : 'Außerhalb ' + (ws.length > 1 ? 'deiner Arbeitsfenster' : 'deines Arbeitsfensters') + ' (' + lst + ') ist Starten gesperrt. Planen geht immer.';
   let side = '';
   if (['morning', 'pause', 'free'].includes(m)) {
     if (prodReached(d) && !d.extraUsed) side = '<button type="button" class="btn" data-act="extra">' + s.extra + ' Min Zusatzzeit freischalten</button>';

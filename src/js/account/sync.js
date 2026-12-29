@@ -202,7 +202,7 @@ async function acFlush(s,job=null,override='') {
   const staged=job?acStage(job):{state:local};
   if(!job&&AC.tokens.length) {
     try {staged.stand=JSON.stringify(apiStand());}
-    catch(e) {AC.apiError='Der Zeitstrahl konnte nicht aktualisiert werden.';acTokenRender();}
+    catch(e) {AC.apiError='Der Tagesplan konnte nicht aktualisiert werden.';acTokenRender();}
   }
   s.writing=F.runTransaction(db,async tx=>{
     const current=(await tx.get(s.state)).data()?.state;

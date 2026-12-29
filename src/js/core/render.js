@@ -13,7 +13,7 @@ function fillSet(force) {
   }
   box.querySelectorAll('input[data-w]').forEach(inp => { const w = S.set.wins[+inp.dataset.w]; if (w && document.activeElement !== inp) inp.value = w[inp.dataset.k]; });
   const mv = wins().filter(w => w.m);
-  document.getElementById('s-mv').textContent = (mv.length ? 'Heute ' + (mv.length > 1 ? 'sind ' : 'ist ') + listDe(mv.map(w => wmWho(wmNr(w.i)) + ' auf ' + w.s + ' bis ' + w.e)) + ' verschoben. Hier stehen die üblichen Zeiten.' : 'Diese Zeiten gelten für jeden Tag. Nur für einen Tag verschiebst du ein Fenster oben im Zeitstrahl: gedrückt halten und ziehen.');
+  document.getElementById('s-mv').textContent = (mv.length ? 'Heute ' + (mv.length > 1 ? 'sind ' : 'ist ') + listDe(mv.map(w => wmWho(wmNr(w.i)) + ' auf ' + w.s + ' bis ' + w.e)) + ' verschoben. Hier stehen die üblichen Zeiten.' : 'Diese Zeiten gelten für jeden Tag. Nur für einen Tag verschiebst du ein Fenster über den Stift im Kalenderraster.');
   document.getElementById('s-addwin').disabled = n >= MAXWIN;
   document.getElementById('s-maxwin').hidden = n < MAXWIN;
   document.getElementById('s-demo').value = S.set.demo || '';
@@ -82,7 +82,7 @@ function render() {
 }
 function tick() {
   const el = document.getElementById('timer');
-  unitGrow(); helfTick(); inTick();
+  if (S.timer && hoOn() && !g$('dstrip').hidden && dkey()===today()) dyLine(today()); helfTick(); inTick();
   if (!S.timer || !el) return;
   const u = tmU(), kl = S.timer.m && S.timer.m < S.set.unit, sec = Math.floor((Date.now() - S.timer.ts) / 1000), rem = u * 60 - sec, a = Math.abs(rem), x = kl && S.tasks.find(t => t.id === S.timer.id), o = x && stOpen(x), on = el.querySelector('[data-act=slon]');
   const ck = el.querySelector('.clock'); ck.textContent = (rem < 0 ? '+' : '') + pad(Math.floor(a / 60)) + ':' + pad(a % 60); ck.classList.toggle('lang', ck.textContent.length > 5);

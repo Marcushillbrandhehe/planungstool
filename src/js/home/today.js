@@ -1,7 +1,5 @@
 // Startseite: Grundstück, nächster Schritt, Kalenderraster und Aufgabenliste.
-// Der große Zeitstrahl klappt auf Tippen auf (S.set.dayx merkt es sich). Während einer Einheit stehen darunter nur Uhr und Aufgabe.
 const hoOn = () => view === 'heute';
-const dayX = () => !!(S.set.dayx || ui.dayA);
 const HO = {k: '', nav: matchMedia('(max-width:699px)')};
 // Am Handy steht „Handy“ in der Leiste und „Kalender“ unter „Mehr“ (v71). Am Rechner bleibt die Reihenfolge.
 function navTausch() {
@@ -44,27 +42,29 @@ function hoSay() {
   const set = (id, t) => { const e = g$(id); if (e.textContent !== t) e.textContent = t; };
   set('hi-d', DAYS[nd.getDay()] + ', ' + nd.getDate() + '. ' + MONTHS[nd.getMonth()] + (S.set.demo ? ', Demo-Uhr' : '')); set('hi-h', h + (S.nbName && !HO.nav.matches && !focusOn() ? ', ' + S.nbName : '')); set('hi-p', p);
 }
-function hoStrip() {
-  const t = today(), d = S.days[t], pt = d ? +d.prod || 0 : 0, sum = Math.floor(prodMins(d) + (S.timer ? Math.max(0, (Date.now() - S.timer.ts) / 60000) : 0)), x = dayX(), b = g$('dayx');
-  g$('dayw').hidden = !x; g$('dstrip').classList.toggle('auf', x); b.setAttribute('aria-expanded', x);
-  g$('grid-view-name').textContent=x?'Zum Kalenderraster':'Zeitstrahl';
-  g$('ds-action').textContent=x?'':'Details';
-  g$('ds-t').innerHTML = pt ? '<b>' + hc(sum) + '</b> / ' + hc(pt) + ' Std gelernt' : sum ? '<b>' + dur(sum) + '</b> gelernt' : '';
-  barPaint();
-
+function hoHead() {
+  const home=hoOn(), focus=focusOn() && !['shutdown','sleep'].includes(mode());
+  g$('top').classList.toggle('home',home);
+  g$('top').classList.toggle('lauf',home && focusOn());
+  g$('dayw').hidden=home;
+  g$('dstrip').hidden=!home || focus;
+  if (!home) {
+    if (HO.k) { HO.k=''; g$('hero-p').innerHTML=''; }
+    return;
+  }
+  heroPic(); hoSay(); homeProgress();
+  if (!focus) dayAs(dkey(),()=>{barPaint(); dyLine(dkey());});
 }
-function hoHead() { const o = hoOn(); g$('top').classList.toggle('home', o); g$('top').classList.toggle('lauf', o && focusOn()); if (!o) { g$('dayw').hidden = false; if (HO.k) { HO.k = ''; g$('hero-p').innerHTML = ''; } return; } heroPic(); hoSay(); hoStrip(); homeProgress(); }
-// Zeitstrahl auf und zu. auto: nur solange ein kleines Fenster darin offen ist
-function dayOpen(auto) { if (!hoOn() || dayX()) return; if (auto) ui.dayA = 1; else { S.set.dayx = true; save(); } dsKey = ''; renderHead(); }
-function dayTog() { const x = dayX(); ui.dayA = 0; if (x) { delete S.set.dayx; ui.dk = ''; } else S.set.dayx = true; dsKey = ''; save(); render(); g$('dayx').focus({preventScroll: true}); if (x) g$('dstrip').scrollIntoView({behavior: rm(), block: 'nearest'}); else dayHin(); }
-// Der aufgeklappte Zeitstrahl beginnt weit unten. Darum rückt die Seite nach, bis er ganz zu sehen ist
-function dayHin() {
-  const w = g$('dayw'), q = g$('dstrip').getBoundingClientRect(), u = g$('band').getBoundingClientRect().bottom + 12 - (innerHeight - navLow()), oben = navTop() + (g$('mini').offsetHeight || 46) + 6;
-  w.classList.remove('auf'); void w.offsetWidth; w.classList.add('auf');
-  if (u > 0 || q.top < oben) scrollTo({top: scrollY + q.top - oben, behavior: rm()});
+function gridShow() {
+  const grid=g$('dstrip');
+  grid.focus({preventScroll:true});
+  grid.scrollIntoView({block:'start',behavior:rm()});
 }
-// Der schmale Balken auf den anderen Reitern und in der Statuszeile führt zum großen Zeitstrahl
-function tagAuf() { if (view !== 'heute') { view = S.tab = 'heute'; ui.dk = ''; } S.set.dayx = true; ui.dayA = 0; dsKey = ''; save(); render(); g$('dayx').focus({preventScroll: true}); dayHin(); }
+function tagAuf() {
+  view=S.tab='heute'; ui.dk='';
+  if (S.timer) ui.focusOff=true;
+  save(); render(); gridShow();
+}
 // Abendritual: der nächste offene Schritt groß, die anderen als Zeilen
 function hoRit(d) {
   const L = ritLi(d), a = L.findIndex(e => !e.ok), i = ui.hrit != null && L[ui.hrit] ? ui.hrit : a, m = mode(), zeit = eveSoon() ? 'Abschaltzeit um ' + hm(shutdown()) : m === 'shutdown' ? 'Abschaltzeit seit ' + hm(shutdown()) : 'Schlafenszeit seit ' + esc(S.set.bed);
@@ -109,7 +109,6 @@ function vHeute() {
     '<p class="tip">Tipps des Dozenten: Handy zur Abschaltzeit weglegen. Ladekabel in die Küche, Wecker statt Handy.</p>' + ritHtml(d) + '</section>';
   else if (!S.sleep[t] && ui.sleepLater !== t) nowc = '<section class="card nowcard"><p class="kick">Schlafprotokoll</p><div class="nchead"><h2>Wie war die letzte Nacht?</h2><button type="button" class="link" data-act="sleeplater">Später</button></div>' + sleepFields(null, S.set.bed, 'hs') + '</section>';
   const sy = addD(t, -1), sf = inArtifact || !scrDue() ? RQK : rqMiss(sy), scrc = scrDue() ? '<section class="card nowcard smdue"><p class="kick">Bildschirmzeit</p><div class="nchead"><h2>' + (sf.length > 1 ? 'Gestern fehlt noch' : sf.length ? 'Die Seite von ' + rqNm(sf[0]) + ' fehlt noch' : 'Gestern ist fast eingetragen') + '</h2></div><p>' + (!sf.length ? 'Beide Seiten sind gelesen. Tippe nur noch auf „Eintragen“.' : (inArtifact ? 'Trag noch heute deine Bildschirmzeit von gestern ein. Sonst' : sf.length > 1 ? 'Lade noch heute die Screenshots von Instagram und YouTube hoch, beide von gestern. Fehlt einer,' : rqNm(RQK.find(q => q !== sf[0])) + ' ist für gestern schon gelesen. Ohne ' + rqNm(sf[0])) + ' zählt der Tag wie über dem Plan, und ein Wildschwein wühlt ein Loch in deinen Rasen.') + '</p><p><button type="button" class="btn pri" data-act="smgo" data-k="' + addD(t, -1) + '" id="hs-go">Jetzt eintragen</button></p></section>' : '';
-  // Neue Aufgaben entstehen oben über „Eintragen“ und das Plus im Zeitstrahl, das Arbeitstagebuch steht dort in einer Zeile (v30)
   const side = (rest.length ? grouped(rest) : '') +
     (later.length ? '<details class="laterbox" data-ui="later"' + (ui.later ? ' open' : '') + '><summary class="disc">Später geplant (' + later.length + ')</summary>' + grouped(later) + '</details>' : '') +
     (done.length ? '<details class="donebox" data-ui="done"' + (ui.done ? ' open' : '') + '><summary class="disc">Erledigt (' + done.length + ')</summary>' + done.map(x => '<div class="drow"><s>' + esc(x.title) + '</s>' + (tlAuf(x).g ? '<span class="drt">' + COIN + '+' + tsd(tlAuf(x).g) + '<span class="vh"> Taler</span></span>' : '') + '<button type="button" class="link" data-act="undone" data-id="' + x.id + '">Wieder öffnen</button></div>').join('') + '</details>' : '');
@@ -136,7 +135,7 @@ function ritLi(d) {
   {ok: !!d.phone, h: 'Handy weglegen', b: '<p>Je weiter das Handy weg ist, desto schwächer zieht es. Außer Reichweite wirkt besser als jeder Vorsatz.</p>' +
   (d.phone ? '<p class="done">Weggelegt um ' + d.phone + (lateBy > 10 ? ', ' + lateBy + ' Min nach der Abschaltzeit' : '') + '</p>' + (d.nt > 0 ? '<p class="cearn night">' + MOON + '+' + d.nt + ' Nachttaler für deine Nachtschätze</p>' : d.phonePaid > 0 ? '<p class="cearn">' + COIN + '+' + d.phonePaid + ' Taler für dein Grundstück</p>' : '') + '<p><button type="button" class="link" data-act="phoneundo">Zurücksetzen</button></p>' : '<p class="phrow"><button type="button" class="btn pri" data-act="phone">Handy ist weg</button>' + hint + '</p>') + nZeile(d)},
   {ok: !!d.noted, h: 'Drei Aufgaben für morgen', b: '<p>Aufschreiben entlastet. Unerledigtes bleibt sonst als Spannung im Kopf.</p>' +
-  (d.noted ? '<p class="done">Für morgen eingeplant.</p>' : calRitNote() + '<div class="three">' + [1, 2, 3].map(i => '<input id="m' + i + '" placeholder="Aufgabe ' + i + '" aria-label="Aufgabe ' + i + ' für morgen">').join('') + '</div><p class="phrow"><button type="button" class="btn" data-act="notetom">Für morgen eintragen</button><button type="button" class="link" data-act="dktom">Oben im Zeitstrahl planen</button></p>')},
+  (d.noted ? '<p class="done">Für morgen eingeplant.</p>' : calRitNote() + '<div class="three">' + [1, 2, 3].map(i => '<input id="m' + i + '" placeholder="Aufgabe ' + i + '" aria-label="Aufgabe ' + i + ' für morgen">').join('') + '</div><p class="phrow"><button type="button" class="btn" data-act="notetom">Für morgen eintragen</button><button type="button" class="link" data-act="dktom">Im Kalenderraster planen</button></p>')},
   {ok: !!d.alarm, h: 'Wecker stellen', b: '<p>Ein einfacher Wecker ersetzt das Handy am Bett.</p><label class="chk"><input type="checkbox" data-act="alarm"' + (d.alarm ? ' checked' : '') + '> Wecker ist gestellt</label>'}];
 }
 function ritHtml(d) { const L = ritLi(d); return '<ol class="rit">' + L.map(e => '<li class="' + (e.ok ? 'ok' : '') + '"><h3>' + e.h + '</h3>' + e.b + '</li>').join('') + '</ol><p class="prog">' + L.filter(e => e.ok).length + ' von 3 Schritten erledigt</p>';

@@ -1,7 +1,6 @@
-let drag = null, dragEnd = false;
-// Aufgabe für die Vorschau: die neue aus dem kleinen Fenster oder die, die gerade gezogen wird
+let dragEnd = false;
+// Aufgabe für die Vorschau: Entwurf aus dem Eingabefenster
 const qTask = () => {
-  if (drag && drag.on) { const w = drag.w != null ? drag.w : drag.from; return w == null ? null : Object.assign({}, drag.x, {id: 'neu', win: w}, drag.w != null && drag.s != null ? {at: atStd(hm(drag.s + tMin(S.set.wake)), winAt(w, dkey()))} : {}); }
   const q = ui.q; return q && q.k === 'a' && q.win != null && winAt(q.win,dkey()) ? {id: 'neu', title: q.t.trim() || 'Neue Aufgabe', proj: q.proj, dl: okDay(q.dl) ? q.dl : '', bor: 3, dur: q.dur || 0, win: q.win, at: calT(q.at) ? atStd(q.at, winAt(q.win, dkey())) : '', plan: dkey(), done: false} : null;
 };
 // Uhrzeiten des Termins im kleinen Fenster in Minuten ab dem Aufstehen, null solange sie nicht passen. Vor dem Aufstehen heißt: in der Nacht danach.
@@ -70,26 +69,13 @@ function qHint() {
   }
   if (h.textContent !== t) h.textContent = t;
 }
-// Das kleine Fenster steht unter dem Zeitstrahl, seine Spitze zeigt auf den Kasten
+// Gemeinsamer Dialog für Termine, Arbeitsfenster, Aufgaben und Tagebuch.
 function popOpen(html) {
-  dayOpen(true); const ov = g$('ov'); g$('dlg').innerHTML = html; ov.classList.add('pop'); ov.hidden = false;
-  renderHead(); qHint(); popPlace(true);
+  const ov=g$('ov'), box=g$('dlg');
+  box.innerHTML=html; ov.classList.add('pop'); ov.hidden=false;
+  box.scrollTop=0; qHint();
 }
-function popPlace(show) {
-  const ov = g$('ov'), d = g$('dlg'); if (ov.hidden || !ov.classList.contains('pop')) return;
-  const sc = g$('dayscroll'), f = s => document.querySelector(s), a = ui.q ? f('#lane .prev') || (ui.q.ed && f('#lane [data-c="' + ui.q.ed + '"]')) : ui.dq ? [ui.dq.a, ui.dq.t === 'st' ? '#dy-st' : '#dy-day'].map(f).find(e => e && e.offsetWidth) : ui.wq ? f('#lane .twin[data-w="' + ui.wq.i + '"]') : f('#lane [data-id="' + ui.tq + '"]') || f('#tray [data-id="' + ui.tq + '"]');
-  const tray = !!a && !!a.closest('#tray,#dyl');
-  if (a && !tray && sc.scrollWidth > sc.clientWidth + 4) { const l = a.offsetLeft + dayPad(), r = l + a.offsetWidth; if (l < sc.scrollLeft + 12 || r > sc.scrollLeft + sc.clientWidth - 12) sc.scrollLeft = Math.max(0, l - sc.clientWidth * .3); }
-  const W = document.documentElement.clientWidth, b = (tray ? a : sc).getBoundingClientRect(), w = d.offsetWidth, r = (a || g$('qbtn')).getBoundingClientRect();
-  const x = Math.max(r.left, 0) + Math.min(r.width / 2, 60), left = Math.max(12, Math.min(W - w - 12, x - w / 2)), top = b.bottom + scrollY + (tray ? 10 : 8);
-  ov.style.height = Math.max(document.documentElement.scrollHeight, top + d.offsetHeight + 16) + 'px';
-  d.style.left = left.toFixed(1) + 'px'; d.style.top = top.toFixed(1) + 'px';
-  d.style.setProperty('--qa', Math.max(24, Math.min(w - 24, x - left)).toFixed(1) + 'px');
-  d.classList.toggle('noarr', !a);
-  // ragt es unten aus dem Bild, rückt die Seite nach, der Zeitstrahl bleibt sichtbar
-  if (show) { const over = Math.min(d.getBoundingClientRect().bottom + 12 - innerHeight, sc.getBoundingClientRect().top - 4); if (over > 1) scrollBy({top: over, behavior: rm()}); }
-}
-function qSync() { qRead(); renderHead(); qHint(); popPlace(); }
+function qSync() { qRead(); qHint(); }
 // das erste Fenster des Tages, in dem noch etwas frei ist
 function calCand(k) {
   if (!fixedBlocks()) return null;
@@ -111,7 +97,7 @@ function quickOpen(o) {
   popOpen(quickHtml());
   const f = g$('q-t'); f.focus({preventScroll: true}); if (ui.q.ed) f.setSelectionRange(f.value.length, f.value.length);
 }
-// Termin im Zeitstrahl angeklickt: gleich hier ändern, löschen oder diesen einen Tag einer Serie absagen
+// Termin im Kalenderraster angeklickt: gleich hier ändern, löschen oder diesen einen Tag einer Serie absagen
 function calQuick(id) {
   if(id.startsWith('ics-'))return icsDetails(id);
   const e = S.cal.find(x => x.id === id), k = dkey(); if (!e) return;
@@ -140,14 +126,14 @@ function quickSubmit() {
   closeDlg(); save(); render(); qShow();
   if (!wrAsk(x, msg)) toast(msg);
 }
-// neuen oder verschobenen Kasten zeigen und kurz hervorheben
 function qShow() {
-  const id = ui.qNew, sc = g$('dayscroll'), b = document.querySelector('#lane .fresh, #tray .fresh');
-  if (b) {
-    if (b.closest('#lane') && sc.scrollWidth > sc.clientWidth + 4) { const l = b.offsetLeft + dayPad(); if (l < sc.scrollLeft + 12 || l + b.offsetWidth > sc.scrollLeft + sc.clientWidth - 12) { sc.scrollLeft = Math.max(0, l - sc.clientWidth * .3); dsUser = Date.now(); } }
-    if (b.tagName === 'BUTTON') b.focus({preventScroll: true});
-  } else g$('qbtn').focus({preventScroll: true});
-  setTimeout(() => { if (ui.qNew === id) { ui.qNew = ''; document.querySelectorAll('.fresh').forEach(e => e.classList.remove('fresh')); } }, 2600);
+  const id=ui.qNew;
+  const entry=[...g$('day-grid').querySelectorAll('button')].find(b=>id && (b.dataset.id===id || b.dataset.c===id));
+  ui.qNew='';
+  if (entry) {
+    entry.focus({preventScroll:true});
+    entry.scrollIntoView({behavior:rm(),block:'nearest'});
+  }
 }
 // Alle Felder: bei der Aufgabe klappen sie hier auf, der Termin geht in den Kalender
 function quickMore() {
@@ -157,15 +143,6 @@ function quickMore() {
   ui.calEd = ''; ui.calFresh = true; ui.calD = calT(q.e) ? qDay(q, k) : k; ui.calM = monFirst(ui.calD); view = 'kal'; S.tab = view; save(); render();
   g$('c-t').value = q.t; g$('c-s').value = q.s; g$('c-e').value = q.e; calFormFocus();
 }
-// Klick in eine freie Stunde: halbe Stunden, höchstens eine Stunde lang
-function gapAt(b, cx) {
-  const a = +b.dataset.a, z = +b.dataset.z, r = b.getBoundingClientRect(), wk = tMin(S.set.wake);
-  let v = cx == null ? a : a + (cx - r.left) / Math.max(1, r.width) * (z - a);
-  v = Math.max(a, Math.min(z - 30, Math.floor((v + wk) / 30) * 30 - wk));
-  return [v, Math.min(z, v + 60)];
-}
-
-// Aufgabe im Zeitstrahl angeklickt (v24): starten, abhaken, verschieben, umplanen, ohne nach unten zu scrollen
 function startWhy() {
   const cb = calNowB(), ph = phase();
   if (cb) return cb[2].s ? 'Bis ' + cb[2].e + ' läuft dein Termin ' + calQ(cb[2]) + '.' : 'Heute ist ganztägig ' + calQ(cb[2]) + ' eingetragen, Starten ist gesperrt.';
@@ -205,56 +182,23 @@ function taskField(t) {
     // beim Tippen bleibt das Feld stehen, nur Zeile, Hinweis und Fenster ziehen nach. Halb getippt ändert nichts
     atTgl(t); if (t.validity.badInput) return;
     const k = dkey(), v = t.value.slice(0, 5), w = calT(v) ? winFor(v, k) : null, n = atBad(v, k);
-    if (n) { g$('tq-n').innerHTML = '<p class="qnote hotn">' + esc(n) + '</p>'; popPlace(); return; }
+    if (n) { g$('tq-n').innerHTML = '<p class="qnote hotn">' + esc(n) + '</p>'; return; }
     const a = w ? atStd(v, w) : undefined; if (a !== x.at || (w && w.i !== x.win)) { if (w) { x.win = w.i; x.at = a; } else {delete x.at; if (x.win===FLEX_WIN) delete x.win;} save(); render(); }
-    const h = document.createElement('div'); h.innerHTML = taskHtml(x); ['tq-m', 'tq-n'].forEach(i => { g$(i).innerHTML = h.querySelector('#' + i).innerHTML; }); g$('t-win').value = x.win == null ? '' : String(x.win); popPlace(); return;
+    const h = document.createElement('div'); h.innerHTML = taskHtml(x); ['tq-m', 'tq-n'].forEach(i => { g$(i).innerHTML = h.querySelector('#' + i).innerHTML; }); g$('t-win').value = x.win == null ? '' : String(x.win); return;
   }
   if (t.id === 't-win') { if (t.value === '') { delete x.win; delete x.at; } else { x.win = +t.value; if (!atOf(x, dkey())) delete x.at; } } else if (+t.value) x.dur = +t.value; else delete x.dur;
-  save(); render(); g$('dlg').innerHTML = taskHtml(x); popPlace(true);
+  save(); render(); g$('dlg').innerHTML = taskHtml(x);
   const f = g$(t.id === 't-dur' ? 't-dur-b' : t.id); if (f) f.focus({preventScroll: true});
 }
 
-// Ziehen mit der Maus: Wo du die Aufgabe loslässt, startet sie, in Viertelstunden. Auf dem Handy und per Tastatur geht das über das kleine Fenster.
-function moveTo(x, w, s) {
-  const o = [x.win, x.at], k = dkey(), booking=barBooking(x,k), wk = tMin(S.set.wake), a = atStd(hm(s + wk), winAt(w, k)); if (x.win === w && x.at === a) { renderHead(); return; }
-  x.win = w; x.at = a; ui.qNew = x.id; save(); render(); qShow();
-  const p = dayPlan(k).find(q => q.w.i === w), it = p.items.find(i => i.x === x), n = atNote(p, x.id, k);
-  toast('„' + x.title + '“ ' + (it.a < p.z ? 'startet jetzt um ' + hm(it.a + wk) : 'liegt jetzt in ' + winLab(w)) + '.' + (n ? ' ' + n.replace(/ Diese Aufgabe startet deshalb um [\d:]+\.$/, '') : '') + (p.used > p.cap ? ' Das Fenster ist damit um ' + dur(p.used - p.cap) + ' überplant.' : ''), 'Rückgängig', () => { if (!S.tasks.includes(x)) return; if (o[0] == null) delete x.win; else x.win = o[0]; if (o[1]) x.at = o[1]; else delete x.at; if (booking && !barBooking(x,k)) (day(k).bookings??=[]).push(booking); save(); render(); });
-}
-function dragStop() {
-  const d = drag; drag = null; if (!d || !d.on) return null;
-  dragEnd = true; d.g.remove(); document.body.classList.remove('dragging');
-  return d;
-}
-function dragMove(e) {
-  if (!drag) return;
-  if (!drag.on) {
-    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
-    drag.on = true; document.body.classList.add('dragging');
-    const g = drag.g = document.createElement('div'); g.className = 'dragc'; g.setAttribute('aria-hidden', 'true'); g.style.setProperty('--pc', pcol(projOf(drag.x)));
-    g.innerHTML = '<b></b><small></small>'; g.querySelector('b').textContent = drag.x.title; document.body.appendChild(g); drag.w = undefined;
-  }
-  const r = g$('track').getBoundingClientRect(); let w = null;
-  if (e.clientY > r.top - 40 && e.clientY < r.bottom + 40) document.querySelectorAll('#track .seg.work').forEach(s => { const q = s.getBoundingClientRect(); if (e.clientX >= q.left && e.clientX <= q.right) w = +s.dataset.w; });
-  // Startzeit ist der linke Rand des Kastens, auf Viertelstunden gerundet. In seinem eigenen Fenster gilt sie erst nach einem deutlichen Stück
-  const wk = tMin(S.set.wake), k = dkey(); let v = null;
-  if (w != null && (w !== drag.from || Math.abs(e.clientX - drag.sx) >= 10)) { const W = winAt(w, k), a = rel(tMin(W.s)); v = Math.max(a, Math.min(Math.ceil((winEnd(W) + wk) / 15) * 15 - wk - 15, Math.round(((e.clientX - drag.gx - r.left) / r.width * laneGeo().span + wk) / 15) * 15 - wk)); }
-  if (w !== drag.w || v !== drag.s) { drag.w = w; drag.s = v; drag.g.querySelector('small').textContent = w == null ? 'Zieh sie in ein Arbeitsfenster' : v == null ? 'Zieh sie an die Uhrzeit, zu der du startest' : 'Start um ' + hm(v + wk); renderHead(); }
-  const gw = drag.g.offsetWidth; drag.g.style.transform = 'translate(' + Math.max(8, Math.min(document.documentElement.clientWidth - gw - 8, e.clientX + 14)) + 'px,' + (e.clientY + 16) + 'px)';
-}
-function dragDrop() {
-  const d = dragStop(); if (!d) return;
-  if (d.w != null && d.s != null && S.tasks.includes(d.x)) moveTo(d.x, d.w, d.s); else renderHead();
-}
-
-// Tag im Zeitstrahl wechseln: Pfeile links und rechts vom Namen des Tages
+// Der gewählte Tag gilt für Raster, neue Einträge und Arbeitstagebuch.
 function setDay(k) {
-  const t = today(), mx = addD(t, DKMAX), mn = dkMin(); k = k > mx ? mx : k < mn ? mn : k; ui.dk = k === t ? '' : k; ui.trAll = false; dsKey = ''; dayOpen();
+  const t = today(), mx = addD(t, DKMAX), mn = dkMin(); k = k > mx ? mx : k < mn ? mn : k; ui.dk = k === t ? '' : k;
   renderHead();
 }
-// Abends im Zeitstrahl geplant: Ab drei Aufgaben für den Tag ist der Schritt im Abendritual erledigt
+// Abends im Kalenderraster geplant: Ab drei Aufgaben für den Tag ist der Schritt im Abendritual erledigt
 function ritNoted(k) { const m = mode(); if (k > today() && (m === 'shutdown' || m === 'sleep' || eveSoon()) && dkOpen(k).length >= 3) { day().noted = true; ui.hrit = null; } }
-// eine Aufgabe anlegen, über „Eintragen“ und das Plus im Zeitstrahl, für heute oder den gewählten Tag
+// eine Aufgabe anlegen, über „Eintragen“ und das Plus im Kalenderraster, für heute oder den gewählten Tag
 function planTask(o) {
   const t0 = today(), pl = okD(o.plan) && o.plan > t0 ? o.plan : t0, x = {id: uid(), title: o.title, proj: o.proj || '', dl: o.dl || '', bor: o.bor == null ? 3 : o.bor, when: o.when || '', then: o.then || '', why: '', steps: [], pp: 0, ppLog: [], plan: pl, done: false, doneAt: null, created: t0};
   x.then = x.then.slice(0, 200); thenSync(x);
@@ -269,7 +213,7 @@ function planMsg(x) {
   const k = x.plan > today() ? x.plan : today();
   let msg = 'Aufgabe ' + (k === today() ? '' : qFor(k) + ' ') + 'geplant.';
   if (x.win === FLEX_WIN) msg += atNow(x,k) ? ' Sie startet um '+atNow(x,k)+' Uhr.' : ' Prüfe die Uhrzeit im Kalenderraster.';
-  else if (x.win != null) { const p = dayPlan(k).find(q => q.w.i === x.win), it = p && p.items.find(i => i.x === x); msg += it && it.at != null && it.a < p.z ? ' Sie startet um ' + hm(it.a + tMin(S.set.wake)) + ' in ' + winLab(x.win) + '.' : ' Sie steht oben im Zeitstrahl in ' + winLab(x.win) + '.'; if (p && p.used > p.cap) msg += ' Das Fenster ist damit um ' + dur(p.used - p.cap) + ' überplant' + (p.cap < p.z - p.a ? ', Termine eingerechnet.' : '.'); }
+  else if (x.win != null) { const p = dayPlan(k).find(q => q.w.i === x.win), it = p && p.items.find(i => i.x === x); msg += it && it.at != null && it.a < p.z ? ' Sie startet um ' + hm(it.a + tMin(S.set.wake)) + ' in ' + winLab(x.win) + '.' : ' Sie steht oben im Kalenderraster in ' + winLab(x.win) + '.'; if (p && p.used > p.cap) msg += ' Das Fenster ist damit um ' + dur(p.used - p.cap) + ' überplant' + (p.cap < p.z - p.a ? ', Termine eingerechnet.' : '.'); }
   if (x.rep) msg += ' Sie wiederholt sich ' + repTxt(x.rep.k, x.rep.a) + '.';
   return msg;
 }

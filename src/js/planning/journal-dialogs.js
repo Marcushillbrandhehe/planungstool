@@ -14,7 +14,7 @@ function stHtml(q) {
   if (!stFree(q.k)) return dqTop('Geplanter Start', q.k, 'w-diary') + '<p class="tqm"><b>' + planOf(q.k) + ' Uhr</b></p>' +
     (si ? '<p class="big ' + si.stc + '">' + esc(si.st) + '</p><p class="qnote">Erste Einheit um ' + esc(d.first) + (u0 ? ', Dauer ' + dur(u0.min) : S.timer ? ', läuft noch' : '') + '. Puffer ' + buf + ' Min. Seitdem steht der geplante Start fest.</p>' : '<p class="qnote">' + (calOff(q.k) ? 'An diesem Tag steht ein ganztägiger Termin.' : 'Für heute ist es zu spät, um den Start zu ändern.') + '</p>');
   return dqTop('Geplanter Start', q.k, 'w-diary') + '<form id="stf" class="qform" novalidate><div class="q2"><div><label for="st-t">Uhrzeit</label><input type="time" id="st-t" step="300" value="' + esc(q.v) + '"></div><div class="wend"><span>Pünktlich bis</span><output id="st-b" for="st-t"></output></div></div><p class="qhint" id="dq-hint" aria-live="polite"></p>' +
-    '<p class="qacts"><button type="submit" class="btn pri">Festlegen</button></p></form><p class="qnote">Schneller geht es, wenn du das Fähnchen im Zeitstrahl ziehst. Nach deiner ersten Einheit steht der geplante Start fest.</p>';
+    '<p class="qacts"><button type="submit" class="btn pri">Festlegen</button></p></form><p class="qnote">Nach deiner ersten Einheit steht der geplante Start fest.</p>';
 }
 function prHtml(q) {
   const k = q.k, t = today(), d = S.days[k], pt = d ? +d.prod || 0 : 0, mins = prodMins(d), n = d ? d.units.length : 0, a7 = ago7(), cmp = a7.length >= 2 ? '<p class="qnote">Zum Vergleich: In den letzten sieben Tagen warst du im Schnitt ' + dur(avg(a7)) + ' pro Lerntag produktiv.</p>' : '';
@@ -35,7 +35,7 @@ function dqHint() {
   }
   if (h.textContent !== tx) h.textContent = tx;
 }
-function dqSync() { const q = ui.dq, a = g$('st-t'), b = g$('pr-v'); if (!q) return; if (a) q.v = a.value.slice(0, 5); if (b) q.v = +b.value || 0; dqHint(); popPlace(); }
+function dqSync() { const q = ui.dq, a = g$('st-t'), b = g$('pr-v'); if (!q) return; if (a) q.v = a.value.slice(0, 5); if (b) q.v = +b.value || 0; dqHint(); }
 function prStep(n) { const r = g$('pr-v'), q = ui.dq; if (!r || !q) return; q.v = Math.max(0, Math.min(+r.max, (n > 0 ? Math.floor(q.v / 30) + 1 : Math.ceil(q.v / 30) - 1) * 30)); r.value = q.v; rgSet(r); dqHint(); }
 function dqSubmit() {
   const q = ui.dq; if (!q) return; dqSync();

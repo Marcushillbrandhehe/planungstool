@@ -16,17 +16,25 @@
     <button type="button" class="home-build" data-act="hdetails" title="Grundstück, Chronik und Talerverlauf"><span id="home-progress-title">Baufortschritt</span><progress id="home-progress" aria-labelledby="home-progress-title"></progress><b id="home-parts"></b><span class="home-detail-label">Details</span><span aria-hidden="true">›</span></button>
     <div id="home-clock"></div>
     <div class="hnext" id="hnext"></div>
-    <section class="dstrip" id="dstrip" aria-label="Dein Tag">
+    <section class="dstrip" id="dstrip" aria-label="Dein Tagesplan" tabindex="-1">
+      <div class="dg-nav">
+        <h2>Mein Tag</h2>
+        <div class="daysw" role="group" aria-label="Tag im Kalenderraster">
+          <button type="button" class="dsb" id="dk-prev" data-act="dkgo" data-n="-1" aria-label="Einen Tag zurück" title="Einen Tag zurück" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="dsl" id="dk-lab" data-act="dkgo" data-n="0" title="Zurück zu heute" disabled>Heute</button>
+          <button type="button" class="dsb" id="dk-next" data-act="dkgo" data-n="1" aria-label="Einen Tag weiter" title="Einen Tag weiter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
       <div id="day-grid"></div>
-      <button type="button" id="dayx" data-act="dayx" aria-controls="dayw">
-        <span class="dsr"><svg class="bar-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b id="grid-view-name">Zeitstrahl</b>
-          <span id="ds-t"></span><em id="ds-action">Details</em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </span>
-      </button>
-      <div id="bar-overview"></div>
+      <div id="win-restore"></div>
       <div id="bar-goal"></div>
+    <div class="dybox" id="dyl" role="group" aria-label="Arbeitstagebuch">
+      <button type="button" class="dyb dyh" id="dy-day" data-act="dyopen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4.5A2 2 0 0 1 7 2.5h12v19H7a2 2 0 0 1-2-2z"/><path d="M9 2.5v19M12.5 8h3.5M12.5 12h3.5"/></svg><b>Arbeitstagebuch</b></button>
+      <button type="button" class="dyb" id="dy-st" data-act="stopen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 21V4.5"/><path d="M5.5 4.5h11.5l-2.3 4 2.3 4H5.5"/></svg><span id="dy-st-t"></span></button>
+      <button type="button" class="dyb dyp" id="dy-pr" data-act="propen" aria-haspopup="dialog"><span class="dytr" id="dy-bar"><i></i><i class="r"></i></span><span id="dy-pr-t"></span></button>
+      <button type="button" class="dyb dym" id="dy-tm" data-act="dynext"><span id="dy-tm-t"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
     </section>
-
     <div id="dayw">
     <div class="statrow">
       <div class="status" aria-live="polite">
@@ -34,34 +42,8 @@
         <p id="st-p"></p>
         <span class="demo" id="demo" hidden><span id="demo-t"></span><button type="button" data-act="demooff">Echte Uhrzeit</button></span>
       </div>
-      <div class="dayctl" id="dayctl">
-        <div class="daysw" role="group" aria-label="Tag im Zeitstrahl">
-          <button type="button" class="dsb" id="dk-prev" data-act="dkgo" data-n="-1" aria-label="Einen Tag zurück" title="Einen Tag zurück" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <button type="button" class="dsl" id="dk-lab" data-act="dkgo" data-n="0" title="Zurück zu heute" disabled>Heute</button>
-          <button type="button" class="dsb" id="dk-next" data-act="dkgo" data-n="1" aria-label="Einen Tag weiter" title="Einen Tag weiter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
-        </div>
-        <button type="button" class="btn qbtn" id="qbtn" data-act="qnew" aria-haspopup="dialog" title="Aufgabe oder Termin eintragen"><svg class="pl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><svg class="pl bk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 5l7 7-7 7M13 5l7 7-7 7"/></svg><span id="qbtn-t">Eintragen</span></button>
-      </div>
+      <button type="button" class="link dg-jump" data-act="tagauf">Tagesplan öffnen</button>
     </div>
-    <div class="band" id="band" role="group" aria-label="Tageskalender von Aufstehen bis Schlafen">
-      <button type="button" class="bandgo" data-act="tagauf" aria-label="Zeitstrahl groß öffnen"></button>
-      <div class="dayscroll" id="dayscroll"><div class="dayin" id="dayin">
-        <div class="track" id="track"></div>
-        <button type="button" class="flag" id="flag" data-act="stopen" aria-haspopup="dialog" hidden><span class="fpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 21V4.5"/><path d="M5.5 4.5h11.5l-2.3 4 2.3 4H5.5"/></svg><b id="flag-t"></b></span></button>
-        <div class="lane" id="lane" role="group" aria-label="Aufgaben, Termine und freie Zeit"></div>
-        <button type="button" class="real" id="real" data-act="dyopen" aria-haspopup="dialog"><span id="runits"></span><span class="rl" id="rl"></span></button>
-        <div class="ev" id="ev" tabindex="-1" hidden></div>
-      </div></div>
-    </div>
-    <div class="dybox" id="dyl" role="group" aria-label="Arbeitstagebuch">
-      <button type="button" class="dyb dyh" id="dy-day" data-act="dyopen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4.5A2 2 0 0 1 7 2.5h12v19H7a2 2 0 0 1-2-2z"/><path d="M9 2.5v19M12.5 8h3.5M12.5 12h3.5"/></svg><b>Arbeitstagebuch</b></button>
-      <button type="button" class="dyb" id="dy-st" data-act="stopen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 21V4.5"/><path d="M5.5 4.5h11.5l-2.3 4 2.3 4H5.5"/></svg><span id="dy-st-t"></span></button>
-      <button type="button" class="dyb dyp" id="dy-pr" data-act="propen" aria-haspopup="dialog"><span class="dytr" id="dy-bar"><i></i><i class="r"></i></span><span id="dy-pr-t"></span></button>
-      <button type="button" class="dyb dym" id="dy-tm" data-act="dynext"><span id="dy-tm-t"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>
-    <div class="undr"><div class="tray" id="tray" role="group" aria-label="Aufgaben ohne Platz im Zeitstrahl" hidden></div><p class="planinfo" id="planinfo"></p></div>
-    <div id="win-restore"></div>
-    <div class="legend" id="legend" hidden><span data-k="work"><i style="background:var(--work)"></i>Arbeitsfenster</span><span data-k="gap"><i style="background:var(--free);box-shadow:inset 0 0 0 1px var(--field)"></i>Freie Zeit</span><span data-k="eve"><i style="background:var(--eve)"></i>Abschaltzeit, Handy weg</span><span data-k="sleep"><i style="background:var(--sleep)"></i>Schlaf</span><span data-k="cal"><i style="background:#c7d7f8;box-shadow:inset 0 0 0 2px var(--sky)"></i>Termin</span></div>
     </div>
     <div class="hunt" id="hunt"></div>
   </div>
@@ -80,5 +62,5 @@
     </div>
     <button type="button" class="mbtn" id="mbtn" data-act="mehr" aria-expanded="false" aria-controls="msub"><svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.6"/></svg>Mehr</button>
   </div>
-  <div class="mini" id="mini" aria-hidden="true"><div class="wrap"><p class="mline"><i class="mdot"></i><b id="mini-h"></b><span id="mini-p"></span><span class="mcoin" id="mini-c"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="#f5b301" stroke="#b7791f" stroke-width="1.5"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="#fde68a" stroke-width="1.4"/><path d="M8.6 9.2h6.8M12 9.2v6.6" stroke="#8a5a00" stroke-width="2" stroke-linecap="round"/></svg><b class="mt">0</b><svg class="coin ncoin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="#3730a3" stroke="#1e1b4b" stroke-width="1.5"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="#6366f1" stroke-width="1.1"/><path d="M11.07 6.8A5.2 5.2 0 1 0 15.67 14.28A4.4 4.4 0 0 1 11.07 6.8z" fill="#fde68a"/><circle cx="16.6" cy="8" r="1.05" fill="#fef3c7"/></svg><b class="mn">0</b></span></p><div class="mtrack" id="mtrack"></div></div></div>
+  <div class="mini" id="mini" aria-hidden="true"><div class="wrap"><p class="mline"><i class="mdot"></i><b id="mini-h"></b><span id="mini-p"></span><span class="mcoin" id="mini-c"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="#f5b301" stroke="#b7791f" stroke-width="1.5"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="#fde68a" stroke-width="1.4"/><path d="M8.6 9.2h6.8M12 9.2v6.6" stroke="#8a5a00" stroke-width="2" stroke-linecap="round"/></svg><b class="mt">0</b><svg class="coin ncoin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="#3730a3" stroke="#1e1b4b" stroke-width="1.5"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="#6366f1" stroke-width="1.1"/><path d="M11.07 6.8A5.2 5.2 0 1 0 15.67 14.28A4.4 4.4 0 0 1 11.07 6.8z" fill="#fde68a"/><circle cx="16.6" cy="8" r="1.05" fill="#fef3c7"/></svg><b class="mn">0</b></span></p></div></div>
 </nav>

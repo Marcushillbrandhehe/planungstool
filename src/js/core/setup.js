@@ -31,8 +31,8 @@ const okT = x => typeof x === 'string' && /^\d\d:\d\d/.test(x);
 function normSet(set) {
   set = set || {};
   const s = Object.assign({}, DEF, set);
-  // Alte Detailansichten einmalig im neuen Raster öffnen, danach die Wahl merken.
-  if (typeof set.flexible!=='boolean') { delete s.dayx; s.flexible=!!s.unplanned; }
+  delete s.dayx;
+  if (typeof set.flexible!=='boolean') s.flexible=!!s.unplanned;
   let w = Array.isArray(set.wins) ? set.wins : [];
   if (!w.length && set.win1s) w = [{s: set.win1s, e: set.win1e}, {s: set.win2s, e: set.win2e}];
   w = w.filter(x => x && okT(x.s) && okT(x.e)).slice(0, MAXWIN).map(x => ({s: x.s.slice(0, 5), e: x.e.slice(0, 5)}));

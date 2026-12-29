@@ -57,7 +57,6 @@ function bind() {
     }
     else if (['hgo','hbuild','hdetails','hbalance','hcity','hcollection','hfriends'].includes(act)) homePlot(act,b);
     else if (act === 'htoday') backToToday();
-    else if (act === 'dayx') dayTog();
     else if (act === 'tagauf') tagAuf();
     else if (act === 'mehr') { const o = document.querySelector('nav.tabs').classList.toggle('more'); b.setAttribute('aria-expanded', o); if (o) { const f = document.querySelector('.msub button'); if (e.detail === 0) f.focus(); } }
     else if (act === 'tauf') { ui.tauf = ui.tauf === id ? '' : id; render(); const f = document.querySelector('.task[data-id="' + id + '"] .tti'); if (f) f.focus({preventScroll: true}); }
@@ -290,23 +289,20 @@ function bind() {
     else if (act === 'fahide') faHide();
     else if (act === 'tonb') { closeDlg(); view = 'haus'; ui.hv = 'nb'; S.tab = view; save(); render(); window.scrollTo(0, 0); }
     else if (act === 'goto') gotoTask(b.dataset.id);
-    else if (act === 'tgo') { ui.qBack = laneKey(b) || '#lane button[data-id="' + id + '"]'; taskOpen(id); }
-    else if (act === 'trall') { ui.trAll = true; const n = document.querySelectorAll('#tray .nw').length; renderHead(); const c = document.querySelectorAll('#tray .nw')[n]; if (c) c.focus(); }
-    else if (act === 'dkgo') { const n = +b.dataset.n; setDay(n ? addD(dkey(), n) : today()); const f = b.disabled ? g$(b.id === 'dk-next' || (b.id === 'dk-lab' && g$('dk-next').disabled) ? 'dk-prev' : 'dk-next') : null; if (f) f.focus(); }
-    else if (act === 'dynext') { setDay(addD(today(), 1)); g$('dy-pr').focus({preventScroll: true}); }
-    else if (act === 'stopen') dqOpen('st', b.id === 'flag' ? '#flag' : '#dy-st', '#' + b.id);
+    else if (act === 'tgo') { ui.qBack = '#qbtn'; taskOpen(id); }
+    else if (act === 'dkgo') { const n = +b.dataset.n; setDay(n ? addD(dkey(), n) : today()); if (!b.isConnected) { gridShow(); return; } const f = b.disabled ? g$(b.id === 'dk-next' || (b.id === 'dk-lab' && g$('dk-next').disabled) ? 'dk-prev' : 'dk-next') : null; if (f) f.focus(); }
+    else if (act === 'dynext') { setDay(addD(today(),1)); gridShow(); }
+    else if (act === 'stopen') dqOpen('st','#dy-st','#dy-st');
     else if (act === 'propen') dqOpen('pr', '#dy-pr', '#dy-pr');
-    else if (act === 'dyopen') { const u = e.target instanceof Element && e.target.closest('.tu'), o = b.dataset.o ? '[data-o="' + b.dataset.o + '"]' : ''; dqOpen('dy', o || (u ? '#runits [data-u="' + u.dataset.u + '"]' : b.id === 'real' ? '#rl' : '#dy-day'), o || '#' + b.id); }
+    else if (act === 'dyopen') dqOpen('dy','#dy-day','#dy-day');
     else if (act === 'prstep') prStep(+b.dataset.n);
-    else if (act === 'dktom') { setDay(calFreeDay(addD(today(), 1))); if (hoOn()) g$('dstrip').scrollIntoView({behavior: rm(), block: 'start'}); else scrollTo({top: 0, behavior: rm()}); g$('qbtn').focus({preventScroll: true}); }
-    else if (act === 'qnew') { ui.qBack = b.id === 'addt' ? '#addt' : '#qbtn'; quickOpen(); }
-    else if (act === 'qslot') { ui.qBack = laneKey(b); quickOpen({k: 'a', win: +b.dataset.w, dur: qDur(+b.dataset.m), pc: [+b.dataset.a, +b.dataset.e]}); }
-    else if (act === 'qgap') { const v = gapAt(b, e.detail ? e.clientX : null), wk = tMin(S.set.wake); ui.qBack = laneKey(b); quickOpen({k: 't', s: hm(v[0] + wk), e: v[1] + wk === 1440 ? '23:59' : hm(v[1] + wk)}); }
-    else if (act === 'calq') { ui.qBack = laneKey(b); calQuick(b.dataset.c); }
-    else if (act === 'wopen') { ui.qBack = laneKey(b); winOpen(+b.dataset.w); }
+    else if (act === 'dktom') { setDay(calFreeDay(addD(today(),1))); gridShow(); }
+    else if (act === 'qnew') { if (dkey()<today()) setDay(today()); ui.qBack = b.id === 'addt' ? '#addt' : '#qbtn'; quickOpen(); }
+    else if (act === 'calq') { ui.qBack = '#qbtn'; calQuick(b.dataset.c); }
+    else if (act === 'wopen') { ui.qBack = '#qbtn'; winOpen(+b.dataset.w); }
     else if(act==='wskip'&&ui.wq) {const {i,k}=ui.wq;closeDlg();changeDayWindow(i,k);}
     else if(act==='wrestore') changeDayWindow(+b.dataset.w,b.dataset.k,true);
-    else if (act === 'wback') { const q = ui.wq; if (!q) return; closeDlg(); winMove(q.i, q.k, rel(tMin(S.set.wins[q.i].s))); const f = document.querySelector('#lane .twin[data-w="' + q.i + '"]'); if (f) f.focus({preventScroll: true}); }
+    else if (act === 'wback') { const q = ui.wq; if (!q) return; closeDlg(); winMove(q.i, q.k, rel(tMin(S.set.wins[q.i].s))); const f = document.querySelector('#day-grid .dg-times'); if (f) f.focus({preventScroll: true}); }
     else if (act === 'wall') { const q = ui.wq; if (q) winAll(q.i, q.k); }
     else if (act === 'qkind') { if (!ui.q || ui.q.k === b.dataset.k) return; qRead(); ui.q.k = b.dataset.k; popOpen(quickHtml()); g$('q-t').focus({preventScroll: true}); }
     else if (act === 'qmore') quickMore();
@@ -459,9 +455,6 @@ function bind() {
       return;
     }
     if (e.key !== 'Escape') return;
-    if (fdrag) { fCancel(); return; }
-    if (wdrag) { wCancel(); return; }
-    if (drag) { if (dragStop()) renderHead(); return; }
     if (vpd) { if (vpStop()) render(); return; }
     if (ind) { if (inStop()) render(); return; }
     if (vg) { voAb(); voF.clear(); if (voNow()) { voKam(); voMal(); } return; }
@@ -487,34 +480,10 @@ function bind() {
   }, true);
   document.getElementById('ov').addEventListener('click', e => {
     if (e.target.id !== 'ov') return;
-    const pop = e.target.classList.contains('pop'), was = ui.qBack;
-    if (ui.q && !ui.q.ed) { qRead(); ui.qt = ui.q.t; }
-    closeDlg(); if (!pop) return;
-    // Ein Klick daneben auf einen anderen Kasten, ein Plus oder einen Pfeil gilt gleich
-    const u = document.elementFromPoint(e.clientX, e.clientY), b = u && u.closest('#lane [data-act],#tray button,#dayctl button,#flag,#real,#ev button,#dyl button'), key = b && (b.id ? '#' + b.id : laneKey(b));
-    if (b && !b.disabled && key !== was) b.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, detail: 1}));
+    if (ui.q && !ui.q.ed) { qRead(); ui.qt=ui.q.t; }
+    closeDlg();
   });
-  // Tageskalender: Unter der Maus steht, zu welcher Uhrzeit das Plus einen Termin einträgt
-  document.getElementById('lane').addEventListener('pointermove', e => {
-    const b = e.pointerType === 'mouse' && e.target instanceof Element && e.target.closest('.tgap'); if (!b) return;
-    const v = gapAt(b, e.clientX), a = +b.dataset.a, l = +b.dataset.z - a, gh = b.querySelector('.gapg');
-    gh.style.left = ((v[0] - a) / l * 100).toFixed(3) + '%'; gh.style.width = ((v[1] - v[0]) / l * 100).toFixed(3) + '%'; gh.querySelector('b').textContent = hm(v[0] + tMin(S.set.wake));
-  });
-  ['pointerdown', 'wheel', 'touchstart'].forEach(n => document.getElementById('dayscroll').addEventListener(n, () => { dsUser = Date.now(); }, {passive: true}));
-  // Aufgaben mit der Maus ziehen
-  document.addEventListener('pointerdown', e => {
-    const b = e.target instanceof Element && e.target.closest('#lane .tb[data-id],#tray .nw'); drag = null; dragEnd = false;
-    if (!b || e.button || e.pointerType === 'touch' || !document.getElementById('ov').hidden) return;
-    const x = dkey() < today() ? null : S.tasks.find(t => t.id === b.dataset.id); if (!x || x.done) return;
-    drag = {id: x.id, x, sx: e.clientX, sy: e.clientY, on: false, w: null, s: null, gx: b.classList.contains('tb') ? e.clientX - b.getBoundingClientRect().left : 0, from: S.set.wins[x.win] ? x.win : null};
-  });
-  document.addEventListener('pointermove', dragMove);
-  // Arbeitsfenster gedrückt halten und verschieben
-  document.addEventListener('pointerdown', wDown); document.addEventListener('pointermove', wMove); document.addEventListener('pointerup', wEnd); document.addEventListener('pointercancel', wCancel); window.addEventListener('blur', wCancel);
-  // Fähnchen für den geplanten Start ziehen
-  document.addEventListener('pointerdown', fDown); document.addEventListener('pointermove', fMove); document.addEventListener('pointerup', fEnd); document.addEventListener('pointercancel', fCancel); window.addEventListener('blur', fCancel);
-  g$('dayscroll').addEventListener('touchmove', e => { if (wdrag && wdrag.on && e.cancelable) e.preventDefault(); }, {passive: false});
-  g$('dayscroll').addEventListener('contextmenu', e => { if (wdrag && (wdrag.on || wdrag.touch)) e.preventDefault(); });
+  bindGridDrag();
   // Sammelstücke im Bild ziehen
   duInit();
   document.addEventListener('pointerdown', vpDown); document.addEventListener('pointermove', vpMove); document.addEventListener('pointerup', vpDrop); document.addEventListener('keydown', vpKey);
@@ -525,9 +494,7 @@ function bind() {
   document.addEventListener('pointerdown', voDown); document.addEventListener('pointermove', voMv); document.addEventListener('pointerup', voUp); document.addEventListener('pointercancel', voUp); document.addEventListener('keydown', voKey); document.addEventListener('wheel', voRad, {passive: false}); document.addEventListener('contextmenu', e => { if (voNow() && e.target instanceof Element && e.target.closest('#vosvg')) e.preventDefault(); });
   document.addEventListener('pointerdown', inDown); document.addEventListener('pointermove', inMv); document.addEventListener('pointerup', inDrop); document.addEventListener('keydown', inKey);
   document.addEventListener('pointercancel', () => { if (inStop()) render(); });
-  document.addEventListener('pointerup', dragDrop);
-  document.addEventListener('pointercancel', () => { if (dragStop()) renderHead(); });
-  window.addEventListener('blur', () => { if (dragStop()) renderHead(); if (vpStop()) render(); if (inStop()) render(); });
+  window.addEventListener('blur', () => { if (vpStop()) render(); if (inStop()) render(); });
   // der Klick, den das Loslassen nach dem Ziehen auslöst, öffnet nichts
   document.addEventListener('click', e => { if (dragEnd && e.detail) { dragEnd = false; e.stopPropagation(); e.preventDefault(); } }, true);
   document.getElementById('cel').addEventListener('click', e => { if (celIntro() && !e.target.closest('button')) celSkip(); else if (e.target.id === 'cel') closeCel(); });

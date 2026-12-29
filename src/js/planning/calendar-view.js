@@ -67,7 +67,7 @@ function calNextHtml() {
 }
 function calInfoCard() {
   return '<section class="card calinfo"><div class="cbhead"><h2>So weiß das Tool Bescheid</h2>' + whyBtn('w-cal') + '</div><ul class="smrules">' +
-    '<li><b>Zeitstrahl:</b> Importierte Termine erscheinen in der Farbe ihres Kalenders. Deine Aufgaben rücken dahinter, und „Verplant“ zählt nur die freie Zeit. Mit dem Plus im Zeitstrahl trägst du Termine auch direkt dort ein.</li>' +
+    '<li><b>Kalenderraster:</b> Importierte Termine erscheinen in der Farbe ihres Kalenders. PlayDo zeigt dir freie Zeiten und meldet Überschneidungen. Über „Termin“ trägst du weitere Termine ein.</li>' +
     '<li><b>Starten:</b> Während eines Termins ist der Timer gesperrt. Kurz vorher erinnert dich das Tool.</li>' +
     '<li><b>Ganztägig:</b> Der Tag zählt nicht als Arbeitstag bis zu einer Frist. Trägst du ihn vorher ein, pausiert deine Lernserie, statt zu reißen. Für einen Urlaub wählst du bei „Wiederholen“ „jeden Tag“.</li></ul>' +
     '<p class="small mute">Deine Freunde sehen deine Termine nicht. Mit Konto werden sie synchronisiert.</p></section>';

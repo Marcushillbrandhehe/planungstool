@@ -1,7 +1,7 @@
 // Neue Pläne einmal im Kopf durchgehen: Satz lesen, den zweiten Teil verdeckt wiederholen, aufdecken. x.wr 1: schon wiederholt
 function wrAsk(x, msg) {
   if (!wrOk(x) || x.wr || S.set.wdh === false) return false;
-  ui.wr = {id: x.id, s: 0, m: msg || '', b: ['#lane [data-id="' + x.id + '"]', '#tray [data-id="' + x.id + '"]']}; wrDraw(); return true;
+  ui.wr = {id: x.id, s: 0, m: msg || '', b: ['#day-grid [data-id="' + x.id + '"]']}; wrDraw(); return true;
 }
 function wrOpen(id) { const x = S.tasks.find(t => t.id === id); if (!wrOk(x)) return; ui.wr = {id, s: 0, m: '', b: []}; wrDraw(); }
 function wrDraw() {

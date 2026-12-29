@@ -1,16 +1,13 @@
 /* Heute – das Raster verwendet echte Zeitgrenzen. Freie Abschnitte und kurze
    Termine haben dieselbe Mindesthöhe, damit auch fünf Minuten antippbar sind. */
-.top.home .dstrip:not(.auf){padding:17px 20px 14px}
+.top.home .dstrip{padding:17px 20px 14px}
 .top.home .hnext{z-index:4}
 #day-grid{--dg-leaf:#10764b;--dg-mint:#e7f6ed;--dg-blue:#275b9a;text-align:left;color:var(--ink)}
 #day-grid svg,.dg-edit-row svg,.dg-reschedule svg{width:18px;height:18px;flex-shrink:0}
 #day-grid button{background:none;border:0;padding:0;cursor:pointer;color:inherit;text-align:inherit;min-height:44px}
-#day-grid :is(.dg-heading,.dg-heading span,.dg-summary,.dg-switch,.dg-times,.dg-night,.dg-add,.dg-all,.dg-alert),
+#day-grid :is(.dg-summary,.dg-switch,.dg-times,.dg-night,.dg-add,.dg-all,.dg-alert),
 .dg-edit-row,.dg-actions,.dg-slots{display:flex;align-items:center;gap:8px}
-#day-grid .dg-heading,.dg-summary{justify-content:space-between;flex-wrap:wrap}
-#day-grid .dg-heading{margin-bottom:5px}
-#day-grid .dg-heading h2{margin:0;font-size:23px;line-height:1.15;letter-spacing:-.04em}
-#day-grid .dg-heading span{font-size:14px;font-weight:650;color:var(--dg-leaf);gap:6px}
+.dg-summary{justify-content:space-between;flex-wrap:wrap}
 #day-grid .dg-switch{gap:1px;font-size:16px}
 #day-grid .dg-info{width:44px;display:grid;place-content:center;color:#506484}
 #day-grid .dg-info svg{width:21px;height:21px}
@@ -24,9 +21,48 @@
 #day-grid .dg-times span{line-height:1.55}
 #day-grid .dg-times b,#day-grid #setup-times svg:last-child{margin-left:auto}
 #day-grid .dg-flex{background:#f3f6fb;color:#506484;font-weight:550}
-#day-grid .dg-summary{margin:13px 0 7px;font-size:13px;color:#516482;font-weight:600}
+#day-grid .dg-summary{margin:8px 0 4px;font-size:13px;color:#516482;font-weight:600}
 #day-grid .dg-summary span:last-child{color:#10613f}
-.dg-rows{display:grid;gap:5px}
+#day-grid .dg-summary button{display:inline-flex;align-items:center;gap:4px;color:#564099;font-weight:700;margin-block:-6px}
+#day-grid .dg-summary button svg{transform:rotate(90deg);height:15px;width:15px}
+#dstrip .dyh b,#dstrip .dyset{color:#284875}
+#dstrip .dyb + .dyb::before{background:#dce4ef}
+#dstrip .dytr.leer{box-shadow:inset 0 0 0 1.5px #bacce0;background:#fff}
+.dg-rows{display:grid;gap:5px;margin-top:12px}
+#dstrip{scroll-margin-top:114px}
+.dg-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.dg-nav h2{color:var(--ink);font-size:23px;margin:0;letter-spacing:-.04em}
+.dg-nav .daysw{border-color:#dbe5e1;background:#f5f9f7;padding:0}
+.dg-nav .daysw button{min-height:44px;font-size:15px}
+.dg-nav .daysw .dsb{width:44px}
+.dg-nav .daysw .dsl{min-width:80px;color:#0b6846}
+.dg-jump{margin-top:8px;min-height:40px}
+#day-grid .dg-elapsed{--dg-bg:#eff5f1;--dg-tone:#426155}
+#day-grid .dg-evening{--dg-bg:#f0edfc;--dg-tone:#564099}
+#day-grid .dg-sleep{--dg-bg:#e9eefb;--dg-tone:#334783}
+#day-grid :is(.dg-evening,.dg-sleep) .dg-symbol{background:#ffffffb8;color:var(--dg-tone)}
+#day-grid .dg-evening button small{color:#52369f;font-weight:700}
+#day-grid .dg-evening.dg-current .dg-entry{background:linear-gradient(110deg,#ede8ff,#e6eaff);box-shadow:inset 0 0 0 1px #cfc5ef}
+#day-grid .dg-evening button .dg-end{background:#fff;color:#564099}
+#day-grid .dg-rows .dg-drop{background:#d9f4e3;box-shadow:inset 0 0 0 2px #238658}
+#day-grid .dg-all span{min-width:0}
+#dstrip .dybox{flex-wrap:wrap;gap:4px;padding:4px;background:#f6f8fc;border-color:#e1e7f2}
+#dstrip .dyb{min-height:44px;min-width:0;color:#253c62;justify-content:center;flex:1 1 auto}
+#dstrip .dyb svg{color:#345b94}
+#dstrip .dyb:hover{background:#e5ecf9}
+@media(max-width:520px){
+ .dg-nav h2{font-size:21px}
+ .dg-nav .daysw button{font-size:14px}
+ .dg-nav .daysw .dsl{min-width:70px}
+ #dstrip .dybox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dstrip .dyb{white-space:normal;flex-wrap:wrap;gap:4px;font-size:13px;padding:5px}
+ #dstrip .dyb:last-child:nth-child(odd),#dstrip .dybox:not(:has(#dy-st:not([hidden]))) #dy-day{grid-column:1/-1}
+}
+@media(max-width:375px){
+ .dg-nav h2{font-size:18px}
+ .dg-nav .daysw .dsl{min-width:60px;font-size:13px}
+ #day-grid .dg-summary{font-size:12px}
+}
 .dg-row{display:grid;position:relative;grid-template-columns:57px minmax(0,1fr);align-items:stretch;--dg-tone:var(--dg-blue);--dg-bg:#edf4ff}
 .dg-hours{display:flex;flex-direction:column;justify-content:space-between;align-items:start;gap:4px;padding-block:5px;font-size:12px;font-variant-numeric:tabular-nums;color:#5a6f88}
 .dg-hours b{font-size:13px}
@@ -68,9 +104,6 @@
 .dg-add{margin:14px 0 10px}
 #day-grid .dg-add button{display:flex;flex:1;align-items:center;justify-content:center;gap:6px;background:#f1f5fb;color:#33496f;border-radius:13px;font-size:15px;font-weight:650}
 #day-grid .dg-add button:first-child{background:var(--dg-mint);color:#0c6140}
-#day-grid:not([hidden])+#dayx{border-top:1px solid var(--line);border-radius:0;padding:5px 0;min-height:48px}
-#day-grid:not([hidden])+#dayx .dsr{font-size:15px}
-#day-grid:not([hidden])+#dayx #ds-t{font-size:12px}
 #ds-action:empty{display:none}
 #day-sheet .dg-edit-row .bar-choice{flex:1}
 #day-sheet .dg-edit-row input[type=checkbox]{width:21px;height:21px;min-height:0;margin:0;padding:0;appearance:auto;accent-color:var(--pri)}
@@ -94,12 +127,9 @@
  #day-grid .dg-copy{display:flex;gap:15px;align-items:baseline;flex-wrap:wrap}
  #day-grid .dg-copy small{margin:0}
  #day-grid .dg-entry{min-height:50px}
- #day-grid .dg-heading{margin-block:2px 6px}
 }
 @media(max-width:699px){
- .top.home .dstrip:not(.auf){padding:15px 12px 12px}
- #day-grid .dg-heading h2{font-size:21px}
- #day-grid .dg-heading span{font-size:13px}
+ .top.home .dstrip{padding:15px 12px 12px}
  #day-grid .dg-entry{padding:7px 9px;gap:8px}
  .dg-row{grid-template-columns:50px minmax(0,1fr)}
  .dg-hours,.dg-hours b{font-size:12px}
@@ -118,9 +148,7 @@
  .dg-copy strong{font-size:14px}
  .dg-symbol,.dg-end{width:24px;height:26px}
  #day-grid .dg-night{font-size:12px}
- #day-grid .dg-heading span{font-size:12px}
  #day-grid .dg-summary{font-size:12px}
- #day-grid:not([hidden])+#dayx #ds-action{display:none}
 }
 /* Die Hauptaktionen bleiben über dem Raster, der erste Schritt und die
    bisherigen Bearbeitungsfunktionen im aufklappbaren Aufgabenteil. */
