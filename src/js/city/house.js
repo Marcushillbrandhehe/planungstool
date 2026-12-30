@@ -96,7 +96,7 @@ function hcBau(K, Q, o) {
     const {y0, H, k: s, w: m} = soMass(Q), P = (x, v) => gn(x + s * v) + ' ' + gn(y0 + H * v), q = (a, e, u, v) => 'M' + P(a, u) + 'L' + P(e, u) + 'L' + P(e, v) + 'L' + P(a, v) + 'Z', L = soFeld(Q); if (!L.length) return '';
     const von = y0 + H * Math.min(...L.map(l => l[2])), bis = y0 + H * Math.max(...L.map(l => l[3])); return aufDach(von, bis, L.map(([x, n, u, v]) => { let g = '', h = ''; for (let i = 0; i < n; i++) { const a = x + i * m + 1, e = a + m - 2; g += q(a, e, u, v); h += q(a + m * 0.3, a + m * 0.52, u, v); } return gP(q(x - 2, x + n * m + 2, u - 0.012, v + 0.02), '#c7d6e6') + gP(g, '#234694') + gP(h, '#4a74c4', gO(0.7)) + (W ? gP(q(x, x + n * m, u, u + (v - u) * 0.14), '#ffffff') : ''); }).join(''));
   };
-  const kaM = () => { if (G.kaS) return G.kaS(C); const [dx, dy] = G.ch, y = (fl ? 123 : 141) + dy, zb = fl ? zt + 4 : Z(y + T(y) * HBE), a = X(462 + dx), e = X(487 + dx); return {a, e, l: e - a, zb, Y: fl ? ym - 4 : vor(zb), zo: Math.max(Z(68 + dy + T(y) * HBE), zb + 12)}; };
+  const kaM = () => { if (G.kaS) return G.kaS(C); const [dx, dy] = G.ch, y = (fl ? 123 : 141) + dy, zb = fl ? zt + 4 : Z(y + T(y) * HBE), u = fl ? 0 : T(y), a = X(462 + dx + u), e = X(487 + dx + u); return {a, e, l: e - a, zb, Y: fl ? ym - 4 : vor(zb), zo: Math.max(Z(68 + dy + T(y) * HBE), zb + 12)}; };
   // wo Sammelstücke auf Schornstein und Dach stehen
   C.oben = () => { const S = dr && HCO[Q.hf]; if (S && S.oben) return S.oben(C); const {a, e, l, Y, zo} = kaM(); return [(a + e) / 2, Y - l / 2, zo + 1.6]; };
   C.first = e => (dr && HCO[Q.hf] && HCO[Q.hf].first ? HCO[Q.hf].first(C, e) : G.erst ? G.erst(C, e) : fl ? [X(e.x + 14), yv - 4, zt + 5.5 * kk] : [X(e.x + T(b.f)), ym + 2, zf - 1]);
