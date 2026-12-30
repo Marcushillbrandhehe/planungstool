@@ -47,6 +47,20 @@ input[type=range]{padding:0;border:0;box-shadow:none;background:transparent;acce
 .tring circle{fill:none;stroke-width:8}
 .tring .trb{stroke:rgba(255,255,255,.2)}
 .tring .trf{stroke:#fff;stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset 1s linear}
+.tring svg{overflow:visible}
+.timer.ganz .trf{stroke-linecap:butt}
+.trp[hidden],.tof[hidden]{display:none}
+.tring .trs{stroke:rgba(255,255,255,.2);transition:stroke .4s}
+.tring .trp.ok .trs{stroke:#8ff0ae}
+.tring .tre{stroke:#14532d;stroke-width:2;transition:opacity .4s}
+.trk>g{opacity:0}
+.trp.ok .trk>g{opacity:1}
+.trp.neu .trk>g{animation:tmhaken .6s cubic-bezier(.3,1.6,.5,1) both}
+.tring .trk circle{fill:#fff;stroke:#146c36;stroke-width:2}
+.tring .trk path{fill:none;stroke:#15803d;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes tmhaken{from{opacity:0;transform:scale(.2)}}
+.tnum{position:relative;text-align:center}
+.tof{display:block;margin-top:5px;font-size:13px;font-weight:600;line-height:1.2;color:#d9f5e2}
 .timer .clock{position:relative;font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.02em}
 .timer .clock.lang{font-size:27px}
 .timer.over .clock{color:#ffe08a}
@@ -68,8 +82,9 @@ input[type=range]{padding:0;border:0;box-shadow:none;background:transparent;acce
 .timer .why{background:rgba(0,0,0,.2);color:#fff}
 .timer .why:hover{background:rgba(0,0,0,.32)}
 .timer button:focus-visible{outline-color:#fff}
-@container (max-width:339px){.tin{grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px;padding:16px;text-align:center}.tring{width:116px;height:116px}.timer .clock{font-size:30px}.timer .clock.lang{font-size:24px}.tkick{justify-content:center}.tacts,.timer .tfx{width:100%}.timer .tfx{justify-content:center}}
-@container (min-width:560px){.tin{column-gap:28px;padding:24px 28px}.tring{grid-row:1/4;width:164px;height:164px}.timer .clock{font-size:42px}.timer .clock.lang{font-size:34px}.tinfo,.tacts,.timer .tfx{grid-column:2}.tacts .btn{flex:0 1 auto;padding-inline:24px}}
+.timer.ganz .clock:not(.lang){font-size:30px}
+@container (max-width:339px){.timer.ganz .clock:not(.lang){font-size:26px}.tin{grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px;padding:16px;text-align:center}.tring{width:116px;height:116px}.timer .clock{font-size:30px}.timer .clock.lang{font-size:24px}.tkick{justify-content:center}.tacts,.timer .tfx{width:100%}.timer .tfx{justify-content:center}}
+@container (min-width:560px){.timer.ganz .clock:not(.lang){font-size:38px}.tin{column-gap:28px;padding:24px 28px}.tring{grid-row:1/4;width:164px;height:164px}.timer .clock{font-size:42px}.timer .clock.lang{font-size:34px}.tinfo,.tacts,.timer .tfx{grid-column:2}.tacts .btn{flex:0 1 auto;padding-inline:24px}}
 .donebox{margin-top:20px}
 .donebox summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .drow{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
