@@ -148,18 +148,7 @@ const GPART = {
     if (W) s += gP(gCap(602, 752, 288, 15, 7), 'url(#hg-snow)') + gP(gLeaves(676, 318, 62, 16, 12, 5, 3), '#fff', gO(0.75));
     return s;
   },
-  fund(q) {
-    const {b, f} = q.G, X0 = b.x0 - 8, X1 = b.x1 + 8, t = b.d + 8, h = t * HBE, wa = q.o('walls'), pl = (a, c) => hsPl(a, c);
-    let s = gP(b.s('M241 343L130 327L44 338Q38 344 56 350L166 361L241 352Z'), 'url(#hg-shl)', gO(wa ? 0.75 : 0.35)) + gShadow((b.x0 + b.x1) / 2, 343, b.w / 2 + 24, 8, 0.85) + pl([[X0, 326], [X0 - t, 326 - h], [X0 - t, 340 - h], [X0, 341]], '#838d98') + pl([[X0, 326], [X1, 326], [X1, 341], [X0, 341]], '#a9b2bc') + pl([[X0, 326], [X0 - t, 326 - h], [X1 - t, 326 - h], [X1, 326]], '#cfd5db');
-    let fu = ''; for (let x = X0 + 22; x < X1 - 4; x += 34) fu += 'M' + gn(x) + ' 326v7.5' + (x + 16 < X1 - 3 ? 'M' + gn(x + 16) + ' 333.5v7.5' : '');
-    s += gL('M' + gn(X0) + ' 333.5H' + gn(X1) + fu, '#8b96a2', 0.9, gO(0.8)) + gL('M' + gn(X0) + ' 326H' + gn(X1), '#e6eaee', 1.6);
-    if (!wa) {
-      const m = q.G.mi, r = d => gn(326 - 3 - d * HBE), x = (a, d) => gn(a - d);
-      s += gL('M' + gn(b.x0 + 4) + ' 323L' + x(b.x0 + 4, b.d - 9) + ' ' + r(b.d - 9) + 'H' + x(b.x1 - 4, b.d - 9) + 'L' + gn(b.x1 - 4) + ' 323ZM' + gn(m) + ' 323L' + x(m, b.d - 9) + ' ' + r(b.d - 9) + 'M' + x(b.x0 + 4, b.d / 2) + ' ' + r(b.d / 2) + 'H' + x(b.x1 - 4, b.d / 2), '#aab3bc', 1.2, ' stroke-dasharray="5 4"');
-      if (q.win) s += gP(b.s('M240 322C230 316 192 316 178 313L300 313C330 316 362 314 392 318S310 324 240 322Z') + b.v('M410 324C430 318 520 320 550 315L610 320C630 324 520 325 410 324Z'), '#fff', gO(0.9));
-    } else if (q.win) s += gSnow(X0 + 4, 346, 340.5, 3.6, 3) + gSnow(448, X1 - 4, 340.5, 3.6, 4);
-    return s + (f ? f(q) : '');
-  },
+  fund: q => hdFund(q) + (q.G.f ? q.G.f(q) : ''),
   win(q) {
     const G = q.G, roof = q.o('roof'), sp = q.fe === 'sprosse'; let s = '';
     if (roof && hsGie(q) && G.gf) s += hsRund(q);
@@ -168,7 +157,7 @@ const GPART = {
   },
   door(q) {
     const g = q.dcc, an = q.ds !== 'bogen'; let s = gShadow(408, 346, 56, 7, 0.9);
-    s += gP('M372 332H448V342H372Z', '#a8b1ba') + gP('M372 332L378 328H442L448 332Z', '#d5dbe0') + gP('M380 322H440V332H380Z', '#b7bfc7') + gP('M380 322L384 319H436L440 322Z', '#e0e5e9');
+    s += hdStufen(q);
     if (an) s += hsTuer(q, g); else s += gP('M386 322V279a24 24 0 0 1 48 0V322Z', '#fffdf8', ' stroke="' + shade(q.wall, 0.66) + '" stroke-width="1"') + gP('M390.4 322V280a19.6 19.6 0 0 1 39.2 0V322Z', g) + gL('M397.4 266V321M404 261.4V321M410 260.4V321M416 261.4V321M422.6 266V321', shade(g, 0.78), 1) + gP('M390.4 322V280a19.6 19.6 0 0 1 6-14V322Z', '#000', gO(0.12));
     if (!an) s += gC(410, 277, 7.4, 'url(#hg-glass)', ' stroke="' + shade(g, 0.66) + '" stroke-width="2"') + gL('M410 270v14M403 277h14', shade(g, 0.66), 1.4) + gC(424, 299, 2.5, '#f0c04c') + gC(423.4, 298.4, 0.9, '#fff', gO(0.9)) + gR(394, 319.6, 32, 2.6, shade(g, 0.6));
     // Vordach, bei manchen Häusern ein Balkon auf Säulen

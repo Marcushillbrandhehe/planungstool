@@ -86,4 +86,57 @@ function hdGruen(q) {
   if (q.wm === 'platte') return ''; const G = q.G, b = G.b;
   return (q.wm !== 'lebkuchen' && G.sp ? hdRose(q, G.sp) : '') + (!['lebkuchen', 'efeu'].includes(q.wm) && G.ra !== 0 ? hdRanke(q, G.ra || b.x1, 324, 242) : '') + (q.o('grass') ? hdBusch(q, G.bu) : '');
 }
+// --- Fundament aus gegossenem Beton: oben ringsum ein schmaler Rand, auf dem das Haus steht, vorn und an der Seite die Stöße und Ankerlöcher der Schalung, unten feucht und etwas Moos,
+// davor ein Streifen Kies. BET: vorn, Seite, oben, Kante, Fuge
+const BET = ['#b2b7b9', '#8b9194', '#dcdfde', '#f3f5f3', '#878e91'];
+// Stirnseite von a bis z auf der Höhe y0 bis y1. m bildet Punkte in die Seite ab, k Abstand der Stöße
+function hdBeton(q, a, z, y0, y1, k, seed, m, sei) {
+  const M = m || ((x, y) => [x, y]), P = (x, y) => { const p = M(x, y); return gn(p[0]) + ' ' + gn(p[1]); }, r = gRnd(seed), h = y1 - y0, n = Math.max(1, Math.round((z - a) / k)), w = (z - a) / n, d = sei ? shade(BET[4], 0.78) : BET[4]; let fu = '', li = '', br = '', lo = '', la = '', po = '', st = '';
+  let s = hsPl([M(a, y0), M(z, y0), M(z, y1), M(a, y1)], 'url(#hg-bet' + (sei ? 'S' : 'F') + ')');
+  for (let i = 0; i < n; i++) { const x = a + i * w; if (i) { fu += 'M' + P(x, y0 + 0.4) + 'L' + P(x, y1); li += 'M' + P(x + 0.9, y0 + 0.8) + 'L' + P(x + 0.9, y1 - 1); } [0.24, 0.76].forEach(t => { const c = M(x + w * t, y0 + h * 0.5); lo += 'M' + gn(c[0] - 1) + ' ' + gn(c[1]) + 'a1 1 0 0 0 2 0a1 1 0 0 0-2 0z'; la += 'M' + gn(c[0] - 0.9) + ' ' + gn(c[1] + 0.7) + 'a1 1 0 0 0 1.8 0'; }); [0.31, 0.68].forEach((t, j) => { const u = x + 2 + r() * w * 0.2, v = x + w - 2 - r() * w * 0.25; br += 'M' + P(u, y0 + h * t) + 'L' + P(v, y0 + h * (t + (r() - 0.5) * 0.02)); }); }
+  for (let i = 0; i < n * 7; i++) po += 'M' + P(a + 1 + r() * (z - a - 2), y0 + 1.6 + r() * (h - 3)) + 'h.01';
+  for (let i = 0; i < n * 1.4; i++) { const x = a + 3 + r() * (z - a - 8), l = h * (0.3 + r() * 0.5), u = 1.2 + r() * 2; st += 'M' + P(x, y0 + 0.6) + 'L' + P(x + u, y0 + 0.6) + 'L' + P(x + u * 0.7, y0 + l) + 'L' + P(x + u * 0.3, y0 + l * 0.8) + 'Z'; }
+  s += gP(st, '#4e565a', gO(0.13)) + gL(br, d, 0.6, gO(0.5)) + gL(po, d, 0.9, ' stroke-linecap="round"' + gO(0.75)) + gL(fu, d, 1) + gL(li, '#ffffff', 0.6, gO(sei ? 0.18 : 0.45)) + gP(lo, shade(d, 0.8)) + gL(la, '#ffffff', 0.5, gO(sei ? 0.2 : 0.5));
+  // feuchter Rand am Boden
+  let f = 'M' + P(a, y1) + 'L' + P(a, y1 - h * 0.26); for (let x = a; x < z - 0.1;) { const e = Math.min(z, x + 9 + r() * 9); f += 'L' + P(e, y1 - h * (0.14 + r() * 0.2)); x = e; } return s + gP(f + 'L' + P(z, y1) + 'Z', '#3f4a42', gO(sei ? 0.24 : 0.2));
+}
+// Kies vor der Wand, in q.G.ki stehen Lücken als [links, rechts]
+function hdKies(q, x0, x1, t) {
+  const W = q.win, L = [[x0, x1]]; (q.G.ki || [[369, 451]]).forEach(([l, m]) => { const e = L.pop(); if (l > e[0] && m < e[1]) L.push([e[0], l], [m, e[1]]); else L.push(e); });
+  let k = ''; const r = gRnd(12), F = W ? ['#ffffff', '#dfe8f0', '#cfdbe6'] : ['#c9c3b8', '#a49d92', '#857f77', '#ddd8cf']; const N = F.map(() => ''); for (let i = 0; i < 26; i++) { const x = (i * 3.7) % 40, y = 0.9 + ((i * 7) % 5) * 1.05, a = 1.1 + r() * 0.8, b = 0.75 + r() * 0.35; [0, 40, -40].forEach(d => { if (x + d > -3 && x + d < 43) N[i % F.length] += 'M' + gn(x + d - a) + ' ' + gn(y) + 'a' + gn(a) + ' ' + gn(b) + ' 0 1 0 ' + gn(2 * a) + ' 0a' + gn(a) + ' ' + gn(b) + ' 0 1 0 ' + gn(-2 * a) + ' 0z'; }); } k = N.map((d, i) => gP(d, F[i])).join('');
+  const pat = (id, tr) => '<pattern id="' + id + '" width="40" height="6" patternUnits="userSpaceOnUse" patternTransform="' + tr + '">' + gR(0, 0, 40, 6, W ? '#eef3f8' : '#6f6a62') + k + '</pattern>', g = 'url(#hg-kie)';
+  let s = pat('hg-kie', 'translate(' + gn(x0) + ' 340.4)') + pat('hg-kiS', 'matrix(-1 ' + -HBE + ' 0 1 ' + gn(x0) + ' 340.4)') + hsPl([[x0, 340.4], [x0 - t, 340.4 - t * HBE], [x0 - t - 6, 340.8 - t * HBE], [x0 - 7, 346]], 'url(#hg-kiS)');
+  L.forEach(([a, z], i) => { const e = i === L.length - 1; s += hsPl([[a, 340.4], [z, 340.4], [z + (e ? 6 : 0), 345.6], [a - (i ? 0 : 7), 346]], g); }); return s + L.map(([a, z], i) => gP([...Array(Math.max(0, Math.floor((z - a) / 21)))].map((_, j) => gGras(a + 6 + j * 21 + ((j * 7 + i * 5) % 9), 346.6, q)).join(''), W ? '#dfe9f1' : q.se === 'autumn' ? '#8f9a48' : '#5da24d')).join('');
+}
+// kleines Grasbüschel, das über den Rand wächst
+const gGras = (x, y) => 'M' + gn(x - 2.6) + ' ' + gn(y) + 'q-.6-2.6-2-3.8q2.200 .6 2.800 2.200q-.1-2.600 .6-4.200q1 1.800 1 4q.8-1.800 2.400-2.600q-1.200 1.800-1.400 4.400z';
+function hdFund(q) {
+  const {b} = q.G, wa = q.o('walls'), W = q.win, X0 = b.x0 - 8, X1 = b.x1 + 8, t = b.d + 8, h = t * HBE, S = (u, y) => [X0 - u, y - u * HBE], zug = l => 'M' + l.map(p => gn(p[0]) + ' ' + gn(p[1])).join('L');
+  // Schatten auf dem Rasen, nach vorn auslaufend
+  let s = [0.25, 0.5, 0.75, 1].map(k => { const y = 6 + 14 * k, x = 40 + 44 * k; return gP('M' + gn(X0 + 90) + ' 344L' + zug([S(t, 341)]).slice(1) + 'L' + gn(X0 - t - x) + ' ' + gn(341 - h + y * 0.55) + 'Q' + gn(X0 - t - x - 6) + ' ' + gn(341 - h + y * 0.85) + ' ' + gn(X0 - t - x + 14) + ' ' + gn(341 - h + y) + 'L' + gn(X0 - 60) + ' ' + gn(341 + y) + 'Q' + gn(X0 + 16) + ' ' + gn(341 + y * 1.08) + ' ' + gn(X0 + 90) + ' 344Z', 'url(#hg-shl)', gO(wa ? 0.26 : 0.12)); }).join('') + gShadow((b.x0 + b.x1) / 2, 344, b.w / 2 + 26, 8, 0.85);
+  s += hdKies(q, X0, X1, t) + hsPl([S(t, 340.6), [X0, 340.6], [X1, 340.6], [X1 + 1, 343], [X0 - 1, 343.2], S(t + 2, 342.4)], '#14202a', gO(W ? 0.16 : 0.3));
+  // Oberseite
+  s += hsPl([[X0, 326], S(t, 326), [X1 - t, 326 - h], [X1, 326]], BET[2]);
+  if (wa) s += hsPl([[b.x0, 326.4], [b.x0 - b.d, 326.4 - b.d * HBE], [b.x0 - b.d - 5, 326.4 - (b.d + 0.4) * HBE], [b.x0 - 5, 326.3]], '#1a1423', gO(0.24));
+  else s += hdPlatte(q);
+  s += hdBeton(q, 0, t, 326, 341, 31, 6, S, true) + hdBeton(q, X0, X1, 326, 341, 44, 4) + gL(zug([S(t, 326.4), [X0, 326.4]]), mix(BET[1], '#ffffff', 0.42), 1.3) + gL(zug([[X0 - 0.4, 326.3], [X1, 326.3]]), BET[3], 1.7) + gL(zug([[X0, 327.7], [X1, 327.7]]), BET[4], 0.6, gO(0.5)) + gL(zug([[X0, 327], [X0, 340.6]]), '#ffffff', 0.9, gO(0.4));
+  if (!W) { const g = q.se === 'autumn' ? '#7f8a3e' : '#6b9a4c'; let m = ''; [[X0 + 7, 0], [X1 - 62, 3]].forEach(([x, i]) => { m += gLeaves(x, 340.4, 6, 1.3, 8, 60 + i, 1.5); }); [24, 71].forEach((u, i) => { const p = S(Math.min(t - 6, u), 340.4); m += gLeaves(p[0], p[1], 6, 1.3, 8, 70 + i, 1.5); }); s += gP(m, g, gO(0.85)); }
+  if (W) s += wa ? gSnow(X0 + 4, 346, 340.5, 3.6, 3) + gSnow(451, X1 - 4, 340.5, 3.6, 4) + '<g transform="matrix(-1 ' + -HBE + ' 0 1 ' + gn(X0) + ' 0)">' + gP(gCap(-2, t + 4, 342.4, 4.2, 13), '#ffffff') + '</g>' : '';
+  return s;
+}
+// Zwei Stufen vor der Haustür, unten die breite
+function hdStufen(q) {
+  const st = (a, z, y, h, t, i) => { const r = gRnd(30 + i); let p = '', g = ''; for (let j = 0; j < 12; j++) p += 'M' + gn(a + 3 + r() * (z - a - 6)) + ' ' + gn(y + 2 + r() * (h - 3)) + 'h.01'; for (let j = 0; j < 5; j++) { const x = a + 9 + r() * (z - a - 26); g += 'M' + gn(x) + ' ' + gn(y - t * (0.25 + r() * 0.5)) + 'h' + gn(6 + r() * 9); } return gR(a, y, z - a, h, 'url(#hg-betF)') + gP('M' + a + ' ' + y + 'L' + (a + 5) + ' ' + gn(y - t) + 'H' + (z - 5) + 'L' + z + ' ' + y + 'Z', BET[2]) + gL(g, '#ffffff', 0.7, gO(0.6)) + gL(p, BET[4], 0.9, ' stroke-linecap="round"' + gO(0.7)) + gL('M' + a + ' ' + gn(y + 0.4) + 'H' + z, BET[3], 1.5) + gL('M' + a + ' ' + gn(y + 1.8) + 'H' + z, BET[4], 0.6, gO(0.5)); };
+  return gR(368, 340.6, 84, 2.4, '#14202a', gO(0.22)) + st(372, 448, 332, 10, 4, 0) + gR(380, 329.400, 60, 2.6, '#1a1423', gO(0.2)) + st(380, 440, 322, 10, 3, 1);
+}
+// Solange die Wände fehlen, sieht man die Bodenplatte: geglättet, mit angezeichneten Wänden und Eisen, an denen es weitergeht
+function hdPlatte(q) {
+  const {b, mi: m} = q.G, r = gRnd(9), H = d => 326 - 3 - d * HBE, p = (a, d) => gn(a - d) + ' ' + gn(H(d)), D = b.d - 9, a0 = b.x0 + 4, a1 = b.x1 - 4; let g = '', e = '', s = '';
+  for (let i = 0; i < 22; i++) { const x = b.x0 + r() * (b.w - 30), d = 4 + r() * (b.d - 12), l = 10 + r() * 26; g += 'M' + p(x, d) + 'q' + gn(l / 2) + ' ' + gn(-1.6 - r()) + ' ' + gn(l) + ' 0'; }
+  s += gL(g, '#ffffff', 1.4, gO(0.4)) + gL(g.replace(/M([\d.]+) ([\d.]+)/g, (t, x, y) => 'M' + gn(+x + 9) + ' ' + gn(+y + 1.6)), '#9aa1a4', 1, gO(0.4));
+  s += gL('M' + p(a0, 0) + 'L' + p(a0, D) + 'L' + p(a1, D) + 'L' + p(a1, 0) + 'ZM' + p(m, 0) + 'L' + p(m, D) + 'M' + p(a0, D / 2) + 'L' + p(a1, D / 2), '#8fa0ad', 1.1, ' stroke-dasharray="5 4"');
+  if (q.win) return s + gP(b.s('M240 322C230 316 192 316 178 313L300 313C330 316 362 314 392 318S310 324 240 322Z') + b.v('M410 324C430 318 520 320 550 315L610 320C630 324 520 325 410 324Z'), '#fff', gO(0.9));
+  const st = (x, d) => { e += 'M' + p(x, d) + 'v-8.6'; }; for (let x = a0; x <= a1 + 1; x += (a1 - a0) / 12) { st(x, D); } for (let d = D * 0.75; d > 4; d -= D / 4) { st(a0, d); st(a1, d); } for (let x = a0; x <= a1 + 1; x += (a1 - a0) / 12) if (Math.abs(x - 410) > 26) st(x, 0); return s + gL(e, '#7a4a30', 1.5) + gL(e, '#b5764e', 0.6);
+}
+const BETD = '<linearGradient id="hg-betF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6cacb"/><stop offset=".5" stop-color="#b2b7b9"/><stop offset="1" stop-color="#9da3a5"/></linearGradient><linearGradient id="hg-betS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7e8487"/><stop offset="1" stop-color="#959b9e"/></linearGradient>';
 const hdDefs = '<linearGradient id="hg-dli" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1423" stop-opacity=".1"/><stop offset=".35" stop-color="#1a1423" stop-opacity="0"/><stop offset=".6" stop-color="#fff6d8" stop-opacity="0"/><stop offset="1" stop-color="#fff6d8" stop-opacity=".34"/></linearGradient><linearGradient id="hg-dso" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1a1020" stop-opacity=".2"/><stop offset=".4" stop-color="#1a1020" stop-opacity="0"/><stop offset=".62" stop-color="#ffe9bd" stop-opacity="0"/><stop offset="1" stop-color="#ffe9bd" stop-opacity=".26"/></linearGradient>';

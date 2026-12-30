@@ -35,7 +35,7 @@ function hcBau(K, Q, o) {
   // Rundes Fenster in der Giebelwand
   C.rund = (x, y, z, n) => stAuf([x + 0.2, y, z], [0, -0.52 * kk * (n || 1), 0], [0, 0, -0.56 * kk * (n || 1)], 0, 0, o('win') ? F(rundF(lit ? STLIT : '#8fbbd6', '#f7f3ea', '#b5ac9c')) : gC(0, 0, 10, shade(mix(w, '#cfc6b6', 0.5), 0.86)) + gC(0, 0, 8.4, '#33272a') + gR(-9, -5.6, 18, 5, '#a8804c') + gR(-9, 0.6, 18, 5, '#9c7343'));
   // Fundament
-  C.boden = (a, e) => { const l = a == null ? x0 : a, r = e == null ? x1 : e, wa = o('walls'); return K.sh(l - 2, r + 4, yh - 2, yv + 2) + K.box(l - 3.4, r + 3.4, yh - 3.4, yv + 3.4, 0, 6, '#a9b2bc', '#cfd5db') + (wa ? '' : gL('M' + [[l + 2, yv - 2], [r - 2, yv - 2], [r - 2, yh + 2], [l + 2, yh + 2]].map(p => sP(p[0], p[1], 6)).join('L') + 'ZM' + sP(X(G.mi), yv - 2, 6) + 'L' + sP(X(G.mi), yh + 2, 6) + 'M' + sP(l + 2, ym, 6) + 'L' + sP(r - 2, ym, 6), '#aab3bc', 0.6, ' stroke-dasharray="2.4 2"')); };
+  C.boden = (a, e) => { const l = a == null ? x0 : a, r = e == null ? x1 : e, wa = o('walls'); return K.sh(l - 2, r + 4, yh - 2, yv + 2) + K.box(l - 3.4, r + 3.4, yh - 3.4, yv + 3.4, 0, 6, BET[0], BET[2]) + (wa ? '' : gL('M' + [[l + 2, yv - 2], [r - 2, yv - 2], [r - 2, yh + 2], [l + 2, yh + 2]].map(p => sP(p[0], p[1], 6)).join('L') + 'ZM' + sP(X(G.mi), yv - 2, 6) + 'L' + sP(X(G.mi), yh + 2, 6) + 'M' + sP(l + 2, ym, 6) + 'L' + sP(r - 2, ym, 6), '#aab3bc', 0.6, ' stroke-dasharray="2.4 2"')); };
   // Wände mit Muster, Balken, Sockel, Fenstern und Tür. nr: ohne die rechte Wand
   C.waende = (nr) => {
     const y0 = fl ? b.e - 78 : b.e, h = 326 - y0, L = hsOeff(Q), eck = hsEckF(Q); let s = K.L(x0, x1, yv, 6, zt, w) + (nr ? '' : K.R(x1, yh, yv, 6, zt, w)) + (dr ? '' : K.gr(x0, x1, yh, yv, '#d8c9ae', zt));
@@ -123,7 +123,7 @@ function hcBau(K, Q, o) {
     // ein Fenster im Rund, g Winkel von vorn nach rechts
     const fen = (f, g, r1) => { const a = g * Math.PI / 180; return stAuf([cx + r1 * Math.sin(a), cy + r1 * Math.cos(a), Z(f[2])], [Math.cos(a) * k, -Math.sin(a) * k, 0], [0, 0, -kz], f[1], f[2], F(o('win') ? hfFen(Q, f) : hfRoh(Q, [f]))); }, gerade = f => { const g = f.slice(); g[g.length - 1] = f[0] === 'b' ? f[4] : f[3]; return f[0] === 'b' ? f.slice(0, 5) : f.slice(0, 4); };
     const ring = (r1, y, f, d, ex) => gL(bog(r1, y), f, d, ' style="stroke-linecap:butt"' + (ex || ''));
-    s += K.disc(cx + 3, cy + 2, 0, r + 5, '#1d2a20', gO(0.17)) + K.cyl(cx, cy, r + 1.8, 0, 6, '#a9b2bc', '#cfd5db') + cyl(r, t.yb, t.yg + 3, Q.wall) + mus(r, t.yb, t.yg + 3) + cyl(r + 0.6, t.yb, t.yb - 22, '#b9b0a2') + ring(r + 0.6, t.yb - 11, '#8f8678', 0.5, gO(0.7)) + ring(r + 0.5, t.yb - 23, hl, 1.1);
+    s += K.disc(cx + 3, cy + 2, 0, r + 5, '#1d2a20', gO(0.17)) + K.cyl(cx, cy, r + 1.8, 0, 6, BET[0], BET[2]) + cyl(r, t.yb, t.yg + 3, Q.wall) + mus(r, t.yb, t.yg + 3) + cyl(r + 0.6, t.yb, t.yb - 22, '#b9b0a2') + ring(r + 0.6, t.yb - 11, '#8f8678', 0.5, gO(0.7)) + ring(r + 0.5, t.yb - 23, hl, 1.1);
     if (Q.wm === 'fachwerk') s += ring(r, t.yb - 40, hl, 0.9) + [-30, 5, 40, 75, 110].map(g => { const a = g * Math.PI / 180, x = cx + r * Math.sin(a), y = cy + r * Math.cos(a); return gL('M' + sP(x, y, Z(t.yb - 23)) + 'L' + sP(x, y, Z(t.yt)), hl, 0.9); }).join('');
     s += [14, 76].map(g => fen(gerade(fe[0]), g, r)).join('') + ring(r + 0.5, t.yt + 2, hl, 1.2) + [14, 76].map(g => fen(gerade(fe[1]), g, r)).join('');
     s += cyl(r, t.yg + 19, t.yg + 3, shade(Q.wall, 0.9), R) + gE(px, stY(cx, cy, Z(t.yg)), R * CR, R * CS, '#d5ccbd') + cyl(r - 0.8, t.yg, t.yk, Q.wall) + mus(r - 0.8, t.yg, t.yk) + [-2, 45, 92].map(g => fen(gerade(fe[3]), g, r - 0.8)).join('');
@@ -152,6 +152,6 @@ const hcBlock = C => { const {o} = C; return C.boden() + C.waende() + (o('roof')
 HC.mitte = C => {
   const {K, Q, o, X, Z, yv, kk, k, F, vorn, G, W} = C, q = G.hq, d = 7 * kk, [mc, md] = hfMat(Q), a = X(437.5 - 68), e = X(437.5 + 68), z = Z(209); let s = hcBlock(C);
   if (o('roof')) s += C.quer(q) + (o('win') ? vorn(F(hfFens(Q, G.gie))) : vorn(F(hfRoh(Q, G.gie)))); if (o('lights')) s += C.kette();
-  if (o('door')) s += K.box(X(434), X(500), yv, yv + d + 1, 0, 5.4, '#a8b1ba', '#d5dbe0') + vorn(G.pf.map(x => F(hfSaeule(Q, x, 216, 328))).join(''), d - 0.6) + K.box(a, e, yv, yv + d, Z(214.6), z, mc, W ? '#ffffff' : '#d5ccbd') + C.gel([a, yv + d], [e, yv + d], z) + C.gel([e, yv + d], [e, yv], z);
+  if (o('door')) s += K.box(X(434), X(500), yv, yv + d + 1, 0, 5.4, BET[0], BET[2]) + vorn(G.pf.map(x => F(hfSaeule(Q, x, 216, 328))).join(''), d - 0.6) + K.box(a, e, yv, yv + d, Z(214.6), z, mc, W ? '#ffffff' : '#d5ccbd') + C.gel([a, yv + d], [e, yv + d], z) + C.gel([e, yv + d], [e, yv], z);
   if (o('boxes') && o('win')) s += C.kaesten(); if (o('moonfl')) s += C.mond(); return s + (o('tower') && o('roof') ? C.turmR(G.tu) : '');
 };
