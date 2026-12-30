@@ -66,10 +66,10 @@ function hsTLicht(q) {
 }
 // Teile, die auf dem Dach sitzen, folgen seiner Form
 function hsSolar(q) {
-  if (q.rf !== 'flach') return soBild(q);
-  const k = q.G.b.sk, y = q.G.b.Y(119); let s = ''; soFlach(q).forEach((x, i) => { s += '<g transform="translate(' + gn(x) + ' ' + gn(y - 119 * k) + ') scale(' + gn4(k) + ')">' + gP('M3 121L30 121L26 118.5L-2 118.5Z', '#000', gO(0.16)) + gL('M4 120L1 104M36 120L33 104', '#8b96a2', 1.4) + gP('M0 119L-7 99.5H31L38 119Z', 'url(#hg-pv)', ' stroke="#c7d6e6" stroke-width="1.2"') + gL('M-3.5 109.2H34.5M12.7 119L5.7 99.5M25.3 119L18.3 99.5', '#5f86d8', 0.7, gO(0.8)) + gP('M22 119L14 99.5h7L29 119Z', '#fff', gO(0.13)) + (q.win ? gP(gCap(-7, 31, 100, 3.4, i + 5), '#fff') : '') + '</g>'; });
-  return s;
+  return q.rf !== 'flach' ? soBild(q) : soGest(q, soFlach(q), q.G.b.Y(119), q.G.b.sk);
 }
+// Module auf Gestellen: X linke Enden, y Boden, k Größe
+const soGest = (q, X, y, k) => X.map((x, i) => '<g transform="translate(' + gn(x) + ' ' + gn(y - 119 * k) + ') scale(' + gn4(k) + ')">' + gP('M3 121L30 121L26 118.5L-2 118.5Z', '#000', gO(0.16)) + gL('M4 120L1 104M36 120L33 104', '#8b96a2', 1.4) + gP('M0 119L-7 99.5H31L38 119Z', 'url(#hg-pv)', ' stroke="#c7d6e6" stroke-width="1.2"') + gL('M-3.5 109.2H34.5M12.7 119L5.7 99.5M25.3 119L18.3 99.5', '#5f86d8', 0.7, gO(0.8)) + gP('M22 119L14 99.5h7L29 119Z', '#fff', gO(0.13)) + (q.win ? gP(gCap(-7, 31, 100, 3.4, i + 5), '#fff') : '') + '</g>').join('');
 const hsKamin = (q, alt) => (q.rf !== 'flach' ? alt : alt.replace('M462 74V141L453 129V70Z', 'M462 74V123L453 118V70Z').replace('width="25" height="67"', 'width="25" height="49"').replace(/M460 141H490L494 147H464Z/, 'M460 123H490L493 125H463Z').replace(/M462 (\d+(?:\.\d+)?)h25/g, (a, y) => (+y < 122 ? a : '')).replace(/M4\d\d(?:\.\d+)? (\d+(?:\.\d+)?)v7\.4/g, (a, y) => (+y < 115 ? a : '')).replace(/M458 143Q462 136 474 138T492 143Z/, 'M458 124Q462 118 474 120T492 124Z'));
 // Gaube, am Haus mit Flachdach ein Erker im zweiten Stock
 function hsGaube(q, alt) {

@@ -95,12 +95,12 @@ function soBild(q) {
     if (q.win) for (let i = 0; i < n; i += 3) { const A = x + i * w, B = Math.min(z, A + 3 * w - 4); s += gP(gCap(A + k * b, B + k * b, y0 + H * b, 3.4, i + j), '#fff') + (j ? '' : gP(gCap(A + k * a, B + k * a - 8, y0 + H * a + 1, 3, i + 9), '#fff')); }
   }); return s;
 }
-// Wand und Dach mit allen Feinheiten. Was eine Hausform zusätzlich hat, steht in q.G: hint (hinter dem Haus), walls, roof, vord und so weiter. daB stB: das große Dach und sein Dachstuhl haben einen anderen Block als die Wände
+// Wand und Dach mit allen Feinheiten. Was eine Hausform zusätzlich hat, steht in q.G: hint (hinter dem Haus), walls, roof, vord und so weiter. daB stB: das große Dach und sein Dachstuhl haben einen anderen Block als die Wände. wand dachZ: die Form zeichnet Wände oder Dach ganz selbst
 const hfMitB = (q, b) => (b ? Object.assign({}, q, {G: Object.assign({}, q.G, {b})}) : q);
-GPART.walls = q => (q.G.hint ? q.G.hint(q) : '') + (q.o('roof') ? '' : bsStuhl(hfMitB(q, q.G.stB)) + (q.G.stuhl ? q.G.stuhl(q) : '')) + hdWand(q, hsWalls(q)) + (q.G.walls ? q.G.walls(q) : '') + bsRoh(q);
-GPART.roof = q => (d => hdDach(d, hsDach(d)))(hfMitB(q, q.G.daB)) + bsLuken(q) + (q.G.roof ? q.G.roof(q) : '');
+GPART.walls = q => (q.G.hint ? q.G.hint(q) : '') + (q.o('roof') ? '' : bsStuhl(hfMitB(q, q.G.stB)) + (q.G.stuhl ? q.G.stuhl(q) : '')) + (q.G.wand ? q.G.wand(q) : hdWand(q, hsWalls(q))) + (q.G.walls ? q.G.walls(q) : '') + bsRoh(q);
+GPART.roof = q => (q.G.dachZ ? q.G.dachZ(q) : (d => hdDach(d, hsDach(d)))(hfMitB(q, q.G.daB)) + bsLuken(q)) + (q.G.roof ? q.G.roof(q) : '');
 // Steht das Haus schräg (q.G.dreh: Neigung und das x, an dem es auf seiner Höhe bleibt), steigen alle seine Teile gleichmäßig nach rechts an
 const hfDy = (G, x) => (G.dreh ? -G.dreh[0] * (x - G.dreh[1]) : 0), hfDr = (q, s) => (s && q.G && q.G.dreh ? '<g transform="matrix(1 ' + gn4(-q.G.dreh[0]) + ' 0 1 0 ' + gn(q.G.dreh[0] * q.G.dreh[1]) + ')">' + s + '</g>' : s);
 { const d = GPART.door, l = GLIT.door; GPART.door = q => (q.o('walls') ? hdGruen(q) : '') + d(q) + hdLat(q); GLIT.door = q => l(q) + hdLatL(q); }
-GLIT.roof = q => bsLuken(q, true) + (q.G.lroof ? q.G.lroof(q) : '');
+GLIT.roof = q => (q.G.dachZ ? '' : bsLuken(q, true)) + (q.G.lroof ? q.G.lroof(q) : '');
 ['fund', 'walls', 'roof', 'win', 'tower', 'door', 'boxes', 'solar', 'chim', 'dormer', 'lights', 'moonfl'].forEach(id => { const g = GPART[id], l = GLIT[id]; GPART[id] = q => hfDr(q, g(q)); if (l) GLIT[id] = q => hfDr(q, l(q)); });

@@ -43,9 +43,9 @@ const hsHat = (p, k, f) => { const o = hsOpt(p, k); return !!o && (!o[2] || owns
 function hsNorm(P) { if (!P.st || typeof P.st !== 'object' || Array.isArray(P.st)) { delete P.st; return; } Object.keys(P.st).forEach(p => { if (!HSK.includes(p) || !hsOpt(p, P.st[p]) || P.st[p] === HST[p].l[0][0]) delete P.st[p]; }); if (!Object.keys(P.st).length) delete P.st; }
 // Teil p in ein Grundstück eintragen, ohne das alte Objekt zu ändern
 function hsMit(P, p, k) { if (p === 'hf') return hfWechsel(P, k); if (p === 'wall' || p === 'roof') { P[p] = k; return P; } P.st = Object.assign({}, P.st, {[p]: k}); hsNorm(P); return P; }
-// Farben und Merkmale für eine Zeichnung
+// Farben und Merkmale für eine Zeichnung. Manche Häuser haben eine feste Dachform (HF.….dach)
 function hsCtx(q, P) {
-  const o = hsOf(P); Object.assign(q, o); q.hs = ['wm', 'rf', 'rt', 'fe'].some(p => o[p] !== HST[p].l[0][0]);
+  const o = hsOf(P), fd = (HF[o.hf] || {}).dach; if (fd) o.rf = fd; Object.assign(q, o); q.hs = ['wm', 'rf', 'rt', 'fe'].some(p => o[p] !== HST[p].l[0][0]);
   q.ldc = o.ld === 'ohne' ? '' : o.ld === 'gruen' ? mix(GDOOR, '#6fa583', 0.25) : hsOpt('ld', o.ld)[3]; q.dcc = o.dc === 'gruen' ? GDOOR : hsOpt('dc', o.dc)[3];
   q.rfc = o.rt === 'reet' ? mix('#b99f68', q.roof, 0.16) : o.rt === 'kupfer' ? mix('#63a592', q.roof, 0.14) : o.rt === 'zucker' ? mix('#8a4c2c', q.roof, 0.12) : q.roof;
 }
