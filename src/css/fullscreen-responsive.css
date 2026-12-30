@@ -35,7 +35,7 @@
 .gscard.fs .swrow h3{font-size:15.5px}
 .gscard.fs .hsch{gap:7px;margin-bottom:10px}
 .gscard.fs .hsch button{min-height:42px}
-.gscard.fs .hsch b{font-size:14.5px}
+.gscard.fs .hsch b{font-size:14px;letter-spacing:0}
 .gscard.fs .gstiles.hs .gsth{height:clamp(66px,11vh,88px)}
 .gscard.fs .gstiles.hs .gsth svg{height:clamp(61px,10.2vh,82px)}
 .gscard.fs .insws{grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}

@@ -3843,8 +3843,10 @@ html.gsfs .toast{bottom:auto;touch-action:none}
 .sw i.no{background:linear-gradient(135deg,#fff 46%,#c93a2e 46% 54%,#fff 54%)}
 @media(max-width:699px){
 .gstabs .nlg{display:none}
-.hsch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.hsch button{min-height:48px;padding:5px 9px;border-radius:12px}
+/* sieben Gruppen: oben Häuser und Stile, darunter die einzelnen Teile */
+.hsch{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.hsch button{grid-column:span 2;min-height:48px;padding:5px 9px;border-radius:12px}
+.hsch button:nth-child(-n+2),.hsch button:nth-child(n+6){grid-column:span 3}
 .hsch b{font-size:14px}.hsch span{font-size:12px}
 .gstiles.hs{grid-template-columns:repeat(3,minmax(0,1fr))}
 .gstiles.hs .gsth{height:76px}
@@ -3931,9 +3933,9 @@ html.gsfs .toast{bottom:auto;touch-action:none}
 .gscard.fs .swrow h3{font-size:14px}
 .gscard.fs .sws{gap:3px}
 .gscard.fs .insws{grid-template-columns:repeat(auto-fill,minmax(50px,1fr))}
-.gscard.fs .hsch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 7px}
-.gscard.fs .hsch button{display:grid;place-items:center;min-height:36px;padding:2px 4px;border-radius:11px;text-align:center}
-.gscard.fs .hsch b{font-size:13.5px;white-space:nowrap}
+.gscard.fs .hsch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 7px}
+.gscard.fs .hsch button{grid-column:auto;display:grid;place-items:center;min-height:36px;padding:2px 1px;border-radius:11px;text-align:center}
+.gscard.fs .hsch b{font-size:12.75px;letter-spacing:-.01em;white-space:nowrap}
 .gscard.fs .hsch span{display:none}
 .gscard.fs .gstiles.hs .gsth{height:58px}
 .gscard.fs .gstiles.hs .gsth svg{width:100%;height:54px}
@@ -4043,7 +4045,7 @@ html.gsfs.gsso .toast{top:calc((100vh - clamp(226px,36.5vh,326px))/2);left:calc(
 .gscard.fs .swrow h3{font-size:15.5px}
 .gscard.fs .hsch{gap:7px;margin-bottom:10px}
 .gscard.fs .hsch button{min-height:42px}
-.gscard.fs .hsch b{font-size:14.5px}
+.gscard.fs .hsch b{font-size:14px;letter-spacing:0}
 .gscard.fs .gstiles.hs .gsth{height:clamp(66px,11vh,88px)}
 .gscard.fs .gstiles.hs .gsth svg{height:clamp(61px,10.2vh,82px)}
 .gscard.fs .insws{grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}
@@ -9656,7 +9658,7 @@ function paint(part, c) {
   if (pr || st) toast((st ? info[1] : name) + (pr ? ' gekauft.' : ' gewählt.'), 'Rückgängig', () => {
     if (!neu.every(k => S.plot.own[k])) return;
     const war = da(); neu.forEach(k => { delete S.plot.own[k]; }); S.coins += pr;
-    if (part === 'hf') { if (war) hfWechsel(S.plot, hsHat('hf', alt.hf) ? alt.hf : 'mitte'); if (S.plot.sf) delete S.plot.sf[c]; }
+    if (part === 'hf') { if (war) hfWechsel(S.plot, hsHat('hf', alt.hf) ? alt.hf : 'mitte'); if (pr && S.plot.sf) { delete S.plot.sf[c]; if (!Object.keys(S.plot.sf).length) delete S.plot.sf; } }
     else { const n = hsAlle(); Object.keys(alt).forEach(p => { if (war || !hsHat(p, n[p])) hsMit(S.plot, p, hsHat(p, alt[p]) ? alt[p] : HST[p].l[0][0]); }); }
     if (pr) { const i = S.coinLog.findIndex(e => e.n === -pr && e.w === name); if (i >= 0) S.coinLog.splice(i, 1); }
     save(); render();
@@ -9673,6 +9675,8 @@ function hsKarte(sel, box, go) {
 }
 // Kleine Bilder: das eigene Haus mit genau dieser Auswahl. Jedes bringt nur die Verläufe mit, die es braucht
 const hsV = (p, G) => { const b = G.b, f = G.vf[0]; return (G.bild && G.bild[p]) || {wm: [b.x0 - 6, 206, 146, 104], rt: [b.X(200), b.f + 2, 180, 114], fe: [f.x - 52, 225, 104, 78], ds: [340, 226, 140, 106]}[p] || G.ganz || [b.X(117) - 12, b.f - 20, b.X(664) - b.X(117) + 24, 356 - b.f]; }, hsTM = {};
+// Ein ganzes Haus mit Turm und Schornstein: alle etwa gleich groß, die breiten etwas kleiner
+const hfBild = q => { const B = hfKasten(q)[0], l = ['walls', 'roof', 'tower', 'chim'].map(k => B[k]), a = Math.min(...l.map(r => r[0])) - 8, e = Math.max(...l.map(r => r[2])) + 8, o = Math.min(...l.map(r => r[1])) - 4, w = Math.max(e - a, 430); return [(a + e - w) / 2, Math.min(o, 40), w, 350 - Math.min(o, 40)].map(gn); };
 const hsNah = p => !['hf', 'stil', 'rf'].includes(p);
 let hsTn = 0;
 function hsNur(d, s) {
@@ -9684,8 +9688,8 @@ function hsTh(p, k) {
   const key = p + JSON.stringify([P.wall, P.roof, P.st]);
   if (!hsTM[key]) {
     if (Object.keys(hsTM).length > 80) Object.keys(hsTM).forEach(x => { delete hsTM[x]; });
-    const q = gsCtx(P, 'day', 'summer', {}), b = hsV(p, q.G), g = GORD.filter(id => P.own[id]).map(id => GPART[id](q)).join('').replace(/ class="[^"]*"/g, '');
-    hsTM[key] = '<svg viewBox="' + b.join(' ') + '"' + (hsNah(p) ? ' preserveAspectRatio="xMidYMid slice"' : '') + ' focusable="false">' + (hsNur(gsDefs(q), g) + g).replace(/hg-/g, 'h' + (++hsTn) + '-') + '</svg>';
+    const q = gsCtx(P, 'day', 'summer', {}), b = p === 'hf' ? hfBild(q) : hsV(p, q.G), g = GORD.filter(id => P.own[id]).map(id => GPART[id](q)).join('').replace(/ class="[^"]*"/g, '');
+    hsTM[key] = '<svg viewBox="' + b.join(' ') + '"' + (hsNah(p) ? ' preserveAspectRatio="xMidYMid slice"' : p === 'hf' ? ' preserveAspectRatio="xMidYMax meet"' : '') + ' focusable="false">' + (hsNur(gsDefs(q), g) + g).replace(/hg-/g, 'h' + (++hsTn) + '-') + '</svg>';
   }
   return '<span class="gsth' + (hsNah(p) ? ' nah' : '') + '" aria-hidden="true">' + hsTM[key] + '</span>';
 }
