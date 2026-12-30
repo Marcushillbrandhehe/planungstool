@@ -18,9 +18,10 @@ const hcVor = v => z => { if (z <= v[0][1]) return v[0][0]; for (let i = 1; i < 
 function hcBau(K, Q, o) {
   const te = Q.G.teil || {}, G = Object.assign({}, Q.G, {vf: Q.G.vf.filter(f => !f.te), bu: te.bx ? Q.G.bu.filter(p => p[0] < te.bx) : Q.G.bu, bu0: Q.G.bu, dreh: null, dr0: Q.G.dreh}); Q = Object.assign({}, Q, {G}); const b = G.b, W = K.W, lit = K.lit, w = Q.wall, c = Q.rfc, dr = o('roof'), rf = dr ? Q.rf : '', fl = rf === 'flach', C = {K, Q, G, b, W, lit, w, c, dr, rf, fl, o};
   const [li, re] = G.ort || [b.x0, o('tower') && G.xr ? G.xr + 56 : b.x1], k = Math.min(0.34, 76 / (re - 410), 52 / (410 - li)), kz = k * 1.235, kk = k / 0.34, ti = 0.826 * kk, yv = 114 + (te.vorn || 0) * ti, yh = yv - Math.min(84, b.d * ti), ym = (yv + yh) / 2, ue = 5.5 * kk, os = 4.6 * kk;
-  const X = x => 112 + (x - 410) * k, Z = y => 6 + (326 - y) * kz, T = fl ? () => 0 : hfTief(Q, b), zt = Z(fl ? b.e - 78 : b.e), zf = Z(b.f + T(b.f) * HBE), pr = hcProfil(rf || 'sattel', yv, yh, zt, zf, ue), vor = hcVor(pr.v), x0 = X(b.x0), x1 = X(b.x1), tief = (yv - yh) / 100;
+  const X = x => 112 + (x - 410) * k, Z = y => 6 + (326 - y) * kz, T = fl ? () => 0 : hfTief(Q, b), fh = b.fh == null ? 78 : b.fh, zt = Z(fl ? b.e - fh : b.e), zf = Z(b.f + T(b.f) * HBE), pr = hcProfil(rf || 'sattel', yv, yh, zt, zf, ue), vor = hcVor(pr.v), x0 = X(b.x0), x1 = X(b.x1), tief = (yv - yh) / 100;
   const id = 'sh' + [Q.hf || '', Q.wm, Q.rt, Q.rf, Q.fe, Q.P.wall, Q.P.roof, Q.gs.l, Q.gs.r, Q.gs.t, K.q.se, K.q.k, ['roof', 'tower', 'dormer'].map(i => (o(i) ? 1 : 0)).join(''), te.idz || ''].join('') + '-';
-  const F = t => stFarb(t.replace(/url\(#hg-wm\)/g, 'url(#' + id + 'w)').replace(/url\(#hg-br[tS]\)/g, 'url(#' + id + 'b)').replace(/(clip-path="url\(#|<clipPath id=")hg-/g, '$1' + id), Q, lit), glas = lit ? STLIT : '#7fa9c6', dk = shade(c, 0.72), putz = hsPutz(Q);
+  const papier = t => (lit ? t.split('#fbf5e6').join(STLIT) : t); // nachts leuchtet auch das Papier der Schiebefenster
+  const F = t => stFarb((C.mu ? Object.keys(C.mu).reduce((t, n) => t.split('url(#hg-' + n + ')').join(/^[#r]/.test(C.mu[n]) ? C.mu[n] : 'url(#' + id + C.mu[n] + ')'), papier(hfRah(Q, t))) : papier(t)).replace(/url\(#hg-wm\)/g, 'url(#' + id + 'w)').replace(/url\(#hg-br[tS]\)/g, 'url(#' + id + 'b)').replace(/(clip-path="url\(#|<clipPath id=")hg-/g, '$1' + id), Q, lit), glas = lit ? STLIT : '#7fa9c6', dk = shade(c, 0.72), putz = hsPutz(Q);
   // t liegt im Bild von vorn auf der Vorderwand, v so weit davor. seit: auf der Seitenwand, x von 0 bis 100 nach hinten, y unter der Traufe
   const vorn = (t, v) => stAuf([112, yv + (v || 0), 6], [k, 0, 0], [0, 0, -kz], 410, 326, t), seit = (t, x) => stAuf([(x == null ? x1 : x) + 0.1, yv, Z(b.e)], [0, -tief, 0], [0, 0, -kz], 0, 0, t);
   // t liegt im Bild von vorn auf der Dachfläche zwischen den Höhen a und e
@@ -40,16 +41,18 @@ function hcBau(K, Q, o) {
   C.boden = (a, e) => { const l = a == null ? x0 : a, r = e == null ? x1 : e, wa = o('walls'); return K.sh(l - 2, r + 4, yh - 2, yv + 2) + K.box(l - 3.4, r + 3.4, yh - 3.4, yv + 3.4, 0, 6, BET[0], BET[2]) + (wa ? '' : gL('M' + [[l + 2, yv - 2], [r - 2, yv - 2], [r - 2, yh + 2], [l + 2, yh + 2]].map(p => sP(p[0], p[1], 6)).join('L') + 'ZM' + sP(X(G.mi), yv - 2, 6) + 'L' + sP(X(G.mi), yh + 2, 6) + 'M' + sP(l + 2, ym, 6) + 'L' + sP(r - 2, ym, 6), '#aab3bc', 0.6, ' stroke-dasharray="2.4 2"')); };
   // Wände mit Muster, Balken, Sockel, Fenstern und Tür. nr: ohne die rechte Wand
   C.waende = (nr) => {
-    const y0 = fl ? b.e - 78 : b.e, h = 326 - y0, eck = hsEckF(Q); let s = K.L(x0, x1, yv, 6, zt, w) + (nr ? '' : K.R(x1, yh, yv, 6, zt, w)) + (dr ? '' : K.gr(x0, x1, yh, yv, '#d8c9ae', zt));
+    const y0 = fl ? b.e - fh : b.e, h = 326 - y0, eck = hsEckF(Q); let s = K.L(x0, x1, yv, 6, zt, w) + (nr ? '' : K.R(x1, yh, yv, 6, zt, w)) + (dr ? '' : K.gr(x0, x1, yh, yv, '#d8c9ae', zt));
     if (Q.wm === 'fachwerk') s += vorn(hsFachV(Q)) + (nr ? '' : seit(hsFachS(Q)));
     else if (!putz) s += vorn(gR(b.x0, y0, b.w, h, wand) + (eck ? gR(b.x0, y0, 7, h, eck) + gR(b.x1 - 7, y0, 7, h, eck) : '') + (Q.wm === 'lebkuchen' ? hsGuss(b.x0, b.x1, y0 + 14) : '')) + (nr ? '' : seit(gR(0, y0 - b.e, 100, h, wandS, gO(0.9)) + gR(0, y0 - b.e, 100, h, '#1a1423', gO(0.14)) + (eck ? gR(0, y0 - b.e, 6, h, shade(eck, 0.86)) + gR(94, y0 - b.e, 6, h, shade(eck, 0.86)) : '')));
     if (G.holz) { const y = G.holz, [, bk] = hfHolz(Q); s += vorn(F(hfBret([[b.x0, y + 4], [b.x0, y0], [b.x1, y0], [b.x1, y + 4]])) + gR(b.x0, y, b.w, 5.4, bk) + gR(b.x0, y + 5.4, b.w, 3, '#1a1423', gO(0.16))) + (nr ? '' : seit(F(gR(0, y0 - b.e, 100, y + 4 - y0, 'url(#hg-brt)')) + gR(0, y0 - b.e, 100, y + 4 - y0, '#1a1020', gO(0.2)) + gR(0, y - b.e, 100, 5.4, shade(bk, 0.8)))); }
     if (G.band && !fl) { const hl = Q.wm === 'fachwerk' ? hsBalF(Q) : hsEckF(Q) || hdHell(Q); s += vorn(gR(b.x0 - 0.6, G.band, b.w + 1.6, 3.6, hl) + gR(b.x0, G.band + 3.6, b.w, 1.6, '#1a1423', gO(0.17))) + (nr ? '' : seit(gR(0, G.band - b.e, 100, 3.6, shade(hl, 0.8)))); }
     s += K.L(x0, x1, yv, 6, 6 + 22 * kz, '#b9b0a2') + (nr ? '' : K.R(x1, yh, yv, 6, 6 + 22 * kz, '#b9b0a2')) + vorn(hsFeldst(b.w, 3, b.x0, 304, '#cbc3b5', '#a69d8f'));
-    if (fl) s += vorn(gR(b.x0 - 2, b.e + 4, b.w + 4, 5, mix(w, '#ffffff', 0.45))) + (nr ? '' : seit(gR(0, 4, 100, 5, shade(mix(w, '#ffffff', 0.45), 0.8))));
-    if (o('win')) s += vorn(F(hsVorn(Q))); s += F(vorn(bsRoh(Object.assign({}, Q, {G: Object.assign({}, G, {roh: null})}), true)));
-    if (!nr) s += C.seitF(); if (o('door')) s += vorn(F(GPART.door(Object.assign({}, Q, {G: Object.assign({}, G, {vord: G.vord ? () => '' : null, la: G.vord ? [] : G.la})})))); return s;
+    if (fl && fh > 40) s += vorn(gR(b.x0 - 2, b.e + 4, b.w + 4, 5, mix(w, '#ffffff', 0.45))) + (nr ? '' : seit(gR(0, 4, 100, 5, shade(mix(w, '#ffffff', 0.45), 0.8))));
+    return s + C.fenV() + (nr ? '' : C.seitF()) + C.tuerV();
   };
+  // Fenster, offene Löcher und Tür der Vorderwand
+  C.fenV = () => (o('win') ? vorn(F(hsVorn(Q))) : '') + F(vorn(bsRoh(Object.assign({}, Q, {G: Object.assign({}, G, {roh: null})}), true)));
+  C.tuerV = v => (o('door') ? vorn(F(GPART.door(Object.assign({}, Q, {G: Object.assign({}, G, {vord: G.vord ? () => '' : null, la: G.vord ? [] : G.la})}))), v) : '');
   // Fenster der Seitenwand, in der Stadt sieht man die rechte
   C.seitF = () => (G.hsf || G.sf).map(f => C.fenR(x1, yv - f.u / b.d * (yv - yh), Z(b.e + (f.y || 0) + 56), f.kx)).join('');
   // Dachstuhl ohne Ziegel
@@ -95,8 +98,8 @@ function hcBau(K, Q, o) {
   };
   const kaM = () => { if (G.kaS) return G.kaS(C); const [dx, dy] = G.ch, y = (fl ? 123 : 141) + dy, zb = fl ? zt + 4 : Z(y + T(y) * HBE), a = X(462 + dx), e = X(487 + dx); return {a, e, l: e - a, zb, Y: fl ? ym - 4 : vor(zb), zo: Math.max(Z(68 + dy + T(y) * HBE), zb + 12)}; };
   // wo Sammelstücke auf Schornstein und Dach stehen
-  C.oben = () => { const {a, e, l, Y, zo} = kaM(); return [(a + e) / 2, Y - l / 2, zo + 1.6]; };
-  C.first = e => (G.erst ? G.erst(C, e) : fl ? [X(e.x + 14), yv - 4, zt + 5.5 * kk] : [X(e.x + T(b.f)), ym + 2, zf - 1]);
+  C.oben = () => { const S = dr && HCO[Q.hf]; if (S && S.oben) return S.oben(C); const {a, e, l, Y, zo} = kaM(); return [(a + e) / 2, Y - l / 2, zo + 1.6]; };
+  C.first = e => (dr && HCO[Q.hf] && HCO[Q.hf].first ? HCO[Q.hf].first(C, e) : G.erst ? G.erst(C, e) : fl ? [X(e.x + 14), yv - 4, zt + 5.5 * kk] : [X(e.x + T(b.f)), ym + 2, zf - 1]);
   C.kamin = () => { const {a, e, l, zb, Y, zo} = kaM(); return K.box(a, e, Y - l, Y, zb - 1, zo - 2, '#b0655a', W ? '#ffffff' : '#8c4a3d') + K.box(a - 1.3, e + 1.3, Y - l - 1.3, Y + 1.3, zo - 2, zo + 1.6, '#d5cdc0', W ? '#ffffff' : '#e4ddd1') + (W ? '' : K.box(a + 1.4, a + l * 0.44, Y - l * 0.7, Y - l * 0.3, zo + 1.6, zo + 4, '#a5553f') + K.box(a + l * 0.56, e - 1.4, Y - l * 0.7, Y - l * 0.3, zo + 1.6, zo + 4, '#a5553f')); };
   // Gaube: vorn die Zeichnung vom Grundstück, daneben Wange und Dach im Raum. Am Flachdach ein Erker
   C.gaube = () => {
@@ -142,7 +145,7 @@ function hcBau(K, Q, o) {
     // Umlauf mit Geländer vorn
     if (!sl && !t.glatt) { const n = 14, P = i => { const a = (-45 + 180 * i / n) * Math.PI / 180; return [cx + R * Math.sin(a), cy + R * Math.cos(a)]; }; s += ring(R, t.yg - 0.6, mc, 1.5) + ring(R, t.yg + 3, md, 0.6) + gL([...Array(n + 1)].map((_, i) => 'M' + sP(...P(i), Z(t.yg)) + 'L' + sP(...P(i), Z(t.yg - 15))).join(''), mc, art === 'stab' ? 0.4 : 0.7) + ring(R, t.yg - 15.6, md, 1.3) + ring(R, t.yg - 16, W ? '#ffffff' : mc, 1); }
     if (fl) s += cyl(D, t.yk + 3, t.yk - 5, c) + K.disc(cx, cy, Z(t.yk - 5), D - 1.4, W ? '#ffffff' : Q.rt === 'gras' ? '#6ea653' : mix(c, '#c9c4b8', 0.6)); else s += ring(D - 1, t.yk + 5, hl, 1.6) + C.haube(cx, cy, D, Z(t.yk + 3), Z(t.ys + 4));
-    const zs = Z(fl ? t.yk - 5 : t.ys + 4); return s + gL('M' + sP(cx, cy, zs) + 'v-5', '#6b7280', 0.6) + gP('M' + gn(px) + ' ' + gn(stY(cx, cy, zs) - 5) + 'q2-1.200 3.600 0t3.600 0v2.600q-1.800 1.200-3.600 0t-3.600 0z', '#2f8a4a') + (fl ? '' : gC(px, stY(cx, cy, zs), 0.9, '#f0c04c'));
+    const zs = Z(fl ? t.yk - 5 : t.ys + 4); return s + gL('M' + sP(cx, cy, zs) + 'v-5', '#6b7280', 0.6) + gP('M' + gn(px) + ' ' + gn(stY(cx, cy, zs) - 5) + 'q2-1.200 3.600 0t3.600 0v2.600q-1.800 1.200-3.600 0t-3.600 0z', t.fc || '#2f8a4a') + (fl ? '' : gC(px, stY(cx, cy, zs), 0.9, '#f0c04c'));
   };
   // Turmdach: Kegel, Haube oder geschwungen
   C.haube = (cx, cy, D, za, zs) => {
@@ -162,7 +165,7 @@ function hcEck(P, ec, yo, yu) {
   if (!ec) return [P]; const t = (ec[1] - yo) / (yu - yo), kap = (P, i, g, u) => { const L = []; P.forEach((p, j) => { const n = P[(j + 1) % P.length], a = (g - p[i]) * u, e = (g - n[i]) * u; if (a >= 0) L.push(p); if (a * e < 0) { const s = a / (a - e); L.push([p[0] + (n[0] - p[0]) * s, p[1] + (n[1] - p[1]) * s]); } }); return L; };
   return t >= 1 ? [P] : t <= 0 ? [kap(P, 0, ec[0], 1)].filter(l => l.length > 2) : [kap(P, 1, t, 1), kap(kap(P, 1, t - 0.01, -1), 0, ec[0], 1)].filter(l => l.length > 2);
 }
-const hcHaus = C => (C.o('walls') ? C.defs() + (HC[C.Q.hf] || HC.mitte)(C) : C.boden());
+const hcHaus = C => (C.o('walls') ? C.defs() + (HC[!C.dr && C.Q.G.als || C.Q.hf] || HC.mitte)(C) : C.boden());
 // Der gewöhnliche Block mit allem, was auf dem Dach sitzt
 const hcBlock = C => { const {o} = C; return C.boden() + C.waende() + (o('roof') ? C.dach() + (o('solar') ? C.solar() : '') + (o('chim') ? C.kamin() : '') + (o('dormer') && !C.G.gau ? C.gaube() : '') : C.stuhl()); };
 // C: Giebel in der Mitte mit Balkon auf Säulen, rechts der runde Turm
