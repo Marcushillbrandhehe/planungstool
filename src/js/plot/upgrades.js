@@ -101,13 +101,15 @@ Object.assign(GPART, {
   tower(q, nur) {
     const w = q.wall, W = q.win, r = q.rfc, dach = q.o('roof'), rf = q.rf, fl = dach && rf === 'flach', X0 = 441, X1 = 645, xm = 529.7, y0 = 104, yf = fl ? 184 : 172;
     // linke Seite bis hinunter aufs Dach
-    const sei = [[X0, y0], ...(fl ? [[X0, 125], [399, 119]] : rf === 'mansard' && dach ? [[X0, 218], [427, 158], [399, 119.6]] : [[X0, 218], [399, 119]]), [399, 98]], wm = q.wm !== 'putz' && q.wm !== 'fachwerk';
+    const sei = [[X0, y0], ...(fl ? [[X0, 125], [399, 119]] : rf === 'mansard' && dach ? [[X0, 218], [427, 158], [399, 119.6]] : rf === 'tonne' && dach ? HSF.tonne.ra.slice(0, (HSF.tonne.ra.length >> 1) + 1).map(p => [X0 - (219 - p[0]) * 0.823, p[1] - 4]) : [[X0, 218], [399, 119]]), [399, 98]], wm = q.wm !== 'putz' && q.wm !== 'fachwerk';
     let s = hsPl(sei, shade(w, 0.72)) + (wm ? hsPl(sei, 'url(#hg-wmS)', gO(0.7)) : '') + hsPl([[X0, y0], [X0, y0 + 12], [399, 109], [399, 98]], '#1a1423', gO(0.2));
     if (!nur && dach && !fl) s = gP('M441 219L399 112L378 112L408 219Z', '#1a1020', gO(0.2)) + s;
     if (nur) s = '';
     s += gR(X0, y0, X1 - X0, 220 - y0, 'url(#hg-wallF)') + (wm ? gR(X0, y0, X1 - X0, 220 - y0, 'url(#hg-wm)') : '') + gR(X0, y0, X1 - X0, 22, 'url(#hg-eave)');
     const hl = mix(w, '#ffffff', 0.55), hd = shade(w, 0.82);
     if (q.wm === 'fachwerk') { const c = hsL(w) < 0.42 ? '#d8c39b' : '#5f4029', st = d => gL(d, c, 5.4, ' style="stroke-linecap:butt"'); s += st('M443.700 108V218M642.300 108V218M494 124V218M565 124V218M441 126H645M441 196H494M565 196H645') + gL('M449 192L488 130M637 192L571 130', c, 4.6, ' style="stroke-linecap:butt"') + gL('M438 110V214M401 104V120M439 128L406 123', shade(c, 0.8), 4, ' style="stroke-linecap:butt"'); }
+    else if (hdHolz(q)) { const c = q.wm === 'block' ? mix(hsBlock(q), '#ffe6bd', 0.5) : '#fbf8f0'; s += [X0, X1 - 6].map(x => gR(x, 112, 6, 106, c) + gR(x + (x === X0 ? 5 : 0), 112, 1, 106, shade(c, 0.76))).join(''); }
+    else if (q.wm === 'lebkuchen') { const f = ['#e8495c', '#58b368', '#f5c542', '#5aa5e0', '#ef86b6']; for (let i = 0; i < 8; i++) s += [X0 + 6, X1 - 6].map((x, k) => gC(x, 130 + i * 11.4, 4, f[(i + k * 2) % 5]) + gC(x - 1.2, 128.7 + i * 11.4, 1.2, '#fff', gO(0.8))).join(''); }
     else { let a = '', b = ''; for (let y = 112, i = 0; y < 212; y += 11.4, i++) { const l = i % 2 ? 9 : 14, d = 'h' + l + 'v9.4h-' + l + 'z'; a += 'M' + X0 + ' ' + gn(y) + d + 'M' + (X1 - l) + ' ' + gn(y) + d; b += 'M' + X0 + ' ' + gn(y + 9.4) + 'h' + l + 'M' + (X1 - l) + ' ' + gn(y + 9.4) + 'h' + l; } s += gP(a, hl) + gL(b, hd, 0.8, gO(0.7)); }
     // Gesims, wo der Turm aus dem Haus kommt
     s += gP('M' + (X0 - 5) + ' 216H' + (X1 + 19) + 'V224H' + (X0 - 5) + 'Z', hl) + gR(X0 - 5, 222, X1 - X0 + 24, 2.2, hd) + gR(X0, 224, X1 - X0, 3, '#1a1423', gO(0.14));

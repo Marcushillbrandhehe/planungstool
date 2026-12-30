@@ -21,8 +21,8 @@ function hdWand(q, s) {
 }
 // Zierrat über den Fenstern der Vorderwand
 function hdGesims(q) {
-  const f = q.fe, hl = hdHell(q), d = shade(q.wall, 0.7); if (q.wm === 'platte' || ['pano', 'papier'].includes(f)) return '';
-  const rund = {bogen: 'M-7 254A30 20 0 0 1 53 254', spitz: 'M-7 262C-6 246 8 236 23 229.500C38 236 52 246 53 262', rund: 'M-7 264a30 30 0 1 1 60 0a30 30 0 1 1-60 0'}[f];
+  const f = q.fe, hl = hdHell(q), d = shade(q.wall, 0.7); if (q.wm === 'platte' || ['pano', 'papier'].includes(f) || q.wm === 'lebkuchen') return '';
+  const rund = {glas: 'M-7 254A30 20 0 0 1 53 254', bogen: 'M-7 254A30 20 0 0 1 53 254', spitz: 'M-7 262C-6 246 8 236 23 229.500C38 236 52 246 53 262', rund: 'M-7 264a30 30 0 1 1 60 0a30 30 0 1 1-60 0'}[f];
   return HFX.map(x => '<g transform="translate(' + x + ' 0)">' + (rund ? gL(rund, d, 6, ' style="stroke-linecap:butt"' + gO(0.35)) + gL(rund, hl, 4.4, ' style="stroke-linecap:butt"') : hdHolz(q) || q.wm === 'fachwerk' ? gR(-7, 232.6, 60, 4.6, q.wm === 'holz' ? '#fbf8f0' : q.wm === 'fachwerk' ? '#5f4029' : mix(q.wall, '#fbf8f0', 0.75), ' rx="1"') + gR(-7, 236.2, 60, 1.2, '#1a1423', gO(0.2)) : gP('M-8 230.500H54L51 233.400H-5Z', hl) + gP('M-5 233.400H51V237.400H-5Z', shade(hl, 0.93)) + gP('M19 229H27L25.600 238H20.400Z', mix(hl, '#ffffff', 0.4), ' stroke="' + shade(hl, 0.78) + '" stroke-width=".6"') + gR(-5, 237.2, 56, 1.4, '#1a1423', gO(0.16))) + '</g>').join('');
 }
 // Dachflächen einer Form: Umriss der Vorderseite

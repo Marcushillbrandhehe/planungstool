@@ -26,12 +26,12 @@ function gsTab() {
 // Ein Tipp zeigt die Auswahl im großen Bild, gekauft wird erst in der Karte. Was dir gehört, wechselst du mit einem Tipp
 const HSG = [['stil', 'Stile', 'Fertige Stile'], ['wm', 'Wände', 'Wände', 'wall'], ['rf', 'Dachform', 'Dachform'], ['rt', 'Deckung', 'Dachdeckung', 'roof'], ['fe', 'Fenster', 'Fenster', 'ld'], ['ds', 'Haustür', 'Haustür', 'dc']];
 const HSX = {
-  wm: {putz: 'Glatter Putz.', holz: 'Bretter mit hellen Eckleisten.', klinker: 'Gebrannte Steine mit hellen Fugen.', fachwerk: 'Dunkle Balken auf hellem Putz.', stein: 'Große, unregelmäßige Steine.', platte: 'Glatte Platten wie an einem modernen Stadthaus.'},
-  rf: {sattel: 'Zwei Schrägen und ein First.', schopf: 'Ein Satteldach, dem oben die Spitzen fehlen.', walm: 'Alle vier Seiten sind schräg.', mansard: 'Unten steil, oben flach.', flach: 'Darunter bekommt dein Haus einen zweiten Stock.'},
-  rt: {biber: 'Ziegel wie Fischschuppen.', pfanne: 'Geschwungene Ziegel in Reihen.', schiefer: 'Dünne Platten aus Stein.', schindel: 'Kleine Bretter aus Holz.', blech: 'Lange Bahnen mit Falz.', reet: 'Dicke Halme wie an der Nordsee.', gras: 'Gras und Blumen wachsen oben.'},
-  fe: {sprosse: 'Mit Kreuz und Läden.', bogen: 'Oben rund.', raute: 'Viele kleine Scheiben.', rund: 'Wie Bullaugen, ohne Läden.', franz: 'Bis zum Boden, mit kleinem Gitter.', pano: 'Eine große Scheibe im dunklen Rahmen, ohne Läden.'},
-  ds: {bogen: 'Oben rund, mit Bullauge.', land: 'Oben Glas, unten Holz.', doppel: 'Zwei Flügel mit Glasbogen.', modern: 'Glatt, mit flachem Vordach.'},
-  stil: {haus: 'So hast du angefangen.', schwede: 'Rote Bretter, weiße Läden und ein dunkles Dach.', fachwerk: 'Balken, Rautenfenster und ein Dach ohne Spitzen.', reet: 'Klinker unter einem dicken Reetdach.', villa: 'Mansarddach, Rundbögen und eine Doppeltür.', berg: 'Naturstein, Holzschindeln und rote Läden.', modern: 'Zwei Stockwerke, viel Glas und ein grünes Flachdach.'}
+  wm: {putz: 'Glatter Putz.', holz: 'Bretter mit hellen Eckleisten.', klinker: 'Gebrannte Steine mit hellen Fugen.', fachwerk: 'Dunkle Balken auf hellem Putz.', stein: 'Große, unregelmäßige Steine.', platte: 'Glatte Platten wie an einem modernen Stadthaus.', leisten: 'Senkrechte Bretter mit schmalen Leisten.', schuppen: 'Kleine runde Holzschindeln.', block: 'Dicke Stämme, die an den Ecken überstehen.', quader: 'Große, glatt behauene Blöcke.', kachel: 'Gemusterte Kacheln wie in Lissabon.', efeu: 'Ganz zugewachsen, im Herbst wird sie rot.', lebkuchen: 'Mit Zuckerguss, Herzen und Bonbons.'},
+  rf: {sattel: 'Zwei Schrägen und ein First.', schopf: 'Ein Satteldach, dem oben die Spitzen fehlen.', walm: 'Alle vier Seiten sind schräg.', mansard: 'Unten steil, oben flach.', flach: 'Darunter bekommt dein Haus einen zweiten Stock.', treppe: 'Die Giebelwand steigt in Stufen nach oben.', tonne: 'Rund wie eine alte Scheune.', pagode: 'Die Ecken biegen sich nach oben, mit Glöckchen.'},
+  rt: {biber: 'Ziegel wie Fischschuppen.', pfanne: 'Geschwungene Ziegel in Reihen.', schiefer: 'Dünne Platten aus Stein.', schindel: 'Kleine Bretter aus Holz.', blech: 'Lange Bahnen mit Falz.', reet: 'Dicke Halme wie an der Nordsee.', gras: 'Gras und Blumen wachsen oben.', moench: 'Halbrunde Ziegel wie am Mittelmeer.', kupfer: 'Grün geworden wie auf alten Türmen.', bunt: 'Glasierte Ziegel in einem Rautenmuster.', zucker: 'Schokolade, Zuckerguss und Bonbons.'},
+  fe: {sprosse: 'Mit Kreuz und Läden.', bogen: 'Oben rund.', raute: 'Viele kleine Scheiben.', rund: 'Wie Bullaugen, ohne Läden.', franz: 'Bis zum Boden, mit kleinem Gitter.', pano: 'Eine große Scheibe im dunklen Rahmen, ohne Läden.', spitz: 'Oben spitz wie in einer Burg.', papier: 'Holzgitter mit hellem Papier, ohne Läden.', glas: 'Eine Blume aus buntem Glas.'},
+  ds: {bogen: 'Oben rund, mit Bullauge.', land: 'Oben Glas, unten Holz.', doppel: 'Zwei Flügel mit Glasbogen.', modern: 'Glatt, mit flachem Vordach.', stall: 'Zwei Flügel mit gekreuzten Balken.', schiebe: 'Holzgitter und Papier zum Schieben.', portal: 'Schweres Holz mit Eisenbändern.', zucker: 'Mit Zuckerstange und Herz.'},
+  stil: {haus: 'So hast du angefangen.', schwede: 'Rote Bretter, weiße Läden und ein dunkles Dach.', fachwerk: 'Balken, Rautenfenster und ein Dach ohne Spitzen.', reet: 'Klinker unter einem dicken Reetdach.', villa: 'Mansarddach, Rundbögen und eine Doppeltür.', berg: 'Naturstein, Holzschindeln und rote Läden.', modern: 'Zwei Stockwerke, viel Glas und ein grünes Flachdach.', finca: 'Weißer Putz, runde Ziegel und blaue Läden.', strand: 'Hellblaue Holzschuppen und Fenster bis zum Boden.', block: 'Dicke Stämme und Schindeln wie im Wald.', hanse: 'Backstein mit Treppengiebel wie in Lübeck.', scheune: 'Rote Bretter, rundes Metalldach und ein Scheunentor.', cottage: 'Zugewachsen, mit Reet und Rautenfenstern.', altstadt: 'Gemusterte Kacheln und Fenster bis zum Boden.', tee: 'Geschwungenes Dach, Papierfenster und Schiebetür.', palais: 'Helle Quader, Buntglas und ein Dach mit Rauten.', schloss: 'Sandstein, Kupferdach und ein Burgportal.', lebkuchen: 'Lebkuchen, Zuckerguss und ganz viele Bonbons.'}
 };
 const hsG = () => HSG.find(g => g[0] === ui.hp) || HSG[0];
 const hsAlle = () => Object.assign({wall: S.plot.wall, roof: S.plot.roof}, hsOf(S.plot));
@@ -40,7 +40,7 @@ const hsFehlt = k => { const o = hsStil(k); return Object.keys(o).filter(p => !h
 const hsIst = k => { const o = hsStil(k), a = hsAlle(); return Object.keys(o).every(p => o[p] === a[p]); };
 const hsKost = (p, k) => (p === 'stil' ? hsFehlt(k).reduce((a, x) => a + hsPreis(x), 0) : hsHat(p, k) ? 0 : hsOpt(p, k)[2]);
 const hsNeed = p => (p === 'stil' ? ['walls', 'roof', 'win', 'door'] : [HST[p].need]).filter(id => !owns(id));
-const hsNam = (p, o) => (p === 'stil' ? o[1] : HST[p].f ? HST[p].n + ' ' + o[1] : p === 'fe' ? {bogen: 'Rundbogenfenster', franz: 'Bodentiefe Fenster', pano: 'Panoramafenster'}[o[0]] || o[1] : o[1]);
+const hsNam = (p, o) => (p === 'stil' ? o[1] : HST[p].f ? HST[p].n + ' ' + o[1] : p === 'fe' ? {bogen: 'Rundbogenfenster', franz: 'Bodentiefe Fenster', pano: 'Panoramafenster', spitz: 'Spitzbogenfenster', glas: 'Buntglasfenster'}[o[0]] || o[1] : o[1]);
 // Auswahl wie rf-walm oder stil-reet in ein Grundstück eintragen
 const hsSetz = (P, p, k) => { const o = p === 'stil' ? hsStil(k) : {[p]: k}; Object.keys(o).forEach(x => hsMit(P, x, o[x])); return P; };
 const hsWahl = v => { const m = /^stil-([a-z]+)$/.exec(v), s = m && HSS.find(h => h[0] === m[1]); if (s) return {id: v, part: 'stil', c: s}; const r = hsRe.exec(v), c = r && hsOpt(r[1], r[2]); return c ? {id: v, part: r[1], c} : null; };
@@ -50,7 +50,7 @@ const HSPIN = {solar: [262, 106], dormer: [277, 180], chim: [368, 98]}, HSBOX = 
 const hsFl = () => hsOf(S.plot).rf === 'flach' && owns('roof');
 const hsBox = id => (id === 'stil' ? [117, 105, 664, 341] : (hsFl() && HSBOX[id]) || GBOX[id]);
 // Ein Sammelstück auf dem Dach rückt auf den First, den es dort wirklich gibt
-function hsSitz(e, rf, ch) { if (e.f !== 'roof' || !rf) return e; if (rf === 'flach') { e.y = 121; e.x = Math.max(e.x, 212); } else if (rf === 'walm' || rf === 'schopf') e.x = Math.max(230, Math.min(556, e.x)); return e; }
+function hsSitz(e, rf, ch) { if (e.f !== 'roof' || !rf) return e; if (rf === 'flach') { e.y = 121; e.x = Math.max(e.x, 212); } else if (['walm', 'schopf', 'pagode'].includes(rf)) e.x = Math.max(230, Math.min(556, e.x)); return e; }
 
 function paint(part, c) {
   const st = part === 'stil', info = st ? HSS.find(h => h[0] === c) : hsOpt(part, c); if (!info) return;
@@ -105,8 +105,8 @@ function hsTipp(p) {
   const o = hsOf(S.plot);
   if (p === 'stil') return 'Ein Stil ändert alles auf einmal. Du zahlst nur, was dir davon noch fehlt, und mischst danach frei weiter.';
   if (p === 'rt' && o.rf === 'flach') return 'Auf dem Flachdach siehst du davon nur das Gründach. Die Dachfarbe gilt für den Rand.';
-  if (p === 'rt') return 'Reet und Gründach behalten ihre eigene Farbe. Eine neue Dachfarbe kostet einmalig ' + PAINTP + ' Taler.';
-  if (p === 'fe') return (['rund', 'pano'].includes(o.fe) ? 'Zu diesen Fenstern gibt es keine Läden. ' : '') + 'Eine neue Farbe kostet einmalig ' + PAINTP + ' Taler, danach wechselst du kostenlos.';
+  if (p === 'rt') return 'Reet, Gründach, Kupfer und Zuckerguss behalten ihre eigene Farbe. Eine neue Dachfarbe kostet einmalig ' + PAINTP + ' Taler.';
+  if (p === 'fe') return (['rund', 'pano', 'papier'].includes(o.fe) ? 'Zu diesen Fenstern gibt es keine Läden. ' : '') + 'Eine neue Farbe kostet einmalig ' + PAINTP + ' Taler, danach wechselst du kostenlos.';
   return p === 'rf' ? 'Solaranlage, Schornstein und Dachgaube passen sich der Form an.' : 'Eine neue Farbe kostet einmalig ' + PAINTP + ' Taler, danach wechselst du kostenlos.';
 }
 function hsTab() {
