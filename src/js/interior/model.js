@@ -24,8 +24,8 @@ const INR = {}; INROOM.forEach(r => { INR[r.id] = r; });
 // Höhe der Wand k im Abstand p von der Ecke
 const inHt = (r, k, p) => (r.g && k ? r.h + (r.g - r.h) * (1 - Math.abs(Math.max(0, Math.min(INT, p)) - INT / 2) / (INT / 2)) : r.h || INZ);
 const inWr = w => ({x: (w.k ? -w.p : w.p) - w.w / 2, y: -w.z - w.h, w: w.w, h: w.h, r: w.r}); // Fenster auf seiner Wandfläche
-// Türen am vorderen Ende der Wände, links ins vorige Zimmer oder nach draußen, rechts ins nächste
-const INDO = {w: 82, p: [INL - 58, INT - 58]}, inDh = r => (r.g ? 158 : 184);
+// Türen: 0 am vorderen Ende der rechten Wand ins nächste Zimmer, 1 am vorderen Ende der linken nach draußen, 2 vorn links in der offenen Seite ins vorige
+const INDO = {w: 82, p: [INL - 58, INT - 58, INL - 58]}, inDh = r => (r.g ? 158 : 184);
 // Tapeten und Böden: Kennung, Name, Grundfarbe, Muster. Eine kostet einmal INP Taler (die Sterne Nachttaler), danach wechselt man kostenlos
 const INWALL = [
   ['creme', 'Cremeweiß', '#f4ecdc', ''], ['salbei', 'Salbei mit Täfelung', '#b7cbb2', 'panel'], ['himmel', 'Himmelblau mit Wolken', '#bfd9ea', 'wolke'], ['rose', 'Altrosa mit Punkten', '#e9c9c4', 'punkt'], ['senf', 'Sonnengelb', '#f3d995', 'panel'],
@@ -123,10 +123,10 @@ function inUm(r, q) {
   const g = INGRAS[q.se], rn = gRnd(23); let s = '', a = '', b = '';
   if (r.up) {
     const cl = (x, y, z, o) => '<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')"' + gO(o) + '>' + gP('M-60 20a22 22 0 0 1 4-43A33 33 0 0 1 3-34a26 26 0 0 1 45 17A20 20 0 0 1 54 20Z', '#d7ebf7') + gP('M-56 15a18 18 0 0 1 4-36A29 29 0 0 1 2-30a23 23 0 0 1 41 16A17 17 0 0 1 50 15Z', '#ffffff') + '</g>';
-    return '<defs><linearGradient id="hg-ium" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0ee"/><stop offset=".5" stop-color="#c4e4f5"/><stop offset="1" stop-color="#e9f5fb"/></linearGradient></defs>' + gR(-1000, -700, 2800, 1300, 'url(#hg-ium)') +
+    return '<defs><linearGradient id="hg-ium" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0ee"/><stop offset=".5" stop-color="#c4e4f5"/><stop offset="1" stop-color="#e9f5fb"/></linearGradient></defs>' + gR(-1000, -700, 2800, 1300, 'url(#hg-ium)') + gR(-1000, 599, 2800, 600, '#e9f5fb') +
       cl(20, 30, 1, 0.9) + cl(-240, 170, 1.3, 0.8) + cl(770, 0, 0.9, 0.85) + cl(1010, 190, 1.2, 0.8) + cl(-90, 330, 1.2, 0.95) + cl(130, 420, 1.5, 1) + cl(690, 400, 1.6, 1) + cl(905, 330, 1.1, 0.95) + cl(400, 470, 1.9, 1) + cl(-330, 430, 1.6, 0.95) + cl(1150, 440, 1.6, 0.95);
   }
-  s = gR(-1000, -700, 2800, 1300, g[0]) + '<defs><pattern id="hg-ium" width="180" height="180" patternUnits="userSpaceOnUse">' + gR(0, 0, 90, 180, g[1]) + '</pattern></defs>' + iMx(INTF, gR(-1600, -1600, 3600, 3600, 'url(#hg-ium)', gO(q.win ? 0.5 : 0.7)));
+  s = gR(-1000, -700, 2800, 1900, g[0]) + '<defs><pattern id="hg-ium" width="180" height="180" patternUnits="userSpaceOnUse">' + gR(0, 0, 90, 180, g[1]) + '</pattern></defs>' + iMx(INTF, gR(-1600, -1600, 3600, 3600, 'url(#hg-ium)', gO(q.win ? 0.5 : 0.7)));
   // Halme, Blumen, Laub oder Schneehügel, nur wo kein Zimmer steht
   const free = (x, y) => { const [X, Y] = iFl(x, y); return (X > INL + 26 || Y > INT + 26 || y < 260) && !(X > -40 && Y > -40 && X < INL + 26 && Y < INT + 26) && !(x > 40 && x < 760 && y < 260 && y > -90 && Math.abs(x - 374) < 330 && y > 40 + Math.abs(x - 374) * 0.5 - 150); }, FC = {spring: ['#f6a5b8', '#ffe37a', '#ffffff', '#c9a3e6'], summer: ['#ffffff', '#ffe37a', '#f28f8f', '#ffffff'], autumn: ['#d9682a', '#e9a23a', '#b9472f', '#c98a3a'], winter: ['#ffffff', '#ffffff', '#ffffff', '#ffffff']}[q.se];
   for (let i = 0; i < 150; i++) { const x = -420 + rn() * 1640, y = -90 + rn() * 560; if (!free(x, y)) continue; const z = 0.8 + rn() * 0.6; if (q.win) { if (i % 3 === 0) b += gE(x, y, 15 * z, 5 * z, '#f8fbfd') + gE(x + 3, y + 2.6 * z, 13 * z, 3 * z, g[2], gO(0.35)); continue; } a += 'M' + gn(x - 3 * z) + ' ' + gn(y) + 'q' + gn(-1.5 * z) + ' ' + gn(-4 * z) + ' ' + gn(-3 * z) + ' ' + gn(-6 * z) + 'M' + gn(x) + ' ' + gn(y) + 'v' + gn(-8 * z) + 'M' + gn(x + 3 * z) + ' ' + gn(y) + 'q' + gn(1.5 * z) + ' ' + gn(-4 * z) + ' ' + gn(3 * z) + ' ' + gn(-6 * z); if (i % 3 === 0) b += q.se === 'autumn' ? '<ellipse cx="' + gn(x + 9) + '" cy="' + gn(y + 2) + '" rx="4.4" ry="2.6" fill="' + FC[i % 4] + '" transform="rotate(' + (i * 37) % 180 + ' ' + gn(x + 9) + ' ' + gn(y + 2) + ')"/>' : gC(x + 8, y - 5, 2.6, FC[i % 4]) + gC(x + 8, y - 5, 1, FC[i % 4] === '#ffe37a' ? '#f0a23c' : '#ffd84d') + gL('M' + gn(x + 8) + ' ' + gn(y - 2.4) + 'v4', g[2], 1); }

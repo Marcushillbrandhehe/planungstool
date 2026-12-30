@@ -192,12 +192,13 @@
 @keyframes inoout{to{opacity:0;transform:scale(.8)}}
 .gsw.inn-out{transform-origin:calc(50cqw + 10*var(--u)) calc(100cqh - 158*var(--u));animation:inout .66s cubic-bezier(.25,.6,.3,1) backwards}
 @keyframes inout{from{transform:scale(2.6)}}
-.gsw.gsold.ino-next,.gsw.gsold.ino-back{animation:inonx .46s ease-in-out forwards}
+/* Von Zimmer zu Zimmer wandert der Blick genau um ein Zimmer weiter, altes und neues Bild decken sich dabei */
+.gsw.gsold.ino-next,.gsw.gsold.ino-back{animation:inonx .6s cubic-bezier(.3,.6,.3,1) forwards}
 .gsw.gsold.ino-back{--d:1}
-@keyframes inonx{to{opacity:0;transform:translateX(calc(var(--d,-1)*16cqw))}}
-.gsw.inn-next,.gsw.inn-back{animation:innx .5s cubic-bezier(.2,.7,.3,1) backwards}
+@keyframes inonx{45%{opacity:1}to{opacity:0;transform:translate(calc(var(--d,-1)*289*var(--u)),calc(var(--d,-1)*-159*var(--u)))}}
+.gsw.inn-next,.gsw.inn-back{animation:innx .6s cubic-bezier(.3,.6,.3,1) backwards}
 .gsw.inn-back{--d:-1}
-@keyframes innx{from{transform:translateX(calc(var(--d,1)*16cqw))}}
+@keyframes innx{from{transform:translate(calc(var(--d,1)*289*var(--u)),calc(var(--d,1)*-159*var(--u)))}}
 /* Bei Nacht wird auch die Zimmerwahl dunkel */
 .gscard.inn.night .gsstick{background:#1b1846}
 .night .intl{background:rgba(255,255,255,.08);border-color:rgba(199,210,254,.3);color:#fff}

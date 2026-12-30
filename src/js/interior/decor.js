@@ -102,7 +102,7 @@ function inPlatzW(it, k, p, z, E) {
   if (E.z) E.z.forEach(v => { if (v.k === k) add(v.a, v.b, -1, v.h); });
   if (!it.fr) {
     R.w.forEach(v => { if (v.k === k) add(v.p - v.w / 2 - 9, v.p + v.w / 2 + 9, v.z - 9, v.z + v.h + 9); });
-    if (k || inNb(R)[1]) add(INDO.p[k] - INDO.w / 2 - 10, INDO.p[k] + INDO.w / 2 + 10, -1, inDh(R) + 10);
+    if (inDk(R).includes(k)) add(INDO.p[k] - INDO.w / 2 - 10, INDO.p[k] + INDO.w / 2 + 10, -1, inDh(R) + 10);
     E.L.forEach(o => { if (o.it.t === 'w' && !o.it.fr && o.r === k) add(o.q[k ? 2 : 0] - 2, o.q[k ? 3 : 1] + 2, o.q[4] - 2, o.q[5] + 2); });
   }
   const P = [Math.max(w + 3, Math.min((k ? INT : INL) - w - 3, p))].concat(R.g && k ? [INT / 2] : [], O.flatMap(q => [q[0], q[1]]).filter(x => x >= w + 3 && x <= (k ? INT : INL) - w - 3)).sort((a, b) => Math.abs(a - p) - Math.abs(b - p)); let b = null;
@@ -185,7 +185,7 @@ function inSpot(it, R) {
     P.forEach(([x, y, z]) => {
       const wa = it.wa && (q ? x > hx + 1 : y > hy + 1); if (wa && ((x - hx) % 40 || (y - hy) % 40)) return; const p = inPlatz(it, q, x, y, E); if (!p || p.d > 0.7) return;
       let c = z + Math.hypot(x - ax, y - ay) / 230 + j * 0.5 + (wa ? 2.4 : 0) + (x + y) / 2600 * (hoch ? 2.4 : 1) + (frei ? Math.min(1, Math.min(x - hx, y - hy) / 60) * 1.1 : 0); const w = [x - hx, x + hx, y - hy, y + hy];
-      inDk(r).forEach(k => { const g = INDO.p[k], D = k ? [0, 64, g - 40, g + 40] : [g - 40, g + 40, 0, 64]; if (w[0] < D[1] && w[1] > D[0] && w[2] < D[3] && w[3] > D[2]) c += 4; }); // vor den Türen bleibt frei
+      inDk(r).forEach(k => { const g = INDO.p[k], D = k === 2 ? [g - 40, g + 40, INT - 64, INT] : k ? [0, 64, g - 40, g + 40] : [g - 40, g + 40, 0, 64]; if (w[0] < D[1] && w[1] > D[0] && w[2] < D[3] && w[3] > D[2]) c += 4; }); // vor den Türen bleibt frei
       r.w.forEach(v => { if (it.h > v.z + 6 && v.k === (q & 1) && (v.k ? w[0] < 40 && w[2] < v.p + v.w / 2 && w[3] > v.p - v.w / 2 : w[2] < 40 && w[0] < v.p + v.w / 2 && w[1] > v.p - v.w / 2)) c += 3; }); // hohe Möbel nicht vor ein Fenster
       if (b && c >= b.c) return; add(c + seh({x, y, r: q}, 2.3), {x, y, r: q});
     });

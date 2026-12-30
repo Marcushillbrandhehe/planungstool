@@ -2,7 +2,7 @@
 // Klappe neben der Haustür wie von außen. Steht dort etwas davor, sitzt sie in der Tür selbst, wie bei allen Türen im Haus
 const TIK = {w: 46, h: 60};
 function tiTor(r) {
-  const n = inNb(r), a = []; if (n[0]) a.push({k: 1, p: INDO.p[1], zu: n[0].id, d: 1});
+  const n = inNb(r), a = []; if (n[0]) a.push({k: 2, p: INDO.p[2], zu: n[0].id, d: 1}); // offener Durchgang ohne Klappe
   else { const zu = inEnv(r).L.some(o => (o.it.t === 'b' && o.q[0] < 46 && o.q[2] < 326 && o.q[3] > 274) || (o.it.t === 'w' && o.r && o.q[4] < 74 && o.q[2] < 328 && o.q[3] > 272)); a.push({k: 1, p: zu ? INDO.p[1] : 300, zu: '', d: zu ? 1 : 0}); }
   if (n[1]) a.push({k: 0, p: INDO.p[0], zu: n[1].id, d: 1}); return a;
 }
@@ -15,7 +15,7 @@ function tiKlap(T, r) {
 // --- Platz vor Türen und Tierklappe (2026-12-24): Hier steht nichts Großes oder Kleines am Boden und hängt nichts davor. Teppiche dürfen hier liegen.
 // k Wand, a bis b Abstand von der Ecke, t wie weit ins Zimmer, h wie hoch an der Wand. Neben der Haustür braucht auch die Klappe Platz, sobald ein Tier da ist
 const tuPl = r => inDk(r).map(k => ({k, a: INDO.p[k] - INDO.w / 2 - 4, b: INDO.p[k] + INDO.w / 2 + 4, t: 82, h: inDh(r) - 24})).concat(tiHaus() && !inNb(r)[0] ? [{k: 1, a: 300 - TIK.w / 2 - 6, b: 300 + TIK.w / 2 + 6, t: 82, h: TIK.h + 8}] : []);
-const tuQ = z => (z.k ? [0, z.t, z.a, z.b] : [z.a, z.b, 0, z.t]), tuIn = (q, z) => q[0] < z[1] - 0.6 && q[1] > z[0] + 0.6 && q[2] < z[3] - 0.6 && q[3] > z[2] + 0.6;
+const tuQ = z => (z.k === 2 ? [z.a, z.b, INT - z.t, INT] : z.k ? [0, z.t, z.a, z.b] : [z.a, z.b, 0, z.t]), tuIn = (q, z) => q[0] < z[1] - 0.6 && q[1] > z[0] + 0.6 && q[2] < z[3] - 0.6 && q[3] > z[2] + 0.6;
 const tuVor = (r, o) => tuPl(r).some(z => (o.it.t === 'w' ? o.r === z.k && o.p - o.it.w / 2 < z.b - 0.6 && o.p + o.it.w / 2 > z.a + 0.6 && o.z - o.it.h / 2 < z.h - 0.6 : tuIn(o.q, tuQ(z))));
 const tuBild = r => '<g class="tu-fl">' + iMx(INTF, tuPl(r).map(z => { const q = tuQ(z); return gR(q[0] + 2, q[2] + 2, q[1] - q[0] - 4, q[3] - q[2] - 4, 'rgba(255,255,255,.34)', ' rx="8" stroke="#fff" stroke-width="2.4" stroke-dasharray="9 7"'); }).join('')) + '</g>'; // beim Ziehen zu sehen
 // Ein Bild wandert zur Seite und bleibt dabei möglichst auf seiner Höhe
@@ -35,7 +35,7 @@ function tuFrei(r) {
   const N = [...new Set(ruck.map(it => it.n))], nn = N.length > 3 ? N.length + ' Stücke' : N.length > 1 ? N.slice(0, -1).join(', ') + ' und ' + N[N.length - 1] : N[0], mz = ruck.length > 1 || (ruck[0] && INPLU.includes(ruck[0].id));
   return (tuPl(r).length > inDk(r).length ? 'Türen und Hundeklappe bleiben jetzt frei.' : 'Die Türen bleiben jetzt frei.') + (ruck.length ? ' ' + nn + (mz ? ' stehen' : ruck[0].t === 'w' ? ' hängt' : ' steht') + ' ein Stück daneben.' : '') + (weg.length ? ' Kein Platz war mehr für ' + (weg.length > 1 ? weg.length + ' Stücke, sie warten' : (weg[0].a || weg[0].n) + ', das Stück wartet') + ' im Lager.' : '');
 }
-const tiKlappen = r => (tiHaus() ? '<g class="ti-kl" aria-hidden="true">' + tiTor(r).map(T => tiKlap(T, r.id)).join('') + '</g>' : '');
+const tiKlappen = r => (tiHaus() ? '<g class="ti-kl" aria-hidden="true">' + tiTor(r).filter(T => T.k < 2).map(T => tiKlap(T, r.id)).join('') + '</g>' : '');
 
 // --- Zustand. k welches Tier (a erster Hund, b Golden Retriever, c Katze), r Zimmer ('' draußen), X Y Z Ort in cm, f g Blick im Bild (rechts oder links, vor
 // oder zurück), m was es tut seit t bis t + d, q was danach kommt. z ist die eigene Uhr, geht wann es wieder hinausgeht, kommt wann es hereinkommt,
@@ -90,7 +90,7 @@ function tiDenk(T) {
   let ziel = raus ? '' : T.ziel; if (ziel && (!INR[ziel] || !inRoomOk(INR[ziel]))) ziel = T.ziel = tiHeim(T.k);
   if (ziel !== T.r) { // zur Klappe in Richtung des Ziels
     const A = tiZim().map(r => r.id), i = A.indexOf(T.r), j = ziel ? A.indexOf(ziel) : -1, zu = j > i ? A[i + 1] : i > 0 ? A[i - 1] : '', tor = tiTor(INR[T.r]).find(t => t.zu === zu), e = T.k === 'c' ? 30 : 40; if (!tor) { T.ziel = T.r; return [{m: 'st', d: 1}]; }
-    return [tiGh(tor.k ? [e, tor.p] : [tor.p, e], TIV[T.k][raus && hund ? 1 : 0]), {m: 'tor', tor}];
+    return [tiGh(tor.k === 2 ? [tor.p, INT - e] : tor.k ? [e, tor.p] : [tor.p, e], TIV[T.k][raus && hund ? 1 : 0]), {m: 'tor', tor}];
   }
   return hund ? tiHundTut(T, INR[T.r]) : tiKatzeTut(T, INR[T.r]);
 }
@@ -137,7 +137,7 @@ function tiNext(T) {
 }
 // Durch eine Klappe. td ist der Abstand der Körpermitte von der Wand, dahinter ist er kleiner als null
 function tiTorAn(T, s) {
-  const c = T.k === 'c', n = c ? 34 : 56, i = c ? 30 : 40; s.a = s.rein ? -n : i; s.z = s.rein ? i : -n; T.d = s.rein && !s.tor.zu ? (c ? 2 : 2.5) : c ? 1.35 : 1.5; const k = s.tor.k; T.f = (k ? 1 : -1) * (s.rein ? 1 : -1); T.g = s.rein ? 1 : -1; if (s.rein) { T.fx = T.f; T.gx = T.g; T.X = k ? s.a : s.tor.p; T.Y = k ? s.tor.p : s.a; T.Z = 0; T.zx = k ? 60 : s.tor.p; T.zy = k ? s.tor.p : 60; } T.td = s.a;
+  const c = T.k === 'c', n = c ? 34 : 56, i = c ? 30 : 40; s.a = s.rein ? -n : i; s.z = s.rein ? i : -n; T.d = s.rein && !s.tor.zu ? (c ? 2 : 2.5) : c ? 1.35 : 1.5; const k = s.tor.k, v = k === 2; T.f = (k ? 1 : -1) * (s.rein ? 1 : -1); T.g = (s.rein ? 1 : -1) * (v ? -1 : 1); if (s.rein) { T.fx = T.f; T.gx = T.g; T.X = k === 1 ? s.a : s.tor.p; T.Y = v ? INT - s.a : k ? s.tor.p : s.a; T.Z = 0; T.zx = k === 1 ? 60 : s.tor.p; T.zy = v ? INT - 60 : k ? s.tor.p : 60; } T.td = s.a;
 }
 // Von draußen schaut es erst mit dem Kopf durch die Klappe und kommt dann ganz herein
 const tiTorU = (s, u) => { const e = v => v * v * (3 - 2 * v); return s.rein && !s.tor.zu ? (u < 0.28 ? 0.42 * e(u / 0.28) : u < 0.5 ? 0.42 : 0.42 + 0.58 * e((u - 0.5) / 0.5)) : e(Math.max(0, (u - 0.08) / 0.92)); };
@@ -158,7 +158,7 @@ function tiSchritt(T, dt) {
     if (T.w >= P.n - 0.01) { T.X = b[0]; T.Y = b[1]; T.v = 0; tiNext(T); } return;
   }
   if (T.m === 'tor') {
-    const s = T.s0, u = Math.min(1, z / T.d), d = s.a + (s.z - s.a) * tiTorU(s, u); T.v = Math.abs(d - T.td) / Math.max(dt, 0.001); T.td = d; if (s.tor.k) { T.X = d; T.Y = s.tor.p; } else { T.X = s.tor.p; T.Y = d; } if (u < 1) return; T.v = 0;
+    const s = T.s0, u = Math.min(1, z / T.d), d = s.a + (s.z - s.a) * tiTorU(s, u); T.v = Math.abs(d - T.td) / Math.max(dt, 0.001); T.td = d; if (s.tor.k === 1) { T.X = d; T.Y = s.tor.p; } else if (s.tor.k) { T.X = s.tor.p; T.Y = INT - d; } else { T.X = s.tor.p; T.Y = d; } if (u < 1) return; T.v = 0;
     if (s.rein) { T.X = Math.round(T.X); T.Y = Math.round(T.Y); tiNext(T); return; } const von = T.r; T.r = s.tor.zu; if (T.r === T.ziel) T.zw = T.z + tiVon(16, 30); if (!T.r) { T.m = 'weg'; T.q = []; T.kommt = T.z + (T.k === 'c' ? tiVon(30, 60) : tiVon(20, 36)); return; }
     const t = tiTor(INR[T.r]).find(t => t.zu === von); T.q = [{m: 'tor', tor: t, rein: 1}]; tiNext(T); return;
   }
@@ -189,7 +189,7 @@ function tiMal(T, dt) {
   if (si !== T.si) { T.vt = T.si ? T.z : 0; T.si = si; E.p.setAttribute('class', 'ti-p ' + si); if (si === 's') { T.A = null; T.fx = T.f; T.gx = T.g; } }
   const wz = T.vt ? Math.min(1, (T.z - T.vt) / 0.15) : 1, br = 0.45 + 0.55 * wz, x = iX(T.X, T.Y), y = iY(T.X, T.Y, T.Z); spTr(E.p, 'translate(' + n(x) + ' ' + n(y) + ')');
   // Vor einer Klappe ist nur zu sehen, was schon im Zimmer ist
-  const tor = T.m === 'tor' && s.tor, cl = tor ? 'M' + gn(tor.k ? iX(0, tor.p) : iX(tor.p, 0)) + '-900H' + (tor.k ? 1800 : -1000) + 'V1400H' + gn(tor.k ? iX(0, tor.p) : iX(tor.p, 0)) + 'Z' : ''; if (T.cl !== cl || T.clE !== E) { T.cl = cl; T.clE = E; if (cl) { E.c.setAttribute('d', cl); T.el.setAttribute('clip-path', 'url(#ti-c' + T.k + ')'); } else T.el.removeAttribute('clip-path'); }
+  const tor = T.m === 'tor' && s.tor.k < 2 && s.tor, cl = tor ? 'M' + gn(tor.k ? iX(0, tor.p) : iX(tor.p, 0)) + '-900H' + (tor.k ? 1800 : -1000) + 'V1400H' + gn(tor.k ? iX(0, tor.p) : iX(tor.p, 0)) + 'Z' : ''; if (T.cl !== cl || T.clE !== E) { T.cl = cl; T.clE = E; if (cl) { E.c.setAttribute('d', cl); T.el.setAttribute('clip-path', 'url(#ti-c' + T.k + ')'); } else T.el.removeAttribute('clip-path'); }
   const sprung = T.m === 'spr', bz = sprung ? (T.sp < 0.5 ? s.p0[2] : s.p1[2]) : 0; spTr(E.h, 'translate(0 ' + n(sprung ? IC * (T.Z - bz) : 0) + ') scale(' + n((T.Z > 1 && !sprung ? 0.86 : 1) * (sprung ? 1 - 0.4 * S0(Math.PI * Math.max(0, T.sp)) : 1) * (si === 'l' && hund ? 1.12 : 1)) + ')');
   if (si === 's') {
     T.fx += Math.max(-dt * 12, Math.min(dt * 12, T.f - T.fx)); T.gx += (T.g - T.gx) * weich(15); const f = Math.abs(T.fx) < 0.3 ? 0.3 * (Math.sign(T.fx) || 1) : T.fx, w = 1 - (hund ? 0.15 : 0.03) * Math.abs(T.gx), v = T.v * 0.75 / S; spTr(E.s, m3([f * w * S * br, T.gx * IB / IA * w * S * br * Math.abs(f), 0, S, 0, 0])); T.s += v * dt;

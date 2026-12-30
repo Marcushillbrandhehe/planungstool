@@ -16,7 +16,7 @@ function inWand(r, k, W) {
   return s + gR(x0, -11, len, 11, k ? '#ece5d8' : '#faf6ee') + gR(x0, -11, len, 1.6, '#fff') + gR(x0, -17, len, 6, 'url(#hg-id)', gO(0.35)) + gR(x0, -1.6, len, 1.6, '#8d7a64', gO(0.6));
 }
 function inTor(r, k) {
-  const n = inNb(r)[k ? 0 : 1]; if (!k && !n) return ''; // rechts nur, wenn dort noch ein Zimmer kommt
+  if (!inDk(r).includes(k)) return ''; const n = k ? null : inNb(r)[1]; // rechts nur, wenn dort noch ein Zimmer kommt, links nur die Haustür
   const front = k && !n, w = INDO.w, h = inDh(r), c = front ? hsTf() : '#f2ecdf', x = (k ? -INDO.p[1] : INDO.p[0]) - w / 2, sg = k ? -1 : 1, [dx, dy] = iVor(k, -5), fr = front ? '#efe8da' : '#fbf8f1';
   const pan = (a, b, p, e) => gR(x + dx + a, -h + dy + b, p, e, 'none', ' rx="2" stroke="' + shade(c, 0.76) + '" stroke-width="1.6"') + gR(x + dx + a + 3, -h + dy + b + 3, p - 6, e - 6, '#fff', gO(front ? 0.08 : 0.4));
   let s = gR(x - 9, -h - 9, w + 18, h + 9, fr, ' stroke="#cfc6b4" stroke-width="1"') + '<clipPath id="hg-id' + k + '"><path d="M' + x + ' ' + -h + 'h' + w + 'V0h' + -w + 'Z"/></clipPath><g clip-path="url(#hg-id' + k + ')">' + gR(x, -h, w, h, shade(fr, 0.8)) + gR(x + dx, -h + dy, w, h + 9, c) + gR(x + dx, -h + dy, w, h + 9, 'url(#hg-iv)', gO(0.5));
@@ -26,24 +26,25 @@ function inTor(r, k) {
 }
 // Licht, das durch die Fenster auf den Boden fällt, sh wie schräg es kommt
 const inSun = (r, sh) => r.w.map(w => { const a = w.p - w.w / 2 + 6, m = w.w - 12, pt = (u, v) => (w.k ? gn(v) + ' ' + gn(u + v * sh) : gn(u + v * sh) + ' ' + gn(v)), pane = (u0, u1, v0, v1) => 'M' + pt(u0, v0) + 'L' + pt(u1, v0) + 'L' + pt(u1, v1) + 'L' + pt(u0, v1) + 'Z'; return [[0, 0.48], [0.52, 1]].map(p => pane(a + m * p[0], a + m * p[1], 44, 104) + pane(a + m * p[0], a + m * p[1], 110, 158)).join(''); }).join('');
-function inShell(r, q, nb) { // nb: als blasses Nachbarzimmer, ohne Umgebung und Schatten
+function inShell(r, q, nb) { // nb: als blasses Nachbarzimmer, ohne Umgebung und Schatten, 2: vorn, dann fehlt die rechte Wand zu uns
   const W = inOf(INWALL, S.hm.w[r.id] || r.wall), F = inOf(INFLOOR, S.hm.f[r.id] || r.floor), D = 12, h = r.h || INZ, L = INL, T = INT, cap = '#fdf9f0', e0 = '#e9e1d1', e1 = '#d3c9b6';
   let s = '<defs>' + inPat(W, 'hg-iwp') + '</defs>' + (nb ? '' : inUm(r, q) + inNachbarn(r, q));
   // Schatten und Bodenplatte
-  if (!r.up && !nb) s += gP(iPo([-D, T, -D], [L, T, -D], [L, -D, -D], [L + 46, 10, -D], [L + 34, T + 30, -D], [20, T + 34, -D]), '#1d1420', gO(0.13));
+  if (!r.up && !nb) s += gP(inNbNah(r)[0] ? iPo([L, T + D, -D], [L, -D, -D], [L + 46, 10, -D], [L + 46, T + D, -D]) : iPo([-D, T, -D], [L, T, -D], [L, -D, -D], [L + 46, 10, -D], [L + 34, T + 30, -D], [20, T + 34, -D]), '#1d1420', gO(0.13));
   s += gP(iPo([-D, T, 0], [L, T, 0], [L, T, -D], [-D, T, -D]), '#d8c9ae') + gP(iPo([L, T, 0], [L, -D, 0], [L, -D, -D], [L, T, -D]), '#bba98b') + gL('M' + iP(-D, T, -4) + 'L' + iP(L, T, -4) + 'L' + iP(L, -D, -4), '#1d1420', 0.8, gO(0.14));
   // Boden
   s += iMx(INTF, inFloor(F, 'hg-ifp') + gR(0, 0, L, 60, 'url(#hg-iu)', gO(0.62)) + gR(0, 0, 70, T, 'url(#hg-ir)', gO(0.9)) + gP('M0 ' + T + 'H' + L + 'V0', 'none', ' stroke="#fff" stroke-width="2.4"' + gO(0.35)));
   // Wände, darüber ihre Dicke
-  s += [1, 0].map(k => iMx(INTW[k], inWand(r, k, W) + inTor(r, k))).join('');
-  const en = '#efe8da'; s += gP(iPo([-D, T, inHt(r, 1, T)], [0, T, inHt(r, 1, T)], [0, T, 0], [-D, T, 0]), en) + gP(iPo([L, 0, h], [L, -D, h], [L, -D, 0], [L, 0, 0]), shade(en, 0.86));
+  s += (nb === 2 ? [1] : [1, 0]).map(k => iMx(INTW[k], inWand(r, k, W) + inTor(r, k))).join('');
+  const en = '#efe8da'; s += gP(iPo([-D, T, inHt(r, 1, T)], [0, T, inHt(r, 1, T)], [0, T, 0], [-D, T, 0]), en) + (nb === 2 ? '' : gP(iPo([L, 0, h], [L, -D, h], [L, -D, 0], [L, 0, 0]), shade(en, 0.86)));
   s += r.g ? gP(iPo([0, 0, h], [-D, -D, h], [-D, T / 2, r.g], [0, T / 2, r.g]), e0) + gP(iPo([0, T, h], [-D, T, h], [-D, T / 2, r.g], [0, T / 2, r.g]), cap) : gP(iPo([0, 0, h], [-D, -D, h], [-D, T, h], [0, T, h]), cap);
-  s += gP(iPo([0, 0, h], [-D, -D, h], [L, -D, h], [L, 0, h]), cap) + gL('M' + iP(0, T, inHt(r, 1, T)) + (r.g ? 'L' + iP(0, T / 2, r.g) : '') + 'L' + iP(0, 0, h) + 'L' + iP(L, 0, h), e1, 1);
+  s += (nb === 2 ? '' : gP(iPo([0, 0, h], [-D, -D, h], [L, -D, h], [L, 0, h]), cap)) + gL('M' + iP(0, T, inHt(r, 1, T)) + (r.g ? 'L' + iP(0, T / 2, r.g) : '') + 'L' + iP(0, 0, h) + (nb === 2 ? '' : 'L' + iP(L, 0, h)), e1, 1);
   if (r.zi) { // Zinnen auf dem Turm
     const z = 17, b = (X0, X1, Y0, Y1) => gP(iPo([X0, Y1, h], [X1, Y1, h], [X1, Y1, h + z], [X0, Y1, h + z]), e0) + gP(iPo([X1, Y1, h], [X1, Y0, h], [X1, Y0, h + z], [X1, Y1, h + z]), e1) + gP(iPo([X0, Y0, h + z], [X1, Y0, h + z], [X1, Y1, h + z], [X0, Y1, h + z]), cap); let m = b(-D, 26, -D, 0) + b(-D, 0, 0, 26);
-    for (let i = 1; i < 9; i++) { const p = 26 + i * 57 - 26; if (p + 30 <= L) m += b(p, p + 30, -D, 0); } for (let i = 1; i < 8; i++) { const p = i * 58; if (p + 30 <= T) m += b(-D, 0, p, p + 30); } s += m;
+    if (nb !== 2) for (let i = 1; i < 9; i++) { const p = 26 + i * 57 - 26; if (p + 30 <= L) m += b(p, p + 30, -D, 0); }
+    for (let i = 1; i < 8; i++) { const p = i * 58; if (p + 30 <= T) m += b(-D, 0, p, p + 30); } s += m;
   }
-  s += r.w.map((w, i) => iMx(INTW[w.k], inWin(w, i, q))).join('');
+  s += r.w.map((w, i) => (nb === 2 && !w.k ? '' : iMx(INTW[w.k], inWin(w, i, q)))).join('');
   // Sonne am Boden vor den Fenstern
   if (owns('win') && (q.k === 'day' || q.k === 'eve')) s += iMx(INTF, gP(inSun(r, q.k === 'eve' ? 0.6 : 0.24), q.k === 'eve' ? '#ffcf8a' : '#fff6d6', gO(q.win ? 0.2 : 0.32)));
   return s;

@@ -11,12 +11,12 @@ function inVw(k = inK()) {
 }
 // Wie weit die Kamera darf: die Ausgangslage und dazu die Nachbarzimmer mit etwas Rand. own: nur das eigene Zimmer
 function inGrenz(V, own) {
-  const u1 = Math.min(V.W0 / INS.w, V.H0 / INS.h); let a = 400 - V.W0 / 2 / u1, z = 400 + V.W0 / 2 / u1, t = 460 - V.H0 / u1;
-  if (!own) inNb(inNow()).forEach((n, i) => {
-    if (!n) return; const [X, Y] = inNbAt(i ? 0 : 1), D = INWD, h = n.h || INZ; t = Math.min(t, iY(X - D, Y - D, h) - 45, n.g ? iY(X - D, Y + INT / 2, n.g) - 45 : 0);
-    if (i) z = Math.max(z, iX(X + INL, Y - D) + 40); else a = Math.min(a, iX(X - D, Y + INT) - 40);
+  const u1 = Math.min(V.W0 / INS.w, V.H0 / INS.h); let a = 400 - V.W0 / 2 / u1, z = 400 + V.W0 / 2 / u1, t = 460 - V.H0 / u1, b = 460;
+  if (!own) inNbNah(inNow()).forEach((n, i) => {
+    if (!n) return; const [X, Y] = inNbAt(i ? 0 : 2), D = INWD, h = n.h || INZ; t = Math.min(t, iY(X - D, Y - D, h) - 45, n.g ? iY(X - D, Y + INT / 2, n.g) - 45 : 0);
+    if (i) z = Math.max(z, iX(X + INL, Y - D) + 40); else { a = Math.min(a, iX(X - D, Y + INT) - 40); b = iY(X + INL, Y + INT, -D) + 40; }
   });
-  return {x: [V.W0 - V.W / 2 - (z - 400) * V.u, (400 - a) * V.u - V.W / 2], y: [V.H0 - V.H, (460 - t) * V.u - V.H]};
+  return {x: [V.W0 - V.W / 2 - (z - 400) * V.u, (400 - a) * V.u - V.W / 2], y: [V.H0 - V.H + (460 - b) * V.u, (460 - t) * V.u - V.H]};
 }
 const inZw = (v, g) => Math.max(g[0], Math.min(g[1], v));
 function inStell() { const m = document.querySelector('.inn:not(.stc) .gsroom'); if (!m) return; m.style.setProperty('--ik', inK()); m.style.transform = inKt[0] || inKt[1] ? 'translate(' + inKt[0].toFixed(1) + 'px,' + inKt[1].toFixed(1) + 'px)' : ''; }
