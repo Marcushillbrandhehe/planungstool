@@ -34,7 +34,7 @@
 .in-st{position:absolute;left:calc(50cqw + (var(--x) - 400)*var(--u));top:calc(100cqh - (460 - var(--y))*var(--u));width:calc(11*var(--g)*var(--u));height:calc(11*var(--g)*var(--u));margin:calc(-6*var(--u)) 0 0 calc(-5*var(--u));border-radius:50%;background:rgba(255,255,255,.75);filter:blur(calc(2.4*var(--u)));opacity:0;animation:inst 3.3s ease-out infinite}
 @keyframes inst{0%{opacity:0;transform:none}22%{opacity:.62}100%{opacity:0;transform:translate(calc(5*var(--u)),calc(-30*var(--g)*var(--u))) scale(1.9)}}
 /* Fläche für Klicks: Welches Stück gemeint ist, entscheidet die Zeichnung darunter */
-.inbg{position:absolute;inset:0;z-index:1;touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
+.inbg{position:absolute;inset:-150%;z-index:1;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
 .inbg.hit{cursor:grab}
 .inbg.door{cursor:pointer}
 .dragging .inbg{cursor:grabbing}
@@ -142,6 +142,10 @@
 .inn.iz .gspan{overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
 .inn.iz .gspan::-webkit-scrollbar{display:none}
 .inn.iz .gsroom{position:relative;inset:auto;width:190%;height:190%}
+/* Kamera im Zimmer (camera.js): --ik vergrößert, transform verschiebt. Das Bild reicht über seinen Rand hinaus */
+.inn:not(.stc) .gspan{overflow:clip}
+.inn:not(.stc) .gsroom{position:absolute;inset:0 auto auto 0;width:calc(100%*var(--ik,1));height:calc(100%*var(--ik,1));min-width:0;aspect-ratio:auto;overflow:visible;transform-origin:0 0}
+.inn:not(.stc) .inw > .gs-l{overflow:visible}
 .fs .inrooms{position:absolute;z-index:3;left:12px;top:12px;max-width:calc(100% - 168px);padding:0;background:none;pointer-events:none}
 .fs .inrooms > *{pointer-events:auto}
 .fs .inout,.fs .inrl{box-shadow:0 1px 3px rgba(20,26,46,.22)}

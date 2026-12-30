@@ -1,14 +1,9 @@
-// Maße des Bildes in der Bühne: u Bildpunkte je Einheit, X Y Lage eines Punkts. Mit der Lupe ist das Bild größer als die Bühne
-function inVw() {
-  const p = document.getElementById('gspan'), m = p && p.firstElementChild; if (!m) return null; const W = m.offsetWidth, H = m.offsetHeight, u = Math.min(W / INS.w, H / INS.h);
-  return {p, u, W, H, X: v => W / 2 + (v - 400) * u - p.scrollLeft, Y: v => H - (460 - v) * u - p.scrollTop};
-}
 // Karte in eine freie Ecke oder neben das Stück setzen, ohne es zu verdecken. Auf schmalen Bildschirmen steht sie als Leiste unter dem Bild
 function inFit() {
   const st = document.getElementById('gsstage'), b = document.getElementById('gsbuy'); inPanTo(); const V = inVw(); if (!st || !b || !V || !inQ) return;
   const o = inFocus(), g = o && inBox(o), r = g && [V.X(g[0]), V.Y(g[1]), V.X(g[2]), V.Y(g[3])], W = st.clientWidth, H = st.clientHeight; b.style.left = b.style.top = ''; b.classList.toggle('up', !!r && (r[1] + r[3]) / 2 > H * 0.55); b.classList.toggle('rgt', !!r && (r[0] + r[2]) / 2 < V.p.clientWidth / 2);
   if (getComputedStyle(b).position !== 'absolute') return;
-  const sl=V.p.scrollLeft, sy=V.p.scrollTop;
+  const sl=-inKt[0], sy=-inKt[1];
   const w = b.offsetWidth, h = b.offsetHeight, m = 12, top = Math.min(62, H - h - m), cx = r ? (r[0] + r[2]) / 2 : W, cy = r ? (r[1] + r[3]) / 2 : H, on = (x, y) => { const p = iFl(400 + (x + sl - V.W / 2) / V.u, 460 - (V.H - y - sy) / V.u), t = Math.max(0, -Math.min(p[0], p[1])); return p[0] + t < INL && p[1] + t < INT && t * IQ < INZ; }; let best = {c: 1 / 0, l: W - w - m, t: H - h - m}; // on: gehört der Punkt zum Zimmer?
   const xs = [m, W - w - m].concat(r ? [r[2] + 14, r[0] - w - 14] : []).map(x => Math.max(m, Math.min(W - w - m, x)));
   for (const l of xs) for (let t = top; t <= H - h - m; t += 10) {
@@ -16,24 +11,6 @@ function inFit() {
     const c = ov * 3 + n * 26 + Math.hypot(l + w / 2 - cx, t + h / 2 - cy) * 0.5; if (c < best.c) best = {c, l, t};
   }
   b.style.left = best.l.toFixed(0) + 'px'; b.style.top = best.t.toFixed(0) + 'px';
-}
-// Mit der Lupe schaut man sich im Zimmer um, bei einer Auswahl fährt es dorthin
-const inPan = () => { const p = inNow() && ui.iz && document.getElementById('gspan'); return p && (p.scrollWidth > p.clientWidth + 1 || p.scrollHeight > p.clientHeight + 1) ? p : null; };
-function inPanTo() {
-  const ch = document.querySelector('.inrl [aria-pressed=true]'); if (ch) { const l = ch.parentNode; if (ch.offsetLeft < l.scrollLeft || ch.offsetLeft + ch.offsetWidth > l.scrollLeft + l.clientWidth) l.scrollLeft = ch.offsetLeft - (l.clientWidth - ch.offsetWidth) / 2; }
-  const p = inPan(); if (!p) return; const o = inFocus(), n = ui.inx == null; p.onscroll = null;
-  p.scrollLeft = n ? (p.scrollWidth - p.clientWidth) / 2 : ui.inx[0] * p.scrollWidth; p.scrollTop = n ? (p.scrollHeight - p.clientHeight) * 0.6 : ui.inx[1] * p.scrollHeight; p.onscroll = () => { ui.inx = [p.scrollLeft / p.scrollWidth, p.scrollTop / p.scrollHeight]; };
-  if (!o) return; const V = inVw(), b = inBox(o), f = (a, z, len) => (z - a > len ? (a + z - len) / 2 : a < 0 ? a : z > len ? z - len : 0), dx = f(V.X(b[0]) - 24, V.X(b[2]) + 24, p.clientWidth), dy = f(V.Y(b[1]) - 20, V.Y(b[3]) + 20, p.clientHeight);
-  if (Math.abs(dx) > 1 || Math.abs(dy) > 1) p.scrollBy({left: dx, top: dy, behavior: n ? 'auto' : rm()});
-}
-function inZoom() {
-  const card=g$('gscard'),pan=g$('gspan'),btn=card?.querySelector('[data-act=inzoom]');
-  if(!inNow()||!btn||!pan)return;
-  ui.iz=!ui.iz;ui.inx=null;
-  card.classList.toggle('iz',ui.iz);
-  if(!ui.iz){pan.onscroll=null;pan.scrollTo(0,0);}
-  btn.outerHTML=inZoomBtn();
-  inFit();inFoc('[data-act=inzoom]');
 }
 // Stück und Karte in den sichtbaren Bereich holen. Am Handy bleibt das Bild beim Aussuchen ohnehin stehen
 function inSee() {
@@ -86,7 +63,7 @@ function vInnen() {
     '<div class="gsgrid"><div class="gstiles">' + its.map(inKach).join('') + '</div>' + (tab === 'wand' ? '<div class="paints">' + inSwatch('w') + inSwatch('f') + '</div>' : '') + '</div><p class="phint">' + hint + '</p></div>' + inThDefs() + '</section>';
   return {top: '<div class="gsprog"><h2 id="inh" tabindex="-1">' + inDein(r) + '</h2><div class="pbar" role="progressbar" aria-label="Wie gemütlich ist es?" aria-valuemin="0" aria-valuemax="16" aria-valuenow="' + Math.min(16, z.n) + '"><i style="width:' + Math.min(100, Math.round(z.n / 16 * 100)) + '%"></i></div><p class="prow">' + z.t + (z.nx ? '. Noch ' + (z.nx[0] - z.n) + ' bis „' + z.nx[1] + '“' : '') + '</p></div>', card};
 }
-// --- Zeigen und Ziehen: Die Maus nimmt jedes Stück, der Finger nur das ausgewählte. So bleibt Wischen ein Wischen
+// --- Zeigen und Ziehen: Die Maus nimmt jedes Stück, der Finger nur das ausgewählte. Sonst verschiebt beides das Bild (camera.js)
 let ind = null;
 const inTch = e => (e.pointerType ? e.pointerType === 'touch' : matchMedia('(pointer: coarse)').matches);
 const inRotd = () => { const c = document.getElementById('gscard'), m = c && /^matrix\(([^,]+),([^,]+)/.exec(getComputedStyle(c).transform); return !!m && Math.abs(+m[2]) > 0.5; }; // Vollbild am Handy, um 90 Grad gedreht
@@ -110,11 +87,11 @@ function inHov(e) { // Name und Zeiger unter der Maus, auch an den Türen
   const g = document.querySelector('.gsw:not(.gsold) .inbg'); if (g) { g.classList.toggle('hit', i >= 0); g.classList.toggle('door', k >= 0); }
 }
 function inDown(e) {
-  if (ind) inStop();
+  if (ind) inStop(); cancelAnimationFrame(inRo); if (inNow()) dragEnd = false; // nach dem Ziehen mit dem Finger folgt kein Klick, den es zu verschlucken gilt
   if (!inNow() || e.button || !(e.target instanceof Element) || !document.getElementById('ov').hidden) return;
-  const b = e.target.closest('.inbg,.inp.sel'), tch = e.pointerType === 'touch'; if (!b || (tch && !b.classList.contains('sel'))) return;
-  const i = tch ? +b.dataset.i : inAt(e.clientX, e.clientY), o = i >= 0 && inQ.L.find(k => k.i === i && !k.gh), G = inG(), p = inPan(), at = {id: e.pointerId, tch, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, on: false}; if (!G) return;
-  if (!o) { if (p && !tch) ind = Object.assign(at, {pan: p, sl: p.scrollLeft, st: p.scrollTop}); return; } // mit der Lupe: am leeren Boden ziehen verschiebt das Bild
+  const b = e.target.closest('.inbg,.inp.sel'), tch = e.pointerType === 'touch'; if (!b) return;
+  const i = tch ? (b.classList.contains('sel') ? +b.dataset.i : -1) : inAt(e.clientX, e.clientY), o = i >= 0 && inQ.L.find(k => k.i === i && !k.gh), G = inG(), at = {id: e.pointerId, tch, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, on: false}; if (!G) return;
+  if (!o) { ind = Object.assign(at, {pan: true, kx: inKt[0], ky: inKt[1], h: []}); return; }
   const a = G.at(e.clientX, e.clientY); ind = Object.assign(at, {i, o, r: o.r, dx: inSx(o) - a[0], dy: inSy(o) - a[1], up: 0, v: o, kn: []});
 }
 function inMv(e) {
@@ -128,16 +105,16 @@ function inMv(e) {
       d.L = inQ.L.map(o => o.i).join(); inNeu(d.o); inLoop();
     }
   }
-  if (d.pan) { const x = d.sx - d.cx, y = d.sy - d.cy, rot = inRotd(); d.pan.scrollLeft = d.sl + (rot ? y : x); d.pan.scrollTop = d.st - (rot ? x : -y); return; }
+  if (d.pan) { inZieh(d); return; }
   d.moved=true;
 }
 // Am Rand fährt das vergrößerte Zimmer mit, kleine Stücke heben sich über den Finger
 function inLoop() {
-  const d = ind; if (!d || !d.on) return; const p = inPan(); let mv = false;
+  const d = ind; if (!d || !d.on) return; const p = ui.iz && document.getElementById('gspan'); let mv = false;
   if (d.tch && d.o.it.t === 's' && d.up < 34) { d.up = Math.min(34, d.up + 6); mv = true; }
   if (p) {
-    const r = p.getBoundingClientRect(), rot = inRotd(), x = rot ? d.cy - r.top : d.cx - r.left, y = rot ? r.right - d.cx : d.cy - r.top, W = p.clientWidth, H = p.clientHeight, f = (v, n) => (v < 38 ? v - 38 : v > n - 38 ? v - n + 38 : 0), a = [p.scrollLeft, p.scrollTop];
-    p.scrollLeft += Math.max(-9, Math.min(9, f(x, W) / 5)); p.scrollTop += Math.max(-9, Math.min(9, f(y, H) / 5)); if (p.scrollLeft !== a[0] || p.scrollTop !== a[1]) mv = true;
+    const r = p.getBoundingClientRect(), rot = inRotd(), x = rot ? d.cy - r.top : d.cx - r.left, y = rot ? r.right - d.cx : d.cy - r.top, W = p.clientWidth, H = p.clientHeight, f = (v, n) => (v < 38 ? v - 38 : v > n - 38 ? v - n + 38 : 0);
+    const sx = Math.max(-9, Math.min(9, f(x, W) / 5)), sy = Math.max(-9, Math.min(9, f(y, H) / 5)); if ((sx || sy) && inSchieb(inKt[0] - sx, inKt[1] - sy, true)) mv = true;
   }
   if (mv||d.moved){d.moved=false;inFollow();}
   d.raf = requestAnimationFrame(inLoop);
@@ -191,7 +168,7 @@ function inDrop(e) {
   if (!ind || e.pointerId !== ind.id) return;
   // Auch eine schnelle letzte Bewegung vor dem nächsten Bild übernehmen.
   if(ind.moved)inFollow();
-  const d = inStop(); if (!d || d.pan) return; const l = inPl(inQ.r.id), t = l[d.i]; if (!d.n || !t || t[0] !== d.o.it.id) { render(); return; }
+  const d = inStop(); if (d && d.pan) inSchwung(d); if (!d || d.pan) return; const l = inPl(inQ.r.id), t = l[d.i]; if (!d.n || !t || t[0] !== d.o.it.id) { render(); return; }
   if (d.k.length) inMit(d.k, l, d.o, d.v); t.splice(0, 7, ...d.n); inSettle(inQ.r);
   ui.ip = d.i; ui.inew = d.fall > 2 ? {i: d.i, f: -d.fall} : null; save(); render(); inFoc('.inp[data-i="' + d.i + '"]');
 }
