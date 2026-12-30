@@ -13,7 +13,7 @@
 .gs-kf{visibility:hidden}
 .gs-kf.an{visibility:visible}
 .gs-kz{opacity:0;transition:opacity .6s}
-.gs-ka.ka-hi{--a:calc(50cqw - 170*var(--u));--b:calc(50cqw - 178*var(--u));--c:calc(100cqh - 147*var(--u));clip-path:polygon(0 0,var(--a) 0,var(--a) var(--c),var(--b) var(--c),var(--b) 100%,0 100%)}
+.gs-ka.ka-hi{--a:calc(50cqw - 262*var(--u));--b:calc(50cqw - 270*var(--u));--c:calc(100cqh - 147*var(--u));clip-path:polygon(0 0,var(--a) 0,var(--a) var(--c),var(--b) var(--c),var(--b) 100%,0 100%)}
 /* v45: Golden Retriever, Spielen zu zweit, hohe Hecke */
 .gs-hg{position:absolute;inset:0;pointer-events:none}
 .gs-hg.gs-neu .hu-p svg{transform-origin:50% 90%;animation:gspop .7s .5s cubic-bezier(.25,1.4,.45,1) both}

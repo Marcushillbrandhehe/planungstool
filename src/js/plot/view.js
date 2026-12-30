@@ -46,11 +46,11 @@ const hsSetz = (P, p, k) => { const o = p === 'stil' ? hsStil(k) : {[p]: k}; Obj
 const hsWahl = v => { const m = /^stil-([a-z]+)$/.exec(v), s = m && HSS.find(h => h[0] === m[1]); if (s) return {id: v, part: 'stil', c: s}; const r = hsRe.exec(v), c = r && hsOpt(r[1], r[2]); return c ? {id: v, part: r[1], c} : null; };
 const hsTf = () => { const k = hsOf(S.plot).dc; return k === 'gruen' ? GDOOR : hsOpt('dc', k)[3]; };
 // Teile auf dem Dach stehen beim Flachdach anders, deshalb rücken Plus und Rahmen mit
-const HSPIN = {solar: [372, 106], dormer: [479, 180], chim: [474, 98]}, HSBOX = {solar: [254, 97, 446, 122], dormer: [432, 148, 522, 221], roof: [220, 109, 537, 140], walls: [230, 122, 528, 326], win: [303, 158, 517, 294]};
+const HSPIN = {solar: [262, 106], dormer: [277, 180], chim: [368, 98]}, HSBOX = {solar: [180, 97, 354, 122], dormer: [230, 148, 320, 221], roof: [127, 109, 653, 140], walls: [138, 122, 645, 326], win: [239, 158, 567, 294]};
 const hsFl = () => hsOf(S.plot).rf === 'flach' && owns('roof');
-const hsBox = id => (id === 'stil' ? [211, 105, 547, 341] : (hsFl() && HSBOX[id]) || GBOX[id]);
+const hsBox = id => (id === 'stil' ? [117, 105, 664, 341] : (hsFl() && HSBOX[id]) || GBOX[id]);
 // Ein Sammelstück auf dem Dach rückt auf den First, den es dort wirklich gibt
-function hsSitz(e, rf, ch) { if (e.f !== 'roof' || !rf) return e; if (rf === 'flach') { e.y = 121; e.x = Math.max(e.x, 262); } else if (rf === 'walm' || rf === 'schopf') e.x = e.x > 478 ? (ch ? 434 : 478) : Math.max(284, e.x); return e; }
+function hsSitz(e, rf, ch) { if (e.f !== 'roof' || !rf) return e; if (rf === 'flach') { e.y = 121; e.x = Math.max(e.x, 212); } else if (rf === 'walm' || rf === 'schopf') e.x = Math.max(230, Math.min(556, e.x)); return e; }
 
 function paint(part, c) {
   const st = part === 'stil', info = st ? HSS.find(h => h[0] === c) : hsOpt(part, c); if (!info) return;
@@ -78,7 +78,7 @@ function hsKarte(sel, box, go) {
   return box(nm, '<p>' + t + '</p>', go('paint', 'data-part="' + p + '" data-c="' + k + '"', COIN, pr, short, nm + ' für ' + tsd(pr) + ' Taler kaufen'), short > 0 ? ' short' : '');
 }
 // Kleine Bilder: das eigene Haus mit genau dieser Auswahl. Jedes bringt nur die Verläufe mit, die es braucht
-const HSV = {stil: [203, 100, 352, 248], rf: [203, 100, 352, 248], wm: [288, 206, 146, 104], rt: [262, 104, 196, 124], fe: [298, 228, 104, 78], ds: [340, 226, 140, 106]}, hsTM = {};
+const HSV = {stil: [104, 90, 572, 264], rf: [104, 90, 572, 264], wm: [232, 206, 146, 104], rt: [200, 104, 196, 124], fe: [232, 228, 104, 78], ds: [340, 226, 140, 106]}, hsTM = {};
 const hsNah = p => p !== 'stil' && p !== 'rf';
 let hsTn = 0;
 function hsNur(d, s) {
@@ -214,14 +214,14 @@ function boSeen() {
 // Bewegung über dem Bild: Rauch, Wasser, Laub, Blüten, Schmetterlinge und Schnee
 function gsFx(q, t) {
   const at = (x, y) => '--x:' + x + ';--y:' + y, dl = (d, i, n) => 'animation-delay:-' + ((t + d * i / n) % d).toFixed(2) + 's;animation-duration:' + d + 's', own = q.own, W = q.win, day = q.k === 'day' || q.k === 'eve'; let s = '';
-  if (own('chim')) { const n = W ? 6 : 4, d = W ? 8 : 9; for (let i = 0; i < n; i++) s += '<i class="gs-sm" style="' + at(i % 2 ? 480 : 470, 60) + ';' + dl(d, i, n) + '"></i>'; }
+  if (own('chim')) { const n = W ? 6 : 4, d = W ? 8 : 9; for (let i = 0; i < n; i++) s += '<i class="gs-sm" style="' + at(i % 2 ? 374 : 364, 60) + ';' + dl(d, i, n) + '"></i>'; }
   if (own('pond') && !W) [[136, 389, 26], [196, 387, 20], [158, 404, 30], [224, 396, 16], [178, 396, 18]].forEach((p, i) => { s += '<i class="gs-gl" style="' + at(p[0], p[1]) + ';--w:' + p[2] + ';' + dl(4.6 + i * 0.7, i, 5) + '"></i>'; });
   if (day && own('win') && own('roof') && hsGie(q)) s += '<i class="gs-st" style="' + at(RUGI[0] - 3, RUGI[1] - 4) + ';' + dl(9, 1, 2) + '"></i>';
   if (own('pond') && W) [[138, 390], [186, 386], [214, 396], [160, 402]].forEach((p, i) => { s += '<i class="gs-st" style="' + at(p[0], p[1]) + ';' + dl(5 + i, i, 4) + '"></i>'; });
   if (own('fount') && !W) [[-17, 0], [-9, 1], [9, 2], [17, 3]].forEach(p => { s += '<i class="gs-dr' + (q.lit ? ' lit' : '') + '" style="' + at(60 + p[0], 366) + ';' + dl(1.5, p[1], 4) + '"></i>'; });
-  if (q.se === 'autumn') { const src = own('tree') ? [[96, 236], [138, 262], [168, 226], [116, 250], [76, 230], [152, 250]] : [[60, 120], [520, 90], [700, 140]]; src.forEach((p, i) => { s += '<i class="gs-lf" style="' + at(p[0], p[1]) + ';--c:' + ['#d9652a', '#eea23a', '#c8472a', '#f2be4a'][i % 4] + ';--h:' + (own('tree') ? 344 + i * 5 - p[1] : 300) + ';' + dl(7 + i % 3, i, src.length) + '"></i>'; }); }
-  if (q.se === 'spring' && own('tree')) [[90, 244], [130, 262], [170, 236], [112, 258], [150, 256]].forEach((p, i) => { s += '<i class="gs-lf pt" style="' + at(p[0], p[1]) + ';--c:#fbc6d6;--h:' + (346 + i * 6 - p[1]) + ';' + dl(8 + i % 3, i, 5) + '"></i>'; });
-  if (day && q.k === 'day' && (q.se === 'spring' || q.se === 'summer')) { const bf = [[own('flowers') ? 512 : 300, own('flowers') ? 340 : 390, '#f59e42', 19], [own('boxes') ? 340 : 640, own('boxes') ? 262 : 330, '#7aa7f0', 23]]; bf.forEach((p, i) => { s += '<i class="gs-bf" style="' + at(p[0], p[1]) + ';--c:' + p[2] + ';' + dl(p[3], i, 2) + '"><b></b><b></b></i>'; }); }
+  if (q.se === 'autumn') { const src = own('tree') ? [[50, 236], [92, 262], [122, 226], [70, 250], [30, 230], [106, 250]] : [[60, 120], [520, 90], [700, 140]]; src.forEach((p, i) => { s += '<i class="gs-lf" style="' + at(p[0], p[1]) + ';--c:' + ['#d9652a', '#eea23a', '#c8472a', '#f2be4a'][i % 4] + ';--h:' + (own('tree') ? 344 + i * 5 - p[1] : 300) + ';' + dl(7 + i % 3, i, src.length) + '"></i>'; }); }
+  if (q.se === 'spring' && own('tree')) [[44, 244], [84, 262], [124, 236], [66, 258], [104, 256]].forEach((p, i) => { s += '<i class="gs-lf pt" style="' + at(p[0], p[1]) + ';--c:#fbc6d6;--h:' + (346 + i * 6 - p[1]) + ';' + dl(8 + i % 3, i, 5) + '"></i>'; });
+  if (day && q.k === 'day' && (q.se === 'spring' || q.se === 'summer')) { const bf = [[own('flowers') ? 512 : 300, own('flowers') ? 340 : 390, '#f59e42', 19], [own('boxes') ? 274 : 640, own('boxes') ? 262 : 330, '#7aa7f0', 23]]; bf.forEach((p, i) => { s += '<i class="gs-bf" style="' + at(p[0], p[1]) + ';--c:' + p[2] + ';' + dl(p[3], i, 2) + '"><b></b><b></b></i>'; }); }
   if (q.k === 'day' && !W) s += '<svg class="gs-fl" viewBox="0 0 90 40" style="' + dl(64, 1, 3) + '">' + [[10, 22], [28, 12], [30, 30], [50, 6], [54, 24]].map((p, i) => '<path class="gs-wg" style="animation-delay:-' + (i * 0.27).toFixed(2) + 's" d="M' + (p[0] - 6) + ' ' + (p[1] - 3) + 'q4-2 6 3q2-5 6-3" fill="none" stroke="#51617a" stroke-width="1.6" stroke-linecap="round"/>').join('') + '</svg>';
   if (q.k === 'night') s += '<i class="gs-ss" style="' + dl(17, 0, 1) + '"></i>';
   if (W) s += [[1, 15], [2, 11], [3, 8]].map(p => '<i class="gs-sn s' + p[0] + '" style="' + dl(p[1], 0, 1) + '"></i>').join('');

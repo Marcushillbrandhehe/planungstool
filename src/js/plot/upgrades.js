@@ -7,6 +7,27 @@ const gArch = t => { const p = 66, b = 154, u = t * (2 * p + b); if (u < p) retu
 const GMH = [28, 247, 26.4];
 // Kopf, Körper und Flügel des Drachen, Mitte bei 0/0, Blick nach links
 const GDR = {x: 746, y: 84, s: 0.9};
+// Der runde Turm steht nur noch neben dem Haus, das man von oben baut
+const gsRundturm = q => {
+  const w = q.wall, W = q.win, r = q.roof, x = 562, arc = (y, h, f, k, ex) => gL('M' + (x - h) + ' ' + y + 'Q' + x + ' ' + gn(y + h * 0.36) + ' ' + (x + h) + ' ' + y, f, k, ex);
+  let s = gP('M538 334L470 322L420 330L470 344L540 346L590 340Z', 'url(#hg-shl)', gO(0.35)) + gShadow(566, 335, 44, 8, 1);
+  // Schaft, oben die breitere Turmstube
+  s += gP('M538 168H586V329Q562 339 538 329Z', 'url(#hg-tow)') + gP('M538 300H586V329Q562 339 538 329Z', '#aca395') + gP('M538 300H546V331.6Q541 330.4 538 329Z', '#7f766a', gO(0.75));
+  s += arc(300, 24, '#d3cbbd', 1.4) + arc(309, 24, '#8d8478', 0.9) + arc(319, 24, '#8d8478', 0.9) + gL('M549 303.4v8.6M561 304.6v9M574 303.4v8.8M555 313.6v8.8M568 313.6v8.8M543 311.6v8M580.6 311v8.2M549 323v8.4M562 324v9M575 322.8v8.2', '#8d8478', 0.9);
+  // Efeu
+  const iv = W ? ['#2f6f4a', '#4b8a63'] : q.se === 'autumn' ? ['#b0452a', '#dd7b34'] : q.se === 'spring' ? ['#4fa65b', '#86ce78'] : ['#2f8a4c', '#5fb56a'];
+  s += gP(gLeaves(580, 300, 7, 30, 40, 5, 4) + gLeaves(575, 326, 12, 8, 20, 6, 4) + gLeaves(583, 262, 4, 20, 14, 8, 3.6), iv[0]) + gP(gLeaves(581, 302, 6, 28, 18, 9, 3.4) + gLeaves(583.4, 258, 3, 16, 7, 11, 3), iv[1]);
+  const win = (cx, y, a, h) => gP('M' + gn(cx - a - 1.8) + ' ' + gn(y + h) + 'V' + y + 'a' + gn(a + 1.8) + ' ' + gn(a + 1.8) + ' 0 0 1 ' + gn(a * 2 + 3.6) + ' 0V' + gn(y + h) + 'Z', '#fffdf8') + gP('M' + gn(cx - a) + ' ' + gn(y + h - 1.4) + 'V' + y + 'a' + a + ' ' + a + ' 0 0 1 ' + a * 2 + ' 0V' + gn(y + h - 1.4) + 'Z', 'url(#hg-glass)') + gL('M' + cx + ' ' + gn(y - a) + 'V' + gn(y + h - 1.4) + 'M' + gn(cx - a) + ' ' + gn(y + h * 0.4) + 'h' + a * 2, '#fffdf8', 1.2) + gR(cx - a - 3, y + h, a * 2 + 6, 2.2, '#d9d1c2', ' rx=".8"');
+  s += win(557, 236, 5, 14) + win(566, 190, 4.4, 12);
+  s += gP('M538 168L533 160H591L586 168Q562 176 538 168Z', shade(w, 0.66)) + gP('M532 130H592V160Q562 170 532 160Z', 'url(#hg-tow2)') + arc(160, 30, '#fffdf8', 2.6) + arc(134, 30, '#1a1423', 5, gO(0.2));
+  s += win(544, 145, 4.4, 11.4) + win(562, 148.4, 5, 11.6) + win(580, 145, 4.4, 11.4);
+  // Kegeldach mit Ziegelreihen
+  s += gP('M527 132L562 80L597 132Q562 146 527 132Z', r) + gP('M527 132L562 80L551 138Q537 136.4 527 132Z', '#1a1020', gO(0.24)) + gP('M584 135.6L562 80L597 132Q591 134.4 584 135.6Z', '#fff', gO(0.12));
+  s += gL([[95, 10.2], [105, 17], [115, 23.8], [124, 29.8]].map(p => 'M' + gn(x - p[1]) + ' ' + p[0] + 'Q' + x + ' ' + gn(p[0] + p[1] * 0.4) + ' ' + gn(x + p[1]) + ' ' + p[0]).join(''), shade(r, 0.7), 1, gO(0.75)) + gL('M527 132Q562 146 597 132', shade(r, 0.62), 1.8);
+  s += gL('M562 81V66', '#6b7280', 1.5) + gC(562, 65, 1.8, '#f0c04c') + gP('M562.8 67C566.6 64.8 570 69 575 66.8V74C570 76.2 566.6 72 562.8 74.2Z', '#2f8a4a') + gP('M562.8 69.4C566.6 67.2 570 71.4 575 69.2V71.6C570 73.8 566.6 69.6 562.8 71.8Z', '#fff', gO(0.9));
+  if (W) s += gP('M562 79L577 101Q573 99.6 570 102.6Q566 99.6 562 103Q558 100 554 102.8Q551 100 547 101.4Z', '#fff') + gP('M533 126.6L529 132.4Q540 137.6 550 138.4Q548 132.6 543.6 133.4Q541 127.6 533 126.6ZM591 126.6L595.4 132.6Q586 136.8 576 138Q578 132.4 582 132.8Q584.6 127.6 591 126.6Z', '#fff') + gP(gCap(549, 565, 251.4, 2.6, 4) + gCap(559, 573, 203.4, 2.4, 5) + gCap(553.6, 570.4, 158.4, 2.4, 8), '#fff') + gP(gLeaves(580, 292, 6, 26, 9, 12, 3), '#fff', gO(0.8));
+  return s;
+};
 Object.assign(GPART, {
   // ---- am Himmel
   rainbow(q) {
@@ -76,24 +97,30 @@ Object.assign(GPART, {
     return s;
   },
   // ---- am Haus
-  tower(q) {
-    const w = q.wall, W = q.win, r = q.roof, x = 562, arc = (y, h, f, k, ex) => gL('M' + (x - h) + ' ' + y + 'Q' + x + ' ' + gn(y + h * 0.36) + ' ' + (x + h) + ' ' + y, f, k, ex);
-    let s = gP('M538 334L470 322L420 330L470 344L540 346L590 340Z', 'url(#hg-shl)', gO(0.35)) + gShadow(566, 335, 44, 8, 1);
-    // Schaft, oben die breitere Turmstube
-    s += gP('M538 168H586V329Q562 339 538 329Z', 'url(#hg-tow)') + gP('M538 300H586V329Q562 339 538 329Z', '#aca395') + gP('M538 300H546V331.6Q541 330.4 538 329Z', '#7f766a', gO(0.75));
-    s += arc(300, 24, '#d3cbbd', 1.4) + arc(309, 24, '#8d8478', 0.9) + arc(319, 24, '#8d8478', 0.9) + gL('M549 303.4v8.6M561 304.6v9M574 303.4v8.8M555 313.6v8.8M568 313.6v8.8M543 311.6v8M580.6 311v8.2M549 323v8.4M562 324v9M575 322.8v8.2', '#8d8478', 0.9);
-    // Efeu
-    const iv = W ? ['#2f6f4a', '#4b8a63'] : q.se === 'autumn' ? ['#b0452a', '#dd7b34'] : q.se === 'spring' ? ['#4fa65b', '#86ce78'] : ['#2f8a4c', '#5fb56a'];
-    s += gP(gLeaves(580, 300, 7, 30, 40, 5, 4) + gLeaves(575, 326, 12, 8, 20, 6, 4) + gLeaves(583, 262, 4, 20, 14, 8, 3.6), iv[0]) + gP(gLeaves(581, 302, 6, 28, 18, 9, 3.4) + gLeaves(583.4, 258, 3, 16, 7, 11, 3), iv[1]);
-    const win = (cx, y, a, h) => gP('M' + gn(cx - a - 1.8) + ' ' + gn(y + h) + 'V' + y + 'a' + gn(a + 1.8) + ' ' + gn(a + 1.8) + ' 0 0 1 ' + gn(a * 2 + 3.6) + ' 0V' + gn(y + h) + 'Z', '#fffdf8') + gP('M' + gn(cx - a) + ' ' + gn(y + h - 1.4) + 'V' + y + 'a' + a + ' ' + a + ' 0 0 1 ' + a * 2 + ' 0V' + gn(y + h - 1.4) + 'Z', 'url(#hg-glass)') + gL('M' + cx + ' ' + gn(y - a) + 'V' + gn(y + h - 1.4) + 'M' + gn(cx - a) + ' ' + gn(y + h * 0.4) + 'h' + a * 2, '#fffdf8', 1.2) + gR(cx - a - 3, y + h, a * 2 + 6, 2.2, '#d9d1c2', ' rx=".8"');
-    s += win(557, 236, 5, 14) + win(566, 190, 4.4, 12);
-    s += gP('M538 168L533 160H591L586 168Q562 176 538 168Z', shade(w, 0.66)) + gP('M532 130H592V160Q562 170 532 160Z', 'url(#hg-tow2)') + arc(160, 30, '#fffdf8', 2.6) + arc(134, 30, '#1a1423', 5, gO(0.2));
-    s += win(544, 145, 4.4, 11.4) + win(562, 148.4, 5, 11.6) + win(580, 145, 4.4, 11.4);
-    // Kegeldach mit Ziegelreihen
-    s += gP('M527 132L562 80L597 132Q562 146 527 132Z', r) + gP('M527 132L562 80L551 138Q537 136.4 527 132Z', '#1a1020', gO(0.24)) + gP('M584 135.6L562 80L597 132Q591 134.4 584 135.6Z', '#fff', gO(0.12));
-    s += gL([[95, 10.2], [105, 17], [115, 23.8], [124, 29.8]].map(p => 'M' + gn(x - p[1]) + ' ' + p[0] + 'Q' + x + ' ' + gn(p[0] + p[1] * 0.4) + ' ' + gn(x + p[1]) + ' ' + p[0]).join(''), shade(r, 0.7), 1, gO(0.75)) + gL('M527 132Q562 146 597 132', shade(r, 0.62), 1.8);
-    s += gL('M562 81V66', '#6b7280', 1.5) + gC(562, 65, 1.8, '#f0c04c') + gP('M562.8 67C566.6 64.8 570 69 575 66.8V74C570 76.2 566.6 72 562.8 74.2Z', '#2f8a4a') + gP('M562.8 69.4C566.6 67.2 570 71.4 575 69.2V71.6C570 73.8 566.6 69.6 562.8 71.8Z', '#fff', gO(0.9));
-    if (W) s += gP('M562 79L577 101Q573 99.6 570 102.6Q566 99.6 562 103Q558 100 554 102.8Q551 100 547 101.4Z', '#fff') + gP('M533 126.6L529 132.4Q540 137.6 550 138.4Q548 132.6 543.6 133.4Q541 127.6 533 126.6ZM591 126.6L595.4 132.6Q586 136.8 576 138Q578 132.4 582 132.8Q584.6 127.6 591 126.6Z', '#fff') + gP(gCap(549, 565, 251.4, 2.6, 4) + gCap(559, 573, 203.4, 2.4, 5) + gCap(553.6, 570.4, 158.4, 2.4, 8), '#fff') + gP(gLeaves(580, 292, 6, 26, 9, 12, 3), '#fff', gO(0.8));
+  // Turm (seit dem gemeinsamen Grundriss so breit wie das Turmzimmer): er steht über dem Schlafzimmer und wächst aus dem Dach. Mitte des Fensters ist 529.7, wie innen
+  tower(q, nur) {
+    const w = q.wall, W = q.win, r = q.rfc, dach = q.o('roof'), rf = q.rf, fl = dach && rf === 'flach', X0 = 441, X1 = 645, xm = 529.7, y0 = 104, yf = fl ? 184 : 172;
+    // linke Seite bis hinunter aufs Dach
+    const sei = [[X0, y0], ...(fl ? [[X0, 125], [399, 119]] : rf === 'mansard' && dach ? [[X0, 218], [427, 158], [399, 119.6]] : [[X0, 218], [399, 119]]), [399, 98]], wm = q.wm !== 'putz' && q.wm !== 'fachwerk';
+    let s = hsPl(sei, shade(w, 0.72)) + (wm ? hsPl(sei, 'url(#hg-wmS)', gO(0.7)) : '') + hsPl([[X0, y0], [X0, y0 + 12], [399, 109], [399, 98]], '#1a1423', gO(0.2));
+    if (nur) s = '';
+    s += gR(X0, y0, X1 - X0, 220 - y0, 'url(#hg-wallF)') + (wm ? gR(X0, y0, X1 - X0, 220 - y0, 'url(#hg-wm)') : '') + gR(X0, y0, X1 - X0, 22, 'url(#hg-eave)');
+    const hl = mix(w, '#ffffff', 0.55), hd = shade(w, 0.82);
+    if (q.wm === 'fachwerk') { const c = hsL(w) < 0.42 ? '#d8c39b' : '#5f4029', st = d => gL(d, c, 5.4, ' style="stroke-linecap:butt"'); s += st('M443.700 108V218M642.300 108V218M494 124V218M565 124V218M441 126H645M441 196H494M565 196H645') + gL('M449 192L488 130M637 192L571 130', c, 4.6, ' style="stroke-linecap:butt"') + gL('M438 110V214M401 104V120M439 128L406 123', shade(c, 0.8), 4, ' style="stroke-linecap:butt"'); }
+    else { let a = '', b = ''; for (let y = 112, i = 0; y < 212; y += 11.4, i++) { const l = i % 2 ? 9 : 14, d = 'h' + l + 'v9.4h-' + l + 'z'; a += 'M' + X0 + ' ' + gn(y) + d + 'M' + (X1 - l) + ' ' + gn(y) + d; b += 'M' + X0 + ' ' + gn(y + 9.4) + 'h' + l + 'M' + (X1 - l) + ' ' + gn(y + 9.4) + 'h' + l; } s += gP(a, hl) + gL(b, hd, 0.8, gO(0.7)); }
+    // Gesims, wo der Turm aus dem Haus kommt
+    s += gP('M' + (X0 - 5) + ' 216H' + (X1 + 19) + 'V224H' + (X0 - 5) + 'Z', hl) + gR(X0 - 5, 222, X1 - X0 + 24, 2.2, hd) + gR(X0, 224, X1 - X0, 3, '#1a1423', gO(0.14));
+    // Turmfenster: drei Bögen, der mittlere ist höher
+    const fe = (cx, a, h, o) => gP('M' + gn(cx - a - 2) + ' ' + gn(yf + 30) + 'V' + gn(yf - h) + 'a' + gn(a + 2) + ' ' + gn(a + 2) + ' 0 0 1 ' + gn(a * 2 + 4) + ' 0V' + gn(yf + 30) + 'Z', '#fffdf8', ' stroke="' + shade(w, 0.7) + '" stroke-width=".8"') + gP('M' + gn(cx - a) + ' ' + gn(yf + 28) + 'V' + gn(yf - h) + 'a' + a + ' ' + a + ' 0 0 1 ' + a * 2 + ' 0V' + gn(yf + 28) + 'Z', 'url(#hg-glass)') + gP('M' + gn(cx + a * 0.1) + ' ' + gn(yf - h - a * 0.9) + 'h' + gn(a * 0.6) + 'L' + gn(cx - a * 0.2) + ' ' + gn(yf + 28) + 'h' + gn(-a * 0.6) + 'z', '#fff', gO(0.26)) + gL('M' + cx + ' ' + gn(yf - h - a) + 'V' + gn(yf + 28) + 'M' + gn(cx - a) + ' ' + gn(yf - h + 1) + 'h' + a * 2 + 'M' + gn(cx - a) + ' ' + gn(yf + 13) + 'h' + a * 2, '#fffdf8', 1.7) + (o || '');
+    s += fe(xm, 11, 15) + fe(xm - 25, 8.4, 9) + fe(xm + 25, 8.4, 9) + gR(xm - 38, yf + 29.4, 76, 4.2, '#e3dccd', ' rx="1.4"') + gR(xm - 38, yf + 32.6, 76, 1.4, '#000', gO(0.14)) + (W ? gSnow(xm - 38, xm + 38, yf + 30, 4, 7) : '');
+    if (nur) return s;
+    // Zeltdach mit Kugel und Fahne
+    const L = [[427, 109], [384, 102.6], [521, 40]], F = [[427, 109], [659, 109], [521, 40]], reet = q.rt === 'reet';
+    s += hsPl(L, shade(r, 0.72)) + hsPl(L, 'url(#hg-tile)', gO(0.7)) + hsPl(L, '#1a1020', gO(0.24)) + hsPl(F, 'url(#hg-roof)') + hsPl(F, 'url(#hg-tile)') + hsPl([[427, 109], [470, 109], [521, 40]], 'url(#hg-roofS)', gO(0.4)) + hsPl([[659, 109], [618, 109], [521, 40]], '#fff', gO(0.08));
+    s += gL('M427 109L521 40', shade(r, 0.78), 4) + gL('M428 107L520 39.600', shade(r, 1.14), 1.2, gO(0.7)) + gL('M521 40L659 109', shade(r, 0.62), 2);
+    s += reet ? gR(424, 104.6, 238, 8.4, shade(r, 0.86), ' rx="4.2"') + gL('M385 102L426 108', shade(r, 0.66), 7.4) : gL('M384 104L426 110.4', '#aeb8c1', 4.6) + gR(424, 107.4, 238, 5.4, '#e9edf0', ' rx="2.6"') + gR(424, 110.8, 238, 2.2, '#aeb8c1', ' rx="1.1"');
+    s += gL('M521 41V17', '#6b7280', 1.7) + gC(521, 16.4, 2.2, '#f0c04c') + gC(521, 38, 3.2, '#f0c04c') + gP('M521.9 18.600C527 15.800 531.6 21.200 538 18.400V27.600C531.6 30.400 527 25 521.9 27.800Z', '#2f8a4a') + gP('M521.9 21.600C527 18.800 531.6 24.200 538 21.400V24.400C531.6 27.200 527 21.800 521.9 24.600Z', '#fff', gO(0.9));
+    if (W) s += gP('M521 37L590 72Q582 74 577 71Q569 80 560 75Q552 86 540 77Q531 88 521 79Q512 88 501 79Q492 85 484 76Q477 79 470 75Z', 'url(#hg-snow)') + gP('M521 37L470 75Q462 78 452 76Q446 80 438 78Z', '#eef4fa') + gP(gCap(425, 661, 108.6, 4.2, 23), '#fff') + gP([440, 452, 487, 498, 541, 575, 583, 622, 634, 649].map((x, k) => 'M' + x + ' 112h3l-1.500 ' + (6 + (k * 5) % 8) + 'z').join(''), '#dcecf8');
     return s;
   },
   dormer(q) {

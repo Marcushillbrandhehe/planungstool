@@ -1,7 +1,7 @@
 // Was ein Stück verdecken kann: Tiefe der Standlinie, dann Kästen mit Deckkraft
 const VPO = {
-  hedge: [341, [604, 272, 750, 340, 1]], tower: [340, [536, 130, 590, 339, 1]], fund: [342, [284, 312, 536, 341, 1]], walls: [342, [292, 212, 528, 341, 1], [230, 200, 292, 330, 0.95]],
-  tree: [346, [112, 262, 150, 345, 1]], treeh: [347, [77, 266, 94, 347, 0.45]], scope: [344, [546, 300, 588, 344, 0.3]], gnome: [348.5, [247, 298, 277, 348, 0.85]], cat: [354, [198, 296, 242, 354, 0.85]],
+  hedge: [341, [654, 272, 750, 340, 1]], tower: [342, [441, 104, 645, 222, 1]], fund: [342, [225, 312, 653, 341, 1]], walls: [342, [233, 212, 645, 341, 1], [138, 200, 233, 330, 0.95]],
+  tree: [346, [66, 262, 104, 345, 1]], treeh: [347, [31, 266, 48, 347, 0.45]], scope: [344, [608, 300, 650, 344, 0.3]], gnome: [348.5, [247, 298, 277, 348, 0.85]], cat: [354, [198, 296, 242, 354, 0.85]],
   fount: [406, [44, 330, 76, 388, 0.75], [28, 386, 92, 406, 0.95]], ducks: [391, [144, 372, 232, 392, 0.5]], bench: [401, [272, 350, 356, 388, 0.95], [276, 388, 356, 400, 0.12]], flowers: [388, [484, 348, 576, 390, 0.7]],
   lamp: [418, [450, 305, 474, 346, 0.8], [458, 346, 467, 418, 1]], vegBack: [bedPoint(0,406)[1], [...bedBounds(600,380,754,405),1], [...bedBounds(596,350,746,380),0.5]], veg: [406, [600, 380, 754, 405, 1], [596, 350, 746, 380, 0.5]], dog: [409, [730, 352, 786, 409, 1], [718, 372, 730, 406, 0.8]], dogs: [409, [698, 352, 774, 409, 1], [686, 366, 698, 406, 0.8]]
 };
@@ -10,11 +10,10 @@ function vpGr(x, s, own) {
   let a = [[318, 456]];
   const cut = (p, q) => { a = a.flatMap(i => [[i[0], Math.min(i[1], p)], [Math.max(i[0], q), i[1]]].filter(k => k[1] - k[0] > 0.01)); }, on = (l, r) => x > l && x < r, e = Math.min(x, 800 - x) - s * 0.28;
   cut(0, Math.min(454.5, 452 - e * 138 / 62));
-  if (own('fund') && on(222, 537)) cut(0, x < 284 ? 328.5 + (x - 222) * 14 / 62 : 343.5);
+  if (own('fund') && on(130, 654)) cut(0, x < 225 ? 328.5 + (x - 130) * 14 / 95 : 343.5);
   if (own('door') && on(370, 450)) cut(0, 344);
-  if (own('tower') && on(534, 592)) cut(0, 341);
-  if (own('hedge') && on(601, 753)) cut(0, 342);
-  if (own('tree') && on(108, 153)) cut(0, 347);
+  if (own('hedge') && on(653, 753)) cut(0, 342);
+  if (own('tree') && on(62, 107)) cut(0, 347);
   if (own('bench') && on(266, 361)) cut(389, 402);
   if (own('fount') && on(24, 96)) cut(387, 407.5);
   if (own('dog') && (own('dog2') ? on(676, 786) : on(716, 792))) cut(own('dog2') ? 346 : 352, 410);
@@ -32,7 +31,7 @@ function vpRest(r, x, y, own, vz) {
   let s = vpSz(r, 400); x = Math.max(s * 0.42, Math.min(800 - s * 0.42, +x || 0)); y = Math.max(20, Math.min(456, +y || 0));
   const F = VPF.filter(f => own(f.n) && !(f.no && own(f.no))), fl = f => {
     let k = Math.max(f.a, Math.min(f.b, x));
-    if (f.n === 'roof' && own('chim') && k > 434 && k < 506) k = k < 470 ? 434 : 506;
+    if (f.n === 'roof' && own('tower')) k = Math.min(k, own('chim') ? 326 : 366); else if (f.n === 'roof' && own('chim') && k > 326 && k < 402) k = k < 364 ? 326 : 402;
     return {x: k, y: f.y, z: f.z, w: f.w, f: f.n, s: vpSz(r, 314)};
   }, near = F.filter(f => y >= f.y - 8 && y <= f.y + f.dn && x >= f.a - 9 && x <= f.b + 9).sort((p, q) => Math.abs(y - p.y) - Math.abs(y - q.y))[0];
   if (near) return fl(near);

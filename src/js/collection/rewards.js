@@ -147,10 +147,10 @@ const VPMAX = 40, VPT = [0.78, 0.88, 0.97, 1.05, 1.14];
 function vpSz(r, z) { return 45 * VPT[vzTier(r)] * (0.82 + 0.3 * Math.max(0, Math.min(1, (z - 314) / 142))); }
 // Flächen: n dafür nötiges Teil, a bis b von links nach rechts, y Höhe, z Tiefe im Bild, dn so weit darunter rastet das Stück noch ein, w Name
 const VPF = [
-  {n: 'chim', a: 456, b: 486, y: 65, z: 343, dn: 14, w: 'auf dem Schornstein'}, {n: 'roof', a: 254, b: 508, y: 109, z: 343, dn: 44, w: 'auf dem Dach'},
-  {n: 'treeh', a: 62, b: 121, y: 263, z: 348, dn: 14, w: 'auf dem Baumhaus'}, {n: 'hedge', a: 612, b: 742, y: 274, z: 341.5, dn: 22, w: 'auf der Hecke'},
-  {n: 'boxes', a: 324, b: 360, y: 291, z: 343, dn: 14, w: 'im Blumenkasten'}, {n: 'boxes', a: 460, b: 496, y: 291, z: 343, dn: 14, w: 'im Blumenkasten'},
-  {n: 'win', no: 'boxes', a: 322, b: 362, y: 289.5, z: 343, dn: 14, w: 'auf der Fensterbank'}, {n: 'win', no: 'boxes', a: 458, b: 498, y: 289.5, z: 343, dn: 14, w: 'auf der Fensterbank'},
+  {n: 'chim', a: 350, b: 380, y: 65, z: 343, dn: 14, w: 'auf dem Schornstein'}, {n: 'roof', a: 180, b: 606, y: 109, z: 343, dn: 44, w: 'auf dem Dach'},
+  {n: 'treeh', a: 16, b: 75, y: 263, z: 348, dn: 14, w: 'auf dem Baumhaus'}, {n: 'hedge', a: 666, b: 742, y: 274, z: 341.5, dn: 22, w: 'auf der Hecke'},
+  {n: 'boxes', a: 258, b: 294, y: 291, z: 343, dn: 14, w: 'im Blumenkasten'}, {n: 'boxes', a: 512, b: 548, y: 291, z: 343, dn: 14, w: 'im Blumenkasten'},
+  {n: 'win', no: 'boxes', a: 256, b: 296, y: 289.5, z: 343, dn: 14, w: 'auf der Fensterbank'}, {n: 'win', no: 'boxes', a: 510, b: 550, y: 289.5, z: 343, dn: 14, w: 'auf der Fensterbank'},
   {n: 'door', a: 388, b: 432, y: 321.5, z: 343.2, dn: 4, w: 'vor der Haustür'}, {n: 'door', a: 377, b: 443, y: 331.5, z: 343.4, dn: 5, w: 'vor der Haustür'},
   {n: 'bench', a: 280, b: 348, y: 383, z: 401.5, dn: 6, w: 'auf der Gartenbank'}
 ];

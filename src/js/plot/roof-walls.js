@@ -59,22 +59,33 @@ function hsDeck(q, id, tr) {
   if (q.rt === 'gras') { const c = W ? ['#8c9a7a', '#a5b092', '#76856a'] : q.se === 'autumn' ? ['#93a04c', '#b7b05a', '#7c8a3e'] : ['#6ea653', '#8cc06a', '#548c43'], g = gRnd(9); let a = '', b = '', f = ''; for (let i = 0; i < 26; i++) { const x = gn(3 + g() * 40), y = gn(5 + g() * 31); a += 'M' + x + ' ' + y + 'q-1.6-3-2.6-4.4M' + x + ' ' + y + 'q.2-3 .4-5.4M' + x + ' ' + y + 'q1.6-2.600 2.800-3.900'; if (i % 2) b += gBlob(+x, +y - 1, 3.4, 2, 5, i); if (i % 6 === 0 && !W) f += gC(+x, +y - 5, 1.3, ['#ffffff', '#f6c94a', '#e98bb0'][i % 3]); } return hsPat(id, 46, 38, tr, gR(0, 0, 46, 38, c[0]) + gP(b, c[1], gO(0.75)) + gL(a, c[2], 1) + f); }
   return hsPat(id, 14, 22, tr, '<path d="M0 0v5a7 5.4 0 0 0 14 0v-5M-7 11v5a7 5.4 0 0 0 14 0v-5M7 11v5a7 5.4 0 0 0 14 0v-5" fill="none" stroke="' + shade(r, 0.7) + '" stroke-width="1.1" opacity=".62"/><path d="M1.6 5a5.6 4 0 0 0 10.8 0M8.6 16a5.6 4 0 0 0 10.8 0M-5.4 16a5.6 4 0 0 0 10.8 0" fill="none" stroke="' + mix(r, '#ffffff', 0.4) + '" stroke-width=".7" opacity=".4"/>');
 }
-const HSSEI = 'matrix(-.62 -.14 0 1 292 212)'; // Seitenwand: x von der Hausecke nach hinten, 0 bis 100, y ab Traufe nach unten
-const hsDefs = q => (q.hs ? hsWand(q, 'hg-wm', 'translate(292 212)') + hsWand(q, 'hg-wmS', HSSEI) + (q.rf === 'sattel' && q.rt === 'biber' ? '' : hsDeck(q, 'hg-tileB', 'matrix(1 0 .156 1 268 158)') + hsDeck(q, 'hg-tileU', 'matrix(1 0 .274 .6 247 112)') + hsDeck(q, 'hg-tileL', 'matrix(-.95 -.24 0 1 278 222)')) : '');
+const HSSEI = 'matrix(-.95 -.14 0 1 233 212)'; // Seitenwand: x von der Hausecke nach hinten, 0 bis 100, y ab Traufe nach unten
+const hsDefs = q => (q.hs ? hsWand(q, 'hg-wm', 'translate(233 212)') + hsWand(q, 'hg-wmS', 'matrix(-.75 -.1105 0 1 233 212)') + (q.rf === 'sattel' && q.rt === 'biber' ? '' : hsDeck(q, 'hg-tileB', 'matrix(1 0 .224 1 204.7 158)') + hsDeck(q, 'hg-tileU', 'matrix(1 0 .433 .6 171.5 112)') + hsDeck(q, 'hg-tileL', 'matrix(-.95 -.1574 0 1 219 222)')) : '');
 // Eckpunkte der Dachformen im Bild von vorn. f Vorderseite, l linke Walmfläche, g Giebelwand, s Untersicht, ri First
 const HSF = {
-  sattel: {g: [[292, 326], [292, 212], [261, 119], [230, 198], [230, 312]], sh: 'M292 212L261 119L230 198L230 210L261 134L292 226Z', ri: [247, 514]},
-  schopf: {g: [[292, 326], [292, 212], [275, 161], [247, 154.5], [230, 198], [230, 312]], sh: 'M292 212L275 161L247 154.5L230 198L230 210L247 168L275 175L292 226Z', f: [[278, 222], [258.8, 153.8], [277, 112], [484, 112], [525.8, 153.8], [545, 222]], l: [[258.8, 153.8], [233.3, 147.3], [277, 112]], s: [[233.3, 147.3], [211, 205], [230, 200], [247, 156.5], [275, 163], [292, 216], [282, 224], [258.8, 155]], ri: [277, 484]},
-  walm: {g: [[292, 326], [292, 212], [230, 198], [230, 312]], sh: 'M292 222L230 208V220L292 236Z', f: [[278, 222], [277, 112], [484, 112], [545, 222]], l: [[278, 222], [211, 205], [277, 112]], ri: [277, 484]},
-  mansard: {g: [[292, 326], [292, 212], [283, 160], [261, 119], [239, 150], [230, 198], [230, 312]], sh: 'M292 212L283 160L261 119L239 150L230 198L230 212L240 162L261 134L281 172L292 226Z', f: [[278, 222], [268, 158], [535, 158], [545, 222]], u: [[268, 158], [247, 112], [514, 112], [535, 158]], s: [[247, 114], [222, 149], [211, 205], [230, 200], [239, 152], [261, 121], [283, 162], [292, 216], [282, 224], [268, 158]], ri: [247, 514]},
-  flach: {g: [[292, 326], [292, 134], [230, 120], [230, 312]], sh: 'M292 137L230 123V134L292 150Z', ri: [240, 516]}
+  sattel: {g: [[233, 326], [233, 212], [185.5, 119], [138, 198], [138, 312]], sh: 'M233 212L185.5 119L138 198L138 210L185.5 134L233 226Z', ri: [171.5, 614.5]},
+  schopf: {g: [[233, 326], [233, 212], [207, 161], [164, 154.5], [138, 198], [138, 312]], sh: 'M233 212L207 161L164 154.5L138 198L138 210L164 168L207 175L233 226Z', f: [[219, 222], [189.5, 153.8], [221, 112], [564.5, 112], [632.5, 153.8], [662, 222]], l: [[189.5, 153.8], [150.5, 147.3], [221, 112]], s: [[150.5, 147.3], [117, 205], [138, 200], [164, 156.5], [207, 163], [233, 216], [223, 224], [189.5, 155]], ri: [221, 564.5]},
+  walm: {g: [[233, 326], [233, 212], [138, 198], [138, 312]], sh: 'M233 222L138 208V220L233 236Z', f: [[219, 222], [221, 112], [564.5, 112], [662, 222]], l: [[219, 222], [117, 205], [221, 112]], ri: [221, 564.5]},
+  mansard: {g: [[233, 326], [233, 212], [219, 160], [185.5, 119], [152, 150], [138, 198], [138, 312]], sh: 'M233 212L219 160L185.5 119L152 150L138 198L138 212L153 162L185.5 134L217 172L233 226Z', f: [[219, 222], [204.7, 158], [647.7, 158], [662, 222]], u: [[204.7, 158], [171.5, 112], [614.5, 112], [647.7, 158]], s: [[171.5, 114], [133, 149], [117, 205], [138, 200], [152, 152], [185.5, 121], [219, 162], [233, 216], [223, 224], [204.7, 158]], ri: [171.5, 614.5]},
+  flach: {g: [[233, 326], [233, 134], [138, 120], [138, 312]], sh: 'M233 137L138 123V134L233 150Z', ri: [180, 600]}
 };
+// Der Schnee auf der Vorderseite hängt in Zapfen zwischen linker und rechter Dachkante L und R, darunter der an der Traufe
+const hsRinne = () => gR(216.6, 220, 448, 6.6, '#e9edf0', ' rx="3"') + gR(216.6, 224, 448, 2.8, '#aeb8c1', ' rx="1.4"') + hsRohr(226);
+const hsRohr = y => gL('M649 ' + y + 'C649 ' + (y + 8) + ' 641.6 ' + (y + 6) + ' 641.6 ' + (y + 14) + 'V318', '#c4ccd3', 3.6) + gL('M640.8 ' + (y + 16) + 'V318', '#eef1f3', 1);
+const hsTraufS = y => gP('M240 222C242 214 258 215 266 217S288 211 298 222ZM470 222C476 213 492 217 500 215S520 214 524 222ZM584 222C590 214 606 216 616 215S632 214 638 222Z', '#fff') + gP(gCap(218, 662, y, 4.4, 19), '#fff');
+function hsSchnee(a, b, L, R) {
+  const ys = 166, l0 = L(ys), r0 = R(ys), n = 13; let d = 'M' + gn(a - 3) + ' 113Q' + gn(a + 2) + ' 104.6 ' + gn(a + 12) + ' 105H' + gn(b - 10) + 'Q' + gn(b + 2) + ' 104.4 ' + gn(b + 4) + ' 113';
+  for (let y = 122; y <= ys; y += 11) d += 'L' + gn(R(y)) + ' ' + y;
+  for (let i = 0; i < n; i++) { const x0 = r0 + (l0 - r0) * i / n, x1 = r0 + (l0 - r0) * (i + 1) / n, h = [12, 3, 15, 6, 12, 2, 10, 5][i % 8]; d += 'C' + gn(x0 - 6) + ' ' + (ys + h) + ' ' + gn(x1 + 6) + ' ' + (ys + h) + ' ' + gn(x1) + ' ' + ys; }
+  for (let y = 155; y > 114; y -= 11) d += 'L' + gn(L(y)) + ' ' + y;
+  return gP(d + 'Z', 'url(#hg-snow)');
+}
 const hsGie = q => !['walm', 'flach'].includes(q.rf); // hat eine Giebelwand mit rundem Fenster
 const hsPfad = a => 'M' + a.map((p, i) => (i && p[0] === a[i - 1][0] ? 'V' + p[1] : (i ? 'L' : '') + p[0] + ' ' + p[1])).join('') + 'Z';
 // Fachwerk: Balken der Vorderwand ab Höhe y und der Seite, flach gezeichnet
 function hsBalk(q, y) {
   const c = hsL(q.wall) < 0.42 ? '#d8c39b' : '#5f4029', k = shade(c, 0.72), b = (x, t, w, h) => gR(x, t, w, h, c) + gR(x, t + h - 0.9, w, 0.9, k, gO(0.7)), st = (x, t, h) => gR(x, t, 5.4, h, c) + gR(x + 4.5, t, 0.9, h, k, gO(0.6)), di = d => gL(d, c, 4.6, ' style="stroke-linecap:butt"');
-  return di('M298 ' + (y + 81) + 'L309 ' + (y + 24) + 'M522 ' + (y + 81) + 'L511 ' + (y + 24)) + st(292, y, 92) + st(522.6, y, 92) + st(308, y + 20, 64) + st(371.6, y + 20, 64) + st(444, y + 20, 64) + st(507, y + 20, 64) + b(292, y + 17, 236, 5.4) + b(292, y + 81, 236, 5.4) + [332, 352, 384, 410, 436, 468, 488].map(x => st(x - 2.700, y + 2, 16)).join('') + b(292, y, 236, 4);
+  return di('M320 ' + (y + 81) + 'L366 ' + (y + 24) + 'M454 ' + (y + 81) + 'L486 ' + (y + 24) + 'M577 ' + (y + 81) + 'L602 ' + (y + 24) + 'M637 ' + (y + 81) + 'L612 ' + (y + 24)) + st(233, y, 92) + st(639.6, y, 92) + [313, 366, 447, 487.6, 567.4, 604.6].map(x => st(x, y + 20, 64)).join('') + b(233, y + 17, 412, 5.4) + b(233, y + 81, 412, 5.4) + [258, 276, 294, 340, 392, 410, 428, 470, 512, 530, 548, 588, 624].map(x => st(x - 2.700, y + 2, 16)).join('') + b(233, y, 412, 4);
 }
 function hsBalkS(q, y, gie) {
   const c = shade(hsL(q.wall) < 0.42 ? '#d8c39b' : '#5f4029', 0.86), l = (d, w) => gL(d, c, w || 5.4, ' style="stroke-linecap:butt"');
@@ -82,19 +93,19 @@ function hsBalkS(q, y, gie) {
 }
 // alles, was auf die nackte Wand kommt: Muster, Eckleisten, Balken
 function hsHaut(q) {
-  if (q.wm === 'putz') return ''; const roof = q.o('roof'), fl = roof && q.rf === 'flach', g = roof ? HSF[q.rf].g : [[292, 326], [292, 212], [230, 198], [230, 312]], y0 = fl ? 134 : 212;
+  if (q.wm === 'putz') return ''; const roof = q.o('roof'), fl = roof && q.rf === 'flach', g = roof ? HSF[q.rf].g : [[233, 326], [233, 212], [138, 198], [138, 312]], y0 = fl ? 134 : 212;
   if (q.wm === 'fachwerk') return '<g transform="' + HSSEI + '">' + hsBalkS(q, 0, roof && !fl && q.rf !== 'walm') + (fl ? hsBalkS(q, -78) : '') + '</g>' + (roof && hsGie(q) ? gL(hsPfad(g.slice(1, -1)).replace('Z', ''), shade(hsL(q.wall) < 0.42 ? '#d8c39b' : '#5f4029', 0.86), 6) : '') + hsBalk(q, 212) + (fl ? hsBalk(q, 134) : '');
-  let s = gP(hsPfad(g), 'url(#hg-wmS)', gO(0.9)) + gP(hsPfad(g), '#1a1423', gO(0.14)) + gR(292, y0, 236, 326 - y0, 'url(#hg-wm)');
-  if (q.wm === 'holz') { const c = hsL(q.wall) > 0.8 ? mix(q.wall, '#8c8272', 0.25) : '#fbf8f0'; s += gR(292, y0, 5, 304 - y0, c) + gR(523, y0, 5, 304 - y0, c) + gP('M292 ' + y0 + 'L287.6 ' + (y0 - 1) + 'V303L292 304Z', shade(c, 0.82)) + gP('M230 ' + (fl ? 120 : 198) + 'L234.4 ' + (fl ? 121 : 199) + 'V292L230 291Z', shade(c, 0.82)); }
+  let s = gP(hsPfad(g), 'url(#hg-wmS)', gO(0.9)) + gP(hsPfad(g), '#1a1423', gO(0.14)) + gR(233, y0, 412, 326 - y0, 'url(#hg-wm)');
+  if (q.wm === 'holz') { const c = hsL(q.wall) > 0.8 ? mix(q.wall, '#8c8272', 0.25) : '#fbf8f0'; s += gR(233, y0, 5, 304 - y0, c) + gR(640, y0, 5, 304 - y0, c) + gP('M233 ' + y0 + 'L227.6 ' + (y0 - 0.8) + 'V303.2L233 304Z', shade(c, 0.82)) + gP('M138 ' + (fl ? 120 : 198) + 'L143.4 ' + (fl ? 120.8 : 198.8) + 'V290.8L138 290Z', shade(c, 0.82)); }
   return s;
 }
 // Wände mit Giebel in der Form des Dachs oder mit zweitem Stockwerk unter dem Flachdach
 function hsWalls(q, alt) {
-  let s = alt(q); const roof = q.o('roof'), fl = roof && q.rf === 'flach', A = HSF.sattel, B = HSF[q.rf], fr = 'M292 212H528V326H292Z', t = (a, b) => { s = s.split(a).join(b); };
-  if (roof && q.rf !== 'sattel') { t('M292 326V212L261 119L230 198V312Z', hsPfad(B.g)); t(A.sh, B.sh); }
-  if (fl) { t(fr, 'M292 134H528V326H292Z'); t('M292 212H528V244H292Z', 'M292 137H528V162H292Z'); t('M292 212V326', 'M292 134V326'); t('M528 212V326', 'M528 134V326'); }
+  let s = alt(q); const roof = q.o('roof'), fl = roof && q.rf === 'flach', A = HSF.sattel, B = HSF[q.rf], fr = 'M233 212H645V326H233Z', t = (a, b) => { s = s.split(a).join(b); };
+  if (roof && q.rf !== 'sattel') { t('M233 326V212L185.5 119L138 198V312Z', hsPfad(B.g)); t(A.sh, B.sh); }
+  if (fl) { t(fr, 'M233 134H645V326H233Z'); t('M233 212H645V244H233Z', 'M233 137H645V162H233Z'); t('M233 212V326', 'M233 134V326'); t('M645 212V326', 'M645 134V326'); }
   const m = '" fill="url(#hg-wallF)"/>', i = s.indexOf(m) + m.length; s = s.slice(0, i) + hsHaut(q) + s.slice(i);
-  if (fl) { const c = mix(q.wall, '#ffffff', 0.45); s += gP('M290 216L228 202V206L290 220.600Z', shade(c, 0.76)) + gR(289.6, 216, 240.8, 4.6, c, ' rx="1"') + gR(292, 220.6, 236, 3, '#1a1423', gO(0.16)); }
+  if (fl) { const c = mix(q.wall, '#ffffff', 0.45); s += gP('M231 216L136 202V206L231 220.600Z', shade(c, 0.76)) + gR(230.6, 216, 416.8, 4.6, c, ' rx="1"') + gR(233, 220.6, 412, 3, '#1a1423', gO(0.16)); }
   return s;
 }
 // Dach in allen Formen außer der ersten
@@ -104,38 +115,37 @@ function hsDach(q, alt) {
   if (f === 'sattel') s = alt(Object.assign({}, q, {roof: c}));
   else if (f === 'flach') {
     const top = q.rt === 'gras' ? 'url(#hg-tileU)' : mix(c, '#c9c4b8', 0.7);
-    s += hsPl([[286, 126], [534, 126], [470, 111.5], [222, 111.5]], mix(c, '#ffffff', 0.3)) + hsPl([[293, 123.6], [522, 123.6], [467, 113.4], [238, 113.4]], W ? '#ffffff' : top) + hsPl([[293, 123.6], [238, 113.4], [470, 113.4], [474, 114.4], [244, 114.4], [297, 123.6]], '#000000', gO(0.14));
-    s += hsPl([[222, 111.5], [286, 126], [286, 137.4], [222, 122.900]], shade(c, 0.7)) + gR(286, 126, 248, 11.4, c) + gR(286, 126, 248, 2.2, mix(c, '#ffffff', 0.35)) + gR(286, 135.6, 248, 1.8, shade(c, 0.62));
-    if (q.rt === 'gras' && !W) s += gP(gLeaves(410, 125, 122, 2.4, 60, 4, 3.4), q.se === 'autumn' ? '#93a04c' : '#5f9c4a') + gP(gLeaves(410, 124, 120, 2, 26, 9, 3), '#8cc06a');
-    s += gL('M524.6 137V318', '#c4ccd3', 3.6) + gL('M523.8 138V318', '#eef1f3', 1);
-    if (W) s += gP(gCap(286, 534, 127, 5.4, 12), 'url(#hg-snow)') + gP('M222 112L286 126.6V121L226 107.600Z', '#ffffff') + gP([300, 311, 341, 349, 380, 421, 430, 476, 487, 513].map((x, k) => 'M' + x + ' 137h3.4l-1.700 ' + (7 + (k * 5) % 9) + 'z').join(''), '#dcecf8');
+    s += hsPl([[227, 126], [651, 126], [553, 111.5], [129, 111.5]], mix(c, '#ffffff', 0.3)) + hsPl([[236, 123.6], [637, 123.6], [551, 113.4], [150, 113.4]], W ? '#ffffff' : top) + hsPl([[236, 123.6], [150, 113.4], [553, 113.4], [557, 114.4], [158, 114.4], [242, 123.6]], '#000000', gO(0.14));
+    s += hsPl([[129, 111.5], [227, 126], [227, 137.4], [129, 122.900]], shade(c, 0.7)) + gR(227, 126, 424, 11.4, c) + gR(227, 126, 424, 2.2, mix(c, '#ffffff', 0.35)) + gR(227, 135.6, 424, 1.8, shade(c, 0.62));
+    if (q.rt === 'gras' && !W) s += gP(gLeaves(439, 125, 208, 2.4, 102, 4, 3.4), q.se === 'autumn' ? '#93a04c' : '#5f9c4a') + gP(gLeaves(439, 124, 206, 2, 44, 9, 3), '#8cc06a');
+    s += gL('M641.6 137V318', '#c4ccd3', 3.6) + gL('M640.8 138V318', '#eef1f3', 1);
+    if (W) s += gP(gCap(227, 651, 127, 5.4, 19), 'url(#hg-snow)') + gP('M129 112L227 126.6V121L134 107.600Z', '#ffffff') + gP(GEIS.map((x, k) => 'M' + x + ' 137h3.4l-1.700 ' + (7 + (k * 5) % 9) + 'z').join(''), '#dcecf8');
     return s;
   } else {
     const so = mix(shade(c, 0.42), '#6b5846', 0.55), bv = (a, n) => hsPl([...a, ...a.slice().reverse().map(p => [p[0], p[1] + 7.4])], n);
     if (H.s) s += hsPl(H.s, so) + hsPl(H.s, '#000000', gO(0.14));
-    if (f === 'schopf') s += bv([[211, 204], [233.3, 147.3]], '#cfc6b6') + bv([[258.8, 153.8], [278, 222]], '#fbf6ec') + bv([[233.3, 147.3], [258.8, 153.8]], '#ded5c5');
-    if (f === 'mansard') s += bv([[211, 204], [222, 149], [247, 112]], '#cfc6b6') + bv([[247, 112], [268, 158], [278, 222]], '#fbf6ec');
+    if (f === 'schopf') s += bv([[117, 204], [150.5, 147.3]], '#cfc6b6') + bv([[189.5, 153.8], [219, 222]], '#fbf6ec') + bv([[150.5, 147.3], [189.5, 153.8]], '#ded5c5');
+    if (f === 'mansard') s += bv([[117, 204], [133, 149], [171.5, 112]], '#cfc6b6') + bv([[171.5, 112], [204.7, 158], [219, 222]], '#fbf6ec');
     const face = (a, t, ex) => hsPl(a, 'url(#hg-roof)') + hsPl(a, 'url(#hg-' + t + ')') + (ex || '');
     if (H.l) s += hsPl(H.l, shade(c, 0.72)) + hsPl(H.l, 'url(#hg-tileL)') + hsPl(H.l, '#1a1020', gO(0.26));
-    s += H.u ? face(H.f, 'tileB') + face(H.u, 'tileU', hsPl(H.u, '#ffffff', gO(0.08))) + hsPl([[268, 158], [535, 158], [536, 163], [269, 163]], '#1a1020', gO(0.2)) + gL('M268 158H535', shade(c, 0.7), 3) + gL('M269 156.800H534', mix(c, '#ffffff', 0.4), 1, gO(0.7)) : face(H.f, 'tile');
-    s += H.u ? hsPl([[278, 222], [268, 158], [247, 112], [300, 112], [318, 158], [330, 222]], 'url(#hg-roofS)', gO(0.45)) : hsPl([H.f[0], [H.f[1][0], H.f[1][1]], ...(f === 'schopf' ? [H.f[2]] : []), [330, 112], [360, 222]], 'url(#hg-roofS)', gO(0.4));
-    const [a, b] = H.ri, gr = f === 'walm' ? 'M278 222L277 112' : f === 'schopf' ? 'M258.8 153.8L277 112' : '';
-    if (gr) s += gL(gr, shade(c, 0.78), 4.6) + gL(gr, shade(c, 1.14), 1.4, gO(0.7)) + gL(f === 'walm' ? 'M484 112L545 222' : 'M484 112L525.8 153.8L545 222', shade(c, 0.62), 2.4);
-    else s += gL('M514 112L535 158L545 222', shade(c, 0.62), 2);
+    s += H.u ? face(H.f, 'tileB') + face(H.u, 'tileU', hsPl(H.u, '#ffffff', gO(0.08))) + hsPl([[204.7, 158], [647.7, 158], [649, 163], [206, 163]], '#1a1020', gO(0.2)) + gL('M204.7 158H647.7', shade(c, 0.7), 3) + gL('M206 156.800H646', mix(c, '#ffffff', 0.4), 1, gO(0.7)) : face(H.f, 'tile');
+    s += H.u ? hsPl([[219, 222], [204.7, 158], [171.5, 112], [235, 112], [262, 158], [282, 222]], 'url(#hg-roofS)', gO(0.45)) : hsPl([H.f[0], [H.f[1][0], H.f[1][1]], ...(f === 'schopf' ? [H.f[2]] : []), [290, 112], [330, 222]], 'url(#hg-roofS)', gO(0.4));
+    const [a, b] = H.ri, gr = f === 'walm' ? 'M219 222L221 112' : f === 'schopf' ? 'M189.5 153.8L221 112' : '';
+    if (gr) s += gL(gr, shade(c, 0.78), 4.6) + gL(gr, shade(c, 1.14), 1.4, gO(0.7)) + gL(f === 'walm' ? 'M564.5 112L662 222' : 'M564.5 112L632.5 153.8L662 222', shade(c, 0.62), 2.4);
+    else s += gL('M614.5 112L647.7 158L662 222', shade(c, 0.62), 2);
     s += gL('M' + a + ' 112H' + b, shade(c, 0.74), 6.4) + gL('M' + (a + 1) + ' 110.4H' + (b - 1), shade(c, 1.16), 1.8, gO(0.75));
-    if (f === 'walm') s += gL('M211 206.6L278 223.6', '#aeb8c1', 5.6) + gL('M211 205.4L278 222.400', '#e3e8ec', 3.4);
-    s += gR(275.6, 220, 272, 6.6, '#e9edf0', ' rx="3"') + gR(275.6, 224, 272, 2.8, '#aeb8c1', ' rx="1.4"') + gL('M532 226C532 234 524.6 232 524.6 240V318', '#c4ccd3', 3.6) + gL('M523.8 242V318', '#eef1f3', 1);
+    if (f === 'walm') s += gL('M117 206.6L219 223.6', '#aeb8c1', 5.6) + gL('M117 205.4L219 222.400', '#e3e8ec', 3.4);
+    s += hsRinne();
     if (W) {
-      const L = y => (f === 'mansard' ? (y < 158 ? 247 + (y - 112) * 0.4565 : 268 + (y - 158) * 0.156) : f === 'walm' ? 277 + (y - 112) * 0.009 : y < 153.8 ? 277 - (y - 112) * 0.435 : 258.8 + (y - 153.8) * 0.2815), R = y => (f === 'mansard' ? (y < 158 ? 514 + (y - 112) * 0.4565 : 535 + (y - 158) * 0.156) : f === 'walm' ? 484 + (y - 112) * 0.5545 : y < 153.8 ? 484 + (y - 112) : 525.8 + (y - 153.8) * 0.2815);
-      const ys = 166, l0 = L(ys), r0 = R(ys), n = 8; let d = 'M' + gn(a - 3) + ' 113Q' + (a + 2) + ' 104.6 ' + (a + 12) + ' 105H' + (b - 10) + 'Q' + (b + 2) + ' 104.4 ' + (b + 4) + ' 113'; for (let y = 122; y <= ys; y += 11) d += 'L' + gn(R(y)) + ' ' + y; for (let i = 0; i < n; i++) { const x0 = r0 + (l0 - r0) * i / n, x1 = r0 + (l0 - r0) * (i + 1) / n, h = [12, 3, 15, 6, 12, 2, 10, 5][i]; d += 'C' + gn(x0 - 6) + ' ' + (ys + h) + ' ' + gn(x1 + 6) + ' ' + (ys + h) + ' ' + gn(x1) + ' ' + ys; } for (let y = 155; y > 114; y -= 11) d += 'L' + gn(L(y)) + ' ' + y;
-      s += gP(d + 'Z', 'url(#hg-snow)') + gP('M298 222C300 214 316 215 324 217S346 211 356 222ZM470 222C476 213 492 217 500 215S520 214 524 222Z', '#fff') + gP(gCap(277, 545, 221, 4.4, 12), '#fff');
-      if (H.l) s += hsPl(f === 'walm' ? [[277, 107], [232, 172], [246, 176], [257, 171], [268, 181], [278, 178]] : [[277, 107], [233, 146], [258.8, 153]], '#ffffff', gO(0.92));
-      if (f === 'mansard') s += gP('M247 107L221 146L211 203Q206 205 208 198L217 145L242 109Z', '#fff');
-      let i = ''; [290, 301, 309, 333, 341, 372, 380, 421, 429, 437, 476, 487, 513, 520].forEach((x, k) => { i += 'M' + x + ' 226h3.4l-1.700 ' + (7 + (k * 5) % 9) + 'z'; }); s += gP(i, '#dcecf8');
+      const L = y => (f === 'mansard' ? (y < 158 ? 171.5 + (y - 112) * 0.7217 : 204.7 + (y - 158) * 0.2234) : f === 'walm' ? 221 - (y - 112) * 0.018 : y < 153.8 ? 221 - (y - 112) * 0.7536 : 189.5 + (y - 153.8) * 0.4326), R = y => (f === 'mansard' ? (y < 158 ? 614.5 + (y - 112) * 0.7217 : 647.7 + (y - 158) * 0.2234) : f === 'walm' ? 564.5 + (y - 112) * 0.8864 : y < 153.8 ? 564.5 + (y - 112) * 1.627 : 632.5 + (y - 153.8) * 0.4326);
+      s += hsSchnee(a, b, L, R) + hsTraufS(221);
+      if (H.l) s += hsPl(f === 'walm' ? [[221, 107], [147, 172], [168, 176], [186, 171], [203, 181], [220, 178]] : [[221, 107], [150, 146], [189.5, 153]], '#ffffff', gO(0.92));
+      if (f === 'mansard') s += gP('M171.5 107L132 146L117 203Q112 205 114 198L128 145L166 109Z', '#fff');
+      let i = ''; GEIS.forEach((x, k) => { i += 'M' + x + ' 226h3.4l-1.700 ' + (7 + (k * 5) % 9) + 'z'; }); s += gP(i, '#dcecf8');
     }
   }
   // Reet hat eine dicke, runde Kante und keine Rinne
-  if (reet) s = s.replace(gL('M532 226C532 234 524.6 232 524.6 240V318', '#c4ccd3', 3.6), '').replace(gL('M523.8 242V318', '#eef1f3', 1), '') + gR(274, 216.6, 274, 9.6, shade(c, 0.86), ' rx="4.6"') + gL('M279 218.4H543', mix(c, '#ffffff', 0.35), 1.4, gO(0.7)) + gL([...Array(33)].map((_, i) => 'M' + (281 + i * 8) + ' 220.4v4.6').join(''), shade(c, 0.66), 0.8, gO(0.7)) + (f === 'walm' ? gL('M213 205.4L277 221.600', shade(c, 0.66), 8.6) : '') + (W ? gP(gCap(277, 545, 218.4, 4.4, 12), '#fff') : '');
+  if (reet) s = s.replace(hsRohr(226), '') + gR(215, 216.6, 450, 9.6, shade(c, 0.86), ' rx="4.6"') + gL('M220 218.4H660', mix(c, '#ffffff', 0.35), 1.4, gO(0.7)) + gL([...Array(55)].map((_, i) => 'M' + (222 + i * 8) + ' 220.4v4.6').join(''), shade(c, 0.66), 0.8, gO(0.7)) + (f === 'walm' ? gL('M119 205.4L218 221.600', shade(c, 0.66), 8.6) : '') + (W ? gP(gCap(218, 662, 218.4, 4.4, 19), '#fff') : '');
   return s;
 }
 const hsRund = q => rGieb(rundF('url(#hg-glassS)', '#f7f3ea', '#b5ac9c') + (q.win ? gP('M-8.6-7.4C-7.6-12-3.4-13.2 0-13.2S7.8-11.8 8.6-7.4Q5-9.6 0-9.8T-8.6-7.4Z', '#fff') : ''));

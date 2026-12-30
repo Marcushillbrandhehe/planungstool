@@ -1,5 +1,5 @@
 // Lämpchen der Lichterkette unter der Dachrinne
-const GLB = []; for (let i = 0; i < 6; i++) for (const t of [0.2, 0.5, 0.8]) GLB.push([279 + i * 44.3 + 44.3 * t, 228 + 30 * (1 - t) * t]);
+const GLB = []; for (let i = 0; i < 10; i++) for (const t of [0.2, 0.5, 0.8]) GLB.push([220 + i * 44.2 + 44.2 * t, 228 + 30 * (1 - t) * t]);
 Object.assign(GPART, {
   path(q) {
     const W = q.win, r = gRnd(6); let s = '', a = '', b = '', c = '';
@@ -67,7 +67,7 @@ Object.assign(GPART, {
     GMF.forEach(f => { a += 'M' + f[0] + ' 344V' + (f[1] + 3); b += gBlob(f[0] - 4, f[1] + 14, 4.6, 2.2, 5, f[0]) + gBlob(f[0] + 4, f[1] + 19, 4.6, 2.2, 5, f[0] + 1); });
     s += gL(a, '#3f7f4f', 1.8) + gP(b, '#4a9a5c');
     if (!lit) s += GMF.map(f => gP('M' + f[0] + ' ' + (f[1] - 4.6) + 'q3.6 4 0 9.4q-3.6-5.4 0-9.4z', '#eef2f7', ' stroke="#b9c7d6" stroke-width=".9"')).join('');
-    if (q.win) s += gP(gCap(300, 372, 345, 4, 5) + gCap(446, 524, 345, 4, 6), '#fff');
+    if (q.win) s += gP(gCap(238, 342, 345, 4, 5) + gCap(448, 572, 345, 4, 6), '#fff');
     return s;
   },
   fount(q) {
@@ -162,14 +162,14 @@ Object.assign(GPART, {
   }
 });
 // Mondblumen vor der Hauswand
-const GMF = [[302, 322], [316, 315], [330, 324], [345, 316], [290, 316], [456, 323], [471, 315], [486, 324], [501, 316], [516, 322]];
+const GMF = [[243, 317], [257, 323], [273, 315], [290, 324], [310, 316], [331, 323], [457, 323], [474, 315], [493, 324], [516, 316], [541, 323], [563, 315]];
 // Licht über der eingefärbten Szene: Fenster, Laterne und Nachtschätze leuchten in ihren eigenen Farben
 const GLIT = {
   win(q) {
     const n = q.k === 'night', g = n ? '#ffd877' : '#ffe6a6', b = n ? '#8d7a5a' : '#a89a8a'; let s = '';
     if (q.o('roof') && hsGie(q)) s += hsRundL(q);
-    s += gP('M246.6 238.6L273.4 244.6V280.2L246.6 273.4Z', g, gO(0.92)) + gL('M260 241.6V276.8M246.6 256L273.4 262.4', b, 2.2);
-    [319, 455].forEach((x, i) => {
+    s += HGX.map(x => gSeiW(x, gR(-13.4, 37, 26.8, 35.4, g, gO(0.92)) + gL('M0 37V72.4M-13.4 54.4H13.4', b, 2.2))).join('');
+    HFX.forEach((x, i) => {
       s += gE(x + 23, 264, 66, 56, 'url(#hg-glow)', gO(n ? 0.62 : 0.34)) + gR(x + 2, 242, 42, 44, 'url(#hg-warm)') + gP('M' + (x + 2) + ' 242h12q-1 17-12 24zM' + (x + 44) + ' 242h-12q1 17 12 24z', '#fff3d0', gO(0.75)) + gL('M' + (x + 23) + ' 242v44M' + (x + 2) + ' 262h42', b, 2.6);
       // Schwibbogen im Winter
       if (q.win && i === 0) s += gL('M' + (x + 7) + ' 285a16 12 0 0 1 32 0', '#6b4a2b', 1.8) + [[7, 281], [13, 275.6], [23, 272.4], [33, 275.6], [39, 281]].map(p => gC(x + p[0], p[1] - 2, 1.5, '#fff7cf') + gC(x + p[0], p[1] - 2, 3.4, '#ffe48a', gO(0.45))).join('');
