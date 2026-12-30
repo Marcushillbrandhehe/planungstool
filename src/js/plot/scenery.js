@@ -1,6 +1,5 @@
 // Teile des Grundstücks. q: Jahreszeit, Farben und was sonst schon steht (q.o)
 const GDOOR = '#2f6b45';
-const gSlope = 'matrix(1 0 .4318 1 171.5 112)';
 // Das Haus ist so groß wie sein Grundriss innen (.45 je cm): vorn 233 bis 645 mit zwei Zimmern, der Giebel 138 bis 233 mit zwei Zimmern hintereinander.
 // HFX linke Kante der Fenster vorn, HGX Mitte der Fenster an der Seite. gSeiW legt eine flache Zeichnung in die Seitenwand, 0|0 ist die Traufe
 const HFX = [253, 507], HGX = [204, 161], gSeiW = (x, s) => '<g transform="matrix(1 .1474 0 1 ' + x + ' ' + gn(212 - (233 - x) * 0.1474) + ')">' + s + '</g>';
@@ -160,7 +159,6 @@ const GPART = {
   walls(q) {
     const w = q.wall, roof = q.o('roof'), d1 = shade(w, 0.74);
     let s = '';
-    if (!roof) s += gP('M233 212H645L550 198H138Z', shade(w, 0.5)) + gP('M240 212H638L548 199.4H150Z', shade(w, 0.4), gO(0.55));
     s += gP(roof ? 'M233 326V212L185.5 119L138 198V312Z' : 'M233 326V212L138 198V312Z', 'url(#hg-wallS)') + gP('M233 212H645V326H233Z', 'url(#hg-wallF)');
     // Sockel aus Feldsteinen
     s += gP('M233 304L138 290V312L233 326Z', '#8e867b') + gP('M233 304H645V326H233Z', '#b9b0a2');
@@ -168,8 +166,7 @@ const GPART = {
     for (let j = 0; j < 2; j++) for (let x = 233 + (j ? -4 : 0); x < 643;) { const z = 13 + r() * 9, x0 = Math.max(234, x), x1 = Math.min(644, x + z - 1.6); if (x1 - x0 > 3) (r() < 0.5 ? (a += 'M' + gn(x0 + 1.5) + ' ' + (305.4 + j * 10.6) + 'H' + gn(x1 - 1.5) + 'q1.5 0 1.5 2v4.6q0 2-1.5 2H' + gn(x0 + 1.5) + 'q-1.5 0-1.5-2v-4.6q0-2 1.5-2z') : (b += 'M' + gn(x0 + 1.5) + ' ' + (305.4 + j * 10.6) + 'H' + gn(x1 - 1.5) + 'q1.5 0 1.5 2v4.6q0 2-1.5 2H' + gn(x0 + 1.5) + 'q-1.5 0-1.5-2v-4.6q0-2 1.5-2z')); x += z; }
     s += gP(a, '#cbc3b5') + gP(b, '#a69d8f') + gL('M233 304H645', '#ddd6c9', 1.3) + gL('M233 304L138 290', '#a39b8f', 1.1);
     s += gL('M233 212V326', shade(w, 1.08), 1.4, gO(0.8)) + gL('M645 212V326', d1, 1, gO(0.6));
-    if (!roof) s += gP('M229 208H649V214H229Z', '#c79a62') + gP('M229 208L134 194V200L229 214Z', '#94703f') + gL('M229 208H649', '#e2bd87', 1.4) + (q.win ? gSnow(231, 647, 209, 4.4, 6) : '');
-    else s += gP('M233 212H645V244H233Z', 'url(#hg-eave)') + gP('M233 212L185.5 119L138 198L138 210L185.5 134L233 226Z', '#000', gO(0.16));
+    if (roof) s += gP('M233 212H645V244H233Z', 'url(#hg-eave)') + gP('M233 212L185.5 119L138 198L138 210L185.5 134L233 226Z', '#000', gO(0.16));
     return s;
   },
   win(q) {
@@ -225,12 +222,6 @@ const GPART = {
       s += gP('M171.5 107L117 203Q112 205 114 198L166.5 109Z', '#fff');
     }
     return s;
-  },
-  solar(q) {
-    let s = '<g transform="' + gSlope + '">' + gR(6, 25, 93, 66, '#000', gO(0.18) + ' rx="2"');
-    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) { const x = 5 + c * 23.4, y = 22 + r * 32; s += gR(x, y, 21.6, 30, 'url(#hg-pv)', ' rx="1.4" stroke="#c7d6e6" stroke-width="1.2"') + gL('M' + gn(x + 7.2) + ' ' + y + 'v30M' + gn(x + 14.4) + ' ' + y + 'v30M' + gn(x) + ' ' + (y + 10) + 'h21.6M' + gn(x) + ' ' + (y + 20) + 'h21.6', '#5f86d8', 0.7, gO(0.75)) + gP('M' + gn(x + 13) + ' ' + y + 'h6L' + gn(x + 8) + ' ' + (y + 30) + 'H' + gn(x + 3) + 'z', '#fff', gO(0.13)); }
-    if (q.win) s += gP(gCap(4, 98, 86.4, 4, 9), '#fff') + gP(gCap(4, 98, 24, 4, 19), '#fff');
-    return s + '</g>';
   },
   chim(q) {
     let s = gP('M462 74V141L453 129V70Z', '#7c3f33') + gR(462, 74, 25, 67, 'url(#hg-brick)');
