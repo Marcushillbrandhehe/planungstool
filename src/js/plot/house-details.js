@@ -1,6 +1,6 @@
 // --- Feinheiten am Haus: lebendige Ziegel, First, Balkenköpfe, Eckquader, Fenstergesimse, Laternen, Rankpflanzen und kleine Büsche am Sockel.
 // Sie richten sich nach Wand, Dach, Fenstern und Jahreszeit, gehören zum jeweiligen Teil und kosten nichts extra
-const hdHell = q => mix(q.wall, '#ffffff', 0.55), hdHolz = q => (['holz', 'leisten', 'block', 'schuppen'].includes(q.wm)), hdQuad = q => ['putz', 'klinker', 'efeu', 'kachel'].includes(q.wm), hdNeu = q => q.wm === 'platte' || q.rf === 'flach';
+const hdHell = q => (q.G && q.G.hell) || mix(q.wall, '#ffffff', 0.55), /* q.G.hell: Farbe der Zierteile, wenn eine Hausform sie selbst bestimmt */ hdHolz = q => (['holz', 'leisten', 'block', 'schuppen'].includes(q.wm)), hdQuad = q => ['putz', 'klinker', 'efeu', 'kachel'].includes(q.wm), hdNeu = q => q.wm === 'platte' || q.rf === 'flach';
 // Eckquader wie am Turm, damit Haus und Turm zusammengehören. x0 x1 Kanten der Vorderwand, y0 bis y1
 function hdEck(q, x0, x1, y0, y1, sei) {
   const hl = hdHell(q), hd = shade(q.wall, 0.8), se = shade(hl, 0.8); let a = '', b = '', c = '';
