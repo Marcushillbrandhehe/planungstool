@@ -87,7 +87,7 @@ const GVER = {tree: [-46], treeh: [-46], owl: [-46], bird: [-46], mill: [749.2, 
 const gsVer = (id, q, s) => { const v = GVER[id], x = v[0] + (q && q.G && q.G.ver[id] || 0); return !s ? '' : '<g transform="translate(' + (v[1] ? gn(x + v[2] * (1 - v[1])) + ' ' + gn(v[3] * (1 - v[1])) + ') scale(' + v[1] : gn(x) + ' 0') + ')">' + s + '</g>'; };
 {
   const G = HSO, L = Object.assign({}, GLIT);
-  GPART.solar = hsSolar; GPART.chim = q => hsOrt(q.G.ch, hsKamin(q, G.chim(q)));
+  GPART.solar = q => (q.G.solar ? q.G.solar(q) : hsSolar(q)); GPART.chim = q => { const s = hsOrt(q.G.ch, hsKamin(q, G.chim(q))); return q.G.kam ? q.G.kam(q, s) : s; };
   GPART.dormer = q => (q.G.gau ? q.G.gau(q) : hsOrt(q.G.ga, hsGaube(q, G.dormer(q)))); GLIT.dormer = q => (q.G.lgau ? q.G.lgau(q) : hsOrt(q.G.ga, hsGLicht(q, L.dormer(q))));
   GPART.tower = q => (q.G.tower ? q.G.tower(q) : G.tower(q)); GLIT.tower = q => (q.G.ltower ? q.G.ltower(q) : L.tower(q));
   Object.keys(GVER).forEach(id => { GPART[id] = q => gsVer(id, q, G[id](q)); if (L[id]) GLIT[id] = q => gsVer(id, q, L[id](q)); });
@@ -144,7 +144,7 @@ function gsLand(q, all) {
   s += q.o('heck') ? gsPart('heck', q, T(heB(q))) : q.o('fence') ? gsPart('fence', q, T(GPART.fenceB(q))) : q.P.eig ? '' : T(GPART.plan(q));
   s += vpDefs(q); if (q.P.eig) s += voVornB(q);
   const hu = !all && huTop(q); q.wo = !all && wuTop(q);
-  GORD.forEach((id, i) => { s += vpAt(q, i); if (id === 'solar') s += T(bsPlatz(q)); if (id === 'dog' && q.o('wurf')) s += gsPart('wurf', q, T(wuTri(q))); if (q.o(id) && (all || !GMOV.includes(id)) && !(hu && id === 'dog2') && !(id === 'lamp' && !all && (hu || kaTop(q)))) s += hu && id === 'dog' ? (q.o('dog2') ? (v => (q.own('dog2') ? gsPart(id, q, v) : v))(gsPart('dog2', q, T(gsHut2(q)))) : gsPart(id, q, T(gsHut(q)))) : gsPart(id, q, T(GPART[id](q)) + gsLit(id, q)); if (id === 'door' && klDa(q)) s += T(klBau(q)); });
+  GORD.forEach((id, i) => { s += vpAt(q, i); if (id === 'solar') s += T(hfDr(q, bsPlatz(q))); if (id === 'dog' && q.o('wurf')) s += gsPart('wurf', q, T(wuTri(q))); if (q.o(id) && (all || !GMOV.includes(id)) && !(hu && id === 'dog2') && !(id === 'lamp' && !all && (hu || kaTop(q)))) s += hu && id === 'dog' ? (q.o('dog2') ? (v => (q.own('dog2') ? gsPart(id, q, v) : v))(gsPart('dog2', q, T(gsHut2(q)))) : gsPart(id, q, T(gsHut(q)))) : gsPart(id, q, T(GPART[id](q)) + gsLit(id, q)); if (id === 'door' && klDa(q)) s += T(klBau(q)); });
   s += vpAt(q, GORD.length);
   if (all || !gsTop(q)) s += gsFront(q);
   if (all) s += gsLiv(q, true);

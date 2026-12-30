@@ -217,7 +217,7 @@ function boSeen() {
 // Bewegung über dem Bild: Rauch, Wasser, Laub, Blüten, Schmetterlinge und Schnee
 function gsFx(q, t) {
   const at = (x, y) => '--x:' + x + ';--y:' + y, dl = (d, i, n) => 'animation-delay:-' + ((t + d * i / n) % d).toFixed(2) + 's;animation-duration:' + d + 's', own = q.own, W = q.win, day = q.k === 'day' || q.k === 'eve'; let s = '';
-  if (own('chim')) { const n = W ? 6 : 4, d = W ? 8 : 9, c = q.G.ch || [0, 0], z = c[2] || 1; for (let i = 0; i < n; i++) s += '<i class="gs-sm" style="' + at(gn((i % 2 ? 480 : 470) * z + c[0]), gn(60 * z + c[1])) + ';' + dl(d, i, n) + '"></i>'; }
+  if (own('chim')) { const n = W ? 6 : 4, d = W ? 8 : 9, c = q.G.ch || [0, 0], z = c[2] || 1; for (let i = 0; i < n; i++) s += '<i class="gs-sm" style="' + at(gn((i % 2 ? 480 : 470) * z + c[0]), gn(60 * z + c[1] + hfDy(q.G, 475 * z + c[0]))) + ';' + dl(d, i, n) + '"></i>'; }
   if (own('pond') && !W) [[136, 389, 26], [196, 387, 20], [158, 404, 30], [224, 396, 16], [178, 396, 18]].forEach((p, i) => { s += '<i class="gs-gl" style="' + at(p[0], p[1]) + ';--w:' + p[2] + ';' + dl(4.6 + i * 0.7, i, 5) + '"></i>'; });
   if (day && own('win') && own('roof') && hsGie(q) && q.G.gf) s += '<i class="gs-st" style="' + at(gn(q.G.gf[0] - 3), gn(q.G.gf[1] - 4)) + ';' + dl(9, 1, 2) + '"></i>';
   if (own('pond') && W) [[138, 390], [186, 386], [214, 396], [160, 402]].forEach((p, i) => { s += '<i class="gs-st" style="' + at(p[0], p[1]) + ';' + dl(5 + i, i, 4) + '"></i>'; });

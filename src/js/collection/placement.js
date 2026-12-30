@@ -23,7 +23,7 @@ function vpGr(x, s, own, q) {
   let a = [[318, 456]];
   const cut = (p, q) => { a = a.flatMap(i => [[i[0], Math.min(i[1], p)], [Math.max(i[0], q), i[1]]].filter(k => k[1] - k[0] > 0.01)); }, on = (l, r) => x > l && x < r, e = Math.min(x, 800 - x) - s * 0.28;
   cut(0, Math.min(454.5, 452 - e * 138 / 62));
-  if (own('fund') && on(fl, fr)) cut(0, x < b.x0 - 8 ? 343.5 - (b.x0 - 8 - x) * HBE : 343.5);
+  if (own('fund') && on(fl, fr)) cut(0, (x < b.x0 - 8 ? 343.5 - (b.x0 - 8 - x) * HBE : 343.5) + hfDy(q.G, x));
   if (own('door') && on(370, 450)) cut(0, 344);
   if (own('hedge') && on(653, 753)) cut(0, 342);
   if (own('tree') && on(62, 107)) cut(0, 347);
@@ -43,16 +43,16 @@ const vpIn = (x, y, id) => (id === 'pond' ? Math.hypot((x - 172) / 78, (y - 394)
 function vpRest(r, x, y, own, vz, Q) {
   Q = vpHaus(Q);
   let s = vpSz(r, 400); x = Math.max(s * 0.42, Math.min(800 - s * 0.42, +x || 0)); y = Math.max(20, Math.min(456, +y || 0));
-  const F = vpFl(Q).filter(f => own(f.n) && !(f.no && own(f.no))), fl = f => {
+  const hy = (f, x) => f.y + (f.z === 343 ? hfDy(Q.G, x) : 0), F = vpFl(Q).filter(f => own(f.n) && !(f.no && own(f.no))), fl = f => {
     let k = Math.max(f.a, Math.min(f.b, x)); // Schornstein und Turm stehen auf dem First im Weg
     for (let i = 0; i < 2; i++) (f.weg || []).forEach(([l, m]) => { if (k > l && k < m) k = l < f.a ? Math.min(f.b, m) : m > f.b ? l : k - l < m - k ? l : m; });
-    return {x: k, y: f.y, z: f.z, w: f.w, f: f.n, s: vpSz(r, 314)};
-  }, near = F.filter(f => y >= f.y - 8 && y <= f.y + f.dn && x >= f.a - 9 && x <= f.b + 9).sort((p, q) => Math.abs(y - p.y) - Math.abs(y - q.y))[0];
+    return {x: k, y: hy(f, k), z: f.z, w: f.w, f: f.n, s: vpSz(r, 314)};
+  }, near = F.filter(f => y >= hy(f, x) - 8 && y <= hy(f, x) + f.dn && x >= f.a - 9 && x <= f.b + 9).sort((p, q) => Math.abs(y - hy(p, x)) - Math.abs(y - hy(q, x)))[0];
   if (near) return fl(near);
   const G = vpGr(x, s, own, Q), sure = G.find(i => y >= i[0] - 0.01 && y <= i[1] + 0.01);
   if (!sure) {
-    const f = F.filter(k => k.y > y && x >= k.a - 4 && x <= k.b + 4).sort((p, q) => p.y - q.y)[0], g = G.find(i => i[0] >= y);
-    if (f && (!g || f.y < g[0])) return fl(f);
+    const f = F.filter(k => hy(k, x) > y && x >= k.a - 4 && x <= k.b + 4).sort((p, q) => p.y - q.y)[0], g = G.find(i => i[0] >= y);
+    if (f && (!g || hy(f, x) < g[0])) return fl(f);
     y = g ? g[0] : G.length ? G[G.length - 1][1] : 455;
   }
   s = vpSz(r, y);

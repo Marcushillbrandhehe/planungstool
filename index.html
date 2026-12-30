@@ -7210,7 +7210,7 @@ const kaPas = q => '<g transform="translate(216 353) scale(' + KAF + ')">' + gSh
 // Fenster rechts: Ist sie im Haus, sitzt sie dort hinter der Scheibe, nachts schläft sie. Der Blumenkasten verdeckt sie unten
 function kaFen(q) {
   const kf = q.G.kf !== undefined ? q.G.kf : q.G.vf.filter(f => f.y > 230 && (f.kx || 1) === 1).pop(); if (!q.own('win') || !kf) return '';
-  const n = q.k === 'night', d = Object.assign({}, q, {k: 'day', win: false}), o = HSW[q.fe], un = q.fe === 'franz' ? 299 : 286, rund = q.fe === 'rund', dx = kf.x - 530, dy = kf.y - 264, x = v => 'calc(50cqw + ' + gn(v - 400 + dx) + '*var(--u))', y = v => 'calc(100cqh - ' + gn(460 - v - dy) + '*var(--u))';
+  const n = q.k === 'night', d = Object.assign({}, q, {k: 'day', win: false}), o = HSW[q.fe], un = q.fe === 'franz' ? 299 : 286, rund = q.fe === 'rund', dx = kf.x - 530, dy = kf.y - 264 + hfDy(q.G, kf.x), x = v => 'calc(50cqw + ' + gn(v - 400 + dx) + '*var(--u))', y = v => 'calc(100cqh - ' + gn(460 - v - dy) + '*var(--u))';
   // Sprossen, Gitter und Blumenkasten liegen vor ihr
   const spr = !q.lit ? (o && o.dk) || '#fffdf8' : n ? '#8d7a5a' : '#a89a8a', st = o ? '<g transform="translate(507 0)">' + gL(o.b, o.blei && !q.lit ? '#6b7480' : spr, o.w, o.blei && !q.lit ? gO(0.85) : '') + (o.git ? gL('M-4 277H50' + [...Array(10)].map((_, i) => 'M' + gn(-2.5 + i * 5.66) + ' 277V301.5').join(''), '#39414f', 1.3) : '') + '</g>' : gL('M509 262h42', spr, 2.8);
   const vorn = '<div class="hu-p" style="--hx:' + gn(dx) + ';--hy:' + gn(dy) + '"><svg viewBox="502 236 56 70" style="--l:502;--o:236;--w:56;--h:70" focusable="false">' + (q.lit ? st : gsTint(st, q.k)) + (q.o('boxes') ? '<g transform="translate(' + gn(-dx) + ' ' + gn(-dy) + ')">' + gsTint(GPART.boxes(q), q.k) + '</g>' : '') + '</svg></div>';
@@ -8184,7 +8184,7 @@ const GVER = {tree: [-46], treeh: [-46], owl: [-46], bird: [-46], mill: [749.2, 
 const gsVer = (id, q, s) => { const v = GVER[id], x = v[0] + (q && q.G && q.G.ver[id] || 0); return !s ? '' : '<g transform="translate(' + (v[1] ? gn(x + v[2] * (1 - v[1])) + ' ' + gn(v[3] * (1 - v[1])) + ') scale(' + v[1] : gn(x) + ' 0') + ')">' + s + '</g>'; };
 {
   const G = HSO, L = Object.assign({}, GLIT);
-  GPART.solar = hsSolar; GPART.chim = q => hsOrt(q.G.ch, hsKamin(q, G.chim(q)));
+  GPART.solar = q => (q.G.solar ? q.G.solar(q) : hsSolar(q)); GPART.chim = q => { const s = hsOrt(q.G.ch, hsKamin(q, G.chim(q))); return q.G.kam ? q.G.kam(q, s) : s; };
   GPART.dormer = q => (q.G.gau ? q.G.gau(q) : hsOrt(q.G.ga, hsGaube(q, G.dormer(q)))); GLIT.dormer = q => (q.G.lgau ? q.G.lgau(q) : hsOrt(q.G.ga, hsGLicht(q, L.dormer(q))));
   GPART.tower = q => (q.G.tower ? q.G.tower(q) : G.tower(q)); GLIT.tower = q => (q.G.ltower ? q.G.ltower(q) : L.tower(q));
   Object.keys(GVER).forEach(id => { GPART[id] = q => gsVer(id, q, G[id](q)); if (L[id]) GLIT[id] = q => gsVer(id, q, L[id](q)); });
@@ -8241,7 +8241,7 @@ function gsLand(q, all) {
   s += q.o('heck') ? gsPart('heck', q, T(heB(q))) : q.o('fence') ? gsPart('fence', q, T(GPART.fenceB(q))) : q.P.eig ? '' : T(GPART.plan(q));
   s += vpDefs(q); if (q.P.eig) s += voVornB(q);
   const hu = !all && huTop(q); q.wo = !all && wuTop(q);
-  GORD.forEach((id, i) => { s += vpAt(q, i); if (id === 'solar') s += T(bsPlatz(q)); if (id === 'dog' && q.o('wurf')) s += gsPart('wurf', q, T(wuTri(q))); if (q.o(id) && (all || !GMOV.includes(id)) && !(hu && id === 'dog2') && !(id === 'lamp' && !all && (hu || kaTop(q)))) s += hu && id === 'dog' ? (q.o('dog2') ? (v => (q.own('dog2') ? gsPart(id, q, v) : v))(gsPart('dog2', q, T(gsHut2(q)))) : gsPart(id, q, T(gsHut(q)))) : gsPart(id, q, T(GPART[id](q)) + gsLit(id, q)); if (id === 'door' && klDa(q)) s += T(klBau(q)); });
+  GORD.forEach((id, i) => { s += vpAt(q, i); if (id === 'solar') s += T(hfDr(q, bsPlatz(q))); if (id === 'dog' && q.o('wurf')) s += gsPart('wurf', q, T(wuTri(q))); if (q.o(id) && (all || !GMOV.includes(id)) && !(hu && id === 'dog2') && !(id === 'lamp' && !all && (hu || kaTop(q)))) s += hu && id === 'dog' ? (q.o('dog2') ? (v => (q.own('dog2') ? gsPart(id, q, v) : v))(gsPart('dog2', q, T(gsHut2(q)))) : gsPart(id, q, T(gsHut(q)))) : gsPart(id, q, T(GPART[id](q)) + gsLit(id, q)); if (id === 'door' && klDa(q)) s += T(klBau(q)); });
   s += vpAt(q, GORD.length);
   if (all || !gsTop(q)) s += gsFront(q);
   if (all) s += gsLiv(q, true);
@@ -8508,11 +8508,15 @@ function soBild(q) {
     if (q.win) for (let i = 0; i < n; i += 3) { const A = x + i * w, B = Math.min(z, A + 3 * w - 4); s += gP(gCap(A + k * b, B + k * b, y0 + H * b, 3.4, i + j), '#fff') + (j ? '' : gP(gCap(A + k * a, B + k * a - 8, y0 + H * a + 1, 3, i + 9), '#fff')); }
   }); return s;
 }
-// Wand und Dach mit allen Feinheiten. Was eine Hausform zusätzlich hat, steht in q.G: hint (hinter dem Haus), walls, roof, vord und so weiter
-GPART.walls = q => (q.G.hint ? q.G.hint(q) : '') + (q.o('roof') ? '' : bsStuhl(q) + (q.G.stuhl ? q.G.stuhl(q) : '')) + hdWand(q, hsWalls(q)) + (q.G.walls ? q.G.walls(q) : '') + bsRoh(q);
-GPART.roof = q => hdDach(q, hsDach(q)) + bsLuken(q) + (q.G.roof ? q.G.roof(q) : '');
+// Wand und Dach mit allen Feinheiten. Was eine Hausform zusätzlich hat, steht in q.G: hint (hinter dem Haus), walls, roof, vord und so weiter. daB stB: das große Dach und sein Dachstuhl haben einen anderen Block als die Wände
+const hfMitB = (q, b) => (b ? Object.assign({}, q, {G: Object.assign({}, q.G, {b})}) : q);
+GPART.walls = q => (q.G.hint ? q.G.hint(q) : '') + (q.o('roof') ? '' : bsStuhl(hfMitB(q, q.G.stB)) + (q.G.stuhl ? q.G.stuhl(q) : '')) + hdWand(q, hsWalls(q)) + (q.G.walls ? q.G.walls(q) : '') + bsRoh(q);
+GPART.roof = q => (d => hdDach(d, hsDach(d)))(hfMitB(q, q.G.daB)) + bsLuken(q) + (q.G.roof ? q.G.roof(q) : '');
+// Steht das Haus schräg (q.G.dreh: Neigung und das x, an dem es auf seiner Höhe bleibt), steigen alle seine Teile gleichmäßig nach rechts an
+const hfDy = (G, x) => (G.dreh ? -G.dreh[0] * (x - G.dreh[1]) : 0), hfDr = (q, s) => (s && q.G && q.G.dreh ? '<g transform="matrix(1 ' + gn4(-q.G.dreh[0]) + ' 0 1 0 ' + gn(q.G.dreh[0] * q.G.dreh[1]) + ')">' + s + '</g>' : s);
 { const d = GPART.door, l = GLIT.door; GPART.door = q => (q.o('walls') ? hdGruen(q) : '') + d(q) + hdLat(q); GLIT.door = q => l(q) + hdLatL(q); }
 GLIT.roof = q => bsLuken(q, true) + (q.G.lroof ? q.G.lroof(q) : '');
+['fund', 'walls', 'roof', 'win', 'tower', 'door', 'boxes', 'solar', 'chim', 'dormer', 'lights', 'moonfl'].forEach(id => { const g = GPART[id], l = GLIT[id]; GPART[id] = q => hfDr(q, g(q)); if (l) GLIT[id] = q => hfDr(q, l(q)); });
 // --- Das Haus wächst mit den Zimmern (rooms-grow.js): Ein Schritt nach links oder rechts rückt die Hausecke um 40 cm im Maßstab der Hausform hinaus, ein Schritt nach vorn oder hinten macht den Giebel tiefer.
 // q.gs zählt die Schritte. Wo Fenster, Gaube und Turm dann stehen, rechnet die Hausform selbst aus (house-forms.js), Tür und Klappe bleiben immer an ihrem Platz
 function grCtx(q, P) { const g = (!P.eig && P.gr) || {}, z = d => Math.max(0, Math.min(3, Math.floor(+g[d] || 0))); q.gs = {l: z('l'), r: z('r'), t: z('v') + z('h')}; }
@@ -8528,6 +8532,7 @@ function hfKasten(q) {
   const mit = r => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2], pin = {fund: [b.x0 - b.d / 2, 324], roof: [440, (b.e + b.f) / 2 + 6], win: [f.x, 256], boxes: [f.x, 296], lights: [(G.lk[0] + G.lk[1]) / 2, G.lk[2] + 6], chim: um(G.ch, [484, 100]), dormer: G.gaB ? mit(G.gaB) : um(G.ga, [q.rf === 'flach' ? 478.5 : 503, 184])}; pin.tower = G.tuP || mit(box.tower);
   { const {y0, H, k: s} = soMass(q), fl = q.rf === 'flach', L = fl ? [] : soFeld(q), F = fl ? soFlach(q) : []; if (F.length) box.solar = [F[0] - 7 * b.sk, b.Y(119) - 20 * b.sk, F[F.length - 1] + 38 * b.sk, b.Y(119)]; else if (L.length) box.solar = [Math.min(...L.map(l => l[0] + s * l[2])), y0 + H * Math.min(...L.map(l => l[2])), Math.max(...L.map(l => l[0] + l[1] * soMass(q).w + s * l[3])), y0 + H * Math.max(...L.map(l => l[3]))]; else box.solar = [b.X(188), b.Y(99), b.X(420), b.Y(119)]; pin.solar = mit(box.solar); }
   Object.keys(GVER).forEach(id => { const x = G.ver[id] || 0; if (!hfBoxA[id]) hfBoxA[id] = [GBOX[id].slice(), GPIN[id].slice()]; const [r, p] = hfBoxA[id]; box[id] = [r[0] + x, r[1], r[2] + x, r[3]]; pin[id] = [p[0] + x, p[1]]; });
+  if (G.dreh) { const v = (id, x) => hfDy(G, x); ['fund', 'walls', 'roof', 'win', 'boxes', 'lights', 'chim', 'dormer', 'tower', 'solar'].forEach(id => { const r = box[id], d = [v(id, r[0]), v(id, r[2])]; box[id] = [r[0], r[1] + Math.min(...d), r[2], r[3] + Math.max(...d)]; pin[id] = [pin[id][0], pin[id][1] + v(id, pin[id][0])]; }); }
   return [Object.assign(box, G.box), Object.assign(pin, G.pin)];
 }
 // --- Hausformen: Jede Form sagt in geo(q), wie groß der Block ist und wo Fenster, Tür, Schornstein, Gaube und Turm sitzen. Heraus kommt q.G, danach richten sich alle Zeichnungen:
@@ -8617,7 +8622,7 @@ function hfQuer(q, o) {
   const seit = l => hsPl(l, shade(c, 0.78)) + hsPl(l, 'url(#hg-tileQ)') + hsPl(l, '#1a1020', gO(0.15)), first = (p, z) => gL(zug([p, z]), shade(c, 0.74), 5.4) + gL(zug([[p[0], p[1] - 1.5], [z[0], z[1] - 1.5]]), shade(c, 1.16), 1.5, gO(0.75));
   const wand = P => flae(P) + (o.v && !hsPutz(q) ? hbAn(0, dv, hsPl([[x0, yb - dv - 1], [x1, yb - dv - 1], [x1, yb - dv + 0.8], [x0, yb - dv + 0.8]], 'url(#hg-wm)')) : '') + (o.holz ? '' : q.wm === 'fachwerk' ? hfQBalken(q, o, P) : o.v && hdQuad(q) && !(q.G.ruhig && q.wm === 'putz') ? hdEck(q, x0, x1, 210.8 + dv, yb) : '') + (o.holz ? gL('M' + x0 + ' ' + gn(P[1][1]) + 'V' + yb + 'M' + x1 + ' ' + gn(P[1][1]) + 'V' + yb, hfHolz(q)[1], 1.6) : hsEckF(q) ? hsLeist(q, x0, x1, ['rund', 'pagode'].includes(art) ? e + 24 : P[1][1], 304) : q.wm === 'fachwerk' ? '' : gL('M' + x0 + ' ' + gn(P[1][1]) + 'V304M' + x1 + ' ' + gn(P[1][1]) + 'V304', shade(q.wall, 0.84), 1));
   // Seitenwand links, wo der Giebel über die Traufe des Hauses hinausragt
-  const wange = y => (o.tief ? '' : flae(o.v ? [[x0, y], K([x0, y]), K([x0, (y + b.e + 8) / 2]), K([x0, b.e + 12]), [x0, b.e + 12]] : [[x0, y], K([x0, y]), K([x0, (y + b.e + 8) / 2]), [x0, b.e + 8]], true));
+  const wange = y => (o.tief ? (y < b.e - 2 ? flae([[x0, y], [x0 - b.d, y - b.d * HBE], [x0 - b.d, b.e + 23 - b.d * HBE], [x0, b.e + 23]], true) + hsPl([[x0, y], [x0 - b.d, y - b.d * HBE], [x0 - b.d, y + 14 - b.d * HBE], [x0, y + 14]], '#1a1423', gO(0.16)) : '') : flae(o.v ? [[x0, y], K([x0, y]), K([x0, (y + b.e + 8) / 2]), K([x0, b.e + 12]), [x0, b.e + 12]] : [[x0, y], K([x0, y]), K([x0, (y + b.e + 8) / 2]), [x0, b.e + 8]], true));
   if (art === 'flach') return hfQFlach(q, o, wand);
   if (art === 'walm') { // eigenes kleines Walmdach
     const ye = e - 30, yt = a - 9, t = 15, L = [x0 - u, ye + 7], R = [x1 + u, ye + 7], F = [m - t, yt - t * HBE], Z = K([m, yt]), Zl = K(L);
@@ -8630,6 +8635,7 @@ function hfQuer(q, o) {
   const N = art === 'rund' ? [1, 0.985, 0.95, 0.88, 0.78, 0.64, 0.48, 0.3, 0.14, 0] : art === 'pagode' ? [1, 0.95, 0.9, 0.84, 0.76, 0.66, 0.56, 0.46, 0.36, 0.26, 0.14, 0] : [1, 0];
   const E = art === 'schopf' ? [[m - hb - u, f(hb + u)], [m - 25 * hb / (e - a), a + 18]] : art === 'stufe' ? [[x0 + 2, e + 4], [m, a + 4]] : N.map(v => [m - (hb + u) * v, f((hb + u) * v)]), top = [m, a - 7];
   if (art === 'stufe') { // Stufen mit Abdeckplatten, dahinter das Dach
+    if (o.tief && !o.nv) s += hfTrauf(q, K(E[0]), E[0]);
     const k = (e - a) / hb, w = (hb - 11) / 4, X = [0, 1, 2, 3, 4].map(i => x0 + i * w), Y = [0, 1, 2, 3].map(i => a + (m - X[i + 1]) * k - 7).concat([a - 12]), P = [[x0, yb]]; X.forEach((x, i) => { P.push([x, Y[i]]); P.push([i < 4 ? X[i + 1] : 2 * m - X[4], Y[i]]); }); [3, 2, 1, 0].forEach(i => { P.push([2 * m - X[i + 1], Y[i]]); P.push([2 * m - X[i], Y[i]]); }); P.push([x1, yb]);
     if (!o.nv) s += seit([...E, ...rueck(E.map(K))]) + first(K([m, a + 4]), [m, a + 4]) + X.map((x, i) => hsPl([[x, Y[i]], [x - 7, Y[i] - 1], [x - 7, (i ? Y[i - 1] : e + 10) - 1], [x, i ? Y[i - 1] : e + 10]], 'url(#hg-wallS)') + (hsPutz(q) ? '' : hsPl([[x, Y[i]], [x - 7, Y[i] - 1], [x - 7, (i ? Y[i - 1] : e + 10) - 1], [x, i ? Y[i - 1] : e + 10]], 'url(#hg-wm)', gO(0.6)))).join(''); s += wand(P);
     const pl = (l, r, y) => hsPl([[l - 1.4, y], [r + 1.4, y], [r - 5.6, y - 1.6], [l - 8.4, y - 1.6]], W ? '#ffffff' : hell) + gR(l - 1.4, y, r - l + 2.8, 3, W ? '#ffffff' : hell) + gR(l - 1.4, y + 3, r - l + 2.8, 1, '#1a1423', gO(0.2)); s += X.map((x, i) => pl(x, i < 4 ? X[i + 1] : 2 * m - X[4], Y[i]) + (i < 4 ? pl(2 * m - X[i + 1], 2 * m - x, Y[i]) : '')).join('') + hdKugel(q, m - 3, a - 13); return o.nv ? {w: '', r: s, E: sp(E)} : s;
@@ -8637,7 +8643,7 @@ function hfQuer(q, o) {
   // Dachseite links bis in die Kehle, davor die Giebelwand
   const hin = E.map(K), ab = K(top), F = art === 'schopf' ? [m - 11, top[1] - 11 * HBE] : top, P = [[x0, yb]]; if (art === 'spitz') P.push([x0, e], [m, a], [x1, e]); else if (art === 'schopf') P.push([x0, e], [E[1][0] + 5.4, a + 25], [2 * m - E[1][0] - 5.4, a + 25], [x1, e]); else { const l = []; for (let i = 0; i <= 12; i++) { const v = hb * (1 - i / 12); l.push([m - v, f(v) + 7]); } P.push(...l, ...sp(rueck(l.slice(0, -1)))); } P.push([x1, yb]);
   const wa = wand(P) + hsPl([...P.slice(1, -1), ...rueck(P.slice(1, -1)).map(p => [p[0], Math.min(yb, p[1] + 13)])], '#1a1423', gO(0.13));
-  if (!o.nv) s += wange(P[1][1] + 6) + seit([...E, ...(art === 'schopf' ? [F, ab] : [ab]), ...rueck(hin)]) + gL(zug([...hin, ab]), shade(c, 0.5), 1.5) + wa + first(ab, F);
+  if (!o.nv) s += wange(P[1][1] + 6) + seit([...E, ...(art === 'schopf' ? [F, ab] : [ab]), ...rueck(hin)]) + gL(zug([...hin, ab]), shade(c, 0.5), 1.5) + (o.tief ? hfTrauf(q, hin[0], E[0]) : '') + wa + first(ab, F);
   if (art === 'schopf' && !o.nv) { const l = E[1], r = [2 * m - l[0], l[1]]; s += hsDfl([l, F, r], 'tile') + hsPl([l, F, r], '#ffffff', gO(0.08)) + gL(zug([l, F]), shade(c, 0.78), 3.4) + gL(zug([F, r]), shade(c, 0.64), 2) + gL(zug([[l[0] - 1, l[1] + 1], [r[0] + 1, r[1] + 1]]), shade(c, 0.6), 3) + (W ? hsPl([[F[0] - 2, F[1] - 4], [F[0] + 3, F[1] - 4], [r[0] - 5, r[1] - 3], [m + 6, l[1] - 7], [m, l[1] - 3], [m - 9, l[1] - 7], [l[0] + 5, l[1] - 3]], '#ffffff') : ''); }
   // Ortgang mit Ziegelkante, Zierrat je nach Dach und Wand
   const ra = art === 'schopf' ? [E, sp(E)] : [[...E, ...sp(rueck(E.slice(0, -1)))]], ho = (l, d) => l.map(p => [p[0], p[1] + d]);
@@ -8646,9 +8652,11 @@ function hfQuer(q, o) {
   if (q.wm === 'lebkuchen') s += [0, 1].map(k => [0.08, 0.26, 0.44, 0.62, 0.8].map((t, i) => { const p = E[0], r = E[E.length - 1], x = p[0] + (r[0] - p[0]) * t, y = p[1] + (r[1] - p[1]) * t + 4; return gC(k ? 2 * m - x : x, y, 2.8, HSBON[(i + k * 2) % 5]) + gC((k ? 2 * m - x : x) - 0.8, y - 0.8, 0.8, '#fff', gO(0.8)); }).join('')).join('');
   if (art === 'pagode') s += gL(zug(ho(ra[0], 0.4)), '#d9a441', 1.6) + hsGold(E[0][0] + 2, E[0][1], -1, 0.62) + hsGold(2 * m - E[0][0] - 2, E[0][1], 1, 0.62) + gP('M' + (m - 10) + ' ' + gn(top[1] + 9) + 'q10 5 20 0q-1 8-7 9q-1 5-3 6q-2-1-3-6q-6-1-7-9z', '#d9a441', ' stroke="#9a7430" stroke-width=".7"') + gC(m, top[1] + 15, 2, '#8a5f24');
   if (['rund', 'spitz'].includes(art) && q.rf !== 'sattel') s += hdKugel(q, m, top[1] - 1);
-  if (W) { const l = art === 'schopf' ? [E, sp(E)] : ra; l.forEach(p => { s += gL(zug(ho(p, -3.4)), '#ffffff', 5) + gL(zug(ho(p, -0.6)), '#d5e2ee', 1); }); if (!o.nv) s += hsPl([...ho(E, -3), ...(art === 'schopf' ? [F] : []), ...rueck([...hin, ab]).map((p, i, a) => { const q0 = [...E, top][a.length - 1 - i]; return [p[0] * 0.55 + q0[0] * 0.45, p[1] * 0.55 + q0[1] * 0.45 - 1]; })], '#ffffff', gO(0.92)); s += gP([[-0.86, 7], [-0.6, 10], [-0.34, 6], [0.3, 9], [0.56, 6], [0.82, 10]].map(([t, h]) => 'M' + gn(m + t * hb - 1.5) + ' ' + gn(f(Math.abs(t) * hb) + 8) + 'h3l-1.5 ' + h + 'z').join(''), '#dcecf8'); }
+  if (W) { const l = art === 'schopf' ? [E, sp(E)] : ra; l.forEach(p => { s += gL(zug(ho(p, -3.4)), '#ffffff', 5) + gL(zug(ho(p, -0.6)), '#d5e2ee', 1); }); if (!o.nv && !o.tief) s += hsPl([...ho(E, -3), ...(art === 'schopf' ? [F] : []), ...rueck([...hin, ab]).map((p, i, a) => { const q0 = [...E, top][a.length - 1 - i]; return [p[0] * 0.55 + q0[0] * 0.45, p[1] * 0.55 + q0[1] * 0.45 - 1]; })], '#ffffff', gO(0.92)); s += gP([[-0.86, 7], [-0.6, 10], [-0.34, 6], [0.3, 9], [0.56, 6], [0.82, 10]].map(([t, h]) => 'M' + gn(m + t * hb - 1.5) + ' ' + gn(f(Math.abs(t) * hb) + 8) + 'h3l-1.5 ' + h + 'z').join(''), '#dcecf8'); }
   return o.nv ? {w: wa, r: s, E: sp(E), dz: P[1][1] - e, ...(art === 'schopf' ? {top, hip: 1, hy: 9, F: [[...E[1], 0], [...top, 9], [2 * m - E[1][0], E[1][1], 0]]} : {})} : s;
 }
+// Rinne oder Reetkante an einer Dachseite, die nach hinten läuft
+const hfTrauf = (q, a, e) => { const z = (d, k) => 'M' + gn(a[0]) + ' ' + gn(a[1] + d) + 'L' + gn(e[0]) + ' ' + gn(e[1] + d); return q.rf === 'pagode' ? gL(z(0), shade(q.rfc, 0.6), 4.4) + gL(z(-1.4), '#d9a441', 1.6) : q.rt === 'reet' ? gL(z(0), shade(q.rfc, 0.62), 7.6) + gL(z(-2.4), mix(q.rfc, '#ffffff', 0.25), 1.3, gO(0.6)) : gL(z(0), '#aeb8c1', 5.6) + gL(z(-1.2), '#e3e8ec', 3.2); };
 // Balken im Quergiebel
 function hfQBalken(q, o, P) {
   const c = hsBalF(q), {x0, x1, e} = o, m = (x0 + x1) / 2, L = (d, w) => gL(d, c, w || 5, ' style="stroke-linecap:butt"'), y = hfQArt(q) === 'walm' ? e - 24 : e - 27;
@@ -8663,9 +8671,10 @@ function hfQFlach(q, o, wand) {
 // Muster für die linke Seite des Quergiebels
 const hfQDefs = (q, o) => { const f = hfQKante(q, o), hb = (o.x1 - o.x0) / 2, m = o.x0 + hb, u = o.u || 10, w = hfQArt(q) === 'walm', A = w ? [m - 15, o.a - 11] : [m, o.a - 7], l = w ? [o.x0 - u, o.e - 23] : [o.x0 - u, f(hb + u)]; return hsDeck(q, 'hg-tileQ', 'matrix(-.95 -.14 ' + gn4((l[0] - A[0]) / ((l[1] - A[1]) || 1)) + ' 1 ' + gn(A[0]) + ' ' + gn(A[1]) + ')'); };
 // --- Runder Turm, der vom Boden bis zum Dach neben dem Haus steht: Steinsockel, Gesims in der Höhe der Dachrinne, Umlauf mit dem Geländer vom Balkon, darüber die Turmstube.
-// a b linke und rechte Kante, yb Boden, yf Fensterbank unten, yt Gesims, yg Umlauf, yk Oberkante der Stube, ys Spitze. schlicht: ohne Umlauf, die Stube ragt über, yt ist dann die Fensterbank in der Mitte
+// a b linke und rechte Kante, yb Boden, yf Fensterbank unten, yt Gesims, yg Umlauf, yk Oberkante der Stube, ys Spitze. schlicht: ohne Umlauf, die Stube ragt über, yt ist dann die Fensterbank in der Mitte.
+// glatt: gerade von unten bis oben, zwei Reihen mit je drei Fenstern als [Fensterbank, Höhe, halbe Breite], yg ist das Gesims dazwischen
 const HFK = 0.2;
-const hfTuFe = (q, o) => { const c = (o.a + o.b) / 2, r = (o.b - o.a) / 2 + (o.schlicht ? 4 : -2); if (o.schlicht) return [['b', c, o.yf, 8.4, 21], ['b', c, o.yt, 6.8, 15]].concat([[-0.98, 0.56], [0, 1], [0.98, 0.56]].map(([w, z]) => ['b', c + r * Math.sin(w), o.yg - 8 + r * HFK * Math.cos(w), 8, o.yg - o.yk - 27, z])); return [['b', c, o.yf, 10, 33.4], ['k', c, o.yt - 6.4, 6]].concat([[-1.04, 0.5], [0, 1], [1.04, 0.5]].map(([w, z]) => ['b', c + r * Math.sin(w), o.yg - 19 + r * HFK * Math.cos(w), 8.4, o.yg - o.yk - 39, z])); };
+const hfTuFe = (q, o) => { const c = (o.a + o.b) / 2, r = (o.b - o.a) / 2 + (o.glatt ? 0 : o.schlicht ? 4 : -2); if (o.glatt) return o.glatt.flatMap(([y, h, m]) => [[-0.98, 0.56], [0, 1], [0.98, 0.56]].map(([w, z]) => ['b', c + r * Math.sin(w), y + r * HFK * (Math.cos(w) - 1), m || 9.4, w ? h * 0.9 : h, z])); if (o.schlicht) return [['b', c, o.yf, 8.4, 21], ['b', c, o.yt, 6.8, 15]].concat([[-0.98, 0.56], [0, 1], [0.98, 0.56]].map(([w, z]) => ['b', c + r * Math.sin(w), o.yg - 8 + r * HFK * Math.cos(w), 8, o.yg - o.yk - 27, z])); return [['b', c, o.yf, 10, 33.4], ['k', c, o.yt - 6.4, 6]].concat([[-1.04, 0.5], [0, 1], [1.04, 0.5]].map(([w, z]) => ['b', c + r * Math.sin(w), o.yg - 19 + r * HFK * Math.cos(w), 8.4, o.yg - o.yk - 39, z])); };
 // Rundes Fundament unter dem Turm, aus demselben Beton wie unter dem Haus, mit Kies davor
 function hfTuFu(q, c, R, yb) {
   const b = R * HFK, P = (w, y) => [c + R * Math.sin(w), y + b * Math.cos(w)], W = q.win, bg = (R, y) => 'A' + gn(R) + ' ' + gn(R * HFK) + ' 0 0 0 ' + gn(c + R) + ' ' + gn(y), r = gRnd(15); let fu = '', lo = '', po = '', ki = ['', '', ''];
@@ -8674,7 +8683,7 @@ function hfTuFu(q, c, R, yb) {
   return (W ? '' : gE(c, yb + 13.6, R + 5, (R + 5) * HFK, '#6f6a62') + ki.map((d, i) => gP(d, ['#c9c3b8', '#a49d92', '#857f77'][i])).join('')) + gP('M' + gn(c - R) + ' ' + gn(yb + 1) + bg(R, yb + 1) + 'V' + gn(yb + 13.6) + 'A' + gn(R) + ' ' + gn(b) + ' 0 0 1 ' + gn(c - R) + ' ' + gn(yb + 13.6) + 'Z', 'url(#hg-betF)') + gP('M' + gn(c - R) + ' ' + gn(yb + 1) + bg(R, yb + 1) + 'V' + gn(yb + 13.6) + 'A' + gn(R) + ' ' + gn(b) + ' 0 0 1 ' + gn(c - R) + ' ' + gn(yb + 13.6) + 'Z', 'url(#hg-tsh)') + gL(fu, BET[4], 1) + gP(lo, shade(BET[4], 0.72)) + gL(po, BET[4], 0.9, ' stroke-linecap="round"' + gO(0.75)) + gE(c, yb + 1, R, b, BET[2]) + gL('M' + gn(c - R) + ' ' + gn(yb + 1.4) + bg(R, yb + 1.4), BET[3], 1.4) + (W ? gP([...Array(9)].map((_, i) => { const w = -1.45 + 2.9 * i / 8, p = P(w, yb + 13.4); return gBlob(p[0], p[1], 8.5 * Math.max(0.45, Math.cos(w)), 2 + (i % 3) * 0.5, 7, i + 5); }).join(''), '#ffffff') : '');
 }
 function hfTurm(q, o) {
-  const {a, b, yb, yg, yk, ys, yt, yf} = o, c = (a + b) / 2, r = (b - a) / 2, W = q.win, w = q.wall, hl = q.wm === 'fachwerk' ? hsBalF(q) : q.wm === 'lebkuchen' ? '#fff8f0' : hsEckF(q) || hdHell(q), rf = q.rf, fl = rf === 'flach', fe = hfTuFe(q, o), sl = !!o.schlicht, rc = r + (sl ? 4 : -2); let s = '';
+  const {a, b, yb, yg, yk, ys, yt, yf} = o, c = (a + b) / 2, r = (b - a) / 2, W = q.win, w = q.wall, hl = q.wm === 'fachwerk' ? hsBalF(q) : q.wm === 'lebkuchen' ? '#fff8f0' : hsEckF(q) || hdHell(q), rf = q.rf, fl = rf === 'flach', fe = hfTuFe(q, o), gl = !!o.glatt, sl = gl || !!o.schlicht, rc = r + (gl ? 0 : sl ? 4 : -2), nu = gl ? 3 : 2; let s = '';
   const bo = R => R * HFK, P = (t, R, y) => [c + R * Math.sin(t), y + bo(R) * Math.cos(t)], el = R => 'A' + gn(R) + ' ' + gn(bo(R)) + ' 0 0 0 ';
   const ma = (R, y0, y1, f, ex, U) => { U = U || R; return gP('M' + gn(c - R) + ' ' + gn(y0) + el(R) + gn(c + R) + ' ' + gn(y0) + 'L' + gn(c + U) + ' ' + gn(y1) + 'A' + gn(U) + ' ' + gn(bo(U)) + ' 0 0 1 ' + gn(c - U) + ' ' + gn(y1) + 'Z', f, ex); }, ri = (R, y, n, f, ex) => ma(R, y, y + n, f, ex);
   const wa = (R, y0, y1, U) => ma(R, y0, y1, 'url(#hg-tow2)', '', U) + (hsPutz(q) ? '' : ma(R, y0, y1, 'url(#hg-wm)', '', U) + ma(R, y0, y1, 'url(#hg-tsh)', '', U));
@@ -8687,13 +8696,14 @@ function hfTurm(q, o) {
   if (q.wm === 'lebkuchen' && !sl) s += [-1.02, -0.66, -0.32, 0, 0.32, 0.66, 1.02].map((t, i) => { const p = P(t, r + 2, yt + 2.4); return hbAn(p[0], p[1], hsBonb(0, 0, i), 0.8); }).join('');
   // Fenster unten und das runde in der Mitte
   if (!sl && hfArt(q) === 'b' && !['lebkuchen', 'platte'].includes(q.wm)) s += gP('M' + (c - 13.4) + ' ' + (yf - 33) + 'a13.4 13.8 0 0 1 26.8 0', 'none', ' stroke="' + shade(w, 0.8) + '" stroke-width="3.4"') + gP('M' + (c - 13.4) + ' ' + (yf - 33.6) + 'a13.4 13.8 0 0 1 26.8 0', 'none', ' stroke="' + hl + '" stroke-width="2.6"') + gP('M' + (c - 2.4) + ' ' + (yf - 49.6) + 'h4.8l-1 6h-2.8z', hl, ' stroke="' + shade(w, 0.72) + '" stroke-width=".5"');
-  s += hfFens(q, fe.slice(0, 2)) + (sl ? [[yf, 12.4], [yt, 10.4]] : [[yf, 15]]).map(([y, w]) => gR(c - w, y, 2 * w, 3.2, '#e3dccd', ' rx="1"') + (W ? gP(gCap(c - w, c + w, y + 0.4, 3.4, 4), '#fff') : '')).join('');
+  const bank = f => gR(f[1] - 10.4 * f[5], f[2], 20.8 * f[5], 2.4, HSW[q.fe] && HSW[q.fe].dk || '#fffdf8', ' rx=".8"') + gR(f[1] - 10 * f[5], f[2] + 2.4, 20 * f[5], 0.9, shade(w, 0.66)) + (W ? gP(gCap(f[1] - 10 * f[5], f[1] + 10 * f[5], f[2] + 0.4, 2.6, 5), '#fff') : '');
+  s += hfFens(q, fe.slice(0, nu)) + (gl ? fe.slice(0, 3).map(bank).join('') : '') + (gl ? [] : sl ? [[yf, 12.4], [yt, 10.4]] : [[yf, 15]]).map(([y, w]) => gR(c - w, y, 2 * w, 3.2, '#e3dccd', ' rx="1"') + (W ? gP(gCap(c - w, c + w, y + 0.4, 3.4, 4), '#fff') : '')).join('');
   // Umlauf: ausgestellte Kehle mit Konsolen, Platte, dahinter die Turmstube
-  const R = r + 8.6, [mc, md, ma0] = hfMat(q), kc = ma0 === 'balu' || ma0 === 'kreuz' ? hl : mc; if (sl) s += wa(rc, yg, yg + 12, r) + ma(rc, yg, yg + 12, '#1a1423', gO(0.2), r) + ma(r, yg + 11, yg + 17, '#1a1423', gO(0.1)) + wa(rc, yk, yg) + ri(rc + 1.4, yg - 1.4, 3.4, hl) + ri(rc + 0.8, yg + 2, 1.5, shade(hl, 0.8)); else s += wa(R - 1, yg + 3, yg + 19, r) + ma(R - 1, yg + 3, yg + 19, '#1a1423', gO(0.2), r);
+  const R = r + 8.6, [mc, md, ma0] = hfMat(q), kc = ma0 === 'balu' || ma0 === 'kreuz' ? hl : mc; if (sl) s += (gl ? ma(r, yg + 3, yg + 8, '#1a1423', gO(0.12)) : wa(rc, yg, yg + 12, r) + ma(rc, yg, yg + 12, '#1a1423', gO(0.2), r) + ma(r, yg + 11, yg + 17, '#1a1423', gO(0.1))) + wa(rc, yk, yg) + ri(rc + 1.4, yg - 1.4, 3.4, hl) + ri(rc + 0.8, yg + 2, 1.5, shade(hl, 0.8)); else s += wa(R - 1, yg + 3, yg + 19, r) + ma(R - 1, yg + 3, yg + 19, '#1a1423', gO(0.2), r);
   if (ma0 !== 'stab' && !sl) { let k = ''; for (let i = 0; i < 11; i++) { const t = -1.44 + 0.288 * i, p = P(t, r + 0.6, yg + 19), u = P(t, R - 1, yg + 4), z = 1.7 * Math.max(0.35, Math.cos(t)); k += 'M' + gn(u[0] - z * 1.2) + ' ' + gn(u[1]) + 'h' + gn(z * 2.4) + 'C' + gn(u[0] + z * 1.2) + ' ' + gn(u[1] + 7) + ' ' + gn(p[0] + z) + ' ' + gn(p[1] - 8) + ' ' + gn(p[0] + z * 0.9) + ' ' + gn(p[1] - 1) + 'q' + gn(-z * 0.9) + ' 2.2 ' + gn(-z * 1.8) + ' 0C' + gn(p[0] - z) + ' ' + gn(p[1] - 8) + ' ' + gn(u[0] - z * 1.2) + ' ' + gn(u[1] + 7) + ' ' + gn(u[0] - z * 1.2) + ' ' + gn(u[1]) + 'Z'; } s += gP(k, kc, ' stroke="' + (kc === hl ? shade(w, 0.7) : md) + '" stroke-width=".5"'); }
   if (!sl) s += gE(c, yg, R, bo(R), '#d5ccbd') + gE(c, yg + 0.8, r + 1.4, bo(r + 1.4), '#1a1423', gO(0.16)) + wa(r - 2, yk, yg);
   if (q.wm === 'fachwerk') s += [-1.42, -0.62, 0.62, 1.42].map(t => { const p = P(t, rc, 0), z = 3.6 * Math.max(0.4, Math.cos(t)); return gR(p[0] - z / 2, yk + p[1], z, yg - yk, hsBalF(q)); }).join('');
-  s += hfFens(q, fe.slice(2)) + fe.slice(2).map(f => gR(f[1] - 10.4 * f[5], f[2], 20.8 * f[5], 2.4, HSW[q.fe] && HSW[q.fe].dk || '#fffdf8', ' rx=".8"') + gR(f[1] - 10 * f[5], f[2] + 2.4, 20 * f[5], 0.9, shade(w, 0.66)) + (W ? gP(gCap(f[1] - 10 * f[5], f[1] + 10 * f[5], f[2] + 0.4, 2.6, 5), '#fff') : '')).join('') + ma(rc, yk, yk + 8, '#1a1423', gO(0.15));
+  s += hfFens(q, fe.slice(nu)) + fe.slice(nu).map(bank).join('') + ma(rc, yk, yk + 8, '#1a1423', gO(0.15));
   if (!sl) s += ri(R, yg, 4.8, mc) + ri(R, yg + 3.4, 1.4, md) + (W ? ri(R, yg - 1.4, 3, '#ffffff') : '') + hfGel(q, t => { const z = -1.5 + 3 * t, p = P(z, R - 1, yg); return [p[0], p[1], Math.max(0.3, Math.cos(z))]; }, 18, 16.4) + [-1, 1].map(m => hfPfo(q, c + m * (R - 0.6), yg + 1, 18)).join('');
   // Dach
   if (fl) { const D = r + (sl ? 11 : 9), y = yk - 5, k = q.rfc; return s + ri(D, y, 8, k) + ri(D, y, 1.6, mix(k, '#ffffff', 0.35)) + ri(D, y + 6.8, 1.2, shade(k, 0.6)) + gE(c, y, D, bo(D), W ? '#ffffff' : mix(k, '#ffffff', 0.3)) + (W ? '' : gE(c, y + 0.4, D - 4, bo(D - 4), q.rt === 'gras' ? 'url(#hg-tileU)' : mix(k, '#c9c4b8', 0.6))) + hfFahne(q, c, y + 2, 32); }
@@ -8741,7 +8751,7 @@ function hfQFrei(q, o) { const f = hfQKante(q, o), m = (o.x0 + o.x1) / 2, R = (o
 // Der Quergiebel im Dachstuhl
 function hfQStuhl(q, o) { const h = '#d0a067', m = (o.x0 + o.x1) / 2, k = [m, o.a - 4], z = hfKehl(hfTief(Object.assign({}, q, {rf: 'sattel'}), q.G.b), k), L = (a, b, c, w) => gL('M' + gn(a[0]) + ' ' + gn(a[1]) + 'L' + gn(b[0]) + ' ' + gn(b[1]), c, w, ' style="stroke-linecap:butt"'), l = [o.x0 - 5, 216], r = [o.x1 + 5, 216], bal = (a, b, w) => L(a, b, shade(h, 0.7), w + 1.6) + L([a[0] - 0.6, a[1]], [b[0] - 0.6, b[1]], mix(h, '#ffffff', 0.12), w); return bal(z, k, 4) + bal([o.x0 + 30, 162], [o.x1 - 30, 162], 3) + bal([m, k[1]], [m, 214], 3) + bal(l, k, 4) + bal(r, k, 4); }
 // --- Viereckiger Turm, der aus dem Haus wächst, für alle Wände und Dachformen. a b linke und rechte Kante vorn, yb wo er unten endet, yk Oberkante der Wand, ys Spitze, d Tiefe,
-// fe Fenster, bal Balkon [Boden, halbe Breite], uhr Höhe einer Uhr, rei: ein Türmchen auf dem First, ges: Gesims am Fuß. Links sieht man die Seite, sie endet dort, wo sie auf das große Dach trifft
+// hoch: was links an den Turm stößt, wenn es nicht nur das große Dach ist, als Bildhöhe in der Tiefe t, fe Fenster, bal Balkon [Boden, halbe Breite], uhr Höhe einer Uhr, rei: ein Türmchen auf dem First, ges: Gesims am Fuß. Links sieht man die Seite, sie endet dort, wo sie auf das große Dach trifft
 // Umriss der Turmdächer von der Spitze 0 bis zur Traufe 1 als Anteil der Breite: Haube, geschwungen oder Zelt mit flachem Auslauf
 const HFP = [0.02, 0.05, 0.09, 0.2, 0.42, 0.6, 0.72, 0.79, 0.82, 0.88, 1];
 const hfPro = rf => (['mansard', 'tonne'].includes(rf) ? t => { const i = Math.min(9, Math.floor(t * 10)), u = t * 10 - i, v = u * u * (3 - 2 * u); return HFP[i] + (HFP[i + 1] - HFP[i]) * (0.5 * u + 0.5 * v); } : rf === 'pagode' ? t => Math.pow(t, 1.9) * 0.78 + 0.22 * Math.pow(t, 7) : t => Math.pow(t, 1.16) * 0.86 + 0.14 * Math.pow(t, 5));
@@ -8767,10 +8777,10 @@ function hfWandk(q, a, b, y0, y1, fr) {
   return hdQuad(q) && !(q.G.ruhig && q.wm === 'putz') ? hdEck(q, a, b, y0 + 6, y1 - 2) : gL('M' + gn(a) + ' ' + gn(y0) + 'V' + gn(y1), shade(q.wall, 1.08), 1.2, gO(0.7)) + gL('M' + gn(b) + ' ' + gn(y0) + 'V' + gn(y1), shade(q.wall, 0.74), 1, gO(0.6));
 }
 function hfTurmE(q, o) {
-  const b = q.G.b, {a, yb, yk, ys, d} = o, z = o.b, m = (a + z) / 2, w = z - a, fl = q.rf === 'flach', W = q.win, c = q.rfc, hl = q.wm === 'fachwerk' ? hsBalF(q) : q.wm === 'lebkuchen' ? '#fff8f0' : hsEckF(q) || hdHell(q), hd = shade(hl, 0.76), H = hfHoch(q, b); let s = '';
+  const b = q.G.b, {a, yb, yk, ys, d} = o, z = o.b, m = (a + z) / 2, w = z - a, fl = q.rf === 'flach', W = q.win, c = q.rfc, hl = q.wm === 'fachwerk' ? hsBalF(q) : q.wm === 'lebkuchen' ? '#fff8f0' : hsEckF(q) || hdHell(q), hd = shade(hl, 0.76), H = o.hoch || hfHoch(q, b); let s = '';
   // Seite: unten folgt sie dem großen Dach
   const S = [[a, yk]]; if (o.rei) S.push([a, yb], ...(fl ? [[a - d, yb - d * HBE]] : [[a - d / 2, b.f], [a - d, b.f]]), [a - d, yk - d * HBE]); else if (fl) { const y = b.Y(125); S.push([a, y], [a - d, y - d * HBE], [a - d, yk - d * HBE]); } else { S.push([a, Math.min(yb, H(0) + 4)]); for (let i = 0; i <= 24; i++) { const t = d * i / 24, y = H(t), o0 = yk - t * HBE; if (y <= o0) { S.push([a - t, o0]); break; } S.push([a - t, y]); if (i === 24) S.push([a - d, yk - d * HBE]); } }
-  if (!o.rei && !fl && q.o('roof')) { const U = S.slice(1).filter((p, i, l) => i < l.length - 1 || l[i][1] > yk); s += hsPl([...U, ...U.slice().reverse().map((p, i, l) => [p[0] - 8 - 16 * i / l.length, p[1]])], '#1a1020', gO(0.18)); }
+  if (!o.rei && !fl && !o.hoch && q.o('roof')) { const U = S.slice(1).filter((p, i, l) => i < l.length - 1 || l[i][1] > yk); s += hsPl([...U, ...U.slice().reverse().map((p, i, l) => [p[0] - 8 - 16 * i / l.length, p[1]])], '#1a1020', gO(0.18)); }
   s += hsFlae(q, S, true) + hsPl([[a, yk], [a, yk + 13], [a - d, yk + 13 - d * HBE], [a - d, yk - d * HBE]].map(p => p), '#1a1423', gO(0.16));
   // Vorderwand
   s += hsFlae(q, [[a, yb], [a, yk], [z, yk], [z, yb]]) + gR(a, yk, w, Math.min(20, (yb - yk) * 0.3), 'url(#hg-eave)') + hfWandk(q, a, z, yk, yb, o.fr);
@@ -8873,6 +8883,83 @@ HF.winkel = {n: 'Winkelhaus', geo: q => {
     ch: [-150, fl ? 0 : -17], ga: fl ? [wl - 478.5 * 0.86, 28, 0.86] : [wl - 3 - 503, 0], lu: {k: 0.9, y: 184, l: [wl - 3], r: []}, xr: 0, sol: {a: 353, b: fl ? 436 : 900, w: ['walm', 'pagode', 'schopf'].includes(q.rf) ? 20 : 23, z: [[0.15, 0.37], [0.38, 0.6]]}, tuT: [T.a - 8, T.b + 8, 0, b.f + 4], frei: () => (fl ? [[F.x0 - 20, 900, 0, 300]] : hfQFrei(q, Q)), lk: [x0 - 11, 436, 228], lei: 340, bu: [[x0 + 14, 6], [x0 + 27, 5], [366, 5], [470, 7, 343.6], [484, 5, 343.6], [F.x1 - 24, 7, 343.6], [F.x1 - 10, 6, 343.6]], ra: 0, la: [379.2], ki: [[369, 900]],
     defs: k => hfPuDefs(k, 370) + (k.o('roof') ? hfQDefs(k, Q) + (tu ? hfTuEDefs(k, T) : '') : ''), f: k => hfVorFu(k, F), walls: k => hfVorbau(k, Object.assign({vf: [wo]}, F, fl ? {e: 134} : {})), roof: k => hfQuer(k, Q) + (k.o('win') ? '' : hfRoh(k, gie) + ba(k)), win: k => (k.o('roof') ? hfFens(k, gie) + ba(k) : ''), lwin: k => (k.o('roof') ? hfLicht(k, gie) : ''),
     vord: k => (k.ds === 'modern' ? hsVordM(k) : hfPult(k, 370, 437)), tower: k => hfTurmE(k, T), ltower: k => hfTuELi(k, T), tuB: [T.a - 12, T.ys - 16, T.b + 6, T.yb], tuP: [488, 76], stuhl: k => hfQStuhl(k, Q)};
+}};
+// --- Vier größere Häuser zum Kaufen, im Maßstab .36 je cm: Vorderseite von 273 bis 603, die Wand zwischen den Zimmern bei 438, die Haustür bleibt bei 410
+// ---- 1: Kompakt mit Turm. Schmale Front, steiles hohes Dach, der breite Turm sitzt über dem Schlafzimmer
+HF.kompakt = {n: 'Kompakt mit Turm', geo: q => {
+  const {l, r, t, fl, tu} = hfSch(q, 0.36), x0 = 273 - l, x1 = 603 + r, d = 112 + t, b = hbNeu({x0, x1, d, e: 212, f: fl ? 112 : 72, o: 14, or: tu && !fl ? -5 : null, rohr: tu && !fl ? 0 : null}), wl = (x0 + 351) / 2, wr = (453 + x1) / 2, gx = 342 - l * 0.5, ta = 438 + r * 0.3, tm = (ta + x1) / 2;
+  const T = {a: ta, b: x1, yb: fl ? 218 : 226, yk: fl ? 88 : 98, ys: 38, d: 42, fr: 46, bal: [203, 50], fe: [['b', tm, 198, 14, 40], ['b', tm - 31, 198, 9, 29], ['b', tm + 31, 198, 9, 29]]}, sf = hfFsei(d, {}), oben = [{x: wl, y: 184, bk: 0}, {x: wr, y: 184, bk: 0}], ob = fl ? oben.filter((f, i) => (i ? !tu : !q.o('dormer'))) : [];
+  return {b, mi: 438, tu: T, teil: tu && !fl ? {ohr: 0, eck: 1, gf: 0} : {}, vf: [{x: wl, y: 264}, {x: wr, y: 264}, ...ob], vo: ob, sf: fl ? sf.concat(hfFsei(d, {y: -80})) : sf, gf: [x0 - d / 2, 158, 1.3],
+    ch: [-90 - l * 0.4, fl ? 0 : -34], ga: fl ? [wl - 478.5 * 0.9, 21, 0.9] : [gx - 503, 1], lu: {k: 0.95, y: 176, l: [gx - 14], r: [wr - 10]}, xr: 0, sol: {F: {mansard: [112, 46, 33.2, [[0.16, 0.8]]], tonne: [116, 42, 9, [[0.1, 0.84]]]}, a: -900, b: fl ? (tu ? T.a - 10 : x1 - 6) : 900, w: 24, z: [[0.1, 0.36]]}, tuT: [T.a - (fl ? 12 : 50), 900, 0, 300],
+    lk: [x0 - 11, tu && !fl ? T.a - 1 : x1 + 11, 228], lei: 352, bu: [[x0 + 14, 6], [x0 + 28, 5], [343, 5], [474, 7], [487, 6], [x1 - 37, 8], [x1 - 23, 6]], defs: k => (k.o('roof') && tu ? hfTuEDefs(k, T) : ''), tower: k => hfTurmE(k, T), ltower: k => hfTuELi(k, T), tuB: hfTuEB(T), tuP: [tm, 150]};
+}};
+// --- Die lange linke Dachseite eines Giebels, der von vorn bis hinten läuft (hfQuer mit tief). P(u, v): u so weit nach hinten, v von 0 am First bis 1 an der Traufe
+const sPg = p => gn(p[0]) + ' ' + gn(p[1]);
+function hfSchr(q, o) {
+  const m = (o.x0 + o.x1) / 2, hb = m - o.x0, u = o.u || 10, f = hfQKante(q, o), a = hfQArt(q), E = a === 'walm' ? v => [m - v * (hb + u), o.a - 9 + v * (o.e - 14 - o.a)] : a === 'stufe' ? v => [m - v * (hb - 2), o.a + 4 + v * (o.e - o.a)] : v => [m - v * (hb + u), f(v * (hb + u))];
+  return (t, v) => { const p = E(v); return [p[0] - t, p[1] - t * HBE]; };
+}
+const hfVier = (P, a, e, u, v) => [P(e, u), P(a, u), P(a, v), P(e, v)];
+// Solarfeld auf dieser Seite: ab u0 nach hinten n Module der Breite w, Z Reihen
+function hfSolS(q, P, u0, w, n, Z) {
+  const at = p => gn(p[0]) + ' ' + gn(p[1]), zw = (p, r, t) => [p[0] + (r[0] - p[0]) * t, p[1] + (r[1] - p[1]) * t]; let s = '';
+  Z.forEach(([v0, v1]) => { const h = v1 - v0; s += hsPl(hfVier(P, u0 - 3, u0 + n * w, v0 + 0.02, v1 + 0.05), '#14101c', gO(0.26)) + hsPl(hfVier(P, u0 - 1.4, u0 + n * w + 1.4, v0 - 0.008, v1 + 0.012), '#dfe6ee') + gL('M' + at(P(u0 + n * w + 1.4, v1 + 0.012)) + 'L' + at(P(u0 - 1.4, v1 + 0.012)), '#8e99a6', 1.8); let l = '', gl = ''; for (let i = 0; i < n; i++) { const V = hfVier(P, u0 + i * w + 0.7, u0 + (i + 1) * w - 0.7, v0 + h * 0.015, v1 - h * 0.015), [a, b, c, d] = V; s += hsPl(V, 'url(#hg-pv)'); [1 / 3, 2 / 3].forEach(t => { l += 'M' + at(zw(a, b, t)) + 'L' + at(zw(d, c, t)); }); [0.25, 0.5, 0.75].forEach(t => { l += 'M' + at(zw(a, d, t)) + 'L' + at(zw(b, c, t)); }); if (i % 3 === 1) gl += 'M' + at(zw(a, b, 0.4)) + 'L' + at(zw(a, b, 0.72)) + 'L' + at(zw(d, c, 0.4)) + 'L' + at(zw(d, c, 0.08)) + 'Z'; } s += gL(l, '#6f93dd', 0.6, gO(0.6)) + gP(gl, '#ffffff', gO(0.16)); if (q.win) { const a = P(u0 + n * w, v0), e = P(u0, v0); s += gL('M' + at([a[0] + 3, a[1] + 3]) + 'L' + at([e[0] - 3, e[1] + 3]), '#ffffff', 6); } });
+  return s;
+}
+const hfSolB = (P, u0, w, n, Z) => { const L = [P(u0 + n * w, Z[0][0]), P(u0, Z[0][0]), P(u0, Z[Z.length - 1][1]), P(u0 + n * w, Z[Z.length - 1][1])], X = L.map(p => p[0]), Y = L.map(p => p[1]); return [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)]; };
+// Schnee: bis zum Anteil v herunter, der Rand wellig
+function hfSchnS(q, P, t, v) { const n = Math.max(5, Math.round(t / 20)); let d = 'M' + [P(t, 0), P(0, 0), P(0, v)].map(p => gn(p[0]) + ' ' + gn(p[1] - 2.4)).join('L'); for (let i = 0; i < n; i++) { const a = P(t * i / n, v), e = P(t * (i + 1) / n, v), h = [10, 3, 13, 6, 11, 4, 8][i % 7]; d += 'C' + gn(a[0] - 4) + ' ' + gn(a[1] + h) + ' ' + gn(e[0] + 4) + ' ' + gn(e[1] + h) + ' ' + gn(e[0]) + ' ' + gn(e[1]); } return gP(d + 'Z', '#ffffff') + gP(d + 'Z', '#cfe0ef', gO(0.4)); }
+// Schornstein auf dieser Seite: Seine rechte Kante steht am First, unten folgt er der Schräge
+function hfKamS(q, s, P, x, w) {
+  const u = P(0, 0)[0] - x - w, r = P(u, 0); let v = 0; while (v < 1 && P(u, v)[0] > x) v += 0.01; const l = P(u, v), h = [l[0] - 9, l[1] - 1.4], z = p => gn(p[0]) + ' ' + gn(p[1]);
+  return '<clipPath id="hg-kas"><path d="M' + gn(x - 30) + ' -40H' + gn(x + 60) + 'V' + gn(r[1]) + 'H' + gn(r[0]) + 'L' + z(l) + 'L' + z(h) + 'H' + gn(x - 30) + 'Z"/></clipPath>' + hsPl([l, h, [h[0] - 12, h[1] + 13], [l[0] - 9, l[1] + 14]], '#1a1020', gO(0.2)) + '<g clip-path="url(#hg-kas)">' + s + '</g>' + gL('M' + z([r[0] + 0.6, r[1] - 0.6]) + 'L' + z(l) + 'L' + z(h), q.win ? '#ffffff' : '#7b8794', q.win ? 4 : 2.2);
+}
+// Gaube auf dieser Seite, man sieht ihre Stirn schräg und rechts die Wange. u v Mitte unten, w halbe Breite, h bis zur Traufe, g Giebel. li: nur das Licht im Fenster
+function hfGauS(q, P, u, v, w, h, g, li) {
+  const B = P(u, v), p0 = P(u, Math.max(0, v - 0.22)), nk = (p0[0] - B[0]) / (B[1] - p0[1]), S = (a, y) => [B[0] - a, B[1] - a * HBE + y], re = (p, d) => [p[0] + d, p[1]], c = q.rfc, wa = q.wall, W = q.win, fe = t => '<g transform="matrix(.78 ' + gn4(0.78 * HBE) + ' 0 1 ' + gn(B[0]) + ' ' + gn(B[1]) + ')">' + t + '</g>', F = ['b', 0, -5, 11.5, h - 13];
+  if (li) return fe(hfLicht(q, [F])); const st = ' stroke="' + shade(wa, 0.62) + '" stroke-width=".7"', first = S(0, -h - g), L = (h + g) * nk, tr = S(-w - 4, -h + 4), l2 = S(w + 4, -h + 4); let s = '';
+  s += hsPl([S(-w, 0), S(w, 0), [S(w, 0)[0] - 8, S(w, 0)[1] + 9], [S(-w, 0)[0] - 4, S(-w, 0)[1] + 10]], '#1a1020', gO(0.2)) + hsPl([S(-w, 1), S(-w, -h), re(S(-w, -h), h * nk)], shade(wa, 0.98), st) + hsPl([S(-w, 1), S(-w, -h), S(0, -h - g + 3), S(w, -h), S(w, 1)], shade(wa, 0.86), st);
+  s += fe(hfFen(q, F) + gR(-16, -5.4, 32, 3.4, '#e3dccd', ' rx="1"')) + hsPl([re(first, -5), re(first, L - 1), re(tr, (h - 4) * nk), re(tr, -5)], 'url(#hg-roof)') + hsPl([re(first, -5), re(first, L - 1), re(tr, (h - 4) * nk), re(tr, -5)], 'url(#hg-tile)') + (W ? hsPl([re(first, -5), re(first, L - 1), re(tr, (h - 4) * nk), re(tr, -5)], 'url(#hg-snow)') : '') + gL('M' + sPg(re(first, -5)) + 'L' + sPg(re(first, L - 1)), W ? '#ffffff' : shade(c, 0.74), 3.4) + gL('M' + sPg(re(tr, -5)) + 'L' + sPg(re(tr, (h - 4) * nk)), W ? '#ffffff' : '#e3e8ec', 2.4);
+  return s + gL('M' + sPg(re(tr, -5)) + 'L' + sPg(re(first, -5)) + 'L' + sPg(re(l2, -5)), '#fbf6ec', 5) + gL('M' + sPg(re(tr, -5.4)) + 'L' + sPg(re(first, -5.4)) + 'L' + sPg(re(l2, -5.4)), W ? '#ffffff' : c, 2.2);
+}
+// Dachstuhl eines Giebels, der bis hinten läuft: Decke, hinten die dunklen, vorn die hellen Sparren
+function hfTStuhl(q, o) {
+  const b = q.G.b, h = '#d0a067', dk = '#8c6a44', P = hfSchr(Object.assign({}, q, {rf: 'sattel'}), o), m = (o.x0 + o.x1) / 2, D = b.d, L = (a, e, c, w) => gL('M' + sPg(a) + 'L' + sPg(e), c, w, ' style="stroke-linecap:butt"'), R = (t, v) => { const p = P(0, v); return [2 * m - p[0] - t, p[1] - t * HBE]; }, bal = (a, e, w) => L(a, e, shade(h, 0.7), w + 1.6) + L([a[0] - 0.6, a[1]], [e[0] - 0.6, e[1]], mix(h, '#ffffff', 0.12), w), n = 6; let s = '';
+  s += hsPl([[o.x0, b.e], [o.x1, b.e], [o.x1 - D, b.e - D * HBE], [o.x0 - D, b.e - D * HBE]], '#3a2e2a'); for (let i = 0; i < 6; i++) { const x = o.x0 + 6 + i * (o.x1 - o.x0 - 14) / 5; s += gP('M' + gn(x) + ' ' + gn(b.e) + 'h7l' + gn(-D) + ' ' + gn(-D * HBE) + 'h-7z', i % 2 ? '#a97e4e' : '#b58957'); }
+  for (let i = n; i >= 0; i--) { const t = D * i / n; s += L(P(t, 0), R(t, 0.93), dk, 3.2); } s += L(P(D + 6, 0.93), P(-6, 0.93), '#b98a52', 5); for (let i = n; i > 0; i--) { const t = D * i / n; s += L(P(t, 0), P(t, 0.98), shade(h, 0.72), 4.6) + L(P(t, 0), P(t, 0.98), h, 3.2); }
+  return s + bal(P(D + 8, 0.46), P(-8, 0.46), 3.2) + bal(P(D + 8, 0), P(-8, 0), 4) + bal(P(0, 0), P(0, 1), 4.4) + bal(P(0, 0), R(0, 1), 4.4) + bal([m, P(0, 0)[1]], [m, b.e], 3.4) + bal(P(0, 0.52), R(0, 0.52), 3.2) + (q.win ? gL('M' + sPg(P(D + 8, 0)) + 'L' + sPg(P(-8, 0)), '#ffffff', 4) : '');
+}
+// ---- 2: Giebel zur Straße. Über dem Wohnzimmer zeigt ein hoher Giebel mit Balkon nach vorn und reicht bis hinten, daneben der breite Turm oder ein niedrigeres Dach
+HF.giebel = {n: 'Giebel zur Straße', geo: q => {
+  const {l, r, t, fl, tu} = hfSch(q, 0.36), x0 = 273 - l, x1 = 603 + r, d = 112 + t, art = hfQArt(q), wm = art === 'walm', b = hbNeu({x0, x1, d, e: 212, f: fl ? 112 : 104, o: fl ? null : 3, or: tu && !fl ? -5 : null, rohr: tu && !fl ? 0 : null}), wl = (x0 + 351) / 2, wr = (453 + x1) / 2, ta = 438 + r * 0.3, tm = (ta + x1) / 2, xe = 438, m = (x0 + xe) / 2;
+  const Q = {x0, x1: xe, e: wm ? 176 : 212, a: wm ? 88 : 70, u: 13, tief: d + 12}, P = hfSchr(q, Q), kx = m - 93, f = hfQKante(q, Q), S = wm ? [18, 21, Math.floor((d - 66) / 21)] : art === 'stufe' ? [32, 22, Math.floor((d - 36) / 22)] : [20, 22, Math.floor((d - 24) / 22)], Z = wm ? [[0.4, 0.82]] : art === 'pagode' ? [[0.23, 0.38], [0.395, 0.545]] : [[0.3, 0.465], [0.48, 0.645]], gau = wm ? [d - 22, 0.95, 15, 21, 12] : [d * 0.5 + 4, 0.985, 19, 30, 17], gu = gau[0];
+  const gie = fl ? [['b', m, 206, 17, 48], ['b', m - 38, 206, 15, 48], ['b', m + 38, 206, 15, 48]] : [['b', m, 198, 14, wm ? 28 : 42], ['b', m - 31, 198, 9.4, wm ? 22 : 26], ['b', m + 31, 198, 9.4, wm ? 22 : 26]].concat(wm || art === 'pagode' ? [] : [['k', m, art === 'schopf' ? 121 : 116, 8]]), ba = k => hfBalkon(k, m, 203, fl ? 58 : 52);
+  const T = {a: ta, b: x1, yb: fl ? 218 : 226, yk: fl ? 88 : 98, ys: 38, d: 42, fr: 46, bal: [203, 50], hoch: fl ? null : t => Math.min(hfHoch(q, b)(t), f(Math.max(0, ta - t - m)) - 3), fe: [['b', tm, 198, 14, 40], ['b', tm - 31, 198, 9, 29], ['b', tm + 31, 198, 9, 29]]}, sf = hfFsei(d, {}), rahmen = k => { const c = '#39414f', z = 5; return gR(x0 + 12, 130, 142, z, c) + gR(x0 + 12, 130, z, 84, c) + gR(x0 + 149, 130, z, 84, c) + gR(x0 + 17, 135, 132, 6, '#1a1423', gO(0.22)) + gR(x0 + 17, 135, 4, 78, '#1a1423', gO(0.16)); };
+  return {b, mi: 438, tu: T, hq: Q, gie, teil: tu && !fl ? {ohr: 0, eck: 1, gf: 0} : {}, vf: [{x: wl, y: 264}, {x: wr, y: 264}].concat(fl && !tu ? [{x: wr, y: 184, bk: 0}] : []), vo: fl ? [{x: wr, y: 184}] : [], sf: fl ? sf.concat(hfFsei(d, {y: -80})) : sf, gf: 0,
+    ch: fl ? [-90, 0] : [kx - 462, 34 - 68 + (wm ? 16 : 0)], kam: fl ? null : (k, s) => hfKamS(k, s, P, kx, 25), lu: {k: 0.86, y: 178, l: [], r: [wr - 6]}, xr: 0, sol: {a: -900, b: fl ? (tu ? T.a - 10 : x1 - 6) : 900, w: 24}, tuT: [T.a - (fl ? 12 : 50), 900, 0, 300], solar: fl ? null : k => hfSolS(k, P, S[0], S[1], S[2], Z),
+    gau: k => (fl ? rahmen(k) + hfFens(k, gie) + ba(k) : hfGauS(k, P, ...gau)), lgau: k => (fl ? hfLicht(k, gie) : hfGauS(k, P, ...gau, true)), gaB: fl ? [x0 + 10, 128, x0 + 156, 214] : [P(gu, 1)[0] - 28, P(gu, 1)[1] - 58, P(gu, 1)[0] + 40, P(gu, 1)[1] + 4], box: fl ? {} : {solar: hfSolB(P, S[0], S[1], S[2], Z)}, pin: fl ? {} : {solar: P(S[0] + S[1] * S[2] / 2, 0.48)},
+    lk: fl ? [x0 - 11, x1 + 11, 228] : tu ? [ta + 6, x1 + 1, 232] : [454, x1 + 11, 228], lei: 352, bu: [[x0 + 14, 6], [x0 + 28, 5], [343, 5], [474, 7], [487, 6], [x1 - 37, 8], [x1 - 23, 6]], defs: k => (k.o('roof') ? hfQDefs(k, Q) + (tu ? hfTuEDefs(k, T) : '') : ''),
+    roof: k => (fl ? '' : hfQuer(k, Q) + (k.win ? hfSchnS(k, P, Q.tief, wm ? 0.5 : 0.56) : '') + (wm ? hfFsei(d, {}).map(w => hbSeit(b, w.u, k.o('win') ? hfFen(k, ['b', 0, 24, 12, 25]) + gR(-17, 24, 34, 3.6, '#cfc7b8') : hfRoh(k, [['b', 0, 24, 12, 25]]), 0.8, 0.9, -36)).join('') : '')) + (k.o('win') ? '' : hfRoh(k, gie) + ba(k)), win: k => (k.o('roof') ? hfFens(k, gie) + ba(k) : ''), lwin: k => (k.o('roof') ? hfLicht(k, gie) + (wm ? hfFsei(d, {}).map(w => hbSeit(b, w.u, hfFen(k, ['b', 0, 24, 12, 25], true), 0.8, 0.9, -36)).join('') : '') : ''),
+    tower: k => hfTurmE(k, T), ltower: k => hfTuELi(k, T), tuB: hfTuEB(T), tuP: [tm, 150], daB: fl ? null : hbNeu({x0: xe - 44, x1, d, e: 212, f: 104, o: 4, or: tu ? -5 : null, rohr: tu ? 0 : null}), stB: hbNeu({x0: xe, x1, d, e: 212, f: 104, o: 4}), stuhl: k => hfTStuhl(k, Object.assign({}, Q, {e: 212, a: 70}))};
+}};
+// ---- 3: Stadtvilla. Zwei volle Stockwerke unter einem flachen Walmdach, der Turm ist ein runder Eckturm
+HF.villa = {n: 'Stadtvilla', voll: 1, geo: q => {
+  const {l, r, t, fl, tu} = hfSch(q, 0.36), x0 = 273 - l, x1 = 603 + r, d = 112 + t, b = hbNeu({x0, x1, d, e: fl ? 212 : 126, f: fl ? 112 : 50, o: 15}), wl = (x0 + 351) / 2, wr = tu ? (447 + x1 - 47) / 2 : (453 + x1) / 2, yo = fl ? 180 : 175, bd = fl ? 214 : 220;
+  const T = {a: x1 - 47, b: x1 + 31, yb: 326, yg: fl ? 214 : 219, yk: fl ? 106 : 104, ys: 30, glatt: [[290, 34], [fl ? 194 : 190, 40]]}, tc = x1 - 8, sf = hfFsei(d, {y: 212 - b.e}).concat(hfFsei(d, {y: (fl ? 134 : 125) - b.e})), oben = [{x: wl, y: yo}, {x: wr, y: yo}], gie = [['b', 410, 208, 13, fl ? 42 : 44]], ba = k => hfBalkon(k, 410, 212, 34);
+  return {b, mi: 438, gs0: 1, band: fl ? 0 : bd, tu: T, gie, ort: [x0, tu ? T.b : x1], teil: tu ? {gf: 0} : {}, fw: fl ? null : [[126, 1, 1], [220, 0.9]], vf: [{x: wl, y: 264, z: 0}, {x: wr, y: 264, z: 0}].concat(oben.map(f => Object.assign({}, f)).filter((f, i) => !(fl && q.o('dormer') && !i))), vo: oben.concat([{x: 410, y: yo, kx: 0.7}]), sf, gf: [x0 - d / 2, 98, 0.9],
+    ch: [-106 - l * 0.3, fl ? 0 : -36], ga: fl ? [wl - 478.5 * 0.9, 21, 0.9] : [wl + 14 - 503 * 0.78, 130 - 207 * 0.78, 0.78], lu: {k: 0.74, y: 98, l: [wl + 12], r: [wr - 8]}, xr: tu ? T.a : 0, sol: {F: {mansard: [158, 64, 14.3, [[0.1, 0.88]]]}, a: 392 - l * 0.3, b: fl ? (tu ? T.a - 10 : x1 - 6) : 900, w: 20, z: [[0.13, 0.52]]}, tuT: [T.a - 14, 900, 0, 300],
+    lk: [x0 - 11, tu ? T.a - 1 : x1 + 13, fl ? 228 : 142], lei: 352, bu: [[x0 + 14, 6], [x0 + 28, 5], [343, 5], [470, 6], [x1 - (tu ? 75 : 40), 7], [x1 - (tu ? 62 : 26), 6]], ra: tu ? 0 : x1, defs: k => hfTuDefs,
+    walls: k => { if (fl) return ''; const hl = k.wm === 'fachwerk' ? hsBalF(k) : hsEckF(k) || hdHell(k), h = d * HBE; return gR(x0 - 0.6, bd, x1 - x0 + 1.6, 3.6, hl) + gR(x0, bd + 3.6, x1 - x0, 1.6, '#1a1423', gO(0.17)) + hsPl([[x0, bd], [x0 - d, bd - h], [x0 - d, bd + 3.6 - h], [x0, bd + 3.6]], shade(hl, 0.8)); }, roof: k => (k.o('win') ? '' : hfRoh(k, gie) + ba(k)), win: k => (k.o('roof') ? hfFens(k, gie) + ba(k) : ''), lwin: k => (k.o('roof') ? hfLicht(k, gie) : ''),
+    tower: k => hfTurm(k, T) + (['lebkuchen', 'efeu', 'platte'].includes(k.wm) || !k.o('grass') ? '' : hdRanke(k, T.b - 3, 324, 262, 0.62)), ltower: k => hfLicht(k, hfTuFe(k, T)), tuB: [T.a - 14, 8, T.b + 14, 341], tuP: [tc, 150]};
+}};
+// ---- 4: Blick auf die Ecke. Das Haus steht schräg, man sieht viel von der Giebelseite mit einer großen Fenstergruppe
+HF.ecke = {n: 'Blick auf die Ecke', geo: q => {
+  const {l, r, t, fl, tu} = hfSch(q, 0.32), x0 = 296 - l, x1 = 584 + r, d = 164 + t, b = hbNeu({x0, x1, d, e: 212, f: fl ? 112 : 70, o: 14, or: tu && !fl ? -5 : null, rohr: tu && !fl ? 0 : null}), wl = (x0 + 370) / 2, wr = (450 + x1) / 2, ta = 438 + r * 0.3, tm = (ta + x1) / 2, gx = 366 - l * 0.5;
+  const T = {a: ta, b: x1, yb: fl ? 218 : 226, yk: fl ? 88 : 98, ys: 38, d: 50, fr: 42, bal: [203, 46], fe: [['b', tm, 198, 13, 40], ['b', tm - 28, 198, 8, 29], ['b', tm + 28, 198, 8, 29]]}, sf = hfFsei(d, {kx: 1.16}), oben = [{x: wl, y: 184, bk: 0, kx: 0.88}, {x: wr, y: 184, bk: 0, kx: 0.88}], ob = fl ? oben.filter((f, i) => (i ? !tu : !q.o('dormer'))) : [];
+  const gu = d * (q.rf === 'mansard' || q.rf === 'tonne' ? 0.53 : 0.575), gf = [['b', 0, -8, 14, q.rf === 'schopf' ? 34 : 40], ['b', -32, -8, 9, 20], ['b', 32, -8, 9, 20]].concat(q.rf === 'schopf' ? [] : [['k', q.rf === 'treppe' ? 0 : -1, -84, 8.6]]), gross = (k, li) => (k.o('roof') && !fl && hsGie(k) ? hbSeit(b, gu, li ? hfLicht(k, gf) : k.o('win') ? gR(-46, -8, 92, 4.4, '#cfc7b8', ' rx="1"') + gR(-46, -4.4, 92, 1.2, '#1a1423', gO(0.2)) + hfFens(k, gf) + (k.win ? gP(gCap(-46, 46, -7.4, 3.4, 5), '#fff') : '') : hfRoh(k, gf)) : '');
+  return {b, mi: 438, dreh: [0.055, 361], tu: T, teil: tu && !fl ? {ohr: 0, eck: 1, gf: 0} : {}, ver: {tree: -Math.max(0, d - 132), treeh: -Math.max(0, d - 132), owl: -Math.max(0, d - 132), bird: -Math.max(0, d - 132)}, vf: [{x: wl, y: 264, kx: 0.88}, {x: wr, y: 264, kx: 0.88}, ...ob], vo: ob, sf: fl ? sf.concat(hfFsei(d, {y: -80, kx: 1.16})) : sf, gf: 0, kf: {x: wr, y: 264},
+    ch: [-128 - l * 0.4, fl ? 0 : -36], ga: fl ? [wl - 478.5 * 0.86, 28, 0.86] : [gx - 503, 1], lu: {k: 0.95, y: 176, l: [gx - 14], r: [wr - 10]}, xr: 0, sol: {F: {mansard: [112, 46, 33.2, [[0.16, 0.8]]], tonne: [116, 42, 9, [[0.1, 0.84]]]}, a: -900, b: fl ? (tu ? T.a - 10 : x1 - 6) : 900, w: 24, z: [[0.1, 0.36]]}, tuT: [T.a - (fl ? 12 : 58), 900, 0, 300],
+    lk: [x0 - 11, tu && !fl ? T.a - 1 : x1 + 11, 228], lei: 352, bu: [[x0 + 14, 6], [x0 + 27, 5], [366, 5], [474, 7], [487, 6], [x1 - 34, 8], [x1 - 20, 6]], defs: k => (k.o('roof') && tu ? hfTuEDefs(k, T) : ''), roof: k => (k.o('win') ? '' : gross(k)), win: k => gross(k), lwin: k => gross(k, true), tower: k => hfTurmE(k, T), ltower: k => hfTuELi(k, T), tuB: hfTuEB(T), tuP: [tm, 150]};
 }};
 // --- Häuser zum Kaufen (2026-12-30): HST.hf nennt sie, gewählt ist S.plot.st.hf, gekauft hf-land und so weiter in S.plot.own. Die Zeichnungen stehen in house-forms.js und house-special.js.
 // Die gewöhnlichen Häuser übernehmen deinen Stil. Ein Haus aus HFS bringt sein eigenes Aussehen mit: Was hier steht, ist frei, solange du darin wohnst, und dein alter Stil kommt beim Wechsel zurück.
@@ -9448,7 +9535,7 @@ function boSeen() {
 // Bewegung über dem Bild: Rauch, Wasser, Laub, Blüten, Schmetterlinge und Schnee
 function gsFx(q, t) {
   const at = (x, y) => '--x:' + x + ';--y:' + y, dl = (d, i, n) => 'animation-delay:-' + ((t + d * i / n) % d).toFixed(2) + 's;animation-duration:' + d + 's', own = q.own, W = q.win, day = q.k === 'day' || q.k === 'eve'; let s = '';
-  if (own('chim')) { const n = W ? 6 : 4, d = W ? 8 : 9, c = q.G.ch || [0, 0], z = c[2] || 1; for (let i = 0; i < n; i++) s += '<i class="gs-sm" style="' + at(gn((i % 2 ? 480 : 470) * z + c[0]), gn(60 * z + c[1])) + ';' + dl(d, i, n) + '"></i>'; }
+  if (own('chim')) { const n = W ? 6 : 4, d = W ? 8 : 9, c = q.G.ch || [0, 0], z = c[2] || 1; for (let i = 0; i < n; i++) s += '<i class="gs-sm" style="' + at(gn((i % 2 ? 480 : 470) * z + c[0]), gn(60 * z + c[1] + hfDy(q.G, 475 * z + c[0]))) + ';' + dl(d, i, n) + '"></i>'; }
   if (own('pond') && !W) [[136, 389, 26], [196, 387, 20], [158, 404, 30], [224, 396, 16], [178, 396, 18]].forEach((p, i) => { s += '<i class="gs-gl" style="' + at(p[0], p[1]) + ';--w:' + p[2] + ';' + dl(4.6 + i * 0.7, i, 5) + '"></i>'; });
   if (day && own('win') && own('roof') && hsGie(q) && q.G.gf) s += '<i class="gs-st" style="' + at(gn(q.G.gf[0] - 3), gn(q.G.gf[1] - 4)) + ';' + dl(9, 1, 2) + '"></i>';
   if (own('pond') && W) [[138, 390], [186, 386], [214, 396], [160, 402]].forEach((p, i) => { s += '<i class="gs-st" style="' + at(p[0], p[1]) + ';' + dl(5 + i, i, 4) + '"></i>'; });
@@ -12048,7 +12135,7 @@ const hcVor = v => z => { if (z <= v[0][1]) return v[0][0]; for (let i = 1; i < 
 // G.teil sagt, was in der Stadt anders ist als im Bild von vorn: vorn so weit steht dieser Teil vor der Hauswand, idz eigener Name, osl 0 links ohne Überstand, ohr 0 rechts ohne Überstand,
 // eck: rechts vorn steht ein Turm oder ein Vorbau, dort hört das Dach auf
 function hcBau(K, Q, o) {
-  const te = Q.G.teil || {}, G = Object.assign({}, Q.G, {vf: Q.G.vf.filter(f => !f.te), bu: te.bx ? Q.G.bu.filter(p => p[0] < te.bx) : Q.G.bu, bu0: Q.G.bu}); Q = Object.assign({}, Q, {G}); const b = G.b, W = K.W, lit = K.lit, w = Q.wall, c = Q.rfc, dr = o('roof'), rf = dr ? Q.rf : '', fl = rf === 'flach', C = {K, Q, G, b, W, lit, w, c, dr, rf, fl, o};
+  const te = Q.G.teil || {}, G = Object.assign({}, Q.G, {vf: Q.G.vf.filter(f => !f.te), bu: te.bx ? Q.G.bu.filter(p => p[0] < te.bx) : Q.G.bu, bu0: Q.G.bu, dreh: null}); Q = Object.assign({}, Q, {G}); const b = G.b, W = K.W, lit = K.lit, w = Q.wall, c = Q.rfc, dr = o('roof'), rf = dr ? Q.rf : '', fl = rf === 'flach', C = {K, Q, G, b, W, lit, w, c, dr, rf, fl, o};
   const [li, re] = G.ort || [b.x0, o('tower') && G.xr ? G.xr + 56 : b.x1], k = Math.min(0.34, 76 / (re - 410), 52 / (410 - li)), kz = k * 1.235, kk = k / 0.34, ti = 0.826 * kk, yv = 114 + (te.vorn || 0) * ti, yh = yv - Math.min(84, b.d * ti), ym = (yv + yh) / 2, ue = 5.5 * kk, os = 4.6 * kk;
   const X = x => 112 + (x - 410) * k, Z = y => 6 + (326 - y) * kz, T = fl ? () => 0 : hfTief(Q, b), zt = Z(fl ? b.e - 78 : b.e), zf = Z(b.f + T(b.f) * HBE), pr = hcProfil(rf || 'sattel', yv, yh, zt, zf, ue), vor = hcVor(pr.v), x0 = X(b.x0), x1 = X(b.x1), tief = (yv - yh) / 100;
   const id = 'sh' + [Q.hf || '', Q.wm, Q.rt, Q.rf, Q.fe, Q.P.wall, Q.P.roof, Q.gs.l, Q.gs.r, Q.gs.t, K.q.se, K.q.k, ['roof', 'tower', 'dormer'].map(i => (o(i) ? 1 : 0)).join(''), te.idz || ''].join('') + '-';
@@ -17007,7 +17094,7 @@ function vpGr(x, s, own, q) {
   let a = [[318, 456]];
   const cut = (p, q) => { a = a.flatMap(i => [[i[0], Math.min(i[1], p)], [Math.max(i[0], q), i[1]]].filter(k => k[1] - k[0] > 0.01)); }, on = (l, r) => x > l && x < r, e = Math.min(x, 800 - x) - s * 0.28;
   cut(0, Math.min(454.5, 452 - e * 138 / 62));
-  if (own('fund') && on(fl, fr)) cut(0, x < b.x0 - 8 ? 343.5 - (b.x0 - 8 - x) * HBE : 343.5);
+  if (own('fund') && on(fl, fr)) cut(0, (x < b.x0 - 8 ? 343.5 - (b.x0 - 8 - x) * HBE : 343.5) + hfDy(q.G, x));
   if (own('door') && on(370, 450)) cut(0, 344);
   if (own('hedge') && on(653, 753)) cut(0, 342);
   if (own('tree') && on(62, 107)) cut(0, 347);
@@ -17027,16 +17114,16 @@ const vpIn = (x, y, id) => (id === 'pond' ? Math.hypot((x - 172) / 78, (y - 394)
 function vpRest(r, x, y, own, vz, Q) {
   Q = vpHaus(Q);
   let s = vpSz(r, 400); x = Math.max(s * 0.42, Math.min(800 - s * 0.42, +x || 0)); y = Math.max(20, Math.min(456, +y || 0));
-  const F = vpFl(Q).filter(f => own(f.n) && !(f.no && own(f.no))), fl = f => {
+  const hy = (f, x) => f.y + (f.z === 343 ? hfDy(Q.G, x) : 0), F = vpFl(Q).filter(f => own(f.n) && !(f.no && own(f.no))), fl = f => {
     let k = Math.max(f.a, Math.min(f.b, x)); // Schornstein und Turm stehen auf dem First im Weg
     for (let i = 0; i < 2; i++) (f.weg || []).forEach(([l, m]) => { if (k > l && k < m) k = l < f.a ? Math.min(f.b, m) : m > f.b ? l : k - l < m - k ? l : m; });
-    return {x: k, y: f.y, z: f.z, w: f.w, f: f.n, s: vpSz(r, 314)};
-  }, near = F.filter(f => y >= f.y - 8 && y <= f.y + f.dn && x >= f.a - 9 && x <= f.b + 9).sort((p, q) => Math.abs(y - p.y) - Math.abs(y - q.y))[0];
+    return {x: k, y: hy(f, k), z: f.z, w: f.w, f: f.n, s: vpSz(r, 314)};
+  }, near = F.filter(f => y >= hy(f, x) - 8 && y <= hy(f, x) + f.dn && x >= f.a - 9 && x <= f.b + 9).sort((p, q) => Math.abs(y - hy(p, x)) - Math.abs(y - hy(q, x)))[0];
   if (near) return fl(near);
   const G = vpGr(x, s, own, Q), sure = G.find(i => y >= i[0] - 0.01 && y <= i[1] + 0.01);
   if (!sure) {
-    const f = F.filter(k => k.y > y && x >= k.a - 4 && x <= k.b + 4).sort((p, q) => p.y - q.y)[0], g = G.find(i => i[0] >= y);
-    if (f && (!g || f.y < g[0])) return fl(f);
+    const f = F.filter(k => hy(k, x) > y && x >= k.a - 4 && x <= k.b + 4).sort((p, q) => p.y - q.y)[0], g = G.find(i => i[0] >= y);
+    if (f && (!g || hy(f, x) < g[0])) return fl(f);
     y = g ? g[0] : G.length ? G[G.length - 1][1] : 455;
   }
   s = vpSz(r, y);

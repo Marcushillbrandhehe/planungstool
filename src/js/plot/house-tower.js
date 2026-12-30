@@ -1,5 +1,5 @@
 // --- Viereckiger Turm, der aus dem Haus wächst, für alle Wände und Dachformen. a b linke und rechte Kante vorn, yb wo er unten endet, yk Oberkante der Wand, ys Spitze, d Tiefe,
-// fe Fenster, bal Balkon [Boden, halbe Breite], uhr Höhe einer Uhr, rei: ein Türmchen auf dem First, ges: Gesims am Fuß. Links sieht man die Seite, sie endet dort, wo sie auf das große Dach trifft
+// hoch: was links an den Turm stößt, wenn es nicht nur das große Dach ist, als Bildhöhe in der Tiefe t, fe Fenster, bal Balkon [Boden, halbe Breite], uhr Höhe einer Uhr, rei: ein Türmchen auf dem First, ges: Gesims am Fuß. Links sieht man die Seite, sie endet dort, wo sie auf das große Dach trifft
 // Umriss der Turmdächer von der Spitze 0 bis zur Traufe 1 als Anteil der Breite: Haube, geschwungen oder Zelt mit flachem Auslauf
 const HFP = [0.02, 0.05, 0.09, 0.2, 0.42, 0.6, 0.72, 0.79, 0.82, 0.88, 1];
 const hfPro = rf => (['mansard', 'tonne'].includes(rf) ? t => { const i = Math.min(9, Math.floor(t * 10)), u = t * 10 - i, v = u * u * (3 - 2 * u); return HFP[i] + (HFP[i + 1] - HFP[i]) * (0.5 * u + 0.5 * v); } : rf === 'pagode' ? t => Math.pow(t, 1.9) * 0.78 + 0.22 * Math.pow(t, 7) : t => Math.pow(t, 1.16) * 0.86 + 0.14 * Math.pow(t, 5));
@@ -25,10 +25,10 @@ function hfWandk(q, a, b, y0, y1, fr) {
   return hdQuad(q) && !(q.G.ruhig && q.wm === 'putz') ? hdEck(q, a, b, y0 + 6, y1 - 2) : gL('M' + gn(a) + ' ' + gn(y0) + 'V' + gn(y1), shade(q.wall, 1.08), 1.2, gO(0.7)) + gL('M' + gn(b) + ' ' + gn(y0) + 'V' + gn(y1), shade(q.wall, 0.74), 1, gO(0.6));
 }
 function hfTurmE(q, o) {
-  const b = q.G.b, {a, yb, yk, ys, d} = o, z = o.b, m = (a + z) / 2, w = z - a, fl = q.rf === 'flach', W = q.win, c = q.rfc, hl = q.wm === 'fachwerk' ? hsBalF(q) : q.wm === 'lebkuchen' ? '#fff8f0' : hsEckF(q) || hdHell(q), hd = shade(hl, 0.76), H = hfHoch(q, b); let s = '';
+  const b = q.G.b, {a, yb, yk, ys, d} = o, z = o.b, m = (a + z) / 2, w = z - a, fl = q.rf === 'flach', W = q.win, c = q.rfc, hl = q.wm === 'fachwerk' ? hsBalF(q) : q.wm === 'lebkuchen' ? '#fff8f0' : hsEckF(q) || hdHell(q), hd = shade(hl, 0.76), H = o.hoch || hfHoch(q, b); let s = '';
   // Seite: unten folgt sie dem großen Dach
   const S = [[a, yk]]; if (o.rei) S.push([a, yb], ...(fl ? [[a - d, yb - d * HBE]] : [[a - d / 2, b.f], [a - d, b.f]]), [a - d, yk - d * HBE]); else if (fl) { const y = b.Y(125); S.push([a, y], [a - d, y - d * HBE], [a - d, yk - d * HBE]); } else { S.push([a, Math.min(yb, H(0) + 4)]); for (let i = 0; i <= 24; i++) { const t = d * i / 24, y = H(t), o0 = yk - t * HBE; if (y <= o0) { S.push([a - t, o0]); break; } S.push([a - t, y]); if (i === 24) S.push([a - d, yk - d * HBE]); } }
-  if (!o.rei && !fl && q.o('roof')) { const U = S.slice(1).filter((p, i, l) => i < l.length - 1 || l[i][1] > yk); s += hsPl([...U, ...U.slice().reverse().map((p, i, l) => [p[0] - 8 - 16 * i / l.length, p[1]])], '#1a1020', gO(0.18)); }
+  if (!o.rei && !fl && !o.hoch && q.o('roof')) { const U = S.slice(1).filter((p, i, l) => i < l.length - 1 || l[i][1] > yk); s += hsPl([...U, ...U.slice().reverse().map((p, i, l) => [p[0] - 8 - 16 * i / l.length, p[1]])], '#1a1020', gO(0.18)); }
   s += hsFlae(q, S, true) + hsPl([[a, yk], [a, yk + 13], [a - d, yk + 13 - d * HBE], [a - d, yk - d * HBE]].map(p => p), '#1a1423', gO(0.16));
   // Vorderwand
   s += hsFlae(q, [[a, yb], [a, yk], [z, yk], [z, yb]]) + gR(a, yk, w, Math.min(20, (yb - yk) * 0.3), 'url(#hg-eave)') + hfWandk(q, a, z, yk, yb, o.fr);
