@@ -3275,7 +3275,7 @@ html.gsfs .toast{left:16px;top:50%;bottom:auto;max-width:min(600px,calc(100vh - 
 .inn .gsth svg{overflow:visible}
 @media(min-width:900px){
 .inn .scene.gsstage{height:clamp(300px,calc(100svh - 320px),690px)}
-.inrooms{position:absolute;z-index:3;left:12px;top:12px;max-width:calc(100% - 168px);padding:0;background:none;pointer-events:none}
+.inrooms{position:absolute;z-index:3;left:12px;top:12px;max-width:calc(100% - 254px);padding:0;background:none;pointer-events:none}
 .inrooms > *{pointer-events:auto}
 .inout,.inrl{box-shadow:0 1px 3px rgba(20,26,46,.22)}
 .inrl{background:rgba(255,255,255,.92)}
@@ -3305,6 +3305,7 @@ html.gsfs .toast{left:16px;top:50%;bottom:auto;max-width:min(600px,calc(100vh - 
 .inout.roomplus{width:auto;min-width:40px;padding:6px 11px}
 .inout.roomplus span{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
 .gscard.inn .gsctl.inctl{right:8px;left:auto}
+.gscard.inn:not(.stc) .gsctl.inctl{max-width:226px}
 }
 @media(max-width:379px){.inn .gst{gap:3px;font-size:13px}.inn .indot{width:27px;height:32px}.inn .indot i{width:20px;height:20px}.inn .gsbuy.intool{padding-inline:12px 10px}.inn .intls{gap:4px;margin-right:0}.inn .intl{padding-inline:2px;font-size:11.5px}.inn .gsbuy.two{grid-template-columns:minmax(0,1fr)}}
 /* Im Vollbild: Zimmer und Werkzeuge liegen über dem Bild */
@@ -3317,7 +3318,7 @@ html.gsfs .toast{left:16px;top:50%;bottom:auto;max-width:min(600px,calc(100vh - 
 .inn:not(.stc) .gspan{overflow:clip}
 .inn:not(.stc) .gsroom{position:absolute;inset:0 auto auto 0;width:calc(100%*var(--ik,1));height:calc(100%*var(--ik,1));min-width:0;aspect-ratio:auto;overflow:visible;transform-origin:0 0}
 .inn:not(.stc) .inw > .gs-l{overflow:visible}
-.fs .inrooms{position:absolute;z-index:3;left:12px;top:12px;max-width:calc(100% - 168px);padding:0;background:none;pointer-events:none}
+.fs .inrooms{position:absolute;z-index:3;left:12px;top:12px;max-width:calc(100% - 254px);padding:0;background:none;pointer-events:none}
 .fs .inrooms > *{pointer-events:auto}
 .fs .inout,.fs .inrl{box-shadow:0 1px 3px rgba(20,26,46,.22)}
 .fs .inrl{background:rgba(255,255,255,.92)}
@@ -3363,13 +3364,13 @@ html.gsfs .toast{left:16px;top:50%;bottom:auto;max-width:min(600px,calc(100vh - 
 @keyframes inoout{to{opacity:0;transform:scale(.8)}}
 .gsw.inn-out{transform-origin:calc(50cqw + 10*var(--u)) calc(100cqh - 158*var(--u));animation:inout .66s cubic-bezier(.25,.6,.3,1) backwards}
 @keyframes inout{from{transform:scale(2.6)}}
-/* Von Zimmer zu Zimmer wandert der Blick genau um ein Zimmer weiter, altes und neues Bild decken sich dabei */
+/* Von Zimmer zu Zimmer wandert der Blick genau so weit, wie das Zimmer im Grundriss entfernt ist, altes und neues Bild decken sich dabei */
 .gsw.gsold.ino-next,.gsw.gsold.ino-back{animation:inonx .6s cubic-bezier(.3,.6,.3,1) forwards}
-.gsw.gsold.ino-back{--d:1}
-@keyframes inonx{45%{opacity:1}to{opacity:0;transform:translate(calc(var(--d,-1)*289*var(--u)),calc(var(--d,-1)*-159*var(--u)))}}
+.gsw.gsold.ino-back{--d:-1}
+@keyframes inonx{45%{opacity:1}to{opacity:0;transform:translate(calc(var(--ax,0)*var(--d,1)*-1*var(--u)),calc(var(--ay,120)*var(--d,1)*-1*var(--u)))}}
 .gsw.inn-next,.gsw.inn-back{animation:innx .6s cubic-bezier(.3,.6,.3,1) backwards}
 .gsw.inn-back{--d:-1}
-@keyframes innx{from{transform:translate(calc(var(--d,1)*289*var(--u)),calc(var(--d,1)*-159*var(--u)))}}
+@keyframes innx{from{transform:translate(calc(var(--ax,0)*var(--d,1)*var(--u)),calc(var(--ay,120)*var(--d,1)*var(--u)))}}
 /* Bei Nacht wird auch die Zimmerwahl dunkel */
 .gscard.inn.night .gsstick{background:#1b1846}
 .night .intl{background:rgba(255,255,255,.08);border-color:rgba(199,210,254,.3);color:#fff}
@@ -9143,11 +9144,11 @@ const INTF = [IA, IB, -IA, IB, INO[0], INO[1]], INTW = [[IA, IB, 0, IC, INO[0], 
 const iMx = (m, s, ex) => '<g transform="matrix(' + m.map(v => Math.round(v * 1000) / 1000).join(' ') + ')"' + (ex || '') + '>' + s + '</g>';
 const inVB = () => 'viewBox="' + [400 - INS.w / 2, 460 - INS.h, INS.w, INS.h].join(' ') + '" preserveAspectRatio="xMidYMax meet" focusable="false"';
 // Zimmer. w Fenster: k Wand (0 rechts, 1 links), p Abstand der Mitte von der Ecke, z Höhe der Fensterbank, w h Maße, r Rundung oben,
-// ox oy zo Ausschnitt der Landschaft. h Wandhöhe, g Giebel an der linken Wand, up liegt über dem Garten, need Teil des Hauses, das es dafür braucht
+// ox oy zo Ausschnitt der Landschaft, inn ein Fenster ins Zimmer nebenan. h Wandhöhe, g Giebel an der linken Wand, up liegt über dem Garten, need Teil des Hauses, das es dafür braucht
 const INROOM = [
   {id: 'wohn', n: 'Wohnzimmer', a: 'im Wohnzimmer', z: 'ins Wohnzimmer', wall: 'creme', floor: 'eiche', w: [{k: 1, p: 84, z: 80, w: 112, h: 108, ox: 40, oy: 96, zo: 0.56}, {k: 0, p: 312, z: 80, w: 124, h: 108, ox: 610, oy: 96, zo: 0.56}]},
   {id: 'lern', n: 'Lernzimmer', a: 'im Lernzimmer', z: 'ins Lernzimmer', wall: 'salbei', floor: 'fisch', w: [{k: 0, p: 220, z: 84, w: 164, h: 108, ox: 330, oy: 90, zo: 0.56}]},
-  {id: 'kueche', n: 'Küche', a: 'in der Küche', z: 'in die Küche', wall: 'senf', floor: 'schach', w: [{k: 0, p: 232, z: 106, w: 136, h: 86, ox: 480, oy: 108, zo: 0.56}]},
+  {id: 'kueche', n: 'Küche', a: 'in der Küche', z: 'in die Küche', wall: 'senf', floor: 'schach', w: [{k: 0, p: 232, z: 106, w: 136, h: 86, inn: 'lern'}]},
   {id: 'schlaf', n: 'Schlafzimmer', a: 'im Schlafzimmer', z: 'ins Schlafzimmer', wall: 'himmel', floor: 'hell', w: [{k: 1, p: 196, z: 78, w: 112, h: 116, r: 56, ox: 610, oy: 30, zo: 0.52}]},
   {id: 'dach', n: 'Dachzimmer', a: 'im Dachzimmer', z: 'ins Dachzimmer', wall: 'rose', floor: 'hell', need: 'dormer', h: 172, g: 256, up: 1, w: [{k: 1, p: 218, z: 92, w: 112, h: 112, r: 56, ox: 90, oy: 64, zo: 0.56}]},
   {id: 'turm', n: 'Turmzimmer', a: 'im Turmzimmer', z: 'ins Turmzimmer', wall: 'stein', floor: 'nuss', need: 'tower', h: 206, up: 1, zi: 1, w: [{k: 1, p: 196, z: 64, w: 82, h: 126, r: 41, ox: 330, oy: 44, zo: 0.66}, {k: 0, p: 128, z: 64, w: 82, h: 126, r: 41, ox: 560, oy: 38, zo: 0.66}, {k: 0, p: 306, z: 64, w: 82, h: 126, r: 41, ox: 780, oy: 44, zo: 0.66}]}
@@ -9156,8 +9157,8 @@ const INR = {}; INROOM.forEach(r => { INR[r.id] = r; });
 // Höhe der Wand k im Abstand p von der Ecke
 const inHt = (r, k, p) => (r.g && k ? r.h + (r.g - r.h) * (1 - Math.abs(Math.max(0, Math.min(INT, p)) - INT / 2) / (INT / 2)) : r.h || INZ);
 const inWr = w => ({x: (w.k ? -w.p : w.p) - w.w / 2, y: -w.z - w.h, w: w.w, h: w.h, r: w.r}); // Fenster auf seiner Wandfläche
-// Türen: 0 am vorderen Ende der rechten Wand ins nächste Zimmer, 1 am vorderen Ende der linken nach draußen, 2 vorn links in der offenen Seite ins vorige
-const INDO = {w: 82, p: [INL - 58, INT - 58, INL - 58]}, inDh = r => (r.g ? 158 : 184);
+// Türen: w Breite, p Abstand von der Ecke in der rechten (0) und linken Wand (1). Wohin sie führen, steht bei INTU
+const INDO = {w: 82, p: [INL - 58, INT - 58]}, inDh = r => (r.g ? 158 : 184);
 // Tapeten und Böden: Kennung, Name, Grundfarbe, Muster. Eine kostet einmal INP Taler (die Sterne Nachttaler), danach wechselt man kostenlos
 const INWALL = [
   ['creme', 'Cremeweiß', '#f4ecdc', ''], ['salbei', 'Salbei mit Täfelung', '#b7cbb2', 'panel'], ['himmel', 'Himmelblau mit Wolken', '#bfd9ea', 'wolke'], ['rose', 'Altrosa mit Punkten', '#e9c9c4', 'punkt'], ['senf', 'Sonnengelb', '#f3d995', 'panel'],
@@ -9230,10 +9231,10 @@ function inWin(w, i, q) {
     for (let y = f.y + 6, k = 0; y < b - 8; y += 24, k++) p += '<g transform="rotate(' + [1.6, -1.8, 0.9, -1.2, 2, -1][k % 6] + ' ' + gn(f.x + f.w / 2) + ' ' + gn(y) + ')">' + gR(f.x - 5, y, f.w + 10, 19, ['#c39a66', '#b78c58', '#cda775'][k % 3], ' rx="1.5"') + gR(f.x - 5, y, f.w + 10, 19, 'url(#hg-iv)', ' rx="1.5"') + gC(f.x + 4, y + 9, 1.5, '#5f4a35') + gC(f.x + f.w - 4, y + 9, 1.5, '#5f4a35') + '</g>';
     return s + p;
   }
-  const lx = w.ox - 130, lw = f.w / w.zo, lh = f.h / w.zo;
+  const nz = w.inn && INR[w.inn], lx = w.ox - 130, lw = f.w / w.zo, lh = f.h / w.zo;
   s += '<clipPath id="hg-iw' + i + '"><path d="' + inArch(f, 3) + '"/></clipPath><g clip-path="url(#hg-iw' + i + ')">' + gP(inArch(f, 3), w.k ? '#e9e2d4' : '#d8d0c0'); // Laibung
-  s += '<clipPath id="hg-iv' + i + '"><path d="' + inArch(g, 2) + '"/></clipPath><g clip-path="url(#hg-iv' + i + ')"><svg x="' + gn(g.x) + '" y="' + gn(g.y) + '" width="' + g.w + '" height="' + g.h + '" viewBox="' + [lx, w.oy, lw, lh].map(gn).join(' ') + '" preserveAspectRatio="none"><use href="#inw-air"/><use href="#inw-back"/></svg>';
-  if (q.win) { // Schneefall vor dem Fenster und eine Haube auf dem Sims draußen
+  s += '<clipPath id="hg-iv' + i + '"><path d="' + inArch(g, 2) + '"/></clipPath><g clip-path="url(#hg-iv' + i + ')">' + (nz ? inBlick(nz, g, q) : '<svg x="' + gn(g.x) + '" y="' + gn(g.y) + '" width="' + g.w + '" height="' + g.h + '" viewBox="' + [lx, w.oy, lw, lh].map(gn).join(' ') + '" preserveAspectRatio="none"><use href="#inw-air"/><use href="#inw-back"/></svg>');
+  if (q.win && !nz) { // Schneefall vor dem Fenster und eine Haube auf dem Sims draußen
     let n = ''; const r = gRnd(i * 7 + 3); for (let k = 0; k < 16; k++) n += gC(g.x + 6 + r() * (g.w - 12), g.y + r() * g.h, 1 + r() * 1.3, '#fff');
     s += '<g class="in-sn" style="--h:' + g.h + 'px">' + n + '<g transform="translate(0 ' + -g.h + ')">' + n + '</g></g>' + gP(gCap(g.x + 2, g.x + g.w - 2, g.y + g.h - 2, 6, i + 4), '#f4f9fd');
   }
@@ -9242,6 +9243,11 @@ function inWin(w, i, q) {
   s += gP(inArch(g, 3), 'none', ' stroke="' + wh + '" stroke-width="6"') + gP(inArch(g, 6.4), 'none', ' stroke="#bdb39f" stroke-width=".9"' + gO(0.8)) + inBars(g).map(k => gL(k[0], wh, k[1]) + gL(k[0], '#bdb39f', 0.7, gO(0.4))).join('') + gC(g.x + g.w / 2 + sg * 5, g.y + g.h * 0.6, 1.8, '#c9a24a');
   s += '</g>' + gP(inArch(f, 3), 'none', ' stroke="#b9ae99" stroke-width="1"' + gO(0.7));
   return s + sill();
+}
+// Blick durch ein Fenster ins Zimmer nebenan: dessen Wand gegenüber mit seinem Fenster
+function inBlick(n, g, q) {
+  const W = inOf(INWALL, S.hm.w[n.id] || n.wall)[2], x = g.x + g.w * 0.3, w = g.w * 0.46, h = g.h * 0.5, y = g.y + g.h * 0.14, hi = {day: '#cfe8f7', eve: '#f6d6b0', dusk: '#a9a6d2', night: '#59609a'}[q.k];
+  return gR(g.x, g.y, g.w, g.h, W) + gR(g.x, g.y, g.w, g.h, 'url(#hg-iv)', gO(0.7)) + gR(g.x, g.y, g.w * 0.16, g.h, '#1d1420', gO(0.1)) + gR(x - 4, y - 4, w + 8, h + 8, '#fbf8f1') + gR(x, y, w, h, hi) + gL('M' + gn(x + w / 2) + ' ' + gn(y) + 'v' + gn(h) + 'M' + gn(x) + ' ' + gn(y + h * 0.4) + 'h' + gn(w), '#fbf8f1', 3) + gR(x - 8, y + h + 4, w + 16, 4, '#eee7d9');
 }
 // Die Landschaft liegt einmal versteckt im Dokument und wird von den Fenstern nur gezeigt
 function inView(k, se) {
@@ -9255,18 +9261,18 @@ function inUm(r, q) {
   const g = INGRAS[q.se], rn = gRnd(23); let s = '', a = '', b = '';
   if (r.up) {
     const cl = (x, y, z, o) => '<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')"' + gO(o) + '>' + gP('M-60 20a22 22 0 0 1 4-43A33 33 0 0 1 3-34a26 26 0 0 1 45 17A20 20 0 0 1 54 20Z', '#d7ebf7') + gP('M-56 15a18 18 0 0 1 4-36A29 29 0 0 1 2-30a23 23 0 0 1 41 16A17 17 0 0 1 50 15Z', '#ffffff') + '</g>';
-    return '<defs><linearGradient id="hg-ium" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0ee"/><stop offset=".5" stop-color="#c4e4f5"/><stop offset="1" stop-color="#e9f5fb"/></linearGradient></defs>' + gR(-1000, -700, 2800, 1300, 'url(#hg-ium)') + gR(-1000, 599, 2800, 600, '#e9f5fb') +
+    return '<defs><linearGradient id="hg-ium" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0ee"/><stop offset=".5" stop-color="#c4e4f5"/><stop offset="1" stop-color="#e9f5fb"/></linearGradient></defs>' + gR(-2200, -1500, 5200, 2100, 'url(#hg-ium)') + gR(-2200, 599, 5200, 1600, '#e9f5fb') +
       cl(20, 30, 1, 0.9) + cl(-240, 170, 1.3, 0.8) + cl(770, 0, 0.9, 0.85) + cl(1010, 190, 1.2, 0.8) + cl(-90, 330, 1.2, 0.95) + cl(130, 420, 1.5, 1) + cl(690, 400, 1.6, 1) + cl(905, 330, 1.1, 0.95) + cl(400, 470, 1.9, 1) + cl(-330, 430, 1.6, 0.95) + cl(1150, 440, 1.6, 0.95);
   }
-  s = gR(-1000, -700, 2800, 1900, g[0]) + '<defs><pattern id="hg-ium" width="180" height="180" patternUnits="userSpaceOnUse">' + gR(0, 0, 90, 180, g[1]) + '</pattern></defs>' + iMx(INTF, gR(-1600, -1600, 3600, 3600, 'url(#hg-ium)', gO(q.win ? 0.5 : 0.7)));
-  // Halme, Blumen, Laub oder Schneehügel, nur wo kein Zimmer steht
-  const free = (x, y) => { const [X, Y] = iFl(x, y); return (X > INL + 26 || Y > INT + 26 || y < 260) && !(X > -40 && Y > -40 && X < INL + 26 && Y < INT + 26) && !(x > 40 && x < 760 && y < 260 && y > -90 && Math.abs(x - 374) < 330 && y > 40 + Math.abs(x - 374) * 0.5 - 150); }, FC = {spring: ['#f6a5b8', '#ffe37a', '#ffffff', '#c9a3e6'], summer: ['#ffffff', '#ffe37a', '#f28f8f', '#ffffff'], autumn: ['#d9682a', '#e9a23a', '#b9472f', '#c98a3a'], winter: ['#ffffff', '#ffffff', '#ffffff', '#ffffff']}[q.se];
-  for (let i = 0; i < 150; i++) { const x = -420 + rn() * 1640, y = -90 + rn() * 560; if (!free(x, y)) continue; const z = 0.8 + rn() * 0.6; if (q.win) { if (i % 3 === 0) b += gE(x, y, 15 * z, 5 * z, '#f8fbfd') + gE(x + 3, y + 2.6 * z, 13 * z, 3 * z, g[2], gO(0.35)); continue; } a += 'M' + gn(x - 3 * z) + ' ' + gn(y) + 'q' + gn(-1.5 * z) + ' ' + gn(-4 * z) + ' ' + gn(-3 * z) + ' ' + gn(-6 * z) + 'M' + gn(x) + ' ' + gn(y) + 'v' + gn(-8 * z) + 'M' + gn(x + 3 * z) + ' ' + gn(y) + 'q' + gn(1.5 * z) + ' ' + gn(-4 * z) + ' ' + gn(3 * z) + ' ' + gn(-6 * z); if (i % 3 === 0) b += q.se === 'autumn' ? '<ellipse cx="' + gn(x + 9) + '" cy="' + gn(y + 2) + '" rx="4.4" ry="2.6" fill="' + FC[i % 4] + '" transform="rotate(' + (i * 37) % 180 + ' ' + gn(x + 9) + ' ' + gn(y + 2) + ')"/>' : gC(x + 8, y - 5, 2.6, FC[i % 4]) + gC(x + 8, y - 5, 1, FC[i % 4] === '#ffe37a' ? '#f0a23c' : '#ffd84d') + gL('M' + gn(x + 8) + ' ' + gn(y - 2.4) + 'v4', g[2], 1); }
+  s = gR(-2200, -1500, 5200, 3700, g[0]) + '<defs><pattern id="hg-ium" width="180" height="180" patternUnits="userSpaceOnUse">' + gR(0, 0, 90, 180, g[1]) + '</pattern></defs>' + iMx(INTF, gR(-3000, -3000, 7000, 7000, 'url(#hg-ium)', gO(q.win ? 0.5 : 0.7)));
+  // Halme, Blumen, Laub oder Schneehügel, nur wo kein Haus steht
+  const [x0, x1, y0, y1] = inHaus(r), free = (x, y, m = 26) => { const [X, Y] = iFl(x, y); return !(X > x0 - 40 && Y > y0 - 40 && X < x1 + m && Y < y1 + m); }, FC = {spring: ['#f6a5b8', '#ffe37a', '#ffffff', '#c9a3e6'], summer: ['#ffffff', '#ffe37a', '#f28f8f', '#ffffff'], autumn: ['#d9682a', '#e9a23a', '#b9472f', '#c98a3a'], winter: ['#ffffff', '#ffffff', '#ffffff', '#ffffff']}[q.se];
+  for (let i = 0; i < 340; i++) { const x = -700 + rn() * 2200, y = -260 + rn() * 1200; if (!free(x, y)) continue; const z = 0.8 + rn() * 0.6; if (q.win) { if (i % 3 === 0) b += gE(x, y, 15 * z, 5 * z, '#f8fbfd') + gE(x + 3, y + 2.6 * z, 13 * z, 3 * z, g[2], gO(0.35)); continue; } a += 'M' + gn(x - 3 * z) + ' ' + gn(y) + 'q' + gn(-1.5 * z) + ' ' + gn(-4 * z) + ' ' + gn(-3 * z) + ' ' + gn(-6 * z) + 'M' + gn(x) + ' ' + gn(y) + 'v' + gn(-8 * z) + 'M' + gn(x + 3 * z) + ' ' + gn(y) + 'q' + gn(1.5 * z) + ' ' + gn(-4 * z) + ' ' + gn(3 * z) + ' ' + gn(-6 * z); if (i % 3 === 0) b += q.se === 'autumn' ? '<ellipse cx="' + gn(x + 9) + '" cy="' + gn(y + 2) + '" rx="4.4" ry="2.6" fill="' + FC[i % 4] + '" transform="rotate(' + (i * 37) % 180 + ' ' + gn(x + 9) + ' ' + gn(y + 2) + ')"/>' : gC(x + 8, y - 5, 2.6, FC[i % 4]) + gC(x + 8, y - 5, 1, FC[i % 4] === '#ffe37a' ? '#f0a23c' : '#ffd84d') + gL('M' + gn(x + 8) + ' ' + gn(y - 2.4) + 'v4', g[2], 1); }
   s += gL(a, g[2], 1.5, gO(0.8)) + b;
-  return s + INBAUM.map(t => inBaum(t[0], t[1], t[2], t[3], q)).join('');
+  return s + INBAUM.filter(t => free(t[0], t[1], 150)).map(t => inBaum(t[0], t[1], t[2], t[3], q)).join('');
 }
 // Bäume und Büsche weit weg vom Zimmer, zu sehen auf breiten Bildern: x, y am Boden, Größe, Busch
-const INBAUM = [[-70, 60, 1], [30, -10, 0.86], [-190, 190, 1.1], [-20, 250, 0.7, 1], [-330, 40, 1.05], [-110, 395, 0.9, 1], [-300, 340, 1.15], [800, 40, 1], [712, -22, 0.8], [910, 170, 1.1], [842, 262, 0.72, 1], [1060, 30, 1.05], [905, 400, 0.95, 1], [1090, 330, 1.15]];
+const INBAUM = [[-70, 60, 1], [30, -10, 0.86], [-190, 190, 1.1], [-20, 250, 0.7, 1], [-330, 40, 1.05], [-110, 395, 0.9, 1], [-300, 340, 1.15], [800, 40, 1], [712, -22, 0.8], [910, 170, 1.1], [842, 262, 0.72, 1], [1060, 30, 1.05], [905, 400, 0.95, 1], [1090, 330, 1.15], [-560, 220, 1.1], [-470, 470, 1], [-380, 640, 0.9, 1], [-250, 780, 1.1], [1260, 200, 1.1], [1290, 460, 1], [1130, 640, 0.9, 1], [1040, 800, 1.1], [250, -190, 0.95], [520, -210, 1.05], [40, 900, 0.8, 1], [760, 920, 0.8, 1]];
 function inBaum(x, y, z, bu, q) {
   const k = {spring: ['#5fa45c', '#7cbd6f', '#97d08a'], summer: ['#4f9455', '#68ab63', '#86c37c'], autumn: ['#c26a2f', '#dc8a3a', '#eeb055'], winter: ['#7d95a8', '#dfeaf2', '#ffffff']}[q.se], c = (a, b, r, f) => gC(a, b, r, f);
   const s = bu ? gE(0, 0, 34, 10, '#1d1420', gO(0.16)) + c(-16, -12, 15, k[0]) + c(15, -11, 14, k[0]) + c(0, -16, 18, k[0]) + c(-14, -16, 11, k[1]) + c(10, -17, 13, k[1]) + c(-3, -22, 11, k[1]) + c(-6, -25, 6, k[2]) + c(12, -21, 5, k[2])
@@ -9291,8 +9297,7 @@ function inWand(r, k, W) {
   return s + gR(x0, -11, len, 11, k ? '#ece5d8' : '#faf6ee') + gR(x0, -11, len, 1.6, '#fff') + gR(x0, -17, len, 6, 'url(#hg-id)', gO(0.35)) + gR(x0, -1.6, len, 1.6, '#8d7a64', gO(0.6));
 }
 function inTor(r, k) {
-  if (!inDk(r).includes(k)) return ''; const n = k ? null : inNb(r)[1]; // rechts nur, wenn dort noch ein Zimmer kommt, links nur die Haustür
-  const front = k && !n, w = INDO.w, h = inDh(r), c = front ? hsTf() : '#f2ecdf', x = (k ? -INDO.p[1] : INDO.p[0]) - w / 2, sg = k ? -1 : 1, [dx, dy] = iVor(k, -5), fr = front ? '#efe8da' : '#fbf8f1';
+  const tu = inTu(r).find(t => t.k === k); if (!tu) return ''; const front = !tu.zu, w = INDO.w, h = inDh(r), c = front ? hsTf() : '#f2ecdf', x = (k ? -INDO.p[1] : INDO.p[0]) - w / 2, sg = k ? -1 : 1, [dx, dy] = iVor(k, -5), fr = front ? '#efe8da' : '#fbf8f1';
   const pan = (a, b, p, e) => gR(x + dx + a, -h + dy + b, p, e, 'none', ' rx="2" stroke="' + shade(c, 0.76) + '" stroke-width="1.6"') + gR(x + dx + a + 3, -h + dy + b + 3, p - 6, e - 6, '#fff', gO(front ? 0.08 : 0.4));
   let s = gR(x - 9, -h - 9, w + 18, h + 9, fr, ' stroke="#cfc6b4" stroke-width="1"') + '<clipPath id="hg-id' + k + '"><path d="M' + x + ' ' + -h + 'h' + w + 'V0h' + -w + 'Z"/></clipPath><g clip-path="url(#hg-id' + k + ')">' + gR(x, -h, w, h, shade(fr, 0.8)) + gR(x + dx, -h + dy, w, h + 9, c) + gR(x + dx, -h + dy, w, h + 9, 'url(#hg-iv)', gO(0.5));
   s += front ? gE(x + dx + w / 2, -h + dy + 58, 23, 32, '#fdfaf2') + gE(x + dx + w / 2, -h + dy + 58, 18.5, 27, '#a9d3ea') + gL('M' + gn(x + dx + w / 2) + ' ' + gn(-h + dy + 31) + 'v54M' + gn(x + dx + w / 2 - 18) + ' ' + gn(-h + dy + 58) + 'h37', '#fdfaf2', 3) + pan(12, 106, w - 24, h - 116) : pan(11, 12, w - 22, h * 0.42) + pan(11, h * 0.42 + 24, w - 22, h * 0.58 - 38);
@@ -9300,26 +9305,25 @@ function inTor(r, k) {
   return s + gC(kx, ky, 3.4, '#e0b24a') + gC(kx - 0.9, ky - 1, 1.2, '#fff', gO(0.8)) + '</g>' + gP('M' + x + ' 0V' + -h + 'h' + w + 'V0', 'none', ' stroke="#8d7a64" stroke-width="1"' + gO(0.5)) + (sg ? '' : '');
 }
 // Licht, das durch die Fenster auf den Boden fällt, sh wie schräg es kommt
-const inSun = (r, sh) => r.w.map(w => { const a = w.p - w.w / 2 + 6, m = w.w - 12, pt = (u, v) => (w.k ? gn(v) + ' ' + gn(u + v * sh) : gn(u + v * sh) + ' ' + gn(v)), pane = (u0, u1, v0, v1) => 'M' + pt(u0, v0) + 'L' + pt(u1, v0) + 'L' + pt(u1, v1) + 'L' + pt(u0, v1) + 'Z'; return [[0, 0.48], [0.52, 1]].map(p => pane(a + m * p[0], a + m * p[1], 44, 104) + pane(a + m * p[0], a + m * p[1], 110, 158)).join(''); }).join('');
-function inShell(r, q, nb) { // nb: als blasses Nachbarzimmer, ohne Umgebung und Schatten, 2: vorn, dann fehlt die rechte Wand zu uns
-  const W = inOf(INWALL, S.hm.w[r.id] || r.wall), F = inOf(INFLOOR, S.hm.f[r.id] || r.floor), D = 12, h = r.h || INZ, L = INL, T = INT, cap = '#fdf9f0', e0 = '#e9e1d1', e1 = '#d3c9b6';
+const inSun = (r, sh) => r.w.filter(w => !w.inn).map(w => { const a = w.p - w.w / 2 + 6, m = w.w - 12, pt = (u, v) => (w.k ? gn(v) + ' ' + gn(u + v * sh) : gn(u + v * sh) + ' ' + gn(v)), pane = (u0, u1, v0, v1) => 'M' + pt(u0, v0) + 'L' + pt(u1, v0) + 'L' + pt(u1, v1) + 'L' + pt(u0, v1) + 'Z'; return [[0, 0.48], [0.52, 1]].map(p => pane(a + m * p[0], a + m * p[1], 44, 104) + pane(a + m * p[0], a + m * p[1], 110, 158)).join(''); }).join('');
+function inShell(r, q, nb) { // nb: als blasses Zimmer nebenan, ohne Umgebung und Schatten, nur mit den Wänden in dieser Liste
+  const W = inOf(INWALL, S.hm.w[r.id] || r.wall), F = inOf(INFLOOR, S.hm.f[r.id] || r.floor), D = 12, Wd = nb || [1, 0], re = Wd.includes(0), lw = Wd.includes(1), h = r.h || INZ, L = INL, T = INT, cap = '#fdf9f0', e0 = '#e9e1d1', e1 = '#d3c9b6';
   let s = '<defs>' + inPat(W, 'hg-iwp') + '</defs>' + (nb ? '' : inUm(r, q) + inNachbarn(r, q));
-  // Schatten und Bodenplatte
-  if (!r.up && !nb) s += gP(inNbNah(r)[0] ? iPo([L, T + D, -D], [L, -D, -D], [L + 46, 10, -D], [L + 46, T + D, -D]) : iPo([-D, T, -D], [L, T, -D], [L, -D, -D], [L + 46, 10, -D], [L + 34, T + 30, -D], [20, T + 34, -D]), '#1d1420', gO(0.13));
-  s += gP(iPo([-D, T, 0], [L, T, 0], [L, T, -D], [-D, T, -D]), '#d8c9ae') + gP(iPo([L, T, 0], [L, -D, 0], [L, -D, -D], [L, T, -D]), '#bba98b') + gL('M' + iP(-D, T, -4) + 'L' + iP(L, T, -4) + 'L' + iP(L, -D, -4), '#1d1420', 0.8, gO(0.14));
+  // Bodenplatte
+  if (!nb) s += gP(iPo([-D, T, 0], [L, T, 0], [L, T, -D], [-D, T, -D]), '#d8c9ae') + gP(iPo([L, T, 0], [L, -D, 0], [L, -D, -D], [L, T, -D]), '#bba98b') + gL('M' + iP(-D, T, -4) + 'L' + iP(L, T, -4) + 'L' + iP(L, -D, -4), '#1d1420', 0.8, gO(0.14));
   // Boden
   s += iMx(INTF, inFloor(F, 'hg-ifp') + gR(0, 0, L, 60, 'url(#hg-iu)', gO(0.62)) + gR(0, 0, 70, T, 'url(#hg-ir)', gO(0.9)) + gP('M0 ' + T + 'H' + L + 'V0', 'none', ' stroke="#fff" stroke-width="2.4"' + gO(0.35)));
   // Wände, darüber ihre Dicke
-  s += (nb === 2 ? [1] : [1, 0]).map(k => iMx(INTW[k], inWand(r, k, W) + inTor(r, k))).join('');
-  const en = '#efe8da'; s += gP(iPo([-D, T, inHt(r, 1, T)], [0, T, inHt(r, 1, T)], [0, T, 0], [-D, T, 0]), en) + (nb === 2 ? '' : gP(iPo([L, 0, h], [L, -D, h], [L, -D, 0], [L, 0, 0]), shade(en, 0.86)));
-  s += r.g ? gP(iPo([0, 0, h], [-D, -D, h], [-D, T / 2, r.g], [0, T / 2, r.g]), e0) + gP(iPo([0, T, h], [-D, T, h], [-D, T / 2, r.g], [0, T / 2, r.g]), cap) : gP(iPo([0, 0, h], [-D, -D, h], [-D, T, h], [0, T, h]), cap);
-  s += (nb === 2 ? '' : gP(iPo([0, 0, h], [-D, -D, h], [L, -D, h], [L, 0, h]), cap)) + gL('M' + iP(0, T, inHt(r, 1, T)) + (r.g ? 'L' + iP(0, T / 2, r.g) : '') + 'L' + iP(0, 0, h) + (nb === 2 ? '' : 'L' + iP(L, 0, h)), e1, 1);
-  if (r.zi) { // Zinnen auf dem Turm
+  s += Wd.map(k => iMx(INTW[k], inWand(r, k, W) + inTor(r, k))).join('');
+  const en = '#efe8da'; s += (lw ? gP(iPo([-D, T, inHt(r, 1, T)], [0, T, inHt(r, 1, T)], [0, T, 0], [-D, T, 0]), en) : '') + (!re ? '' : gP(iPo([L, 0, h], [L, -D, h], [L, -D, 0], [L, 0, 0]), shade(en, 0.86)));
+  s += !lw ? '' : r.g ? gP(iPo([0, 0, h], [-D, -D, h], [-D, T / 2, r.g], [0, T / 2, r.g]), e0) + gP(iPo([0, T, h], [-D, T, h], [-D, T / 2, r.g], [0, T / 2, r.g]), cap) : gP(iPo([0, 0, h], [-D, -D, h], [-D, T, h], [0, T, h]), cap);
+  s += (!re ? '' : gP(iPo([0, 0, h], [-D, -D, h], [L, -D, h], [L, 0, h]), cap)) + gL((lw ? 'M' + iP(0, T, inHt(r, 1, T)) + (r.g ? 'L' + iP(0, T / 2, r.g) : '') + 'L' : 'M') + iP(0, 0, h) + (!re ? '' : 'L' + iP(L, 0, h)), e1, 1);
+  if (r.zi && lw) { // Zinnen auf dem Turm
     const z = 17, b = (X0, X1, Y0, Y1) => gP(iPo([X0, Y1, h], [X1, Y1, h], [X1, Y1, h + z], [X0, Y1, h + z]), e0) + gP(iPo([X1, Y1, h], [X1, Y0, h], [X1, Y0, h + z], [X1, Y1, h + z]), e1) + gP(iPo([X0, Y0, h + z], [X1, Y0, h + z], [X1, Y1, h + z], [X0, Y1, h + z]), cap); let m = b(-D, 26, -D, 0) + b(-D, 0, 0, 26);
-    if (nb !== 2) for (let i = 1; i < 9; i++) { const p = 26 + i * 57 - 26; if (p + 30 <= L) m += b(p, p + 30, -D, 0); }
+    if (re) for (let i = 1; i < 9; i++) { const p = 26 + i * 57 - 26; if (p + 30 <= L) m += b(p, p + 30, -D, 0); }
     for (let i = 1; i < 8; i++) { const p = i * 58; if (p + 30 <= T) m += b(-D, 0, p, p + 30); } s += m;
   }
-  s += r.w.map((w, i) => (nb === 2 && !w.k ? '' : iMx(INTW[w.k], inWin(w, i, q)))).join('');
+  s += r.w.map((w, i) => (!Wd.includes(w.k) ? '' : iMx(INTW[w.k], inWin(w, i, q)))).join('');
   // Sonne am Boden vor den Fenstern
   if (owns('win') && (q.k === 'day' || q.k === 'eve')) s += iMx(INTF, gP(inSun(r, q.k === 'eve' ? 0.6 : 0.24), q.k === 'eve' ? '#ffcf8a' : '#fff6d6', gO(q.win ? 0.2 : 0.32)));
   return s;
@@ -9400,44 +9404,93 @@ const INI = [
   {g: 'nacht', night: true, t: 'b', id: 'himmel', n: 'Himmelbett', a: 'das Himmelbett', p: 80, c: 't', w: 162, d: 216, h: 196, ro: 4, wa: 1, top: [[-60, 60, -24, 84, 55]], at: [226, 108, 0], rm: 'schlaf', tx: 'Mit Vorhängen, hinter denen kein Handy klingelt.'}
 ];
 const INM = {}; INI.forEach(it => { INM[it.id] = it; });
-// Grundriss: Die Zimmer eines Stockwerks liegen in einer Reihe. Das nächste liegt hinter der rechten Wand, das vorige vorn links, wo man von hier aus
-// durch die offene Seite schaut. So liegt jedes Zimmer von überall aus an derselben Stelle. Zwischen den Stockwerken führt eine Treppe.
-// Die Nachbarn sind blass und reines Bild, alle Tipps gelten dem eigenen Zimmer.
-const INNB = 0.6, INNV = 0.24, INWD = 12; // Deckkraft der Nachbarzimmer, der Möbel, die von vorn ins eigene Zimmer ragen, und Dicke der Wände in cm
-const inNbNah = r => inNb(r).map(n => (n && !n.up === !r.up ? n : null)); // [voriges, nächstes] auf demselben Stockwerk
-const inNbAt = k => [0, k === 2 ? INT + INWD : -(INT + INWD)]; // Verschiebung: k 0 hinter der rechten Wand, 2 vorn links
-const inNbG = (k, s, ex) => { const [X, Y] = inNbAt(k); return '<g class="in-nb" transform="translate(' + gn(IA * (X - Y)) + ' ' + gn(IB * (X + Y)) + ')"' + (ex || '') + '>' + s + '</g>'; };
+// Grundriss: Unten liegen vier Zimmer im Viereck, vorn an der Straße Wohnzimmer und Schlafzimmer, dahinter Lernzimmer und Küche. Zwischen vorn und hinten
+// läuft ein Flur mit der Treppe. Oben liegt das Dachzimmer über dem Wohnzimmer und das Turmzimmer über dem Schlafzimmer. Von überall aus liegt so jedes Zimmer
+// an derselben Stelle. Die anderen sind blass und reines Bild. Zu sehen sind ihre Außenwände, innen sind die Wände wie in einem Plan unten abgeschnitten.
+const INNB = 0.6, INNV = 0.24, INWD = 12, INFL = 110, INLO = 13; // Deckkraft der anderen Zimmer und ihrer Möbel vor dem eigenen, Dicke der Wände, Breite des Flurs, Höhe der abgeschnittenen Wände in cm
+const INHP = {wohn: [0, 0], lern: [1, 0], kueche: [1, 1], schlaf: [0, 1], dach: [0, 0], turm: [0, 1]}, INPX = INL + 2 * INWD + INFL, INPY = INT + INWD; // Platz im Raster: von vorn nach hinten, von links nach rechts
+const inEt = (a, b) => !a.up === !b.up, inNbNah = r => INROOM.filter(n => n !== r && inEt(n, r) && inRoomOk(n)); // die anderen Zimmer auf demselben Stockwerk
+const inNbAt = (r, n) => [(INHP[n.id][0] - INHP[r.id][0]) * INPX, (INHP[n.id][1] - INHP[r.id][1]) * INPY];
+const inRauf = r => [r].concat(inNbNah(r)); // alle Zimmer des Stockwerks
+// Umriss des Hauses auf diesem Stockwerk, vom Zimmer r aus gemessen: X von, bis, Y von, bis
+function inHaus(r) { const [a, b] = INHP[r.id], l = inRauf(r).map(n => INHP[n.id]), x = l.map(p => p[0]), y = l.map(p => p[1]); return [-a * INPX - INWD, (Math.max(...x) - a) * INPX + INL + (Math.max(...x) ? 0 : 2 * INWD + INFL), (Math.min(...y) - b) * INPY - INWD, (Math.max(...y) - b) * INPY + INT]; }
+// Außenwände eines Zimmers: 0 rechts, 1 links
+const inAussen = n => [1, 0].filter(k => (k ? !INHP[n.id][0] : !inNbNah(n).some(m => INHP[m.id][0] === INHP[n.id][0] && INHP[m.id][1] === INHP[n.id][1] - 1)));
+// Türen je Zimmer: k Seite (0 rechte Wand, 1 linke Wand, 2 vorn links offen, 3 vorn rechts offen), p Abstand von der Ecke, zu das Zimmer dahinter ('' ist draußen), tr über die Treppe
+const INTU = {
+  wohn: [[1, 382, ''], [2, 462, 'schlaf'], [3, 382, 'lern'], [3, 70, 'dach', 1]], lern: [[1, 382, 'wohn'], [2, 462, 'kueche']], kueche: [[0, 462, 'lern'], [1, 382, 'schlaf']],
+  schlaf: [[0, 462, 'wohn'], [3, 382, 'kueche']], dach: [[2, 462, 'turm'], [3, 70, 'wohn', 1]], turm: [[0, 462, 'dach']]
+};
+function inTu(r) {
+  let l = INTU[r.id]; if (inRoomOk(INR.turm) && !inRoomOk(INR.dach)) l = r.id === 'turm' ? [[3, 382, 'schlaf', 1]] : r.id === 'schlaf' ? l.concat([[3, 70, 'turm', 1]]) : l; // Turm ohne Gaube: die Treppe führt vom Schlafzimmer hinauf
+  return l.filter(t => !t[2] || inRoomOk(INR[t[2]])).map(t => ({k: t[0], p: t[1], zu: t[2], tr: t[3]}));
+}
+// Das nächste Zimmer auf dem kürzesten Weg von a nach b, b '' ist draußen
+function inWeg(a, b) {
+  const v = {[a]: null}, q = [a]; if (a === b) return b;
+  while (q.length) { const x = q.shift(); for (const t of inTu(INR[x])) { if (t.zu in v) continue; v[t.zu] = x; if (t.zu === b) { let n = b; while (v[n] !== a) n = v[n]; return n; } if (t.zu) q.push(t.zu); } } return null;
+}
+const inNbG = (r, n, s, ex) => { const [X, Y] = inNbAt(r, n); return '<g class="in-nb" transform="translate(' + gn(IA * (X - Y)) + ' ' + gn(IB * (X + Y)) + ')"' + (ex || '') + '>' + s + '</g>'; };
 // Kennungen in einer Zeichnung umbenennen, damit sich zwei Zimmer im selben Bild nicht stören
 function inNbId(s, p) {
   const ids = new Set([...s.matchAll(/ id="([^"]+)"/g)].map(m => m[1]));
   return s.replace(/ id="([^"]+)"/g, (m, i) => ' id="' + p + i + '"').replace(/url\(#([^)]+)\)/g, (m, i) => (ids.has(i) ? 'url(#' + p + i + ')' : m)).replace(/href="#([^"]+)"/g, (m, i) => (ids.has(i) ? 'href="#' + p + i + '"' : m));
 }
-// Möbel eines Nachbarn. Vom vorigen Zimmer fehlt die Wand zu uns, also auch, was daran hängt
-function inNbMoebel(n, k, q) {
-  const E = inEnv(n), L = inReih(E.L.concat(inSmall(E))).filter(o => !(k === 2 && o.it.t !== 's' && !o.r && ['w', 'g'].includes(o.it.t)) && !(k === 2 && o.it.t === 's' && inAnWand(n, E, o)));
+// Möbel eines anderen Zimmers. An abgeschnittenen Wänden fehlt, was daran hängt
+function inNbMoebel(n, q) {
+  const E = inEnv(n), A = inAussen(n), L = inReih(E.L.concat(inSmall(E))).filter(o => { const k = o.it.t === 's' ? inAnWand(n, E, o) : ['w', 'g'].includes(o.it.t) ? o.r : null; return k == null || A.includes(k); });
   return L.map(o => '<g transform="' + inTf(o) + '">' + inDraw(o, q) + '</g>').join('') + (inBulb(E.L) ? '<g transform="translate(' + gn(iX(INBU[0], INBU[1])) + ' ' + gn(iY(...INBU)) + ')">' + iBulb(false) + '</g>' : '');
 }
-// Steht ein kleines Stück auf einem Wandbrett oder einer Fensterbank der rechten Wand?
-const inAnWand = (n, E, o) => { const m = /^f(\d+)$/.exec(o.k), t = E.L.find(p => p.i === o.k); return m ? !n.w[+m[1]].k : !!t && t.it.t === 'w' && !t.r; };
-function inNbBild(n, k, q) {
-  const [X, Y] = inNbAt(k), D = INWD, H = n.h || INZ, v = k === 2;
-  // Umriss in der Farbe der Umgebung, sonst schienen Bäume und Büsche durch
-  const um = iPo([X - D, Y + INT, -D], [X - D, Y + INT, H], ...(n.g ? [[X - D, Y + INT / 2, n.g]] : []), [X - D, Y - D, H], ...(v ? [[X, Y - D, H], [X, Y - D, 0], [X + INL, Y - D, 0]] : [[X + INL, Y - D, H]]), [X + INL, Y - D, -D], [X + INL, Y + INT, -D]);
-  return [um, inNbG(k, inNbId(inShell(n, q, v ? 2 : 1) + inNbMoebel(n, k, q), 'nb' + k + n.id + '-'), gO(INNB))];
+// An welcher Wand ein kleines Stück auf einem Wandbrett oder einer Fensterbank steht, sonst null
+const inAnWand = (n, E, o) => { const m = /^f(\d+)$/.exec(o.k), t = E.L.find(p => p.i === o.k); return m ? n.w[+m[1]].k : t && t.it.t === 'w' ? t.r : null; };
+// Abgeschnittene Wand als flacher Kasten
+const inKast = (x0, x1, y0, y1, u) => gP(iPo([x0, y1, u || 0], [x1, y1, u || 0], [x1, y1, INLO], [x0, y1, INLO]), '#e2d9c6') + gP(iPo([x1, y0, u || 0], [x1, y1, u || 0], [x1, y1, INLO], [x1, y0, INLO]), '#cbbfa8') + gP(iPo([x0, y0, INLO], [x1, y0, INLO], [x1, y1, INLO], [x0, y1, INLO]), '#fdf9f0', ' stroke="#d3c9b6" stroke-width=".8"');
+const inFlaech = (x0, x1, y0, y1, f, ex) => gP(iPo([x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]), f, ex);
+// Wand mit Lücken: v bis z entlang der Wand, L die Mitten der Lücken, qu: läuft sie quer, also entlang Y
+function inLueck(v, z, L, a, qu, u) {
+  const w = INDO.w / 2, G = L.slice().sort((p, q) => p - q), K = (p, q) => (qu ? inKast(a, a + INWD, p, q, u) : inKast(p, q, a, a + INWD, u)); let s = '', x = v;
+  G.forEach(g => { s += qu ? inFlaech(a, a + INWD, g - w, g + w, '#c79a62') : inFlaech(g - w, g + w, a, a + INWD, '#c79a62'); }); G.forEach(g => { s += K(x, g - w); x = g + w; }); return s + K(x, z);
+}
+// Der Flur mit der Treppe. Unten beginnen die Stufen, oben ist es die Öffnung im Boden, durch die man hinuntergeht. x y Ecke des Hauses
+function inFlur(r) {
+  const [, , y0, y1] = inHaus(r), x = -INHP[r.id][0] * INPX + INL + INWD, z = x + INFL, h = inRauf(r).reduce((m, n) => Math.max(m, n.h || INZ), 0), yh = y0 + INWD; let s = inFlaech(x, z, yh, y1, '#d9b98c'), d = '';
+  for (let a = x + 22; a < z; a += 22) d += 'M' + iP(a, yh, 0) + 'L' + iP(a, y1, 0); s += gL(d, '#b08a5a', 0.9, gO(0.6)) + inFlaech(x, z, yh, yh + 46, '#1d1420', gO(0.1));
+  s += gP(iPo([x - INWD, yh, 0], [z + INWD, yh, 0], [z + INWD, yh, h], [x - INWD, yh, h]), '#f4ecdc') + gP(iPo([x - INWD, yh, 0], [z + INWD, yh, 0], [z + INWD, yh, 10], [x - INWD, yh, 10]), '#fffdf8') + gP(iPo([x - INWD, yh, h], [z + INWD, yh, h], [z + INWD, y0, h], [x - INWD, y0, h]), '#fdf9f0');
+  if (r.up) s += gP(iPo([z, yh, 0], [z, y1, 0], [z, y1, -INWD], [z, yh, -INWD]), '#bba98b') + gP(iPo([x - INWD, y1, 0], [z, y1, 0], [z, y1, -INWD], [x - INWD, y1, -INWD]), '#d8c9ae');
+  return s + inTreppe(r, x, yh);
+}
+function inTreppe(r, x, y) {
+  const a = x + 8, b = x + INFL - 8, n = 9, t = 25, v = y + 118; let s = '';
+  if (!r.up) for (let i = 3; i >= 0; i--) { const h = 19 * (i + 1), p = v + i * t; s = gP(iPo([a, p, h - 19], [b, p, h - 19], [b, p, h], [a, p, h]), '#f1e8d6') + gP(iPo([b, p, 0], [b, p + t, 0], [b, p + t, h], [b, p, h]), '#cdbb9c') + gP(iPo([a, p, h], [b, p, h], [b, p + t, h], [a, p + t, h]), '#c08d57', ' stroke="#94683c" stroke-width=".8"') + (i === 3 ? gP(iPo([a, p + t, 0], [b, p + t, 0], [b, p + t, h], [a, p + t, h]), '#e2d9c6') : '') + s; }
+  else { s = inFlaech(a, b, v, v + n * t, '#4a372a'); for (let i = 0; i < n; i++) s += inFlaech(a + 3, b - 3, v + i * t + 2, v + i * t + t - 2, shade('#c08d57', 0.95 - i * 0.075)); s += gL('M' + iP(a, v, 34) + 'L' + iP(a, v + n * t, 34) + 'M' + iP(a, v, 0) + 'V' + gn(iY(a, v, 34)) + 'M' + iP(a, v + n * t, 0) + 'V' + gn(iY(a, v + n * t, 34)) + 'M' + iP(a, v + n * t / 2, 0) + 'V' + gn(iY(a, v + n * t / 2, 34)), '#fffdf8', 3); }
+  return s;
+}
+// Alle abgeschnittenen Innenwände des Stockwerks: zwischen links und rechts, und beiderseits des Flurs
+function inInnen(r) {
+  const [a, b] = INHP[r.id], N = inRauf(r), X = x => (x - a) * INPX, Y = y => (y - b) * INPY; let s = '';
+  const lk = (n, k) => inTu(n).filter(t => t.k === k).map(t => t.p);
+  N.forEach(n => { const [x, y] = INHP[n.id]; if (N.some(m => INHP[m.id][0] === x && INHP[m.id][1] === y + 1)) s += inLueck(X(x), X(x) + INL, lk(n, 2), Y(y) + INT); });
+  [0, 1].forEach(x => { const R = N.filter(n => INHP[n.id][0] === x).sort((p, q) => INHP[p.id][1] - INHP[q.id][1]); if (R.length) s += inLueck(Y(INHP[R[0].id][1]), Y(INHP[R[R.length - 1].id][1]) + INT, R.flatMap(n => lk(n, x ? 1 : 3).map(p => p + Y(INHP[n.id][1]))), x ? X(1) - INWD : INL + X(0), true); });
+  return s;
 }
 function inNachbarn(r, q) {
-  const N = inNbNah(r), l = [[0, N[1]], [2, N[0]]].filter(e => e[1]).map(([k, n]) => inNbBild(n, k, q)), Y = INT + INWD;
-  return (N[0] && !r.up ? gP(iPo([-INWD, Y + INT, -INWD], [INL, Y + INT, -INWD], [INL, Y, -INWD], [INL + 46, Y + 10, -INWD], [INL + 34, Y + INT + 30, -INWD], [20, Y + INT + 34, -INWD]), '#1d1420', gO(0.08)) : '') + l.map(e => gP(e[0], r.up ? 'url(#hg-ium)' : INGRAS[q.se][q.win ? 0 : 1])).join('') + l.map(e => e[1]).join('');
+  const N = inNbNah(r).sort((a, b) => INHP[a.id][0] + INHP[a.id][1] - INHP[b.id][0] - INHP[b.id][1]), [x0, x1, y0, y1] = inHaus(r), D = INWD, H = n => n.h || INZ, F = r.up ? '#edf3f6' : INGRAS[q.se][q.win ? 0 : 1];
+  // Umriss in der Farbe der Umgebung, sonst schienen Bäume und Büsche durch
+  const um = gP(iPo([x0, y0, -D], [x1, y0, -D], [x1, y1, -D], [x0, y1, -D]), F) + N.map(n => { const [X, Y] = inNbAt(r, n), A = inAussen(n), h = H(n); return (A.includes(1) ? gP(iPo([X - D, Y + INT, -D], [X - D, Y + INT, h], ...(n.g ? [[X - D, Y + INT / 2, n.g]] : []), [X - D, Y - D, h], [X, Y, -D]), F) : '') + (A.includes(0) ? gP(iPo([X - D, Y - D, -D], [X - D, Y - D, h], [X + INL, Y - D, h], [X + INL, Y - D, -D]), F) : ''); }).join('');
+  const sch = r.up ? '' : gP(iPo([x0, y1, -D], [x1, y1, -D], [x1, y0, -D], [x1 + 46, y0 + 22, -D], [x1 + 34, y1 + 30, -D], [x0 + 32, y1 + 34, -D]), '#1d1420', gO(0.12));
+  const pl = gP(iPo([x0, y1, 0], [x1, y1, 0], [x1, y1, -D], [x0, y1, -D]), '#d8c9ae') + gP(iPo([x1, y1, 0], [x1, y0, 0], [x1, y0, -D], [x1, y1, -D]), '#bba98b');
+  const hr = N.map(n => inNbG(r, n, inNbId(inShell(n, q, inAussen(n)), 'nb' + n.id + '-'))).join(''), mo = N.map(n => inNbG(r, n, inNbId(inNbMoebel(n, q), 'nm' + n.id + '-'))).join('');
+  return sch + um + '<g' + gO(INNB) + '>' + (r.up ? '' : pl) + hr + inFlur(r) + inInnen(r) + mo + '</g>';
 }
-// Vor dem Zimmer: die Wand zum vorigen, unten abgeschnitten, mit einer Lücke als Tür, dazu ganz blass die Möbel, die von dort ins Bild ragen
+// Vor dem Zimmer: die Wände zu den Zimmern davor, unten abgeschnitten, mit Lücken als Tür, dazu ganz blass die Möbel, die von dort ins Bild ragen
 function inVorn(r, q) {
-  if (!inNb(r)[0]) return ''; const n = inNbNah(r)[0], a = INDO.p[2] - INDO.w / 2, z = INDO.p[2] + INDO.w / 2, D = INWD, h = 13, T = INT, H = r.h || INZ;
-  const box = (x0, x1) => gP(iPo([x0, T + D, -D], [x1, T + D, -D], [x1, T + D, h], [x0, T + D, h]), '#e2d9c6') + gP(iPo([x1, T, -D], [x1, T + D, -D], [x1, T + D, h], [x1, T, h]), '#cbbfa8') + gP(iPo([x0, T, h], [x1, T, h], [x1, T + D, h], [x0, T + D, h]), '#fdf9f0', ' stroke="#d3c9b6" stroke-width=".8"');
-  const s = n ? '<defs><clipPath id="hg-ivc-' + r.id + '"><path d="' + iPo([-D, T, 0], [-D, T, inHt(r, 1, T)], ...(r.g ? [[-D, T / 2, r.g]] : []), [-D, -D, H], [INL, -D, H], [INL, -D, 0], [INL, T, 0]) + '"/></clipPath></defs><g clip-path="url(#hg-ivc-' + r.id + ')">' + inNbG(2, inNbId(inNbMoebel(n, 2, q), 'nv' + n.id + '-'), gO(INNV)) + '</g>' : '';
-  return s + gP(iPo([a, T, 0], [z, T, 0], [z, T + D, 0], [a, T + D, 0]), '#c79a62') + gP(iPo([a, T + D, 0], [z, T + D, 0], [z, T + D, -D], [a, T + D, -D]), '#a97c4f') + box(-D, a) + box(z, INL);
+  const [gx, gy] = INHP[r.id], T = inTu(r), V = inNbNah(r).filter(n => INHP[n.id][0] >= gx && INHP[n.id][1] >= gy), D = INWD, H = r.h || INZ, li = T.some(t => t.k === 2), re = !gx, id = 'hg-ivc-' + r.id; if (!li && !re) return '';
+  const s = '<defs><clipPath id="' + id + '"><path d="' + iPo([-D, INT, 0], [-D, INT, inHt(r, 1, INT)], ...(r.g ? [[-D, INT / 2, r.g]] : []), [-D, -D, H], [INL, -D, H], [INL, -D, 0], [INL, INT, 0]) + '"/></clipPath></defs><g clip-path="url(#' + id + ')"' + gO(INNV) + '>' + (re && !gy && !r.up ? inTreppe(r, INL + D, 0) : '') + V.map(n => inNbG(r, n, inNbId(inNbMoebel(n, q), 'nv' + n.id + '-'))).join('') + '</g>';
+  const p = k => T.filter(t => t.k === k).map(t => t.p), u = -D;
+  return s + (li ? inLueck(gx ? 0 : -D, INL, p(2), INT, false, u) : '') + (re ? inLueck(gy ? 0 : -D, INT + (li ? D : 0), p(3), INL, true, u) : '');
 }
-// Wovon das Bild der Nachbarn abhängt: Ändert sich etwas daran, wird es neu gezeichnet
-const inNbKey = (r, st) => inNb(r).map(n => (n ? [n.id, S.hm.w[n.id], S.hm.f[n.id], inPl(n.id)] : '')).concat(st.n, st.open, st.best, st.day);
+// Wovon das Bild der anderen Zimmer abhängt: Ändert sich etwas daran, wird es neu gezeichnet
+const inNbKey = (r, st) => inNbNah(r).map(n => [n.id, S.hm.w[n.id], S.hm.f[n.id], inPl(n.id)]).concat(st.n, st.open, st.best, st.day, inTu(r).length);
 // Zeichenhelfer für flache Bilder: Kasten mit Licht von oben, Kasten mit Rundung, Knopf
 const iB = (x, y, w, h, c, r, ex) => { const e = (r ? ' rx="' + r + '"' : '') + (ex || ''); return gR(x, y, w, h, c, e) + gR(x, y, w, h, 'url(#hg-iv)', r ? ' rx="' + r + '"' : ''); };
 const iC = (x, y, w, h, c, r) => gR(x, y, w, h, c, r ? ' rx="' + r + '"' : '') + gR(x, y, w, h, 'url(#hg-ih)', r ? ' rx="' + r + '"' : '');
@@ -9934,7 +9987,7 @@ function inSpot(it, R) {
     P.forEach(([x, y, z]) => {
       const wa = it.wa && (q ? x > hx + 1 : y > hy + 1); if (wa && ((x - hx) % 40 || (y - hy) % 40)) return; const p = inPlatz(it, q, x, y, E); if (!p || p.d > 0.7) return;
       let c = z + Math.hypot(x - ax, y - ay) / 230 + j * 0.5 + (wa ? 2.4 : 0) + (x + y) / 2600 * (hoch ? 2.4 : 1) + (frei ? Math.min(1, Math.min(x - hx, y - hy) / 60) * 1.1 : 0); const w = [x - hx, x + hx, y - hy, y + hy];
-      inDk(r).forEach(k => { const g = INDO.p[k], D = k === 2 ? [g - 40, g + 40, INT - 64, INT] : k ? [0, 64, g - 40, g + 40] : [g - 40, g + 40, 0, 64]; if (w[0] < D[1] && w[1] > D[0] && w[2] < D[3] && w[3] > D[2]) c += 4; }); // vor den Türen bleibt frei
+      inTu(r).forEach(({k, p: g}) => { const D = k === 3 ? [INL - 64, INL, g - 40, g + 40] : k === 2 ? [g - 40, g + 40, INT - 64, INT] : k ? [0, 64, g - 40, g + 40] : [g - 40, g + 40, 0, 64]; if (w[0] < D[1] && w[1] > D[0] && w[2] < D[3] && w[3] > D[2]) c += 4; }); // vor den Türen bleibt frei
       r.w.forEach(v => { if (it.h > v.z + 6 && v.k === (q & 1) && (v.k ? w[0] < 40 && w[2] < v.p + v.w / 2 && w[3] > v.p - v.w / 2 : w[2] < 40 && w[0] < v.p + v.w / 2 && w[1] > v.p - v.w / 2)) c += 3; }); // hohe Möbel nicht vor ein Fenster
       if (b && c >= b.c) return; add(c + seh({x, y, r: q}, 2.3), {x, y, r: q});
     });
@@ -10015,9 +10068,9 @@ function inLight(r, L, q) {
     '<clipPath id="hg-irc"><path d="' + inRand(r) + '"/></clipPath><filter id="hg-ibl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter><filter id="hg-ibk" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter>';
   if (win) { // Der Blick nach draußen behält seine Farben, Rahmen, Sprossen und Stücke vor dem Fenster nicht
     const B = r.w.map(inWb), ov = L.filter(o => { const b = inBox(o); return o.it.t !== 'r' && B.some(w => vpOv(b, w) > 0); });
-    s += '<mask id="hg-imk" maskUnits="userSpaceOnUse" x="80" y="-80" width="640" height="540">' + r.w.map((w, i) => { const k = inWr(w), [gx, gy] = iVor(w.k, -9), g = Object.assign({}, k, {x: k.x + gx, y: k.y + gy}); return iMx(INTW[w.k], '<g clip-path="url(#hg-iw' + i + ')">' + gP(inArch(g, 6.4), '#fff') + inBars(g).map(b => gL(b[0], '#000', b[1])).join('') + '</g>'); }).join('') + (ov.length ? '<g filter="url(#hg-ibk)">' + ov.map(o => '<use href="#ip-' + (o.gh ? 'g' : o.i) + '"/>').join('') + '</g>' : '') + '<g class="ti-fk"></g></mask>';
+    s += '<mask id="hg-imk" maskUnits="userSpaceOnUse" x="80" y="-80" width="640" height="540">' + r.w.map((w, i) => { if (w.inn) return ''; const k = inWr(w), [gx, gy] = iVor(w.k, -9), g = Object.assign({}, k, {x: k.x + gx, y: k.y + gy}); return iMx(INTW[w.k], '<g clip-path="url(#hg-iw' + i + ')">' + gP(inArch(g, 6.4), '#fff') + inBars(g).map(b => gL(b[0], '#000', b[1])).join('') + '</g>'); }).join('') + (ov.length ? '<g filter="url(#hg-ibk)">' + ov.map(o => '<use href="#ip-' + (o.gh ? 'g' : o.i) + '"/>').join('') + '</g>' : '') + '<g class="ti-fk"></g></mask>';
   }
-  s += '</defs>' + gR(-1000, -700, 2800, 1900, {eve: '#e2cdd9', dusk: '#7a73aa', night: '#3f427d'}[q.k]) + '<g clip-path="url(#hg-irc)">' + gR(0, -200, 800, 700, amb); // draußen ist es dunkler als im Zimmer
+  s += '</defs>' + gR(-2200, -1500, 5200, 3700, {eve: '#e2cdd9', dusk: '#7a73aa', night: '#3f427d'}[q.k]) + '<g clip-path="url(#hg-irc)">' + gR(0, -200, 800, 700, amb); // draußen ist es dunkler als im Zimmer
   if (win && q.k !== 'eve') s += '<g filter="url(#hg-ibl)">' + iMx(INTF, gP(inSun(r, 0.34), q.k === 'night' ? '#a3abea' : '#b9a9dc', gO(0.8))) + '</g>'; // Mondlicht oder Dämmerung auf dem Boden
   // je Lampe ein Lichtkreis, dazu ein flacher auf dem Boden und auf dem Möbel darunter
   s += inLights(r, L, q).map(l => {
@@ -10066,18 +10119,17 @@ function inStage() {
 const inBv = o => { const b = inBox(o); return '--x:' + gn((b[0] + b[2]) / 2) + ';--y:' + gn((b[1] + b[3]) / 2) + ';--w:' + gn(b[2] - b[0]) + ';--h:' + gn(b[3] - b[1]); };
 const inWo = o => o.w + (o.it.t === 'w' ? (t => (t < 0.34 ? ', hinten' : t > 0.66 ? ', vorn' : ', in der Mitte'))(o.p / (o.r ? INT : INL)) : '');
 const inBtn = o => '<button type="button" class="inp' + (ui.ip === o.i ? ' sel' : '') + (inSx(o) < 170 ? ' l' : inSx(o) > 630 ? ' r' : '') + (inBox(o)[1] < -36 ? ' b' : '') + '" data-act="inpick" data-i="' + o.i + '" aria-pressed="' + (ui.ip === o.i) + '" style="' + inBv(o) + '" aria-label="' + esc(o.it.n) + ', ' + inWo(o) + '. Pfeiltasten verschieben, ' + (inDreh(o.it) > 1 && o.it.t !== 'w' ? 'R dreht, ' : '') + 'Entfernen räumt weg."><span aria-hidden="true">' + esc(o.it.n) + '</span></button>';
-// Türen (siehe INDO): hinten rechts ins nächste Zimmer, vorn links ins vorige, im Wohnzimmer links nach draußen. Dieselben Wege gibt es als Knöpfe über dem Bild
-const inNb = r => { const a = INROOM.filter(inRoomOk), i = a.findIndex(k => k.id === r.id); return [a[i - 1] || null, a[i + 1] || null]; };
-const inDk = r => [inNb(r)[0] ? 2 : 1].concat(inNb(r)[1] ? [0] : []); // Seiten mit Tür
-const inDoors = r => inDk(r).map(k => { const w = INDO.w / 2 + 6, p = INDO.p[k], H = inDh(r) + 7; return gP(k === 2 ? iPo([p - w, INT - 40, 0], [p + w, INT - 40, 0], [p + w, INT + INWD + 34, 0], [p - w, INT + INWD + 34, 0]) : iPo(...[[p - w, 0], [p + w, 0], [p + w, H], [p - w, H]].map(q => (k ? [0, q[0], q[1]] : [q[0], 0, q[1]]))), '#fff', ' class="indr" data-k="' + k + '"'); }).join('');
-const inDl = r => inDk(r).map(k => { const n = inNb(r)[k ? 0 : 1], p = INDO.p[k], z = inDh(r) * 0.6, x = k === 1 ? 0 : p, y = k === 1 ? p : k ? INT : 0; return '<span class="indl" data-k="' + k + '" aria-hidden="true" style="--x:' + gn(iX(x, y)) + ';--y:' + gn(iY(x, y, k === 2 ? 0 : z)) + '">' + (!n ? 'Nach draußen' : !n.up === !r.up ? cap1(n.z) : (n.up ? 'Treppe hoch ' : 'Treppe runter ') + n.z) + '</span>'; }).join('');
+// Türen (siehe INTU): in den Wänden und als Lücken in den offenen Seiten. Dieselben Wege gibt es als Knöpfe über dem Bild
+const inDk = r => inTu(r).map(t => t.k); // Seiten mit Tür
+const inDoors = r => inTu(r).map(({k, p}, i) => { const w = INDO.w / 2 + 6, H = inDh(r) + 7, a = -40, z = INWD + 34; return gP(k === 2 ? iPo([p - w, INT + a, 0], [p + w, INT + a, 0], [p + w, INT + z, 0], [p - w, INT + z, 0]) : k === 3 ? iPo([INL + a, p - w, 0], [INL + z, p - w, 0], [INL + z, p + w, 0], [INL + a, p + w, 0]) : iPo(...[[p - w, 0], [p + w, 0], [p + w, H], [p - w, H]].map(q => (k ? [0, q[0], q[1]] : [q[0], 0, q[1]]))), '#fff', ' class="indr" data-k="' + i + '"'); }).join('');
+const inDl = r => inTu(r).map(({k, p, zu, tr}, i) => { const n = INR[zu], z = inDh(r) * 0.6, x = [p, 0, p, INL][k], y = [0, p, INT, p][k]; return '<span class="indl" data-k="' + i + '" aria-hidden="true" style="--x:' + gn(iX(x, y)) + ';--y:' + gn(iY(x, y, k > 1 ? 0 : z)) + '">' + (!n ? 'Nach draußen' : !tr ? cap1(n.z) : (n.up ? 'Treppe hoch ' : 'Treppe runter ') + n.z) + '</span>'; }).join('');
 const inDoorAt = (x, y) => { const e = document.elementsFromPoint(x, y).map(k => k.closest && k.closest('.in-ob .ip:not(.gh),.in-ob .indr')).find(Boolean); return e && e.classList.contains('indr') ? +e.dataset.k : -1; };
-function inDoorGo(k) { const n = inNb(inNow())[k ? 0 : 1]; if (n) inGo(n.id); else inOut(); }
+function inDoorGo(i) { const t = inTu(inNow())[i]; if (t && t.zu) inGo(t.zu); else inOut(); }
 // --- Auswahl und Vorschau. ui.ip: gewähltes Stück im Zimmer, ui.ig: Vorschau eines Stücks oder einer Farbe wie w-streif, ui.igp: ihr Platz {x, y, r, z}
 const inIc = {
   door: LI('<path d="M13 4h3a2 2 0 0 1 2 2v14M2 20h3M13 20h9M10 12v.01M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"/>'), out: LI('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'),
   rot: LI('<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>'), wall: LI('<path d="M12 3v18M8 8l-4 4 4 4M16 8l4 4-4 4"/>'), lit: LI('<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/>'),
-  zin: LI('<circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.6-4.6M11 8v6M8 11h6"/>'), zout: LI('<circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.6-4.6M8 11h6"/>'),
+  plan: LI('<rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M12 3v5M12 12v9M3 13h5M12 13h9"/>'), zin: LI('<circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.6-4.6M11 8v6M8 11h6"/>'), zout: LI('<circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.6-4.6M8 11h6"/>'),
   box: LI('<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/>'), sofa: LI('<path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0zM4 18v2M20 18v2M12 4v9"/>'),
   deko: LI('<path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1"/><circle cx="12" cy="8" r="2"/><path d="M12 10v12M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5ZM12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z"/>'), wand: LI('<rect width="16" height="6" x="2" y="2" rx="2"/><path d="M10 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect width="4" height="6" x="8" y="16" rx="1"/>')
 };
@@ -10098,7 +10150,7 @@ function inGo(id) {
   let r = INR[id] || INR[S.hm.r]; if (!r || !inRoomOk(r)) r = INROOM[0];
   if (!inOk()) return;
   const was = view === 'haus' ? ui.in : '', gift = !S.hm.g; if (!was && !id && tiWo()) r = INR[tiWo()]; // wer einem Tier ins Haus folgt, landet in dessen Zimmer
-  ui.inA = !was ? 'in' : INROOM.findIndex(k => k.id === was) > INROOM.indexOf(r) ? 'back' : 'next';
+  ui.inA = !was ? 'in' : 'next'; if (was) { const v = INR[was], [X, Y] = inNbAt(v, r); ui.inV = inEt(v, r) ? [IA * (X - Y), IB * (X + Y)] : [0, r.up ? -200 : 200]; } // so weit wandert der Blick
   ui.vo = false; view = 'haus'; ui.hv = 'mine'; ui.gs = ''; ui.arr = false; ui.in = r.id; ui.inx = null; inClear(); S.hm.r = r.id; S.tab = view;
   if (gift) inGift();
   const tu = tuFrei(r); if (tu) setTimeout(() => toast(tu), 350);
@@ -10236,7 +10288,7 @@ function inCard() {
 const inFocus = () => inQ && (ui.ig ? inQ.L.find(k => k.gh) : inQ.L.find(k => k.i === ui.ip && !k.gh));
 // Kamera im Zimmer: Leeren Boden, Wände oder die blassen Nachbarzimmer ziehen verschiebt das Bild, zwei Finger vergrößern es.
 // ui.inx ist der Punkt des Bildes in der Mitte der Bühne (null: Ausgangslage), ui.izk die Vergrößerung. Beides wird nicht gespeichert.
-const INLU = 1.9, INKX = 3; // Vergrößerung der Lupe, größte mit zwei Fingern
+const INLU = 1.9, INKX = 3; // Vergrößerung der Lupe, größte mit zwei Fingern. Die kleinste zeigt das ganze Stockwerk (inKHaus)
 const INPT = new Map(); // Finger auf dem Bild
 let inKt = [0, 0], inPzg = null, inRo = 0, inFok = ''; // Verschiebung in Bildpunkten, Geste mit zwei Fingern, Schwung, zuletzt gezeigte Auswahl
 const inK = () => (ui.iz ? ui.izk || INLU : 1);
@@ -10248,13 +10300,15 @@ function inVw(k = inK()) {
 // Wie weit die Kamera darf: die Ausgangslage und dazu die Nachbarzimmer mit etwas Rand. own: nur das eigene Zimmer
 function inGrenz(V, own) {
   const u1 = Math.min(V.W0 / INS.w, V.H0 / INS.h); let a = 400 - V.W0 / 2 / u1, z = 400 + V.W0 / 2 / u1, t = 460 - V.H0 / u1, b = 460;
-  if (!own) inNbNah(inNow()).forEach((n, i) => {
-    if (!n) return; const [X, Y] = inNbAt(i ? 0 : 2), D = INWD, h = n.h || INZ; t = Math.min(t, iY(X - D, Y - D, h) - 45, n.g ? iY(X - D, Y + INT / 2, n.g) - 45 : 0);
-    if (i) z = Math.max(z, iX(X + INL, Y - D) + 40); else { a = Math.min(a, iX(X - D, Y + INT) - 40); b = iY(X + INL, Y + INT, -D) + 40; }
-  });
+  if (!own) { const R = inHausR(inNow()); if (V.W < V.W0) { [a, t, z, b] = R; t -= Math.min(64, V.H0 * 0.14) / V.u; } else { a = Math.min(a, R[0]); t = Math.min(t, R[1]); z = Math.max(z, R[2]); b = Math.max(b, R[3]); } }
   return {x: [V.W0 - V.W / 2 - (z - 400) * V.u, (400 - a) * V.u - V.W / 2], y: [V.H0 - V.H + (460 - b) * V.u, (460 - t) * V.u - V.H]};
 }
-const inZw = (v, g) => Math.max(g[0], Math.min(g[1], v));
+const inZw = (v, g) => (g[0] > g[1] ? (g[0] + g[1]) / 2 : Math.max(g[0], Math.min(g[1], v))); // was kleiner ist als die Bühne, steht in der Mitte
+// Rahmen des ganzen Stockwerks im Bild: links, oben, rechts, unten
+function inHausR(r) { const [x0, x1, y0, y1] = inHaus(r), h = inRauf(r).reduce((m, n) => Math.max(m, n.g || n.h || INZ), 0), m = 40; return [iX(x0, y1) - m, iY(x0, y0, h) - m, iX(x1, y0) + m, iY(x1, y1, -INWD) + m]; }
+// Vergrößerung, bei der das ganze Stockwerk in die Bühne passt.
+function inKHaus() { const p = document.getElementById('gspan'), R = inHausR(inNow()); if (!p || !p.clientWidth) return 0.5; const u = Math.min(p.clientWidth / INS.w, p.clientHeight / INS.h); return Math.max(0.25, Math.min(0.95, p.clientWidth / (R[2] - R[0]) / u, (p.clientHeight - 64) / (R[3] - R[1]) / u)); } // oben liegt die Zimmerwahl
+const inWeit = () => !!ui.iz && inK() < 0.98;
 function inStell() { const m = document.querySelector('.inn:not(.stc) .gsroom'); if (!m) return; m.style.setProperty('--ik', inK()); m.style.transform = inKt[0] || inKt[1] ? 'translate(' + inKt[0].toFixed(1) + 'px,' + inKt[1].toFixed(1) + 'px)' : ''; }
 // Bild an eine Stelle schieben, soweit es geht, und sich die Mitte merken
 function inSchieb(x, y, own) {
@@ -10270,18 +10324,28 @@ function inWeich(von) {
 function inPanTo() {
   const ch = document.querySelector('.inrl [aria-pressed=true]'); if (ch) { const l = ch.parentNode; if (ch.offsetLeft < l.scrollLeft || ch.offsetLeft + ch.offsetWidth > l.scrollLeft + l.clientWidth) l.scrollLeft = ch.offsetLeft - (l.clientWidth - ch.offsetWidth) / 2; }
   const V = inVw(); if (!V) return; const was = inKt, neu = !ui.inx;
-  if (neu) { inKt = [(V.W0 - V.W) / 2, (V.H0 - V.H) * 0.6]; inStell(); } else inSchieb(V.W0 / 2 - V.W / 2 - (ui.inx[0] - 400) * V.u, V.H0 / 2 - V.H + (460 - ui.inx[1]) * V.u);
+  if (neu && inWeit()) inSchieb(0, 0); else if (neu) { inKt = [(V.W0 - V.W) / 2, (V.H0 - V.H) * 0.6]; inStell(); } else inSchieb(V.W0 / 2 - V.W / 2 - (ui.inx[0] - 400) * V.u, V.H0 / 2 - V.H + (460 - ui.inx[1]) * V.u);
   const o = inFocus(), key = o ? [inNow().id, o.i, o.it.id, o.X, o.Y, o.z, o.p, o.r].join() : ''; if (key !== inFok) {
     inFok = key; const b = o && inBox(o), f = (a, z, len) => (z - a > len ? (a + z - len) / 2 : a < 0 ? a : z > len ? z - len : 0);
     if (b) { const dx = f(V.X(b[0]) - 24, V.X(b[2]) + 24, V.W0), dy = f(V.Y(b[1]) - 20, V.Y(b[3]) + 20, V.H0); if (Math.abs(dx) > 1 || Math.abs(dy) > 1) inSchieb(inKt[0] - dx, inKt[1] - dy, true); }
   }
   if (!inPzg && !(ind && ind.pan)) inWeich(was);
 }
-function inZoomZeig() { const c = g$('gscard'), b = c?.querySelector('[data-act=inzoom]'); if (!b) return; c.classList.toggle('iz', !!ui.iz); if (b.getAttribute('aria-pressed') !== String(!!ui.iz)) b.outerHTML = inZoomBtn(); }
+function inZoomZeig() { const c = g$('gscard'), b = c?.querySelector('[data-act=inzoom]'), h = c?.querySelector('[data-act=inplan]'); if (!b) return; c.classList.toggle('iz', !!ui.iz); if (b.getAttribute('aria-pressed') !== String(!!ui.iz && !inWeit())) b.outerHTML = inZoomBtn(); if (h && h.getAttribute('aria-pressed') !== String(inWeit())) h.outerHTML = inPlanBtn(); }
 function inZoom() {
   if (!inNow() || !g$('gspan')) return;
-  cancelAnimationFrame(inRo); ui.iz = !ui.iz; ui.izk = null; ui.inx = null; inFok = '';
+  cancelAnimationFrame(inRo); ui.iz = !ui.iz || inWeit(); ui.izk = null; ui.inx = null; inFok = '';
   inZoomZeig(); inFit(); inFoc('[data-act=inzoom]');
+}
+// Das ganze Stockwerk zeigen und wieder zurück ins Zimmer. Dort führt ein Tipp auf ein blasses Zimmer hinein
+function inPlan() {
+  if (!inNow() || !g$('gspan')) return;
+  cancelAnimationFrame(inRo); const an = !inWeit(); ui.iz = an; ui.izk = an ? inKHaus() : null; ui.inx = null; inFok = '';
+  inZoomZeig(); inFit(); inFoc('[data-act=inplan]');
+}
+function inPlanZu(cx, cy) { // Zimmer an einer Stelle des Bildschirms
+  const s = document.querySelector('#gsstage .gsw.inw:not(.gsold) .in-ob'), m = s && s.getScreenCTM(); if (!m || !inWeit()) return null; const p = new DOMPoint(cx, cy).matrixTransform(m.inverse()), [X, Y] = iFl(p.x, p.y), r = inNow();
+  return inNbNah(r).find(n => { const [a, b] = inNbAt(r, n); return X > a - INWD && X < a + INL && Y > b - INWD && Y < b + INT; }) || null;
 }
 // Bewegung des Zeigers im gedrehten Vollbild am Handy
 const inRd = (x, y) => (inRotd() ? [y, -x] : [x, y]);
@@ -10302,7 +10366,7 @@ function inPz(e) {
   if (e.type === 'pointerdown') {
     if (e.isPrimary) { INPT.clear(); inPzAus(); } if (!inNow() || !(e.target instanceof Element) || !e.target.closest('#gspan') || !document.getElementById('ov').hidden) return false;
     INPT.set(id, [e.clientX, e.clientY]); if (INPT.size < 2) return false;
-    if (INPT.size === 2 && !(ind && ind.on && !ind.pan)) { inStop(); cancelAnimationFrame(inRo); inPzg = {f: inPzP(), k0: inK(), k: inK(), t: inKt}; } return true; // wer gerade ein Möbelstück zieht, zieht weiter
+    if (INPT.size === 2 && !(ind && ind.on && !ind.pan)) { inStop(); cancelAnimationFrame(inRo); inPzg = {f: inPzP(), k0: inK(), k: inK(), min: Math.min(1, inKHaus()), t: inKt}; } return true; // wer gerade ein Möbelstück zieht, zieht weiter
   }
   if (!INPT.has(id)) return false;
   if (e.type === 'pointermove') { INPT.set(id, [e.clientX, e.clientY]); if (!inPzg) return false; if (!inPzg.raf) inPzg.raf = requestAnimationFrame(inPzMv); return true; }
@@ -10311,12 +10375,12 @@ function inPz(e) {
 // Der Punkt zwischen den Fingern bleibt unter ihnen. Während der Geste wird das Bild nur vergrößert, erst danach neu gesetzt
 function inPzMv() {
   const z = inPzg; if (!z) return; z.raf = 0; const m = document.querySelector('.inn:not(.stc) .gsroom'); if (!m || !inNow() || INPT.size < 2) return;
-  const f = inPzP(), k = Math.max(1, Math.min(INKX, z.k * f[2] / z.f[2])), G = inGrenz(inVw(k)); z.t = [inZw(f[0] - (z.f[0] - z.t[0]) * k / z.k, G.x), inZw(f[1] - (z.f[1] - z.t[1]) * k / z.k, G.y)]; z.k = k; z.f = f;
+  const f = inPzP(), k = Math.max(z.min, Math.min(INKX, z.k * f[2] / z.f[2])), G = inGrenz(inVw(k)); z.t = [inZw(f[0] - (z.f[0] - z.t[0]) * k / z.k, G.x), inZw(f[1] - (z.f[1] - z.t[1]) * k / z.k, G.y)]; z.k = k; z.f = f;
   m.style.transform = 'translate(' + z.t[0].toFixed(1) + 'px,' + z.t[1].toFixed(1) + 'px) scale(' + (k / z.k0).toFixed(4) + ')';
 }
 function inPzAus() {
   const z = inPzg; if (!z) return; if (z.raf) { cancelAnimationFrame(z.raf); inPzMv(); } inPzg = null; if (!inNow()) return;
-  ui.iz = z.k > 1.02; ui.izk = ui.iz ? z.k : null; inSchieb(z.t[0], z.t[1]); inZoomZeig(); inFit();
+  ui.iz = Math.abs(z.k - 1) > 0.02; ui.izk = ui.iz ? z.k : null; inSchieb(z.t[0], z.t[1]); inZoomZeig(); inFit();
 }
 // Mit der Tabulatortaste erreichte Stücke kommen ins Bild
 function inFokus(e) {
@@ -10375,7 +10439,8 @@ function inSwatch(p) {
 const INCOZY = [[0, 'Noch leer'], [1, 'Frisch eingezogen'], [4, 'Wohnlich'], [8, 'Gemütlich'], [12, 'Richtig gemütlich'], [16, 'Traumzimmer']];
 const inCozy = r => { const n = new Set(inPl(r.id).map(e => e[0])).size, i = INCOZY.reduce((a, c, k) => (n >= c[0] ? k : a), 0); return {n, t: INCOZY[i][1], nx: INCOZY[i + 1]}; };
 const inRooms = () => '<div class="inrooms" role="group" aria-label="Zimmer"><button type="button" class="inout" data-act="inout" aria-label="Nach draußen">' + inIc.out + '<span>Nach draußen</span></button><div class="inrl">' + INROOM.map(r => { const ok = inRoomOk(r); return '<button type="button" data-act="' + (ok ? 'inroom' : 'inlock') + '" data-r="' + r.id + '"' + (ok ? ' aria-pressed="' + (r.id === ui.in) + '"' : ' class="lk" aria-label="' + r.n + ', gesperrt. ' + needTxt(r.need) + '."') + '>' + (ok ? '' : LOCKI) + r.n + (ok ? TIPF : '') + '</button>'; }).join('') + '</div><button type="button" class="inout roomplus" data-act="vogo" title="Grundriss öffnen und Räume erweitern" aria-label="Raum erweitern">' + voIc.oben + '<span>Raum erweitern</span></button></div>';
-const inZoomBtn = () => { const t = ui.iz ? 'Ganzes Zimmer zeigen' : 'Näher heran'; return '<button type="button" class="nightbtn inzo" data-act="inzoom" aria-pressed="' + !!ui.iz + '" title="' + t + '" aria-label="' + t + '">' + (ui.iz ? inIc.zout : inIc.zin) + '</button>'; };
+const inPlanBtn = () => { const an = inWeit(), t = an ? 'Zurück ins Zimmer' : 'Ganzes Stockwerk zeigen'; return '<button type="button" class="nightbtn inzo" data-act="inplan" aria-pressed="' + an + '" title="' + t + '" aria-label="' + t + '">' + inIc.plan + '</button>'; };
+const inZoomBtn = () => { const nah = !!ui.iz && !inWeit(), t = nah ? 'Ganzes Zimmer zeigen' : 'Näher heran'; return '<button type="button" class="nightbtn inzo" data-act="inzoom" aria-pressed="' + nah + '" title="' + t + '" aria-label="' + t + '">' + (nah ? inIc.zout : inIc.zin) + '</button>'; };
 function vInnen() {
   const r = inNow(), tab = inTab(), nt = tab === 'nacht', z = inCozy(r), rk = it => (it.rm && it.rm.split(' ').includes(r.id) ? 0 : 1), its = tab === 'vz' ? vzOwn().reverse().map(k => inIt('v' + k)) : inItems(tab).sort((a, b) => rk(a) - rk(b));
   const tabs = '<div class="gstabs intabs" role="group" aria-label="Was möchtest du aufstellen?">' + inTabs().map(t => {
@@ -10383,7 +10448,7 @@ function vInnen() {
     return '<button type="button" data-act="intab" data-t="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + (t[3] || GEMI) + '<span>' + t[1] + '</span><i>' + o + '<span class="vh"> von </span><span aria-hidden="true">/</span>' + l.length + '</i></button>';
   }).join('') + '</div>';
   const st = INI.filter(it => inFree(it.id) > 0), hint = tab === 'vz' ? 'Sammelstücke passen auch auf Möbel, Bretter und Fensterbänke.' : st.length ? 'Im Lager: ' + listDe(st.slice(0, 4).map(it => it.n)) + (st.length > 4 ? ' und mehr' : '') + '. Ein Tipp auf die Kachel stellt es wieder auf.' : nt ? 'Diese Stücke gibt es nur für Nachttaler, also fürs weggelegte Handy.' : tab === 'wand' ? 'Eine neue Tapete oder ein neuer Boden kostet einmalig ' + INP + ' Taler. Danach nutzt du beides in jedem Zimmer.' : tab === 'licht' ? 'Lampen leuchten ab dem Abend. Mit der Nachtansicht siehst du es schon jetzt.' : tab === 'moebel' ? 'Zieh ein Stück im Zimmer an seinen Platz. Möbel drehst du mit „Drehen“ oder der Taste R.' : 'Zieh ein Stück im Zimmer an seinen Platz. Kleine Dinge passen auch auf Möbel und Fensterbänke.';
-  const card = '<section class="card gscard plotcard inn' + (nt ? ' night' : '') + fsCl() + (ui.iz ? ' iz' : '') + '" id="gscard" aria-label="' + inDein(r) + '"><div class="gsstick">' + inRooms() + '<div class="scene gsstage" id="gsstage"><div class="gspan" id="gspan"><div class="gsroom">' + inStage() + '</div></div><div class="gsctl inctl">' + nightBtn() + inZoomBtn() + kgBtn() + fsBtn() + '</div>' + (fwWait() ? '<div class="fwbar"><b>Draußen wartet dein Feuerwerk</b><button type="button" data-act="inout">Ansehen</button></div>' : '') + '</div>' + inCard() + '</div>' +
+  const card = '<section class="card gscard plotcard inn' + (nt ? ' night' : '') + fsCl() + (ui.iz ? ' iz' : '') + '" id="gscard" aria-label="' + inDein(r) + '"><div class="gsstick">' + inRooms() + '<div class="scene gsstage" id="gsstage"><div class="gspan" id="gspan"><div class="gsroom">' + inStage() + '</div></div><div class="gsctl inctl">' + nightBtn() + inPlanBtn() + inZoomBtn() + kgBtn() + fsBtn() + '</div>' + (fwWait() ? '<div class="fwbar"><b>Draußen wartet dein Feuerwerk</b><button type="button" data-act="inout">Ansehen</button></div>' : '') + '</div>' + inCard() + '</div>' +
     fsFeld() + '<div class="gsshop"><div class="gshead">' + (ui.fs ? fsKopf() : '') + tabs + '<div class="bals"><p class="bal">' + COIN + '<b>' + tsd(S.coins) + '</b><span> Taler</span></p><p class="bal nbal">' + MOON + '<b>' + tsd(S.ncoins) + '</b><span> Nachttaler</span></p></div></div><h3 class="vh" id="gstabh" tabindex="-1">' + INTAB.find(t => t[0] === tab)[2] + '</h3>' +
     '<div class="gsgrid"><div class="gstiles">' + its.map(inKach).join('') + '</div>' + (tab === 'wand' ? '<div class="paints">' + inSwatch('w') + inSwatch('f') + '</div>' : '') + '</div><p class="phint">' + hint + '</p></div>' + inThDefs() + '</section>';
   return {top: '<div class="gsprog"><h2 id="inh" tabindex="-1">' + inDein(r) + '</h2><div class="pbar" role="progressbar" aria-label="Wie gemütlich ist es?" aria-valuemin="0" aria-valuemax="16" aria-valuenow="' + Math.min(16, z.n) + '"><i style="width:' + Math.min(100, Math.round(z.n / 16 * 100)) + '%"></i></div><p class="prow">' + z.t + (z.nx ? '. Noch ' + (z.nx[0] - z.n) + ' bis „' + z.nx[1] + '“' : '') + '</p></div>', card};
@@ -10545,7 +10610,7 @@ function inAfter(w, o) {
     o.querySelectorAll('[id^="ip-"]').forEach(e => { e.id = 'io-' + e.id.slice(3); }); o.querySelectorAll('use[href^="#ip-"]').forEach(e => e.setAttribute('href', '#io-' + e.getAttribute('href').slice(4)));
     o.querySelectorAll('[mask]').forEach(e => e.setAttribute('mask', 'url(#ho-imk)')); o.querySelectorAll('[role=img]').forEach(e => e.removeAttribute('role'));
   }
-  if (a) { o.classList.add('ino-' + a); w.classList.add('inn-' + a); }
+  if (a) { o.classList.add('ino-' + a); w.classList.add('inn-' + a); } if (a === 'next' && ui.inV) [o, w].forEach(e => { e.style.setProperty('--ax', gn(ui.inV[0])); e.style.setProperty('--ay', gn(ui.inV[1])); });
 }
 // --- Von außen: Knopf im Bild und Klick auf die Haustür. Bis zum ersten Besuch macht ein Zeichen an der Tür darauf aufmerksam
 const inPin = () => (inOk() ? '<button type="button" class="gspin indoor" data-act="ingo" style="--x:410;--y:300" aria-label="Ins Haus gehen"><i>' + inIc.door + '</i><span aria-hidden="true">Ins Haus gehen</span></button>' : '');
@@ -10627,9 +10692,7 @@ function tiZwischen(T, s) {
 // Klappe wie von außen: von innen rechts neben der Haustür, von außen links. Größe und Abstand passen im Maßstab 0,45 zu KL in ball-machine.js
 const TIK = {w: 50, h: 66, p: 276};
 function tiTor(r) {
-  const n = inNb(r), a = []; if (n[0]) a.push({k: 2, p: INDO.p[2], zu: n[0].id, d: 1}); // offener Durchgang ohne Klappe
-  else a.push({k: 1, p: TIK.p, zu: '', d: 0});
-  if (n[1]) a.push({k: 0, p: INDO.p[0], zu: n[1].id, d: 1}); return a;
+  return inTu(r).map(t => (t.zu ? {k: t.k, p: t.p, zu: t.zu, d: 1} : {k: 1, p: TIK.p, zu: '', d: 0})); // k 2 und 3 sind offene Durchgänge ohne Klappe
 }
 const tiHaus = () => (owns('dog') || owns('cat')) && ['fund', 'walls', 'door'].every(owns), tiGeht = () => tiHaus() && !gsCalm();
 function tiKlap(T, r) {
@@ -10639,8 +10702,8 @@ function tiKlap(T, r) {
 }
 // --- Platz vor Türen und Tierklappe (2026-12-24): Hier steht nichts Großes oder Kleines am Boden und hängt nichts davor. Teppiche dürfen hier liegen.
 // k Wand, a bis b Abstand von der Ecke, t wie weit ins Zimmer, h wie hoch an der Wand. Neben der Haustür braucht auch die Klappe Platz, sobald ein Tier da ist
-const tuPl = r => inDk(r).map(k => ({k, a: INDO.p[k] - INDO.w / 2 - 4, b: INDO.p[k] + INDO.w / 2 + 4, t: 82, h: inDh(r) - 24})).concat(tiHaus() && !inNb(r)[0] ? [{k: 1, a: TIK.p - TIK.w / 2 - 6, b: TIK.p + TIK.w / 2 + 6, t: 82, h: TIK.h + 8}] : []);
-const tuQ = z => (z.k === 2 ? [z.a, z.b, INT - z.t, INT] : z.k ? [0, z.t, z.a, z.b] : [z.a, z.b, 0, z.t]), tuIn = (q, z) => q[0] < z[1] - 0.6 && q[1] > z[0] + 0.6 && q[2] < z[3] - 0.6 && q[3] > z[2] + 0.6;
+const tuPl = r => inTu(r).map(({k, p}) => ({k, a: p - INDO.w / 2 - 4, b: p + INDO.w / 2 + 4, t: 82, h: inDh(r) - 24})).concat(tiHaus() && r === INROOM[0] ? [{k: 1, a: TIK.p - TIK.w / 2 - 6, b: TIK.p + TIK.w / 2 + 6, t: 82, h: TIK.h + 8}] : []);
+const tuQ = z => (z.k === 3 ? [INL - z.t, INL, z.a, z.b] : z.k === 2 ? [z.a, z.b, INT - z.t, INT] : z.k ? [0, z.t, z.a, z.b] : [z.a, z.b, 0, z.t]), tuIn = (q, z) => q[0] < z[1] - 0.6 && q[1] > z[0] + 0.6 && q[2] < z[3] - 0.6 && q[3] > z[2] + 0.6;
 const tuVor = (r, o) => tuPl(r).some(z => (o.it.t === 'w' ? o.r === z.k && o.p - o.it.w / 2 < z.b - 0.6 && o.p + o.it.w / 2 > z.a + 0.6 && o.z - o.it.h / 2 < z.h - 0.6 : tuIn(o.q, tuQ(z))));
 const tuBild = r => '<g class="tu-fl">' + iMx(INTF, tuPl(r).map(z => { const q = tuQ(z); return gR(q[0] + 2, q[2] + 2, q[1] - q[0] - 4, q[3] - q[2] - 4, 'rgba(255,255,255,.34)', ' rx="8" stroke="#fff" stroke-width="2.4" stroke-dasharray="9 7"'); }).join('')) + '</g>'; // beim Ziehen zu sehen
 // Ein Bild wandert zur Seite und bleibt dabei möglichst auf seiner Höhe
@@ -10658,7 +10721,7 @@ function tuFrei(r) {
   const S1 = inSmall(inEnv(r)).filter(o => o.k == null && tuVor(r, o)); S1.forEach(o => ruck.push(o.it)); if (ruck.length || weg.length) inSettle(r);
   if (!ruck.length && !weg.length) return '';
   const N = [...new Set(ruck.map(it => it.n))], nn = N.length > 3 ? N.length + ' Stücke' : N.length > 1 ? N.slice(0, -1).join(', ') + ' und ' + N[N.length - 1] : N[0], mz = ruck.length > 1 || (ruck[0] && INPLU.includes(ruck[0].id));
-  return (tuPl(r).length > inDk(r).length ? 'Türen und Hundeklappe bleiben jetzt frei.' : 'Die Türen bleiben jetzt frei.') + (ruck.length ? ' ' + nn + (mz ? ' stehen' : ruck[0].t === 'w' ? ' hängt' : ' steht') + ' ein Stück daneben.' : '') + (weg.length ? ' Kein Platz war mehr für ' + (weg.length > 1 ? weg.length + ' Stücke, sie warten' : (weg[0].a || weg[0].n) + ', das Stück wartet') + ' im Lager.' : '');
+  return (tuPl(r).length > inTu(r).length ? 'Türen und Hundeklappe bleiben jetzt frei.' : 'Die Türen bleiben jetzt frei.') + (ruck.length ? ' ' + nn + (mz ? ' stehen' : ruck[0].t === 'w' ? ' hängt' : ' steht') + ' ein Stück daneben.' : '') + (weg.length ? ' Kein Platz war mehr für ' + (weg.length > 1 ? weg.length + ' Stücke, sie warten' : (weg[0].a || weg[0].n) + ', das Stück wartet') + ' im Lager.' : '');
 }
 const tiKlappen = r => (tiHaus() ? '<g class="ti-kl" aria-hidden="true">' + tiTor(r).filter(T => T.k < 2).map(T => tiKlap(T, r.id)).join('') + '</g>' : '');
 
@@ -10714,8 +10777,8 @@ function tiDenk(T) {
   if (!raus && T.z > T.zw) { T.zw = T.z + tiVon(16, 30); const da = inNow() ? ui.in : '', h = tiHeim(T.k); T.ziel = da && TIZ() < (T.r === da ? 0.45 : 0.8) ? da : h; }
   let ziel = raus ? '' : T.ziel; if (ziel && (!INR[ziel] || !inRoomOk(INR[ziel]))) ziel = T.ziel = tiHeim(T.k);
   if (ziel !== T.r) { // zur Klappe in Richtung des Ziels
-    const A = tiZim().map(r => r.id), i = A.indexOf(T.r), j = ziel ? A.indexOf(ziel) : -1, zu = j > i ? A[i + 1] : i > 0 ? A[i - 1] : '', tor = tiTor(INR[T.r]).find(t => t.zu === zu), e = TINA[T.k][0] + 2; if (!tor) { T.ziel = T.r; return [{m: 'st', d: 1}]; }
-    return [tiGh(tor.k === 2 ? [tor.p, INT - e] : tor.k ? [e, tor.p] : [tor.p, e], TIV[T.k][raus && hund ? 1 : 0]), {m: 'tor', tor}].map((s, i) => (!i && tor.k === 2 ? Object.assign(s, {e: 44}) : s)); // durch den offenen Durchgang ohne Halt
+    const zu = inWeg(T.r, ziel), tor = tiTor(INR[T.r]).find(t => t.zu === zu), e = TINA[T.k][0] + 2; if (!tor) { T.ziel = T.r; return [{m: 'st', d: 1}]; }
+    return [tiGh(tor.k === 3 ? [INL - e, tor.p] : tor.k === 2 ? [tor.p, INT - e] : tor.k ? [e, tor.p] : [tor.p, e], TIV[T.k][raus && hund ? 1 : 0]), {m: 'tor', tor}].map((s, i) => (!i && tor.k > 1 ? Object.assign(s, {e: 44}) : s)); // durch den offenen Durchgang ohne Halt
   }
   return hund ? tiHundTut(T, INR[T.r]) : tiKatzeTut(T, INR[T.r]);
 }
@@ -10755,17 +10818,17 @@ function tiKatzeTut(T, r) {
 // --- Abspielen
 function tiNext(T) {
   let i = 0; for (;;) {
-    if (!T.q.length) T.q = tiDenk(T); let s = T.q.shift(); const zw = tiZwischen(T, s); if (zw) { T.q.unshift(s); s = zw; } const v0 = T.m === 'tor' && T.s0 && T.s0.tor.k === 2 ? 44 : 0; T.m = s.m; T.s0 = s; T.t = T.z; T.d = s.d || 0; if (s.m !== 'li' && s.m !== 'spr') T.korb = s.m === 'geh' && T.q[0] && T.q[0].m === 'spr' && T.q[0].e && T.q[0].e[0] === 'korb' ? T.q[0].e : null;
+    if (!T.q.length) T.q = tiDenk(T); let s = T.q.shift(); const zw = tiZwischen(T, s); if (zw) { T.q.unshift(s); s = zw; } const v0 = T.m === 'tor' && T.s0 && T.s0.tor.k > 1 ? 44 : 0; T.m = s.m; T.s0 = s; T.t = T.z; T.d = s.d || 0; if (s.m !== 'li' && s.m !== 'spr') T.korb = s.m === 'geh' && T.q[0] && T.q[0].m === 'spr' && T.q[0].e && T.q[0].e[0] === 'korb' ? T.q[0].e : null;
     if (s.m === 'geh') { T.zx = s.x; T.zy = s.y; T.P = tiPfad(T, s.x, s.y); T.w = 0; T.v = v0; T.wz = null; T.V = s.v || TIV[T.k][0]; if (T.P || i++ > 6) { if (!T.P) { T.m = 'st'; T.d = 0.5; } return; } continue; }
     if (s.m === 'tor') tiTorAn(T, s); if (s.m === 'spr') tiSprAn(T, s); if (s.b != null) { T.f = s.b === 0 || s.b === 1 ? (s.b ? 1 : -1) : s.b === 2 ? 1 : -1; T.g = s.b < 2 ? -1 : 1; } if (s.m === 'si' || s.m === 'ob') Object.assign(T.K, {a: s.a || 'schau', t: T.z, e: T.z + T.d}); return;
   }
 }
 // Durch eine Klappe. td ist der Abstand der Körpermitte von der Wand, dahinter ist er kleiner als null
 function tiTorAn(T, s) {
-  const c = T.k === 'c', i = TINA[T.k][0] + 2, n = s.rein ? i : TINA[T.k][1]; s.a = s.rein ? -n : i; s.z = s.rein ? i : -n; const k = s.tor.k, v = k === 2; T.d = v ? (n + i) / 44 : s.rein && !s.tor.zu ? (c ? 2.4 : 3) : s.rein ? (c ? 1.6 : 2.1) : c ? 2.2 : 2.8; T.f = (k ? 1 : -1) * (s.rein ? 1 : -1); T.g = (s.rein ? 1 : -1) * (v ? -1 : 1); if (s.rein) { T.ph = Math.atan2(T.g, T.f); T.si0 = 's'; T.X = k === 1 ? s.a : s.tor.p; T.Y = v ? INT - s.a : k ? s.tor.p : s.a; T.Z = 0; T.zx = k === 1 ? 60 : s.tor.p; T.zy = v ? INT - 60 : k ? s.tor.p : 60; } T.td = s.a;
+  const c = T.k === 'c', i = TINA[T.k][0] + 2, n = s.rein ? i : TINA[T.k][1]; s.a = s.rein ? -n : i; s.z = s.rein ? i : -n; const k = s.tor.k, v = k > 1, R = k === 3; T.d = v ? (n + i) / 44 : s.rein && !s.tor.zu ? (c ? 2.4 : 3) : s.rein ? (c ? 1.6 : 2.1) : c ? 2.2 : 2.8; T.f = (k === 1 || k === 2 ? 1 : -1) * (s.rein ? 1 : -1); T.g = (s.rein ? 1 : -1) * (v ? -1 : 1); if (s.rein) { T.ph = Math.atan2(T.g, T.f); T.si0 = 's'; T.X = R ? INL - s.a : k === 1 ? s.a : s.tor.p; T.Y = R ? s.tor.p : v ? INT - s.a : k ? s.tor.p : s.a; T.Z = 0; T.zx = R ? INL - 60 : k === 1 ? 60 : s.tor.p; T.zy = R ? s.tor.p : v ? INT - 60 : k ? s.tor.p : 60; } T.td = s.a;
 }
 // Von draußen schaut es erst mit dem Kopf durch die Klappe und kommt dann ganz herein. Hinaus stupst es sie erst mit der Nase an
-const tiTorU = (s, u) => { const e = tiEb; if (s.tor.k === 2) return u; if (!s.rein) return u < 0.16 ? 0.07 * e(u / 0.16) : u < 0.28 ? 0.07 : 0.07 + 0.93 * e((u - 0.28) / 0.72); return s.rein && !s.tor.zu ? (u < 0.28 ? 0.42 * e(u / 0.28) : u < 0.5 ? 0.42 : 0.42 + 0.58 * e((u - 0.5) / 0.5)) : e(Math.max(0, (u - 0.08) / 0.92)); };
+const tiTorU = (s, u) => { const e = tiEb; if (s.tor.k > 1) return u; if (!s.rein) return u < 0.16 ? 0.07 * e(u / 0.16) : u < 0.28 ? 0.07 : 0.07 + 0.93 * e((u - 0.28) / 0.72); return s.rein && !s.tor.zu ? (u < 0.28 ? 0.42 * e(u / 0.28) : u < 0.5 ? 0.42 : 0.42 + 0.58 * e((u - 0.5) / 0.5)) : e(Math.max(0, (u - 0.08) / 0.92)); };
 const tiO = (T, e) => { const L = T.r === ui.in && inQ && inQ.r.id === T.r ? inQ.L : inEnv(INR[T.r]).L, o = L.find(o => o.e === e); return o ? (ind && ind.on && ind.v && ind.v.i === o.i ? ind.v : o) : null; };
 const tiAufP = (o, a) => { const p = iWo(o.r, a.x, a.y); return [o.X + p[0], o.Y + p[1], a.z]; };
 function tiSprAn(T, s) {
@@ -10783,7 +10846,7 @@ function tiSchritt(T, dt) {
     if (T.w >= P.n - 0.01) { T.X = b[0]; T.Y = b[1]; if (!en) T.v = 0; tiNext(T); } return;
   }
   if (T.m === 'tor') {
-    const s = T.s0, u = Math.min(1, z / T.d), d = s.a + (s.z - s.a) * tiTorU(s, u); T.v = Math.abs(d - T.td) / Math.max(dt, 0.001); T.td = d; if (s.tor.k === 1) { T.X = d; T.Y = s.tor.p; } else if (s.tor.k) { T.X = s.tor.p; T.Y = INT - d; } else { T.X = s.tor.p; T.Y = d; } if (u < 1) return; if (s.tor.k !== 2) T.v = 0;
+    const s = T.s0, u = Math.min(1, z / T.d), d = s.a + (s.z - s.a) * tiTorU(s, u); T.v = Math.abs(d - T.td) / Math.max(dt, 0.001); T.td = d; if (s.tor.k === 3) { T.X = INL - d; T.Y = s.tor.p; } else if (s.tor.k === 1) { T.X = d; T.Y = s.tor.p; } else if (s.tor.k) { T.X = s.tor.p; T.Y = INT - d; } else { T.X = s.tor.p; T.Y = d; } if (u < 1) return; if (s.tor.k < 2) T.v = 0;
     if (s.rein) { T.X = Math.round(T.X); T.Y = Math.round(T.Y); tiNext(T); return; } const von = T.r; T.r = s.tor.zu; if (T.r === T.ziel) T.zw = T.z + tiVon(16, 30); if (!T.r) { T.m = 'weg'; T.q = []; T.kommt = T.z + (T.k === 'c' ? tiVon(30, 60) : tiVon(20, 36)); return; }
     const t = tiTor(INR[T.r]).find(t => t.zu === von); T.q = [{m: 'tor', tor: t, rein: 1}]; tiNext(T); return;
   }
@@ -10815,7 +10878,7 @@ function tiMal(T, dt) {
   const wz = T.vt ? Math.min(1, (T.z - T.vt) / 0.2) : 1, br = 0.62 + 0.38 * tiEb(wz), x = iX(T.X, T.Y), y = iY(T.X, T.Y, T.Z); spTr(E.p, 'translate(' + n(x) + ' ' + n(y) + ')');
   // Vor einer Klappe ist nur zu sehen, was schon im Zimmer ist
   const tor = T.m === 'tor' && s.tor.k < 2 && s.tor, cl = tor ? 'M' + gn(tor.k ? iX(0, tor.p) : iX(tor.p, 0)) + '-900H' + (tor.k ? 1800 : -1000) + 'V1400H' + gn(tor.k ? iX(0, tor.p) : iX(tor.p, 0)) + 'Z' : ''; if (T.cl !== cl || T.clE !== E) { T.cl = cl; T.clE = E; if (cl) { E.c.setAttribute('d', cl); T.el.setAttribute('clip-path', 'url(#ti-c' + T.k + ')'); } else T.el.removeAttribute('clip-path'); }
-  const blass = T.m === 'tor' && s.tor.k === 2 ? tiEb(1 - (-T.td - 4) / (hund ? 56 : 34)) : 1; if (E.op !== blass) { E.op = blass; T.el.setAttribute('opacity', n(blass)); } // geht durch den offenen Durchgang ins blasse Zimmer davor
+  const blass = T.m === 'tor' && s.tor.k > 1 ? tiEb(1 - (-T.td - 4) / (hund ? 56 : 34)) : 1; if (E.op !== blass) { E.op = blass; T.el.setAttribute('opacity', n(blass)); } // geht durch den offenen Durchgang ins blasse Zimmer davor
   const sprung = T.m === 'spr', bz = sprung ? (T.sp < 0.5 ? s.p0[2] : s.p1[2]) : 0; spTr(E.h, 'translate(0 ' + n(sprung ? IC * (T.Z - bz) : 0) + ') scale(' + n((T.Z > 1 && !sprung ? 0.86 : 1) * (sprung ? 1 - 0.4 * S0(Math.PI * Math.max(0, T.sp)) : 1) * (si === 'l' && hund ? 1.12 : 1)) + ')');
   if (si === 's') {
     const hq = Math.cos(T.ph), f = T.fx = (Math.sign(hq) || 1) * Math.max(0.34, Math.min(1, Math.abs(hq) * 1.5)); T.gx = Math.max(-1, Math.min(1, Math.sin(T.ph) / Math.max(0.05, Math.abs(hq)))); const w = 1 - (hund ? 0.15 : 0.03) * Math.abs(T.gx), v = T.v * 0.75 / S; spTr(E.s, m3([f * w * S * br, T.gx * IB / IA * w * S * br * Math.abs(f), 0, S, 0, 0])); T.sk = S; T.s += v * dt + (hund ? 0 : T.pd * dt * 5);
@@ -22752,7 +22815,7 @@ function bind() {
     else if (act === 'inroom') { if (b.dataset.r !== ui.in) inGo(b.dataset.r); }
     else if (act.startsWith('c-')) stAct(act, b, e);
     else if (act === 'inlock') { const r = INR[b.dataset.r]; toast(needTxt(r.need) + '.', 'Ansehen', () => inNeed(r.need)); }
-    else if (act === 'inbg') { const i = inAt(e.clientX, e.clientY, inTch(e)), k = i < 0 && !(ui.ip >= 0) && !ui.ig ? inDoorAt(e.clientX, e.clientY) : -1; if (i >= 0) inPick(i); else if (k >= 0) inDoorGo(k); else { ui.fso = false; inOff(); } }
+    else if (act === 'inbg') { const i = inAt(e.clientX, e.clientY, inTch(e)), k = i < 0 && !(ui.ip >= 0) && !ui.ig ? inDoorAt(e.clientX, e.clientY) : -1; if (i >= 0) inPick(i); else if (k >= 0) inDoorGo(k); else if (inPlanZu(e.clientX, e.clientY)) inGo(inPlanZu(e.clientX, e.clientY).id); else { ui.fso = false; inOff(); } }
     else if (act === 'inpick') { const i = +b.dataset.i, j = e.detail ? inAt(e.clientX, e.clientY, inTch(e)) : i; inPick(j < 0 ? i : j); }
     else if (act === 'inoff') inOff();
     else if (act === 'intab') { inClear(); if (b.dataset.t !== ui.it) ui.ntDay = false; ui.it = b.dataset.t; render(); inFoc('.intabs [data-t="' + ui.it + '"]'); }
@@ -22766,6 +22829,7 @@ function bind() {
     else if (act === 'incol') inTool(q => { q[3] = +b.dataset.c; }, '.indot[data-c="' + b.dataset.c + '"]');
     else if (act === 'inrot') { inRot(ui.ip); inFoc('[data-act=inrot]'); }
     else if (act === 'inzoom') inZoom();
+    else if (act === 'inplan') inPlan();
     else if (act === 'inlit') inTool(q => { q[5] = q[5] ? 0 : 1; }, '[data-act=inlit]');
     else if (act === 'inlook') { const q = inPl(ui.in)[ui.ip]; if (q) vzOpen(+q[0].slice(1)); }
     else if (act === 'inaway') inAway(ui.ip);

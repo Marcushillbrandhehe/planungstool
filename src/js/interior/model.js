@@ -11,11 +11,11 @@ const INTF = [IA, IB, -IA, IB, INO[0], INO[1]], INTW = [[IA, IB, 0, IC, INO[0], 
 const iMx = (m, s, ex) => '<g transform="matrix(' + m.map(v => Math.round(v * 1000) / 1000).join(' ') + ')"' + (ex || '') + '>' + s + '</g>';
 const inVB = () => 'viewBox="' + [400 - INS.w / 2, 460 - INS.h, INS.w, INS.h].join(' ') + '" preserveAspectRatio="xMidYMax meet" focusable="false"';
 // Zimmer. w Fenster: k Wand (0 rechts, 1 links), p Abstand der Mitte von der Ecke, z Höhe der Fensterbank, w h Maße, r Rundung oben,
-// ox oy zo Ausschnitt der Landschaft. h Wandhöhe, g Giebel an der linken Wand, up liegt über dem Garten, need Teil des Hauses, das es dafür braucht
+// ox oy zo Ausschnitt der Landschaft, inn ein Fenster ins Zimmer nebenan. h Wandhöhe, g Giebel an der linken Wand, up liegt über dem Garten, need Teil des Hauses, das es dafür braucht
 const INROOM = [
   {id: 'wohn', n: 'Wohnzimmer', a: 'im Wohnzimmer', z: 'ins Wohnzimmer', wall: 'creme', floor: 'eiche', w: [{k: 1, p: 84, z: 80, w: 112, h: 108, ox: 40, oy: 96, zo: 0.56}, {k: 0, p: 312, z: 80, w: 124, h: 108, ox: 610, oy: 96, zo: 0.56}]},
   {id: 'lern', n: 'Lernzimmer', a: 'im Lernzimmer', z: 'ins Lernzimmer', wall: 'salbei', floor: 'fisch', w: [{k: 0, p: 220, z: 84, w: 164, h: 108, ox: 330, oy: 90, zo: 0.56}]},
-  {id: 'kueche', n: 'Küche', a: 'in der Küche', z: 'in die Küche', wall: 'senf', floor: 'schach', w: [{k: 0, p: 232, z: 106, w: 136, h: 86, ox: 480, oy: 108, zo: 0.56}]},
+  {id: 'kueche', n: 'Küche', a: 'in der Küche', z: 'in die Küche', wall: 'senf', floor: 'schach', w: [{k: 0, p: 232, z: 106, w: 136, h: 86, inn: 'lern'}]},
   {id: 'schlaf', n: 'Schlafzimmer', a: 'im Schlafzimmer', z: 'ins Schlafzimmer', wall: 'himmel', floor: 'hell', w: [{k: 1, p: 196, z: 78, w: 112, h: 116, r: 56, ox: 610, oy: 30, zo: 0.52}]},
   {id: 'dach', n: 'Dachzimmer', a: 'im Dachzimmer', z: 'ins Dachzimmer', wall: 'rose', floor: 'hell', need: 'dormer', h: 172, g: 256, up: 1, w: [{k: 1, p: 218, z: 92, w: 112, h: 112, r: 56, ox: 90, oy: 64, zo: 0.56}]},
   {id: 'turm', n: 'Turmzimmer', a: 'im Turmzimmer', z: 'ins Turmzimmer', wall: 'stein', floor: 'nuss', need: 'tower', h: 206, up: 1, zi: 1, w: [{k: 1, p: 196, z: 64, w: 82, h: 126, r: 41, ox: 330, oy: 44, zo: 0.66}, {k: 0, p: 128, z: 64, w: 82, h: 126, r: 41, ox: 560, oy: 38, zo: 0.66}, {k: 0, p: 306, z: 64, w: 82, h: 126, r: 41, ox: 780, oy: 44, zo: 0.66}]}
@@ -24,8 +24,8 @@ const INR = {}; INROOM.forEach(r => { INR[r.id] = r; });
 // Höhe der Wand k im Abstand p von der Ecke
 const inHt = (r, k, p) => (r.g && k ? r.h + (r.g - r.h) * (1 - Math.abs(Math.max(0, Math.min(INT, p)) - INT / 2) / (INT / 2)) : r.h || INZ);
 const inWr = w => ({x: (w.k ? -w.p : w.p) - w.w / 2, y: -w.z - w.h, w: w.w, h: w.h, r: w.r}); // Fenster auf seiner Wandfläche
-// Türen: 0 am vorderen Ende der rechten Wand ins nächste Zimmer, 1 am vorderen Ende der linken nach draußen, 2 vorn links in der offenen Seite ins vorige
-const INDO = {w: 82, p: [INL - 58, INT - 58, INL - 58]}, inDh = r => (r.g ? 158 : 184);
+// Türen: w Breite, p Abstand von der Ecke in der rechten (0) und linken Wand (1). Wohin sie führen, steht bei INTU
+const INDO = {w: 82, p: [INL - 58, INT - 58]}, inDh = r => (r.g ? 158 : 184);
 // Tapeten und Böden: Kennung, Name, Grundfarbe, Muster. Eine kostet einmal INP Taler (die Sterne Nachttaler), danach wechselt man kostenlos
 const INWALL = [
   ['creme', 'Cremeweiß', '#f4ecdc', ''], ['salbei', 'Salbei mit Täfelung', '#b7cbb2', 'panel'], ['himmel', 'Himmelblau mit Wolken', '#bfd9ea', 'wolke'], ['rose', 'Altrosa mit Punkten', '#e9c9c4', 'punkt'], ['senf', 'Sonnengelb', '#f3d995', 'panel'],
@@ -98,10 +98,10 @@ function inWin(w, i, q) {
     for (let y = f.y + 6, k = 0; y < b - 8; y += 24, k++) p += '<g transform="rotate(' + [1.6, -1.8, 0.9, -1.2, 2, -1][k % 6] + ' ' + gn(f.x + f.w / 2) + ' ' + gn(y) + ')">' + gR(f.x - 5, y, f.w + 10, 19, ['#c39a66', '#b78c58', '#cda775'][k % 3], ' rx="1.5"') + gR(f.x - 5, y, f.w + 10, 19, 'url(#hg-iv)', ' rx="1.5"') + gC(f.x + 4, y + 9, 1.5, '#5f4a35') + gC(f.x + f.w - 4, y + 9, 1.5, '#5f4a35') + '</g>';
     return s + p;
   }
-  const lx = w.ox - 130, lw = f.w / w.zo, lh = f.h / w.zo;
+  const nz = w.inn && INR[w.inn], lx = w.ox - 130, lw = f.w / w.zo, lh = f.h / w.zo;
   s += '<clipPath id="hg-iw' + i + '"><path d="' + inArch(f, 3) + '"/></clipPath><g clip-path="url(#hg-iw' + i + ')">' + gP(inArch(f, 3), w.k ? '#e9e2d4' : '#d8d0c0'); // Laibung
-  s += '<clipPath id="hg-iv' + i + '"><path d="' + inArch(g, 2) + '"/></clipPath><g clip-path="url(#hg-iv' + i + ')"><svg x="' + gn(g.x) + '" y="' + gn(g.y) + '" width="' + g.w + '" height="' + g.h + '" viewBox="' + [lx, w.oy, lw, lh].map(gn).join(' ') + '" preserveAspectRatio="none"><use href="#inw-air"/><use href="#inw-back"/></svg>';
-  if (q.win) { // Schneefall vor dem Fenster und eine Haube auf dem Sims draußen
+  s += '<clipPath id="hg-iv' + i + '"><path d="' + inArch(g, 2) + '"/></clipPath><g clip-path="url(#hg-iv' + i + ')">' + (nz ? inBlick(nz, g, q) : '<svg x="' + gn(g.x) + '" y="' + gn(g.y) + '" width="' + g.w + '" height="' + g.h + '" viewBox="' + [lx, w.oy, lw, lh].map(gn).join(' ') + '" preserveAspectRatio="none"><use href="#inw-air"/><use href="#inw-back"/></svg>');
+  if (q.win && !nz) { // Schneefall vor dem Fenster und eine Haube auf dem Sims draußen
     let n = ''; const r = gRnd(i * 7 + 3); for (let k = 0; k < 16; k++) n += gC(g.x + 6 + r() * (g.w - 12), g.y + r() * g.h, 1 + r() * 1.3, '#fff');
     s += '<g class="in-sn" style="--h:' + g.h + 'px">' + n + '<g transform="translate(0 ' + -g.h + ')">' + n + '</g></g>' + gP(gCap(g.x + 2, g.x + g.w - 2, g.y + g.h - 2, 6, i + 4), '#f4f9fd');
   }
@@ -110,6 +110,11 @@ function inWin(w, i, q) {
   s += gP(inArch(g, 3), 'none', ' stroke="' + wh + '" stroke-width="6"') + gP(inArch(g, 6.4), 'none', ' stroke="#bdb39f" stroke-width=".9"' + gO(0.8)) + inBars(g).map(k => gL(k[0], wh, k[1]) + gL(k[0], '#bdb39f', 0.7, gO(0.4))).join('') + gC(g.x + g.w / 2 + sg * 5, g.y + g.h * 0.6, 1.8, '#c9a24a');
   s += '</g>' + gP(inArch(f, 3), 'none', ' stroke="#b9ae99" stroke-width="1"' + gO(0.7));
   return s + sill();
+}
+// Blick durch ein Fenster ins Zimmer nebenan: dessen Wand gegenüber mit seinem Fenster
+function inBlick(n, g, q) {
+  const W = inOf(INWALL, S.hm.w[n.id] || n.wall)[2], x = g.x + g.w * 0.3, w = g.w * 0.46, h = g.h * 0.5, y = g.y + g.h * 0.14, hi = {day: '#cfe8f7', eve: '#f6d6b0', dusk: '#a9a6d2', night: '#59609a'}[q.k];
+  return gR(g.x, g.y, g.w, g.h, W) + gR(g.x, g.y, g.w, g.h, 'url(#hg-iv)', gO(0.7)) + gR(g.x, g.y, g.w * 0.16, g.h, '#1d1420', gO(0.1)) + gR(x - 4, y - 4, w + 8, h + 8, '#fbf8f1') + gR(x, y, w, h, hi) + gL('M' + gn(x + w / 2) + ' ' + gn(y) + 'v' + gn(h) + 'M' + gn(x) + ' ' + gn(y + h * 0.4) + 'h' + gn(w), '#fbf8f1', 3) + gR(x - 8, y + h + 4, w + 16, 4, '#eee7d9');
 }
 // Die Landschaft liegt einmal versteckt im Dokument und wird von den Fenstern nur gezeigt
 function inView(k, se) {
@@ -123,18 +128,18 @@ function inUm(r, q) {
   const g = INGRAS[q.se], rn = gRnd(23); let s = '', a = '', b = '';
   if (r.up) {
     const cl = (x, y, z, o) => '<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')"' + gO(o) + '>' + gP('M-60 20a22 22 0 0 1 4-43A33 33 0 0 1 3-34a26 26 0 0 1 45 17A20 20 0 0 1 54 20Z', '#d7ebf7') + gP('M-56 15a18 18 0 0 1 4-36A29 29 0 0 1 2-30a23 23 0 0 1 41 16A17 17 0 0 1 50 15Z', '#ffffff') + '</g>';
-    return '<defs><linearGradient id="hg-ium" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0ee"/><stop offset=".5" stop-color="#c4e4f5"/><stop offset="1" stop-color="#e9f5fb"/></linearGradient></defs>' + gR(-1000, -700, 2800, 1300, 'url(#hg-ium)') + gR(-1000, 599, 2800, 600, '#e9f5fb') +
+    return '<defs><linearGradient id="hg-ium" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0ee"/><stop offset=".5" stop-color="#c4e4f5"/><stop offset="1" stop-color="#e9f5fb"/></linearGradient></defs>' + gR(-2200, -1500, 5200, 2100, 'url(#hg-ium)') + gR(-2200, 599, 5200, 1600, '#e9f5fb') +
       cl(20, 30, 1, 0.9) + cl(-240, 170, 1.3, 0.8) + cl(770, 0, 0.9, 0.85) + cl(1010, 190, 1.2, 0.8) + cl(-90, 330, 1.2, 0.95) + cl(130, 420, 1.5, 1) + cl(690, 400, 1.6, 1) + cl(905, 330, 1.1, 0.95) + cl(400, 470, 1.9, 1) + cl(-330, 430, 1.6, 0.95) + cl(1150, 440, 1.6, 0.95);
   }
-  s = gR(-1000, -700, 2800, 1900, g[0]) + '<defs><pattern id="hg-ium" width="180" height="180" patternUnits="userSpaceOnUse">' + gR(0, 0, 90, 180, g[1]) + '</pattern></defs>' + iMx(INTF, gR(-1600, -1600, 3600, 3600, 'url(#hg-ium)', gO(q.win ? 0.5 : 0.7)));
-  // Halme, Blumen, Laub oder Schneehügel, nur wo kein Zimmer steht
-  const free = (x, y) => { const [X, Y] = iFl(x, y); return (X > INL + 26 || Y > INT + 26 || y < 260) && !(X > -40 && Y > -40 && X < INL + 26 && Y < INT + 26) && !(x > 40 && x < 760 && y < 260 && y > -90 && Math.abs(x - 374) < 330 && y > 40 + Math.abs(x - 374) * 0.5 - 150); }, FC = {spring: ['#f6a5b8', '#ffe37a', '#ffffff', '#c9a3e6'], summer: ['#ffffff', '#ffe37a', '#f28f8f', '#ffffff'], autumn: ['#d9682a', '#e9a23a', '#b9472f', '#c98a3a'], winter: ['#ffffff', '#ffffff', '#ffffff', '#ffffff']}[q.se];
-  for (let i = 0; i < 150; i++) { const x = -420 + rn() * 1640, y = -90 + rn() * 560; if (!free(x, y)) continue; const z = 0.8 + rn() * 0.6; if (q.win) { if (i % 3 === 0) b += gE(x, y, 15 * z, 5 * z, '#f8fbfd') + gE(x + 3, y + 2.6 * z, 13 * z, 3 * z, g[2], gO(0.35)); continue; } a += 'M' + gn(x - 3 * z) + ' ' + gn(y) + 'q' + gn(-1.5 * z) + ' ' + gn(-4 * z) + ' ' + gn(-3 * z) + ' ' + gn(-6 * z) + 'M' + gn(x) + ' ' + gn(y) + 'v' + gn(-8 * z) + 'M' + gn(x + 3 * z) + ' ' + gn(y) + 'q' + gn(1.5 * z) + ' ' + gn(-4 * z) + ' ' + gn(3 * z) + ' ' + gn(-6 * z); if (i % 3 === 0) b += q.se === 'autumn' ? '<ellipse cx="' + gn(x + 9) + '" cy="' + gn(y + 2) + '" rx="4.4" ry="2.6" fill="' + FC[i % 4] + '" transform="rotate(' + (i * 37) % 180 + ' ' + gn(x + 9) + ' ' + gn(y + 2) + ')"/>' : gC(x + 8, y - 5, 2.6, FC[i % 4]) + gC(x + 8, y - 5, 1, FC[i % 4] === '#ffe37a' ? '#f0a23c' : '#ffd84d') + gL('M' + gn(x + 8) + ' ' + gn(y - 2.4) + 'v4', g[2], 1); }
+  s = gR(-2200, -1500, 5200, 3700, g[0]) + '<defs><pattern id="hg-ium" width="180" height="180" patternUnits="userSpaceOnUse">' + gR(0, 0, 90, 180, g[1]) + '</pattern></defs>' + iMx(INTF, gR(-3000, -3000, 7000, 7000, 'url(#hg-ium)', gO(q.win ? 0.5 : 0.7)));
+  // Halme, Blumen, Laub oder Schneehügel, nur wo kein Haus steht
+  const [x0, x1, y0, y1] = inHaus(r), free = (x, y, m = 26) => { const [X, Y] = iFl(x, y); return !(X > x0 - 40 && Y > y0 - 40 && X < x1 + m && Y < y1 + m); }, FC = {spring: ['#f6a5b8', '#ffe37a', '#ffffff', '#c9a3e6'], summer: ['#ffffff', '#ffe37a', '#f28f8f', '#ffffff'], autumn: ['#d9682a', '#e9a23a', '#b9472f', '#c98a3a'], winter: ['#ffffff', '#ffffff', '#ffffff', '#ffffff']}[q.se];
+  for (let i = 0; i < 340; i++) { const x = -700 + rn() * 2200, y = -260 + rn() * 1200; if (!free(x, y)) continue; const z = 0.8 + rn() * 0.6; if (q.win) { if (i % 3 === 0) b += gE(x, y, 15 * z, 5 * z, '#f8fbfd') + gE(x + 3, y + 2.6 * z, 13 * z, 3 * z, g[2], gO(0.35)); continue; } a += 'M' + gn(x - 3 * z) + ' ' + gn(y) + 'q' + gn(-1.5 * z) + ' ' + gn(-4 * z) + ' ' + gn(-3 * z) + ' ' + gn(-6 * z) + 'M' + gn(x) + ' ' + gn(y) + 'v' + gn(-8 * z) + 'M' + gn(x + 3 * z) + ' ' + gn(y) + 'q' + gn(1.5 * z) + ' ' + gn(-4 * z) + ' ' + gn(3 * z) + ' ' + gn(-6 * z); if (i % 3 === 0) b += q.se === 'autumn' ? '<ellipse cx="' + gn(x + 9) + '" cy="' + gn(y + 2) + '" rx="4.4" ry="2.6" fill="' + FC[i % 4] + '" transform="rotate(' + (i * 37) % 180 + ' ' + gn(x + 9) + ' ' + gn(y + 2) + ')"/>' : gC(x + 8, y - 5, 2.6, FC[i % 4]) + gC(x + 8, y - 5, 1, FC[i % 4] === '#ffe37a' ? '#f0a23c' : '#ffd84d') + gL('M' + gn(x + 8) + ' ' + gn(y - 2.4) + 'v4', g[2], 1); }
   s += gL(a, g[2], 1.5, gO(0.8)) + b;
-  return s + INBAUM.map(t => inBaum(t[0], t[1], t[2], t[3], q)).join('');
+  return s + INBAUM.filter(t => free(t[0], t[1], 150)).map(t => inBaum(t[0], t[1], t[2], t[3], q)).join('');
 }
 // Bäume und Büsche weit weg vom Zimmer, zu sehen auf breiten Bildern: x, y am Boden, Größe, Busch
-const INBAUM = [[-70, 60, 1], [30, -10, 0.86], [-190, 190, 1.1], [-20, 250, 0.7, 1], [-330, 40, 1.05], [-110, 395, 0.9, 1], [-300, 340, 1.15], [800, 40, 1], [712, -22, 0.8], [910, 170, 1.1], [842, 262, 0.72, 1], [1060, 30, 1.05], [905, 400, 0.95, 1], [1090, 330, 1.15]];
+const INBAUM = [[-70, 60, 1], [30, -10, 0.86], [-190, 190, 1.1], [-20, 250, 0.7, 1], [-330, 40, 1.05], [-110, 395, 0.9, 1], [-300, 340, 1.15], [800, 40, 1], [712, -22, 0.8], [910, 170, 1.1], [842, 262, 0.72, 1], [1060, 30, 1.05], [905, 400, 0.95, 1], [1090, 330, 1.15], [-560, 220, 1.1], [-470, 470, 1], [-380, 640, 0.9, 1], [-250, 780, 1.1], [1260, 200, 1.1], [1290, 460, 1], [1130, 640, 0.9, 1], [1040, 800, 1.1], [250, -190, 0.95], [520, -210, 1.05], [40, 900, 0.8, 1], [760, 920, 0.8, 1]];
 function inBaum(x, y, z, bu, q) {
   const k = {spring: ['#5fa45c', '#7cbd6f', '#97d08a'], summer: ['#4f9455', '#68ab63', '#86c37c'], autumn: ['#c26a2f', '#dc8a3a', '#eeb055'], winter: ['#7d95a8', '#dfeaf2', '#ffffff']}[q.se], c = (a, b, r, f) => gC(a, b, r, f);
   const s = bu ? gE(0, 0, 34, 10, '#1d1420', gO(0.16)) + c(-16, -12, 15, k[0]) + c(15, -11, 14, k[0]) + c(0, -16, 18, k[0]) + c(-14, -16, 11, k[1]) + c(10, -17, 13, k[1]) + c(-3, -22, 11, k[1]) + c(-6, -25, 6, k[2]) + c(12, -21, 5, k[2])

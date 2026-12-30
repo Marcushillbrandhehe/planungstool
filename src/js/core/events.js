@@ -233,7 +233,7 @@ function bind() {
     else if (act === 'inroom') { if (b.dataset.r !== ui.in) inGo(b.dataset.r); }
     else if (act.startsWith('c-')) stAct(act, b, e);
     else if (act === 'inlock') { const r = INR[b.dataset.r]; toast(needTxt(r.need) + '.', 'Ansehen', () => inNeed(r.need)); }
-    else if (act === 'inbg') { const i = inAt(e.clientX, e.clientY, inTch(e)), k = i < 0 && !(ui.ip >= 0) && !ui.ig ? inDoorAt(e.clientX, e.clientY) : -1; if (i >= 0) inPick(i); else if (k >= 0) inDoorGo(k); else { ui.fso = false; inOff(); } }
+    else if (act === 'inbg') { const i = inAt(e.clientX, e.clientY, inTch(e)), k = i < 0 && !(ui.ip >= 0) && !ui.ig ? inDoorAt(e.clientX, e.clientY) : -1; if (i >= 0) inPick(i); else if (k >= 0) inDoorGo(k); else if (inPlanZu(e.clientX, e.clientY)) inGo(inPlanZu(e.clientX, e.clientY).id); else { ui.fso = false; inOff(); } }
     else if (act === 'inpick') { const i = +b.dataset.i, j = e.detail ? inAt(e.clientX, e.clientY, inTch(e)) : i; inPick(j < 0 ? i : j); }
     else if (act === 'inoff') inOff();
     else if (act === 'intab') { inClear(); if (b.dataset.t !== ui.it) ui.ntDay = false; ui.it = b.dataset.t; render(); inFoc('.intabs [data-t="' + ui.it + '"]'); }
@@ -247,6 +247,7 @@ function bind() {
     else if (act === 'incol') inTool(q => { q[3] = +b.dataset.c; }, '.indot[data-c="' + b.dataset.c + '"]');
     else if (act === 'inrot') { inRot(ui.ip); inFoc('[data-act=inrot]'); }
     else if (act === 'inzoom') inZoom();
+    else if (act === 'inplan') inPlan();
     else if (act === 'inlit') inTool(q => { q[5] = q[5] ? 0 : 1; }, '[data-act=inlit]');
     else if (act === 'inlook') { const q = inPl(ui.in)[ui.ip]; if (q) vzOpen(+q[0].slice(1)); }
     else if (act === 'inaway') inAway(ui.ip);

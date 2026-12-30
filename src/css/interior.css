@@ -104,7 +104,7 @@
 .inn .gsth svg{overflow:visible}
 @media(min-width:900px){
 .inn .scene.gsstage{height:clamp(300px,calc(100svh - 320px),690px)}
-.inrooms{position:absolute;z-index:3;left:12px;top:12px;max-width:calc(100% - 168px);padding:0;background:none;pointer-events:none}
+.inrooms{position:absolute;z-index:3;left:12px;top:12px;max-width:calc(100% - 254px);padding:0;background:none;pointer-events:none}
 .inrooms > *{pointer-events:auto}
 .inout,.inrl{box-shadow:0 1px 3px rgba(20,26,46,.22)}
 .inrl{background:rgba(255,255,255,.92)}
@@ -134,6 +134,7 @@
 .inout.roomplus{width:auto;min-width:40px;padding:6px 11px}
 .inout.roomplus span{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
 .gscard.inn .gsctl.inctl{right:8px;left:auto}
+.gscard.inn:not(.stc) .gsctl.inctl{max-width:226px}
 }
 @media(max-width:379px){.inn .gst{gap:3px;font-size:13px}.inn .indot{width:27px;height:32px}.inn .indot i{width:20px;height:20px}.inn .gsbuy.intool{padding-inline:12px 10px}.inn .intls{gap:4px;margin-right:0}.inn .intl{padding-inline:2px;font-size:11.5px}.inn .gsbuy.two{grid-template-columns:minmax(0,1fr)}}
 /* Im Vollbild: Zimmer und Werkzeuge liegen über dem Bild */
@@ -146,7 +147,7 @@
 .inn:not(.stc) .gspan{overflow:clip}
 .inn:not(.stc) .gsroom{position:absolute;inset:0 auto auto 0;width:calc(100%*var(--ik,1));height:calc(100%*var(--ik,1));min-width:0;aspect-ratio:auto;overflow:visible;transform-origin:0 0}
 .inn:not(.stc) .inw > .gs-l{overflow:visible}
-.fs .inrooms{position:absolute;z-index:3;left:12px;top:12px;max-width:calc(100% - 168px);padding:0;background:none;pointer-events:none}
+.fs .inrooms{position:absolute;z-index:3;left:12px;top:12px;max-width:calc(100% - 254px);padding:0;background:none;pointer-events:none}
 .fs .inrooms > *{pointer-events:auto}
 .fs .inout,.fs .inrl{box-shadow:0 1px 3px rgba(20,26,46,.22)}
 .fs .inrl{background:rgba(255,255,255,.92)}
@@ -192,13 +193,13 @@
 @keyframes inoout{to{opacity:0;transform:scale(.8)}}
 .gsw.inn-out{transform-origin:calc(50cqw + 10*var(--u)) calc(100cqh - 158*var(--u));animation:inout .66s cubic-bezier(.25,.6,.3,1) backwards}
 @keyframes inout{from{transform:scale(2.6)}}
-/* Von Zimmer zu Zimmer wandert der Blick genau um ein Zimmer weiter, altes und neues Bild decken sich dabei */
+/* Von Zimmer zu Zimmer wandert der Blick genau so weit, wie das Zimmer im Grundriss entfernt ist, altes und neues Bild decken sich dabei */
 .gsw.gsold.ino-next,.gsw.gsold.ino-back{animation:inonx .6s cubic-bezier(.3,.6,.3,1) forwards}
-.gsw.gsold.ino-back{--d:1}
-@keyframes inonx{45%{opacity:1}to{opacity:0;transform:translate(calc(var(--d,-1)*289*var(--u)),calc(var(--d,-1)*-159*var(--u)))}}
+.gsw.gsold.ino-back{--d:-1}
+@keyframes inonx{45%{opacity:1}to{opacity:0;transform:translate(calc(var(--ax,0)*var(--d,1)*-1*var(--u)),calc(var(--ay,120)*var(--d,1)*-1*var(--u)))}}
 .gsw.inn-next,.gsw.inn-back{animation:innx .6s cubic-bezier(.3,.6,.3,1) backwards}
 .gsw.inn-back{--d:-1}
-@keyframes innx{from{transform:translate(calc(var(--d,1)*289*var(--u)),calc(var(--d,1)*-159*var(--u)))}}
+@keyframes innx{from{transform:translate(calc(var(--ax,0)*var(--d,1)*var(--u)),calc(var(--ay,120)*var(--d,1)*var(--u)))}}
 /* Bei Nacht wird auch die Zimmerwahl dunkel */
 .gscard.inn.night .gsstick{background:#1b1846}
 .night .intl{background:rgba(255,255,255,.08);border-color:rgba(199,210,254,.3);color:#fff}

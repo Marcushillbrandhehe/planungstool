@@ -185,7 +185,7 @@ function inSpot(it, R) {
     P.forEach(([x, y, z]) => {
       const wa = it.wa && (q ? x > hx + 1 : y > hy + 1); if (wa && ((x - hx) % 40 || (y - hy) % 40)) return; const p = inPlatz(it, q, x, y, E); if (!p || p.d > 0.7) return;
       let c = z + Math.hypot(x - ax, y - ay) / 230 + j * 0.5 + (wa ? 2.4 : 0) + (x + y) / 2600 * (hoch ? 2.4 : 1) + (frei ? Math.min(1, Math.min(x - hx, y - hy) / 60) * 1.1 : 0); const w = [x - hx, x + hx, y - hy, y + hy];
-      inDk(r).forEach(k => { const g = INDO.p[k], D = k === 2 ? [g - 40, g + 40, INT - 64, INT] : k ? [0, 64, g - 40, g + 40] : [g - 40, g + 40, 0, 64]; if (w[0] < D[1] && w[1] > D[0] && w[2] < D[3] && w[3] > D[2]) c += 4; }); // vor den Türen bleibt frei
+      inTu(r).forEach(({k, p: g}) => { const D = k === 3 ? [INL - 64, INL, g - 40, g + 40] : k === 2 ? [g - 40, g + 40, INT - 64, INT] : k ? [0, 64, g - 40, g + 40] : [g - 40, g + 40, 0, 64]; if (w[0] < D[1] && w[1] > D[0] && w[2] < D[3] && w[3] > D[2]) c += 4; }); // vor den Türen bleibt frei
       r.w.forEach(v => { if (it.h > v.z + 6 && v.k === (q & 1) && (v.k ? w[0] < 40 && w[2] < v.p + v.w / 2 && w[3] > v.p - v.w / 2 : w[2] < 40 && w[0] < v.p + v.w / 2 && w[1] > v.p - v.w / 2)) c += 3; }); // hohe Möbel nicht vor ein Fenster
       if (b && c >= b.c) return; add(c + seh({x, y, r: q}, 2.3), {x, y, r: q});
     });

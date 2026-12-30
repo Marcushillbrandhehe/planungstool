@@ -3,7 +3,7 @@ function inGo(id) {
   let r = INR[id] || INR[S.hm.r]; if (!r || !inRoomOk(r)) r = INROOM[0];
   if (!inOk()) return;
   const was = view === 'haus' ? ui.in : '', gift = !S.hm.g; if (!was && !id && tiWo()) r = INR[tiWo()]; // wer einem Tier ins Haus folgt, landet in dessen Zimmer
-  ui.inA = !was ? 'in' : INROOM.findIndex(k => k.id === was) > INROOM.indexOf(r) ? 'back' : 'next';
+  ui.inA = !was ? 'in' : 'next'; if (was) { const v = INR[was], [X, Y] = inNbAt(v, r); ui.inV = inEt(v, r) ? [IA * (X - Y), IB * (X + Y)] : [0, r.up ? -200 : 200]; } // so weit wandert der Blick
   ui.vo = false; view = 'haus'; ui.hv = 'mine'; ui.gs = ''; ui.arr = false; ui.in = r.id; ui.inx = null; inClear(); S.hm.r = r.id; S.tab = view;
   if (gift) inGift();
   const tu = tuFrei(r); if (tu) setTimeout(() => toast(tu), 350);
