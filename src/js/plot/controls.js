@@ -16,7 +16,7 @@ const GTB = {wurf: [678, 275, 110, 83], heck: [-34, 240, 400, 222], dog2: [668, 
 // Teile am Haus stehen dort, wo die Hausform sie hinstellt. Hier nur, wie viel Rand ihr Bild bekommt
 const GTR = {fund: [18, 60, 20, 48], walls: [16, 40, 16, 40], roof: [14, 34, 14, 30], win: [10, 8, 10, 8], chim: [18, 8, 18, 10], solar: [14, 14, 14, 14], boxes: [12, 10, 12, 8], dormer: [12, 10, 12, 10], tower: [10, 4, 10, 6]};
 function gtBox(id, q) {
-  if (id === 'moonfl') return [q.G.b.x0 - 1, 304, 84, 48]; const r = GTR[id]; if (!r) return GTB[id];
+  if (id === 'moonfl') return [q.G.b.x0 - 1, 304, 84, 48]; const r = GTR[id]; if (!r) return id === 'door' && q.G.vs ? [361, 226, 98, 129] : GTB[id];
   let b = hfKasten(q)[0][id].slice(); if (id === 'win' || id === 'boxes') { const x = q.G.vf[0].x, w = id === 'win' ? 37 : 26; b[0] = x - w; b[2] = x + w; } return [b[0] - r[0], b[1] - r[1], b[2] - b[0] + r[0] + r[2], b[3] - b[1] + r[1] + r[3]].map(v => +gn(v));
 }
 const gsThumbMemo = {};

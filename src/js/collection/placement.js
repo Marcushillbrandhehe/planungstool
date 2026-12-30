@@ -13,7 +13,7 @@ function vpHaus(q) {
 function vpFl(q) {
   const G = q.G, b = G.b, rf = q.rf, fl = rf === 'flach', hip = ['walm', 'schopf', 'pagode'].includes(rf), [dx, dy, kz = 1] = G.ch, D = Object.assign({n: 'roof', a: b.X(fl ? 212 : hip ? 230 : 180), b: b.X(hip ? 556 : 606), y: fl ? b.Y(121) : b.f - 3, z: 343, dn: 44, w: 'auf dem Dach', weg: []}, G.vpr);
   if (q.own('chim')) D.weg = D.weg.concat([[447 * kz + dx, 501 * kz + dx]]); if (q.own('tower') && G.tuT && G.tuT[2] < D.y && G.tuT[3] > D.y) D.weg = D.weg.concat([[G.tuT[0] - 12, G.tuT[1] + 12]]);
-  return VPF.concat([{n: 'chim', a: 456 * kz + dx, b: 486 * kz + dx, y: 65 * kz + dy, z: 343, dn: 14, w: 'auf dem Schornstein'}, D], ...G.vf.filter(f => f.y > 230 && f.bk !== 0).map(f => { const k = f.kx || 1, e = f.ky || 1; return [{n: 'boxes', a: f.x - 18 * k, b: f.x + 18 * k, y: f.y + 27 * e, z: 343, dn: 14, w: 'im Blumenkasten'}, {n: 'win', no: 'boxes', a: f.x - 20 * k, b: f.x + 20 * k, y: f.y + 25.5 * e, z: 343, dn: 14, w: 'auf der Fensterbank'}]; }));
+  return VPF.map(f => (f.n === 'door' && G.vs ? Object.assign({}, f, {a: 403, b: 417}) : f)).concat([{n: 'chim', a: 456 * kz + dx, b: 486 * kz + dx, y: 65 * kz + dy, z: 343, dn: 14, w: 'auf dem Schornstein'}, D], ...G.vf.filter(f => f.y > 230 && f.bk !== 0).map(f => { const k = f.kx || 1, e = f.ky || 1; return [{n: 'boxes', a: f.x - 18 * k, b: f.x + 18 * k, y: f.y + 27 * e, z: 343, dn: 14, w: 'im Blumenkasten'}, {n: 'win', no: 'boxes', a: f.x - 20 * k, b: f.x + 20 * k, y: f.y + 25.5 * e, z: 343, dn: 14, w: 'auf der Fensterbank'}]; }));
 }
 // Kästen von Fundament, Wänden und Turm wie in VPO
 const vpHO = q => { const G = q.G, b = G.b, T = G.tuB || [b.X(441), 104, b.x1, 222]; return {fund: [342, [b.x0 - 8, 312, b.x1 + 8, 341, 1]], walls: [342, [b.x0, b.e, b.x1, 341, 1], [b.x0 - b.d, b.e - 12, b.x0, 330, 0.95]], tower: [342, [T[0], Math.max(T[1], 60), T[2], T[3], 1]]}; };
@@ -25,6 +25,7 @@ function vpGr(x, s, own, q) {
   cut(0, Math.min(454.5, 452 - e * 138 / 62));
   if (own('fund') && on(fl, fr)) cut(0, (x < b.x0 - 8 ? 343.5 - (b.x0 - 8 - x) * HBE : 343.5) + hfDy(q.G, x));
   if (own('door') && on(370, 450)) cut(0, 344);
+  if (own('door') && q.G.vs && q.G.vs.m.some(m => Math.abs(x - m) < 8 + s * 0.3)) cut(0, 354.5);
   if (own('hedge') && on(653, 753)) cut(0, 342);
   if (own('tree') && on(62, 107)) cut(0, 347);
   if (own('bench') && on(266, 361)) cut(389, 402);
@@ -101,7 +102,7 @@ let vpFall = null, vpd = null; // gerade gefallenes und gerade gezogenes Stück
 // Freie Stelle für ein neues Stück: möglichst nichts verdecken, nicht im Weg stehen, nah am Haus
 function vpSpot(r) {
   const vz = vzShown() > 0, L = vpList({P: {vp: S.vz.p, vz: vz ? 1 : 0}, own: vpOwnF, o: vpOwnF}).map(vpBox), hard = ['cat', 'gnome', 'dog', 'bench', 'lamp', 'flowers', 'veg', 'fount', 'pond', 'scope', 'tree'].filter(owns).map(id => GBOX[id]);
-  if (owns('tree')) hard.push([108, 240, 152, 347]); let best = null;
+  if (owns('tree')) hard.push([108, 240, 152, 347]); hpM(vpHaus()).forEach(m => hard.push([m - 6, 330, m + 6, 351])); let best = null;
   for (const y of [346, 354, 362, 370, 378, 386, 394, 402, 410, 418, 426, 434, 442, 455]) for (let x = 28; x <= 772; x += 8) {
     const q = vpRest(r, x, y, vpOwnF, vz); if (q.f || Math.abs(q.y - y) > 1.5 || Math.abs(q.x - x) > 1) continue;
     const b = vpBox(q), ar = (b[2] - b[0]) * (b[3] - b[1]), c = hard.reduce((t, k) => t + vpOv(b, k), 0) / ar * 3 + L.reduce((t, k) => t + vpOv(b, [k[0] - 5, k[1], k[2] + 5, k[3] + 3]), 0) / ar * 9 + Math.abs(x - 400) / 900 + (q.y > 452 ? 0.3 : Math.abs(q.y - 400) / 400) + (x > 366 && x < 442 ? 0.7 : 0) + (q.wet || q.bed ? 1 : 0);
