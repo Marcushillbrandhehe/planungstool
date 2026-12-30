@@ -114,6 +114,10 @@
 #day-sheet .dg-slots [aria-pressed=true]{background:#e8f7ed;color:#106240;border-color:#22884d}
 #day-sheet :is(.dg-slots button,.link,.btn,.bar-choice),#day-sheet form :is(input[type=time],input[type=number],input[type=text],select){min-height:44px}
 #day-sheet [data-note]{overflow-wrap:anywhere}
+#day-sheet .dg-plan{gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+#day-sheet .dg-plan legend{float:left;margin:0}
+#day-sheet .dg-plan [data-plan]{margin:0;scroll-margin-bottom:90px;padding:10px 12px;border-radius:12px;background:#effaf2;font-size:14px;overflow-wrap:anywhere}
+#day-sheet .dg-plan [data-plan]:empty{display:none}
 #day-sheet .bar-fields input{min-width:0;max-width:100%}
 #day-sheet .bar-fields{flex-wrap:wrap}
 #day-sheet .bar-fields label{flex:1 1 112px}
