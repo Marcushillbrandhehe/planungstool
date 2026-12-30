@@ -1,9 +1,9 @@
 // --- Durchgänge eines Zimmers: k Wand, p Abstand von der Ecke, zu das Zimmer dahinter ('' ist draußen), d liegt in der Tür. Nach draußen führt dieselbe
-// Klappe neben der Haustür wie von außen. Steht dort etwas davor, sitzt sie in der Tür selbst, wie bei allen Türen im Haus
-const TIK = {w: 46, h: 60};
+// Klappe wie von außen: von innen rechts neben der Haustür, von außen links. Größe und Abstand passen im Maßstab 0,45 zu KL in ball-machine.js
+const TIK = {w: 50, h: 66, p: 276};
 function tiTor(r) {
   const n = inNb(r), a = []; if (n[0]) a.push({k: 2, p: INDO.p[2], zu: n[0].id, d: 1}); // offener Durchgang ohne Klappe
-  else { const zu = inEnv(r).L.some(o => (o.it.t === 'b' && o.q[0] < 46 && o.q[2] < 326 && o.q[3] > 274) || (o.it.t === 'w' && o.r && o.q[4] < 74 && o.q[2] < 328 && o.q[3] > 272)); a.push({k: 1, p: zu ? INDO.p[1] : 300, zu: '', d: zu ? 1 : 0}); }
+  else a.push({k: 1, p: TIK.p, zu: '', d: 0});
   if (n[1]) a.push({k: 0, p: INDO.p[0], zu: n[1].id, d: 1}); return a;
 }
 const tiHaus = () => (owns('dog') || owns('cat')) && ['fund', 'walls', 'door'].every(owns), tiGeht = () => tiHaus() && !gsCalm();
@@ -14,7 +14,7 @@ function tiKlap(T, r) {
 }
 // --- Platz vor Türen und Tierklappe (2026-12-24): Hier steht nichts Großes oder Kleines am Boden und hängt nichts davor. Teppiche dürfen hier liegen.
 // k Wand, a bis b Abstand von der Ecke, t wie weit ins Zimmer, h wie hoch an der Wand. Neben der Haustür braucht auch die Klappe Platz, sobald ein Tier da ist
-const tuPl = r => inDk(r).map(k => ({k, a: INDO.p[k] - INDO.w / 2 - 4, b: INDO.p[k] + INDO.w / 2 + 4, t: 82, h: inDh(r) - 24})).concat(tiHaus() && !inNb(r)[0] ? [{k: 1, a: 300 - TIK.w / 2 - 6, b: 300 + TIK.w / 2 + 6, t: 82, h: TIK.h + 8}] : []);
+const tuPl = r => inDk(r).map(k => ({k, a: INDO.p[k] - INDO.w / 2 - 4, b: INDO.p[k] + INDO.w / 2 + 4, t: 82, h: inDh(r) - 24})).concat(tiHaus() && !inNb(r)[0] ? [{k: 1, a: TIK.p - TIK.w / 2 - 6, b: TIK.p + TIK.w / 2 + 6, t: 82, h: TIK.h + 8}] : []);
 const tuQ = z => (z.k === 2 ? [z.a, z.b, INT - z.t, INT] : z.k ? [0, z.t, z.a, z.b] : [z.a, z.b, 0, z.t]), tuIn = (q, z) => q[0] < z[1] - 0.6 && q[1] > z[0] + 0.6 && q[2] < z[3] - 0.6 && q[3] > z[2] + 0.6;
 const tuVor = (r, o) => tuPl(r).some(z => (o.it.t === 'w' ? o.r === z.k && o.p - o.it.w / 2 < z.b - 0.6 && o.p + o.it.w / 2 > z.a + 0.6 && o.z - o.it.h / 2 < z.h - 0.6 : tuIn(o.q, tuQ(z))));
 const tuBild = r => '<g class="tu-fl">' + iMx(INTF, tuPl(r).map(z => { const q = tuQ(z); return gR(q[0] + 2, q[2] + 2, q[1] - q[0] - 4, q[3] - q[2] - 4, 'rgba(255,255,255,.34)', ' rx="8" stroke="#fff" stroke-width="2.4" stroke-dasharray="9 7"'); }).join('')) + '</g>'; // beim Ziehen zu sehen
@@ -40,12 +40,12 @@ const tiKlappen = r => (tiHaus() ? '<g class="ti-kl" aria-hidden="true">' + tiTo
 // --- Zustand. k welches Tier (a erster Hund, b Golden Retriever, c Katze), r Zimmer ('' draußen), X Y Z Ort in cm, f g Blick im Bild (rechts oder links, vor
 // oder zurück), m was es tut seit t bis t + d, q was danach kommt. z ist die eigene Uhr, geht wann es wieder hinausgeht, kommt wann es hereinkommt,
 // ziel das Zimmer, in das es will, zw wann es sich das neu überlegt, auf das Möbelstück, auf dem es liegt
-const TIG = {a: 1, b: 1.08, c: 0.98}, TIV = {a: [66, 128], b: [70, 134], c: [54, 112]}, TIZ = () => Math.random();
+const TIG = {a: 1, b: 1.08, c: 0.98}, TIV = {a: [50, 104], b: [60, 116], c: [46, 98]}, TIZ = () => Math.random();
 let tiS = null, tiR = 0, tiT = 0;
 const tiBoese = () => !!huQ && huMode(huQ) === 'wau', tiZim = () => INROOM.filter(inRoomOk), tiVon = (a, b) => a + (b - a) * TIZ();
 // Das Zimmer mit dem Korb oder dem Kratzbaum. Stehen zwei Körbe in zwei Zimmern, hat jeder Hund seinen
 function tiHeim(k) { const l = tiZim().filter(r => inPl(r.id).some(e => e[0] === (k === 'c' ? 'kratz' : 'korb'))); return (l[k === 'b' ? 1 : 0] || l[0] || INROOM[0]).id; }
-const tiNeu = k => ({k, r: '', X: 0, Y: 0, Z: 0, f: 1, g: 1, fx: 1, gx: 1, m: 'weg', t: 0, d: 0, q: [], z: 0, geht: 0, kommt: 1e9, ziel: '', zw: 0, n: 0, gr: 0, auf: null, v: 0, w: 0, s: 0, zx: 0, zy: 0, si: '', vt: 0, A: null, K: {m: 'sitz', a: 'schau', t: 0, e: 0, rn: 1, rt: 0, bl: 0, bn: 0, on: 0, mv: 0}, el: null, ol: ''});
+const tiNeu = k => ({k, r: '', X: 0, Y: 0, Z: 0, f: 1, g: 1, fx: 1, gx: 1, ph: 0.785, pd: 0, wz: null, dt: 0, sk: 1, gp: 0, m: 'weg', t: 0, d: 0, q: [], z: 0, geht: 0, kommt: 1e9, ziel: '', zw: 0, n: 0, gr: 0, auf: null, v: 0, w: 0, s: 0, zx: 0, zy: 0, si: '', vt: 0, A: null, K: {m: 'sitz', a: 'schau', t: 0, e: 0, rn: 1, rt: 0, bl: 0, bn: 0, on: 0, mv: 0}, el: null, ol: ''});
 const tiHin = r => inEnv(r).L.filter(o => o.it.t === 'b').map(o => { const [a, b] = inCw(o.it, o.r); return [o.X - a, o.X + a, o.Y - b, o.Y + b, o]; });
 // Weg zu einem Punkt. Gelaufen wird nur in den sechs Richtungen, in denen man ein Tier von der Seite sieht: an den Wänden entlang oder im Bild waagerecht.
 // Durch Möbel ist es teuer, aber nicht verboten, so kommt auch im vollen Zimmer jedes Tier an sein Ziel
@@ -64,7 +64,7 @@ function tiPfad(T, zx, zy) {
   }
   const P = []; for (let n = e; n >= 0; n = V[n]) { const p = Math.floor(n / 6), i = p % nx; P.unshift([xs[i], ys[(p - i) / nx]]); } if (P.length < 2) return null;
   const p = P.filter((a, i) => { const b = P[i - 1], c = P[i + 1]; return !b || !c || Math.abs((a[0] - b[0]) * (c[1] - a[1]) - (a[1] - b[1]) * (c[0] - a[0])) > 1; }), l = [0]; for (let i = 1; i < p.length; i++) l.push(l[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
-  const re = i => Math.sign(p[i][0] - p[i - 1][0] - p[i][1] + p[i - 1][1]), k = []; for (let i = 2; i < p.length; i++) if (re(i) !== re(i - 1)) k.push(l[i - 1]); return {p, l, k, n: l[l.length - 1]};
+  const re = i => Math.sign(p[i][0] - p[i - 1][0] - p[i][1] + p[i - 1][1]), k = []; for (let i = 2; i < p.length; i++) if (re(i) !== re(i - 1)) k.push(l[i - 1]); return tiRund({p, l, k, n: l[l.length - 1]}, O);
 }
 // Ein freier Platz: nicht in Möbeln, nicht bei den anderen Tieren, möglichst wenig verdeckt. vorn: weiter vorn im Zimmer
 function tiPlatz(T, vorn) {
@@ -89,8 +89,8 @@ function tiDenk(T) {
   if (!raus && T.z > T.zw) { T.zw = T.z + tiVon(16, 30); const da = inNow() ? ui.in : '', h = tiHeim(T.k); T.ziel = da && TIZ() < (T.r === da ? 0.45 : 0.8) ? da : h; }
   let ziel = raus ? '' : T.ziel; if (ziel && (!INR[ziel] || !inRoomOk(INR[ziel]))) ziel = T.ziel = tiHeim(T.k);
   if (ziel !== T.r) { // zur Klappe in Richtung des Ziels
-    const A = tiZim().map(r => r.id), i = A.indexOf(T.r), j = ziel ? A.indexOf(ziel) : -1, zu = j > i ? A[i + 1] : i > 0 ? A[i - 1] : '', tor = tiTor(INR[T.r]).find(t => t.zu === zu), e = T.k === 'c' ? 30 : 40; if (!tor) { T.ziel = T.r; return [{m: 'st', d: 1}]; }
-    return [tiGh(tor.k === 2 ? [tor.p, INT - e] : tor.k ? [e, tor.p] : [tor.p, e], TIV[T.k][raus && hund ? 1 : 0]), {m: 'tor', tor}];
+    const A = tiZim().map(r => r.id), i = A.indexOf(T.r), j = ziel ? A.indexOf(ziel) : -1, zu = j > i ? A[i + 1] : i > 0 ? A[i - 1] : '', tor = tiTor(INR[T.r]).find(t => t.zu === zu), e = TINA[T.k][0] + 2; if (!tor) { T.ziel = T.r; return [{m: 'st', d: 1}]; }
+    return [tiGh(tor.k === 2 ? [tor.p, INT - e] : tor.k ? [e, tor.p] : [tor.p, e], TIV[T.k][raus && hund ? 1 : 0]), {m: 'tor', tor}].map((s, i) => (!i && tor.k === 2 ? Object.assign(s, {e: 44}) : s)); // durch den offenen Durchgang ohne Halt
   }
   return hund ? tiHundTut(T, INR[T.r]) : tiKatzeTut(T, INR[T.r]);
 }
@@ -130,17 +130,17 @@ function tiKatzeTut(T, r) {
 // --- Abspielen
 function tiNext(T) {
   let i = 0; for (;;) {
-    if (!T.q.length) T.q = tiDenk(T); const s = T.q.shift(); T.m = s.m; T.s0 = s; T.t = T.z; T.d = s.d || 0; if (s.m !== 'li' && s.m !== 'spr') T.korb = s.m === 'geh' && T.q[0] && T.q[0].m === 'spr' && T.q[0].e && T.q[0].e[0] === 'korb' ? T.q[0].e : null;
-    if (s.m === 'geh') { T.zx = s.x; T.zy = s.y; T.P = tiPfad(T, s.x, s.y); T.w = 0; T.v = 0; T.V = s.v || TIV[T.k][0]; if (T.P || i++ > 6) { if (!T.P) { T.m = 'st'; T.d = 0.5; } return; } continue; }
+    if (!T.q.length) T.q = tiDenk(T); let s = T.q.shift(); const zw = tiZwischen(T, s); if (zw) { T.q.unshift(s); s = zw; } const v0 = T.m === 'tor' && T.s0 && T.s0.tor.k === 2 ? 44 : 0; T.m = s.m; T.s0 = s; T.t = T.z; T.d = s.d || 0; if (s.m !== 'li' && s.m !== 'spr') T.korb = s.m === 'geh' && T.q[0] && T.q[0].m === 'spr' && T.q[0].e && T.q[0].e[0] === 'korb' ? T.q[0].e : null;
+    if (s.m === 'geh') { T.zx = s.x; T.zy = s.y; T.P = tiPfad(T, s.x, s.y); T.w = 0; T.v = v0; T.wz = null; T.V = s.v || TIV[T.k][0]; if (T.P || i++ > 6) { if (!T.P) { T.m = 'st'; T.d = 0.5; } return; } continue; }
     if (s.m === 'tor') tiTorAn(T, s); if (s.m === 'spr') tiSprAn(T, s); if (s.b != null) { T.f = s.b === 0 || s.b === 1 ? (s.b ? 1 : -1) : s.b === 2 ? 1 : -1; T.g = s.b < 2 ? -1 : 1; } if (s.m === 'si' || s.m === 'ob') Object.assign(T.K, {a: s.a || 'schau', t: T.z, e: T.z + T.d}); return;
   }
 }
 // Durch eine Klappe. td ist der Abstand der Körpermitte von der Wand, dahinter ist er kleiner als null
 function tiTorAn(T, s) {
-  const c = T.k === 'c', n = c ? 34 : 56, i = c ? 30 : 40; s.a = s.rein ? -n : i; s.z = s.rein ? i : -n; T.d = s.rein && !s.tor.zu ? (c ? 2 : 2.5) : c ? 1.35 : 1.5; const k = s.tor.k, v = k === 2; T.f = (k ? 1 : -1) * (s.rein ? 1 : -1); T.g = (s.rein ? 1 : -1) * (v ? -1 : 1); if (s.rein) { T.fx = T.f; T.gx = T.g; T.X = k === 1 ? s.a : s.tor.p; T.Y = v ? INT - s.a : k ? s.tor.p : s.a; T.Z = 0; T.zx = k === 1 ? 60 : s.tor.p; T.zy = v ? INT - 60 : k ? s.tor.p : 60; } T.td = s.a;
+  const c = T.k === 'c', i = TINA[T.k][0] + 2, n = s.rein ? i : TINA[T.k][1]; s.a = s.rein ? -n : i; s.z = s.rein ? i : -n; const k = s.tor.k, v = k === 2; T.d = v ? (n + i) / 44 : s.rein && !s.tor.zu ? (c ? 2.4 : 3) : s.rein ? (c ? 1.6 : 2.1) : c ? 2.2 : 2.8; T.f = (k ? 1 : -1) * (s.rein ? 1 : -1); T.g = (s.rein ? 1 : -1) * (v ? -1 : 1); if (s.rein) { T.ph = Math.atan2(T.g, T.f); T.si0 = 's'; T.X = k === 1 ? s.a : s.tor.p; T.Y = v ? INT - s.a : k ? s.tor.p : s.a; T.Z = 0; T.zx = k === 1 ? 60 : s.tor.p; T.zy = v ? INT - 60 : k ? s.tor.p : 60; } T.td = s.a;
 }
-// Von draußen schaut es erst mit dem Kopf durch die Klappe und kommt dann ganz herein
-const tiTorU = (s, u) => { const e = v => v * v * (3 - 2 * v); return s.rein && !s.tor.zu ? (u < 0.28 ? 0.42 * e(u / 0.28) : u < 0.5 ? 0.42 : 0.42 + 0.58 * e((u - 0.5) / 0.5)) : e(Math.max(0, (u - 0.08) / 0.92)); };
+// Von draußen schaut es erst mit dem Kopf durch die Klappe und kommt dann ganz herein. Hinaus stupst es sie erst mit der Nase an
+const tiTorU = (s, u) => { const e = tiEb; if (s.tor.k === 2) return u; if (!s.rein) return u < 0.16 ? 0.07 * e(u / 0.16) : u < 0.28 ? 0.07 : 0.07 + 0.93 * e((u - 0.28) / 0.72); return s.rein && !s.tor.zu ? (u < 0.28 ? 0.42 * e(u / 0.28) : u < 0.5 ? 0.42 : 0.42 + 0.58 * e((u - 0.5) / 0.5)) : e(Math.max(0, (u - 0.08) / 0.92)); };
 const tiO = (T, e) => { const L = T.r === ui.in && inQ && inQ.r.id === T.r ? inQ.L : inEnv(INR[T.r]).L, o = L.find(o => o.e === e); return o ? (ind && ind.on && ind.v && ind.v.i === o.i ? ind.v : o) : null; };
 const tiAufP = (o, a) => { const p = iWo(o.r, a.x, a.y); return [o.X + p[0], o.Y + p[1], a.z]; };
 function tiSprAn(T, s) {
@@ -149,16 +149,16 @@ function tiSprAn(T, s) {
 }
 function tiSchritt(T, dt) {
   if (T.r && T.r !== ui.in && (T.m === 'geh' || T.m === 'tor')) { T.geht += dt * 3; T.zw += dt * 3; dt *= 4; } // durch Zimmer, die man nicht sieht, geht es zügig
-  T.z += dt; const z = T.z - T.t;
+  T.z += dt; T.dt = dt; const z = T.z - T.t; if (T.m !== 'weg') tiDreh(T, dt);
   if (T.m === 'weg') { if (T.z > T.kommt) tiKommt(T); return; }
   if (T.auf) { const o = T.r === ui.in ? tiO(T, T.auf.e) : 1; if (!o) { T.auf = null; T.korb = null; T.Z = 0; T.q = []; T.X = Math.round(Math.max(30, Math.min(INL - 30, T.X))); T.Y = Math.round(Math.max(30, Math.min(INT - 30, T.Y))); T.m = 'st'; T.t = T.z; T.d = 0.5; T.s0 = {}; return; } if (o !== 1) [T.X, T.Y, T.Z] = tiAufP(o, T.auf); }
   if (T.m === 'geh') {
-    const P = T.P; let ve = Math.sqrt(2 * 170 * Math.max(0, P.n - T.w)); for (const k of P.k) if (k > T.w) ve = Math.min(ve, Math.sqrt(26 * 26 + 2 * 170 * (k - T.w))); T.v += Math.max(-420 * dt, Math.min(200 * dt, Math.min(T.V, ve) - T.v)); T.v = Math.max(12, T.v); T.w = Math.min(P.n, T.w + T.v * dt);
-    let i = 1; while (i < P.l.length - 1 && P.l[i] < T.w) i++; const a = P.p[i - 1], b = P.p[i], u = (T.w - P.l[i - 1]) / (P.l[i] - P.l[i - 1]), x = b[0] - a[0], y = b[1] - a[1], q = Math.abs(x - y); T.X = a[0] + x * u; T.Y = a[1] + y * u; if (q > 1) { T.f = Math.sign(x - y); T.g = Math.max(-1, Math.min(1, (x + y) / q)); }
-    if (T.w >= P.n - 0.01) { T.X = b[0]; T.Y = b[1]; T.v = 0; tiNext(T); } return;
+    const P = T.P; const en = T.s0.e || 0, qu = T.wz == null ? 1 : Math.max(0, Math.cos(tiWi(T.wz - T.ph))); let ve = Math.min(Math.sqrt(en * en + 2 * 150 * Math.max(0, P.n - T.w)), 10 + T.V * qu * qu); for (const k of P.k) if (k > T.w) ve = Math.min(ve, Math.sqrt(20 * 20 + 2 * 150 * (k - T.w))); T.v += Math.max(-420 * dt, Math.min(200 * dt, Math.min(T.V, ve) - T.v)); T.v = Math.max(T.wz == null ? 0 : 9, T.v); T.w = Math.min(P.n, T.w + T.v * dt);
+    let i = 1; while (i < P.l.length - 1 && P.l[i] < T.w) i++; const a = P.p[i - 1], b = P.p[i], u = (T.w - P.l[i - 1]) / (P.l[i] - P.l[i - 1]), x = b[0] - a[0], y = b[1] - a[1], q = Math.abs(x - y); T.X = a[0] + x * u; T.Y = a[1] + y * u; if (q > 1) { T.f = Math.sign(x - y); T.g = Math.max(-1, Math.min(1, (x + y) / q)); } T.wz = Math.atan2(x + y, x - y);
+    if (T.w >= P.n - 0.01) { T.X = b[0]; T.Y = b[1]; if (!en) T.v = 0; tiNext(T); } return;
   }
   if (T.m === 'tor') {
-    const s = T.s0, u = Math.min(1, z / T.d), d = s.a + (s.z - s.a) * tiTorU(s, u); T.v = Math.abs(d - T.td) / Math.max(dt, 0.001); T.td = d; if (s.tor.k === 1) { T.X = d; T.Y = s.tor.p; } else if (s.tor.k) { T.X = s.tor.p; T.Y = INT - d; } else { T.X = s.tor.p; T.Y = d; } if (u < 1) return; T.v = 0;
+    const s = T.s0, u = Math.min(1, z / T.d), d = s.a + (s.z - s.a) * tiTorU(s, u); T.v = Math.abs(d - T.td) / Math.max(dt, 0.001); T.td = d; if (s.tor.k === 1) { T.X = d; T.Y = s.tor.p; } else if (s.tor.k) { T.X = s.tor.p; T.Y = INT - d; } else { T.X = s.tor.p; T.Y = d; } if (u < 1) return; if (s.tor.k !== 2) T.v = 0;
     if (s.rein) { T.X = Math.round(T.X); T.Y = Math.round(T.Y); tiNext(T); return; } const von = T.r; T.r = s.tor.zu; if (T.r === T.ziel) T.zw = T.z + tiVon(16, 30); if (!T.r) { T.m = 'weg'; T.q = []; T.kommt = T.z + (T.k === 'c' ? tiVon(30, 60) : tiVon(20, 36)); return; }
     const t = tiTor(INR[T.r]).find(t => t.zu === von); T.q = [{m: 'tor', tor: t, rein: 1}]; tiNext(T); return;
   }
@@ -186,24 +186,26 @@ const tiAns = m => (m === 'si' || m === 'ob' ? 'v' : m === 'li' ? 'l' : m === 'r
 const tiMix = (a, b, u) => { if (!a) return b; const r = {}; for (const k in b) r[k] = kaWeich(a[k], b[k], u); return r; };
 function tiMal(T, dt) {
   const E = T.E, S = TIG[T.k], n = v => Math.round(v * 100) / 100, m3 = a => 'matrix(' + a.map(v => Math.round(v * 1000) / 1000).join(' ') + ')', si = tiAns(T.m), z = T.z - T.t, S0 = Math.sin, weich = k => 1 - Math.exp(-dt * k), hund = T.k !== 'c', s = T.s0 || {};
-  if (si !== T.si) { T.vt = T.si ? T.z : 0; T.si = si; E.p.setAttribute('class', 'ti-p ' + si); if (si === 's') { T.A = null; T.fx = T.f; T.gx = T.g; } }
-  const wz = T.vt ? Math.min(1, (T.z - T.vt) / 0.15) : 1, br = 0.45 + 0.55 * wz, x = iX(T.X, T.Y), y = iY(T.X, T.Y, T.Z); spTr(E.p, 'translate(' + n(x) + ' ' + n(y) + ')');
+  if (si !== T.si) { T.vt = T.si ? T.z : 0; T.si = si; E.p.setAttribute('class', 'ti-p ' + si); if (si === 's') T.A = null; }
+  const wz = T.vt ? Math.min(1, (T.z - T.vt) / 0.2) : 1, br = 0.62 + 0.38 * tiEb(wz), x = iX(T.X, T.Y), y = iY(T.X, T.Y, T.Z); spTr(E.p, 'translate(' + n(x) + ' ' + n(y) + ')');
   // Vor einer Klappe ist nur zu sehen, was schon im Zimmer ist
   const tor = T.m === 'tor' && s.tor.k < 2 && s.tor, cl = tor ? 'M' + gn(tor.k ? iX(0, tor.p) : iX(tor.p, 0)) + '-900H' + (tor.k ? 1800 : -1000) + 'V1400H' + gn(tor.k ? iX(0, tor.p) : iX(tor.p, 0)) + 'Z' : ''; if (T.cl !== cl || T.clE !== E) { T.cl = cl; T.clE = E; if (cl) { E.c.setAttribute('d', cl); T.el.setAttribute('clip-path', 'url(#ti-c' + T.k + ')'); } else T.el.removeAttribute('clip-path'); }
+  const blass = T.m === 'tor' && s.tor.k === 2 ? tiEb(1 - (-T.td - 4) / (hund ? 56 : 34)) : 1; if (E.op !== blass) { E.op = blass; T.el.setAttribute('opacity', n(blass)); } // geht durch den offenen Durchgang ins blasse Zimmer davor
   const sprung = T.m === 'spr', bz = sprung ? (T.sp < 0.5 ? s.p0[2] : s.p1[2]) : 0; spTr(E.h, 'translate(0 ' + n(sprung ? IC * (T.Z - bz) : 0) + ') scale(' + n((T.Z > 1 && !sprung ? 0.86 : 1) * (sprung ? 1 - 0.4 * S0(Math.PI * Math.max(0, T.sp)) : 1) * (si === 'l' && hund ? 1.12 : 1)) + ')');
   if (si === 's') {
-    T.fx += Math.max(-dt * 12, Math.min(dt * 12, T.f - T.fx)); T.gx += (T.g - T.gx) * weich(15); const f = Math.abs(T.fx) < 0.3 ? 0.3 * (Math.sign(T.fx) || 1) : T.fx, w = 1 - (hund ? 0.15 : 0.03) * Math.abs(T.gx), v = T.v * 0.75 / S; spTr(E.s, m3([f * w * S * br, T.gx * IB / IA * w * S * br * Math.abs(f), 0, S, 0, 0])); T.s += v * dt;
+    const hq = Math.cos(T.ph), f = T.fx = (Math.sign(hq) || 1) * Math.max(0.34, Math.min(1, Math.abs(hq) * 1.5)); T.gx = Math.max(-1, Math.min(1, Math.sin(T.ph) / Math.max(0.05, Math.abs(hq)))); const w = 1 - (hund ? 0.15 : 0.03) * Math.abs(T.gx), v = T.v * 0.75 / S; spTr(E.s, m3([f * w * S * br, T.gx * IB / IA * w * S * br * Math.abs(f), 0, S, 0, 0])); T.sk = S; T.s += v * dt + (hund ? 0 : T.pd * dt * 5);
     // Der Kopf bleibt gerade, sonst schaut ein Tier, das nach hinten läuft, an die Decke
     const ks = T.gx * IB / IA * w * Math.abs(f), kopf = 'matrix(1 ' + n(-0.8 * ks) + ' 0 1 0 ' + n(ks < 0 ? -(hund ? 6 : 5) * ks : -(hund ? 4 : 3) * ks) + ') ';
     const geht = T.m === 'geh' || T.m === 'tor', eng = tor ? Math.max(0, 1 - Math.abs(T.td + (hund ? 4 : 0)) / (hund ? 62 : 36)) : 0, tief = tor ? Math.max(0, Math.min(1, ((s.rein ? -T.td : T.td) - 6) / 14)) : 0; let P;
     if (hund) {
-      P = spPose(geht ? {p: 'run', g: {v: 0}, z, s: T.s, v, b: 0, u: 0} : {p: s.p || 'st', g: {d: T.d}, z, s: 0, v: 0, b: 0, u: 0}, T.z);
-      if (eng) { P.k += 12 * eng + (T.k === 'b' ? 46 : 34) * tief; P.t = P.t * (1 - eng) - 26 * eng; P.j[6] = 1 - 0.13 * eng - (T.k === 'b' ? 0.17 : 0.1) * tief; P.o -= 8 * eng + 14 * tief; } // den Kopf senken, solange er unter der Klappe ist
-      if (sprung) { const u = Math.max(0, T.sp), h = S0(Math.PI * u), d = T.sp < 0 ? -T.sp : 0; P.j = [0, 3 * d, -15 * Math.cos(Math.PI * u) * (T.sp > 0 ? 1 - T.sl : 0), 0, -20, 1, 1 - 0.07 * d - 0.07 * S0(Math.PI * T.sl)]; P.l = [34 * h, 24 * h, -30 * h, -42 * h]; P.k = 8 * Math.cos(Math.PI * u) * (T.sp > 0 ? 1 : 0); }
-      const A = T.A = tiMix(T.A, P, geht ? weich(28) : weich(15)), j = A.j, H = E.H || (E.H = ['hu-k', 'hu-m', 'hu-t', 'hu-o'].map(c => E.s.querySelector('.' + c)).concat('abcd'.split('').map(c => E.s.querySelector('.hu-l.' + c)))), r = a => 'rotate(' + n(a) + ')';
-      spTr(E.j, 'translate(' + n(j[0]) + ' ' + n(j[1]) + ') rotate(' + n(j[2]) + ' ' + n(j[3]) + ' ' + n(j[4]) + ') scale(' + n(j[5]) + ' ' + n(j[6]) + ')'); [A.k, Math.max(0, A.m), A.t, A.o, ...A.l].forEach((a, i) => spTr(H[i], (i ? '' : kopf) + r(a)));
+      const si2 = s.p === 'setz' || s.p === 'auf'; P = geht || (T.pd > 0.6 && !si2) ? tiGang(T, v, v * dt, T.z) : si2 ? tiSink(T, s.wie, s.p === 'auf' ? 1 - z / T.d : z / T.d, T.z) : s.p ? spPose({p: s.p, g: {d: T.d}, z, s: 0, v: 0, b: 0, u: 0}, T.z) : tiSteh(T.z, z);
+      if (eng) { P.k += 10 * eng + (T.k === 'b' ? 42 : 28) * tief; P.t = P.t * (1 - eng) - 26 * eng; P.j[1] += (T.k === 'b' ? 5 : 2) * eng + (T.k === 'b' ? 4 : 1.5) * tief; P.j[6] = 1 - 0.05 * eng - (T.k === 'b' ? 0.08 : 0.03) * tief; P.o -= 8 * eng + 14 * tief; } // den Kopf senken, solange er unter der Klappe ist
+      if (!P.h) P.h = [0, 0, 0, 0]; if (sprung) { const u = Math.max(0, T.sp), h = S0(Math.PI * u), d = T.sp < 0 ? -T.sp : 0; P.j = [0, 3 * d, -15 * Math.cos(Math.PI * u) * (T.sp > 0 ? 1 - T.sl : 0), 0, -20, 1, 1 - 0.07 * d - 0.07 * S0(Math.PI * T.sl)]; P.l = [34 * h, 24 * h, -30 * h, -42 * h]; P.k = 8 * Math.cos(Math.PI * u) * (T.sp > 0 ? 1 : 0); }
+      const A = T.A = tiMix(T.A, P, geht ? weich(34) : weich(15)), j = A.j, B = sprung ? null : tiPfoten4(T, A), H = E.H || (E.H = ['hu-k', 'hu-m', 'hu-t', 'hu-o'].map(c => E.s.querySelector('.' + c)).concat('abcd'.split('').map(c => E.s.querySelector('.hu-l.' + c)))), r = a => 'rotate(' + n(a) + ')';
+      spTr(E.j, 'translate(' + n(j[0]) + ' ' + n(j[1]) + ') rotate(' + n(j[2]) + ' ' + n(j[3]) + ' ' + n(j[4]) + ') scale(' + n(j[5]) + ' ' + n(j[6]) + ')'); [A.k, Math.max(0, A.m), A.t, A.o, ...A.l].forEach((a, i) => spTr(H[i], (i ? '' : kopf) + r(a) + (i > 3 && B ? ' scale(1 ' + n(B[i - 4]) + ')' : '')));
     } else {
-      P = kaPoseR(geht ? {m: 'lauf', vv: Math.max(24, v), weg: T.s, t: T.t} : s.p === 'streck' ? {m: 'sitz', a: 'streck', t: T.t} : {m: 'eck', g: 2, t: T.t}, T.z); if (eng) { P.j[1] += 2 * eng; P.k = [P.k[0] + 10 * eng, P.k[1], P.k[2] + 3 * eng]; P.r = [-2.9, 0.03, 0.05]; }
+      P = kaPoseR(geht ? {m: 'lauf', vv: Math.max(24, v), weg: T.s * 1.3, t: T.t} : T.pd > 0.6 ? {m: 'lauf', vv: 24, weg: T.s * 1.3, t: T.t} : s.p === 'streck' ? {m: 'sitz', a: 'streck', t: T.t} : {m: 'eck', g: 2, t: T.t}, T.z); if (s.p === 'setz' || s.p === 'auf') { const u = tiEb(s.p === 'auf' ? 1 - z / T.d : z / T.d), l = s.wie === 'l'; P.j = l ? [0, 6.5 * u, 0, 0, -17, 1 + 0.03 * u, 1 - 0.1 * u] : [2 * u, 1.5 * u, -19 * u, 10, -17, 1 - 0.05 * u, 1]; P.k = [(l ? -4 : 13) * u, 0, 0]; P.l = l ? [[-50 * u, 84 * u], [-46 * u, 80 * u], [-52 * u, 84 * u], [-56 * u, 88 * u]] : [[-40 * u, 78 * u], [-36 * u, 74 * u], [18 * u, 0], [20 * u, 0]]; P.r = [-1.9 - 0.9 * u, 0.12, 0.05]; }
+      if (eng) { P.j[1] += 2 * eng; P.k = [P.k[0] + 10 * eng, P.k[1], P.k[2] + 3 * eng]; P.r = [-2.9, 0.03, 0.05]; }
       if (sprung) { // ducken, strecken, landen
         const d = T.sp < 0 ? -T.sp : 0, u = Math.max(0, T.sp), h = u > 0 ? S0(Math.PI * Math.min(1, u * 0.94 + 0.06)) : 0, hoch = s.p1[2] - s.p0[2], w0 = Math.atan2(hoch, 30 + Math.hypot(s.p1[0] - s.p0[0], s.p1[1] - s.p0[1])) * 57 * 0.8, wi = u > 0 && u < 1 ? -w0 * (hoch > 0 ? 1 - u * 0.7 : 0.3 + u * 0.7) - 14 * Math.cos(Math.PI * u) : 0, l = S0(Math.PI * T.sl);
         P.j = [0, 4 * d + 3 * l, wi, 0, -17, 1 + 0.1 * h, 1 - 0.08 * d - 0.09 * l]; P.k = [-14 * d - wi * 0.4, 1, 0]; P.l = u > 0 && u < 1 ? [[44 * h, 10 * h], [36 * h, 14 * h], [-74 * h, -10 * h], [-62 * h, 10 * h]] : [[-36 * d, 54 * d], [-32 * d, 50 * d], [-31 * d, 45 * d], [-36 * d, 48 * d]]; P.r = u > 0 && u < 1 ? [-3 + 0.5 * h, 0.04, 0.05] : [-2.7, 0.06, 0.12]; P.o = 4;
@@ -235,10 +237,10 @@ function tiReihe(da, ob, zwang) {
   }).sort((a, b) => a.g - b.g || a.t - b.t), sig = l.map(o => o.T.k + o.g).join() + '|' + K.length; if (!zwang && sig === tiS.sig && l.every(o => o.T.el.parentNode === ob)) return; tiS.sig = sig;
   const bl = ob.querySelector('.inbl'); l.forEach(o => ob.insertBefore(o.T.el, K[o.g] || bl || null));
 }
-// Die Klappen schwingen auf, wenn ein Tier hindurchgeht, und pendeln aus. Rückgabe: Bewegt sich noch eine?
+// Die Klappen schwingen auf, wenn ein Tier hindurchgeht: Die Nase drückt sie auf, über den Rücken gleitet sie zu und pendelt aus. Rückgabe: Bewegt sich noch eine?
 function tiSchwing(ob, da, dt) {
   let r = false; ob.querySelectorAll('.ti-t').forEach(e => {
-    const zu = e.dataset.z, K = tiS.kl[zu] || (tiS.kl[zu] = {a: 0, v: 0}), T = da.find(T => T.m === 'tor' && T.s0.tor.zu === zu && Math.abs(T.td) < (T.k === 'c' ? 28 : 50)); if (T) { K.a += ((T.s0.rein ? 74 : -80) - K.a) * (1 - Math.exp(-dt * 16)); K.v = 0; } else for (let i = 0; i < 4; i++) { K.v += (-95 * K.a - 5.5 * K.v) * dt / 4; K.a += K.v * dt / 4; } if (Math.abs(K.a) > 0.6 || Math.abs(K.v) > 4) r = true; else K.a = K.v = 0;
+    const zu = e.dataset.z, K = tiS.kl[zu] || (tiS.kl[zu] = {a: 0, v: 0}), T = da.find(T => T.m === 'tor' && T.s0.tor.zu === zu); if (T) { const N = TINA[T.k], o = T.s0.rein ? tiEb((T.td + N[0] + 2) / 14) * tiEb((N[2] - T.td) / 16) : tiEb((N[0] - T.td) / 10) * tiEb((T.td + N[1]) / 12) * Math.pow(Math.max(0, Math.cos(tiWi(T.ph - Math.atan2(T.g, T.f)))), 4); K.a += ((T.s0.rein ? 74 : -80) * o - K.a) * (1 - Math.exp(-dt * 22)); K.v = 0; } else for (let i = 0; i < 4; i++) { K.v += (-95 * K.a - 5.5 * K.v) * dt / 4; K.a += K.v * dt / 4; } if (Math.abs(K.a) > 0.6 || Math.abs(K.v) > 4) r = true; else K.a = K.v = 0;
     const a = K.a * Math.PI / 180, c = (e.dataset.k === '1' ? 1 : -1) * Math.sin(a), d = Math.max(0.02, Math.cos(a) + IQ * Math.sin(a)), h = TIK.h, n = v => Math.round(v * 1000) / 1000; spTr(e, K.a ? 'matrix(1 0 ' + n(c) + ' ' + n(d) + ' ' + n(c * h) + ' ' + n(-h + d * h) + ')' : '');
   }); return r;
 }

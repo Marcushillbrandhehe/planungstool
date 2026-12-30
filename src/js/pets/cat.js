@@ -2,8 +2,8 @@
 // und springt nach einem Falter. Manchmal geht sie durch die Tierklappe, abends immer, und sitzt dann am Fenster. Bellen die Hunde oder spielen
 // sie, läuft sie hinters Haus und schaut um die Ecke. KAW Wege [x, y, Größe]: h hinters Haus, k zur Klappe. Ab KAH verdeckt sie das Haus,
 // bei KAG schaut nur der Kopf um die Ecke
-const KAW = {h: [[216, 354, 1], [204, 351, 1], [190, 345, 0.98], [183, 338, 0.96], [184, 331, 0.94], [194, 326, 0.92], [212, 322, 0.9], [240, 320, 0.9], [276, 319, 0.9]], k: [[216, 354, 1], [236, 351, 0.98], [262, 348.500, 0.95], [300, 347, 0.92], [430, 347, 0.9], [470, 347, 0.88], [488, 346, 0.87]]};
-const kaLen = W => W.map((p, i) => (i ? Math.hypot(p[0] - W[i - 1][0], p[1] - W[i - 1][1]) : 0)).reduce((a, d) => (a.push((a.length ? a[a.length - 1] : 0) + d), a), []), KAL = {h: kaLen(KAW.h), k: kaLen(KAW.k)}, KAN = {h: KAL.h[8], k: KAL.k[6]}, KAH = KAL.h[4] / KAN.h, KAG = KAL.h[7] / KAN.h, KAF = 0.92;
+const KAW = {h: [[216, 354, 1], [204, 351, 1], [190, 345, 0.98], [183, 338, 0.96], [184, 331, 0.94], [194, 326, 0.92], [212, 322, 0.9], [240, 320, 0.9], [276, 319, 0.9]], k: [[216, 354, 1], [236, 351, 0.98], [258, 348.500, 0.95], [290, 346.500, 0.92], [330, 346, 0.89], [360, 346, 0.87]]};
+const kaLen = W => W.map((p, i) => (i ? Math.hypot(p[0] - W[i - 1][0], p[1] - W[i - 1][1]) : 0)).reduce((a, d) => (a.push((a.length ? a[a.length - 1] : 0) + d), a), []), KAL = {h: kaLen(KAW.h), k: kaLen(KAW.k)}, KAN = {h: KAL.h[8], k: KAL.k[KAL.k.length - 1]}, KAH = KAL.h[4] / KAN.h, KAG = KAL.h[7] / KAN.h, KAF = 0.92;
 let kaS = null, kaR = 0, kaT = 0;
 const kaTop = q => q.own('cat') && q.own('walls') && !q.who && !q.arr && !gsCalm() && !fwMe();
 function kaOrt(s, w) { const W = KAW[w], L = KAL[w], l = s * KAN[w]; let i = 1; while (i < L.length - 1 && L[i] < l) i++; const a = W[i - 1], b = W[i], u = Math.max(0, Math.min(1, (l - L[i - 1]) / (L[i] - L[i - 1]))); return [0, 1, 2].map(k => a[k] + (b[k] - a[k]) * u).concat(b[0] < a[0] ? -1 : 1); }

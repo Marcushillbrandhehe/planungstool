@@ -162,7 +162,7 @@ Object.assign(GPART, {
   }
 });
 // Mondblumen vor der Hauswand
-const GMF = [[302, 322], [316, 315], [330, 324], [345, 316], [361, 323], [456, 323], [471, 315], [486, 324], [501, 316], [516, 322]];
+const GMF = [[302, 322], [316, 315], [330, 324], [345, 316], [290, 316], [456, 323], [471, 315], [486, 324], [501, 316], [516, 322]];
 // Licht über der eingefärbten Szene: Fenster, Laterne und Nachtschätze leuchten in ihren eigenen Farben
 const GLIT = {
   win(q) {

@@ -98,8 +98,8 @@ function kgMusik(o, k, se) {
 function kgGenau(o) {
   const pn = performance.now() / 1000, ac = auC.currentTime, vor = 0.4, um = (t, n, v, x) => kgLaut(n, v, Object.assign({t: ac + t - pn}, x)); if (kgSpS !== spS) { kgSpS = spS; kgSpT = 0; }
   if (o === 'gs') {
-    kgBellen(); if (spS) { const P = spS.p, b0 = Math.max(kgSpT, pn - 0.05), b1 = pn + vor, im = t => t != null && spS.t + t >= b0 && spS.t + t < b1, px = x => (x - 400) / 460; (P.lo || []).forEach(b => { if (im(b.t)) um(spS.t + b.t, 'plopp', 0.24, {p: 0.65, h: 0.08}); if (b.da && im(b.da + 0.1)) um(spS.t + b.da + 0.1, 'tock', 0.15, {p: 0.55}); if (b.da && im(b.da + WUZ[0])) um(spS.t + b.da + WUZ[0], 'rohr', 0.1, {p: 0.6, r: 1}); }); (P.kl || []).forEach(t => { if (im(t)) um(spS.t + t, 'klapp', 0.17, {p: 0.05}); }); if (b1 > kgSpT) kgSpT = b1; }
-    if (kaS) { const n = kaS.kl.length ? Math.max(...kaS.kl) : 0; if (n > kgKa && n > pn - 0.5) um(n, 'klapp', 0.12, {p: 0.05, r: 1.15}); if (n > kgKa) kgKa = n; }
+    kgBellen(); if (spS) { const P = spS.p, b0 = Math.max(kgSpT, pn - 0.05), b1 = pn + vor, im = t => t != null && spS.t + t >= b0 && spS.t + t < b1, px = x => (x - 400) / 460; (P.lo || []).forEach(b => { if (im(b.t)) um(spS.t + b.t, 'plopp', 0.24, {p: 0.65, h: 0.08}); if (b.da && im(b.da + 0.1)) um(spS.t + b.da + 0.1, 'tock', 0.15, {p: 0.55}); if (b.da && im(b.da + WUZ[0])) um(spS.t + b.da + WUZ[0], 'rohr', 0.1, {p: 0.6, r: 1}); }); (P.kl || []).forEach(t => { if (im(t)) um(spS.t + t, 'klapp', 0.17, {p: -0.08}); }); if (b1 > kgSpT) kgSpT = b1; }
+    if (kaS) { const n = kaS.kl.length ? Math.max(...kaS.kl) : 0; if (n > kgKa && n > pn - 0.5) um(n, 'klapp', 0.12, {p: -0.08, r: 1.15}); if (n > kgKa) kgKa = n; }
   }
   if (o === 'st') {
     Object.values(seeL).forEach(s => [...s.A, s.bo].forEach(n => { if (!n) return; const v = kgAng.get(n); if (v !== n.ph) { kgAng.set(n, n.ph); if (v && (n.ph === 'w' || n.ph === 'f')) kgLaut('platsch', n.ph === 'f' ? 0.1 : 0.05, {p: n.P ? kgSx(n.P[0], n.P[1]) : 0, r: n.ph === 'f' ? 0.9 : 1.5}); } }));

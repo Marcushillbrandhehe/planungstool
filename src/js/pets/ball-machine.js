@@ -60,17 +60,17 @@ function wuLay(q) {
   return '<div class="gs-wu' + (an ? ' an' : '') + (q.nw === 'wurf' ? ' gs-neu' : '') + '" aria-hidden="true"><div class="hu-p" style="--hx:0;--hy:0"><svg viewBox="650 270 120 145" style="--l:650;--o:270;--w:120;--h:145" focusable="false">' + dach + '<g clip-path="url(#wu-da)"><path class="wu-w" d="' + wuPfad(wuWeg(q)) + '" fill="none"/>' + ('<g class="wu-t" opacity="0">' + T(wuBall(0, 0, 3.700)) + '</g>').repeat(2) + '</g><g transform="translate(' + wuO(q).join(' ') + ')">' + T(wuKorb(q)) + wuLicht(an) + '<g class="wu-g" opacity="0">' + gC(12.800, -30.800, 9, '#b9ffcf', gO(0.5)) + gC(12.800, -30.800, 3.400, '#eafff0') + '</g>' + T(wuRohr(q, WUA.an)) + '</g></svg></div></div>';
 }
 
-// --- Tierklappe (v50, 2026-12-23): sitzt rechts neben der Haustür unter dem Fenster und ist da, sobald Wände und Tür stehen und ein Tier eingezogen
+// --- Tierklappe (v50, 2026-12-23): sitzt links neben der Haustür unter dem Fenster, an derselben Stelle und so groß wie innen (TIK in interior/pets.js), und ist da, sobald Wände und Tür stehen und ein Tier eingezogen
 // ist. KL: x Mitte, o Oberkante, y Schwelle, w halbe Breite, v so weit vorn steht ein Tier davor
-const KL = {x: 490, o: 305, y: 341, w: 15, v: 346};
+const KL = {x: 361, o: 311, y: 341, w: 11.25, v: 346};
 const klDa = q => !q.who && ['fund', 'walls', 'door'].every(id => q.own(id)) && (q.own('dog') || q.own('cat'));
 const klLeb = q => klDa(q) && !q.arr && !gsCalm() && !fwMe();
 function klBau(q) {
-  const c = q.dcc, l = KL.x - KL.w, b = KL.w * 2, h = KL.y - KL.o, bo = (d, y) => 'M' + gn(l - d) + ' ' + y + 'V' + gn(KL.o + 7) + 'Q' + gn(l - d) + ' ' + gn(KL.o - d) + ' ' + gn(l + 8) + ' ' + gn(KL.o - d) + 'H' + gn(l + b - 8) + 'Q' + gn(l + b + d) + ' ' + gn(KL.o - d) + ' ' + gn(l + b + d) + ' ' + gn(KL.o + 7) + 'V' + y + 'Z', pf = (x, y, z) => gE(x, y + 1.6 * z, 3 * z, 2.4 * z, '#fffdf8', gO(0.85)) + [[-3.2, -1.2], [-1.2, -3], [1.2, -3], [3.2, -1.2]].map(p => gE(x + p[0] * z, y + p[1] * z, 1 * z, 1.3 * z, '#fffdf8', gO(0.85))).join('');
-  return gP(bo(3, KL.y + 1), '#fffdf8', ' stroke="' + shade(q.wall, 0.62) + '" stroke-width="1"') + gP(bo(0, KL.y), '#241a16') + gP('M' + l + ' ' + KL.y + 'l3-4H' + (l + b - 3) + 'l3 4Z', '#4a382c') +
-    '<g class="kl-t">' + gP(bo(-0.8, KL.y - 0.8), c) + gP(bo(-3.4, KL.y - 3.6), mix(c, '#ffffff', 0.14)) + gL('M' + gn(l + 4) + ' ' + (KL.o + 1.6) + 'H' + gn(l + b - 4), '#fff', 1, gO(0.35)) + pf(KL.x, KL.o + h * 0.52, 1.5) + gR(l + 1.4, KL.y - 3, b - 2.800, 2.2, shade(c, 0.66)) + '</g>' + gR(l - 4.6, KL.y - 0.4, b + 9.2, 3.2, '#c79a62', ' rx="1.2"') + gR(l - 4.6, KL.y + 1.8, b + 9.2, 1.2, '#94703f', ' rx=".6"');
+  const c = q.dcc, l = KL.x - KL.w, b = KL.w * 2, h = KL.y - KL.o, bo = (d, y) => 'M' + gn(l - d) + ' ' + y + 'V' + gn(KL.o + 6) + 'Q' + gn(l - d) + ' ' + gn(KL.o - d) + ' ' + gn(l + 6) + ' ' + gn(KL.o - d) + 'H' + gn(l + b - 6) + 'Q' + gn(l + b + d) + ' ' + gn(KL.o - d) + ' ' + gn(l + b + d) + ' ' + gn(KL.o + 6) + 'V' + y + 'Z', pf = (x, y, z) => gE(x, y + 1.6 * z, 3 * z, 2.4 * z, '#fffdf8', gO(0.85)) + [[-3.2, -1.2], [-1.2, -3], [1.2, -3], [3.2, -1.2]].map(p => gE(x + p[0] * z, y + p[1] * z, 1 * z, 1.3 * z, '#fffdf8', gO(0.85))).join('');
+  return gP(bo(2.2, KL.y + 1), '#fffdf8', ' stroke="' + shade(q.wall, 0.62) + '" stroke-width="1"') + gP(bo(0, KL.y), '#241a16') + gP('M' + l + ' ' + KL.y + 'l3-4H' + (l + b - 3) + 'l3 4Z', '#4a382c') +
+    '<g class="kl-t">' + gP(bo(-0.8, KL.y - 0.8), c) + gP(bo(-2.6, KL.y - 3), mix(c, '#ffffff', 0.14)) + gL('M' + gn(l + 4) + ' ' + (KL.o + 1.6) + 'H' + gn(l + b - 4), '#fff', 1, gO(0.35)) + pf(KL.x, KL.o + h * 0.52, 1.2) + gR(l + 1.4, KL.y - 3, b - 2.800, 2.2, shade(c, 0.66)) + '</g>' + gR(l - 3.4, KL.y - 0.4, b + 6.8, 2.8, '#c79a62', ' rx="1.1"') + gR(l - 3.4, KL.y + 1.5, b + 6.8, 1, '#94703f', ' rx=".6"');
 }
-const klLay = q => (klLeb(q) ? '<div class="gs-kl" aria-hidden="true"><div class="hu-p" style="--hx:0;--hy:0"><svg viewBox="466 298 48 50" style="--l:466;--o:298;--w:48;--h:50" focusable="false">' + gsTint(klBau(q), q.k) + '</svg></div></div>' : '');
+const klLay = q => (klLeb(q) ? '<div class="gs-kl" aria-hidden="true"><div class="hu-p" style="--hx:0;--hy:0"><svg viewBox="' + [KL.x - 24, 298, 48, 50].join(' ') + '" style="--l:' + (KL.x - 24) + ';--o:298;--w:48;--h:50" focusable="false">' + gsTint(klBau(q), q.k) + '</svg></div></div>' : '');
 // Die Klappe schwingt: Jeder Durchgang drückt sie auf, danach pendelt sie aus. Zeiten vom Ausflug der Hunde und von der Katze
 function klBild(w, now) {
   const e = w && w.querySelector('.gs-kl .kl-t'); if (!e) return; let a = 0;
@@ -80,7 +80,7 @@ function klBild(w, now) {
 // Ausschnitt der Öffnung für eine Ebene über das ganze Bild
 const klClip = (() => { const x = v => 'calc(50cqw + ' + (v - 400) + '*var(--u))', y = v => 'calc(100cqh - ' + (460 - v) + '*var(--u))', a = x(KL.x - KL.w), b = x(KL.x + KL.w), c = y(KL.o + 0.5), d = y(KL.y + 0.4); return 'polygon(' + [a + ' ' + c, b + ' ' + c, b + ' ' + d, a + ' ' + d].join() + ')'; })();
 // Durchgang: u von 0 (steht davor) bis 1 (drin). Höhe im Bild, Größe, Deckkraft, ab wann die Öffnung den Körper begrenzt
-const klGang = u => ({y: KL.v + (KL.y - 1 - KL.v) * Math.min(1, u * 2.2), g: 1 - 0.24 * u, o: u < 0.6 ? 1 : Math.max(0, (1 - u) / 0.4), c: u > 0.2});
+const klGang = u => ({y: KL.v + (KL.y - 1 - KL.v) * Math.min(1, u * 2.2), g: 1 - 0.24 * u, o: u < 0.6 ? 1 : Math.max(0, (1 - u) / 0.4), c: u > 0.2, d: 1 - 0.32 * Math.min(1, u * 2.6)}); // d: so weit duckt sich ein Hund
 // Weiter hinten im Garten sind die Tiere kleiner
 const klNah = y => (y >= 400 ? 1 : 1 - (400 - y) * 0.0041);
 
@@ -93,11 +93,11 @@ function klPlan(a0, b0, wer, T, ha0, hb0, dr) { // dr: sie sind schon drinnen un
     const weg = (P, v) => { const pts = [[x, y]].concat(P), n = pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0), e = pts[pts.length - 1]; if (n < 2) return; r = Math.sign(e[0] - x) || r; const d = n / v + 0.25; L.push({t, d, x0: x, x1: e[0], y0: y, y1: e[1], p: 'run', r, v, ta: 0.25, td: 0.25, pts, n}); t += d; x = e[0]; y = e[1]; };
     if (!mit) { weg([h0], 90); return {L, ende: e => ha(e - t, 'sit', 1)}; }
     if (!dr) {
-    ha(warte, 'sit', 1); ha(0.45, 'st', x > 424 ? -1 : 1);
-    if (x > 446) weg([[446, 404], [434, 392], [424, 374]], 118); else if (x > 420) weg([[Math.min(x - 2, 424), 374]], 100);
-    weg(x < 420 ? [[Math.max(x + 4, 412), 402], [428, 376], [444, 354], [462, 348], [KL.x - 2, KL.v]] : [[432, 362], [446, 352], [464, 348], [KL.x - 2, KL.v]], 104); kl.push(t + 0.42); }
+    ha(warte, 'sit', 1); ha(0.45, 'st', x > KL.x ? -1 : 1);
+    if (x > 446) weg([[446, 404], [428, 390], [408, 376]], 118);
+    weg(x < KL.x ? [[372, 400], [377, 366], [373, 352], [KL.x + 2, KL.v]] : [[Math.min(x, 392), 364], [376, 352], [KL.x + 2, KL.v]], 104); kl.push(t + 0.42); }
     x = KL.x; y = KL.v; if (!dr) ha(1.15, 'rein', 1); ha(dr ? T + warte : T, 'weg', 1); kl.push(t + 0.02); ha(1.15, 'raus', 1);
-    ha(0.35, 'st', -1); weg([[464, 348], [446, 353], [432, 364], [424, 376]], 100); weg([[430, 392], [446, 404], [h0[0] - 60, h0[1]], h0], 128); return {L, ende: e => ha(e - t, 'sit', 1)};
+    ha(0.35, 'st', 1); weg([[376, 352], [392, 364], [408, 376]], 100); weg([[428, 390], [446, 404], [h0[0] - 60, h0[1]], h0], 128); return {L, ende: e => ha(e - t, 'sit', 1)};
   };
   const A = mk(a0, ha0, wer !== 'b', 0.05), B = b0 && mk(b0, hb0, wer !== 'a', wer === 'ab' ? 1.7 : 0.05), z = l => (l.length ? l[l.length - 1].t + l[l.length - 1].d : 0), d = Math.max(z(A.L), B ? z(B.L) : 0) + 0.5; A.ende(d); if (B) B.ende(d);
   return {d, a: A.L, b: B ? B.L : null, w: [], f: [], ball: null, herz: null, haus: 1, wer, kl: kl.sort((p, q) => p - q)};
