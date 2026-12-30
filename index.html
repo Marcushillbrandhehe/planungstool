@@ -412,7 +412,7 @@ details.tv summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;a
       <article id="w-weekrv"><h4>Wochenrückblick</h4><p>Startverzögerung und Zubettgehen der Nacht davor stehen nebeneinander. So wird der Teufelskreis aus Schlaf und Aufschieben sichtbar.</p><p class="src">Herzog-Krzywoszanska et al. (2024); Pilcher und Huffcutt (1996)</p></article>
     </div>
     <h3 class="kgroup">Grundstück</h3>
-    <p class="kdesc">Mit Talern und Nachttalern richtest du dein Grundstück ein. Gemeinsame Serien bringen Freundschaftstaler für die Stadt. Eine gemeinsame Stadt erhält außerdem einmalig 200 je Person. Unter „Freunde“ kannst du in deine Stadt einladen oder den Beitritt zu einer anderen Stadt anfragen.</p>
+    <p class="kdesc">Mit Talern und Nachttalern richtest du dein Grundstück ein. Gemeinsame Serien bringen Freundschaftstaler für die Stadt. Eine gemeinsame Stadt startet mit 200 Freundschaftstalern, jede weitere Person bringt einmalig 200 dazu. Unter „Freunde“ kannst du in deine Stadt einladen oder den Beitritt zu einer anderen Stadt anfragen.</p>
     <div class="know">
       <article id="w-coins"><h4>Taler als Selbstverstärkung</h4><p>Beim Aufschieben wirkt die Verstärkung sofort: Du weichst einem unangenehmen Gefühl aus oder fühlst dich mit einer Ersatztätigkeit kurz besser. Die Nachteile kommen erst später und steuern das Verhalten kaum. Taler setzen eine sofortige Belohnung dagegen, für jede erledigte Aufgabe: 10 Taler je 20 Minuten geplanter Aufgabenzeit, ohne Angabe 10. Für eine eingehaltene Frist gibt es 5 mehr, und solange deine Lernserie läuft, kommt für die erste Aufgabe des Tages ein Serienbonus dazu. Kleine Beträge gibt es auch für abgehakte Schritte und für den Neustart nach einem verpassten Tag. Fürs weggelegte Handy gibt es eine eigene Währung, die Nachttaler.</p><p>Die Taler sind als Starthilfe gedacht. Eine Belohnung von außen gilt in der Selbstbestimmungstheorie als externale Kontrolle, also als fremdbestimmt. Auf Dauer trägt mehr, wenn dir die Aufgabe selbst wichtig ist.</p><p>Die Chronik zeigt, wann du welche Aufgabe erledigt hast und wie viel Lernzeit dafür erfasst ist. So bleibt nachvollziehbar, wofür es Taler gab. Unter „Freunde“ kannst du die geteilten Grundstücke antippen und vergrößern. Gemeinsam dranzubleiben spricht das Bedürfnis nach sozialer Eingebundenheit an.</p><p class="src">Lerntheoretisches Bedingungsmodell und „Möglichkeiten der Selbstverstärkung“ im Modul „Realistischer Plan“ (Engberding et al., 2017); Verstärkung und Anreiz (Bak, 2019); Selbstbestimmungstheorie mit dem Bedürfnis nach sozialer Eingebundenheit (Deci &amp; Ryan, 2000)</p></article>
       <article id="w-earn"><h4>So verdienst du Taler und Nachttaler</h4><div id="earning-rules"></div></article>
@@ -13357,17 +13357,18 @@ function cityReduce(data,owner,op){
     data.history.length=Math.min(80,data.history.length);
   });
 }
-// Startguthaben der gemeinsamen Stadt: einmalig je Person, auch für die Gründerin
-// oder den Gründer. „welcomed“ bleibt nach dem Austritt erhalten, damit ein
+// Startguthaben: Mit dem ersten Einzug beginnt die gemeinsame Stadt mit 200 für alle,
+// danach bringt jede weitere Person einmalig 200. „welcomed“ bleibt nach dem Austritt erhalten, damit ein
 // erneuter Beitritt nichts bringt. Ältere Städte ohne Liste erhalten es nachträglich.
 const CITYGIFT=200;
-function cityWelcome(data,uids){
+function cityWelcome(data,owner,uids){
   const seen=data.welcomed=Array.isArray(data.welcomed)?data.welcomed:[];
   for(const uid of uids){
     if(seen.includes(uid))continue;
+    const start=!seen.length;
     seen.push(uid);
     data.money.day+=CITYGIFT;
-    data.history.unshift({who:data.people[uid],what:'Startguthaben für die Stadt',cost:-CITYGIFT,night:false,time:Date.now()});
+    data.history.unshift({who:data.people[start?owner:uid],what:start?'Startguthaben für die Stadt':'Neu in der Stadt',cost:-CITYGIFT,night:false,time:Date.now()});
   }
   data.history.length=Math.min(80,data.history.length);
 }
@@ -13423,7 +13424,7 @@ function cityHistory(){
     '<span><strong>'+esc(e.who)+'</strong> · '+esc(e.what)+'<small>'+esc(new Date(e.time).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))+'</small></span>'+
     '<b>'+(e.cost<0?'+'+tsd(-e.cost):e.cost?'−'+tsd(e.cost):'0')+'</b></li>').join('');
   dlg('<p class="kick">Gemeinsame Stadtkasse</p><h2 id="dlg-h">Bauchronik</h2>'+stMoneyBar()+
-    '<p class="small">Alle Mitglieder bauen aus dieser Kasse. Sie enthält das bisherige Stadtguthaben und die Freundesserien-Boni der Gründerin oder des Gründers. Für jede Person kommen einmalig '+CITYGIFT+' Freundschaftstaler dazu. Deine anderen Städte bleiben getrennt.</p>'+
+    '<p class="small">Alle Mitglieder bauen aus dieser Kasse. Sie enthält das bisherige Stadtguthaben und die Freundesserien-Boni der Gründerin oder des Gründers. Zum Start gibt es '+CITYGIFT+' Freundschaftstaler, für jede weitere Person einmalig '+CITYGIFT+' dazu. Deine anderen Städte bleiben getrennt.</p>'+
     (list?'<ul class="st-ledger">'+list+'</ul>':'<p>Noch keine gemeinsamen Bauaktionen.</p>')+
     '<div class="dacts"><button class="btn pri" data-act="close">Zurück</button></div>');
 }
@@ -13476,7 +13477,7 @@ function cityPublish(s){
       data.money[k]+=Math.max(0,income[k]-data.earned[k]);
       data.earned[k]=Math.max(income[k],data.earned[k]);
     }
-    cityWelcome(data,[host,...Object.keys(members).filter(uid=>!left[uid])]);
+    cityWelcome(data,host,Object.keys(members).filter(uid=>!left[uid]));
     cityWith(data,()=>{
       b.p=b.p.filter(e=>!stIt(e[0]).nb || Object.hasOwn(members,e[0].slice(8)));
       for(const uid of Object.keys(members)){
@@ -13713,7 +13714,7 @@ function stFriendRow(nb) {
   const mine=stLink(nb.peer,true), host=stLink(nb.peer,false), remote=nb.town;
   const reply=mine && mine.id===remote.reply ? remote.type : '';
   const btn=(act,t,pri=false)=>'<button type="button" class="btn '+(pri?'pri':'ghost')+'" data-act="fr-city-'+act+'" data-peer="'+esc(nb.peer)+'">'+t+'</button>';
-  const share='<small>Für jede neue Person kommen einmalig '+CITYGIFT+' Freundschaftstaler in die Stadtkasse. Mitglieder sehen die Bauchronik und bauen gemeinsam mit deinen Freundschaftstalern. Nur du verwaltest die Mitgliedschaften.</small>';
+  const share='<small>Zum Start der gemeinsamen Stadt gibt es '+CITYGIFT+' Freundschaftstaler, für jede weitere Person einmalig '+CITYGIFT+' dazu. Mitglieder sehen die Bauchronik und bauen gemeinsam mit deinen Freundschaftstalern. Nur du verwaltest die Mitgliedschaften.</small>';
   let home,away;
   if(stIncoming(nb))home='<div class="st-ask"><b>'+esc(nb.n)+' möchte in deine Stadt ziehen</b>'+share+btn('yes','Annehmen',true)+btn('no','Ablehnen')+'</div>';
   else if(host?.type==='yes')home='<div><b>In deiner Stadt ✓</b>'+btn('home','Zum Grundstück')+btn('remove','Ausziehen lassen')+'</div>';

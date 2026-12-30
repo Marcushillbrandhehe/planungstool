@@ -40,7 +40,7 @@ function cityPublish(s){
       data.money[k]+=Math.max(0,income[k]-data.earned[k]);
       data.earned[k]=Math.max(income[k],data.earned[k]);
     }
-    cityWelcome(data,[host,...Object.keys(members).filter(uid=>!left[uid])]);
+    cityWelcome(data,host,Object.keys(members).filter(uid=>!left[uid]));
     cityWith(data,()=>{
       b.p=b.p.filter(e=>!stIt(e[0]).nb || Object.hasOwn(members,e[0].slice(8)));
       for(const uid of Object.keys(members)){
