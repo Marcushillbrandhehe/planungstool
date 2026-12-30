@@ -10,7 +10,8 @@
 .card.gscard{position:relative;padding:0;gap:0;border-radius:22px;overflow:clip;container-type:inline-size}
 .gsstick{position:relative;z-index:2}
 .scene.gsstage{position:relative;container-type:size;height:clamp(250px,min(55.8cqw,100svh - 336px),540px);overflow:hidden;border-radius:21px 21px 0 0;background:#dcebf8;line-height:1.4;user-select:none;-webkit-user-select:none}
-.gsw{--u:min(100cqw/800,100cqh/446);--zs:1;position:absolute;inset:0;transform-origin:0 0;transition:transform .75s cubic-bezier(.3,.75,.25,1)}
+/* --gsk: Streifen Himmel über dem Bild, in dem die Knöpfe liegen (audio.css), sonst 0. Im Skript rechnet gsU damit */
+.gsw{--u:min(100cqw/800,(100cqh - var(--gsk,0px))/446);--zs:1;position:absolute;inset:0;transform-origin:0 0;transition:transform .75s cubic-bezier(.3,.75,.25,1)}
 .gsw.gsold{z-index:1;pointer-events:none;animation:gsout .65s ease-out forwards}
 @keyframes gsout{to{opacity:0}}
 .gs-sky,.gs-cls,.gs-fx{position:absolute;inset:0;pointer-events:none}

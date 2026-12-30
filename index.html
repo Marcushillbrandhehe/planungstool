@@ -1900,7 +1900,8 @@ h2 + .qday{flex:none}
 .card.gscard{position:relative;padding:0;gap:0;border-radius:22px;overflow:clip;container-type:inline-size}
 .gsstick{position:relative;z-index:2}
 .scene.gsstage{position:relative;container-type:size;height:clamp(250px,min(55.8cqw,100svh - 336px),540px);overflow:hidden;border-radius:21px 21px 0 0;background:#dcebf8;line-height:1.4;user-select:none;-webkit-user-select:none}
-.gsw{--u:min(100cqw/800,100cqh/446);--zs:1;position:absolute;inset:0;transform-origin:0 0;transition:transform .75s cubic-bezier(.3,.75,.25,1)}
+/* --gsk: Streifen Himmel über dem Bild, in dem die Knöpfe liegen (audio.css), sonst 0. Im Skript rechnet gsU damit */
+.gsw{--u:min(100cqw/800,(100cqh - var(--gsk,0px))/446);--zs:1;position:absolute;inset:0;transform-origin:0 0;transition:transform .75s cubic-bezier(.3,.75,.25,1)}
 .gsw.gsold{z-index:1;pointer-events:none;animation:gsout .65s ease-out forwards}
 @keyframes gsout{to{opacity:0}}
 .gs-sky,.gs-cls,.gs-fx{position:absolute;inset:0;pointer-events:none}
@@ -4266,7 +4267,7 @@ html.gsfs.gsso .toast{left:calc((100vw - clamp(340px,27vw,470px))/2);max-width:c
 .kgr input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--pri) var(--v),var(--field) var(--v))}
 .kgr input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:2px solid var(--pri);box-shadow:0 1px 3px rgba(20,26,46,.25)}
 .kgr input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--pri)}
-.kgr input:focus-visible{outline:3px solid var(--sky);outline-offset:-6px;border-radius:12px}
+.kgr input:focus-visible{outline:3px solid var(--gsk);outline-offset:-6px;border-radius:12px}
 .kgaus{min-height:38px;margin-top:4px;border:1px solid var(--field);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14.500px;font-weight:600;cursor:pointer}
 .kgaus:hover{background:var(--panel)}
 @media(max-width:699px){.gsctl .kgb{width:36px}}
@@ -4279,6 +4280,10 @@ html.gsfs.gsso .toast{left:calc((100vw - clamp(340px,27vw,470px))/2);max-width:c
   .gsctl .gs-city svg{width:18px;height:18px}
 }
 /* Platz über dem Dach für die Bildsteuerung. Unten bleibt die gleiche SVG-Grundlinie. */
+@media(min-width:900px){@container (max-aspect-ratio: 11/5){
+  .gscard:not(.inn,.fs,.arr) .gsw{--gsk:36px}
+  .gscard:not(.inn,.fs,.arr) .gsw > .gs-l{top:var(--gsk);height:calc(100% - var(--gsk));overflow:visible}
+}}
 @media(max-width:899px){
   .gscard:not(.inn,.fs,.arr) .gsstage{height:clamp(210px,calc(55.8cqw + 38px),52svh)}
   .gscard:not(.inn,.fs,.arr) .gsctl:not(.fwctl){left:8px;right:8px;max-width:none;align-items:center;gap:6px}
@@ -17192,9 +17197,11 @@ function gsAfter() {
 const holeBox = z => { const k = BZ[z], w = holes(S.plot)[0] === z || (ui.bout && ui.bout.z === z && ui.bout.p === z), x = [k.h[0] - 56, k.h[0] + 56].concat(w ? [k.b[0] - 36, k.b[0] + 36] : []); return [Math.min(...x), w ? 390 : 408, Math.max(...x), 457]; };
 const gsBoxOf = sel => (sel.hole ? holeBox(sel.hole) : sel.hill ? hillBox(sel.hill) : hsBox(sel.it ? sel.id : sel.part === 'stil' ? 'stil' : HST[sel.part].need));
 // Auf schmalen Bildschirmen fährt das Bild an das gewählte Teil heran und bleibt am Loch, solange es zugeschüttet wird
+// Maßstab des Bildes in einem Feld von W mal H, wie --u im Stylesheet
+const gsU = (W, H) => { const w = document.querySelector('#gsstage .gsw:not(.gsold)'); return Math.min(W / GSV.w, (H - (w && parseFloat(getComputedStyle(w).getPropertyValue('--gsk')) || 0)) / GSV.h); };
 function gsZoom(anim) {
   const st = document.getElementById('gsstage'), w = st && st.querySelector('.gsw:not(.gsold)'); if (!w) return;
-  const sel = gsSel(), zu = !sel && ui.bout && !gsCalm() && performance.now() - ui.bout.t < BOUT ? ui.bout.z : '', zm = !sel && !zu && ui.mout && !gsCalm() && performance.now() - ui.mout.t < MOUT ? ui.mout.z : '', b0 = zu ? holeBox(zu) : zm ? hillBox(zm) : sel ? gsBoxOf(sel) : null, pan = fsPan(), b = ui.fs ? null : b0, W = st.clientWidth, H = st.clientHeight, u = Math.min(W / GSV.w, H / GSV.h); let z = {s: 1, x: 0, y: 0};
+  const sel = gsSel(), zu = !sel && ui.bout && !gsCalm() && performance.now() - ui.bout.t < BOUT ? ui.bout.z : '', zm = !sel && !zu && ui.mout && !gsCalm() && performance.now() - ui.mout.t < MOUT ? ui.mout.z : '', b0 = zu ? holeBox(zu) : zm ? hillBox(zm) : sel ? gsBoxOf(sel) : null, pan = fsPan(), b = ui.fs ? null : b0, W = st.clientWidth, H = st.clientHeight, u = gsU(W, H); let z = {s: 1, x: 0, y: 0};
   if (pan && b0) fsPlace((b0[0] + b0[2]) / 2);
   if (b && W < 700) {
     const tools = st.querySelector('.gsctl'), top = tools ? tools.offsetTop + tools.offsetHeight + 4 : 0, room = Math.max(H * 0.62, H - top);
@@ -17216,7 +17223,7 @@ function gsFit(anim) {
   b.style.left = b.style.top = '';
   const sel = gsSel(); if (!sel || getComputedStyle(b).position !== 'absolute') return;
   // Karte neben das Teil setzen, ohne es zu verdecken
-  const W = st.clientWidth, H = st.clientHeight, u = Math.min(W / GSV.w, H / GSV.h), X = v => W / 2 + (v - 400) * u, Y = v => H - (460 - v) * u, g = gsBoxOf(sel), w = b.offsetWidth, h = b.offsetHeight, m = 12, E = fsRand().map(v => v + m), bl = ui.fs && document.querySelector('#gscard .bals');
+  const W = st.clientWidth, H = st.clientHeight, u = gsU(W, H), X = v => W / 2 + (v - 400) * u, Y = v => H - (460 - v) * u, g = gsBoxOf(sel), w = b.offsetWidth, h = b.offsetHeight, m = 12, E = fsRand().map(v => v + m), bl = ui.fs && document.querySelector('#gscard .bals');
   const r = [X(g[0]), Y(g[1]), X(g[2]), Y(g[3])], cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2, ov = (l, t, q) => Math.max(0, Math.min(l + w, q[2]) - Math.max(l, q[0])) * Math.max(0, Math.min(t + h, q[3]) - Math.max(t, q[1]));
   const ctl = st.querySelector('.gsctl'), crs = ctl ? [...ctl.children].map(e => [ctl.offsetLeft + e.offsetLeft, ctl.offsetTop + e.offsetTop, ctl.offsetLeft + e.offsetLeft + e.offsetWidth, ctl.offsetTop + e.offsetTop + e.offsetHeight]) : [], hs = [X(150), Y(110), X(645), Y(330)], bz = sel.hole ? BZ[holes(S.plot)[0]] : null, br = bz ? [X(bz.b[0] - 36), Y(388), X(bz.b[0] + 36), Y(454)] : null, pins = [...st.querySelectorAll('.gsw:not(.gsold) .gspin:not(.indoor)' + (ui.fs ? '.fix' : ''))].map(e => { const p = ['--x', '--y'].map(v => +e.style.getPropertyValue(v)); return [X(p[0]) - 20, Y(p[1]) - 20, X(p[0]) + 20, Y(p[1]) + 20]; });
   if (bl) crs.push([W - E[1] - bl.offsetWidth, 50, W, 58 + bl.offsetHeight]);
@@ -17271,7 +17278,7 @@ function gsSee() {
   const b = document.getElementById('gsbuy'), st = document.getElementById('gsstage'), sel = gsSel(); if (ui.fs || !b || !st || !sel || getComputedStyle(b).position !== 'absolute') return;
   // die kleine Leiste unter den Reitern erscheint erst einen Moment nach dem Scrollen, ihr Platz zählt schon vorher
   const top = Math.max(0, navEnd()) + 10, low = innerHeight - 10 - navLow();
-  const r = b.getBoundingClientRect(), s = st.getBoundingClientRect(), u = Math.min(s.width / GSV.w, s.height / GSV.h), g = gsBoxOf(sel), y = v => Math.max(s.top, Math.min(s.bottom, s.bottom - (460 - v) * u));
+  const r = b.getBoundingClientRect(), s = st.getBoundingClientRect(), u = gsU(s.width, s.height), g = gsBoxOf(sel), y = v => Math.max(s.top, Math.min(s.bottom, s.bottom - (460 - v) * u));
   let a = Math.min(r.top, y(g[1])), z = Math.max(r.bottom, y(g[3]));
   if (z - a > low - top) { a = r.top; z = r.bottom; }
   const d = a < top ? a - top : z > low ? Math.min(z - low, a - top) : 0;
@@ -17738,7 +17745,7 @@ function vpTray() {
   }).join('') + '</ol></div></div></div>';
 }
 // --- Ziehen mit Maus und Finger. vpd: i Platz oder -1 für ein neues Stück, r Stück, dx und dy vom Zeiger zur Standfläche
-const vpU = () => { const w = document.querySelector('#gsstage .gsw:not(.gsold)'); if (!w) return null; const r = w.getBoundingClientRect(), u = Math.min(r.width / GSV.w, r.height / GSV.h); return {r, u, x: c => (c - r.left - r.width / 2) / u + 400, y: c => 460 - (r.bottom - c) / u, X: v => r.left + r.width / 2 + (v - 400) * u, Y: v => r.bottom - (460 - v) * u}; };
+const vpU = () => { const w = document.querySelector('#gsstage .gsw:not(.gsold)'); if (!w) return null; const r = w.getBoundingClientRect(), u = gsU(r.width, r.height); return {r, u, x: c => (c - r.left - r.width / 2) / u + 400, y: c => 460 - (r.bottom - c) / u, X: v => r.left + r.width / 2 + (v - 400) * u, Y: v => r.bottom - (460 - v) * u}; };
 function vpDown(e) {
   const b = e.target instanceof Element && e.target.closest('.gscard.arr .gsvp,.gscard.arr .gsvz,.vptray .vzc button'); if (vpd) vpStop();
   if (!b || e.button || !document.getElementById('ov').hidden) return;

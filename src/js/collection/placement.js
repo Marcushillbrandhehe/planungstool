@@ -175,7 +175,7 @@ function vpTray() {
   }).join('') + '</ol></div></div></div>';
 }
 // --- Ziehen mit Maus und Finger. vpd: i Platz oder -1 für ein neues Stück, r Stück, dx und dy vom Zeiger zur Standfläche
-const vpU = () => { const w = document.querySelector('#gsstage .gsw:not(.gsold)'); if (!w) return null; const r = w.getBoundingClientRect(), u = Math.min(r.width / GSV.w, r.height / GSV.h); return {r, u, x: c => (c - r.left - r.width / 2) / u + 400, y: c => 460 - (r.bottom - c) / u, X: v => r.left + r.width / 2 + (v - 400) * u, Y: v => r.bottom - (460 - v) * u}; };
+const vpU = () => { const w = document.querySelector('#gsstage .gsw:not(.gsold)'); if (!w) return null; const r = w.getBoundingClientRect(), u = gsU(r.width, r.height); return {r, u, x: c => (c - r.left - r.width / 2) / u + 400, y: c => 460 - (r.bottom - c) / u, X: v => r.left + r.width / 2 + (v - 400) * u, Y: v => r.bottom - (460 - v) * u}; };
 function vpDown(e) {
   const b = e.target instanceof Element && e.target.closest('.gscard.arr .gsvp,.gscard.arr .gsvz,.vptray .vzc button'); if (vpd) vpStop();
   if (!b || e.button || !document.getElementById('ov').hidden) return;

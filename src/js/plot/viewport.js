@@ -30,9 +30,11 @@ function gsAfter() {
 const holeBox = z => { const k = BZ[z], w = holes(S.plot)[0] === z || (ui.bout && ui.bout.z === z && ui.bout.p === z), x = [k.h[0] - 56, k.h[0] + 56].concat(w ? [k.b[0] - 36, k.b[0] + 36] : []); return [Math.min(...x), w ? 390 : 408, Math.max(...x), 457]; };
 const gsBoxOf = sel => (sel.hole ? holeBox(sel.hole) : sel.hill ? hillBox(sel.hill) : hsBox(sel.it ? sel.id : sel.part === 'stil' ? 'stil' : HST[sel.part].need));
 // Auf schmalen Bildschirmen fährt das Bild an das gewählte Teil heran und bleibt am Loch, solange es zugeschüttet wird
+// Maßstab des Bildes in einem Feld von W mal H, wie --u im Stylesheet
+const gsU = (W, H) => { const w = document.querySelector('#gsstage .gsw:not(.gsold)'); return Math.min(W / GSV.w, (H - (w && parseFloat(getComputedStyle(w).getPropertyValue('--gsk')) || 0)) / GSV.h); };
 function gsZoom(anim) {
   const st = document.getElementById('gsstage'), w = st && st.querySelector('.gsw:not(.gsold)'); if (!w) return;
-  const sel = gsSel(), zu = !sel && ui.bout && !gsCalm() && performance.now() - ui.bout.t < BOUT ? ui.bout.z : '', zm = !sel && !zu && ui.mout && !gsCalm() && performance.now() - ui.mout.t < MOUT ? ui.mout.z : '', b0 = zu ? holeBox(zu) : zm ? hillBox(zm) : sel ? gsBoxOf(sel) : null, pan = fsPan(), b = ui.fs ? null : b0, W = st.clientWidth, H = st.clientHeight, u = Math.min(W / GSV.w, H / GSV.h); let z = {s: 1, x: 0, y: 0};
+  const sel = gsSel(), zu = !sel && ui.bout && !gsCalm() && performance.now() - ui.bout.t < BOUT ? ui.bout.z : '', zm = !sel && !zu && ui.mout && !gsCalm() && performance.now() - ui.mout.t < MOUT ? ui.mout.z : '', b0 = zu ? holeBox(zu) : zm ? hillBox(zm) : sel ? gsBoxOf(sel) : null, pan = fsPan(), b = ui.fs ? null : b0, W = st.clientWidth, H = st.clientHeight, u = gsU(W, H); let z = {s: 1, x: 0, y: 0};
   if (pan && b0) fsPlace((b0[0] + b0[2]) / 2);
   if (b && W < 700) {
     const tools = st.querySelector('.gsctl'), top = tools ? tools.offsetTop + tools.offsetHeight + 4 : 0, room = Math.max(H * 0.62, H - top);
@@ -54,7 +56,7 @@ function gsFit(anim) {
   b.style.left = b.style.top = '';
   const sel = gsSel(); if (!sel || getComputedStyle(b).position !== 'absolute') return;
   // Karte neben das Teil setzen, ohne es zu verdecken
-  const W = st.clientWidth, H = st.clientHeight, u = Math.min(W / GSV.w, H / GSV.h), X = v => W / 2 + (v - 400) * u, Y = v => H - (460 - v) * u, g = gsBoxOf(sel), w = b.offsetWidth, h = b.offsetHeight, m = 12, E = fsRand().map(v => v + m), bl = ui.fs && document.querySelector('#gscard .bals');
+  const W = st.clientWidth, H = st.clientHeight, u = gsU(W, H), X = v => W / 2 + (v - 400) * u, Y = v => H - (460 - v) * u, g = gsBoxOf(sel), w = b.offsetWidth, h = b.offsetHeight, m = 12, E = fsRand().map(v => v + m), bl = ui.fs && document.querySelector('#gscard .bals');
   const r = [X(g[0]), Y(g[1]), X(g[2]), Y(g[3])], cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2, ov = (l, t, q) => Math.max(0, Math.min(l + w, q[2]) - Math.max(l, q[0])) * Math.max(0, Math.min(t + h, q[3]) - Math.max(t, q[1]));
   const ctl = st.querySelector('.gsctl'), crs = ctl ? [...ctl.children].map(e => [ctl.offsetLeft + e.offsetLeft, ctl.offsetTop + e.offsetTop, ctl.offsetLeft + e.offsetLeft + e.offsetWidth, ctl.offsetTop + e.offsetTop + e.offsetHeight]) : [], hs = [X(150), Y(110), X(645), Y(330)], bz = sel.hole ? BZ[holes(S.plot)[0]] : null, br = bz ? [X(bz.b[0] - 36), Y(388), X(bz.b[0] + 36), Y(454)] : null, pins = [...st.querySelectorAll('.gsw:not(.gsold) .gspin:not(.indoor)' + (ui.fs ? '.fix' : ''))].map(e => { const p = ['--x', '--y'].map(v => +e.style.getPropertyValue(v)); return [X(p[0]) - 20, Y(p[1]) - 20, X(p[0]) + 20, Y(p[1]) + 20]; });
   if (bl) crs.push([W - E[1] - bl.offsetWidth, 50, W, 58 + bl.offsetHeight]);
@@ -109,7 +111,7 @@ function gsSee() {
   const b = document.getElementById('gsbuy'), st = document.getElementById('gsstage'), sel = gsSel(); if (ui.fs || !b || !st || !sel || getComputedStyle(b).position !== 'absolute') return;
   // die kleine Leiste unter den Reitern erscheint erst einen Moment nach dem Scrollen, ihr Platz zählt schon vorher
   const top = Math.max(0, navEnd()) + 10, low = innerHeight - 10 - navLow();
-  const r = b.getBoundingClientRect(), s = st.getBoundingClientRect(), u = Math.min(s.width / GSV.w, s.height / GSV.h), g = gsBoxOf(sel), y = v => Math.max(s.top, Math.min(s.bottom, s.bottom - (460 - v) * u));
+  const r = b.getBoundingClientRect(), s = st.getBoundingClientRect(), u = gsU(s.width, s.height), g = gsBoxOf(sel), y = v => Math.max(s.top, Math.min(s.bottom, s.bottom - (460 - v) * u));
   let a = Math.min(r.top, y(g[1])), z = Math.max(r.bottom, y(g[3]));
   if (z - a > low - top) { a = r.top; z = r.bottom; }
   const d = a < top ? a - top : z > low ? Math.min(z - low, a - top) : 0;

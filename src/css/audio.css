@@ -10,7 +10,7 @@
 .kgr input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--pri) var(--v),var(--field) var(--v))}
 .kgr input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:2px solid var(--pri);box-shadow:0 1px 3px rgba(20,26,46,.25)}
 .kgr input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--pri)}
-.kgr input:focus-visible{outline:3px solid var(--sky);outline-offset:-6px;border-radius:12px}
+.kgr input:focus-visible{outline:3px solid var(--gsk);outline-offset:-6px;border-radius:12px}
 .kgaus{min-height:38px;margin-top:4px;border:1px solid var(--field);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14.500px;font-weight:600;cursor:pointer}
 .kgaus:hover{background:var(--panel)}
 @media(max-width:699px){.gsctl .kgb{width:36px}}
@@ -23,6 +23,10 @@
   .gsctl .gs-city svg{width:18px;height:18px}
 }
 /* Platz über dem Dach für die Bildsteuerung. Unten bleibt die gleiche SVG-Grundlinie. */
+@media(min-width:900px){@container (max-aspect-ratio: 11/5){
+  .gscard:not(.inn,.fs,.arr) .gsw{--gsk:36px}
+  .gscard:not(.inn,.fs,.arr) .gsw > .gs-l{top:var(--gsk);height:calc(100% - var(--gsk));overflow:visible}
+}}
 @media(max-width:899px){
   .gscard:not(.inn,.fs,.arr) .gsstage{height:clamp(210px,calc(55.8cqw + 38px),52svh)}
   .gscard:not(.inn,.fs,.arr) .gsctl:not(.fwctl){left:8px;right:8px;max-width:none;align-items:center;gap:6px}
