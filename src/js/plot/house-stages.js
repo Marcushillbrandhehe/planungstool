@@ -50,7 +50,7 @@ function bsPlatz(q) {
   return '<g class="bs-pl">' + s + '</g>';
 }
 // --- Dachfenster: Solange keine Gaube und kein Turm da ist, gliedern sie das lange Dach. Links gehören sie zum Dachzimmer, rechts zum Boden über dem Schlafzimmer
-const bsLuk = q => (!q.o('roof') || ['flach', 'pagode'].includes(q.rf) ? [] : [].concat(q.o('dormer') ? [] : [310 - (q.ga || 0), 362 - (q.ga || 0)], q.o('tower') ? [] : [518 + (q.gb || 0) / 3, 570 + (q.gb || 0) / 1.5]));
+const bsLuk = q => (!q.o('roof') || ['flach', 'pagode'].includes(q.rf) ? [] : [].concat(q.o('dormer') ? [] : [287 - (q.ga || 0), 336 - (q.ga || 0)], q.o('tower') ? [] : [504 + (q.gb || 0) / 3, 570 + (q.gb || 0) / 1.5]));
 function bsLuken(q, licht) {
   const M = q.rf === 'mansard', y0 = M ? 170 : 180, y1 = M ? 204 : 206, k = M ? 0.224 : q.rf === 'tonne' ? 0.1 : 0.4318, n = q.k === 'night';
   return bsLuk(q).map((c, i) => {
@@ -63,7 +63,7 @@ function bsLuken(q, licht) {
 const SOF = {mansard: [112, 46, 33.2, 183, 602, [[0.12, 0.86]]], tonne: [116, 42, 9, 186, 600, [[0.08, 0.86]]], pagode: [116, 48, 2, 232, 566, [[0.12, 0.8]]], treppe: [112, 110, 47.5, 196, 602], schopf: [112, 110, 47.5, 228, 556], walm: [112, 110, 47.5, 228, 556], sattel: [112, 110, 47.5, 183, 602]};
 const SOW = 21.4;
 function soFeld(q) {
-  const F = SOF[q.rf] || SOF.sattel, [y0, H, k] = F, a = F[3] - (q.ga || 0), b = F[4] + (q.gb || 0), Z = F[5] || [[0.08, 0.3], [0.325, 0.545]], T = []; if (q.o('chim')) T.push([350, 390, 0, 149]); if (q.o('dormer')) T.push([296 - (q.ga || 0), 376 - (q.ga || 0), 146, 230]); if (q.o('tower')) T.push([392, 900, 0, 300]);
+  const F = SOF[q.rf] || SOF.sattel, [y0, H, k] = F, a = F[3] - (q.ga || 0), b = F[4] + (q.gb || 0), Z = F[5] || [[0.08, 0.3], [0.325, 0.545]], T = []; if (q.o('chim')) T.push([350, 390, 0, 149]); if (q.o('dormer')) T.push([272 - (q.ga || 0), 352 - (q.ga || 0), 159, 230]); if (q.o('tower')) T.push([392, 900, 0, 300]);
   const L = []; Z.forEach(([v0, v1]) => {
     const n = Math.floor((b - a) / SOW), u0 = a + ((b - a) - n * SOW) / 2, ya = y0 + v0 * H, yb = y0 + v1 * H; let von = -1;
     for (let i = 0; i <= n; i++) { const x = u0 + i * SOW, frei = i < n && T.every(t => yb < t[2] || ya > t[3] || x + SOW + k * v1 < t[0] || x + k * v0 > t[1]); if (frei && von < 0) von = i; if (!frei && von >= 0) { if (i - von > 1) L.push([u0 + von * SOW, i - von, v0, v1]); von = -1; } }
@@ -80,6 +80,6 @@ function soBild(q) {
 }
 {
   const V = {walls: GPART.walls, roof: GPART.roof, fund: GPART.fund, lroof: GLIT.roof};
-  GPART.fund = q => grTeil(q, V.fund(q)); GPART.walls = q => grTeil(q, (q.o('roof') ? '' : bsStuhl(q)) + V.walls(q)) + bsRoh(q); GPART.roof = q => grTeil(q, V.roof(q)) + bsLuken(q);
-  GLIT.roof = q => (V.lroof ? V.lroof(q) : '') + bsLuken(q, true);
+  GPART.fund = q => grTeil(q, V.fund(q)); GPART.walls = q => grTeil(q, (q.o('roof') ? '' : bsStuhl(q)) + V.walls(q), q.o('roof') ? 'g' : 'gmlr') + bsRoh(q); GPART.roof = q => grTeil(q, V.roof(q), q.o('tower') ? 'gml' : 'gmlr') + grHoch(q, bsLuken(q));
+  GLIT.roof = q => (V.lroof ? V.lroof(q) : '') + grHoch(q, bsLuken(q, true));
 }
