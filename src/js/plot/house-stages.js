@@ -29,7 +29,7 @@ function bsStuhl(q) {
   s += U.map(u => L(zw(fi(u), hi(u), 0.4), zw(fi(u), vo(u), 0.4), shade(h, 0.76), 3)).join('') + U.map(u => L(fi(u), vo(u), shade(h, 0.72), 5) + L(dy(fi(u)), dy(vo(u)), h, 3.4)).join('');
   const [a, z] = [zw([X(171.5), f], [X(217), e + 5], 0.44), zw([X(614.5), f], [X(660), e + 5], 0.44)]; s += L(a, z, shade(h, 0.72), 5) + L(dy(a), dy(z), mix(h, '#ffffff', 0.12), 3.2) + L([X(168), f], [X(614), f], shade(h, 0.7), 6.4) + L([X(168), f - 1], [X(614), f - 1], mix(h, '#ffffff', 0.2), 4);
   // Richtkranz am First
-  s += hbAn((X(168) + X(614)) / 2 - 391, f - 112, gL('M392 109V82', '#8c6a44', 2.4) + gE(392, 84, 12, 4.6, 'none', ' stroke="#2f7d46" stroke-width="4.600"') + gE(392, 84, 12, 4.6, 'none', ' stroke="#58a868" stroke-width="1.800" stroke-dasharray="2.400 2.800"') + ['#e8495c', '#f5c542', '#5aa5e0', '#e8495c', '#f5c542'].map((c, i) => gL('M' + (381 + i * 5.5) + ' ' + (87 + (i % 2)) + 'q-2 6 0 9t0 8', c, 1.7)).join(''));
+  if (q.G.kranz !== 0) s += hbAn((X(168) + X(614)) / 2 - 391, f - 112, gL('M392 109V82', '#8c6a44', 2.4) + gE(392, 84, 12, 4.6, 'none', ' stroke="#2f7d46" stroke-width="4.600"') + gE(392, 84, 12, 4.6, 'none', ' stroke="#58a868" stroke-width="1.800" stroke-dasharray="2.400 2.800"') + ['#e8495c', '#f5c542', '#5aa5e0', '#e8495c', '#f5c542'].map((c, i) => gL('M' + (381 + i * 5.5) + ' ' + (87 + (i % 2)) + 'q-2 6 0 9t0 8', c, 1.7)).join(''));
   return s + (q.win ? gSnow(X(168), X(616), f - 3, 3.4, 6) + gSnow(X(231), X(647), e - 3, 4.4, 6) : '');
 }
 // Baustelle vor dem Haus: Leiter, Ziegel auf der Palette, Balken, Sandhaufen mit Schaufel
@@ -74,13 +74,15 @@ function soWeg(q, gau) {
 const soFrei = q => soWeg(q).map(t => [t[0], t[1]]);
 const soMass = q => { const b = q.G.b, o = q.G.sol || {}, F = (o.F || {})[q.rf] || SOF[q.rf] || SOF.sattel; return {y0: b.Y(F[0]), H: F[1] * b.h, k: F[2] * b.sk, a: o.a != null ? o.a : -900, z: o.b != null ? o.b : 1900, w: o.w || SOW, Z: F[3] || o.z || [[0.08, 0.3], [0.325, 0.545]]}; };
 // linker und rechter Rand der Dachfläche in der Höhe y
-function soRand(q) { const b = q.G.b, H = HSF[q.rf], P = b.v(q.rf === 'treppe' ? H.f : H.u || hdFl(q.rf)); return y => { let l = 1900, r = -900; P.forEach((p, i) => { const n = P[(i + 1) % P.length]; if (p[1] === n[1] || (y - p[1]) * (y - n[1]) > 0) return; const x = p[0] + (n[0] - p[0]) * (y - p[1]) / (n[1] - p[1]); l = Math.min(l, x); r = Math.max(r, x); }); return [l, r]; }; }
-// Heraus kommen Stücke [x am First, Anzahl, v oben, v unten]
+function soRand(q) { const b = q.G.b, H = HSF[q.rf], L = (q.rf === 'treppe' ? [H.f] : H.u ? [H.u, H.f] : [hdFl(q.rf)]).map(P => b.v(P)); return y => { let l = 1900, r = -900; L.forEach(P => P.forEach((p, i) => { const n = P[(i + 1) % P.length]; if (p[1] === n[1] || (y - p[1]) * (y - n[1]) > 0) return; const x = p[0] + (n[0] - p[0]) * (y - p[1]) / (n[1] - p[1]); l = Math.min(l, x); r = Math.max(r, x); })); return [l, r]; }; }
+// Heraus kommen Stücke [x am First, Anzahl, v oben, v unten]. Jede Reihe füllt die Lücken zwischen dem, was im Weg steht, und steht möglichst in der Flucht der Reihe darüber
 function soFeld(q) {
-  const {y0, H, k, a: a0, z: z0, w, Z} = soMass(q), T = soWeg(q, true), R = soRand(q), m = 11.5 * q.G.b.sk, L = []; Z.forEach(([v0, v1]) => {
-    const o = R(y0 + v0 * H + 0.1), u = R(y0 + v1 * H), a = Math.max(a0, o[0] - k * v0 + m, u[0] - k * v1 + m), z = Math.min(z0, o[1] - k * v0 - m, u[1] - k * v1 - m), n = Math.max(0, Math.floor((z - a) / w)), u0 = a + ((z - a) - n * w) / 2, ya = y0 + v0 * H, yb = y0 + v1 * H; let von = -1;
-    for (let i = 0; i <= n; i++) { const x = u0 + i * w, frei = i < n && T.every(t => yb < t[2] || ya > t[3] || x + w + k * Math.min(v1, (t[3] - y0) / H) < t[0] || x + k * Math.max(v0, (t[2] - y0) / H) > t[1]); if (frei && von < 0) von = i; if (!frei && von >= 0) { if (i - von > 1) L.push([u0 + von * w, i - von, v0, v1]); von = -1; } }
-  }); return L;
+  const {y0, H, k, a: a0, z: z0, w, Z} = soMass(q), T = soWeg(q, true), R = soRand(q), m = 11.5 * q.G.b.sk, L = []; let ob = []; Z.forEach(([v0, v1]) => {
+    const o = R(y0 + v0 * H + 0.1), u = R(y0 + v1 * H), ya = y0 + v0 * H, yb = y0 + v1 * H; let F = [[Math.max(a0, o[0] - k * v0 + m, u[0] - k * v1 + m), Math.min(z0, o[1] - k * v0 - m, u[1] - k * v1 - m)]];
+    T.forEach(t => { if (yb < t[2] || ya > t[3]) return; const l = t[0] - k * Math.min(v1, (t[3] - y0) / H), r = t[1] - k * Math.max(v0, (t[2] - y0) / H); F = F.flatMap(([a, z]) => [[a, Math.min(z, l)], [Math.max(a, r), z]]).filter(f => f[1] - f[0] >= 2 * w); });
+    // s: so viel Spiel hat ein Stück von a bis z. Passt es unter eines der oberen Reihe, haben beide dasselbe Spiel
+    ob = F.map(([a, z]) => { const n = Math.floor((z - a) / w), S = {a, z: z - n * w, n, v0, v1}; if (n > 1) L.push(S); ob.some(P => { for (let j = -n; j <= P.n; j++) { const l = Math.max(P.a + j * w, S.a), r = Math.min(P.z + j * w, S.z); if (l <= r && j < P.n && j + n > 0) { P.a = l - j * w; P.z = r - j * w; S.ob = P; S.j = j; return true; } } return false; }); return S; });
+  }); const x = S => (S.ob ? x(S.ob) + S.j * w : (S.a + S.z) / 2); return L.map(S => [x(S), S.n, S.v0, S.v1]);
 }
 // Auf dem Flachdach stehen die Module schräg auf Gestellen: ihre Plätze
 function soFlach(q) { const b = q.G.b, k = b.sk, o = q.G.sol || {}, a = b.X(188), z = o.b != null ? o.b : b.X(608), T = soFrei(q), L = []; for (let x = a; x + 40 * k <= z;) { const t = T.find(t => x + 38 * k > t[0] && x - 7 * k < t[1]); if (t) x = t[1] + 8 * k; else { L.push(x); x += 42 * k; } } return L; }
@@ -93,8 +95,8 @@ function soBild(q) {
     if (q.win) for (let i = 0; i < n; i += 3) { const A = x + i * w, B = Math.min(z, A + 3 * w - 4); s += gP(gCap(A + k * b, B + k * b, y0 + H * b, 3.4, i + j), '#fff') + (j ? '' : gP(gCap(A + k * a, B + k * a - 8, y0 + H * a + 1, 3, i + 9), '#fff')); }
   }); return s;
 }
-// Wand und Dach mit allen Feinheiten. Was eine Hausform zusätzlich hat, steht in q.G: walls, roof, vord und so weiter
-GPART.walls = q => (q.o('roof') ? '' : bsStuhl(q) + (q.G.stuhl ? q.G.stuhl(q) : '')) + hdWand(q, hsWalls(q)) + (q.G.walls ? q.G.walls(q) : '') + bsRoh(q);
+// Wand und Dach mit allen Feinheiten. Was eine Hausform zusätzlich hat, steht in q.G: hint (hinter dem Haus), walls, roof, vord und so weiter
+GPART.walls = q => (q.G.hint ? q.G.hint(q) : '') + (q.o('roof') ? '' : bsStuhl(q) + (q.G.stuhl ? q.G.stuhl(q) : '')) + hdWand(q, hsWalls(q)) + (q.G.walls ? q.G.walls(q) : '') + bsRoh(q);
 GPART.roof = q => hdDach(q, hsDach(q)) + bsLuken(q) + (q.G.roof ? q.G.roof(q) : '');
 { const d = GPART.door, l = GLIT.door; GPART.door = q => (q.o('walls') ? hdGruen(q) : '') + d(q) + hdLat(q); GLIT.door = q => l(q) + hdLatL(q); }
 GLIT.roof = q => bsLuken(q, true) + (q.G.lroof ? q.G.lroof(q) : '');

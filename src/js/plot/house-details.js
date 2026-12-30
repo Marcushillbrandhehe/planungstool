@@ -14,7 +14,7 @@ function hdWand(q, s) {
   if (q.wm === 'putz') { const r = gRnd(31); let d = '', h = ''; for (let i = 0; i < 26; i++) { const x = x0 + 7 + r() * (w - 20), v = e + 28 + r() * (270 - e); if (i % 2) d += gBlob(x, v, 5 + r() * 12, 2 + r() * 3, 7, i); else h += gBlob(x, v, 5 + r() * 14, 2 + r() * 3, 7, i); } s += gP(d, shade(q.wall, 0.86), gO(0.16)) + gP(h, '#ffffff', gO(0.22)); }
   if (hdQuad(q) && !ru) s += hdEck(q, x0, x1, e + 26, 302, true);
   if (q.rt !== 'reet' && q.wm !== 'platte' && !ru) s += hdKopf(q, x0 + 7, x1 - 3, e + 14); // Balkenköpfe unter der Rinne, darunter ein Gesims
-  if (hdBand(q)) s += (ru ? '' : gR(x0, y, w, 3.4, hl) + gR(x0, y + 3.4, w, 1.2, '#1a1423', gO(0.16)) + gP(b.s('M233 233L138 219V222.4L233 236.4Z'), shade(hl, 0.8))) + gR(x0 - 0.4, 302.4, w + 1.9, 2.8, hl) + gP(b.s('M233 302.4L138 288.4V291.2L233 305.2Z'), shade(hl, 0.78)) + gR(x0, 305.2, w, 1.4, '#1a1423', gO(0.2));
+  if (hdBand(q)) s += (ru || q.G.gs0 ? '' : gR(x0, y, w, 3.4, hl) + gR(x0, y + 3.4, w, 1.2, '#1a1423', gO(0.16)) + gP(b.s('M233 233L138 219V222.4L233 236.4Z'), shade(hl, 0.8))) + gR(x0 - 0.4, 302.4, w + 1.9, 2.8, hl) + gP(b.s('M233 302.4L138 288.4V291.2L233 305.2Z'), shade(hl, 0.78)) + gR(x0, 305.2, w, 1.4, '#1a1423', gO(0.2));
   return s;
 }
 const hdBand = q => !['fachwerk', 'platte', 'block', 'lebkuchen'].includes(q.wm);
@@ -56,7 +56,7 @@ function hdDach(q, s) {
 }
 // Vordach auf zwei Säulen
 function hdVord(q) {
-  const c = q.rfc || q.roof, sa = q.wm === 'fachwerk' || hdHolz(q) || q.wm === 'lebkuchen' ? '#8a5f38' : '#f6f1e6', sd = shade(sa, 0.78); let s = '';
+  const c = q.rfc || q.roof, sa = q.G.hv || q.wm === 'fachwerk' || hdHolz(q) || q.wm === 'lebkuchen' ? '#8a5f38' : '#f6f1e6', sd = shade(sa, 0.78); let s = '';
   [376.4, 438.4].forEach(x => { s += gR(x, 266, 5.2, 63, sa) + gR(x + 3.4, 266, 1.8, 63, sd, gO(0.7)) + gR(x - 1.4, 263.6, 8, 3.4, sa, ' stroke="' + sd + '" stroke-width=".6"') + gR(x - 1.6, 327, 8.4, 4.2, sa, ' stroke="' + sd + '" stroke-width=".6"'); });
   s += gP('M376 268H444V271.400H376Z', '#1a1423', gO(0.16)) + gP('M374 262L410 238.600L446 262Z', mix(q.wall, '#fffdf8', 0.75)) + gP('M374 262L410 238.6L446 262V258L410 234.600L374 258Z', '#1a1423', gO(0.14));
   s += gC(410, 254, 5, '#f0c04c') + gC(410, 254, 3, '#fbe3a0') + gL([0, 45, 90, 135, 180, 225, 270, 315].map(w => { const a = w * Math.PI / 180, x = Math.cos(a), y = Math.sin(a); return y > 0.9 ? '' : 'M' + gn(410 + x * 6.2) + ' ' + gn(254 + y * 6.2) + 'L' + gn(410 + x * 8.2) + ' ' + gn(254 + y * 8.2); }).join(''), '#e0a93c', 1.2);
@@ -111,9 +111,9 @@ function hdKies(q, x0, x1, t) {
 // kleines Grasbüschel, das über den Rand wächst
 const gGras = (x, y) => 'M' + gn(x - 2.6) + ' ' + gn(y) + 'q-.6-2.6-2-3.8q2.200 .6 2.800 2.200q-.1-2.600 .6-4.200q1 1.800 1 4q.8-1.800 2.400-2.600q-1.200 1.800-1.400 4.400z';
 function hdFund(q) {
-  const {b} = q.G, wa = q.o('walls'), W = q.win, X0 = b.x0 - 8, X1 = b.x1 + 8, t = b.d + 8, h = t * HBE, S = (u, y) => [X0 - u, y - u * HBE], zug = l => 'M' + l.map(p => gn(p[0]) + ' ' + gn(p[1])).join('L');
+  const {b} = q.G, wa = q.o('walls'), W = q.win, X0 = b.x0 - 8, X1 = (q.G.fx || b.x1) + 8, t = b.d + 8, h = t * HBE, S = (u, y) => [X0 - u, y - u * HBE], zug = l => 'M' + l.map(p => gn(p[0]) + ' ' + gn(p[1])).join('L');
   // Schatten auf dem Rasen, nach vorn auslaufend
-  let s = [0.25, 0.5, 0.75, 1].map(k => { const y = 6 + 14 * k, x = 40 + 44 * k; return gP('M' + gn(X0 + 90) + ' 344L' + zug([S(t, 341)]).slice(1) + 'L' + gn(X0 - t - x) + ' ' + gn(341 - h + y * 0.55) + 'Q' + gn(X0 - t - x - 6) + ' ' + gn(341 - h + y * 0.85) + ' ' + gn(X0 - t - x + 14) + ' ' + gn(341 - h + y) + 'L' + gn(X0 - 60) + ' ' + gn(341 + y) + 'Q' + gn(X0 + 16) + ' ' + gn(341 + y * 1.08) + ' ' + gn(X0 + 90) + ' 344Z', 'url(#hg-shl)', gO(wa ? 0.26 : 0.12)); }).join('') + gShadow((b.x0 + b.x1) / 2, 344, b.w / 2 + 26, 8, 0.85);
+  let s = [0.25, 0.5, 0.75, 1].map(k => { const y = 6 + 14 * k, x = 40 + 44 * k; return gP('M' + gn(X0 + 90) + ' 344L' + zug([S(t, 341)]).slice(1) + 'L' + gn(X0 - t - x) + ' ' + gn(341 - h + y * 0.55) + 'Q' + gn(X0 - t - x - 6) + ' ' + gn(341 - h + y * 0.85) + ' ' + gn(X0 - t - x + 14) + ' ' + gn(341 - h + y) + 'L' + gn(X0 - 60) + ' ' + gn(341 + y) + 'Q' + gn(X0 + 16) + ' ' + gn(341 + y * 1.08) + ' ' + gn(X0 + 90) + ' 344Z', 'url(#hg-shl)', gO(wa ? 0.26 : 0.12)); }).join('') + gShadow((X0 + X1) / 2, 344, (X1 - X0) / 2 + 18, 8, 0.85);
   s += hdKies(q, X0, X1, t) + hsPl([S(t, 340.6), [X0, 340.6], [X1, 340.6], [X1 + 1, 343], [X0 - 1, 343.2], S(t + 2, 342.4)], '#14202a', gO(W ? 0.16 : 0.3));
   // Oberseite
   s += hsPl([[X0, 326], S(t, 326), [X1 - t, 326 - h], [X1, 326]], BET[2]);

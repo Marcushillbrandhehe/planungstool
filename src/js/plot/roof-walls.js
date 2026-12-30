@@ -106,7 +106,7 @@ const HSF = {
   })(),
   flach: {g: [[233, 326], [233, 134], [138, 120], [138, 312]], sh: 'M233 137L138 123V134L233 150Z', ri: [180, 600]}
 };
-const hsRinne = b => { const x = b.X(216.6), w = b.X(664.6) - x, y = b.e; return gR(x, y + 8, w, 6.6, '#e9edf0', ' rx="3"') + gR(x, y + 12, w, 2.8, '#aeb8c1', ' rx="1.4"') + hsRohr(b, y + 14); };
+const hsRinne = b => { const x = b.X(216.6), w = b.X(664.6) - x, y = b.e; return gR(x, y + 8, w, 6.6, '#e9edf0', ' rx="3"') + gR(x, y + 12, w, 2.8, '#aeb8c1', ' rx="1.4"') + (b.rohr === 0 ? '' : hsRohr(b, y + 14)); };
 const hsRohr = (b, y) => { const x = b.x1 - 3.4, z = b.X(649); return gL('M' + gn(z) + ' ' + y + 'C' + gn(z) + ' ' + (y + 8) + ' ' + gn(x) + ' ' + (y + 6) + ' ' + gn(x) + ' ' + (y + 14) + 'V318', '#c4ccd3', 3.6) + gL('M' + gn(x - 0.8) + ' ' + (y + 16) + 'V318', '#eef1f3', 1); };
 const hsTraufS = (b, y) => gP(b.v('M240 222C242 214 258 215 266 217S288 211 298 222ZM584 222C590 214 606 216 616 215S632 214 638 222Z') + (b.w > 380 ? b.v('M470 222C476 213 492 217 500 215S520 214 524 222Z') : ''), '#fff') + gP(gCap(b.X(218), b.X(662), b.Y(y), 4.4, 19), '#fff');
 // Eiszapfen an der Traufe, y wie im Musterhaus
@@ -143,27 +143,33 @@ function hsBalk(q, x0, x1, y, L) {
   s = di(d) + st(x0, y, 92) + st(x1 - 5.4, y, 92) + P.map(p => st(p, y + 20, 64)).join('') + b(x0, y + 17, x1 - x0, 5.4) + b(x0, y + 81, x1 - x0, 5.4);
   const m = Math.round((x1 - x0) / 25); for (let i = 1; i < m; i++) s += st(x0 + (x1 - x0) * i / m - 2.7, y + 2, 16); return s + b(x0, y, x1 - x0, 4);
 }
+// Balken im Giebel der Seitenwand
+const hsBalkG = q => { const c = shade(hsBalF(q), 0.86), h = v => gn(-v * q.G.b.h), l = (d, w) => gL(d, c, w || 5.4, ' style="stroke-linecap:butt"'); return l('M22 0V' + h(34) + 'M80 0V' + h(32) + 'M20 ' + h(36) + 'H80M50 ' + h(36) + 'V' + h(52)) + l('M24 ' + h(4) + 'L38 ' + h(32) + 'M78 ' + h(4) + 'L66 ' + h(32), 4); };
 // Dasselbe in der Seitenwand, x läuft von 0 bis 100. gie auch der Giebel darüber
 function hsBalkS(q, y, gie) {
-  const c = shade(hsBalF(q), 0.86), b = q.G.b, h = v => gn(-v * b.h), l = (d, w) => gL(d, c, w || 5.4, ' style="stroke-linecap:butt"'), F = q.G.sf.map(f => [f.u, 18.5 * (f.kx || 1)]).map(([u, w]) => [(u - w) / b.d * 100, (u + w) / b.d * 100]).sort((a, z) => a[0] - z[0]);
+  const c = shade(hsBalF(q), 0.86), b = q.G.b, l = (d, w) => gL(d, c, w || 5.4, ' style="stroke-linecap:butt"'), F = q.G.sf.map(f => [f.u, 18.5 * (f.kx || 1)]).map(([u, w]) => [(u - w) / b.d * 100, (u + w) / b.d * 100]).sort((a, z) => a[0] - z[0]);
   let p = 'M3 ' + y + 'V' + (y + 92) + 'M97 ' + y + 'V' + (y + 92), d = '', x = 5; F.concat([[95, 95]]).forEach(([a, z], i) => { const w = a - x; if (w > 9 && i < F.length && i) p += 'M' + gn(x + 2.4) + ' ' + (y + 18) + 'V' + (y + 83) + 'M' + gn(a - 2.4) + ' ' + (y + 18) + 'V' + (y + 83); else if (w > 3 && i && i < F.length) p += 'M' + gn((x + a) / 2) + ' ' + (y + 18) + 'V' + (y + 83); if (w > 8 && (!i || i === F.length)) d += i ? 'M' + gn(x + 3) + ' ' + (y + 80) + 'L' + gn(a - 1) + ' ' + (y + 20) : 'M' + gn(a - 3) + ' ' + (y + 80) + 'L' + gn(x + 1) + ' ' + (y + 20); x = z; });
-  return (d ? l(d, 4.6) : '') + l(p + 'M0 ' + (y + 19) + 'H100M0 ' + (y + 83) + 'H100M0 ' + (y + 3) + 'H100M50 ' + (y + 3) + 'V' + (y + 18)) + (gie ? l('M22 0V' + h(34) + 'M80 0V' + h(32) + 'M20 ' + h(36) + 'H80M50 ' + h(36) + 'V' + h(52)) + l('M24 ' + h(4) + 'L38 ' + h(32) + 'M78 ' + h(4) + 'L66 ' + h(32), 4) : '');
+  return (d ? l(d, 4.6) : '') + l(p + 'M0 ' + (y + 19) + 'H100M0 ' + (y + 83) + 'H100M0 ' + (y + 3) + 'H100M50 ' + (y + 3) + 'V' + (y + 18)) + (gie ? hsBalkG(q) : '');
 }
+// Das Fachwerk aller Stockwerke. q.G.fw nennt sie als [Höhe oben, gestreckt, 1 für das obere], sonst sind es eines, am Flachdach zwei
+const hsFachR = q => q.G.fw || [[q.G.b.e, 1]].concat(q.o('roof') && q.rf === 'flach' ? [[q.G.b.e - 78, 1, 1]] : []);
+const hsFachV = q => hsFachR(q).map(([y, k, o]) => { const b = q.G.b, t = hsBalk(q, b.x0, b.x1, k === 1 ? y : 0, o ? (q.G.vo || []).map(f => [f.x - 30 * (f.kx || 1), f.x + 30 * (f.kx || 1)]) : hsOeff(q)); return k === 1 ? t : '<g transform="matrix(1 0 0 ' + gn4(k) + ' 0 ' + gn(y) + ')">' + t + '</g>'; }).join('');
+const hsFachS = q => hsFachR(q).map(([y, k]) => (k === 1 ? hsBalkS(q, y - q.G.b.e) : '<g transform="matrix(1 0 0 ' + gn4(k) + ' 0 ' + gn(y - q.G.b.e) + ')">' + hsBalkS(q, 0) + '</g>')).join('');
 // Zuckerguss und Bonbons auf dem Lebkuchen
 const HSBON = ['#e8495c', '#58b368', '#f5c542', '#5aa5e0', '#ef86b6'];
 const hsHerz = (x, y, k, f) => hbAn(x, y, gP('M0 14C-22-2-12-16 0-6C12-16 22-2 0 14Z', f, ' stroke="#fff8f0" stroke-width="2.6"') + gC(-6, -4, 1.6, '#ffffff', gO(0.7)), k);
 const hsGuss = (x0, x1, y) => { const n = Math.max(2, Math.round((x1 - x0) / 27.47)), w = (x1 - x0) / n / 2; let d = 'M' + gn(x0) + ' ' + gn(y); for (let i = 0; i < n; i++) d += 'v' + [7, 3, 10, 5][i % 4] + 'q' + gn(w / 2) + ' 9 ' + gn(w) + ' 0v-' + [7, 3, 10, 5][i % 4] + 'q' + gn(w / 2) + '-6 ' + gn(w) + ' 0'; return gP(d + 'V' + gn(y - 10) + 'H' + gn(x0) + 'Z', '#fff8f0'); };
 const hsBonb = (x, y, i) => gC(x, y, 4, HSBON[i % 5]) + gC(x - 1.2, y - 1.3, 1.2, '#ffffff', gO(0.8));
 function hsZucker(q, y0) {
-  const b = q.G.b; let s = hsGuss(b.x0, b.x1, y0 + 14), p = b.s([[233, 226], [138, 212], [138, 220]]), dy = y0 - b.e, z = (b.d / 4 / 24); s += gP('M' + gn(p[0][0]) + ' ' + gn(p[0][1] + dy) + 'L' + gn(p[1][0]) + ' ' + gn(p[1][1] + dy) + 'v8' + [0, 1, 2, 3].map(() => 'q' + gn(12 * z) + ' 10 ' + gn(24 * z) + ' 3.5').join('') + 'Z', '#e6dace');
+  const b = q.G.b; let s = q.G.guss === 0 ? '' : hsGuss(b.x0, b.x1, y0 + 14), p = b.s([[233, 226], [138, 212], [138, 220]]), dy = y0 - b.e, z = (b.d / 4 / 24); if (q.G.guss !== 0) s += gP('M' + gn(p[0][0]) + ' ' + gn(p[0][1] + dy) + 'L' + gn(p[1][0]) + ' ' + gn(p[1][1] + dy) + 'v8' + [0, 1, 2, 3].map(() => 'q' + gn(12 * z) + ' 10 ' + gn(24 * z) + ' 3.5').join('') + 'Z', '#e6dace');
   for (let i = 0; i < 6; i++) { const y = y0 + 34 + i * 11.4; if (y < 300) s += hsBonb(b.x0 + 5, y, i) + (q.G.xr ? '' : hsBonb(b.x1 - 5, y, i + 2)); }
-  hsFeld(q).forEach(([a, e], i) => { const z = Math.min(e, q.G.xr || e), w = z - a; if (w > 15 && !(q.G.pf || []).some(x => x > a - 4 && x < z + 4)) s += hsHerz((a + z) / 2, 262, w > 30 ? 1 : w > 22 ? 0.8 : 0.6, HSBON[(i * 3) % 5]); });
-  const t = q.G.tb || [373, 447], we = (a, z) => { const n = Math.floor((z - a) / 12); return n < 2 ? '' : 'M' + gn(a) + ' 297q6-7 12 0' + 't12 0'.repeat(n - 1); }; return s + gL(we(b.x0 + 10, t[0] - 4) + we(t[1] + 4, b.x1 - 10), '#fff8f0', 2.6);
+  hsFeld(q).forEach(([l, e], i) => { const a = l === b.x0 ? l + 9 : l, z = q.G.xr ? Math.min(e, q.G.xr) : e === b.x1 ? e - 9 : e, w = z - a; if (w > 15 && !(q.G.pf || []).some(x => x > a - 4 && x < z + 4)) s += hsHerz((a + z) / 2, 262, w > 30 ? 1 : w > 22 ? 0.8 : 0.6, HSBON[(i * 3) % 5]); });
+  const t = q.G.tb || [373, 447], we = (a, z) => { const n = Math.floor((z - a) / 12); return n < 2 ? '' : 'M' + gn(a) + ' 297q6-7 12 0' + 't12 0'.repeat(n - 1); }; return s + gL(we(b.x0 + 13, t[0] - 4) + we(t[1] + 4, b.x1 - 13), '#fff8f0', 2.6);
 }
 // alles, was auf die nackte Wand kommt: Muster, Eckleisten, Balken
 function hsHaut(q) {
-  if (q.wm === 'putz') return ''; const b = q.G.b, roof = q.o('roof'), fl = roof && q.rf === 'flach', g = b.s(roof ? HSF[q.rf].g : [[233, 326], [233, 212], [138, 198], [138, 312]]), y0 = fl ? b.e - 78 : b.e, L = hsOeff(q), x0 = b.x0, x1 = b.x1;
-  if (q.wm === 'fachwerk') return hsSei(b, hsBalkS(q, 0, roof && !fl && hsGie(q)) + (fl ? hsBalkS(q, -78) : '')) + (roof && hsGie(q) ? gL(hsPfad(g.slice(1, -1)).replace('Z', ''), shade(hsBalF(q), 0.86), 6) : '') + hsBalk(q, x0, x1, b.e, L) + (fl ? hsBalk(q, x0, x1, b.e - 78, q.G.vo.map(f => [f.x - 30 * (f.kx || 1), f.x + 30 * (f.kx || 1)])) : '');
+  if (q.wm === 'putz') return ''; const b = q.G.b, roof = q.o('roof'), fl = roof && q.rf === 'flach', g = b.s(roof ? HSF[q.rf].g : [[233, 326], [233, 212], [138, 198], [138, 312]]), y0 = fl ? b.e - 78 : b.e, x0 = b.x0, x1 = b.x1;
+  if (q.wm === 'fachwerk') return hsSei(b, hsFachS(q) + (roof && !fl && hsGie(q) ? hsBalkG(q) : '')) + (roof && hsGie(q) ? gL(hsPfad(g.slice(1, -1)).replace('Z', ''), shade(hsBalF(q), 0.86), 6) : '') + hsFachV(q);
   let s = hsMus(q, g, true) + gR(x0, y0, b.w, 326 - y0, 'url(#hg-wm)');
   if (q.wm === 'block') s += hsStamm(q, x0, y0, 303, -1) + hsStamm(q, x1 - 2, y0, 303, 1); // die Enden der Stämme stehen an der Ecke über
   if (q.wm === 'lebkuchen') s += hsZucker(q, y0);
@@ -205,7 +211,7 @@ function hsDach(q) {
     s += hsPl([[X(227), Y(126)], [X(651), Y(126)], [X(553), B0[1]], B0], mix(c, '#ffffff', 0.3)) + hsPl([[X(236), Y(123.6)], [X(637), Y(123.6)], [X(551), B1[1]], B1], W ? '#ffffff' : top) + hsPl([[X(236), Y(123.6)], B1, [X(553), B1[1]], [X(557), B2[1]], B2, [X(242), Y(123.6)]], '#000000', gO(0.14));
     const V = v([[227, 126], [651, 126]]), a = V[0][0], w = V[1][0] - a, y = V[0][1]; s += hsPl([B0, V[0], [a, y + 11.4], [B0[0], B0[1] + 11.4]], shade(c, 0.7)) + gR(a, y, w, 11.4, c) + gR(a, y, w, 2.2, mix(c, '#ffffff', 0.35)) + gR(a, y + 9.6, w, 1.8, shade(c, 0.62));
     if (q.rt === 'gras' && !W) s += gP(gLeaves(a + w / 2, y - 1, w / 2 - 4, 2.4, Math.round(w / 4.2), 4, 3.4), q.se === 'autumn' ? '#93a04c' : '#5f9c4a') + gP(gLeaves(a + w / 2, y - 2, w / 2 - 6, 2, Math.round(w / 9.6), 9, 3), '#8cc06a');
-    s += gL('M' + gn(b.x1 - 3.4) + ' ' + gn(y + 11) + 'V318', '#c4ccd3', 3.6) + gL('M' + gn(b.x1 - 4.2) + ' ' + gn(y + 12) + 'V318', '#eef1f3', 1);
+    if (b.rohr !== 0) s += gL('M' + gn(b.x1 - 3.4) + ' ' + gn(y + 11) + 'V318', '#c4ccd3', 3.6) + gL('M' + gn(b.x1 - 4.2) + ' ' + gn(y + 12) + 'V318', '#eef1f3', 1);
     if (W) s += gP(gCap(a, a + w, y + 1, 5.4, 19), 'url(#hg-snow)') + hsPl([B0, [a, y + 0.6], [a, y - 5], [B0[0] + 5, B0[1] - 4.4]], '#ffffff') + hsEis(b, 137);
     return s;
   } else {

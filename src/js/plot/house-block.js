@@ -1,5 +1,5 @@
 // --- Hausblock (2026-12-30): Alle Teile des Hauses sind an einem Musterhaus gezeichnet. Vorderwand von x 233 bis 645, Traufe 212, First 112, Boden 326,
-// die Giebelseite reicht 95 nach links hinten. Ein Block legt diese Zeichnung an ein Haus mit anderen Maßen: x0 x1 Ecken der Vorderwand, d Tiefe, e Traufe, f First, o Überstand am Giebel.
+// die Giebelseite reicht 95 nach links hinten. Ein Block legt diese Zeichnung an ein Haus mit anderen Maßen: x0 x1 Ecken der Vorderwand, d Tiefe, e Traufe, f First, o Überstand am Giebel, or Überstand rechts, wenn dort ein Turm steht.
 // Links und rechts bleibt jeder Punkt an seiner Hausecke, dazwischen wird das Haus kürzer oder länger. v Vorderseite und First, s Giebelwand, k Dachkante und Untersicht.
 // Jede nimmt einen Pfad mit großen Buchstaben oder eine Liste von Punkten. Kleine Buchstaben und Zahlen dahinter bleiben, wie sie sind
 const HBE = 0.1474; // so stark steigt die Seitenwand nach hinten an
@@ -17,9 +17,9 @@ function hbWeg(d, X, Y) {
 }
 function hbNeu(o) {
   const b = Object.assign({x0: 233, x1: 645, d: 95, e: 212, f: 112}, o), s = b.d / 95, hv = (b.e - b.f) / 100, hs = (b.e - b.f - 7 * s) / 93;
-  const Xw = x => (x < 439 ? b.x0 + (x - 233) * s : b.x1 + (x - 645) * s), ue = b.o == null ? 0 : 14 * s - b.o, X = x => Xw(x) + (x < 439 ? ue : 0), Y = y => (y < 212 ? b.e - (212 - y) * hv : b.e + y - 212);
-  // Punkte der Seite liegen t weit hinten und dadurch höher. o ist der Überstand, um den das Dach links vor der Wand liegt
-  const S = o => (x, y) => { if (o && y < 112.6) return Y(y); const r = 14 * Math.max(0, 233 - o - x) / 95, H = 212 - r - y; return b.e - r * s - (H > 0 ? H * hs : H); };
+  const Xw = x => (x < 439 ? b.x0 + (x - 233) * s : b.x1 + (x - 645) * s), ue = b.o == null ? 0 : 14 * s - b.o, ur = b.or == null ? 0 : b.or - 17 * s, X = x => Xw(x) + (x < 439 ? ue : ur), Y = y => (y < 212 ? b.e - (212 - y) * hv : y < 272 ? b.e + y - 212 : y);
+  // Was unter der Mitte der Wand liegt, zählt vom Boden aus, der Rest von der Traufe. Punkte der Seite liegen t weit hinten und dadurch höher. o ist der Überstand, um den das Dach links vor der Wand liegt
+  const S = o => (x, y) => { if (o && y < 112.6) return Y(y); const r = 14 * Math.max(0, 233 - o - x) / 95, H = 212 - r - y; return (H < -60 ? 212 : b.e) - r * s - (H > 0 ? H * hs : H); };
   const art = (f, Z) => a => (typeof a === 'string' ? hbWeg(a, Z || X, f) : a.map(p => [(Z || X)(p[0]), f(p[0], p[1])]));
   return Object.assign(b, {sk: s, h: hv, w: b.x1 - b.x0, X, Y, v: art((x, y) => Y(y)), s: art(S(0), Xw), k: art(S(14))});
 }
