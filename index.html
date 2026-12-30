@@ -5102,6 +5102,10 @@ html.gsfs:has(#ov:not([hidden]) .st-coin-info) :is(#toast,.friend-flash){visibil
 #day-sheet .dg-slots [aria-pressed=true]{background:#e8f7ed;color:#106240;border-color:#22884d}
 #day-sheet :is(.dg-slots button,.link,.btn,.bar-choice),#day-sheet form :is(input[type=time],input[type=number],input[type=text],select){min-height:44px}
 #day-sheet [data-note]{overflow-wrap:anywhere}
+#day-sheet .dg-plan{gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+#day-sheet .dg-plan legend{float:left;margin:0}
+#day-sheet .dg-plan [data-plan]{margin:0;scroll-margin-bottom:90px;padding:10px 12px;border-radius:12px;background:#effaf2;font-size:14px;overflow-wrap:anywhere}
+#day-sheet .dg-plan [data-plan]:empty{display:none}
 #day-sheet .bar-fields input{min-width:0;max-width:100%}
 #day-sheet .bar-fields{flex-wrap:wrap}
 #day-sheet .bar-fields label{flex:1 1 112px}
@@ -19294,10 +19298,16 @@ function gridTaskSheet(original,a,z) {
     '<div class="bar-fields"><label>Beginn<input type="time" name="start"></label>'+
     '<label>Dauer in Min.<input type="number" inputmode="numeric" name="minutes" min="5" max="600" required></label></div>'+
     '<small data-note></small><div class="dg-slots" aria-label="Freie Zeiten"></div>'+
+    // Beim reinen Verschieben bleibt der Plan, wie er ist.
+    (scheduled?'':'<fieldset class="dg-plan"><legend>Wenn-dann-Plan <small>optional</small></legend>'+
+      '<label>Womit fängst du genau an?<input type="text" name="first" list="dg-thl" maxlength="200" autocomplete="off" placeholder="z. B. Folien öffnen und Seite 1 lesen"></label>'+thenList('dg-thl')+
+      '<label>Wo oder in welchem Moment?<input type="text" name="trigger" list="dg-whl" maxlength="180" autocomplete="off" placeholder="z. B. in der Bibliothek"></label>'+whenList('dg-whl')+
+      '<p data-plan aria-live="polite"></p></fieldset>')+
     (original?'<div class="dg-actions"><button type="button" class="link" data-more>Alle Details</button><button type="button" class="link" data-release>Aus dem Raster nehmen</button></div>':''),
     scheduled?'Verschieben':'Einplanen');
   const form=box.querySelector('form'), f=form.elements, error=box.querySelector('.bar-error');
   const picker=box.querySelector('.dg-slots'), note=box.querySelector('[data-note]');
+  const sentence=box.querySelector('[data-plan]'), notes={first:'',trigger:''};
   let x=null, spent=0, draft='', pad=0;
   const gaps=until=>gridGaps(dayPlan(k,x?.id),pad,0,k,until);
   const fresh=()=>state===S && base===today() && dkey()===k && k>=base && !S.timer && (!x || dkOpen(k).includes(x));
@@ -19314,6 +19324,15 @@ function gridTaskSheet(original,a,z) {
       hint+
       (!original&&!fromSlot?' Ohne Beginn bleibt die Aufgabe offen.':'');
   }
+  // Vorschau als Satz. Der gewählte Beginn ist schon der Wenn-Teil, ein Ort kommt dazu.
+  function showPlan(hint) {
+    if (!sentence) return;
+    const then=f.first.value.trim(), when=f.trigger.value.trim().replace(/^wenn\s+/i,''), at=f.start.value, p=whenT(when);
+    const vague=hint===true?thVag(then,x?x.title:f.title.value):'';
+    const q={then,plan:k,when:at?at+' Uhr '+(p?p.r:when):when};
+    sentence.innerHTML=!then?'':vague?esc(vague):wennS(q)?planSatz(q):'Mit einem Beginn oder Ort wird daraus ein Wenn-dann-Plan.';
+    if (then) sentence.scrollIntoView({block:'nearest'});
+  }
   function selectTask() {
     x=original || open.find(t=>t.id===f.task?.value) || null;
     const prior=x && barBooking(x,k);
@@ -19326,14 +19345,21 @@ function gridTaskSheet(original,a,z) {
     f.minutes.value=x?Math.max(5,(x.dur||+S.set.unit)-spent):fromSlot?Math.min(60,z-a):+S.set.unit;
     f.start.required=!!original || fromSlot;
     f.start.value=fromSlot?barTime(a):x?atOf(x,k)||'':'';
-    showGaps();
+    if (sentence) {f.first.value=x?thenOf(x):notes.first; f.trigger.value=x?x.when||'':notes.trigger;}
+    showGaps(); showPlan();
+    box.scrollTop=0;
   }
   if (f.task) f.task.onchange=selectTask;
   f.title.oninput=()=>{draft=f.title.value;};
-  f.minutes.oninput=f.start.oninput=showGaps;
+  f.minutes.oninput=showGaps;
+  f.start.oninput=()=>{showGaps(); showPlan();};
+  if (sentence) {
+    f.first.oninput=f.trigger.oninput=e=>{if (!x) notes[e.target.name]=e.target.value; showPlan();};
+    f.first.onchange=()=>showPlan(true);
+  }
   picker.onclick=e=>{
     const b=e.target.closest('[data-at]'); if (!b) return;
-    f.start.value=b.dataset.at; showGaps();
+    f.start.value=b.dataset.at; showGaps(); showPlan();
   };
   if (original) {
     box.querySelector('[data-release]').hidden=!scheduled;
@@ -19362,8 +19388,13 @@ function gridTaskSheet(original,a,z) {
       d.bookings=(d.bookings||[]).filter(b=>b.id!==task.id);
       d.bookings.push({id:task.id,dur:task.dur,pad,measured:spent,parts:[{at,w:task.win,m}]});
     }
+    // Nur ein neuer oder geänderter Plan wird übernommen und einmal eingeprägt.
+    const first=sentence?f.first.value.trim():'', trigger=sentence?f.trigger.value.trim():'';
+    const planned=sentence && (first!==thenOf(task) || trigger!==(task.when||'').trim());
+    if (planned) {planSet(task,trigger,first); delete task.wr;}
     box.close(); save(); render();
-    toast(slot?'Eingeplant '+(k===base?'für ':dayWord(k)+' um ')+gridRange(start,start+m)+' Uhr.':'Aufgabe ohne feste Uhrzeit gespeichert.');
+    const msg=slot?'Eingeplant '+(k===base?'für ':dayWord(k)+' um ')+gridRange(start,start+m)+' Uhr.':'Aufgabe ohne feste Uhrzeit gespeichert.';
+    if (!planned || !wrAsk(task,msg)) toast(msg);
   };
   selectTask();
 }
