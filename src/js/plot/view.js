@@ -216,7 +216,7 @@ function gsFx(q, t) {
   const at = (x, y) => '--x:' + x + ';--y:' + y, dl = (d, i, n) => 'animation-delay:-' + ((t + d * i / n) % d).toFixed(2) + 's;animation-duration:' + d + 's', own = q.own, W = q.win, day = q.k === 'day' || q.k === 'eve'; let s = '';
   if (own('chim')) { const n = W ? 6 : 4, d = W ? 8 : 9; for (let i = 0; i < n; i++) s += '<i class="gs-sm" style="' + at(i % 2 ? 374 : 364, 60) + ';' + dl(d, i, n) + '"></i>'; }
   if (own('pond') && !W) [[136, 389, 26], [196, 387, 20], [158, 404, 30], [224, 396, 16], [178, 396, 18]].forEach((p, i) => { s += '<i class="gs-gl" style="' + at(p[0], p[1]) + ';--w:' + p[2] + ';' + dl(4.6 + i * 0.7, i, 5) + '"></i>'; });
-  if (day && own('win') && own('roof') && hsGie(q)) s += '<i class="gs-st" style="' + at(RUGI[0] - 3, RUGI[1] - 4) + ';' + dl(9, 1, 2) + '"></i>';
+  if (day && own('win') && own('roof') && hsGie(q)) s += '<i class="gs-st" style="' + at(grOrte(q, () => RUGI[0]) - 3, RUGI[1] - 4) + ';' + dl(9, 1, 2) + '"></i>';
   if (own('pond') && W) [[138, 390], [186, 386], [214, 396], [160, 402]].forEach((p, i) => { s += '<i class="gs-st" style="' + at(p[0], p[1]) + ';' + dl(5 + i, i, 4) + '"></i>'; });
   if (own('fount') && !W) [[-17, 0], [-9, 1], [9, 2], [17, 3]].forEach(p => { s += '<i class="gs-dr' + (q.lit ? ' lit' : '') + '" style="' + at(60 + p[0], 366) + ';' + dl(1.5, p[1], 4) + '"></i>'; });
   if (q.se === 'autumn') { const src = own('tree') ? [[50, 236], [92, 262], [122, 226], [70, 250], [30, 230], [106, 250]] : [[60, 120], [520, 90], [700, 140]]; src.forEach((p, i) => { s += '<i class="gs-lf" style="' + at(p[0], p[1]) + ';--c:' + ['#d9652a', '#eea23a', '#c8472a', '#f2be4a'][i % 4] + ';--h:' + (own('tree') ? 344 + i * 5 - p[1] : 300) + ';' + dl(7 + i % 3, i, src.length) + '"></i>'; }); }
@@ -229,6 +229,7 @@ function gsFx(q, t) {
 }
 const gsSea = () => (SEAS.includes(ui.sea) ? ui.sea : seasonOf(today()));
 function gsStage() {
+  grBoxen();
   const sel = gsSel(), gh = gsGhost(sel); let P = Object.assign({}, S.plot, {vz: vzShown(), vp: S.vz.p});
   if (sel && sel.part) hsSetz(P, sel.part, sel.c[0]);
   if (voVornJa(sel)) P = voVorn(P);
@@ -239,7 +240,7 @@ function gsStage() {
   const keepSky=gsOld?.key===sceneKey&&gsOld.w.dataset.full===String(!!ui.fs)&&!!gsOld.w.querySelector('.gs-hv');
   const cl = [[0, 1.0, 150, 4, 0.08], [1, 0.8, 190, 20, 0.52], [2, 0.62, 230, 10, 0.3], [1, 0.55, 260, 34, 0.86], [0, 0.5, 300, 27, 0.68]].slice(0, q.lit ? 3 : 5).map(p => '<svg class="gs-cl" viewBox="0 0 190 56" style="--s:' + p[1] + ';top:' + p[3] + '%;opacity:' + (0.95 * c) + ';animation-duration:' + p[2] + 's;animation-delay:-' + ((t + p[2] * p[4]) % p[2]).toFixed(2) + 's">' + gsCloud(p[0], q) + '</svg>').join('');
   // Gleiches Bild wie eben (etwa beim Wechsel des Reiters): die fertigen Ebenen bleiben, gsAfter setzt sie wieder ein
-  const lk = JSON.stringify([q.k, q.se, P.wall, P.roof, P.st, Object.keys(P.own).sort(), P.ho, P.mh, gh, P.vz, P.vp, !!ui.arr, !!ui.fs, !!fw, stUmK(), P.eig || 0]), same = !!gsOld && gsOld.lk === lk && !ui.gnew && !vpFall && !q.bin && !q.bout;
+  const lk = JSON.stringify([q.k, q.se, P.wall, P.roof, P.st, Object.keys(P.own).sort(), P.ho, P.mh, P.gr || 0, gh, P.vz, P.vp, !!ui.arr, !!ui.fs, !!fw, stUmK(), P.eig || 0]), same = !!gsOld && gsOld.lk === lk && !ui.gnew && !vpFall && !q.bin && !q.bout;
   const lay = (cls, f, ex) => (same ? '<i class="gs-keep" data-l="' + cls + '"></i>' : '<svg class="gs-l ' + cls + '" ' + gsVB + ' ' + (ex || 'aria-hidden="true"') + '>' + f() + '</svg>');
   gsLk = ui.gnew || vpFall || q.bin || q.bout ? '' : lk;
   if (tiS) tiRaus(q); const hu = huLay(q), mo = moLay(q);

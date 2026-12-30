@@ -27,7 +27,7 @@ function normCoins(o) {
   Object.keys(o.plot.own).forEach(k => { if (!ITEM[k] && !/^(wall|roof)-/.test(k) && !hsKey(k)) delete o.plot.own[k]; });
   if (!PAINT.wall.some(c => c[0] === o.plot.wall)) o.plot.wall = PAINT.wall[0][0];
   if (!PAINT.roof.some(c => c[0] === o.plot.roof)) o.plot.roof = PAINT.roof[0][0];
-  hsNorm(o.plot);
+  hsNorm(o.plot); grNorm(o.plot);
   return o;
 }
 function coinLog(n, w, nt) { const e = {d: today(), t: hm(nowMin()), n, w: String(w || '')}; if (nt) e.c = 'n'; S.coinLog.unshift(e); if (S.coinLog.length > 40) S.coinLog.length = 40; if (n < 0) { ui.fso = false; kgKauf(); } }

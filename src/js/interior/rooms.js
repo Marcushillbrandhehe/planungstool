@@ -15,7 +15,7 @@ function inWand(r, k, W) {
   return s + gR(x0, -11, len, 11, k ? '#ece5d8' : '#faf6ee') + gR(x0, -11, len, 1.6, '#fff') + gR(x0, -17, len, 6, 'url(#hg-id)', gO(0.35)) + gR(x0, -1.6, len, 1.6, '#8d7a64', gO(0.6));
 }
 function inTor(r, k) {
-  const tu = inTu(r).find(t => t.k === k); if (!tu) return ''; const front = !tu.zu, w = INDO.w, h = inDh(r), c = front ? hsTf() : '#f2ecdf', x = (k ? -INDO.p[1] : INDO.p[0]) - w / 2, sg = k ? -1 : 1, [dx, dy] = iVor(k, -5), fr = front ? '#efe8da' : '#fbf8f1';
+  const tu = inTu(r).find(t => t.k === k); if (!tu) return ''; const front = !tu.zu, w = INDO.w, h = inDh(r), c = front ? hsTf() : '#f2ecdf', x = (k ? -tu.p : tu.p) - w / 2, sg = k ? -1 : 1, [dx, dy] = iVor(k, -5), fr = front ? '#efe8da' : '#fbf8f1';
   const pan = (a, b, p, e) => gR(x + dx + a, -h + dy + b, p, e, 'none', ' rx="2" stroke="' + shade(c, 0.76) + '" stroke-width="1.6"') + gR(x + dx + a + 3, -h + dy + b + 3, p - 6, e - 6, '#fff', gO(front ? 0.08 : 0.4));
   let s = gR(x - 9, -h - 9, w + 18, h + 9, fr, ' stroke="#cfc6b4" stroke-width="1"') + '<clipPath id="hg-id' + k + '"><path d="M' + x + ' ' + -h + 'h' + w + 'V0h' + -w + 'Z"/></clipPath><g clip-path="url(#hg-id' + k + ')">' + gR(x, -h, w, h, shade(fr, 0.8)) + gR(x + dx, -h + dy, w, h + 9, c) + gR(x + dx, -h + dy, w, h + 9, 'url(#hg-iv)', gO(0.5));
   s += front ? gE(x + dx + w / 2, -h + dy + 58, 23, 32, '#fdfaf2') + gE(x + dx + w / 2, -h + dy + 58, 18.5, 27, '#a9d3ea') + gL('M' + gn(x + dx + w / 2) + ' ' + gn(-h + dy + 31) + 'v54M' + gn(x + dx + w / 2 - 18) + ' ' + gn(-h + dy + 58) + 'h37', '#fdfaf2', 3) + pan(12, 106, w - 24, h - 116) : pan(11, 12, w - 22, h * 0.42) + pan(11, h * 0.42 + 24, w - 22, h * 0.58 - 38);

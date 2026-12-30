@@ -15,7 +15,7 @@ function stBoden(q) {
 }
 // --- Alles, was auf der Karte steht, von hinten nach vorn, dazu Laternen an den Straßen
 let stQ = null;
-const stMein = () => ({eig: voEig() ? voVer() : 0, own: S.plot.own, wall: S.plot.wall, roof: S.plot.roof, st: S.plot.st, ho: S.plot.ho, mh: S.plot.mh, vz: vzShown(), vp: S.vz.p});
+const stMein = () => ({eig: voEig() ? voVer() : 0, own: S.plot.own, wall: S.plot.wall, roof: S.plot.roof, st: S.plot.st, gw: S.plot.gr, ho: S.plot.ho, mh: S.plot.mh, vz: vzShown(), vp: S.vz.p});
 const stP = e => { const nb = e[0] === 'hof' ? null : stNb(e[0].slice(3)); return nb ? {own: Object.fromEntries(nb.own.map(k => [k, 1])), wall: nb.wall, roof: nb.roof, vz: nb.vz, vp: nb.vp} : stMein(); };
 // --- Feuerwerk: Was über einem Grundstück läuft oder wartet, steigt auch hier darüber auf. Die Minute ist dieselbe wie im Bild von vorn
 const stFwL = () => stBoard().p.filter(e => stIt(e[0]).hof && (e[0] === 'hof' ? fwMe() : fwNb(stNb(e[0].slice(3)) || {}))).map(e => ({e, id: e[0] === 'hof' ? 'me' : e[0].slice(3)}));

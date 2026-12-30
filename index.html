@@ -3170,7 +3170,7 @@ html.gsfs .toast{left:16px;top:50%;bottom:auto;max-width:min(600px,calc(100vh - 
 .lead .link{font-size:inherit}
 @media(prefers-reduced-motion:reduce){.stl.pop input,.stmsg,.wrs.s2 b,.jtbar.j .jtic,.fwbar,.scene.fwin{animation:none}.mic,.mic.in,.mic.out{transition:none;transform:scale(.8)}.brkr .fg{transition:none}}
 /* v35: Haus von innen, seit v37 von schräg oben. --x und --y sind Bildkoordinaten, das Bild ist 640 mal 536 groß */
-.inw{isolation:isolate;--u:min(100cqw/640,100cqh/var(--ih,580))}
+.inw{isolation:isolate;--u:min(100cqw/var(--iw,640),100cqh/var(--ih,580))}
 .inn .gsroom{position:absolute;inset:0;width:auto;height:auto;min-width:0;aspect-ratio:auto}
 .inn .gspan{overflow:hidden}
 .in-ob .ip{pointer-events:auto}
@@ -3395,6 +3395,13 @@ html.gsfs .toast{left:16px;top:50%;bottom:auto;max-width:min(600px,calc(100vh - 
 .gscard.inn.fs .gsbuy .intl{background:#fff;border-color:var(--line);color:var(--ink)}
 .gscard.inn.fs .gsbuy .intl svg{color:var(--mute)}
 @media(prefers-reduced-motion:reduce){.ip.gh,.in-new,.in-new.f,.in-fi,.in-fl,.in-tw,.in-fly,.in-sn,.gsw[class*=inn-]{animation:none}}
+/* Plus an den Außenwänden: Raum vergrößern */
+.inplus{position:absolute;z-index:3;left:calc(50cqw + (var(--x) - 400)*var(--u));top:calc(100cqh - (460 - var(--y))*var(--u));width:44px;height:44px;transform:translate(-50%,-50%);padding:0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.inplus::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#1f9d55;border:2px solid #fff;box-shadow:0 2px 6px rgba(20,26,46,.35);transition:transform .15s}
+.inplus:hover::before,.inplus.on::before{transform:scale(1.12)}.inplus.on::before{background:var(--ink)}
+.inplus svg{position:relative;width:18px;height:18px;stroke-width:3;transition:transform .15s}.inplus.on svg{transform:rotate(45deg)}
+.inplus:focus-visible{outline:3px solid #141a2e;outline-offset:0;box-shadow:0 0 0 2px #fff}
+.grv{animation:grv 1.4s ease-in-out infinite alternate}@keyframes grv{from{opacity:.65}to{opacity:1}}@media (prefers-reduced-motion:reduce){.grv{animation:none}}
 /* v36: zwei feste Plätze für Instagram und YouTube */
 .smday{display:grid;gap:4px;margin:0 0 12px}
 .smday select{width:100%}
@@ -5981,7 +5988,7 @@ function normCoins(o) {
   Object.keys(o.plot.own).forEach(k => { if (!ITEM[k] && !/^(wall|roof)-/.test(k) && !hsKey(k)) delete o.plot.own[k]; });
   if (!PAINT.wall.some(c => c[0] === o.plot.wall)) o.plot.wall = PAINT.wall[0][0];
   if (!PAINT.roof.some(c => c[0] === o.plot.roof)) o.plot.roof = PAINT.roof[0][0];
-  hsNorm(o.plot);
+  hsNorm(o.plot); grNorm(o.plot);
   return o;
 }
 function coinLog(n, w, nt) { const e = {d: today(), t: hm(nowMin()), n, w: String(w || '')}; if (nt) e.c = 'n'; S.coinLog.unshift(e); if (S.coinLog.length > 40) S.coinLog.length = 40; if (n < 0) { ui.fso = false; kgKauf(); } }
@@ -6237,7 +6244,7 @@ function gsFrame(q) {
 const GDOOR = '#2f6b45';
 // Das Haus ist so groß wie sein Grundriss innen (.45 je cm): vorn 233 bis 645 mit zwei Zimmern, der Giebel 138 bis 233 mit zwei Zimmern hintereinander.
 // HFX linke Kante der Fenster vorn, HGX Mitte der Fenster an der Seite. gSeiW legt eine flache Zeichnung in die Seitenwand, 0|0 ist die Traufe
-const HFX = [253, 507], HGX = [204, 161], gSeiW = (x, s) => '<g transform="matrix(1 .1474 0 1 ' + x + ' ' + gn(212 - (233 - x) * 0.1474) + ')">' + s + '</g>';
+const HFX = [253, 507], HGX = [204, 161], GSEI = [233, 0.1474], gSeiW = (x, s) => '<g transform="matrix(1 .1474 0 1 ' + gn(x) + ' ' + gn(212 - (GSEI[0] - x) * GSEI[1]) + ')">' + s + '</g>';
 const GEIS = [231, 242, 250, 274, 282, 313, 324, 351, 362, 392, 421, 429, 437, 463, 476, 487, 513, 520, 548, 559, 586, 598, 607, 634];
 const gShadow = (x, y, rx, ry, o) => gE(x, y, rx, ry, 'url(#hg-sh)', gO(o == null ? 1 : o));
 // Rundes Fenster im Giebel (v41g): flach um 0|0 gezeichnet, erst rGieb legt es in die Wand.
@@ -8067,7 +8074,7 @@ function hsLad(q, h) {
 }
 // Fenster der Vorderwand (vorn) und der Seite. Beim Sprossenfenster bleibt das bisherige Bild
 const hsVorn = q => HFX.map(x => hsAb(hsLad(q, HSW[q.fe].h) + hsFen(q) + hsBank(q), x) + (q.win && !q.o('boxes') && !HSW[q.fe].git ? gSnow(x - 5, x + 51, 290, 4.4, x) : '')).join('');
-const hsSeit = (q, inn) => HGX.map(x => '<g transform="matrix(' + (['pano', 'papier'].includes(q.fe) ? '.54 .0796' : '.66 .0973') + ' 0 .94 ' + x + ' ' + gn(267.2 - (233 - x) * 0.1474) + ') translate(-23 -264)">' + inn + '</g>').join('');
+const hsSeit = (q, inn) => HGX.map(x => '<g transform="matrix(' + (['pano', 'papier'].includes(q.fe) ? '.54 .0796' : '.66 .0973') + ' 0 .94 ' + gn(x) + ' ' + gn(267.2 - (GSEI[0] - x) * GSEI[1]) + ') translate(-23 -264)">' + inn + '</g>').join('');
 const hsOb = (q, s) => (q.o('roof') && q.rf === 'flach' ? '<g transform="translate(0 -80)">' + s + '</g>' : '');
 // Licht in den Scheiben
 function hsLicht(q) {
@@ -8097,7 +8104,7 @@ function hsTLicht(q) {
 // Teile, die auf dem Dach sitzen, folgen seiner Form
 function hsSolar(q) {
   if (q.rf !== 'flach') return soBild(q);
-  let s = ''; for (let i = 0; i < 10; i++) { const x = 188 + i * 42; if ((q.o('chim') && x > 308 && x < 398) || (q.o('tower') && x > 350)) continue; s += gP('M' + (x + 3) + ' 121L' + (x + 30) + ' 121L' + (x + 26) + ' 118.500L' + (x - 2) + ' 118.500Z', '#000', gO(0.16)) + gL('M' + (x + 4) + ' 120L' + (x + 1) + ' 104M' + (x + 36) + ' 120L' + (x + 33) + ' 104', '#8b96a2', 1.4) + gP('M' + x + ' 119L' + (x - 7) + ' 99.500H' + (x + 31) + 'L' + (x + 38) + ' 119Z', 'url(#hg-pv)', ' stroke="#c7d6e6" stroke-width="1.2"') + gL('M' + gn(x - 3.5) + ' 109.2H' + gn(x + 34.5) + 'M' + (x + 12.7) + ' 119L' + (x + 5.7) + ' 99.5M' + (x + 25.3) + ' 119L' + (x + 18.3) + ' 99.5', '#5f86d8', 0.7, gO(0.8)) + gP('M' + (x + 22) + ' 119L' + (x + 14) + ' 99.5h7L' + (x + 29) + ' 119Z', '#fff', gO(0.13)) + (q.win ? gP(gCap(x - 7, x + 31, 100, 3.4, i + 5), '#fff') : ''); }
+  let s = ''; for (let i = 0, n = Math.floor((420 + (q.ga || 0) + (q.gb || 0)) / 42); i < n; i++) { const x = 188 - (q.ga || 0) + i * 42; if ((q.o('chim') && x > 308 && x < 398) || (q.o('tower') && x > 350)) continue; s += gP('M' + (x + 3) + ' 121L' + (x + 30) + ' 121L' + (x + 26) + ' 118.500L' + (x - 2) + ' 118.500Z', '#000', gO(0.16)) + gL('M' + (x + 4) + ' 120L' + (x + 1) + ' 104M' + (x + 36) + ' 120L' + (x + 33) + ' 104', '#8b96a2', 1.4) + gP('M' + x + ' 119L' + (x - 7) + ' 99.500H' + (x + 31) + 'L' + (x + 38) + ' 119Z', 'url(#hg-pv)', ' stroke="#c7d6e6" stroke-width="1.2"') + gL('M' + gn(x - 3.5) + ' 109.2H' + gn(x + 34.5) + 'M' + (x + 12.7) + ' 119L' + (x + 5.7) + ' 99.5M' + (x + 25.3) + ' 119L' + (x + 18.3) + ' 99.5', '#5f86d8', 0.7, gO(0.8)) + gP('M' + (x + 22) + ' 119L' + (x + 14) + ' 99.5h7L' + (x + 29) + ' 119Z', '#fff', gO(0.13)) + (q.win ? gP(gCap(x - 7, x + 31, 100, 3.4, i + 5), '#fff') : ''); }
   return s;
 }
 const hsKamin = (q, alt) => (q.rf !== 'flach' ? alt : alt.replace('M462 74V141L453 129V70Z', 'M462 74V123L453 118V70Z').replace('width="25" height="67"', 'width="25" height="49"').replace(/M460 141H490L494 147H464Z/, 'M460 123H490L493 125H463Z').replace(/M462 (\d+(?:\.\d+)?)h25/g, (a, y) => (+y < 122 ? a : '')).replace(/M4\d\d(?:\.\d+)? (\d+(?:\.\d+)?)v7\.4/g, (a, y) => (+y < 115 ? a : '')).replace(/M458 143Q462 136 474 138T492 143Z/, 'M458 124Q462 118 474 120T492 124Z'));
@@ -8144,7 +8151,7 @@ function gsDefs(q) {
     lg('water', [[0, '#2f7fae'], [0.5, '#4fa9d6'], [1, '#86cdec']]) + lg('ice', [[0, '#a9cbe0'], [0.5, '#cfe4f0'], [1, '#eaf5fb']]) +
     hsDefs(q) + heDefs(q) + (q.rt !== 'biber' ? hsDeck(q, 'hg-tile', 'translate(171.5 112) skewX(23.35)') : '<pattern id="hg-tile" width="14" height="22" patternUnits="userSpaceOnUse" patternTransform="translate(171.5 112) skewX(23.35)"><path d="M0 0v5a7 5.4 0 0 0 14 0v-5M-7 11v5a7 5.4 0 0 0 14 0v-5M7 11v5a7 5.4 0 0 0 14 0v-5" fill="none" stroke="' + sh(q.roof, 0.7) + '" stroke-width="1.1" opacity=".62"/><path d="M1.6 5a5.6 4 0 0 0 10.8 0M8.6 16a5.6 4 0 0 0 10.8 0M-5.4 16a5.6 4 0 0 0 10.8 0" fill="none" stroke="' + mix(q.roof, '#ffffff', 0.4) + '" stroke-width=".7" opacity=".4"/></pattern>');
   const raw = rg('sh', [[0, '#14222f', W ? 0.26 : 0.34], [0.55, '#14222f', W ? 0.17 : 0.22], [1, '#14222f', 0]]) + rg('sun', [[0, '#fff6c8', 0.75], [1, '#fff6c8', 0]]) + rg('glow', [[0, '#ffe08c', 0.95], [0.4, '#ffd774', 0.45], [1, '#ffcf66', 0]]) + rg('aqua', [[0, '#67e8f9', 0.5], [1, '#67e8f9', 0]]) + rg('fly', [[0, '#e6ffab', 0.75], [0.3, '#d9f99d', 0.4], [1, '#d9f99d', 0]]) + rg('mfl', [[0, '#e0f2fe', 0.6], [1, '#e0f2fe', 0]]) + LBC.map((c, i) => rg('b' + i, [[0, c, 0.85], [0.4, c, 0.4], [1, c, 0]])).join('') + lg('warm', [[0, '#ffc861'], [0.6, '#ffe08a'], [1, '#ffeeb4']]);
-  return '<defs>' + gsTint(tinted + hdDefs, q.k) + raw + '</defs>';
+  return '<defs>' + gsTint(tinted + hdDefs, q.k) + raw + grDefs(q, tinted) + '</defs>';
 }
 // Mitte jedes Teils: dort steht das Plus oder das Warnzeichen
 const GPIN = {wurf: [734, 306], heck: [40, 390], dog2: [640, 388], fund: [186, 324], walls: [466, 268], roof: [440, 168], door: [410, 298], win: [276, 256], chim: [378, 100], solar: [240, 166], grass: [300, 430], path: [406, 398], hedge: [700, 306], tree: [82, 224], veg: [672, 384], pond: [174, 394], fence: [64, 420], flowers: [530, 372], boxes: [276, 296], bench: [314, 372], lamp: [462, 338], bird: [151, 268], fly: [640, 352], moonfl: [332, 326], cat: [214, 330], lights: [410, 234], owl: [114, 250], scope: [628, 300], fount: [60, 372], aurora: [552, 64], gnome: [259, 326], arch: [400, 338], ducks: [186, 384], dog: [704, 386], dormer: [336, 184], rainbow: [516, 60], treeh: [72, 234], mill: [772, 244], balloon: [652, 56], tower: [543, 150], castle: [716, 204], dragon: [748, 86]};
@@ -8159,7 +8166,7 @@ const GANI = {wurf: 'grow', heck: 'grow', dog2: 'pop', fund: 'grow', walls: 'gro
 // Kontext für eine Zeichnung: P Grundstück, k Tageszeit, se Jahreszeit, gh Vorschau, nw gerade gebaut
 function gsCtx(P, k, se, o) {
   const own = id => !!(P.own && P.own[id]), gh = (o && o.gh) || [], q = {P, k, se, c: GSEA[se], win: se === 'winter', lit: k === 'night' || k === 'dusk', own, gh, nw: (o && o.nw) || '', who: o && o.who, o: id => own(id) || gh.includes(id)};
-  q.wall = PAINT.wall.find(c => c[0] === P.wall)[2]; q.roof = PAINT.roof.find(c => c[0] === P.roof)[2]; hsCtx(q, P);
+  q.wall = PAINT.wall.find(c => c[0] === P.wall)[2]; q.roof = PAINT.roof.find(c => c[0] === P.roof)[2]; hsCtx(q, P); grCtx(q, P);
   return q;
 }
 // Tiere, Lichterkette und Glühwürmchen bewegen sich: im großen Bild liegen sie in einer eigenen, leichten Ebene
@@ -8277,7 +8284,7 @@ function hdGruen(q) {
     if (se === 'summer' || se === 'spring') s += b.map((p, i) => gP(gBlob(p[0], p[1], 3.1, 2.9, 6, i + 2), ['#f08aa6', '#fbd3dd', '#e85f84'][i % 3]) + gC(p[0], p[1], 1, '#c93f68')).join(''); else if (!W) s += b.map(p => gC(p[0], p[1], 1.5, '#8f2a2e')).join(''); else s += gP(gCap(463, 487, 254, 2.6, 4) + gCap(463, 487, 287, 2.4, 7), '#fff');
   }
   if (!['lebkuchen', 'efeu'].includes(q.wm)) { // Ranken an der Ecke, oben am Turm weiter
-    let a = '', b = ''; for (let i = 0; i < 24; i++) { const t = i / 23, y = 324 - t * 82, w = 11 - t * 6 + Math.sin(i * 1.7) * 2.6, x = 646 - w; a += gLeaves(x, y, w, 4, W ? 2 : 8, 140 + i, 3.7); if (!W) b += gLeaves(x - 1, y - 1, w * 0.8, 3, 4, 180 + i, 3); } s += gL('M640 326C634 304 644 288 638 268C636 258 642 250 641 242', '#6b4f36', 1.6) + gP(a, G[0]) + (b ? gP(b, G[1]) : '');
+    let a = '', b = ''; for (let i = 0; i < 24; i++) { const t = i / 23, y = 324 - t * 82, w = 11 - t * 6 + Math.sin(i * 1.7) * 2.6, x = 646 - w; a += gLeaves(x, y, w, 4, W ? 2 : 8, 140 + i, 3.7); if (!W) b += gLeaves(x - 1, y - 1, w * 0.8, 3, 4, 180 + i, 3); } s += grVer(q.gb, gL('M640 326C634 304 644 288 638 268C636 258 642 250 641 242', '#6b4f36', 1.6) + gP(a, G[0]) + (b ? gP(b, G[1]) : ''));
   }
   if (q.o('grass')) { // Büsche am Sockel
     const B = [[330, 7], [343, 5], [500, 8], [514, 6], [548, 9], [563, 6.500], [578, 5]], c = q.c.hedge; s += B.map(([x, z], i) => gE(x, 341.4, z * 1.2, 2, '#14222f', gO(0.2)) + gP(gBlob(x, 341 - z * 0.7, z, z * 0.86, 9, i + 3), mix(c[0], c.h3 || c[1], 0.1)) + gP(gBlob(x - z * 0.2, 341 - z * 0.95, z * 0.68, z * 0.5, 8, i + 9), mix(c[0], '#ffffff', 0.18)) + (W ? gP(gCap(x - z * 0.8, x + z * 0.8, 341 - z * 1.25, 3, i + 2), '#fff') : se === 'spring' || se === 'summer' ? [0, 1, 2, 3].map(j => gC(x - z * 0.55 + j * z * 0.36, 341 - z * (0.7 + ((j * 7 + i) % 3) * 0.28), 1.1, ['#c7a3ea', '#fff', '#f7c6d5'][i % 3])).join('') : '')).join('');
@@ -8327,7 +8334,7 @@ function bsStuhl(q) {
 function bsPlatz(q) {
   if (!bsBau(q)) return ''; const W = q.win, wa = q.o('walls'), dach = q.o('roof'); let s = '';
   if (wa && !dach) { // Gerüst rechts am Haus
-    const st = '#9aa5b1', X = [566, 604, 642]; s += X.map(x => gL('M' + x + ' 342V214', st, 3) + gL('M' + (x - 0.8) + ' 342V214', '#dfe5eb', 0.9)).join('') + gL('M566 338L604 296M604 338L642 296M566 290L604 250M604 290L642 250', st, 1.6) + [292, 246].map(y => gL('M562 ' + (y - 16) + 'H646', st, 1.8) + gR(560, y, 88, 4.2, bsH[0]) + gR(560, y + 3, 88, 1.6, shade(bsH[0], 0.68)) + (W ? gSnow(561, 647, y, 3, y) : '')).join('') + X.map(x => gR(x - 4, 341, 8, 2.4, '#6b7683')).join('');
+    const st = '#9aa5b1', X = [566, 604, 642]; s += '<g transform="translate(' + (q.gb || 0) + ' 0)">' + X.map(x => gL('M' + x + ' 342V214', st, 3) + gL('M' + (x - 0.8) + ' 342V214', '#dfe5eb', 0.9)).join('') + gL('M566 338L604 296M604 338L642 296M566 290L604 250M604 290L642 250', st, 1.6) + [292, 246].map(y => gL('M562 ' + (y - 16) + 'H646', st, 1.8) + gR(560, y, 88, 4.2, bsH[0]) + gR(560, y + 3, 88, 1.6, shade(bsH[0], 0.68)) + (W ? gSnow(561, 647, y, 3, y) : '')).join('') + X.map(x => gR(x - 4, 341, 8, 2.4, '#6b7683')).join('') + '</g>';
   }
   if (wa) s += gE(340, 345, 16, 2.4, '#14222f', gO(0.18)) + gL(dach ? 'M330 344L335 236M345 344L350 236' : 'M330 344L336 204M345 344L351 204', '#a9743d', 3) + gL([...Array(dach ? 9 : 12)].map((_, i) => { const y = 334 - i * 11.4, a = (344 - y) * (dach ? 0.0463 : 0.0429); return 'M' + gn(330 + a) + ' ' + gn(y) + 'h15'; }).join(''), '#c79457', 2.2);
   // Palette mit Ziegeln, solange das Dach fehlt mit Mauersteinen
@@ -8342,7 +8349,7 @@ function bsPlatz(q) {
   return '<g class="bs-pl">' + s + '</g>';
 }
 // --- Dachfenster: Solange keine Gaube und kein Turm da ist, gliedern sie das lange Dach. Links gehören sie zum Dachzimmer, rechts zum Boden über dem Schlafzimmer
-const bsLuk = q => (!q.o('roof') || ['flach', 'pagode'].includes(q.rf) ? [] : [].concat(q.o('dormer') ? [] : [310, 362], q.o('tower') ? [] : [518, 570]));
+const bsLuk = q => (!q.o('roof') || ['flach', 'pagode'].includes(q.rf) ? [] : [].concat(q.o('dormer') ? [] : [310 - (q.ga || 0), 362 - (q.ga || 0)], q.o('tower') ? [] : [518 + (q.gb || 0) / 3, 570 + (q.gb || 0) / 1.5]));
 function bsLuken(q, licht) {
   const M = q.rf === 'mansard', y0 = M ? 170 : 180, y1 = M ? 204 : 206, k = M ? 0.224 : q.rf === 'tonne' ? 0.1 : 0.4318, n = q.k === 'night';
   return bsLuk(q).map((c, i) => {
@@ -8355,7 +8362,7 @@ function bsLuken(q, licht) {
 const SOF = {mansard: [112, 46, 33.2, 183, 602, [[0.12, 0.86]]], tonne: [116, 42, 9, 186, 600, [[0.08, 0.86]]], pagode: [116, 48, 2, 232, 566, [[0.12, 0.8]]], treppe: [112, 110, 47.5, 196, 602], schopf: [112, 110, 47.5, 228, 556], walm: [112, 110, 47.5, 228, 556], sattel: [112, 110, 47.5, 183, 602]};
 const SOW = 21.4;
 function soFeld(q) {
-  const F = SOF[q.rf] || SOF.sattel, [y0, H, k, a, b] = F, Z = F[5] || [[0.08, 0.3], [0.325, 0.545]], T = []; if (q.o('chim')) T.push([350, 390, 0, 149]); if (q.o('dormer')) T.push([296, 376, 146, 230]); if (q.o('tower')) T.push([392, 900, 0, 300]);
+  const F = SOF[q.rf] || SOF.sattel, [y0, H, k] = F, a = F[3] - (q.ga || 0), b = F[4] + (q.gb || 0), Z = F[5] || [[0.08, 0.3], [0.325, 0.545]], T = []; if (q.o('chim')) T.push([350, 390, 0, 149]); if (q.o('dormer')) T.push([296 - (q.ga || 0), 376 - (q.ga || 0), 146, 230]); if (q.o('tower')) T.push([392, 900, 0, 300]);
   const L = []; Z.forEach(([v0, v1]) => {
     const n = Math.floor((b - a) / SOW), u0 = a + ((b - a) - n * SOW) / 2, ya = y0 + v0 * H, yb = y0 + v1 * H; let von = -1;
     for (let i = 0; i <= n; i++) { const x = u0 + i * SOW, frei = i < n && T.every(t => yb < t[2] || ya > t[3] || x + SOW + k * v1 < t[0] || x + k * v0 > t[1]); if (frei && von < 0) von = i; if (!frei && von >= 0) { if (i - von > 1) L.push([u0 + von * SOW, i - von, v0, v1]); von = -1; } }
@@ -8372,8 +8379,59 @@ function soBild(q) {
 }
 {
   const V = {walls: GPART.walls, roof: GPART.roof, fund: GPART.fund, lroof: GLIT.roof};
-  GPART.walls = q => (q.o('roof') ? '' : bsStuhl(q)) + V.walls(q) + bsRoh(q); GPART.roof = q => V.roof(q) + bsLuken(q);
+  GPART.fund = q => grTeil(q, V.fund(q)); GPART.walls = q => grTeil(q, (q.o('roof') ? '' : bsStuhl(q)) + V.walls(q)) + bsRoh(q); GPART.roof = q => grTeil(q, V.roof(q)) + bsLuken(q);
   GLIT.roof = q => (V.lroof ? V.lroof(q) : '') + bsLuken(q, true);
+}
+// --- Das Haus wächst mit den Zimmern (rooms-grow.js), im selben Maßstab wie sonst: 18 Einheiten je Schritt vorn, 3.2 in die Tiefe am Giebel.
+// Statt alles neu zu zeichnen, rücken das linke und das rechte Ende von Sockel, Wand und Dach nach außen, dazwischen reicht die Mitte weiter.
+// q.ga nach links, q.gb nach rechts, q.gd Tiefe insgesamt, q.gv Anteil der vorderen Zimmer. Tür, Klappe, rechtes Fenster und Schornstein bleiben stehen
+const GSL = 345, GSR = 500, grHat = q => !!(q.ga || q.gb || q.gd), grSk = q => 1 + (q.gd || 0) / 95;
+function grCtx(q, P) { const g = (!P.eig && P.gr) || {}, z = d => Math.max(0, Math.min(3, Math.floor(+g[d] || 0))); q.ga = 18 * z('l'); q.gb = 18 * z('r'); q.gv = 3.2 * z('v'); q.gd = q.gv + 3.2 * z('h'); }
+// Fenster an ihren neuen Plätzen, solange f zeichnet
+function grOrte(q, f) {
+  if (!grHat(q)) return f(); const h = HFX[0], g = HGX.slice(), r = RUGI[0], s = GSEI.slice();
+  HFX[0] = h - q.ga; HGX[0] -= q.ga; HGX[1] -= q.ga + q.gv; RUGI[0] = 233 - q.ga - (233 - r) * grSk(q); GSEI[0] = 233 - q.ga; GSEI[1] = 0.1474 / grSk(q);
+  try { return f(); } finally { HFX[0] = h; HGX[0] = g[0]; HGX[1] = g[1]; RUGI[0] = r; GSEI[0] = s[0]; GSEI[1] = s[1]; }
+}
+// Muster und Verläufe laufen über die Nähte durch: je Stück eine eigene Fassung, die den Versatz ausgleicht. l links, m Mitte, r rechts
+const GRMU = ['wm', 'tile'];
+function grDefs(q, defs) {
+  if (!grHat(q)) return ''; const W = 412 + q.ga + q.gb, V = {l: q.ga, m: 0, r: -q.gb}; let s = '';
+  Object.keys(V).forEach(k => {
+    GRMU.forEach(id => { const m = new RegExp('<pattern id="hg-' + id + '"[^>]*?patternTransform="([^"]*)"').exec(defs); if (m) s += '<pattern id="hg-' + id + '-' + k + '" href="#hg-' + id + '" patternTransform="translate(' + V[k] + ' 0) ' + m[1] + '"/>'; });
+    const v = (id, t) => { s += '<linearGradient id="hg-' + id + '-' + k + '" href="#hg-' + id + '" gradientUnits="userSpaceOnUse" gradientTransform="translate(' + V[k] + ' 0) ' + t + '"/>'; };
+    v('wallF', 'translate(' + (233 - q.ga) + ' 0) scale(' + gn4(W / 412) + ' 1) translate(-233 0)'); v('dli', 'translate(' + (233 - q.ga) + ' 212) scale(' + W + ' 92)'); v('dso', 'translate(' + (171.5 - q.ga) + ' 112) scale(' + (W + 78) + ' 110)');
+  });
+  const c = (k, x, w) => '<clipPath id="hg-gs' + k + '"><path d="M' + gn(x) + '-200h' + gn(w) + 'V700h-' + gn(w) + 'z"/></clipPath>';
+  return s + c('g', -900, 1133.4) + c('l', 232.8, GSL - 232.8) + c('m', GSL - q.ga - 0.5, GSR + q.gb - GSL + q.ga + 1) + c('r', GSR, 1400);
+}
+const gn4 = v => String(Math.round(v * 1e4) / 1e4);
+// Ein Teil, das über die ganze Breite geht
+function grTeil(q, s) {
+  if (!s || !grHat(q)) return s; const f = k => s.replace(/url\(#hg-(wm|tile|wallF|dli|dso)\)/g, 'url(#hg-$1-' + k + ')'), g = (c, t, x) => '<g' + (t ? ' transform="' + t + '"' : '') + ' clip-path="url(#hg-gs' + c + ')">' + x + '</g>', L = f('l');
+  return g('m', '', f('m')) + g('g', 'translate(' + gn(233 - q.ga) + ' 0) scale(' + gn4(grSk(q)) + ' 1) translate(-233 0)', L) + g('l', 'translate(' + -q.ga + ' 0)', L) + g('r', 'translate(' + q.gb + ' 0)', f('r'));
+}
+const grVer = (x, s) => (x && s ? '<g transform="translate(' + gn(x) + ' 0)">' + s + '</g>' : s);
+// Teile daneben machen Platz
+const grNeben = {tree: q => -(q.ga + q.gd) * 0.7, scope: q => q.gb, dormer: q => -q.ga}; ['treeh', 'owl', 'bird'].forEach(id => { grNeben[id] = grNeben.tree; });
+// Der Turm ist so breit wie das Turmzimmer. Nach oben wächst er nicht, sonst stößt die Fahne an den Bildrand
+const grTurm = (q, s) => { if (!q.gb || !s) return s; const k = (204 + q.gb) / 204; return '<g transform="translate(441 220) scale(' + gn4(k) + ' 1) translate(-441 -220)">' + s + '</g>'; };
+const grKette = (q, s) => (s && (q.ga || q.gb) ? '<g transform="translate(' + gn(220 - q.ga) + ' 0) scale(' + gn4((442 + q.ga + q.gb) / 442) + ' 1) translate(-220 0)">' + s + '</g>' : s);
+{
+  const um = (O, id, f) => { const a = O[id]; if (a) O[id] = q => f(q, a); };
+  [GPART, GLIT].forEach(O => {
+    ['walls', 'win', 'boxes'].forEach(id => um(O, id, (q, a) => grOrte(q, () => a(q))));
+    Object.keys(grNeben).forEach(id => um(O, id, (q, a) => grVer(grNeben[id](q), a(q)))); um(O, 'lights', (q, a) => grKette(q, a(q)));
+    const t = O.tower; if (t) O.tower = (q, ...r) => (r.length ? t(q, ...r) : grTurm(q, t(q)));
+  });
+}
+// Rahmen und Pluszeichen der Teile wandern mit, gerechnet immer von den ursprünglichen Plätzen aus
+const grBoxA = {}, grPinA = {}; let grBoxK = '';
+function grBoxen() {
+  const k = grKey(); if (k === grBoxK) return; grBoxK = k; const q = {}; grCtx(q, S.plot); const L = q.ga + q.gd, R = q.gb, n = grNeben.tree(q);
+  const set = (id, l, r) => { if (!grBoxA[id]) grBoxA[id] = GBOX[id].slice(); const b = grBoxA[id]; GBOX[id] = [b[0] + l, b[1], b[2] + r, b[3]]; }, pin = (id, x) => { if (!GPIN[id]) return; if (!grPinA[id]) grPinA[id] = GPIN[id].slice(); GPIN[id] = [grPinA[id][0] + x, grPinA[id][1]]; };
+  ['fund', 'walls', 'roof'].forEach(id => set(id, -L, R)); set('win', -q.ga, 0); set('boxes', -q.ga, 0); set('lights', -q.ga, R); set('tower', 0, R); set('dormer', -q.ga, -q.ga); set('scope', R, R); ['tree', 'treeh', 'owl', 'bird'].forEach(id => { set(id, n, n); pin(id, n); });
+  pin('win', -q.ga); pin('boxes', -q.ga); pin('dormer', -q.ga); pin('fund', -L); pin('scope', R); pin('tower', R / 2);
 }
 // Wildschwein (2026-12-22): Es kommt, wenn man über dem Social-Media-Plan lag oder den Eintrag vergessen hat, bricht durch den Zaun
 // und wühlt ein Loch in den Rasen. Es bleibt, bis alle Löcher zugeschüttet sind. Was gebaut ist, bleibt heil.
@@ -8926,7 +8984,7 @@ function gsFx(q, t) {
   const at = (x, y) => '--x:' + x + ';--y:' + y, dl = (d, i, n) => 'animation-delay:-' + ((t + d * i / n) % d).toFixed(2) + 's;animation-duration:' + d + 's', own = q.own, W = q.win, day = q.k === 'day' || q.k === 'eve'; let s = '';
   if (own('chim')) { const n = W ? 6 : 4, d = W ? 8 : 9; for (let i = 0; i < n; i++) s += '<i class="gs-sm" style="' + at(i % 2 ? 374 : 364, 60) + ';' + dl(d, i, n) + '"></i>'; }
   if (own('pond') && !W) [[136, 389, 26], [196, 387, 20], [158, 404, 30], [224, 396, 16], [178, 396, 18]].forEach((p, i) => { s += '<i class="gs-gl" style="' + at(p[0], p[1]) + ';--w:' + p[2] + ';' + dl(4.6 + i * 0.7, i, 5) + '"></i>'; });
-  if (day && own('win') && own('roof') && hsGie(q)) s += '<i class="gs-st" style="' + at(RUGI[0] - 3, RUGI[1] - 4) + ';' + dl(9, 1, 2) + '"></i>';
+  if (day && own('win') && own('roof') && hsGie(q)) s += '<i class="gs-st" style="' + at(grOrte(q, () => RUGI[0]) - 3, RUGI[1] - 4) + ';' + dl(9, 1, 2) + '"></i>';
   if (own('pond') && W) [[138, 390], [186, 386], [214, 396], [160, 402]].forEach((p, i) => { s += '<i class="gs-st" style="' + at(p[0], p[1]) + ';' + dl(5 + i, i, 4) + '"></i>'; });
   if (own('fount') && !W) [[-17, 0], [-9, 1], [9, 2], [17, 3]].forEach(p => { s += '<i class="gs-dr' + (q.lit ? ' lit' : '') + '" style="' + at(60 + p[0], 366) + ';' + dl(1.5, p[1], 4) + '"></i>'; });
   if (q.se === 'autumn') { const src = own('tree') ? [[50, 236], [92, 262], [122, 226], [70, 250], [30, 230], [106, 250]] : [[60, 120], [520, 90], [700, 140]]; src.forEach((p, i) => { s += '<i class="gs-lf" style="' + at(p[0], p[1]) + ';--c:' + ['#d9652a', '#eea23a', '#c8472a', '#f2be4a'][i % 4] + ';--h:' + (own('tree') ? 344 + i * 5 - p[1] : 300) + ';' + dl(7 + i % 3, i, src.length) + '"></i>'; }); }
@@ -8939,6 +8997,7 @@ function gsFx(q, t) {
 }
 const gsSea = () => (SEAS.includes(ui.sea) ? ui.sea : seasonOf(today()));
 function gsStage() {
+  grBoxen();
   const sel = gsSel(), gh = gsGhost(sel); let P = Object.assign({}, S.plot, {vz: vzShown(), vp: S.vz.p});
   if (sel && sel.part) hsSetz(P, sel.part, sel.c[0]);
   if (voVornJa(sel)) P = voVorn(P);
@@ -8949,7 +9008,7 @@ function gsStage() {
   const keepSky=gsOld?.key===sceneKey&&gsOld.w.dataset.full===String(!!ui.fs)&&!!gsOld.w.querySelector('.gs-hv');
   const cl = [[0, 1.0, 150, 4, 0.08], [1, 0.8, 190, 20, 0.52], [2, 0.62, 230, 10, 0.3], [1, 0.55, 260, 34, 0.86], [0, 0.5, 300, 27, 0.68]].slice(0, q.lit ? 3 : 5).map(p => '<svg class="gs-cl" viewBox="0 0 190 56" style="--s:' + p[1] + ';top:' + p[3] + '%;opacity:' + (0.95 * c) + ';animation-duration:' + p[2] + 's;animation-delay:-' + ((t + p[2] * p[4]) % p[2]).toFixed(2) + 's">' + gsCloud(p[0], q) + '</svg>').join('');
   // Gleiches Bild wie eben (etwa beim Wechsel des Reiters): die fertigen Ebenen bleiben, gsAfter setzt sie wieder ein
-  const lk = JSON.stringify([q.k, q.se, P.wall, P.roof, P.st, Object.keys(P.own).sort(), P.ho, P.mh, gh, P.vz, P.vp, !!ui.arr, !!ui.fs, !!fw, stUmK(), P.eig || 0]), same = !!gsOld && gsOld.lk === lk && !ui.gnew && !vpFall && !q.bin && !q.bout;
+  const lk = JSON.stringify([q.k, q.se, P.wall, P.roof, P.st, Object.keys(P.own).sort(), P.ho, P.mh, P.gr || 0, gh, P.vz, P.vp, !!ui.arr, !!ui.fs, !!fw, stUmK(), P.eig || 0]), same = !!gsOld && gsOld.lk === lk && !ui.gnew && !vpFall && !q.bin && !q.bout;
   const lay = (cls, f, ex) => (same ? '<i class="gs-keep" data-l="' + cls + '"></i>' : '<svg class="gs-l ' + cls + '" ' + gsVB + ' ' + (ex || 'aria-hidden="true"') + '>' + f() + '</svg>');
   gsLk = ui.gnew || vpFall || q.bin || q.bout ? '' : lk;
   if (tiS) tiRaus(q); const hu = huLay(q), mo = moLay(q);
@@ -9420,7 +9479,9 @@ function hvSw() {
 // Alles liegt nur auf dem Gerät (S.hm), Nachbarn sehen es nicht.
 // Maße in cm. Hinten in der Mitte ist die Ecke, X läuft an der rechten Wand nach vorn, Y an der linken, Z nach oben.
 const IA = 0.64, IB = 0.352, IC = 0.756, IQ = 2 * IB / IC; // Bildpunkte je cm: quer, in die Tiefe, nach oben. IQ: Blick von oben
-const INO = [374, 105], INL = 520, INT = 440, INZ = 220, INS = {w: 640, h: 536}; // Ecke im Bild, Länge der Wände, Höhe, sichtbarer Ausschnitt
+// INL und INT sind die Maße des Zimmers, um das es gerade geht. Mit dem Plus wachsen die Zimmer, siehe rooms-grow.js
+let INL = 520, INT = 440;
+const INO = [374, 105], INZ = 220, INS = {w: 640, h: 536}; // Ecke im Bild, Länge der Wände, Höhe, sichtbarer Ausschnitt
 const iX = (X, Y) => INO[0] + IA * (X - Y), iY = (X, Y, Z) => INO[1] + IB * (X + Y) - IC * (Z || 0), iP = (X, Y, Z) => gn(iX(X, Y)) + ' ' + gn(iY(X, Y, Z));
 const iPo = (...p) => 'M' + p.map(q => iP(q[0], q[1], q[2])).join('L') + 'Z'; // Fläche aus Punkten im Zimmer
 const iFl = (x, y) => { const d = (x - INO[0]) / IA, s = (y - INO[1]) / IB; return [(s + d) / 2, (s - d) / 2]; }; // Punkt am Boden zu einem Punkt im Bild
@@ -9445,14 +9506,14 @@ const INR = {}; INROOM.forEach(r => { INR[r.id] = r; });
 const DGST = 0.5, DGGA = [106, 330]; // Steigung der Schräge, Gaube
 let dgM = null;
 function dgForm() {
-  const o = id => { try { return owns(id); } catch (e) { return true; } }, g = o('dormer'), t = o('tower'), rf = (() => { try { return hsOf(S.plot).rf; } catch (e) { return ''; } })(), key = [g, t, rf, INL, INT].join(); if (dgM && dgM.key === key) return dgM;
+  const o = id => { try { return grO ? !!grO.plot.own[id] : owns(id); } catch (e) { return true; } }, g = o('dormer'), t = o('tower'), rf = (() => { try { return hsOf((grO || S).plot).rf; } catch (e) { return ''; } })(), [L, T] = inMas(INR.dach), key = [g, t, rf, L, T].join(); if (dgM && dgM.key === key) return dgM;
   const fl = rf === 'flach', kn = fl ? INZ : 92 + (g ? 32 : 0) + (t ? 24 : 0) + (rf === 'mansard' ? 34 : 0), hh = fl ? INZ + (g ? 0 : 0) : 222 + (g ? 14 : 0) + (t ? 14 : 0), xc = (hh - kn) / DGST, m = (DGGA[0] + DGGA[1]) / 2, gh = Math.max(kn + 10, 190), gg = Math.max(hh + 4, gh + 46);
-  const w0 = {k: 1, p: 218, z: 92, w: 112, h: 112, r: 56, ox: 90, oy: 64, zo: 0.56}, w1 = {k: 0, p: Math.min(INL - 90, 404), z: 112, w: 78, h: 78, ru: 1, r: 39, ox: 640, oy: 60, zo: 0.5}; // rund wie das Giebelfenster draußen
+  const w0 = {k: 1, p: 218, z: 92, w: 112, h: 112, r: 56, ox: 90, oy: 64, zo: 0.56}, w1 = {k: 0, p: 404, z: 112, w: 78, h: 78, ru: 1, r: 39, ox: 640, oy: 60, zo: 0.5}; // rund wie das Giebelfenster draußen
   const w = fl ? [g ? w0 : {k: 1, p: 218, z: 84, w: 112, h: 104, ox: 90, oy: 70, zo: 0.56}, {k: 0, p: 312, z: 84, w: 124, h: 104, ox: 640, oy: 60, zo: 0.56}] : g ? [w0, w1] : [w1];
-  return dgM = {key, g, t, fl, kn, hh, xc, ga: g ? DGGA : null, w, prof: [fl ? [[0, kn], [INL, kn]] : [[0, kn], [xc, hh], [INL, hh]], g ? [[0, kn], [DGGA[0], kn], [DGGA[0], gh], [m, gg], [DGGA[1], gh], [DGGA[1], kn], [INT, kn]] : [[0, kn], [INT, kn]]]};
+  return dgM = {key, g, t, fl, kn, hh, xc, ga: g ? DGGA : null, w, prof: [fl ? [[0, kn], [L, kn]] : [[0, kn], [xc, hh], [L, hh]], g ? [[0, kn], [DGGA[0], kn], [DGGA[0], gh], [m, gg], [DGGA[1], gh], [DGGA[1], kn], [T, kn]] : [[0, kn], [T, kn]]]};
 }
 // Oberkante der Wand k von der Ecke aus: Punkte [Abstand, Höhe]
-const inProf = (r, k) => (r.prof ? r.prof[k] : [[0, r.h || INZ], [k ? INT : INL, r.h || INZ]]), inHh = r => r.hh || r.h || INZ;
+const inProf = (r, k) => (r.prof ? r.prof[k] : [[0, r.h || INZ], [inMas(r)[k ? 1 : 0], r.h || INZ]]), inHh = r => r.hh || r.h || INZ;
 // Höhe der Wand k im Abstand p von der Ecke. Wo die Wand springt, zählt die niedrigere Seite
 function inHt(r, k, p) {
   const P = inProf(r, k), x = Math.max(0, Math.min(P[P.length - 1][0], p)); let h = 1 / 0;
@@ -9464,7 +9525,7 @@ function dgZu(r, h) {
 }
 const inWr = w => ({x: (w.k ? -w.p : w.p) - w.w / 2, y: -w.z - w.h, w: w.w, h: w.h, r: w.r, ru: w.ru}); // Fenster auf seiner Wandfläche
 // Türen: w Breite, p Abstand von der Ecke in der rechten (0) und linken Wand (1). Wohin sie führen, steht bei INTU
-const INDO = {w: 82, p: [INL - 58, INT - 58]}, inDh = r => (r.id === 'dach' ? 158 : 184);
+const INDO = {w: 82, get p() { return [INL - 58, INT - 58]; }}, inDh = r => (r.id === 'dach' ? 158 : 184);
 // Tapeten und Böden: Kennung, Name, Grundfarbe, Muster. Eine kostet einmal INP Taler (die Sterne Nachttaler), danach wechselt man kostenlos
 const INWALL = [
   ['creme', 'Cremeweiß', '#f4ecdc', ''], ['salbei', 'Salbei mit Täfelung', '#b7cbb2', 'panel'], ['himmel', 'Himmelblau mit Wolken', '#bfd9ea', 'wolke'], ['rose', 'Altrosa mit Punkten', '#e9c9c4', 'punkt'], ['senf', 'Sonnengelb', '#f3d995', 'panel'],
@@ -9602,7 +9663,7 @@ function inWand(r, k, W) {
   return s + gR(x0, -11, len, 11, k ? '#ece5d8' : '#faf6ee') + gR(x0, -11, len, 1.6, '#fff') + gR(x0, -17, len, 6, 'url(#hg-id)', gO(0.35)) + gR(x0, -1.6, len, 1.6, '#8d7a64', gO(0.6));
 }
 function inTor(r, k) {
-  const tu = inTu(r).find(t => t.k === k); if (!tu) return ''; const front = !tu.zu, w = INDO.w, h = inDh(r), c = front ? hsTf() : '#f2ecdf', x = (k ? -INDO.p[1] : INDO.p[0]) - w / 2, sg = k ? -1 : 1, [dx, dy] = iVor(k, -5), fr = front ? '#efe8da' : '#fbf8f1';
+  const tu = inTu(r).find(t => t.k === k); if (!tu) return ''; const front = !tu.zu, w = INDO.w, h = inDh(r), c = front ? hsTf() : '#f2ecdf', x = (k ? -tu.p : tu.p) - w / 2, sg = k ? -1 : 1, [dx, dy] = iVor(k, -5), fr = front ? '#efe8da' : '#fbf8f1';
   const pan = (a, b, p, e) => gR(x + dx + a, -h + dy + b, p, e, 'none', ' rx="2" stroke="' + shade(c, 0.76) + '" stroke-width="1.6"') + gR(x + dx + a + 3, -h + dy + b + 3, p - 6, e - 6, '#fff', gO(front ? 0.08 : 0.4));
   let s = gR(x - 9, -h - 9, w + 18, h + 9, fr, ' stroke="#cfc6b4" stroke-width="1"') + '<clipPath id="hg-id' + k + '"><path d="M' + x + ' ' + -h + 'h' + w + 'V0h' + -w + 'Z"/></clipPath><g clip-path="url(#hg-id' + k + ')">' + gR(x, -h, w, h, shade(fr, 0.8)) + gR(x + dx, -h + dy, w, h + 9, c) + gR(x + dx, -h + dy, w, h + 9, 'url(#hg-iv)', gO(0.5));
   s += front ? gE(x + dx + w / 2, -h + dy + 58, 23, 32, '#fdfaf2') + gE(x + dx + w / 2, -h + dy + 58, 18.5, 27, '#a9d3ea') + gL('M' + gn(x + dx + w / 2) + ' ' + gn(-h + dy + 31) + 'v54M' + gn(x + dx + w / 2 - 18) + ' ' + gn(-h + dy + 58) + 'h37', '#fdfaf2', 3) + pan(12, 106, w - 24, h - 116) : pan(11, 12, w - 22, h * 0.42) + pan(11, h * 0.42 + 24, w - 22, h * 0.58 - 38);
@@ -9721,12 +9782,12 @@ const INM = {}; INI.forEach(it => { INM[it.id] = it; });
 // läuft ein Flur mit der Treppe. Oben liegt das Dachzimmer über dem Wohnzimmer und das Turmzimmer über dem Schlafzimmer. Von überall aus liegt so jedes Zimmer
 // an derselben Stelle. Die anderen sind blass und reines Bild. Zu sehen sind ihre Außenwände, innen sind die Wände wie in einem Plan unten abgeschnitten.
 const INNB = 0.6, INNV = 0.24, INWD = 12, INFL = 110, INLO = 13; // Deckkraft der anderen Zimmer und ihrer Möbel vor dem eigenen, Dicke der Wände, Breite des Flurs, Höhe der abgeschnittenen Wände in cm
-const INHP = {wohn: [0, 0], lern: [1, 0], kueche: [1, 1], schlaf: [0, 1], dach: [0, 0], turm: [0, 1]}, INPX = INL + 2 * INWD + INFL, INPY = INT + INWD; // Platz im Raster: von vorn nach hinten, von links nach rechts
+const INHP = {wohn: [0, 0], lern: [1, 0], kueche: [1, 1], schlaf: [0, 1], dach: [0, 0], turm: [0, 1]}, inPX = gx => (gx ? inRL(0) + 2 * INWD + INFL : 0), inPY = gy => (gy ? inCT(0) + INWD : 0); // Platz im Raster: von vorn nach hinten, von links nach rechts
 const inEt = (a, b) => !a.up === !b.up, inNbNah = r => INROOM.filter(n => n !== r && inEt(n, r) && inRoomOk(n)); // die anderen Zimmer auf demselben Stockwerk
-const inNbAt = (r, n) => [(INHP[n.id][0] - INHP[r.id][0]) * INPX, (INHP[n.id][1] - INHP[r.id][1]) * INPY];
+const inNbAt = (r, n) => [inPX(INHP[n.id][0]) - inPX(INHP[r.id][0]), inPY(INHP[n.id][1]) - inPY(INHP[r.id][1])];
 const inRauf = r => [r].concat(inNbNah(r)); // alle Zimmer des Stockwerks
 // Umriss des Hauses auf diesem Stockwerk, vom Zimmer r aus gemessen: X von, bis, Y von, bis
-function inHaus(r) { const [a, b] = INHP[r.id], l = inRauf(r).map(n => INHP[n.id]), x = l.map(p => p[0]), y = l.map(p => p[1]); return [-a * INPX - INWD, (Math.max(...x) - a) * INPX + INL + (Math.max(...x) ? 0 : 2 * INWD + INFL), (Math.min(...y) - b) * INPY - INWD, (Math.max(...y) - b) * INPY + INT]; }
+function inHaus(r) { const [a, b] = INHP[r.id], l = inRauf(r).map(n => INHP[n.id]), x = l.map(p => p[0]), y = l.map(p => p[1]); const X = Math.max(...x), Y = Math.max(...y); return [-inPX(a) - INWD, inPX(X) - inPX(a) + inRL(X) + (X ? 0 : 2 * INWD + INFL), inPY(Math.min(...y)) - inPY(b) - INWD, inPY(Y) - inPY(b) + inCT(Y)]; }
 // Außenwände eines Zimmers: 0 rechts, 1 links
 const inAussen = n => [1, 0].filter(k => (k ? !INHP[n.id][0] : !inNbNah(n).some(m => INHP[m.id][0] === INHP[n.id][0] && INHP[m.id][1] === INHP[n.id][1] - 1)));
 // Türen je Zimmer: k Seite (0 rechte Wand, 1 linke Wand, 2 vorn links offen, 3 vorn rechts offen), p Abstand von der Ecke, zu das Zimmer dahinter ('' ist draußen), tr über die Treppe
@@ -9735,7 +9796,7 @@ const INTU = {
   schlaf: [[0, 462, 'wohn'], [3, 382, 'kueche']], dach: [[2, 462, 'turm'], [3, 70, 'wohn', 1]], turm: [[0, 462, 'dach']]
 };
 function inTu(r) {
-  return INTU[r.id].filter(t => !t[2] || inRoomOk(INR[t[2]])).map(t => ({k: t[0], p: t[1], zu: t[2], tr: t[3]}));
+  const M = inMas(r); return INTU[r.id].filter(t => !t[2] || inRoomOk(INR[t[2]])).map(t => ({k: t[0], p: t[1] === 462 ? M[0] - 58 : t[1] === 382 ? M[1] - 58 : t[1], zu: t[2], tr: t[3]}));
 }
 // Das nächste Zimmer auf dem kürzesten Weg von a nach b, b '' ist draußen
 function inWeg(a, b) {
@@ -9765,7 +9826,7 @@ function inLueck(v, z, L, a, qu, u) {
 }
 // Der Flur mit der Treppe. Unten beginnen die Stufen, oben ist es die Öffnung im Boden, durch die man hinuntergeht. x y Ecke des Hauses
 function inFlur(r) {
-  const [, , y0, y1] = inHaus(r), x = -INHP[r.id][0] * INPX + INL + INWD, z = x + INFL, h = inRauf(r).reduce((m, n) => Math.max(m, inHh(n)), 0), yh = y0 + INWD; let s = inFlaech(x, z, yh, y1, '#d9b98c'), d = '';
+  const [, , y0, y1] = inHaus(r), x = inRL(0) + INWD - inPX(INHP[r.id][0]), z = x + INFL, h = inRauf(r).reduce((m, n) => Math.max(m, inHh(n)), 0), yh = y0 + INWD; let s = inFlaech(x, z, yh, y1, '#d9b98c'), d = '';
   for (let a = x + 22; a < z; a += 22) d += 'M' + iP(a, yh, 0) + 'L' + iP(a, y1, 0); s += gL(d, '#b08a5a', 0.9, gO(0.6)) + inFlaech(x, z, yh, yh + 46, '#1d1420', gO(0.1));
   s += gP(iPo([x - INWD, yh, 0], [z + INWD, yh, 0], [z + INWD, yh, h], [x - INWD, yh, h]), '#f4ecdc') + gP(iPo([x - INWD, yh, 0], [z + INWD, yh, 0], [z + INWD, yh, 10], [x - INWD, yh, 10]), '#fffdf8') + gP(iPo([x - INWD, yh, h], [z + INWD, yh, h], [z + INWD, y0, h], [x - INWD, y0, h]), '#fdf9f0');
   if (r.up) s += gP(iPo([z, yh, 0], [z, y1, 0], [z, y1, -INWD], [z, yh, -INWD]), '#bba98b') + gP(iPo([x - INWD, y1, 0], [z, y1, 0], [z, y1, -INWD], [x - INWD, y1, -INWD]), '#d8c9ae');
@@ -9779,19 +9840,19 @@ function inTreppe(r, x, y) {
 }
 // Alle abgeschnittenen Innenwände des Stockwerks: zwischen links und rechts, und beiderseits des Flurs
 function inInnen(r) {
-  const [a, b] = INHP[r.id], N = inRauf(r), X = x => (x - a) * INPX, Y = y => (y - b) * INPY; let s = '';
+  const [a, b] = INHP[r.id], N = inRauf(r), X = x => inPX(x) - inPX(a), Y = y => inPY(y) - inPY(b); let s = '';
   const lk = (n, k) => inTu(n).filter(t => t.k === k).map(t => t.p);
-  N.forEach(n => { const [x, y] = INHP[n.id]; if (N.some(m => INHP[m.id][0] === x && INHP[m.id][1] === y + 1)) s += inLueck(X(x), X(x) + INL, lk(n, 2), Y(y) + INT); });
-  [0, 1].forEach(x => { const R = N.filter(n => INHP[n.id][0] === x).sort((p, q) => INHP[p.id][1] - INHP[q.id][1]); if (R.length) s += inLueck(Y(INHP[R[0].id][1]), Y(INHP[R[R.length - 1].id][1]) + INT, R.flatMap(n => lk(n, x ? 1 : 3).map(p => p + Y(INHP[n.id][1]))), x ? X(1) - INWD : INL + X(0), true); });
+  N.forEach(n => { const [x, y] = INHP[n.id]; if (N.some(m => INHP[m.id][0] === x && INHP[m.id][1] === y + 1)) s += inLueck(X(x), X(x) + inRL(x), lk(n, 2), Y(y) + inCT(y)); });
+  [0, 1].forEach(x => { const R = N.filter(n => INHP[n.id][0] === x).sort((p, q) => INHP[p.id][1] - INHP[q.id][1]); if (R.length) s += inLueck(Y(INHP[R[0].id][1]), Y(INHP[R[R.length - 1].id][1]) + inCT(INHP[R[R.length - 1].id][1]), R.flatMap(n => lk(n, x ? 1 : 3).map(p => p + Y(INHP[n.id][1]))), x ? X(1) - INWD : inRL(0) + X(0), true); });
   return s;
 }
 function inNachbarn(r, q) {
   const N = inNbNah(r).sort((a, b) => INHP[a.id][0] + INHP[a.id][1] - INHP[b.id][0] - INHP[b.id][1]), [x0, x1, y0, y1] = inHaus(r), D = INWD, F = r.up ? '#edf3f6' : INGRAS[q.se][q.win ? 0 : 1];
   // Umriss in der Farbe der Umgebung, sonst schienen Bäume und Büsche durch
-  const um = gP(iPo([x0, y0, -D], [x1, y0, -D], [x1, y1, -D], [x0, y1, -D]), F) + N.map(n => { const [X, Y] = inNbAt(r, n), A = inAussen(n), O = k => inProf(n, k); return (A.includes(1) ? gP(iPo([X - D, Y + INT, -D], ...O(1).slice().reverse().map(p => [X - D, Y + (p[0] || -D), p[1]]), [X, Y, -D]), F) : '') + (A.includes(0) ? gP(iPo([X - D, Y - D, -D], ...O(0).map(p => [X + (p[0] || -D), Y - D, p[1]]), [X + INL, Y - D, -D]), F) : ''); }).join('');
+  const um = gP(iPo([x0, y0, -D], [x1, y0, -D], [x1, y1, -D], [x0, y1, -D]), F) + N.map(n => { const [X, Y] = inNbAt(r, n), A = inAussen(n), O = k => inProf(n, k), [L, T] = inMas(n); return (A.includes(1) ? gP(iPo([X - D, Y + T, -D], ...O(1).slice().reverse().map(p => [X - D, Y + (p[0] || -D), p[1]]), [X, Y, -D]), F) : '') + (A.includes(0) ? gP(iPo([X - D, Y - D, -D], ...O(0).map(p => [X + (p[0] || -D), Y - D, p[1]]), [X + L, Y - D, -D]), F) : ''); }).join('');
   const sch = r.up ? '' : gP(iPo([x0, y1, -D], [x1, y1, -D], [x1, y0, -D], [x1 + 46, y0 + 22, -D], [x1 + 34, y1 + 30, -D], [x0 + 32, y1 + 34, -D]), '#1d1420', gO(0.12));
   const pl = gP(iPo([x0, y1, 0], [x1, y1, 0], [x1, y1, -D], [x0, y1, -D]), '#d8c9ae') + gP(iPo([x1, y1, 0], [x1, y0, 0], [x1, y0, -D], [x1, y1, -D]), '#bba98b');
-  const hr = N.map(n => inNbG(r, n, inNbId(inShell(n, q, inAussen(n)), 'nb' + n.id + '-'))).join(''), mo = N.map(n => inNbG(r, n, inNbId(inNbMoebel(n, q), 'nm' + n.id + '-'))).join('');
+  const hr = N.map(n => inNbG(r, n, inNbId(inFuer(n, () => inShell(n, q, inAussen(n))), 'nb' + n.id + '-'))).join(''), mo = N.map(n => inNbG(r, n, inNbId(inNbMoebel(n, q), 'nm' + n.id + '-'))).join('');
   return sch + um + '<g' + gO(INNB) + '>' + (r.up ? '' : pl) + hr + inFlur(r) + inInnen(r) + mo + '</g>';
 }
 // Vor dem Zimmer: die Wände zu den Zimmern davor, unten abgeschnitten, mit Lücken als Tür, dazu ganz blass die Möbel, die von dort ins Bild ragen
@@ -9802,7 +9863,7 @@ function inVorn(r, q) {
   return s + (li ? inLueck(gx ? 0 : -D, INL, p(2), INT, false, u) : '') + (re ? inLueck(gy ? 0 : -D, INT + (li ? D : 0), p(3), INL, true, u) : '');
 }
 // Wovon das Bild der anderen Zimmer abhängt: Ändert sich etwas daran, wird es neu gezeichnet
-const inNbKey = (r, st) => inNbNah(r).map(n => [n.id, S.hm.w[n.id], S.hm.f[n.id], inPl(n.id)]).concat(st.n, st.open, st.best, st.day, inTu(r).length);
+const inNbKey = (r, st) => inNbNah(r).map(n => [n.id, S.hm.w[n.id], S.hm.f[n.id], inPl(n.id)]).concat(grKey(), st.n, st.open, st.best, st.day, inTu(r).length);
 // Zeichenhelfer für flache Bilder: Kasten mit Licht von oben, Kasten mit Rundung, Knopf
 const iB = (x, y, w, h, c, r, ex) => { const e = (r ? ' rx="' + r + '"' : '') + (ex || ''); return gR(x, y, w, h, c, e) + gR(x, y, w, h, 'url(#hg-iv)', r ? ' rx="' + r + '"' : ''); };
 const iC = (x, y, w, h, c, r) => gR(x, y, w, h, c, r ? ' rx="' + r + '"' : '') + gR(x, y, w, h, 'url(#hg-ih)', r ? ' rx="' + r + '"' : '');
@@ -10134,7 +10195,8 @@ function inEin(r, e) {
   if (it.t === 'w') return [it.id, N(e[1], 0, q ? INT : INL), N(e[2], 0, 300), c, q, off];
   return [it.id, N(e[1], 0, INL), N(e[2], 0, INT), c, q, off].concat(it.t === 's' ? [N(e[6], 0, 300)] : []);
 }
-function normHm(o) {
+function normHm(o) { grO = o; try { return normHm1(o); } finally { grO = null; } }
+function normHm1(o) {
   const ob = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), hop = (q, k) => Object.prototype.hasOwnProperty.call(q, k), h = ob(o.hm), c = {};
   const n = {v: 2, r: hop(INR, h.r) ? h.r : INROOM[0].id, w: {}, f: {}, b: {}, own: {}, p: {}, u: {}, g: h.g ? 1 : 0};
   Object.entries(ob(h.b)).forEach(([k, d]) => { const m = /^([wf])-([a-z]+)$/.exec(k); if (m && (m[1] === 'w' ? INWALL : INFLOOR).some(q => q[0] === m[2])) n.b[k] = okD(d) ? d : ''; });
@@ -10162,7 +10224,8 @@ function inRuck(r, l) {
 }
 // Hinein geht es, sobald Wände, Dach und Tür stehen. ui.in ist das Zimmer, in dem man gerade steht
 const inOk = () => ['walls', 'roof', 'door'].every(owns), inRoomOk = r => !r.need || owns(r.need);
-const inNow = () => (ui.in && INR[ui.in] && view === 'haus' && ui.hv !== 'nb' && ui.hv !== 'vz' && ui.hv !== 'st' && !ui.arr && inOk() && inRoomOk(INR[ui.in]) ? INR[ui.in] : null);
+const inNow = () => { const r = inNowR(); if (r) inMasAn(r); return r; };
+const inNowR = () => (ui.in && INR[ui.in] && view === 'haus' && ui.hv !== 'nb' && ui.hv !== 'vz' && ui.hv !== 'st' && !ui.arr && inOk() && inRoomOk(INR[ui.in]) ? INR[ui.in] : null);
 const INPLU = ['kerzen', 'umzug', 'gard']; // Mehrzahl
 // --- Ein aufgestelltes Stück: X Y z Fußpunkt im Zimmer, r Drehung oder Wand, q Kasten darum, w Ort in Worten
 const inHalb = (it, r) => (r & 1 ? [(it.d || it.w) / 2, it.w / 2] : [it.w / 2, (it.d || it.w) / 2]), inCw = (it, r) => (it.cw ? [it.cw / 2, it.cw / 2] : inHalb(it, r));
@@ -10381,7 +10444,7 @@ function inLight(r, L, q) {
     '<clipPath id="hg-irc"><path d="' + inRand(r) + '"/></clipPath><filter id="hg-ibl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter><filter id="hg-ibk" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter>';
   if (win) { // Der Blick nach draußen behält seine Farben, Rahmen, Sprossen und Stücke vor dem Fenster nicht
     const B = r.w.map(inWb), ov = L.filter(o => { const b = inBox(o); return o.it.t !== 'r' && B.some(w => vpOv(b, w) > 0); });
-    s += '<mask id="hg-imk" maskUnits="userSpaceOnUse" x="80" y="-80" width="640" height="540">' + r.w.map((w, i) => { if (w.inn) return ''; const k = inWr(w), [gx, gy] = iVor(w.k, -9), g = Object.assign({}, k, {x: k.x + gx, y: k.y + gy}); return iMx(INTW[w.k], '<g clip-path="url(#hg-iw' + i + ')">' + gP(inArch(g, 6.4), '#fff') + inBars(g).map(b => gL(b[0], '#000', b[1])).join('') + '</g>'); }).join('') + (ov.length ? '<g filter="url(#hg-ibk)">' + ov.map(o => '<use href="#ip-' + (o.gh ? 'g' : o.i) + '"/>').join('') + '</g>' : '') + '<g class="ti-fk"></g></mask>';
+    s += '<mask id="hg-imk" maskUnits="userSpaceOnUse" ' + inMF(1) + '>' + r.w.map((w, i) => { if (w.inn) return ''; const k = inWr(w), [gx, gy] = iVor(w.k, -9), g = Object.assign({}, k, {x: k.x + gx, y: k.y + gy}); return iMx(INTW[w.k], '<g clip-path="url(#hg-iw' + i + ')">' + gP(inArch(g, 6.4), '#fff') + inBars(g).map(b => gL(b[0], '#000', b[1])).join('') + '</g>'); }).join('') + (ov.length ? '<g filter="url(#hg-ibk)">' + ov.map(o => '<use href="#ip-' + (o.gh ? 'g' : o.i) + '"/>').join('') + '</g>' : '') + '<g class="ti-fk"></g></mask>';
   }
   s += '</defs>' + gR(-2200, -1500, 5200, 3700, {eve: '#e2cdd9', dusk: '#7a73aa', night: '#3f427d'}[q.k]) + '<g clip-path="url(#hg-irc)">' + gR(0, -200, 800, 700, amb); // draußen ist es dunkler als im Zimmer
   if (win && q.k !== 'eve') s += '<g filter="url(#hg-ibl)">' + iMx(INTF, gP(inSun(r, 0.34), q.k === 'night' ? '#a3abea' : '#b9a9dc', gO(0.8))) + '</g>'; // Mondlicht oder Dämmerung auf dem Boden
@@ -10390,7 +10453,7 @@ function inLight(r, L, q) {
     const u = 'url(#hg-il' + l.a + ')', c = l.o && l.o.it.t, R = l.r * (c === 'w' ? 0.5 : l.z > 60 ? 0.95 : 0.8), T = c === 's' && l.o.z > 20 ? gE(l.x, l.t, l.r * 0.5, l.r * 0.275, u, gO(f * 0.8)) : '';
     return '<g class="in-li' + (l.a === 1 ? ' in-fl' : '') + '" data-l="' + inLid(l) + '">' + gE(l.x, l.y, l.r, l.r * 0.92, u, gO(f)) + gE(l.x, l.f, R, R * 0.55, u, gO(f * (c === 's' && l.o.z > 20 ? 0.45 : c === 'w' ? 0.5 : 0.8))) + T + '</g>';
   }).join('') + '</g>';
-  return s + (win ? '<g mask="url(#hg-imk)">' + gR(80, -80, 640, 540, '#fff') + '</g>' : '');
+  return s + (win ? '<g mask="url(#hg-imk)">' + gR(...inMF(), '#fff') + '</g>' : '');
 }
 // Schein um die Lampen und die Sterne des Projektors, beides über allem
 function inGlow(r, L, q) {
@@ -10408,25 +10471,26 @@ function inLabel(r, L, q) {
   return inDein(r) + ' ' + {day: 'am Tag', eve: 'am Abend', dusk: 'zur Abschaltzeit', night: 'in der Nacht'}[q.k] + (a.length ? ': ' + listDe(a) : ', noch leer') + '.';
 }
 // Auf breiten Bildschirmen und im Vollbild liegt die Zimmerwahl im Bild, dort bleibt oben Platz dafür
+const inMF = t => { const w = INS.w, h = Math.round(540 * w / 640), a = [400 - w / 2, 460 - h, w, h]; return t ? 'x="' + a[0] + '" y="' + a[1] + '" width="' + w + '" height="' + h + '"' : a; }; // Fläche der Lichtmaske
 const inHoch = () => (ui.fs || matchMedia('(min-width:900px)').matches ? 580 : 536);
 let inQ = null; // was gerade zu sehen ist: Zimmer r, Tageszeit q, Stücke L in der Reihenfolge des Bildes. Das Ziehen und die Karte brauchen es
 function inStage() {
-  const r = inNow(), k = gsK(), se = gsSea(), pv = inPrev(), q = {k, se, win: se === 'winter', lit: k === 'night' || k === 'dusk', st: inStat()}, was = [S.hm.w[r.id], S.hm.f[r.id]]; ui.hu = null; INS.h = inHoch();
+  const r = inNow(), k = gsK(), se = gsSea(), pv = inPrev(), q = {k, se, win: se === 'winter', lit: k === 'night' || k === 'dusk', st: inStat()}, was = [S.hm.w[r.id], S.hm.f[r.id]]; ui.hu = null; inMasAn(r); INS.h = Math.round(inHoch() * inMasF()); INS.w = Math.round(640 * inMasF());
   if (pv && pv.part) S.hm[pv.part][r.id] = pv.c[0]; // nur für die Vorschau, unten wieder zurück
   const wl = S.hm.w[r.id], E = inEnv(r), A = E.L.concat(inSmall(E)), gp = ui.igp;
   if (pv && pv.it && gp) { const e = inEin(r, [pv.it.id, gp.x, gp.y, 0, gp.r || 0, 0, gp.z || 0]); A.push(Object.assign(pv.it.t === 's' ? inKlein(r, e, -1, pv.it, E.F) : inObj(r, e, -1, pv.it), {gh: 1})); }
   // Zimmer und Landschaft bleiben stehen, solange sich nur die Möbel ändern
-  const L = inReih(A), lk = JSON.stringify(['in', r.id, INS.h, k, se, wl, S.hm.f[r.id], owns('win'), inNbKey(r, q.st)]), same = !!gsOld && gsOld.lk === lk, keep = c => '<i class="gs-keep" data-l="' + c + '"></i>', lay = (c, s) => '<svg class="gs-l ' + c + '" ' + inVB() + ' aria-hidden="true">' + s + '</svg>';
+  const L = inReih(A), lk = JSON.stringify(['in', r.id, INS.h, grKey(), k, se, wl, S.hm.f[r.id], owns('win'), inNbKey(r, q.st)]), same = !!gsOld && gsOld.lk === lk, keep = c => '<i class="gs-keep" data-l="' + c + '"></i>', lay = (c, s) => '<svg class="gs-l ' + c + '" ' + inVB() + ' aria-hidden="true">' + s + '</svg>';
   gsLk = lk; inQ = {r, q, L};
   const land = same ? keep('in-vw') : inView(k, se), room = same ? keep('in-rm') : lay('in-rm', inDefs() + inShell(r, q)), vorn = same ? keep('in-vn') : lay('in-vn', inVorn(r, q)), bu = inBulb(L), on = k !== 'day' && !S.hm.u[r.id], bx = iX(INBU[0], INBU[1]), by = iY(...INBU);
   [S.hm.w[r.id], S.hm.f[r.id]] = was;
   const st = L.filter(o => !o.gh && ['herd', 'tee'].includes(o.it.id)).map(o => { if (o.it.id === 'tee') return [inSx(o) + (o.r & 1 ? 24 : -24), inSy(o) - 18, 0.6]; const a = iWo(o.r, 15, -13); return [iX(o.X + a[0], o.Y + a[1]), iY(o.X + a[0], o.Y + a[1], 112), 1]; }); // Dampf über Topf und Kanne
   let gr = ''; for (let x = 40; x < INL; x += 40) gr += 'M' + x + ' 0V' + INT; for (let y = 40; y < INT; y += 40) gr += 'M0 ' + y + 'H' + INL; // Raster beim Verschieben
-  return '<div class="gsw inw" data-key="' + esc(lk) + '" data-k="' + k + '" data-se="' + se + '" style="--ih:' + INS.h + '">' + land + '<div class="gs-sky" style="background:' + inBg(r, se) + '"></div>' + room +
-    '<svg class="gs-l in-ob" ' + inVB() + ' role="img" aria-label="' + esc(inLabel(r, L, q)) + '" font-family="Figtree,system-ui,sans-serif">' + tiKlappen(r) + inDoors(r) + '<g class="ingrid">' + iMx(INTF, gL(gr, '#fff', 1.2, gO(0.5))) + tuBild(r) + '</g>' + L.map(o => inPiece(o, q)).join('') + (bu ? '<g class="inbl" transform="translate(' + gn(bx) + ' ' + gn(by) + ')">' + iBulb(on) + '</g>' : '') + '</svg>' + vorn +
+  return '<div class="gsw inw" data-key="' + esc(lk) + '" data-k="' + k + '" data-se="' + se + '" style="--ih:' + INS.h + ';--iw:' + INS.w + '">' + land + '<div class="gs-sky" style="background:' + inBg(r, se) + '"></div>' + room +
+    '<svg class="gs-l in-ob" ' + inVB() + ' role="img" aria-label="' + esc(inLabel(r, L, q)) + '" font-family="Figtree,system-ui,sans-serif">' + tiKlappen(r) + inDoors(r) + '<g class="ingrid">' + iMx(INTF, gL(gr, '#fff', 1.2, gO(0.5))) + tuBild(r) + '</g>' + L.map(o => inPiece(o, q)).join('') + grBild(r) + (bu ? '<g class="inbl" transform="translate(' + gn(bx) + ' ' + gn(by) + ')">' + iBulb(on) + '</g>' : '') + '</svg>' + vorn +
     (k === 'day' ? '' : lay('in-lm', inLight(r, L, q)) + lay('in-gw', inGlow(r, L, q))) +
     '<div class="gs-fx" aria-hidden="true">' + st.map(p => [0, 1, 2].map(i => '<i class="in-st" style="--x:' + gn(p[0]) + ';--y:' + gn(p[1]) + ';--g:' + p[2] + ';animation-delay:-' + (i * 1.1).toFixed(1) + 's"></i>').join('')).join('') + '</div>' +
-    '<div class="inbg" data-act="inbg"></div><div class="gspins">' + (bu && k !== 'day' ? '<button type="button" class="inbu" data-act="inbulb" aria-pressed="' + on + '" style="--x:' + gn(bx) + ';--y:' + gn(by - 8) + '" aria-label="Glühbirne" title="Glühbirne ' + (on ? 'aus' : 'an') + '"></button>' : '') + L.filter(o => !o.gh).map(inBtn).join('') + inDl(r) + '</div></div>';
+    '<div class="inbg" data-act="inbg"></div><div class="gspins">' + (bu && k !== 'day' ? '<button type="button" class="inbu" data-act="inbulb" aria-pressed="' + on + '" style="--x:' + gn(bx) + ';--y:' + gn(by - 8) + '" aria-label="Glühbirne" title="Glühbirne ' + (on ? 'aus' : 'an') + '"></button>' : '') + L.filter(o => !o.gh).map(inBtn).join('') + inDl(r) + grPlus(r) + '</div></div>';
 }
 // Knopf über jedem Stück für Tastatur und Vorleser, von hinten nach vorn. Mit Maus und Finger zählt, was gezeichnet ist (inAt)
 const inBv = o => { const b = inBox(o); return '--x:' + gn((b[0] + b[2]) / 2) + ';--y:' + gn((b[1] + b[3]) / 2) + ';--w:' + gn(b[2] - b[0]) + ';--h:' + gn(b[3] - b[1]); };
@@ -10456,7 +10520,7 @@ function inPrev() {
 const inHas = (p, c, r) => p + '-' + c in S.hm.b || (p === 'w' ? r.wall : r.floor) === c;
 const inWhere = id => INROOM.filter(r => inPl(r.id).some(e => e[0] === id));
 const inLast = (r, id) => inPl(r).map(e => e[0]).lastIndexOf(id);
-function inClear() { ui.ip = -1; ui.ig = ''; ui.igp = null; ui.igm = 0; }
+function inClear() { ui.ip = -1; ui.ig = ''; ui.igr = ''; ui.igp = null; ui.igm = 0; }
 const inFoc = s => { const e = document.querySelector(s); if (e) e.focus({preventScroll: true}); return e; };
 // Hinein, in ein anderes Zimmer, wieder hinaus
 function inGo(id) {
@@ -10577,8 +10641,9 @@ function inVz(v) {
 // --- Karte zur Auswahl und Werkzeuge
 let inCardL = ''; // sie blendet nur bei einer neuen Auswahl ein
 function inCard() {
-  const r = inNow(), pv = inPrev(), l = inPl(r.id), e = ui.ip >= 0 ? l[ui.ip] : null, key = r.id + (ui.ig || '') + '|' + ui.ip + ui.igm, nw = inCardL !== key ? ' in' : ''; inCardL = key;
+  const r = inNow(), pv = inPrev(), l = inPl(r.id), e = ui.ip >= 0 ? l[ui.ip] : null, key = r.id + (ui.ig || '') + (ui.igr || '') + '|' + ui.ip + ui.igm, nw = inCardL !== key ? ' in' : ''; inCardL = key;
   const x = '<button type="button" class="gsx" data-act="inoff" aria-label="Auswahl schließen">' + XI + '</button>', box = (t, p, b, c) => '<div class="gsbuy inbuy' + (c || '') + nw + '" id="gsbuy" role="group" aria-label="' + esc(t) + '" tabindex="-1"><div class="gsbt"><h3>' + esc(t) + '</h3>' + p + '</div><div class="gsbb">' + b + '</div>' + x + '</div>';
+  if (ui.igr) return grKarte(r, box);
   const go = (d, night, n, short, lab) => '<button type="button" class="btn pri gsgo" ' + d + (short > 0 ? ' disabled' : '') + ' aria-label="' + esc(lab) + '"><span>Kaufen</span><i>' + (night ? MOON : COIN) + tsd(n) + '</i></button>';
   if (pv && pv.part) {
     const nt = !!pv.c[4], sh = INP - (nt ? S.ncoins : S.coins), nm = (pv.part === 'w' ? 'Tapete ' : 'Boden ') + pv.c[1];
@@ -10658,7 +10723,7 @@ function inPlan() {
 }
 function inPlanZu(cx, cy) { // Zimmer an einer Stelle des Bildschirms
   const s = document.querySelector('#gsstage .gsw.inw:not(.gsold) .in-ob'), m = s && s.getScreenCTM(); if (!m || !inWeit()) return null; const p = new DOMPoint(cx, cy).matrixTransform(m.inverse()), [X, Y] = iFl(p.x, p.y), r = inNow();
-  return inNbNah(r).find(n => { const [a, b] = inNbAt(r, n); return X > a - INWD && X < a + INL && Y > b - INWD && Y < b + INT; }) || null;
+  return inNbNah(r).find(n => { const [a, b] = inNbAt(r, n); return X > a - INWD && X < a + inMas(n)[0] && Y > b - INWD && Y < b + inMas(n)[1]; }) || null;
 }
 // Bewegung des Zeigers im gedrehten Vollbild am Handy
 const inRd = (x, y) => (inRotd() ? [y, -x] : [x, y]);
@@ -10751,7 +10816,7 @@ function inSwatch(p) {
 // Wie gemütlich ein Zimmer ist, hängt davon ab, wie viele verschiedene Stücke darin stehen
 const INCOZY = [[0, 'Noch leer'], [1, 'Frisch eingezogen'], [4, 'Wohnlich'], [8, 'Gemütlich'], [12, 'Richtig gemütlich'], [16, 'Traumzimmer']];
 const inCozy = r => { const n = new Set(inPl(r.id).map(e => e[0])).size, i = INCOZY.reduce((a, c, k) => (n >= c[0] ? k : a), 0); return {n, t: INCOZY[i][1], nx: INCOZY[i + 1]}; };
-const inRooms = () => '<div class="inrooms" role="group" aria-label="Zimmer"><button type="button" class="inout" data-act="inout" aria-label="Nach draußen">' + inIc.out + '<span>Nach draußen</span></button><div class="inrl">' + INROOM.map(r => { const ok = inRoomOk(r); return '<button type="button" data-act="' + (ok ? 'inroom' : 'inlock') + '" data-r="' + r.id + '"' + (ok ? ' aria-pressed="' + (r.id === ui.in) + '"' : ' class="lk" aria-label="' + r.n + ', gesperrt. ' + needTxt(r.need) + '."') + '>' + (ok ? '' : LOCKI) + r.n + (ok ? TIPF : '') + '</button>'; }).join('') + '</div><button type="button" class="inout roomplus" data-act="vogo" title="Grundriss öffnen und Räume erweitern" aria-label="Raum erweitern">' + voIc.oben + '<span>Raum erweitern</span></button></div>';
+const inRooms = () => '<div class="inrooms" role="group" aria-label="Zimmer"><button type="button" class="inout" data-act="inout" aria-label="Nach draußen">' + inIc.out + '<span>Nach draußen</span></button><div class="inrl">' + INROOM.map(r => { const ok = inRoomOk(r); return '<button type="button" data-act="' + (ok ? 'inroom' : 'inlock') + '" data-r="' + r.id + '"' + (ok ? ' aria-pressed="' + (r.id === ui.in) + '"' : ' class="lk" aria-label="' + r.n + ', gesperrt. ' + needTxt(r.need) + '."') + '>' + (ok ? '' : LOCKI) + r.n + (ok ? TIPF : '') + '</button>'; }).join('') + '</div><button type="button" class="inout roomplus" data-act="vogo" title="Von oben bauen wie auf einem Plan" aria-label="Von oben bauen">' + voIc.oben + '<span>Von oben bauen</span></button></div>';
 const inPlanBtn = () => { const an = inWeit(), t = an ? 'Zurück ins Zimmer' : 'Ganzes Stockwerk zeigen'; return '<button type="button" class="nightbtn inzo" data-act="inplan" aria-pressed="' + an + '" title="' + t + '" aria-label="' + t + '">' + inIc.plan + '</button>'; };
 const inZoomBtn = () => { const nah = !!ui.iz && !inWeit(), t = nah ? 'Ganzes Zimmer zeigen' : 'Näher heran'; return '<button type="button" class="nightbtn inzo" data-act="inzoom" aria-pressed="' + nah + '" title="' + t + '" aria-label="' + t + '">' + (nah ? inIc.zout : inIc.zin) + '</button>'; };
 function vInnen() {
@@ -11003,7 +11068,7 @@ function tiZwischen(T, s) {
 }
 // --- Durchgänge eines Zimmers: k Wand, p Abstand von der Ecke, zu das Zimmer dahinter ('' ist draußen), d liegt in der Tür. Nach draußen führt dieselbe
 // Klappe wie von außen: von innen rechts neben der Haustür, von außen links. Größe und Abstand passen im Maßstab 0,45 zu KL in ball-machine.js
-const TIK = {w: 50, h: 66, p: 276};
+const TIK = {w: 50, h: 66, get p() { return inMas(INROOM[0])[1] - 164; }};
 function tiTor(r) {
   return inTu(r).map(t => (t.zu ? {k: t.k, p: t.p, zu: t.zu, d: 1} : {k: 1, p: TIK.p, zu: '', d: 0})); // k 2 und 3 sind offene Durchgänge ohne Klappe
 }
@@ -11294,6 +11359,68 @@ function tiRaus(q) {
 // Zeichen am Reiter eines Zimmers
 const TIPF = '<span class="vh ti-w"></span><i class="ti-pf" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16.2" rx="5.6" ry="4.7"/><ellipse cx="4.6" cy="11" rx="2.3" ry="3"/><ellipse cx="9.2" cy="6.4" rx="2.4" ry="3.2"/><ellipse cx="14.8" cy="6.4" rx="2.4" ry="3.2"/><ellipse cx="19.4" cy="11" rx="2.3" ry="3"/></svg></i>';
 
+// --- Räume vergrößern: Ein Plus an jeder Außenwand schiebt sie um GRS cm nach außen. Damit das Haus gerade bleibt, wächst immer eine ganze Reihe:
+// v die vorderen Zimmer nach vorn, h die hinteren nach hinten, l die linken und r die rechten zur Seite, von der Straße aus gesehen. Oben wächst mit, was darüber liegt.
+// S.plot.gr zählt die Schritte. Draußen wird das Haus im selben Maßstab breiter und tiefer (house-grow.js), in der Stadt etwas größer
+const GRS = 40, GRP = [80, 120, 170], GRD = {v: 'nach vorn', h: 'nach hinten', l: 'nach links', r: 'nach rechts'};
+let grO = null; // Stand, der gerade geprüft wird, noch bevor er gilt
+const grZ = d => { const g = ((grO || S).plot || {}).gr; return (g && g[d]) || 0; }, grKey = () => 'vhlr'.split('').map(grZ).join('');
+function grNorm(P) { const g = P.gr, n = {}; if (g && typeof g === 'object') 'vhlr'.split('').forEach(d => { const z = Math.max(0, Math.min(GRP.length, Math.floor(+g[d] || 0))); if (z) n[d] = z; }); if (Object.keys(n).length) P.gr = n; else delete P.gr; }
+// Tiefe der vorderen und hinteren Zimmer, Breite der linken und rechten, Maße eines Zimmers
+const inRL = gx => 520 + GRS * grZ(gx ? 'h' : 'v'), inCT = gy => 440 + GRS * grZ(gy ? 'r' : 'l'), inMas = r => [inRL(INHP[r.id][0]), inCT(INHP[r.id][1])];
+// Etwas in den Maßen eines anderen Zimmers rechnen
+let grTief = 0;
+function inFuer(r, f) { const a = INL, b = INT; [INL, INT] = inMas(r); grTief++; try { return f(); } finally { grTief--; INL = a; INT = b; } }
+// Das Zimmer, in dem man steht: Je größer es ist, desto weiter rückt die Ecke nach oben und desto mehr zeigt das Bild
+const inMasF = () => (504 + IB * (INL + INT - 960)) / 504;
+function inMasAn(r) {
+  if (grTief) return; [INL, INT] = inMas(r); const x = INL === 520 && INT === 440 ? 374 : 399.6 - IA / 2 * (INL - INT), y = 442.92 - IB * (INL + INT); if (INO[0] === x && INO[1] === y) return;
+  INO[0] = x; INO[1] = y; INTF[4] = x; INTF[5] = y; INTW.forEach(m => { m[4] = x; m[5] = y; });
+}
+// Diese Funktionen rechnen immer in den Maßen ihres Zimmers
+{
+  const mit = (f, z) => function (...a) { const r = z(a); return r ? inFuer(r, () => f(...a)) : f(...a); }, r0 = a => a[0], er = i => a => a[i] && a[i].r;
+  inEnv = mit(inEnv, r0); inRuck = mit(inRuck, r0); inEin = mit(inEin, r0); inAlt = mit(inAlt, r0); inPlatz = mit(inPlatz, er(4)); inPlatzW = mit(inPlatzW, er(4)); inSpot = mit(inSpot, a => a[1] || INR[ui.in]);
+  tuFrei = mit(tuFrei, r0); inNbMoebel = mit(inNbMoebel, r0); inVorn = mit(inVorn, r0);
+  const T = a => INR[a[0].r]; tiNext = mit(tiNext, T); tiSchritt = mit(tiSchritt, T); tiSetz = mit(tiSetz, a => a[1]);
+}
+// Die beiden Außenseiten eines Zimmers: [Richtung, Seite wie bei INTU]
+const grSei = r => { const [x, y] = INHP[r.id]; return [[x ? 'h' : 'v', x ? 3 : 1], [y ? 'r' : 'l', y ? 2 : 0]]; };
+const grMit = d => INROOM.filter(r => inRoomOk(r) && grSei(r).some(s => s[0] === d)); // Zimmer, die mitwachsen
+function grOrt(r, k) { const w = r.w.filter(w => w.k === k); if (k > 1) return k === 2 ? [INL * 0.42, INT + 30, 0] : [INL + 30, INT * 0.42, 0]; const p = k ? INT * 0.5 : INL * 0.5; return k ? [-INWD / 2, p, inHt(r, 1, p) + 22] : [p, -INWD / 2, inHt(r, 0, p) + 22]; }
+const grPlus = r => (ui.ip >= 0 || ui.ig ? '' : grSei(r).map(([d, k]) => { if (grZ(d) >= GRP.length) return ''; const [X, Y, Z] = grOrt(r, k), t = r.n + ' ' + GRD[d] + ' vergrößern'; return '<button type="button" class="inplus' + (ui.igr === d ? ' on' : '') + '" data-act="ingr" data-d="' + d + '" aria-pressed="' + (ui.igr === d) + '" style="--x:' + gn(iX(X, Y)) + ';--y:' + gn(iY(X, Y, Z)) + '" aria-label="' + esc(t) + '" title="' + esc(t) + '">' + PLUSI + '</button>'; }).join(''));
+// Vorschau: der neue Streifen Boden und die Wand, wie sie danach steht
+function grBild(r) {
+  const s = ui.igr && grSei(r).find(s => s[0] === ui.igr); if (!s) return ''; const k = s[1], G = GRS, F = (p, o) => gP(iPo(...p), '#22a457', gO(o)), li = p => gL('M' + p.map(q => iP(...q)).join('L') + 'Z', '#ffffff', 2.4, ' stroke-dasharray="8 6"');
+  if (k > 1) { const p = k === 2 ? [[0, INT, 0], [INL, INT, 0], [INL, INT + G, 0], [0, INT + G, 0]] : [[INL, 0, 0], [INL + G, 0, 0], [INL + G, INT, 0], [INL, INT, 0]]; return '<g class="grv" pointer-events="none">' + F(p, 0.5) + li(p) + '</g>'; }
+  const P = inProf(r, k), w = (a, z) => (k ? [a, null, z] : [null, a, z]), Q = (o, a, z) => (k ? [o, a, z] : [a, o, z]), len = k ? INT : INL, n = [Q(-G, 0, 0), ...P.map(p => Q(-G, p[0], p[1])), Q(-G, len, 0)], ob = [...P.map(p => Q(0, p[0], p[1])), ...P.slice().reverse().map(p => Q(-G, p[0], p[1]))];
+  return '<g class="grv" pointer-events="none">' + F(ob, 0.55) + li(ob) + F([Q(0, len, 0), Q(-G, len, 0), Q(-G, len, P[P.length - 1][1]), Q(0, len, P[P.length - 1][1])], 0.42) + '</g>';
+}
+function grKarte(r, box) {
+  const d = ui.igr, z = grZ(d), p = GRP[z], sh = p - S.coins, a = grMit(d).filter(n => n !== r).map(n => n.n), au = {v: 'nach vorn tiefer', h: 'nach hinten tiefer', l: 'nach links breiter', r: 'nach rechts breiter'}[d], nm = r.n + ' vergrößern';
+  const tx = sh > 0 ? gsLack(sh, false, true) : GRS + ' cm mehr Platz. ' + (a.length ? listDe(a) + (a.length > 1 ? ' wachsen' : ' wächst') + ' mit, und d' : 'D') + 'raußen wird das Haus ' + au + '.';
+  return box(nm, '<p>' + tx + '</p>', '<button type="button" class="btn pri gsgo" data-act="ingrb" data-d="' + d + '"' + (sh > 0 ? ' disabled' : '') + ' aria-label="' + esc(nm + ' für ' + p + ' Taler') + '"><span>Bauen</span><i>' + COIN + tsd(p) + '</i></button>', sh > 0 ? ' short' : '');
+}
+function grZeig(d) { if (!inNow() || !GRD[d]) return; const an = ui.igr !== d; inClear(); ui.igr = an ? d : ''; ui.fso = false; render(); inFoc(an ? '[data-act=ingrb]' : '.inplus[data-d=' + d + ']'); }
+// Nach vorn und nach links wächst das Zimmer an der Ecke, von der aus alles gemessen wird: Was an dieser Wand steht, geht mit ihr nach außen, der Rest bleibt, wo er ist.
+// Getrennt wird dort, wo am wenigsten auseinandergerissen wird
+function grRuck(r, d) {
+  const a = d === 'v' ? 1 : d === 'l' ? 2 : 0; if (!a) return; const l = inPl(r.id), E = inEnv(r), B = E.L.filter(o => ['b', 'r', 'c'].includes(o.it.t)), K = inSmall(E), len = inMas(r)[a - 1] - GRS, i = a === 1 ? 0 : 2;
+  let s = len / 2, b = 1 / 0; for (let v = len * 0.3; v <= len * 0.72; v += 8) { const c = B.reduce((m, o) => m + (o.it.t === 'c' ? 0 : v > o.q[i] - 24 && v < o.q[i + 1] + 24 ? (o.it.t === 'r' ? 0.6 : 1) : 0), 0) + Math.abs(v - len / 2) / len; if (c < b) { b = c; s = v; } }
+  const weg = new Set(B.filter(o => (o.q[i] + o.q[i + 1]) / 2 >= s).map(o => o.i)), kd = K.filter(o => (typeof o.k === 'number' && B.some(p => p.i === o.k) ? weg.has(o.k) : o.k == null && (a === 1 ? o.X : o.Y) >= s)).map(o => o.i);
+  [...weg, ...kd].forEach(j => { l[j][a] = inNum(l[j][a] + GRS); });
+}
+function grKauf(d) {
+  const r = inNow(), z = grZ(d), p = GRP[z]; if (!r || !GRD[d] || p == null) return; if (S.coins < p) { toast('Dir fehlen noch ' + tsd(p - S.coins) + ' Taler.'); return; }
+  const R = INROOM.filter(n => grSei(n).some(s => s[0] === d)), alt = JSON.stringify(R.map(n => inPl(n.id))), w = 'Räume ' + GRD[d] + ' vergrößert';
+  S.coins -= p; coinLog(-p, w); S.plot.gr = Object.assign({}, S.plot.gr, {[d]: z + 1}); R.forEach(n => { grRuck(n, d); tuFrei(n); inSettle(n); }); grTiere(d); const neu = JSON.stringify(R.map(n => inPl(n.id)));
+  inClear(); ui.inx = null; save(); render(); inFoc('.inplus[data-d=' + d + ']');
+  const n = grMit(d).filter(n => n !== r).map(n => n.n); toast(r.n + (n.length ? ' und ' + listDe(n) + ' sind' : ' ist') + ' jetzt größer.', 'Rückgängig', () => {
+    if (grZ(d) !== z + 1 || JSON.stringify(R.map(n => inPl(n.id))) !== neu) { toast('Seitdem hat sich im Zimmer etwas geändert. Der Raum bleibt größer.'); return; }
+    JSON.parse(alt).forEach((l, i) => { S.hm.p[R[i].id] = l; }); S.plot.gr[d] = z; grNorm(S.plot); S.coins += p; inUnlog(-p, w); tiS = null; inClear(); ui.inx = null; save(); render();
+  });
+}
+function grTiere() { if (tiS) tiS = null; } // die Tiere kommen in den neuen Maßen wieder herein
 // Stadt (v38): Ortsschild vor dem Grundstück und eine Stadt von schräg oben, die man Feld für Feld baut.
 // Alles liegt nur auf dem Gerät (S.st), Nachbarn sehen es nicht.
 // Die Karte hat STN mal STN Felder, am Anfang 12 mal 12. Mit gekaufter Fläche wächst sie rundherum bis 34 mal 34, das ist achtmal so viel. Ein Feld misst 100 Einheiten: X läuft nach rechts unten, Y nach links unten, Z nach oben.
@@ -15180,7 +15307,7 @@ function stBoden(q) {
 }
 // --- Alles, was auf der Karte steht, von hinten nach vorn, dazu Laternen an den Straßen
 let stQ = null;
-const stMein = () => ({eig: voEig() ? voVer() : 0, own: S.plot.own, wall: S.plot.wall, roof: S.plot.roof, st: S.plot.st, ho: S.plot.ho, mh: S.plot.mh, vz: vzShown(), vp: S.vz.p});
+const stMein = () => ({eig: voEig() ? voVer() : 0, own: S.plot.own, wall: S.plot.wall, roof: S.plot.roof, st: S.plot.st, gw: S.plot.gr, ho: S.plot.ho, mh: S.plot.mh, vz: vzShown(), vp: S.vz.p});
 const stP = e => { const nb = e[0] === 'hof' ? null : stNb(e[0].slice(3)); return nb ? {own: Object.fromEntries(nb.own.map(k => [k, 1])), wall: nb.wall, roof: nb.roof, vz: nb.vz, vp: nb.vp} : stMein(); };
 // --- Feuerwerk: Was über einem Grundstück läuft oder wartet, steigt auch hier darüber auf. Die Minute ist dieselbe wie im Bild von vorn
 const stFwL = () => stBoard().p.filter(e => stIt(e[0]).hof && (e[0] === 'hof' ? fwMe() : fwNb(stNb(e[0].slice(3)) || {}))).map(e => ({e, id: e[0] === 'hof' ? 'me' : e[0].slice(3)}));
@@ -23187,6 +23314,8 @@ function bind() {
     else if (act === 'inbuyp') inPaint(b.dataset.p, b.dataset.c, true);
     else if (act === 'incol') inTool(q => { q[3] = +b.dataset.c; }, '.indot[data-c="' + b.dataset.c + '"]');
     else if (act === 'inrot') { inRot(ui.ip); inFoc('[data-act=inrot]'); }
+    else if (act === 'ingr') grZeig(b.dataset.d);
+    else if (act === 'ingrb') grKauf(b.dataset.d);
     else if (act === 'inzoom') inZoom();
     else if (act === 'inplan') inPlan();
     else if (act === 'inlit') inTool(q => { q[5] = q[5] ? 0 : 1; }, '[data-act=inlit]');

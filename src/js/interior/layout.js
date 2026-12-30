@@ -71,7 +71,7 @@ function inLight(r, L, q) {
     '<clipPath id="hg-irc"><path d="' + inRand(r) + '"/></clipPath><filter id="hg-ibl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter><filter id="hg-ibk" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter>';
   if (win) { // Der Blick nach draußen behält seine Farben, Rahmen, Sprossen und Stücke vor dem Fenster nicht
     const B = r.w.map(inWb), ov = L.filter(o => { const b = inBox(o); return o.it.t !== 'r' && B.some(w => vpOv(b, w) > 0); });
-    s += '<mask id="hg-imk" maskUnits="userSpaceOnUse" x="80" y="-80" width="640" height="540">' + r.w.map((w, i) => { if (w.inn) return ''; const k = inWr(w), [gx, gy] = iVor(w.k, -9), g = Object.assign({}, k, {x: k.x + gx, y: k.y + gy}); return iMx(INTW[w.k], '<g clip-path="url(#hg-iw' + i + ')">' + gP(inArch(g, 6.4), '#fff') + inBars(g).map(b => gL(b[0], '#000', b[1])).join('') + '</g>'); }).join('') + (ov.length ? '<g filter="url(#hg-ibk)">' + ov.map(o => '<use href="#ip-' + (o.gh ? 'g' : o.i) + '"/>').join('') + '</g>' : '') + '<g class="ti-fk"></g></mask>';
+    s += '<mask id="hg-imk" maskUnits="userSpaceOnUse" ' + inMF(1) + '>' + r.w.map((w, i) => { if (w.inn) return ''; const k = inWr(w), [gx, gy] = iVor(w.k, -9), g = Object.assign({}, k, {x: k.x + gx, y: k.y + gy}); return iMx(INTW[w.k], '<g clip-path="url(#hg-iw' + i + ')">' + gP(inArch(g, 6.4), '#fff') + inBars(g).map(b => gL(b[0], '#000', b[1])).join('') + '</g>'); }).join('') + (ov.length ? '<g filter="url(#hg-ibk)">' + ov.map(o => '<use href="#ip-' + (o.gh ? 'g' : o.i) + '"/>').join('') + '</g>' : '') + '<g class="ti-fk"></g></mask>';
   }
   s += '</defs>' + gR(-2200, -1500, 5200, 3700, {eve: '#e2cdd9', dusk: '#7a73aa', night: '#3f427d'}[q.k]) + '<g clip-path="url(#hg-irc)">' + gR(0, -200, 800, 700, amb); // draußen ist es dunkler als im Zimmer
   if (win && q.k !== 'eve') s += '<g filter="url(#hg-ibl)">' + iMx(INTF, gP(inSun(r, 0.34), q.k === 'night' ? '#a3abea' : '#b9a9dc', gO(0.8))) + '</g>'; // Mondlicht oder Dämmerung auf dem Boden
@@ -80,7 +80,7 @@ function inLight(r, L, q) {
     const u = 'url(#hg-il' + l.a + ')', c = l.o && l.o.it.t, R = l.r * (c === 'w' ? 0.5 : l.z > 60 ? 0.95 : 0.8), T = c === 's' && l.o.z > 20 ? gE(l.x, l.t, l.r * 0.5, l.r * 0.275, u, gO(f * 0.8)) : '';
     return '<g class="in-li' + (l.a === 1 ? ' in-fl' : '') + '" data-l="' + inLid(l) + '">' + gE(l.x, l.y, l.r, l.r * 0.92, u, gO(f)) + gE(l.x, l.f, R, R * 0.55, u, gO(f * (c === 's' && l.o.z > 20 ? 0.45 : c === 'w' ? 0.5 : 0.8))) + T + '</g>';
   }).join('') + '</g>';
-  return s + (win ? '<g mask="url(#hg-imk)">' + gR(80, -80, 640, 540, '#fff') + '</g>' : '');
+  return s + (win ? '<g mask="url(#hg-imk)">' + gR(...inMF(), '#fff') + '</g>' : '');
 }
 // Schein um die Lampen und die Sterne des Projektors, beides über allem
 function inGlow(r, L, q) {
@@ -98,25 +98,26 @@ function inLabel(r, L, q) {
   return inDein(r) + ' ' + {day: 'am Tag', eve: 'am Abend', dusk: 'zur Abschaltzeit', night: 'in der Nacht'}[q.k] + (a.length ? ': ' + listDe(a) : ', noch leer') + '.';
 }
 // Auf breiten Bildschirmen und im Vollbild liegt die Zimmerwahl im Bild, dort bleibt oben Platz dafür
+const inMF = t => { const w = INS.w, h = Math.round(540 * w / 640), a = [400 - w / 2, 460 - h, w, h]; return t ? 'x="' + a[0] + '" y="' + a[1] + '" width="' + w + '" height="' + h + '"' : a; }; // Fläche der Lichtmaske
 const inHoch = () => (ui.fs || matchMedia('(min-width:900px)').matches ? 580 : 536);
 let inQ = null; // was gerade zu sehen ist: Zimmer r, Tageszeit q, Stücke L in der Reihenfolge des Bildes. Das Ziehen und die Karte brauchen es
 function inStage() {
-  const r = inNow(), k = gsK(), se = gsSea(), pv = inPrev(), q = {k, se, win: se === 'winter', lit: k === 'night' || k === 'dusk', st: inStat()}, was = [S.hm.w[r.id], S.hm.f[r.id]]; ui.hu = null; INS.h = inHoch();
+  const r = inNow(), k = gsK(), se = gsSea(), pv = inPrev(), q = {k, se, win: se === 'winter', lit: k === 'night' || k === 'dusk', st: inStat()}, was = [S.hm.w[r.id], S.hm.f[r.id]]; ui.hu = null; inMasAn(r); INS.h = Math.round(inHoch() * inMasF()); INS.w = Math.round(640 * inMasF());
   if (pv && pv.part) S.hm[pv.part][r.id] = pv.c[0]; // nur für die Vorschau, unten wieder zurück
   const wl = S.hm.w[r.id], E = inEnv(r), A = E.L.concat(inSmall(E)), gp = ui.igp;
   if (pv && pv.it && gp) { const e = inEin(r, [pv.it.id, gp.x, gp.y, 0, gp.r || 0, 0, gp.z || 0]); A.push(Object.assign(pv.it.t === 's' ? inKlein(r, e, -1, pv.it, E.F) : inObj(r, e, -1, pv.it), {gh: 1})); }
   // Zimmer und Landschaft bleiben stehen, solange sich nur die Möbel ändern
-  const L = inReih(A), lk = JSON.stringify(['in', r.id, INS.h, k, se, wl, S.hm.f[r.id], owns('win'), inNbKey(r, q.st)]), same = !!gsOld && gsOld.lk === lk, keep = c => '<i class="gs-keep" data-l="' + c + '"></i>', lay = (c, s) => '<svg class="gs-l ' + c + '" ' + inVB() + ' aria-hidden="true">' + s + '</svg>';
+  const L = inReih(A), lk = JSON.stringify(['in', r.id, INS.h, grKey(), k, se, wl, S.hm.f[r.id], owns('win'), inNbKey(r, q.st)]), same = !!gsOld && gsOld.lk === lk, keep = c => '<i class="gs-keep" data-l="' + c + '"></i>', lay = (c, s) => '<svg class="gs-l ' + c + '" ' + inVB() + ' aria-hidden="true">' + s + '</svg>';
   gsLk = lk; inQ = {r, q, L};
   const land = same ? keep('in-vw') : inView(k, se), room = same ? keep('in-rm') : lay('in-rm', inDefs() + inShell(r, q)), vorn = same ? keep('in-vn') : lay('in-vn', inVorn(r, q)), bu = inBulb(L), on = k !== 'day' && !S.hm.u[r.id], bx = iX(INBU[0], INBU[1]), by = iY(...INBU);
   [S.hm.w[r.id], S.hm.f[r.id]] = was;
   const st = L.filter(o => !o.gh && ['herd', 'tee'].includes(o.it.id)).map(o => { if (o.it.id === 'tee') return [inSx(o) + (o.r & 1 ? 24 : -24), inSy(o) - 18, 0.6]; const a = iWo(o.r, 15, -13); return [iX(o.X + a[0], o.Y + a[1]), iY(o.X + a[0], o.Y + a[1], 112), 1]; }); // Dampf über Topf und Kanne
   let gr = ''; for (let x = 40; x < INL; x += 40) gr += 'M' + x + ' 0V' + INT; for (let y = 40; y < INT; y += 40) gr += 'M0 ' + y + 'H' + INL; // Raster beim Verschieben
-  return '<div class="gsw inw" data-key="' + esc(lk) + '" data-k="' + k + '" data-se="' + se + '" style="--ih:' + INS.h + '">' + land + '<div class="gs-sky" style="background:' + inBg(r, se) + '"></div>' + room +
-    '<svg class="gs-l in-ob" ' + inVB() + ' role="img" aria-label="' + esc(inLabel(r, L, q)) + '" font-family="Figtree,system-ui,sans-serif">' + tiKlappen(r) + inDoors(r) + '<g class="ingrid">' + iMx(INTF, gL(gr, '#fff', 1.2, gO(0.5))) + tuBild(r) + '</g>' + L.map(o => inPiece(o, q)).join('') + (bu ? '<g class="inbl" transform="translate(' + gn(bx) + ' ' + gn(by) + ')">' + iBulb(on) + '</g>' : '') + '</svg>' + vorn +
+  return '<div class="gsw inw" data-key="' + esc(lk) + '" data-k="' + k + '" data-se="' + se + '" style="--ih:' + INS.h + ';--iw:' + INS.w + '">' + land + '<div class="gs-sky" style="background:' + inBg(r, se) + '"></div>' + room +
+    '<svg class="gs-l in-ob" ' + inVB() + ' role="img" aria-label="' + esc(inLabel(r, L, q)) + '" font-family="Figtree,system-ui,sans-serif">' + tiKlappen(r) + inDoors(r) + '<g class="ingrid">' + iMx(INTF, gL(gr, '#fff', 1.2, gO(0.5))) + tuBild(r) + '</g>' + L.map(o => inPiece(o, q)).join('') + grBild(r) + (bu ? '<g class="inbl" transform="translate(' + gn(bx) + ' ' + gn(by) + ')">' + iBulb(on) + '</g>' : '') + '</svg>' + vorn +
     (k === 'day' ? '' : lay('in-lm', inLight(r, L, q)) + lay('in-gw', inGlow(r, L, q))) +
     '<div class="gs-fx" aria-hidden="true">' + st.map(p => [0, 1, 2].map(i => '<i class="in-st" style="--x:' + gn(p[0]) + ';--y:' + gn(p[1]) + ';--g:' + p[2] + ';animation-delay:-' + (i * 1.1).toFixed(1) + 's"></i>').join('')).join('') + '</div>' +
-    '<div class="inbg" data-act="inbg"></div><div class="gspins">' + (bu && k !== 'day' ? '<button type="button" class="inbu" data-act="inbulb" aria-pressed="' + on + '" style="--x:' + gn(bx) + ';--y:' + gn(by - 8) + '" aria-label="Glühbirne" title="Glühbirne ' + (on ? 'aus' : 'an') + '"></button>' : '') + L.filter(o => !o.gh).map(inBtn).join('') + inDl(r) + '</div></div>';
+    '<div class="inbg" data-act="inbg"></div><div class="gspins">' + (bu && k !== 'day' ? '<button type="button" class="inbu" data-act="inbulb" aria-pressed="' + on + '" style="--x:' + gn(bx) + ';--y:' + gn(by - 8) + '" aria-label="Glühbirne" title="Glühbirne ' + (on ? 'aus' : 'an') + '"></button>' : '') + L.filter(o => !o.gh).map(inBtn).join('') + inDl(r) + grPlus(r) + '</div></div>';
 }
 // Knopf über jedem Stück für Tastatur und Vorleser, von hinten nach vorn. Mit Maus und Finger zählt, was gezeichnet ist (inAt)
 const inBv = o => { const b = inBox(o); return '--x:' + gn((b[0] + b[2]) / 2) + ';--y:' + gn((b[1] + b[3]) / 2) + ';--w:' + gn(b[2] - b[0]) + ';--h:' + gn(b[3] - b[1]); };
@@ -146,5 +147,5 @@ function inPrev() {
 const inHas = (p, c, r) => p + '-' + c in S.hm.b || (p === 'w' ? r.wall : r.floor) === c;
 const inWhere = id => INROOM.filter(r => inPl(r.id).some(e => e[0] === id));
 const inLast = (r, id) => inPl(r).map(e => e[0]).lastIndexOf(id);
-function inClear() { ui.ip = -1; ui.ig = ''; ui.igp = null; ui.igm = 0; }
+function inClear() { ui.ip = -1; ui.ig = ''; ui.igr = ''; ui.igp = null; ui.igm = 0; }
 const inFoc = s => { const e = document.querySelector(s); if (e) e.focus({preventScroll: true}); return e; };

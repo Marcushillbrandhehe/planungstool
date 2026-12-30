@@ -2,7 +2,7 @@
 const GDOOR = '#2f6b45';
 // Das Haus ist so groß wie sein Grundriss innen (.45 je cm): vorn 233 bis 645 mit zwei Zimmern, der Giebel 138 bis 233 mit zwei Zimmern hintereinander.
 // HFX linke Kante der Fenster vorn, HGX Mitte der Fenster an der Seite. gSeiW legt eine flache Zeichnung in die Seitenwand, 0|0 ist die Traufe
-const HFX = [253, 507], HGX = [204, 161], gSeiW = (x, s) => '<g transform="matrix(1 .1474 0 1 ' + x + ' ' + gn(212 - (233 - x) * 0.1474) + ')">' + s + '</g>';
+const HFX = [253, 507], HGX = [204, 161], GSEI = [233, 0.1474], gSeiW = (x, s) => '<g transform="matrix(1 .1474 0 1 ' + gn(x) + ' ' + gn(212 - (GSEI[0] - x) * GSEI[1]) + ')">' + s + '</g>';
 const GEIS = [231, 242, 250, 274, 282, 313, 324, 351, 362, 392, 421, 429, 437, 463, 476, 487, 513, 520, 548, 559, 586, 598, 607, 634];
 const gShadow = (x, y, rx, ry, o) => gE(x, y, rx, ry, 'url(#hg-sh)', gO(o == null ? 1 : o));
 // Rundes Fenster im Giebel (v41g): flach um 0|0 gezeichnet, erst rGieb legt es in die Wand.

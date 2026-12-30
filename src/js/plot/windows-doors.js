@@ -29,7 +29,7 @@ function hsLad(q, h) {
 }
 // Fenster der Vorderwand (vorn) und der Seite. Beim Sprossenfenster bleibt das bisherige Bild
 const hsVorn = q => HFX.map(x => hsAb(hsLad(q, HSW[q.fe].h) + hsFen(q) + hsBank(q), x) + (q.win && !q.o('boxes') && !HSW[q.fe].git ? gSnow(x - 5, x + 51, 290, 4.4, x) : '')).join('');
-const hsSeit = (q, inn) => HGX.map(x => '<g transform="matrix(' + (['pano', 'papier'].includes(q.fe) ? '.54 .0796' : '.66 .0973') + ' 0 .94 ' + x + ' ' + gn(267.2 - (233 - x) * 0.1474) + ') translate(-23 -264)">' + inn + '</g>').join('');
+const hsSeit = (q, inn) => HGX.map(x => '<g transform="matrix(' + (['pano', 'papier'].includes(q.fe) ? '.54 .0796' : '.66 .0973') + ' 0 .94 ' + gn(x) + ' ' + gn(267.2 - (GSEI[0] - x) * GSEI[1]) + ') translate(-23 -264)">' + inn + '</g>').join('');
 const hsOb = (q, s) => (q.o('roof') && q.rf === 'flach' ? '<g transform="translate(0 -80)">' + s + '</g>' : '');
 // Licht in den Scheiben
 function hsLicht(q) {
@@ -59,7 +59,7 @@ function hsTLicht(q) {
 // Teile, die auf dem Dach sitzen, folgen seiner Form
 function hsSolar(q) {
   if (q.rf !== 'flach') return soBild(q);
-  let s = ''; for (let i = 0; i < 10; i++) { const x = 188 + i * 42; if ((q.o('chim') && x > 308 && x < 398) || (q.o('tower') && x > 350)) continue; s += gP('M' + (x + 3) + ' 121L' + (x + 30) + ' 121L' + (x + 26) + ' 118.500L' + (x - 2) + ' 118.500Z', '#000', gO(0.16)) + gL('M' + (x + 4) + ' 120L' + (x + 1) + ' 104M' + (x + 36) + ' 120L' + (x + 33) + ' 104', '#8b96a2', 1.4) + gP('M' + x + ' 119L' + (x - 7) + ' 99.500H' + (x + 31) + 'L' + (x + 38) + ' 119Z', 'url(#hg-pv)', ' stroke="#c7d6e6" stroke-width="1.2"') + gL('M' + gn(x - 3.5) + ' 109.2H' + gn(x + 34.5) + 'M' + (x + 12.7) + ' 119L' + (x + 5.7) + ' 99.5M' + (x + 25.3) + ' 119L' + (x + 18.3) + ' 99.5', '#5f86d8', 0.7, gO(0.8)) + gP('M' + (x + 22) + ' 119L' + (x + 14) + ' 99.5h7L' + (x + 29) + ' 119Z', '#fff', gO(0.13)) + (q.win ? gP(gCap(x - 7, x + 31, 100, 3.4, i + 5), '#fff') : ''); }
+  let s = ''; for (let i = 0, n = Math.floor((420 + (q.ga || 0) + (q.gb || 0)) / 42); i < n; i++) { const x = 188 - (q.ga || 0) + i * 42; if ((q.o('chim') && x > 308 && x < 398) || (q.o('tower') && x > 350)) continue; s += gP('M' + (x + 3) + ' 121L' + (x + 30) + ' 121L' + (x + 26) + ' 118.500L' + (x - 2) + ' 118.500Z', '#000', gO(0.16)) + gL('M' + (x + 4) + ' 120L' + (x + 1) + ' 104M' + (x + 36) + ' 120L' + (x + 33) + ' 104', '#8b96a2', 1.4) + gP('M' + x + ' 119L' + (x - 7) + ' 99.500H' + (x + 31) + 'L' + (x + 38) + ' 119Z', 'url(#hg-pv)', ' stroke="#c7d6e6" stroke-width="1.2"') + gL('M' + gn(x - 3.5) + ' 109.2H' + gn(x + 34.5) + 'M' + (x + 12.7) + ' 119L' + (x + 5.7) + ' 99.5M' + (x + 25.3) + ' 119L' + (x + 18.3) + ' 99.5', '#5f86d8', 0.7, gO(0.8)) + gP('M' + (x + 22) + ' 119L' + (x + 14) + ' 99.5h7L' + (x + 29) + ' 119Z', '#fff', gO(0.13)) + (q.win ? gP(gCap(x - 7, x + 31, 100, 3.4, i + 5), '#fff') : ''); }
   return s;
 }
 const hsKamin = (q, alt) => (q.rf !== 'flach' ? alt : alt.replace('M462 74V141L453 129V70Z', 'M462 74V123L453 118V70Z').replace('width="25" height="67"', 'width="25" height="49"').replace(/M460 141H490L494 147H464Z/, 'M460 123H490L493 125H463Z').replace(/M462 (\d+(?:\.\d+)?)h25/g, (a, y) => (+y < 122 ? a : '')).replace(/M4\d\d(?:\.\d+)? (\d+(?:\.\d+)?)v7\.4/g, (a, y) => (+y < 115 ? a : '')).replace(/M458 143Q462 136 474 138T492 143Z/, 'M458 124Q462 118 474 120T492 124Z'));
@@ -106,7 +106,7 @@ function gsDefs(q) {
     lg('water', [[0, '#2f7fae'], [0.5, '#4fa9d6'], [1, '#86cdec']]) + lg('ice', [[0, '#a9cbe0'], [0.5, '#cfe4f0'], [1, '#eaf5fb']]) +
     hsDefs(q) + heDefs(q) + (q.rt !== 'biber' ? hsDeck(q, 'hg-tile', 'translate(171.5 112) skewX(23.35)') : '<pattern id="hg-tile" width="14" height="22" patternUnits="userSpaceOnUse" patternTransform="translate(171.5 112) skewX(23.35)"><path d="M0 0v5a7 5.4 0 0 0 14 0v-5M-7 11v5a7 5.4 0 0 0 14 0v-5M7 11v5a7 5.4 0 0 0 14 0v-5" fill="none" stroke="' + sh(q.roof, 0.7) + '" stroke-width="1.1" opacity=".62"/><path d="M1.6 5a5.6 4 0 0 0 10.8 0M8.6 16a5.6 4 0 0 0 10.8 0M-5.4 16a5.6 4 0 0 0 10.8 0" fill="none" stroke="' + mix(q.roof, '#ffffff', 0.4) + '" stroke-width=".7" opacity=".4"/></pattern>');
   const raw = rg('sh', [[0, '#14222f', W ? 0.26 : 0.34], [0.55, '#14222f', W ? 0.17 : 0.22], [1, '#14222f', 0]]) + rg('sun', [[0, '#fff6c8', 0.75], [1, '#fff6c8', 0]]) + rg('glow', [[0, '#ffe08c', 0.95], [0.4, '#ffd774', 0.45], [1, '#ffcf66', 0]]) + rg('aqua', [[0, '#67e8f9', 0.5], [1, '#67e8f9', 0]]) + rg('fly', [[0, '#e6ffab', 0.75], [0.3, '#d9f99d', 0.4], [1, '#d9f99d', 0]]) + rg('mfl', [[0, '#e0f2fe', 0.6], [1, '#e0f2fe', 0]]) + LBC.map((c, i) => rg('b' + i, [[0, c, 0.85], [0.4, c, 0.4], [1, c, 0]])).join('') + lg('warm', [[0, '#ffc861'], [0.6, '#ffe08a'], [1, '#ffeeb4']]);
-  return '<defs>' + gsTint(tinted + hdDefs, q.k) + raw + '</defs>';
+  return '<defs>' + gsTint(tinted + hdDefs, q.k) + raw + grDefs(q, tinted) + '</defs>';
 }
 // Mitte jedes Teils: dort steht das Plus oder das Warnzeichen
 const GPIN = {wurf: [734, 306], heck: [40, 390], dog2: [640, 388], fund: [186, 324], walls: [466, 268], roof: [440, 168], door: [410, 298], win: [276, 256], chim: [378, 100], solar: [240, 166], grass: [300, 430], path: [406, 398], hedge: [700, 306], tree: [82, 224], veg: [672, 384], pond: [174, 394], fence: [64, 420], flowers: [530, 372], boxes: [276, 296], bench: [314, 372], lamp: [462, 338], bird: [151, 268], fly: [640, 352], moonfl: [332, 326], cat: [214, 330], lights: [410, 234], owl: [114, 250], scope: [628, 300], fount: [60, 372], aurora: [552, 64], gnome: [259, 326], arch: [400, 338], ducks: [186, 384], dog: [704, 386], dormer: [336, 184], rainbow: [516, 60], treeh: [72, 234], mill: [772, 244], balloon: [652, 56], tower: [543, 150], castle: [716, 204], dragon: [748, 86]};
@@ -121,7 +121,7 @@ const GANI = {wurf: 'grow', heck: 'grow', dog2: 'pop', fund: 'grow', walls: 'gro
 // Kontext für eine Zeichnung: P Grundstück, k Tageszeit, se Jahreszeit, gh Vorschau, nw gerade gebaut
 function gsCtx(P, k, se, o) {
   const own = id => !!(P.own && P.own[id]), gh = (o && o.gh) || [], q = {P, k, se, c: GSEA[se], win: se === 'winter', lit: k === 'night' || k === 'dusk', own, gh, nw: (o && o.nw) || '', who: o && o.who, o: id => own(id) || gh.includes(id)};
-  q.wall = PAINT.wall.find(c => c[0] === P.wall)[2]; q.roof = PAINT.roof.find(c => c[0] === P.roof)[2]; hsCtx(q, P);
+  q.wall = PAINT.wall.find(c => c[0] === P.wall)[2]; q.roof = PAINT.roof.find(c => c[0] === P.roof)[2]; hsCtx(q, P); grCtx(q, P);
   return q;
 }
 // Tiere, Lichterkette und Glühwürmchen bewegen sich: im großen Bild liegen sie in einer eigenen, leichten Ebene

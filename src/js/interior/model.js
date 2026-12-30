@@ -2,7 +2,9 @@
 // Alles liegt nur auf dem Gerät (S.hm), Nachbarn sehen es nicht.
 // Maße in cm. Hinten in der Mitte ist die Ecke, X läuft an der rechten Wand nach vorn, Y an der linken, Z nach oben.
 const IA = 0.64, IB = 0.352, IC = 0.756, IQ = 2 * IB / IC; // Bildpunkte je cm: quer, in die Tiefe, nach oben. IQ: Blick von oben
-const INO = [374, 105], INL = 520, INT = 440, INZ = 220, INS = {w: 640, h: 536}; // Ecke im Bild, Länge der Wände, Höhe, sichtbarer Ausschnitt
+// INL und INT sind die Maße des Zimmers, um das es gerade geht. Mit dem Plus wachsen die Zimmer, siehe rooms-grow.js
+let INL = 520, INT = 440;
+const INO = [374, 105], INZ = 220, INS = {w: 640, h: 536}; // Ecke im Bild, Länge der Wände, Höhe, sichtbarer Ausschnitt
 const iX = (X, Y) => INO[0] + IA * (X - Y), iY = (X, Y, Z) => INO[1] + IB * (X + Y) - IC * (Z || 0), iP = (X, Y, Z) => gn(iX(X, Y)) + ' ' + gn(iY(X, Y, Z));
 const iPo = (...p) => 'M' + p.map(q => iP(q[0], q[1], q[2])).join('L') + 'Z'; // Fläche aus Punkten im Zimmer
 const iFl = (x, y) => { const d = (x - INO[0]) / IA, s = (y - INO[1]) / IB; return [(s + d) / 2, (s - d) / 2]; }; // Punkt am Boden zu einem Punkt im Bild
@@ -27,14 +29,14 @@ const INR = {}; INROOM.forEach(r => { INR[r.id] = r; });
 const DGST = 0.5, DGGA = [106, 330]; // Steigung der Schräge, Gaube
 let dgM = null;
 function dgForm() {
-  const o = id => { try { return owns(id); } catch (e) { return true; } }, g = o('dormer'), t = o('tower'), rf = (() => { try { return hsOf(S.plot).rf; } catch (e) { return ''; } })(), key = [g, t, rf, INL, INT].join(); if (dgM && dgM.key === key) return dgM;
+  const o = id => { try { return grO ? !!grO.plot.own[id] : owns(id); } catch (e) { return true; } }, g = o('dormer'), t = o('tower'), rf = (() => { try { return hsOf((grO || S).plot).rf; } catch (e) { return ''; } })(), [L, T] = inMas(INR.dach), key = [g, t, rf, L, T].join(); if (dgM && dgM.key === key) return dgM;
   const fl = rf === 'flach', kn = fl ? INZ : 92 + (g ? 32 : 0) + (t ? 24 : 0) + (rf === 'mansard' ? 34 : 0), hh = fl ? INZ + (g ? 0 : 0) : 222 + (g ? 14 : 0) + (t ? 14 : 0), xc = (hh - kn) / DGST, m = (DGGA[0] + DGGA[1]) / 2, gh = Math.max(kn + 10, 190), gg = Math.max(hh + 4, gh + 46);
-  const w0 = {k: 1, p: 218, z: 92, w: 112, h: 112, r: 56, ox: 90, oy: 64, zo: 0.56}, w1 = {k: 0, p: Math.min(INL - 90, 404), z: 112, w: 78, h: 78, ru: 1, r: 39, ox: 640, oy: 60, zo: 0.5}; // rund wie das Giebelfenster draußen
+  const w0 = {k: 1, p: 218, z: 92, w: 112, h: 112, r: 56, ox: 90, oy: 64, zo: 0.56}, w1 = {k: 0, p: 404, z: 112, w: 78, h: 78, ru: 1, r: 39, ox: 640, oy: 60, zo: 0.5}; // rund wie das Giebelfenster draußen
   const w = fl ? [g ? w0 : {k: 1, p: 218, z: 84, w: 112, h: 104, ox: 90, oy: 70, zo: 0.56}, {k: 0, p: 312, z: 84, w: 124, h: 104, ox: 640, oy: 60, zo: 0.56}] : g ? [w0, w1] : [w1];
-  return dgM = {key, g, t, fl, kn, hh, xc, ga: g ? DGGA : null, w, prof: [fl ? [[0, kn], [INL, kn]] : [[0, kn], [xc, hh], [INL, hh]], g ? [[0, kn], [DGGA[0], kn], [DGGA[0], gh], [m, gg], [DGGA[1], gh], [DGGA[1], kn], [INT, kn]] : [[0, kn], [INT, kn]]]};
+  return dgM = {key, g, t, fl, kn, hh, xc, ga: g ? DGGA : null, w, prof: [fl ? [[0, kn], [L, kn]] : [[0, kn], [xc, hh], [L, hh]], g ? [[0, kn], [DGGA[0], kn], [DGGA[0], gh], [m, gg], [DGGA[1], gh], [DGGA[1], kn], [T, kn]] : [[0, kn], [T, kn]]]};
 }
 // Oberkante der Wand k von der Ecke aus: Punkte [Abstand, Höhe]
-const inProf = (r, k) => (r.prof ? r.prof[k] : [[0, r.h || INZ], [k ? INT : INL, r.h || INZ]]), inHh = r => r.hh || r.h || INZ;
+const inProf = (r, k) => (r.prof ? r.prof[k] : [[0, r.h || INZ], [inMas(r)[k ? 1 : 0], r.h || INZ]]), inHh = r => r.hh || r.h || INZ;
 // Höhe der Wand k im Abstand p von der Ecke. Wo die Wand springt, zählt die niedrigere Seite
 function inHt(r, k, p) {
   const P = inProf(r, k), x = Math.max(0, Math.min(P[P.length - 1][0], p)); let h = 1 / 0;
@@ -46,7 +48,7 @@ function dgZu(r, h) {
 }
 const inWr = w => ({x: (w.k ? -w.p : w.p) - w.w / 2, y: -w.z - w.h, w: w.w, h: w.h, r: w.r, ru: w.ru}); // Fenster auf seiner Wandfläche
 // Türen: w Breite, p Abstand von der Ecke in der rechten (0) und linken Wand (1). Wohin sie führen, steht bei INTU
-const INDO = {w: 82, p: [INL - 58, INT - 58]}, inDh = r => (r.id === 'dach' ? 158 : 184);
+const INDO = {w: 82, get p() { return [INL - 58, INT - 58]; }}, inDh = r => (r.id === 'dach' ? 158 : 184);
 // Tapeten und Böden: Kennung, Name, Grundfarbe, Muster. Eine kostet einmal INP Taler (die Sterne Nachttaler), danach wechselt man kostenlos
 const INWALL = [
   ['creme', 'Cremeweiß', '#f4ecdc', ''], ['salbei', 'Salbei mit Täfelung', '#b7cbb2', 'panel'], ['himmel', 'Himmelblau mit Wolken', '#bfd9ea', 'wolke'], ['rose', 'Altrosa mit Punkten', '#e9c9c4', 'punkt'], ['senf', 'Sonnengelb', '#f3d995', 'panel'],

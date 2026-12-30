@@ -1,6 +1,6 @@
 // --- Durchgänge eines Zimmers: k Wand, p Abstand von der Ecke, zu das Zimmer dahinter ('' ist draußen), d liegt in der Tür. Nach draußen führt dieselbe
 // Klappe wie von außen: von innen rechts neben der Haustür, von außen links. Größe und Abstand passen im Maßstab 0,45 zu KL in ball-machine.js
-const TIK = {w: 50, h: 66, p: 276};
+const TIK = {w: 50, h: 66, get p() { return inMas(INROOM[0])[1] - 164; }};
 function tiTor(r) {
   return inTu(r).map(t => (t.zu ? {k: t.k, p: t.p, zu: t.zu, d: 1} : {k: 1, p: TIK.p, zu: '', d: 0})); // k 2 und 3 sind offene Durchgänge ohne Klappe
 }

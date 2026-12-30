@@ -35,7 +35,7 @@ function bsStuhl(q) {
 function bsPlatz(q) {
   if (!bsBau(q)) return ''; const W = q.win, wa = q.o('walls'), dach = q.o('roof'); let s = '';
   if (wa && !dach) { // Gerüst rechts am Haus
-    const st = '#9aa5b1', X = [566, 604, 642]; s += X.map(x => gL('M' + x + ' 342V214', st, 3) + gL('M' + (x - 0.8) + ' 342V214', '#dfe5eb', 0.9)).join('') + gL('M566 338L604 296M604 338L642 296M566 290L604 250M604 290L642 250', st, 1.6) + [292, 246].map(y => gL('M562 ' + (y - 16) + 'H646', st, 1.8) + gR(560, y, 88, 4.2, bsH[0]) + gR(560, y + 3, 88, 1.6, shade(bsH[0], 0.68)) + (W ? gSnow(561, 647, y, 3, y) : '')).join('') + X.map(x => gR(x - 4, 341, 8, 2.4, '#6b7683')).join('');
+    const st = '#9aa5b1', X = [566, 604, 642]; s += '<g transform="translate(' + (q.gb || 0) + ' 0)">' + X.map(x => gL('M' + x + ' 342V214', st, 3) + gL('M' + (x - 0.8) + ' 342V214', '#dfe5eb', 0.9)).join('') + gL('M566 338L604 296M604 338L642 296M566 290L604 250M604 290L642 250', st, 1.6) + [292, 246].map(y => gL('M562 ' + (y - 16) + 'H646', st, 1.8) + gR(560, y, 88, 4.2, bsH[0]) + gR(560, y + 3, 88, 1.6, shade(bsH[0], 0.68)) + (W ? gSnow(561, 647, y, 3, y) : '')).join('') + X.map(x => gR(x - 4, 341, 8, 2.4, '#6b7683')).join('') + '</g>';
   }
   if (wa) s += gE(340, 345, 16, 2.4, '#14222f', gO(0.18)) + gL(dach ? 'M330 344L335 236M345 344L350 236' : 'M330 344L336 204M345 344L351 204', '#a9743d', 3) + gL([...Array(dach ? 9 : 12)].map((_, i) => { const y = 334 - i * 11.4, a = (344 - y) * (dach ? 0.0463 : 0.0429); return 'M' + gn(330 + a) + ' ' + gn(y) + 'h15'; }).join(''), '#c79457', 2.2);
   // Palette mit Ziegeln, solange das Dach fehlt mit Mauersteinen
@@ -50,7 +50,7 @@ function bsPlatz(q) {
   return '<g class="bs-pl">' + s + '</g>';
 }
 // --- Dachfenster: Solange keine Gaube und kein Turm da ist, gliedern sie das lange Dach. Links gehören sie zum Dachzimmer, rechts zum Boden über dem Schlafzimmer
-const bsLuk = q => (!q.o('roof') || ['flach', 'pagode'].includes(q.rf) ? [] : [].concat(q.o('dormer') ? [] : [310, 362], q.o('tower') ? [] : [518, 570]));
+const bsLuk = q => (!q.o('roof') || ['flach', 'pagode'].includes(q.rf) ? [] : [].concat(q.o('dormer') ? [] : [310 - (q.ga || 0), 362 - (q.ga || 0)], q.o('tower') ? [] : [518 + (q.gb || 0) / 3, 570 + (q.gb || 0) / 1.5]));
 function bsLuken(q, licht) {
   const M = q.rf === 'mansard', y0 = M ? 170 : 180, y1 = M ? 204 : 206, k = M ? 0.224 : q.rf === 'tonne' ? 0.1 : 0.4318, n = q.k === 'night';
   return bsLuk(q).map((c, i) => {
@@ -63,7 +63,7 @@ function bsLuken(q, licht) {
 const SOF = {mansard: [112, 46, 33.2, 183, 602, [[0.12, 0.86]]], tonne: [116, 42, 9, 186, 600, [[0.08, 0.86]]], pagode: [116, 48, 2, 232, 566, [[0.12, 0.8]]], treppe: [112, 110, 47.5, 196, 602], schopf: [112, 110, 47.5, 228, 556], walm: [112, 110, 47.5, 228, 556], sattel: [112, 110, 47.5, 183, 602]};
 const SOW = 21.4;
 function soFeld(q) {
-  const F = SOF[q.rf] || SOF.sattel, [y0, H, k, a, b] = F, Z = F[5] || [[0.08, 0.3], [0.325, 0.545]], T = []; if (q.o('chim')) T.push([350, 390, 0, 149]); if (q.o('dormer')) T.push([296, 376, 146, 230]); if (q.o('tower')) T.push([392, 900, 0, 300]);
+  const F = SOF[q.rf] || SOF.sattel, [y0, H, k] = F, a = F[3] - (q.ga || 0), b = F[4] + (q.gb || 0), Z = F[5] || [[0.08, 0.3], [0.325, 0.545]], T = []; if (q.o('chim')) T.push([350, 390, 0, 149]); if (q.o('dormer')) T.push([296 - (q.ga || 0), 376 - (q.ga || 0), 146, 230]); if (q.o('tower')) T.push([392, 900, 0, 300]);
   const L = []; Z.forEach(([v0, v1]) => {
     const n = Math.floor((b - a) / SOW), u0 = a + ((b - a) - n * SOW) / 2, ya = y0 + v0 * H, yb = y0 + v1 * H; let von = -1;
     for (let i = 0; i <= n; i++) { const x = u0 + i * SOW, frei = i < n && T.every(t => yb < t[2] || ya > t[3] || x + SOW + k * v1 < t[0] || x + k * v0 > t[1]); if (frei && von < 0) von = i; if (!frei && von >= 0) { if (i - von > 1) L.push([u0 + von * SOW, i - von, v0, v1]); von = -1; } }
@@ -80,6 +80,6 @@ function soBild(q) {
 }
 {
   const V = {walls: GPART.walls, roof: GPART.roof, fund: GPART.fund, lroof: GLIT.roof};
-  GPART.walls = q => (q.o('roof') ? '' : bsStuhl(q)) + V.walls(q) + bsRoh(q); GPART.roof = q => V.roof(q) + bsLuken(q);
+  GPART.fund = q => grTeil(q, V.fund(q)); GPART.walls = q => grTeil(q, (q.o('roof') ? '' : bsStuhl(q)) + V.walls(q)) + bsRoh(q); GPART.roof = q => grTeil(q, V.roof(q)) + bsLuken(q);
   GLIT.roof = q => (V.lroof ? V.lroof(q) : '') + bsLuken(q, true);
 }

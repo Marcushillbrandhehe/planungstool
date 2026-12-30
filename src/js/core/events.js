@@ -246,6 +246,8 @@ function bind() {
     else if (act === 'inbuyp') inPaint(b.dataset.p, b.dataset.c, true);
     else if (act === 'incol') inTool(q => { q[3] = +b.dataset.c; }, '.indot[data-c="' + b.dataset.c + '"]');
     else if (act === 'inrot') { inRot(ui.ip); inFoc('[data-act=inrot]'); }
+    else if (act === 'ingr') grZeig(b.dataset.d);
+    else if (act === 'ingrb') grKauf(b.dataset.d);
     else if (act === 'inzoom') inZoom();
     else if (act === 'inplan') inPlan();
     else if (act === 'inlit') inTool(q => { q[5] = q[5] ? 0 : 1; }, '[data-act=inlit]');

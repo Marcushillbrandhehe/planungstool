@@ -57,7 +57,7 @@ function inPlan() {
 }
 function inPlanZu(cx, cy) { // Zimmer an einer Stelle des Bildschirms
   const s = document.querySelector('#gsstage .gsw.inw:not(.gsold) .in-ob'), m = s && s.getScreenCTM(); if (!m || !inWeit()) return null; const p = new DOMPoint(cx, cy).matrixTransform(m.inverse()), [X, Y] = iFl(p.x, p.y), r = inNow();
-  return inNbNah(r).find(n => { const [a, b] = inNbAt(r, n); return X > a - INWD && X < a + INL && Y > b - INWD && Y < b + INT; }) || null;
+  return inNbNah(r).find(n => { const [a, b] = inNbAt(r, n); return X > a - INWD && X < a + inMas(n)[0] && Y > b - INWD && Y < b + inMas(n)[1]; }) || null;
 }
 // Bewegung des Zeigers im gedrehten Vollbild am Handy
 const inRd = (x, y) => (inRotd() ? [y, -x] : [x, y]);

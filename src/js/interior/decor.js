@@ -20,7 +20,8 @@ function inEin(r, e) {
   if (it.t === 'w') return [it.id, N(e[1], 0, q ? INT : INL), N(e[2], 0, 300), c, q, off];
   return [it.id, N(e[1], 0, INL), N(e[2], 0, INT), c, q, off].concat(it.t === 's' ? [N(e[6], 0, 300)] : []);
 }
-function normHm(o) {
+function normHm(o) { grO = o; try { return normHm1(o); } finally { grO = null; } }
+function normHm1(o) {
   const ob = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), hop = (q, k) => Object.prototype.hasOwnProperty.call(q, k), h = ob(o.hm), c = {};
   const n = {v: 2, r: hop(INR, h.r) ? h.r : INROOM[0].id, w: {}, f: {}, b: {}, own: {}, p: {}, u: {}, g: h.g ? 1 : 0};
   Object.entries(ob(h.b)).forEach(([k, d]) => { const m = /^([wf])-([a-z]+)$/.exec(k); if (m && (m[1] === 'w' ? INWALL : INFLOOR).some(q => q[0] === m[2])) n.b[k] = okD(d) ? d : ''; });
@@ -48,7 +49,8 @@ function inRuck(r, l) {
 }
 // Hinein geht es, sobald Wände, Dach und Tür stehen. ui.in ist das Zimmer, in dem man gerade steht
 const inOk = () => ['walls', 'roof', 'door'].every(owns), inRoomOk = r => !r.need || owns(r.need);
-const inNow = () => (ui.in && INR[ui.in] && view === 'haus' && ui.hv !== 'nb' && ui.hv !== 'vz' && ui.hv !== 'st' && !ui.arr && inOk() && inRoomOk(INR[ui.in]) ? INR[ui.in] : null);
+const inNow = () => { const r = inNowR(); if (r) inMasAn(r); return r; };
+const inNowR = () => (ui.in && INR[ui.in] && view === 'haus' && ui.hv !== 'nb' && ui.hv !== 'vz' && ui.hv !== 'st' && !ui.arr && inOk() && inRoomOk(INR[ui.in]) ? INR[ui.in] : null);
 const INPLU = ['kerzen', 'umzug', 'gard']; // Mehrzahl
 // --- Ein aufgestelltes Stück: X Y z Fußpunkt im Zimmer, r Drehung oder Wand, q Kasten darum, w Ort in Worten
 const inHalb = (it, r) => (r & 1 ? [(it.d || it.w) / 2, it.w / 2] : [it.w / 2, (it.d || it.w) / 2]), inCw = (it, r) => (it.cw ? [it.cw / 2, it.cw / 2] : inHalb(it, r));

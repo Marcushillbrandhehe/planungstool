@@ -117,8 +117,9 @@ function inVz(v) {
 // --- Karte zur Auswahl und Werkzeuge
 let inCardL = ''; // sie blendet nur bei einer neuen Auswahl ein
 function inCard() {
-  const r = inNow(), pv = inPrev(), l = inPl(r.id), e = ui.ip >= 0 ? l[ui.ip] : null, key = r.id + (ui.ig || '') + '|' + ui.ip + ui.igm, nw = inCardL !== key ? ' in' : ''; inCardL = key;
+  const r = inNow(), pv = inPrev(), l = inPl(r.id), e = ui.ip >= 0 ? l[ui.ip] : null, key = r.id + (ui.ig || '') + (ui.igr || '') + '|' + ui.ip + ui.igm, nw = inCardL !== key ? ' in' : ''; inCardL = key;
   const x = '<button type="button" class="gsx" data-act="inoff" aria-label="Auswahl schließen">' + XI + '</button>', box = (t, p, b, c) => '<div class="gsbuy inbuy' + (c || '') + nw + '" id="gsbuy" role="group" aria-label="' + esc(t) + '" tabindex="-1"><div class="gsbt"><h3>' + esc(t) + '</h3>' + p + '</div><div class="gsbb">' + b + '</div>' + x + '</div>';
+  if (ui.igr) return grKarte(r, box);
   const go = (d, night, n, short, lab) => '<button type="button" class="btn pri gsgo" ' + d + (short > 0 ? ' disabled' : '') + ' aria-label="' + esc(lab) + '"><span>Kaufen</span><i>' + (night ? MOON : COIN) + tsd(n) + '</i></button>';
   if (pv && pv.part) {
     const nt = !!pv.c[4], sh = INP - (nt ? S.ncoins : S.coins), nm = (pv.part === 'w' ? 'Tapete ' : 'Boden ') + pv.c[1];
