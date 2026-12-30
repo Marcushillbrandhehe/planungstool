@@ -48,7 +48,7 @@ const XSHOP = [
   {g: 'ausbau', id: 'treeh', n: 'Baumhaus', a: 'das Baumhaus', p: 400, v: 'gebaut', d: 'Mit Leiter und Wimpeln oben im Apfelbaum.', req: 'tree'},
   {g: 'ausbau', id: 'mill', n: 'Windmühle', a: 'die Windmühle', p: 500, v: 'gebaut', d: 'Ihre Flügel drehen sich hinter dem Zaun.'},
   {g: 'ausbau', id: 'balloon', n: 'Heißluftballon', a: 'den Heißluftballon', p: 650, v: 'gestartet', d: 'Schwebt über deinem Haus und glüht am Abend.'},
-  {g: 'ausbau', id: 'tower', n: 'Turm', a: 'den Turm', p: 800, v: 'gebaut', d: 'Ein breiter Turm mit eigenem Zimmer. Eine Tür führt vom Dachzimmer hinüber, und das Dach wird noch höher.', req: 'roof'},
+  {g: 'ausbau', id: 'tower', n: 'Turm', a: 'den Turm', p: 800, v: 'gebaut', d: 'Ein Turm mit eigenem Zimmer. Eine Tür führt vom Dachzimmer hinüber, und das Dachzimmer wird noch höher.', req: 'roof'},
   {g: 'ausbau', id: 'castle', n: 'Schloss', a: 'das Schloss', p: 1100, v: 'gebaut', i: 'bauen', d: 'Steht auf dem Berg über dem Dorf.'},
   {g: 'ausbau', id: 'dragon', n: 'Drache', a: 'den Drachen', p: 1500, v: 'eingezogen', d: 'Ein freundlicher Drache, der über dem Schloss fliegt.', req: 'castle'}
 ];

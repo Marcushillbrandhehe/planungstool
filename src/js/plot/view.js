@@ -45,12 +45,7 @@ const hsNam = (p, o) => (p === 'stil' ? o[1] : HST[p].f ? HST[p].n + ' ' + o[1] 
 const hsSetz = (P, p, k) => { const o = p === 'stil' ? hsStil(k) : {[p]: k}; Object.keys(o).forEach(x => hsMit(P, x, o[x])); return P; };
 const hsWahl = v => { const m = /^stil-([a-z]+)$/.exec(v), s = m && HSS.find(h => h[0] === m[1]); if (s) return {id: v, part: 'stil', c: s}; const r = hsRe.exec(v), c = r && hsOpt(r[1], r[2]); return c ? {id: v, part: r[1], c} : null; };
 const hsTf = () => { const k = hsOf(S.plot).dc; return k === 'gruen' ? GDOOR : hsOpt('dc', k)[3]; };
-// Teile auf dem Dach stehen beim Flachdach anders, deshalb rücken Plus und Rahmen mit
-const HSPIN = {solar: [262, 106], dormer: [277, 180], chim: [368, 98]}, HSBOX = {solar: [180, 97, 354, 122], dormer: [230, 148, 320, 221], roof: [127, 109, 653, 140], walls: [138, 122, 645, 326], win: [239, 158, 567, 294]};
-const hsFl = () => hsOf(S.plot).rf === 'flach' && owns('roof');
-const hsBox = id => (id === 'stil' ? [117, 105, 664, 341] : (hsFl() && HSBOX[id]) || GBOX[id]);
-// Ein Sammelstück auf dem Dach rückt auf den First, den es dort wirklich gibt
-function hsSitz(e, rf, ch) { if (e.f !== 'roof' || !rf) return e; if (rf === 'flach') { e.y = 121; e.x = Math.max(e.x, 212); } else if (['walm', 'schopf', 'pagode'].includes(rf)) e.x = Math.max(230, Math.min(556, e.x)); return e; }
+const hsBox = id => (id === 'stil' ? [GBOX.roof[0], GBOX.roof[1], GBOX.roof[2], 341] : GBOX[id]);
 
 function paint(part, c) {
   const st = part === 'stil', info = st ? HSS.find(h => h[0] === c) : hsOpt(part, c); if (!info) return;
@@ -78,7 +73,7 @@ function hsKarte(sel, box, go) {
   return box(nm, '<p>' + t + '</p>', go('paint', 'data-part="' + p + '" data-c="' + k + '"', COIN, pr, short, nm + ' für ' + tsd(pr) + ' Taler kaufen'), short > 0 ? ' short' : '');
 }
 // Kleine Bilder: das eigene Haus mit genau dieser Auswahl. Jedes bringt nur die Verläufe mit, die es braucht
-const HSV = {stil: [104, 90, 572, 264], rf: [104, 90, 572, 264], wm: [232, 206, 146, 104], rt: [200, 104, 196, 124], fe: [232, 228, 104, 78], ds: [340, 226, 140, 106]}, hsTM = {};
+const hsV = (p, G) => { const b = G.b, f = G.vf[0]; return (G.bild && G.bild[p]) || {wm: [b.x0 - 6, 206, 146, 104], rt: [b.X(200), b.f + 2, 180, 114], fe: [f.x - 52, 225, 104, 78], ds: [340, 226, 140, 106]}[p] || G.ganz || [b.X(117) - 12, b.f - 20, b.X(664) - b.X(117) + 24, 356 - b.f]; }, hsTM = {};
 const hsNah = p => p !== 'stil' && p !== 'rf';
 let hsTn = 0;
 function hsNur(d, s) {
@@ -87,10 +82,10 @@ function hsNur(d, s) {
 }
 function hsTh(p, k) {
   const P = hsSetz({own: {fund: 1, walls: 1, roof: 1, win: 1, door: 1}, wall: S.plot.wall, roof: S.plot.roof, st: S.plot.st}, p, k); if (p === 'rt' && P.st && P.st.rf === 'flach') hsMit(P, 'rf', 'sattel');
-  const key = p + JSON.stringify([P.wall, P.roof, P.st]), b = HSV[p];
+  const key = p + JSON.stringify([P.wall, P.roof, P.st]);
   if (!hsTM[key]) {
     if (Object.keys(hsTM).length > 80) Object.keys(hsTM).forEach(x => { delete hsTM[x]; });
-    const q = gsCtx(P, 'day', 'summer', {}), g = GORD.filter(id => P.own[id]).map(id => GPART[id](q)).join('').replace(/ class="[^"]*"/g, '');
+    const q = gsCtx(P, 'day', 'summer', {}), b = hsV(p, q.G), g = GORD.filter(id => P.own[id]).map(id => GPART[id](q)).join('').replace(/ class="[^"]*"/g, '');
     hsTM[key] = '<svg viewBox="' + b.join(' ') + '"' + (hsNah(p) ? ' preserveAspectRatio="xMidYMid slice"' : '') + ' focusable="false">' + (hsNur(gsDefs(q), g) + g).replace(/hg-/g, 'h' + (++hsTn) + '-') + '</svg>';
   }
   return '<span class="gsth' + (hsNah(p) ? ' nah' : '') + '" aria-hidden="true">' + hsTM[key] + '</span>';
@@ -172,7 +167,7 @@ function gsBuyBox() {
 const GPINH = {a: {heck: [660, 290], pond: [202, 398], ducks: [206, 384], fence: [752, 344], fount: [58, 346]}, b: {grass: [556, 352], bench: [276, 346]}, c: {flowers: [560, 364], dog2: [540, 350]}, d: {dog2: [540, 350], veg: [624, 354], fly: [628, 334], dog: [728, 350]}};
 // Dasselbe neben einem Maulwurfshügel. Mit 1 fällt das Plus auf dem Handy weg, dort ist zu wenig Platz (im Shop steht es weiter)
 const GPINM = {r: {dog2: [540, 350, 1]}, l: {pond: [230, 394, 1], ducks: [232, 384, 1], grass: [322, 430]}, b: {dog2: [540, 350, 1], veg: [688, 386, 1], fly: [668, 350, 1], hedge: [728, 300], grass: [540, 356]}};
-const pinAt = id => { const m = hills(S.plot).find(k => GPINM[k] && GPINM[k][id]), z = holes(S.plot).find(k => GPINH[k][id]); return m ? GPINM[m][id] : z ? GPINH[z][id] : id === 'veg' && owns('dog') ? bedPoint(672,384) : (hsFl() && HSPIN[id]) || GPIN[id]; };
+const pinAt = id => { const m = hills(S.plot).find(k => GPINM[k] && GPINM[k][id]), z = holes(S.plot).find(k => GPINH[k][id]); return m ? GPINM[m][id] : z ? GPINH[z][id] : id === 'veg' && owns('dog') ? bedPoint(672,384) : GPIN[id]; };
 // Steht ein Maulwurf neben dem Loch, sitzt die Schaufel für das Loch darüber statt daneben
 const HPINM = {a: ['l', 12, -33], d: ['r', -12, -33]}, hoPin = z => { const k = BZ[z], m = HPINM[z], b = m && S.plot.mh[m[0]]; return b ? [k.h[0] + m[1], k.h[1] + m[2], ' hm'] : z === 'd' ? [682, 397, ' hm'] : [k.h[0] + k.d * 46, k.h[1] - 16, '']; };
 // Knöpfe im Bild: ein Plus je freier Stelle des offenen Reiters, eine Schaufel je Loch im Rasen und je Maulwurfshügel

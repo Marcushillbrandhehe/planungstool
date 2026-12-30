@@ -161,11 +161,10 @@ const GPART = {
     return s + (f ? f(q) : '');
   },
   win(q) {
-    const G = q.G, W = q.win, roof = q.o('roof'), sp = q.fe === 'sprosse'; let s = '';
+    const G = q.G, roof = q.o('roof'), sp = q.fe === 'sprosse'; let s = '';
     if (roof && hsGie(q) && G.gf) s += hsRund(q);
     s += hsSeit(q, sp ? hsSpS(q) : hsFen(q, true) + hsBank(q, true));
-    s += G.vf.map((f, i) => hsAn(f, (f.ld === 0 ? '' : hsLad(q, sp ? 49 : HSW[q.fe].h)) + (sp ? hsSpV(q) : hsFen(q) + hsBank(q)) + (W && !(q.o('boxes') && f.bk !== 0) && !(HSW[q.fe] || {}).git ? gSnow(-5, 51, 290, 4.4, i * 7 + 3) : '') + (f.z === 0 || G.ruhig && q.wm === 'putz' && sp ? '' : hdGesims(q)))).join('');
-    return s + (G.win ? G.win(q) : '');
+    return s + hsVorn(q) + (G.win ? G.win(q) : '');
   },
   door(q) {
     const g = q.dcc, an = q.ds !== 'bogen'; let s = gShadow(408, 346, 56, 7, 0.9);

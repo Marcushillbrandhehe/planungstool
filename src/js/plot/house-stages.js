@@ -83,7 +83,7 @@ function soFeld(q) {
   }); return L;
 }
 // Auf dem Flachdach stehen die Module schräg auf Gestellen: ihre Plätze
-function soFlach(q) { const b = q.G.b, k = b.sk, o = q.G.sol || {}, a = b.X(188), z = Math.min(b.X(608), o.b != null ? o.b : 1900), T = soFrei(q), L = []; for (let x = a; x + 40 * k <= z;) { const t = T.find(t => x + 38 * k > t[0] && x - 7 * k < t[1]); if (t) x = t[1] + 8 * k; else { L.push(x); x += 42 * k; } } return L; }
+function soFlach(q) { const b = q.G.b, k = b.sk, o = q.G.sol || {}, a = b.X(188), z = o.b != null ? o.b : b.X(608), T = soFrei(q), L = []; for (let x = a; x + 40 * k <= z;) { const t = T.find(t => x + 38 * k > t[0] && x - 7 * k < t[1]); if (t) x = t[1] + 8 * k; else { L.push(x); x += 42 * k; } } return L; }
 function soBild(q) {
   const {y0, H, k, w} = soMass(q), P = (x, v) => gn(x + k * v) + ' ' + gn(y0 + H * v), Q = (a, b, u, v) => 'M' + P(a, u) + 'L' + P(b, u) + 'L' + P(b, v) + 'L' + P(a, v) + 'Z'; let s = '';
   soFeld(q).forEach(([x, n, a, b], j) => {

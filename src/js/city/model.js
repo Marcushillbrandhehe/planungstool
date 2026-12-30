@@ -74,7 +74,7 @@ function stKit(q, r) {
 // Punkt im Bild von vorn (800 breit, Boden bei 456) zu einem Punkt auf dem Grundstück von schräg oben (0 bis 200)
 const stHP = (x, y) => [y < 343 && x > 600 ? 191 : Math.max(7, Math.min(193, 4 + (x - 60) / 680 * 192)), y < 343 ? Math.max(40, 116 - (343 - y) * 2.9) : Math.min(193, 118 + (y - 343) / 113 * 76)];
 // Woran ein Stück steht, das im Bild nicht auf dem Boden liegt: Punkt und Höhe
-const STFL = {chim: e => [99.5, 72, 113], roof: e => [50 + (e.x - 171.5) * 0.3205, 78, 93], treeh: e => [23, 98, 48], hedge: e => [191, 108 - (e.x - 666) / 76 * 70, 16], boxes: e => [e.x < 400 ? 70 : 149, 118, 21], win: e => [e.x < 400 ? 70 : 149, 117, 16], door: e => [112, 121, 8], bench: e => [77 + (e.x - 280) / 68 * 20, 160, 9]};
+const STFL = {chim: (e, C) => C.oben(), roof: (e, C) => C.first(e), treeh: e => [23, 98, 48], hedge: e => [191, 108 - (e.x - 666) / 76 * 70, 16], boxes: (e, C) => [C.X(e.x), C.yv + 4, C.Z(e.y)], win: (e, C) => [C.X(e.x), C.yv + 3, C.Z(e.y)], door: (e, C) => [C.X(410), C.yv + 7, 8], bench: e => [77 + (e.x - 280) / 68 * 20, 160, 9]};
 // Die Teile im Bild von vorn füllen Flächen mit Verläufen. In der Stadt gibt es die nicht, klein reicht eine Farbe, und jedes Grundstück behält seine eigenen
 const stFarb = (s, q, lit) => { const c = {snow: '#ffffff', glass: lit ? STLIT : '#b9dcf0', glassS: lit ? STLIT : '#8fbbd6', brick: '#b0655a', pv: '#234694', stone: '#eae3d5', tube: '#dfe5ec', water: '#4a9fca', ice: '#cfe4f0', hedge: mix(q.c.hedge[0], q.c.hedge[1], 0.4), wallF: q.wall, wallS: shade(q.wall, 0.8), tow: shade(q.wall, 0.94), tow2: q.wall, roof: q.rfc, sh: 'rgba(20,34,47,.16)'}; return s.replace(/url\(#hg-(\w+)\)/g, (a, k) => c[k] || 'none').replace(/ class="gs-[a-z]+"/g, ''); };
 // Ein einzelnes Stück aus einer Zeichnung, erkannt an einem Stück seines Textes, und alles ab diesem Stück
@@ -86,91 +86,14 @@ const stGaub = g => g.slice(stAb(g, 'M482 207V175L503')).replace(stEl(g, 'M476.6
 // --- Dasselbe Haus in der Stadt (v42): Wände, Dachform, Deckung, Fenster und Tür so, wie sie auf dem Grundstück stehen
 // Eine schräge Dachfläche liegt zwischen einer oberen Linie (y1, z1) und einer unteren (y0, z0), Punkte sind [x, 0 oben bis 1 unten]
 const hsFla = (y1, z1, y0, z0) => { const L = Math.hypot(y0 - y1, z0 - z1) * 2, at = (x, t) => [x, y1 + (y0 - y1) * t, z1 + (z0 - z1) * t]; return {at, L, auf: t => stAuf([0, y1, z1], [0.5, 0, 0], [0, (y0 - y1) / L, (z0 - z1) / L], 0, 0, t), pl(p, f, ex) { return this.auf(hsPl(p.map(q => [q[0] * 2, q[1] * L]), f, ex)); }}; };
-const stSeF = (K, y, z, gl) => K.R(185, y - 12.6, y + 12.6, 17.2 + z, 42.8 + z, '#fffdf6') + K.R(185, y - 11, y + 11, 18.8 + z, 41.2 + z, gl) + gL('M' + sP(185.2, y, 18 + z) + 'L' + sP(185.2, y, 42 + z) + 'M' + sP(185.2, y - 10, 31 + z) + 'L' + sP(185.2, y + 10, 31 + z), '#fffdf6', 0.6);
-// Das Haus im Bau: Bretter vor Fenstern und Tür, Dachstuhl ohne Ziegel, Dachfenster statt Gaube und Turm
-const stRoh = (K, Q, o, vorn, fl) => { let s = ''; if (!o('win') || !o('door')) s += vorn(bsRoh(Q, true)); if (!o('win')) s += [91, 56.5].map(y => [18, fl ? 48.5 : 0].filter((z, i) => !i || z).map(z => K.R(185.1, y - 11, y + 11, z + 0.8, z + 23.2, '#33272a') + [0, 1, 2, 3].map(i => K.R(185.2, y - 12.4, y + 12.4, z + 1.8 + i * 5.4, z + 6.2 + i * 5.4, ['#a8804c', '#9c7343', '#b28a58'][i % 3])).join('')).join('')).join(''); return s; };
-const stStuhl = K => { const L = (a, b, c, w) => gL('M' + sP(...a) + 'L' + sP(...b), c, w, ' style="stroke-linecap:butt"'), X = [...Array(9)].map((_, i) => 52 + i * 17.2), f = K.lit ? ['#4d4660', '#6b5f74', '#7d6f80'] : ['#8c6a44', '#b98a52', '#d6ac76']; return X.map(x => L([x, 33, 43], [x, 76, 93], f[0], 1.3)).join('') + X.map(x => L([x, 119, 43], [x, 76, 93], f[1], 1.7) + L([x, 59, 73], [x, 93, 73], f[0], 1)).join('') + L([51, 97, 68.500], [191, 97, 68.500], f[2], 1.6) + L([51, 76, 93.500], [191, 76, 93.500], f[2], 2); };
-const stLuk = (K, Q, f, rf) => bsLuk(Q).map(c => { const x = 50 + (c - (rf === 'mansard' ? 209 : rf === 'tonne' ? 204 : 206.5)) * 0.3205, [a, b] = rf === 'mansard' ? [0.24, 0.72] : rf === 'tonne' ? [0.3, 0.85] : [0.6, 0.84], P = (u, v, w, z) => [f.at(u, w), f.at(v, w), f.at(v, z), f.at(u, z)]; return K.pg('#f3efe6', ...P(x - 4.6, x + 4.6, a - 0.02, b + 0.02)) + K.pg(K.lit ? STLIT : '#a9cfe6', ...P(x - 3.6, x + 3.6, a + 0.02, b - 0.02)); }).join('');
-// Der Turm über dem Schlafzimmer: vorn die Zeichnung vom Grundstück, rechts eine schlichte Wand, darüber das Zeltdach
-function stTurm(K, Q, vorn, id, seit) { // ohne id steht der Turm allein und bleibt glatt
-  const c = Q.rfc, w = Q.wall, W = K.W, p = [[118, 118, 90.4], [189, 118, 90.4], [189, 76, 90.4]], e = [153.3, 97, 117];
-  return K.R(185, 80.3, 114, 40, 92, shade(w, 0.83)) + (!id || ['putz', 'fachwerk'].includes(Q.wm) ? '' : seit(gR(0, -108.8, 44.3, 134.7, 'url(#' + id + 's)', gO(0.9)) + gR(0, -108.8, 44.3, 134.7, '#1a1423', gO(0.14)))) + K.L(121.6, 185, 114, 46, 92, w) + vorn(stFarb(HSO.tower(Q, true).replace(/url\(#hg-wm\)/g, 'url(#' + id + 'w)'), Q, K.lit)) + K.pg(shade(c, 0.72), p[1], p[2], e) + K.pg(c, p[0], p[1], e) + (W ? K.pg('#ffffff', [135.6, 107.500, 103.700], [171.200, 107.500, 103.700], e) + K.pg('#e3ebf2', [171.200, 107.500, 103.700], [171.200, 86.500, 103.700], e) : '') + gL('M' + sP(...p[0]) + 'L' + sP(...p[1]) + 'L' + sP(...p[2]), W ? '#ffffff' : '#e9edf0', 1.4) + gL('M' + sP(...e) + 'L' + sP(e[0], e[1], 128), '#6b7280', 0.8) + gP('M' + sP(e[0], e[1], 128) + 'l6 1.500-6 2.500z', '#2f8a4a');
-}
-function hsHof(K, Q, o, vorn) {
-  const W = K.W, lit = K.lit, w = Q.wall, c = Q.rfc, dr = o('roof'), rf = dr ? Q.rf : '', fl = rf === 'flach', zt = fl ? 80 : 50, y0 = fl ? 134 : 212, F = t => stFarb(t, Q, lit), bal = hsL(w) < 0.42 ? '#d8c39b' : '#5f4029';
-  const id = 'sh' + [Q.wm, Q.rt, Q.P.wall, Q.P.roof, K.q.se, K.q.k].join('') + '-', seit = t => stAuf([185.1, 114, 50], [0, -0.76, 0], [0, 0, -0.386], 0, 0, t);
-  // Giebelwand über der Traufe, Punkte [y, z]
-  const G = {sattel: [[114, 50], [76, 94], [38, 50]], schopf: [[114, 50], [95, 72.4], [57, 72.4], [38, 50]], mansard: [[114, 50], [105.7, 70], [76, 91], [46.3, 70], [38, 50]], tonne: HSF.tonne.g.slice(1, -1).map(p => [114 - (233 - p[0]) * 0.8, 50 + (212 - (233 - p[0]) * 0.1474 - p[1]) * 0.4767]), treppe: hsStufen().map(p => [114 - (233 - p[0]) * 0.8, 50 + (212 - (233 - p[0]) * 0.1474 - p[1]) * 0.4767])}[rf], gS = G ? hsPl(G.map(p => [(114 - p[0]) / 0.76, (50 - p[1]) / 0.386]), 'F') : '';
-  let s = '<defs>' + hsWand(Q, id + 'w', 'translate(233 212) scale(1.8 1.5)') + hsWand(Q, id + 's', 'scale(1.5)') + (rf && !(fl && Q.rt !== 'gras') ? hsDeck(Q, id + 'd', 'scale(1.35)') : '') + '</defs>';
-  s += K.L(57, 185, 114, 6, zt, w) + K.R(185, 38, 114, 6, zt, w) + (fl ? '' : K.gr(57, 185, 38, 114, '#d8c9ae', 50));
-  const gieb = () => (G ? K.pg(shade(w, 0.83), ...G.map(p => [185, p[0], p[1]])) + (Q.wm === 'putz' || Q.wm === 'fachwerk' ? '' : seit(gS.replace('"F"', '"url(#' + id + 's)"' + gO(0.9)) + gS.replace('"F"', '"#1a1423"' + gO(0.14)))) : '');
-  if (Q.wm === 'fachwerk') s += vorn(hsBalk(Q, 212) + (fl ? hsBalk(Q, 134) : '')) + seit(hsBalkS(Q, 0) + (fl ? hsBalkS(Q, -78) : ''));
-  else if (Q.wm !== 'putz') { const h = 326 - y0; s += vorn(gR(233, y0, 412, h, 'url(#' + id + 'w)')) + seit(gR(0, y0 - 212, 100, h, 'url(#' + id + 's)', gO(0.9)) + gR(0, y0 - 212, 100, h, '#1a1423', gO(0.14)) + (Q.wm === 'holz' ? gR(0, y0 - 212, 6, h, '#e6dfd0') + gR(94, y0 - 212, 6, h, '#e6dfd0') : '')) + (Q.wm === 'holz' ? vorn(gR(233, y0, 7, h, '#fbf8f0') + gR(638, y0, 7, h, '#fbf8f0')) : ''); }
-  const mauer = HSO.walls(Q); s += K.L(57, 185, 114, 6, 14.5, '#b9b0a2') + K.R(185, 38, 114, 6, 14.5, '#b9b0a2') + vorn(stEl(mauer, '#cbc3b5') + stEl(mauer, '#a69d8f'));
-  if (fl) s += vorn(gR(231, 215, 416, 5, mix(w, '#ffffff', 0.45))) + seit(gR(0, 3, 100, 5, shade(mix(w, '#ffffff', 0.45), 0.8)));
-  if (o('win')) {
-    const gl = lit ? STLIT : '#7fa9c6', v = Q.fe === 'sprosse' ? (t => t.slice(t.lastIndexOf('</g>') + 4))(HSO.win(Object.assign({}, Q, {o: i => i !== 'roof' && Q.o(i)}))) : hsVorn(Q);
-    const se = z => [91, 56.5].map(y => Q.fe === 'sprosse' ? stSeF(K, y, z, gl) : stAuf([185.2, y, 30 + z], [0, ['pano', 'papier'].includes(Q.fe) ? -0.42 : -0.5, 0], [0, 0, -0.5], 23, 264, F(hsFen(Q, true) + hsBank(Q, true)))).join('');
-    s += vorn(F(v)) + se(['walm', 'pagode'].includes(rf) ? -4 : 0) + (fl ? vorn('<g transform="translate(0 -80)">' + F(v) + '</g>') + se(30.5) : '');
-  }
-  s += stRoh(K, Q, o, t => vorn(F(t)), fl);
-  if (o('door')) s += vorn(F(GPART.door(Q)));
-  if (!dr) return s + stStuhl(K);
-  const Z = 40.4, dkL = shade(c, 0.72), pat = (f, p) => f.pl(p, 'url(#' + id + 'd)'), pv = (f, x0, x1, t0, t1, nx, ny) => { let r = K.pg('#c7d6e6', f.at(x0 - 0.8, t0 - 0.02), f.at(x1 + 0.8, t0 - 0.02), f.at(x1 + 0.8, t1 + 0.02), f.at(x0 - 0.8, t1 + 0.02)); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const a = x0 + (x1 - x0) * i / nx + 0.4, b = x0 + (x1 - x0) * (i + 1) / nx - 0.4, u = t0 + (t1 - t0) * j / ny + 0.012, z = t0 + (t1 - t0) * (j + 1) / ny - 0.012; r += K.pg('#234694', f.at(a, u), f.at(b, u), f.at(b, z), f.at(a, z)) + K.pg('#4a74c4', f.at(a + (b - a) * 0.35, u), f.at(a + (b - a) * 0.6, u), f.at(a + (b - a) * 0.3, z), f.at(a + (b - a) * 0.05, z)); } return r + (W ? K.pg('#ffffff', f.at(x0, t0), f.at(x1, t0), f.at(x1, t0 + (t1 - t0) * 0.12), f.at((x0 + x1) / 2, t0 + (t1 - t0) * 0.18), f.at(x0, t0 + (t1 - t0) * 0.1)) : ''); };
-  const schnee = (f, x0, x1, t) => { const n = 7; let d = 'M' + gn(x0 * 2) + ' -2H' + gn(x1 * 2) + 'V' + gn(t * f.L); for (let i = 0; i < n; i++) { const a = x1 - (x1 - x0) * i / n, b = x1 - (x1 - x0) * (i + 1) / n, h = [12, 4, 14, 6, 11, 3, 9][i]; d += 'C' + gn(a * 2 - 6) + ' ' + gn(t * f.L + h) + ' ' + gn(b * 2 + 6) + ' ' + gn(t * f.L + h) + ' ' + gn(b * 2) + ' ' + gn(t * f.L); } return f.auf(gP(d + 'Z', '#ffffff')); };
-  const pan = o('solar'), feld = f => { const [a0, a1] = HSF[rf].ri, [e, g] = {walm: [72, 170], pagode: [72, 170], schopf: [67, 175], treppe: [50, 183]}[rf] || [50, 192], X = x => e + (x - a0) * (g - e) / (a1 - a0), z = rf === 'pagode' ? 0.44 : 1; return soFeld(Q).map(([x, n, a, b]) => pv(f, X(x), X(x + n * SOW), a * z, b * z, n, 1)).join(''); };
-  if (fl) {
-    const top = Q.rt === 'gras' && !W ? hsPl([[0, 0], [100, 0], [100, 100], [0, 100]], 'url(#' + id + 'd)') : '';
-    s += K.L(57, 185, 114, 76, 80, shade(w, 0.8)) + K.box(51, 191, 32, 120, 80, 85.5, c, W ? '#ffffff' : mix(c, '#ffffff', 0.3)) + K.gr(55, 187, 36, 116, W ? '#f2f7fb' : Q.rt === 'gras' ? '#6ea653' : mix(c, '#c9c4b8', 0.7), 85.5) + (top ? stAuf([55, 36, 85.5], [1.32, 0, 0], [0, 0.8, 0], 0, 0, top) : '') + (W ? '' : K.gr(55, 187, 36, 38.5, shade(c, 0.6), 85.5, gO(0.35)));
-    if (pan) for (let i = 0; i < 8; i++) { const x = 60 + i * 15; if ((o('chim') && x > 80 && x < 108) || (o('tower') && x > 100)) continue; const f = hsFla(84, 95, 98, 86); s += K.gr(x, x + 13, 86, 102, '#1a2430', 85.6, gO(0.2)) + pv(f, x, x + 12, 0.02, 0.98, 2, 2); }
-  } else {
-    // erst die Rückseite, dann die Giebelwand mit rundem Fenster, die Walmfläche, zuletzt die Vorderseite
-    const M = rf === 'mansard', br = M ? [107.5, 72.7] : [93.1, 73.6], wa = rf === 'walm' || rf === 'pagode', r0 = wa ? 72 : rf === 'schopf' ? 67 : 50, r1 = wa ? 170 : rf === 'schopf' ? 175 : rf === 'treppe' ? 183 : 192, hin = W ? '#e3ebf2' : shade(c, 0.9), rk = y => 152 - y;
-    s += M ? K.pg(hin, [50, 31, Z], [192, 31, Z], [192, 44.5, 72.7], [192, 76, 94], [50, 76, 94], [50, 44.5, 72.7]) : K.pg(hin, [50, 31, Z], [192, 31, Z], ...(rf === 'schopf' ? [[192, rk(br[0]), br[1]]] : []), [r1, 76, 94], [r0, 76, 94]);
-    if (rf !== 'treppe') s += gieb(); if (rf !== 'treppe' && Q.wm === 'fachwerk' && G) s += seit(hsBalkS(Q, 0, true)) + gL('M' + G.map(p => sP(185.1, p[0], p[1])).join('L'), shade(bal, 0.8), 1.6);
-    const rundW = () => stAuf([185.2, 74, 60.5], [0, -0.58, 0], [0, 0, -0.58], 0, 0, rundF(lit ? STLIT : '#8fbbd6', '#f7f3ea', '#b5ac9c')); if (o('win') && G && rf !== 'treppe') s += rundW();
-    const un = shade(c, 0.6);
-    if (rf === 'sattel') s += K.pg(un, [185, 114, 47], [185, 121, Z], [192, 121, Z], [192, 76, 94], [185, 76, 94], [185, 76, 90]);
-    if (M) s += K.pg(un, [185, 114, 47], [185, 121, Z], [192, 121, Z], [192, 107.5, 72.7], [192, 76, 94], [185, 76, 94], [185, 76, 90], [185, 103.8, 70.6]);
-    if (rf === 'schopf') s += K.pg(un, [185, 114, 47], [185, 121, Z], [192, 121, Z], [192, 93.1, 73.6], [185, 93.1, 73.6], [185, 95, 70]) + K.pg(shade(c, 0.66), [185, 93.1, 71], [192, 93.1, 73.6], [192, 58.9, 73.6], [185, 58.9, 71]);
-    const bog = rf === 'tonne' ? HSF.tonne.ra.map(p => { const u = (219 - p[0]) / 102; return [121 - 90 * u, Z + (222 - 17 * u - p[1]) * 0.528]; }) : null, hb = bog ? bog.length >> 1 : 0; if (bog) s += K.pg(un, ...bog.map(p => [192, p[0], p[1]]), ...G.slice().reverse().map(p => [185, p[0], p[1]]));
-    const hip = wa ? [[192, 121, Z], [192, 31, Z], [r1, 76, 94]] : rf === 'schopf' ? [[192, 93.1, 73.6], [192, 58.9, 73.6], [r1, 76, 94]] : null;
-    if (hip) { // die Deckung läuft auch über die kleine Dachfläche an der Seite
-      const a = hip[0], b = hip[1], e = hip[2], B = a[1] - b[1], L = Math.hypot(a[0] - e[0], e[2] - a[2]) * 2; s += K.pg(shade(c, 0.82), ...hip) + stAuf([e[0], a[1], e[2]], [0, -0.5, 0], [(a[0] - e[0]) / L, 0, (a[2] - e[2]) / L], 0, 0, hsPl([[B, 0], [B * 2, L], [0, L]], 'url(#' + id + 'd)') + hsPl([[B, 0], [B * 2, L], [0, L]], '#1a1020', gO(0.2)) + (W ? gP('M' + gn(B) + ' -1L' + gn(B * 1.6) + ' ' + gn(L * 0.6) + 'Q' + gn(B * 1.3) + ' ' + gn(L * 0.72) + ' ' + gn(B * 1.05) + ' ' + gn(L * 0.6) + 'T' + gn(B * 0.4) + ' ' + gn(L * 0.6) + 'Z', '#ffffff') : ''));
-    }
-    const V = hsFla(76, 94, 121, Z), tb = 0.38;
-    if (M) { const u = hsFla(107.5, 72.7, 121, Z), t = hsFla(76, 94, 107.5, 72.7), q = [[50, 0], [192, 0], [192, 1], [50, 1]]; s += K.pg(c, u.at(50, 0), u.at(192, 0), u.at(192, 1), u.at(50, 1)) + pat(u, q) + K.pg(mix(c, '#ffffff', 0.08), t.at(50, 0), t.at(192, 0), t.at(192, 1), t.at(50, 1)) + pat(t, q) + gL('M' + sP(50, 107.5, 72.7) + 'L' + sP(192, 107.5, 72.7), dkL, 1.5) + (W ? schnee(t, 50, 192, 0.72) : '') + (pan ? feld(t) : ''); }
-    else if (bog) for (let i = 0; i < hb; i++) { const f = hsFla(bog[i + 1][0], bog[i + 1][1], bog[i][0], bog[i][1]), q = [[50, 0], [192, 0], [192, 1], [50, 1]], w1 = W && i > 3; s += K.pg(w1 ? '#ffffff' : mix(c, '#ffffff', i * 0.018), f.at(50, 0), f.at(192, 0), f.at(192, 1), f.at(50, 1)) + (w1 ? '' : pat(f, q)) + (pan && i === 6 ? feld(hsFla(bog[8][0], bog[8][1], bog[5][0], bog[5][1])) : ''); }
-    else {
-      const p = rf === 'treppe' ? [[50, 0], [185, 0], [185, 1], [50, 1]] : wa ? [[r0, 0], [r1, 0], [192, 1], [50, 1]] : rf === 'schopf' ? [[r0, 0], [r1, 0], [192, tb], [192, 1], [50, 1], [50, tb]] : [[50, 0], [192, 0], [192, 1], [50, 1]];
-      s += K.pg(c, ...p.map(q => V.at(...q))) + pat(V, p) + (W ? schnee(V, r0 - (rf === 'treppe' ? 0 : 1), r1 + 1, 0.4) : '') + (pan ? feld(V) : '');
-    }
-    s += stLuk(K, Q, rf === 'mansard' ? hsFla(107.5, 72.7, 121, Z) : bog ? hsFla(bog[3][0], bog[3][1], bog[1][0], bog[1][1]) : V, rf);
-    if (hip) s += gL('M' + sP(r1, 76, 94) + 'L' + sP(...hip[0]) + 'M' + sP(r1, 76, 94) + 'L' + sP(...hip[1]) + (wa ? 'M' + sP(r0, 76, 94) + 'L' + sP(50, 121, Z) : 'M' + sP(r0, 76, 94) + 'L' + sP(50, 93.1, 73.6)), W ? '#ffffff' : dkL, 1.2);
-    s += gL('M' + sP(r0, 76, 94) + 'L' + sP(r1, 76, 94), W ? '#ffffff' : dkL, 1.8);
-    if (rf === 'pagode') s += K.pg(c, [192, 121, Z], [180, 121, Z], [197, 126, 45.500]) + K.pg(shade(c, 0.8), [192, 121, Z], [192, 109, Z], [197, 126, 45.500]) + K.pg(c, [50, 121, Z], [62, 121, Z], [45, 126, 45.500]) + K.pg(shade(c, 0.8), [192, 31, Z], [192, 43, Z], [197, 26, 45.500]) + gL('M' + sP(45, 126, 45.5) + 'L' + sP(62, 121, Z) + 'L' + sP(180, 121, Z) + 'L' + sP(197, 126, 45.5) + 'L' + sP(192, 109, Z) + 'L' + sP(192, 43, Z) + 'L' + sP(197, 26, 45.5), '#d9a441', 1);
-    if (rf === 'treppe') { // die Giebelwand mit ihren Stufen steht vor dem Dach
-      const hl = W ? '#ffffff' : mix(w, '#ffffff', 0.5); for (let i = G.length - 1; i > 0; i--) { const a = G[i - 1], b = G[i]; if (Math.abs(a[0] - b[0]) > 0.1) s += K.gr(181, 185, b[0], a[0], hl, a[1]); else if (b[1] > a[1]) s += K.L(181, 185, a[0], i === 1 ? 48 : a[1], b[1], w); } s += gieb() + (o('win') ? rundW() : ''); }
-    const reet = Q.rt === 'reet'; if (rf !== 'pagode') s += gL('M' + sP(50, 121, 40) + 'L' + sP(192, 121, 40), reet ? shade(c, 0.8) : '#e9edf0', reet ? 2.6 : 1.1) + (wa ? gL('M' + sP(192, 121, 40) + 'L' + sP(192, 31, 40), reet ? shade(c, 0.66) : '#cfd6dc', reet ? 2.6 : 1) : '');
-    const gr = {sattel: [[31, Z], [76, 94], [121, Z]], mansard: [[31, Z], [44.5, 72.7], [76, 94], [107.5, 72.7], [121, Z]], tonne: bog}[rf]; if (gr) s += gL('M' + gr.map(p => sP(192, p[0], p[1])).join('L'), W ? '#ffffff' : '#fbf6ec', 1.5);
-    if (rf === 'schopf') s += gL('M' + sP(192, 121, Z) + 'L' + sP(192, 93.1, 73.6) + 'L' + sP(192, 58.9, 73.6), W ? '#ffffff' : '#fbf6ec', 1.3);
-  }
-  if (o('tower')) s += stTurm(K, Q, vorn, id, seit);
-  const zc = fl ? 85.5 : 78; if (o('chim')) s += K.box(94, 105, 66, 78, zc, 110, '#b0655a', W ? '#ffffff' : '#8c4a3d') + K.box(92.5, 106.5, 64.5, 79.5, 108, 112, '#d5cdc0', W ? '#ffffff' : '#e4ddd1');
-  if (o('dormer')) {
-    if (fl) s += K.box(60, 89, 114, 122, 51, 73, mix(w, '#ffffff', 0.3)) + [61, 70, 79].map(x => K.L(x + 0.4, x + 8.6, 122, 53.4, 71.6, '#fffdf6') + K.L(x + 1.5, x + 7.5, 122, 54.6, 70.4, lit ? STLIT : '#a9cfe6')).join('') + K.box(58.5, 90.5, 113, 123.5, 73, 75, c, W ? '#ffffff' : mix(c, '#ffffff', 0.25));
-    else { const g = F(HSO.dormer(Q)), d = rf === 'mansard' ? 6 : -1, x = -52; s += K.pg(shade(w, 0.83), [150 + x, 110 + d, 56], [150 + x, 110 + d, 70], [150 + x, 100 + d, 70]) + K.pg(W ? '#e9f0f6' : shade(c, 0.8), [152.5 + x, 111 + d, 68], [141 + x, 111 + d, 82.5], [141 + x, 86, 82.5], [152.5 + x, 98, 68]) + stAuf([132 + x, 110 + d, 56], [0.4286, 0, 0], [0, 0, -0.4375], 482, 207, stGaub(g)); }
-  }
-  return s;
-}
 const stHund = vz => [vz ? [112, 182] : [128, 184], [104, 146]]; // Plätze der beiden Hunde auf dem Grundstück, mit Sammelstück am Tor rückt der erste auf den Weg
 function stHof(K, P) {
   // Tiere, Ausbauten und Löcher kommen in klein aus dem Bild von vorn, so sieht man auch hier genau, was dort steht
-  const Q = gsCtx({own: P.own || {}, wall: (PAINT.wall.find(c => c[0] === P.wall) || PAINT.wall[0])[0], roof: (PAINT.roof.find(c => c[0] === P.roof) || PAINT.roof[0])[0], st: P.st, vz: P.vz, vp: P.vp}, 'day', K.q.se, {who: 'x'}); Q.lit = false;
-  const at = (X, Y, Z, k, x, y, t) => '<g transform="translate(' + sP(X, Y, Z) + ') scale(' + k + ') translate(' + -x + ' ' + -y + ')">' + t + '</g>', bild = id => stFarb((GVER[id] ? HSO : GPART)[id](Q), Q, K.lit), teil = (id, X, Y, Z, k, x, y) => at(X, Y, Z, k, x, y, bild(id)), vorn = t => stAuf([57, 114, 50], [0.3107, 0, 0], [0, 0, -0.386], 233, 212, t), dach = t => stAuf([50, 76, 94], [0.3205, 0, 0], [-0.1384, 0.4091, -0.4873], 171.5, 112, t), licht = (X, Y, Z, r) => (K.lit ? gE(stX(X, Y), stY(X, Y, Z), r, r * 0.86, 'url(#hg-stg)') : '');
-  const vz = vzOk(P.vz), stueck = (r, X, Y, Z, w) => { vzPic(1); const x = stX(X, Y), y = stY(X, Y, Z); return gE(x, y, w * 0.4, w * 0.13, '#1d2a20', gO(0.2)) + '<g class="stvp">' + (K.lit && (vzTier(r) > 2 || vzNt(r)) ? gE(x, y - w * 0.45, w, w * 0.9, 'url(#hg-stg)') : '') + vzUse(r, 'x="' + gn(x - w / 2) + '" y="' + gn(y - w * 0.93) + '" width="' + gn(w) + '" height="' + gn(w) + '"') + '</g>'; };
-  const VP = (P.vp || []).length ? vpList(Q).map(e => { const f = STFL[e.f], p = f ? f(e) : [...stHP(e.x, e.y), 0]; if (e.f === 'roof' && Q.rf === 'flach') p[2] = 86; if (!f && e.y > 452) p[1] = 199; return {e, p, vor: !f && p[1] > 196, hint: !f && p[0] < 60 && p[1] < 116}; }).sort((a, b) => a.p[0] + a.p[1] - b.p[0] - b.p[1]) : [], vps = l => l.map(v => stueck(v.e.r, ...v.p, 9.5)).join('');
-  const o = id => !!(P.own && P.own[id]), wall = (PAINT.wall.find(c => c[0] === P.wall) || PAINT.wall[0])[2], roof = (PAINT.roof.find(c => c[0] === P.roof) || PAINT.roof[0])[2], W = K.W; let s = (o('rainbow') ? '<g transform="translate(' + sP(100, 100, 0) + ')"' + gO(K.lit ? 0.4 : 0.8) + '>' + GRB.map((c, i) => { const r = 66 - i * 2.1; return '<path d="M' + gn(-r) + ' 0A' + gn(r) + ' ' + gn(r * 1.05) + ' 0 0 1 ' + gn(r) + ' 0" fill="none" stroke="' + c + '" stroke-width="2.3"/>'; }).join('') + '</g>' : '') + K.gr(4, 196, 4, 196, o('grass') ? K.gras : W ? '#e6e9ea' : '#cbb48a');
+  const Q = gsCtx({own: P.own || {}, wall: (PAINT.wall.find(c => c[0] === P.wall) || PAINT.wall[0])[0], roof: (PAINT.roof.find(c => c[0] === P.roof) || PAINT.roof[0])[0], st: P.st, gr: P.gr, vz: P.vz, vp: P.vp}, 'day', K.q.se, {who: 'x'}); Q.lit = false;
+  const at = (X, Y, Z, k, x, y, t) => '<g transform="translate(' + sP(X, Y, Z) + ') scale(' + k + ') translate(' + -x + ' ' + -y + ')">' + t + '</g>', bild = id => stFarb((GVER[id] ? HSO : GPART)[id](Q), Q, K.lit), teil = (id, X, Y, Z, k, x, y) => at(X, Y, Z, k, x, y, bild(id)), licht = (X, Y, Z, r) => (K.lit ? gE(stX(X, Y), stY(X, Y, Z), r, r * 0.86, 'url(#hg-stg)') : '');
+  const o = id => !!(P.own && P.own[id]), HB = !P.eig && o('fund') ? hcBau(K, Q, o) : null, vz = vzOk(P.vz), stueck = (r, X, Y, Z, w) => { vzPic(1); const x = stX(X, Y), y = stY(X, Y, Z); return gE(x, y, w * 0.4, w * 0.13, '#1d2a20', gO(0.2)) + '<g class="stvp">' + (K.lit && (vzTier(r) > 2 || vzNt(r)) ? gE(x, y - w * 0.45, w, w * 0.9, 'url(#hg-stg)') : '') + vzUse(r, 'x="' + gn(x - w / 2) + '" y="' + gn(y - w * 0.93) + '" width="' + gn(w) + '" height="' + gn(w) + '"') + '</g>'; };
+  const VP = (P.vp || []).length ? vpList(Q).map(e => { const f = STFL[e.f], p = f ? f(e, HB) : [...stHP(e.x, e.y), 0]; if (!f && e.y > 452) p[1] = 199; return {e, p, vor: !f && p[1] > 196, hint: !f && p[0] < 60 && p[1] < 116}; }).sort((a, b) => a.p[0] + a.p[1] - b.p[0] - b.p[1]) : [], vps = l => l.map(v => stueck(v.e.r, ...v.p, 9.5)).join('');
+  const W = K.W; let s = (o('rainbow') ? '<g transform="translate(' + sP(100, 100, 0) + ')"' + gO(K.lit ? 0.4 : 0.8) + '>' + GRB.map((c, i) => { const r = 66 - i * 2.1; return '<path d="M' + gn(-r) + ' 0A' + gn(r) + ' ' + gn(r * 1.05) + ' 0 0 1 ' + gn(r) + ' 0" fill="none" stroke="' + c + '" stroke-width="2.3"/>'; }).join('') + '</g>' : '') + K.gr(4, 196, 4, 196, o('grass') ? K.gras : W ? '#e6e9ea' : '#cbb48a');
   if (P.eig) return voStHof(K, P, s, {o, Q, teil, at, licht, stueck, VP, vz});
   if (!o('grass')) s += K.gr(24, 70, 30, 60, W ? '#dcdfe0' : '#bfa678') + K.gr(120, 170, 130, 170, W ? '#dcdfe0' : '#bfa678');
   if (o('heck')) s += heHof(K, false);
@@ -179,34 +102,7 @@ function stHof(K, P) {
   if (o('mill')) s += teil('mill', 10, 62, 0, 0.5, 31, 306) + at(10, 62, 0, 0.5, 31, 306, stWing);
   ['tree', 'treeh', 'bird', 'owl'].forEach(id => { if (o(id)) s += teil(id, 26, 98, 0, 0.21, 130, 343); });
   s += vps(VP.filter(v => v.hint));
-  if (o('walls') || o('fund')) {
-    s += K.sh(55, 189, 36, 116) + K.box(53, 189, 34, 118, 0, 6, '#a9b2bc', '#cfd5db');
-    if (o('walls')) {
-      const mauer = GPART.walls(Q);
-      if (Q.hs) s += hsHof(K, Q, o, vorn); else {
-      s += K.L(57, 185, 114, 6, 50, wall) + K.R(185, 38, 114, 6, 50, wall) + K.gr(57, 185, 38, 114, '#d8c9ae', 50) + K.L(57, 185, 114, 6, 14.5, '#b9b0a2') + K.R(185, 38, 114, 6, 14.5, '#b9b0a2') + vorn(stEl(mauer, '#cbc3b5') + stEl(mauer, '#a69d8f'));
-      if (o('win')) { const f = bild('win'); s += vorn(f.slice(f.lastIndexOf('</g>') + 4)) + [91, 56.5].map(y => stSeF(K, y, 0, K.lit ? STLIT : '#7fa9c6')).join(''); }
-      s += stRoh(K, Q, o, t => vorn(stFarb(t, Q, K.lit)));
-      if (o('door')) s += vorn(bild('door'));
-      if (!o('roof')) s += stStuhl(K);
-      if (o('roof')) {
-        const B = GPART.roof(Q), c = Q.roof;
-        s += K.pg(W ? '#e3ebf2' : shade(c, 0.9), [50, 31, 40.4], [192, 31, 40.4], [192, 76, 94], [50, 76, 94]) + K.pg(shade(wall, 0.83), [185, 38, 50], [185, 114, 50], [185, 76, 94]);
-        s += stAuf([185.2, 74, 60.5], [0, -0.58, 0], [0, 0, -0.58], 0, 0, o('win') ? rundF(K.lit ? STLIT : '#8fbbd6', '#f7f3ea', '#b5ac9c') : gC(0, 0, 9, '#33272a') + gR(-10, -6, 20, 5.4, '#a8804c') + gR(-10, 0.6, 20, 5.4, '#9c7343'));
-        s += K.pg(shade(c, 0.6), [185, 114, 47], [185, 121, 40.4], [192, 121, 40.4], [192, 76, 94], [185, 76, 94], [185, 76, 90]);
-        s += K.pg(c, [50, 121, 40.4], [192, 121, 40.4], [192, 76, 94], [50, 76, 94]) + dach(gL([123, 134, 145, 156, 167, 178, 189, 200, 211].map(y => 'M' + gn(171.5 + (y - 112) * 0.4318) + ' ' + y + 'h443').join(''), shade(c, 0.72), 1.4, gO(0.7)) + gL([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => [...Array(30)].map((_, k) => 'M' + gn(178 + (i % 2) * 7 + k * 14.6 + i * 4.75) + ' ' + (112 + i * 11) + 'l4.750 11').join('')).join(''), shade(c, 0.78), 0.9, gO(0.5)) + (W ? stFarb(stEl(B, 'M168.5 113'), Q) : gL('M171.5 112H614.5', shade(c, 0.74), 5)) + (o('solar') ? stFarb(GPART.solar(Q), Q) : '') + stFarb(bsLuken(Q), Q) + (K.lit ? bsLuken(Q, true) : '') + (W ? stEl(B, 'M240 222') : ''));
-        s += gL('M' + sP(50, 121, 40) + 'L' + sP(192, 121, 40), '#e9edf0', 1.1) + gL('M' + sP(192, 31, 40.4) + 'L' + sP(192, 76, 94) + 'L' + sP(192, 121, 40.4), W ? '#ffffff' : '#fbf6ec', 1.5);
-        if (W) s += vorn('<g transform="translate(0 19)">' + stEl(B, 'M231 226') + '</g>');
-      }
-      if (o('tower') && o('roof')) s += stTurm(K, Q, vorn);
-      if (o('chim')) s += K.box(94, 105, 66, 78, 78, 110, '#b0655a', W ? '#ffffff' : '#8c4a3d') + K.box(92.5, 106.5, 64.5, 79.5, 108, 112, '#d5cdc0', W ? '#ffffff' : '#e4ddd1') + (W ? K.pg('#ffffff', [92, 79, 84], [107, 79, 84], [107, 79, 91], [100, 79, 88], [92, 79, 91]) : '');
-      if (o('dormer') && o('roof')) { const g = bild('dormer'); s += K.pg(shade(wall, 0.83), [98, 109, 56], [98, 109, 70], [98, 97, 70]) + K.pg(W ? '#e9f0f6' : shade(Q.roof, 0.8), [100.5, 110, 68], [89, 110, 82.5], [89, 86, 82.5], [100.5, 98, 68]) + stAuf([80, 109, 56], [0.4286, 0, 0], [0, 0, -0.4375], 482, 207, stGaub(g)); }
-      }
-      if (o('boxes') && o('win')) s += vorn(bild('boxes'));
-      if (o('moonfl')) s += stAuf([57, 119, 0], [0.3107, 0, 0], [0, 0, -0.386], 233, 344, bild('moonfl')) + (K.lit ? GMF.map(f => { const p = [57 + (f[0] - 233) * 0.3107, 119, (344 - f[1]) * 0.386]; return licht(...p, 4) + gC(stX(p[0], p[1]), stY(...p), 1.3, 'rgb(225,232,255)'); }).join('') : '');
-      if (o('lights')) s += gL('M' + sP(50, 121, 43) + [...Array(10)].map((_, i) => { const x = 50 + i * 14.2; return 'Q' + sP(x + 7.1, 121, 34) + ' ' + sP(x + 14.2, 121, 43); }).join(''), '#374151', 0.5) + GLB.map((b, i) => { const x = 50 + (b[0] - 220) * 0.3213, z = 43 - (b[1] - 228) * 0.7 - 1.5, c = LBC[i % LBC.length]; return (i % 2 ? '' : licht(x, 121, z, 4)) + gC(stX(x, 121), stY(x, 121, z), 1, 'rgb(' + [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)).join(',') + ')'); }).join('');
-    }
-  }
+  if (o('walls') || o('fund')) s += hcHaus(HB || hcBau(K, Q, o));
   if (o('hedge')) s += K.box(188, 194, 40, 112, 0, 14, mix(Q.c.hedge[0], Q.c.hedge[1], 0.4), W ? '#ffffff' : Q.c.hedge[1]) + stAuf([194, 112, 0], [0, -0.49, 0], [0, 0, -0.28], 604, 340, bild('hedge').replace(/^<[^>]+>/, ''));
   if (o('pond')) { const t = bild('pond'), i = stAb(t, 'M106 396'); s += '<g transform="translate(' + sP(46, 156, 0) + ') scale(.15 .27) translate(-172 -394)">' + t.slice(0, i) + '</g>' + at(46, 156, 0, 0.17, 172, 394, t.slice(i)); }
   if (o('ducks')) s += at(46, 156, 0, 0.19, 186, 390, o('pond') ? bild('ducks') : '');
@@ -218,7 +114,7 @@ function stHof(K, P) {
   if (o('wurf')) s += at(168, 160, 0, 0.32, ...wuO(Q), stFarb(wuBau(Q) + wuOben(Q, wuAn()), Q));
   // Hütte und Hunde einzeln: Im Bild von vorn sitzt der Hund so weit links von der Hütte, dass er hier vor dem Zaun auf der Straße säße
   if (o('dog')) { const zw = o('dog2'), h = stHund(!!vz); s += zw ? at(163, 170, 0, 0.27, HU2.x, HU2.y, stFarb(gsHut2(Q), Q, K.lit)) : at(170, 180, 0, 0.27, 736, 404, stFarb(gsHut(Q), Q, K.lit)); if (zw) s += at(...h[1], 0, 0.23, ...GGO.h, bild('dog2')); s += at(...h[0], 0, 0.27 * GHU.b, 0, 0, stFarb(gShadow(-1, -1, 28, 5, 1) + huSit(Q), Q, K.lit)); }
-  if (o('scope')) s += teil('scope', 172, 124, 0, 0.24, 566, 344);
+  if (o('scope')) s += teil('scope', 187, 123, 0, 0.24, 566, 344);
   if (o('gnome')) s += teil('gnome', 74, 126, 0, 0.3, 259, 347);
   if (o('cat')) s += teil('cat', 61, 126, 0, 0.23, 214, 353);
   if (o('fly')) s += [[30, 170, 20], [62, 168, 32], [84, 150, 24], [128, 176, 30], [150, 152, 22], [176, 120, 34], [40, 100, 38]].filter((p, i) => K.lit || i % 2 === 0).map(p => licht(...p, 5) + gC(stX(p[0], p[1]), stY(...p), 1, 'rgb(236,252,160)')).join('');

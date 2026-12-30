@@ -33,6 +33,8 @@ function hsLad(q, h) {
 }
 // alle Fenster der Seitenwand, inn ist das flache Bild
 const hsSeit = (q, inn) => q.G.sf.map(f => { const kx = f.kx || 1, ky = f.ky || 1, y = f.y || 0; return q.fe === 'sprosse' ? hbSeit(q.G.b, f.u, inn, kx, ky, y + 54.5 * (1 - ky)) : hbSeit(q.G.b, f.u, '<g transform="translate(-23 -264)">' + inn + '</g>', (['pano', 'papier'].includes(q.fe) ? 0.54 : 0.66) * kx, 0.94 * ky, 55.2 + y); }).join('');
+// Fenster der Vorderwand mit Läden, Schnee und Gesims
+const hsVorn = q => { const G = q.G, sp = q.fe === 'sprosse'; return G.vf.map((f, i) => hsAn(f, (f.ld === 0 ? '' : hsLad(q, sp ? 49 : HSW[q.fe].h)) + (sp ? hsSpV(q) : hsFen(q) + hsBank(q)) + (q.win && !(q.o('boxes') && f.bk !== 0) && !(HSW[q.fe] || {}).git ? gSnow(-5, 51, 290, 4.4, i * 7 + 3) : '') + (f.z === 0 || G.ruhig && q.wm === 'putz' && sp ? '' : hdGesims(q)))).join(''); };
 // Licht in den Scheiben, davor am Boden ein Schein
 function hsLicht(q) {
   const G = q.G, n = q.k === 'night', b = n ? '#8d7a5a' : '#a89a8a', sp = q.fe === 'sprosse', o = HSW[q.fe] || {}, c = n ? '#ffd877' : '#ffe6a6';

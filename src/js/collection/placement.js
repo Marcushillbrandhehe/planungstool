@@ -1,16 +1,29 @@
 // Was ein Stück verdecken kann: Tiefe der Standlinie, dann Kästen mit Deckkraft
 const VPO = {
-  hedge: [341, [654, 272, 750, 340, 1]], tower: [342, [441, 104, 645, 222, 1]], fund: [342, [225, 312, 653, 341, 1]], walls: [342, [233, 212, 645, 341, 1], [138, 200, 233, 330, 0.95]],
+  hedge: [341, [654, 272, 750, 340, 1]],
   tree: [346, [66, 262, 104, 345, 1]], treeh: [347, [31, 266, 48, 347, 0.45]], scope: [344, [608, 300, 650, 344, 0.3]], gnome: [348.5, [247, 298, 277, 348, 0.85]], cat: [354, [198, 296, 242, 354, 0.85]],
   fount: [406, [44, 330, 76, 388, 0.75], [28, 386, 92, 406, 0.95]], ducks: [391, [144, 372, 232, 392, 0.5]], bench: [401, [272, 350, 356, 388, 0.95], [276, 388, 356, 400, 0.12]], flowers: [388, [484, 348, 576, 390, 0.7]],
   lamp: [418, [450, 305, 474, 346, 0.8], [458, 346, 467, 418, 1]], vegBack: [bedPoint(0,406)[1], [...bedBounds(600,380,754,405),1], [...bedBounds(596,350,746,380),0.5]], veg: [406, [600, 380, 754, 405, 1], [596, 350, 746, 380, 0.5]], dog: [409, [730, 352, 786, 409, 1], [718, 372, 730, 406, 0.8]], dogs: [409, [698, 352, 774, 409, 1], [686, 366, 698, 406, 0.8]]
 };
+// Was am Haus hängt, folgt der Hausform. Fürs eigene Haus wird sie nur neu gerechnet, wenn sich daran etwas geändert hat
+let vpHA = null, vpHK = '';
+function vpHaus(q) {
+  if (q && q.G) return q; const P = S.plot, k = JSON.stringify([P.st, P.gr, !!P.eig, ['roof', 'tower', 'dormer', 'chim', 'win'].map(i => !!P.own[i])]); if (!vpHA || k !== vpHK) { vpHK = k; vpHA = gsCtx(P, 'day', 'summer', {}); } return vpHA;
+}
+function vpFl(q) {
+  const G = q.G, b = G.b, rf = q.rf, fl = rf === 'flach', hip = ['walm', 'schopf', 'pagode'].includes(rf), [dx, dy] = G.ch, D = Object.assign({n: 'roof', a: b.X(fl ? 212 : hip ? 230 : 180), b: b.X(hip ? 556 : 606), y: fl ? b.Y(121) : b.f - 3, z: 343, dn: 44, w: 'auf dem Dach', weg: []}, G.vpr);
+  if (q.own('chim')) D.weg = D.weg.concat([[447 + dx, 501 + dx]]); if (q.own('tower') && G.tuT && G.tuT[2] < D.y && G.tuT[3] > D.y) D.weg = D.weg.concat([[G.tuT[0] - 12, G.tuT[1] + 12]]);
+  return VPF.concat([{n: 'chim', a: 456 + dx, b: 486 + dx, y: 65 + dy, z: 343, dn: 14, w: 'auf dem Schornstein'}, D], ...G.vf.filter(f => f.y > 230 && f.bk !== 0).map(f => { const k = f.kx || 1, e = f.ky || 1; return [{n: 'boxes', a: f.x - 18 * k, b: f.x + 18 * k, y: f.y + 27 * e, z: 343, dn: 14, w: 'im Blumenkasten'}, {n: 'win', no: 'boxes', a: f.x - 20 * k, b: f.x + 20 * k, y: f.y + 25.5 * e, z: 343, dn: 14, w: 'auf der Fensterbank'}]; }));
+}
+// Kästen von Fundament, Wänden und Turm wie in VPO
+const vpHO = q => { const G = q.G, b = G.b, T = G.tuB || [b.X(441), 104, b.x1, 222]; return {fund: [342, [b.x0 - 8, 312, b.x1 + 8, 341, 1]], walls: [342, [b.x0, b.e, b.x1, 341, 1], [b.x0 - b.d, b.e - 12, b.x0, 330, 0.95]], tower: [342, [T[0], Math.max(T[1], 60), T[2], T[3], 1]]}; };
 // Höhen, auf denen ein Stück bei x am Boden stehen kann: der Rasen ohne Haus, Hecke, Stamm, Bank, Beet, Brunnen und Zaun
-function vpGr(x, s, own) {
+function vpGr(x, s, own, q) {
+  const b = q.G.b, fl = b.x0 - b.d - 8, fr = Math.max(b.x1 + 8, own('tower') && q.G.tuB && q.G.tuB[3] > 320 ? q.G.tuB[2] : 0);
   let a = [[318, 456]];
   const cut = (p, q) => { a = a.flatMap(i => [[i[0], Math.min(i[1], p)], [Math.max(i[0], q), i[1]]].filter(k => k[1] - k[0] > 0.01)); }, on = (l, r) => x > l && x < r, e = Math.min(x, 800 - x) - s * 0.28;
   cut(0, Math.min(454.5, 452 - e * 138 / 62));
-  if (own('fund') && on(130, 654)) cut(0, x < 225 ? 328.5 + (x - 130) * 14 / 95 : 343.5);
+  if (own('fund') && on(fl, fr)) cut(0, x < b.x0 - 8 ? 343.5 - (b.x0 - 8 - x) * HBE : 343.5);
   if (own('door') && on(370, 450)) cut(0, 344);
   if (own('hedge') && on(653, 753)) cut(0, 342);
   if (own('tree') && on(62, 107)) cut(0, 347);
@@ -27,15 +40,16 @@ function vpGr(x, s, own) {
 }
 const vpIn = (x, y, id) => (id === 'pond' ? Math.hypot((x - 172) / 78, (y - 394) / 23.6) < 1 : id === 'veg' ? x > 598 && x < 746 && y > 363 && y < 379.5 : x > 389 - 28 * (y - 342) / 113 && x < 433 + 13 * (y - 342) / 113 && y > 342);
 // Wo ein Stück zur Ruhe kommt, das man bei x, y loslässt: gleich dort, auf der Fläche daneben oder auf der nächsten darunter
-function vpRest(r, x, y, own, vz) {
+function vpRest(r, x, y, own, vz, Q) {
+  Q = vpHaus(Q);
   let s = vpSz(r, 400); x = Math.max(s * 0.42, Math.min(800 - s * 0.42, +x || 0)); y = Math.max(20, Math.min(456, +y || 0));
-  const F = VPF.filter(f => own(f.n) && !(f.no && own(f.no))), fl = f => {
-    let k = Math.max(f.a, Math.min(f.b, x));
-    if (f.n === 'roof' && own('tower')) k = Math.min(k, own('chim') ? 326 : 366); else if (f.n === 'roof' && own('chim') && k > 326 && k < 402) k = k < 364 ? 326 : 402;
+  const F = vpFl(Q).filter(f => own(f.n) && !(f.no && own(f.no))), fl = f => {
+    let k = Math.max(f.a, Math.min(f.b, x)); // Schornstein und Turm stehen auf dem First im Weg
+    for (let i = 0; i < 2; i++) (f.weg || []).forEach(([l, m]) => { if (k > l && k < m) k = l < f.a ? Math.min(f.b, m) : m > f.b ? l : k - l < m - k ? l : m; });
     return {x: k, y: f.y, z: f.z, w: f.w, f: f.n, s: vpSz(r, 314)};
   }, near = F.filter(f => y >= f.y - 8 && y <= f.y + f.dn && x >= f.a - 9 && x <= f.b + 9).sort((p, q) => Math.abs(y - p.y) - Math.abs(y - q.y))[0];
   if (near) return fl(near);
-  const G = vpGr(x, s, own), sure = G.find(i => y >= i[0] - 0.01 && y <= i[1] + 0.01);
+  const G = vpGr(x, s, own, Q), sure = G.find(i => y >= i[0] - 0.01 && y <= i[1] + 0.01);
   if (!sure) {
     const f = F.filter(k => k.y > y && x >= k.a - 4 && x <= k.b + 4).sort((p, q) => p.y - q.y)[0], g = G.find(i => i[0] >= y);
     if (f && (!g || f.y < g[0])) return fl(f);
@@ -52,9 +66,9 @@ const vpBox = e => [e.x - e.s * 0.42, e.y - e.s * 0.9, e.x + e.s * 0.42, e.y], v
 // Steht etwas davor, wird das Stück verdeckt, aber nie mehr als zur Hälfte.
 function vpList(q) {
   if (q.vps) return q.vps;
-  const hu = huTop(q), L = (q.P.vp || []).map((e, i) => Object.assign({i, r: e[0]}, hsSitz(vpRest(e[0], e[1], e[2], q.own, vzOk(q.P.vz)), q.rf, q.own('chim')))).sort((a, b) => a.z - b.z || a.x - b.x), n = GORD.length;
+  const H = vpHaus(q), HO = vpHO(H), hu = huTop(q), L = (q.P.vp || []).map((e, i) => Object.assign({i, r: e[0]}, vpRest(e[0], e[1], e[2], q.own, vzOk(q.P.vz), H))).sort((a, b) => a.z - b.z || a.x - b.x), n = GORD.length;
   L.forEach(e => {
-    const b = vpBox(e), ar = (b[2] - b[0]) * (b[3] - b[1]), vo = id => VPO[id === 'dog' && q.o('dog2') ? 'dogs' : id === 'veg' && q.o('dog') ? 'vegBack' : id], cov = id => vo(id).slice(1).reduce((t, k) => t + vpOv(b, k) * k[4], 0) / ar;
+    const b = vpBox(e), ar = (b[2] - b[0]) * (b[3] - b[1]), vo = id => HO[id] || VPO[id === 'dog' && q.o('dog2') ? 'dogs' : id === 'veg' && q.o('dog') ? 'vegBack' : id], cov = id => vo(id).slice(1).reduce((t, k) => t + vpOv(b, k) * k[4], 0) / ar;
     e.slot = n;
     if (e.y > 452) { e.slot = 99; return; }
     GORD.forEach((id, i) => { const o = vo(id); if (!o || !q.o(id) || GMOV.includes(id) || o[0] <= e.z || (hu && id === 'lamp' && e.z >= GHU.y)) return; const c = cov(id); if (c > 0.02 && c < 0.5) e.slot = Math.min(e.slot, i); });
@@ -81,7 +95,7 @@ function vpDraw(e, q) {
 const vpAt = (q, k) => vpList(q).filter(e => e.slot === k).map(e => vpDraw(e, q)).join('');
 // --- Aufstellen: Bild oben, darunter die gefundenen Stücke im Regal. ui.arr an oder aus, ui.vp das gewählte Stück (Platz in S.vz.p)
 const vpCnt = r => S.vz.p.filter(e => e[0] === r).length, vpFree = r => (S.vz.g[r] ? S.vz.g[r][0] : 0) - vpCnt(r) - inCnt('v' + r);
-const vpOwnF = id => owns(id), vpNow = i => { const e = S.vz.p[i]; return e ? hsSitz(vpRest(e[0], e[1], e[2], vpOwnF, vzShown() > 0), hsOf(S.plot).rf, owns('chim')) : null; };
+const vpOwnF = id => owns(id), vpNow = i => { const e = S.vz.p[i]; return e ? vpRest(e[0], e[1], e[2], vpOwnF, vzShown() > 0) : null; };
 const GEMI = LI('<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6M2 9h20"/>'), BACKI = LI('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>');
 let vpFall = null, vpd = null; // gerade gefallenes und gerade gezogenes Stück
 // Freie Stelle für ein neues Stück: möglichst nichts verdecken, nicht im Weg stehen, nah am Haus
@@ -224,8 +238,8 @@ function vpKey(e) {
   if (k === 'ArrowLeft' || k === 'ArrowRight') { const s = k === 'ArrowLeft' ? -st : st; for (let j = 1; j <= 100 / st; j++) { q = at(o.x + s * j, o.y); if ((q.x - o.x) * s > 0.5 * st) break; } } // steht der Sockel im Weg, geht es dahinter weiter
   else if (k === 'ArrowUp') {
     q = o.f ? null : at(o.x, o.y - st); // am hinteren Rand oder auf einer Fläche geht es auf die nächste darüber
-    if (!q || q.y >= o.y - 0.5) { const f = VPF.filter(f => owns(f.n) && !(f.no && owns(f.no)) && f.y < o.y - 1 && o.x >= f.a - 9 && o.x <= f.b + 9).sort((a, c) => c.y - a.y)[0]; q = f ? at(o.x, f.y) : null; }
-  } else if (k === 'ArrowDown') { q = at(o.x, o.y + st); if (q.y <= o.y + 0.5) { const f = VPF.find(f => f.n === o.f && Math.abs(f.y - o.y) < 1); q = at(o.x, o.y + (f ? f.dn : 0) + 1); if (q.y <= o.y + 0.5) q = at(o.x, 455); } }
+    if (!q || q.y >= o.y - 0.5) { const f = vpFl(vpHaus()).filter(f => owns(f.n) && !(f.no && owns(f.no)) && f.y < o.y - 1 && o.x >= f.a - 9 && o.x <= f.b + 9).sort((a, c) => c.y - a.y)[0]; q = f ? at(o.x, f.y) : null; }
+  } else if (k === 'ArrowDown') { q = at(o.x, o.y + st); if (q.y <= o.y + 0.5) { const f = vpFl(vpHaus()).find(f => f.n === o.f && Math.abs(f.y - o.y) < 1); q = at(o.x, o.y + (f ? f.dn : 0) + 1); if (q.y <= o.y + 0.5) q = at(o.x, 455); } }
   else return;
   e.preventDefault(); if (q && (Math.abs(q.x - o.x) > 0.4 || Math.abs(q.y - o.y) > 0.4)) vpSet(i, p[0], q.x, q.y);
 }
