@@ -83,8 +83,8 @@ function hdBusch(q, B) { // Büsche am Sockel: x, Größe, Boden
   const W = q.win, se = q.se, c = q.c.hedge; return B.map(([x, z, y], i) => { const Y = y || 341; return gE(x, Y + 0.4, z * 1.2, 2, '#14222f', gO(0.2)) + gP(gBlob(x, Y - z * 0.7, z, z * 0.86, 9, i + 3), mix(c[0], c[1], 0.1)) + gP(gBlob(x - z * 0.2, Y - z * 0.95, z * 0.68, z * 0.5, 8, i + 9), mix(c[0], '#ffffff', 0.18)) + (W ? gP(gCap(x - z * 0.8, x + z * 0.8, Y - z * 1.25, 3, i + 2), '#fff') : se === 'spring' || se === 'summer' ? [0, 1, 2, 3].map(j => gC(x - z * 0.55 + j * z * 0.36, Y - z * (0.7 + ((j * 7 + i) % 3) * 0.28), 1.1, ['#c7a3ea', '#fff', '#f7c6d5'][i % 3])).join('') : ''); }).join('');
 }
 function hdGruen(q) {
-  if (q.wm === 'platte') return ''; const G = q.G, b = G.b;
-  return (q.wm !== 'lebkuchen' && G.sp ? hdRose(q, G.sp) : '') + (!['lebkuchen', 'efeu'].includes(q.wm) && G.ra !== 0 ? hdRanke(q, G.ra || b.x1, 324, 242) : '') + (q.o('grass') ? hdBusch(q, G.bu) : '');
+  if (q.wm === 'platte') return q.G.deko ? q.G.deko(q) : ''; const G = q.G, b = G.b;
+  return (q.wm !== 'lebkuchen' && G.sp ? hdRose(q, G.sp) : '') + (!['lebkuchen', 'efeu'].includes(q.wm) && G.ra !== 0 ? hdRanke(q, G.ra || b.x1, 324, 242) : '') + (q.o('grass') ? hdBusch(q, G.bu) : '') + (G.deko ? G.deko(q) : '');
 }
 // --- Fundament aus gegossenem Beton: oben ringsum ein schmaler Rand, auf dem das Haus steht, vorn und an der Seite die Stöße und Ankerlöcher der Schalung, unten feucht und etwas Moos,
 // davor ein Streifen Kies. BET: vorn, Seite, oben, Kante, Fuge

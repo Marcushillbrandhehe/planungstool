@@ -103,4 +103,5 @@ GPART.roof = q => (q.G.dachZ ? q.G.dachZ(q) : (d => hdDach(d, hsDach(d)))(hfMitB
 const hfDy = (G, x) => (G.dreh ? -G.dreh[0] * (x - G.dreh[1]) : 0), hfDr = (q, s) => (s && q.G && q.G.dreh ? '<g transform="matrix(1 ' + gn4(-q.G.dreh[0]) + ' 0 1 0 ' + gn(q.G.dreh[0] * q.G.dreh[1]) + ')">' + s + '</g>' : s);
 { const d = GPART.door, l = GLIT.door; GPART.door = q => (q.o('walls') ? hdGruen(q) : '') + d(q) + hdLat(q); GLIT.door = q => l(q) + hdLatL(q); }
 GLIT.roof = q => (q.G.dachZ ? '' : bsLuken(q, true)) + (q.G.lroof ? q.G.lroof(q) : '');
+['win', 'door'].forEach(id => { const g = GPART[id]; GPART[id] = q => hfRah(q, g(q)); });
 ['fund', 'walls', 'roof', 'win', 'tower', 'door', 'boxes', 'solar', 'chim', 'dormer', 'lights', 'moonfl'].forEach(id => { const g = GPART[id], l = GLIT[id]; GPART[id] = q => hfDr(q, g(q)); if (l) GLIT[id] = q => hfDr(q, l(q)); });

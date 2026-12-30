@@ -11,9 +11,9 @@ function vpHaus(q) {
   if (q && q.G) return q; const P = S.plot, k = JSON.stringify([P.st, P.gr, !!P.eig, ['roof', 'tower', 'dormer', 'chim', 'win'].map(i => !!P.own[i])]); if (!vpHA || k !== vpHK) { vpHK = k; vpHA = gsCtx(P, 'day', 'summer', {}); } return vpHA;
 }
 function vpFl(q) {
-  const G = q.G, b = G.b, rf = q.rf, fl = rf === 'flach', hip = ['walm', 'schopf', 'pagode'].includes(rf), [dx, dy] = G.ch, D = Object.assign({n: 'roof', a: b.X(fl ? 212 : hip ? 230 : 180), b: b.X(hip ? 556 : 606), y: fl ? b.Y(121) : b.f - 3, z: 343, dn: 44, w: 'auf dem Dach', weg: []}, G.vpr);
-  if (q.own('chim')) D.weg = D.weg.concat([[447 + dx, 501 + dx]]); if (q.own('tower') && G.tuT && G.tuT[2] < D.y && G.tuT[3] > D.y) D.weg = D.weg.concat([[G.tuT[0] - 12, G.tuT[1] + 12]]);
-  return VPF.concat([{n: 'chim', a: 456 + dx, b: 486 + dx, y: 65 + dy, z: 343, dn: 14, w: 'auf dem Schornstein'}, D], ...G.vf.filter(f => f.y > 230 && f.bk !== 0).map(f => { const k = f.kx || 1, e = f.ky || 1; return [{n: 'boxes', a: f.x - 18 * k, b: f.x + 18 * k, y: f.y + 27 * e, z: 343, dn: 14, w: 'im Blumenkasten'}, {n: 'win', no: 'boxes', a: f.x - 20 * k, b: f.x + 20 * k, y: f.y + 25.5 * e, z: 343, dn: 14, w: 'auf der Fensterbank'}]; }));
+  const G = q.G, b = G.b, rf = q.rf, fl = rf === 'flach', hip = ['walm', 'schopf', 'pagode'].includes(rf), [dx, dy, kz = 1] = G.ch, D = Object.assign({n: 'roof', a: b.X(fl ? 212 : hip ? 230 : 180), b: b.X(hip ? 556 : 606), y: fl ? b.Y(121) : b.f - 3, z: 343, dn: 44, w: 'auf dem Dach', weg: []}, G.vpr);
+  if (q.own('chim')) D.weg = D.weg.concat([[447 * kz + dx, 501 * kz + dx]]); if (q.own('tower') && G.tuT && G.tuT[2] < D.y && G.tuT[3] > D.y) D.weg = D.weg.concat([[G.tuT[0] - 12, G.tuT[1] + 12]]);
+  return VPF.concat([{n: 'chim', a: 456 * kz + dx, b: 486 * kz + dx, y: 65 * kz + dy, z: 343, dn: 14, w: 'auf dem Schornstein'}, D], ...G.vf.filter(f => f.y > 230 && f.bk !== 0).map(f => { const k = f.kx || 1, e = f.ky || 1; return [{n: 'boxes', a: f.x - 18 * k, b: f.x + 18 * k, y: f.y + 27 * e, z: 343, dn: 14, w: 'im Blumenkasten'}, {n: 'win', no: 'boxes', a: f.x - 20 * k, b: f.x + 20 * k, y: f.y + 25.5 * e, z: 343, dn: 14, w: 'auf der Fensterbank'}]; }));
 }
 // Kästen von Fundament, Wänden und Turm wie in VPO
 const vpHO = q => { const G = q.G, b = G.b, T = G.tuB || [b.X(441), 104, b.x1, 222]; return {fund: [342, [b.x0 - 8, 312, b.x1 + 8, 341, 1]], walls: [342, [b.x0, b.e, b.x1, 341, 1], [b.x0 - b.d, b.e - 12, b.x0, 330, 0.95]], tower: [342, [T[0], Math.max(T[1], 60), T[2], T[3], 1]]}; };
