@@ -1,5 +1,6 @@
 // Lämpchen der Lichterkette unter der Dachrinne
-const GLB = []; for (let i = 0; i < 10; i++) for (const t of [0.2, 0.5, 0.8]) GLB.push([220 + i * 44.2 + 44.2 * t, 228 + 30 * (1 - t) * t]);
+// Birnen der Lichterkette, q.G.lk: von x bis x in Höhe y
+const glBirnen = q => { const [x0, x1, y] = q.G.lk, n = Math.max(3, Math.round((x1 - x0) / 44.2)), w = (x1 - x0) / n, L = []; for (let i = 0; i < n; i++) for (const t of [0.2, 0.5, 0.8]) L.push([x0 + (i + t) * w, y + 30 * (1 - t) * t]); return L; };
 Object.assign(GPART, {
   path(q) {
     const W = q.win, r = gRnd(6); let s = '', a = '', b = '', c = '';
@@ -64,10 +65,10 @@ Object.assign(GPART, {
   },
   moonfl(q) {
     const lit = q.k === 'night' || q.k === 'dusk'; let s = '', a = '', b = '';
-    GMF.forEach(f => { a += 'M' + f[0] + ' 344V' + (f[1] + 3); b += gBlob(f[0] - 4, f[1] + 14, 4.6, 2.2, 5, f[0]) + gBlob(f[0] + 4, f[1] + 19, 4.6, 2.2, 5, f[0] + 1); });
+    glMond(q).forEach(f => { a += 'M' + f[0] + ' 344V' + (f[1] + 3); b += gBlob(f[0] - 4, f[1] + 14, 4.6, 2.2, 5, f[0]) + gBlob(f[0] + 4, f[1] + 19, 4.6, 2.2, 5, f[0] + 1); });
     s += gL(a, '#3f7f4f', 1.8) + gP(b, '#4a9a5c');
-    if (!lit) s += GMF.map(f => gP('M' + f[0] + ' ' + (f[1] - 4.6) + 'q3.6 4 0 9.4q-3.6-5.4 0-9.4z', '#eef2f7', ' stroke="#b9c7d6" stroke-width=".9"')).join('');
-    if (q.win) s += gP(gCap(238, 342, 345, 4, 5) + gCap(448, 572, 345, 4, 6), '#fff');
+    if (!lit) s += glMond(q).map(f => gP('M' + f[0] + ' ' + (f[1] - 4.6) + 'q3.6 4 0 9.4q-3.6-5.4 0-9.4z', '#eef2f7', ' stroke="#b9c7d6" stroke-width=".9"')).join('');
+    if (q.win) s += gP(gCap(q.G.b.x0 + 5, 342, 345, 4, 5) + gCap(448, q.G.b.x1 - 20, 345, 4, 6), '#fff');
     return s;
   },
   fount(q) {
@@ -163,24 +164,14 @@ Object.assign(GPART, {
 });
 // Mondblumen vor der Hauswand
 const GMF = [[243, 317], [257, 323], [273, 315], [290, 324], [310, 316], [331, 323], [457, 323], [474, 315], [493, 324], [516, 316], [541, 323], [563, 315]];
+// links und rechts der Tür verteilt, so breit wie das Haus
+const glMond = q => { const b = q.G.b, l = (356 - b.x0) / 123, r = (b.x1 - 457) / 188; return GMF.map(f => [+gn(f[0] < 400 ? b.x0 + (f[0] - 233) * l : 457 + (f[0] - 457) * r), f[1]]); };
 // Licht über der eingefärbten Szene: Fenster, Laterne und Nachtschätze leuchten in ihren eigenen Farben
 const GLIT = {
-  win(q) {
-    const n = q.k === 'night', g = n ? '#ffd877' : '#ffe6a6', b = n ? '#8d7a5a' : '#a89a8a'; let s = '';
-    if (q.o('roof') && hsGie(q)) s += hsRundL(q);
-    s += HGX.map(x => gSeiW(x, gR(-13.4, 37, 26.8, 35.4, g, gO(0.92)) + gL('M0 37V72.4M-13.4 54.4H13.4', b, 2.2))).join('');
-    HFX.forEach((x, i) => {
-      s += gE(x + 23, 264, 66, 56, 'url(#hg-glow)', gO(n ? 0.62 : 0.34)) + gR(x + 2, 242, 42, 44, 'url(#hg-warm)') + gP('M' + (x + 2) + ' 242h12q-1 17-12 24zM' + (x + 44) + ' 242h-12q1 17 12 24z', '#fff3d0', gO(0.75)) + gL('M' + (x + 23) + ' 242v44M' + (x + 2) + ' 262h42', b, 2.6);
-      // Schwibbogen im Winter
-      if (q.win && i === 0) s += gL('M' + (x + 7) + ' 285a16 12 0 0 1 32 0', '#6b4a2b', 1.8) + [[7, 281], [13, 275.6], [23, 272.4], [33, 275.6], [39, 281]].map(p => gC(x + p[0], p[1] - 2, 1.5, '#fff7cf') + gC(x + p[0], p[1] - 2, 3.4, '#ffe48a', gO(0.45))).join('');
-      s += gE(x + 20, 352, 62, 12, 'url(#hg-glow)', gO(n ? 0.42 : 0.2));
-    });
-    return s;
-  },
   door(q) { return gC(410, 277, 6.2, q.k === 'night' ? '#ffd877' : '#ffe6a6') + gL('M410 270.8v12.4M403.8 277h12.4', '#5a4a33', 1.4) + gE(410, 336, 46, 12, 'url(#hg-glow)', gO(0.35)); },
   lamp(q) { const o = q.k === 'eve' ? 0.5 : 1; return gC(462, 331, 82, 'url(#hg-glow)', gO(o * 0.9)) + gE(462, 416, 74, 17, 'url(#hg-glow)', gO(o * 0.8)) + gP('M457 340H467L470 321.6H454Z', '#fff6c4') + gL('M462 340V321.6', '#8a7a4a', 1); },
-  lights(q) { return '<g' + (q.k === 'eve' ? gO(0.75) : '') + '>' + GLB.map((b, i) => gC(b[0], b[1] + 3.6, 13, 'url(#hg-b' + i % LBC.length + ')', ' class="twk" style="animation-delay:-' + (i * 0.37 % 2.6).toFixed(2) + 's"') + gE(b[0], b[1] + 3.6, 2.9, 3.9, LBC[i % LBC.length]) + gE(b[0], b[1] + 3, 1.2, 1.9, '#fff', gO(0.8))).join('') + '</g>'; },
-  moonfl(q) { return q.k === 'eve' ? '' : GMF.map(f => gC(f[0], f[1], 14, 'url(#hg-mfl)') + petals(f[0], f[1]) + gC(f[0], f[1], 1.7, '#fde68a')).join(''); },
+  lights(q) { return '<g' + (q.k === 'eve' ? gO(0.75) : '') + '>' + glBirnen(q).map((b, i) => gC(b[0], b[1] + 3.6, 13, 'url(#hg-b' + i % LBC.length + ')', ' class="twk" style="animation-delay:-' + (i * 0.37 % 2.6).toFixed(2) + 's"') + gE(b[0], b[1] + 3.6, 2.9, 3.9, LBC[i % LBC.length]) + gE(b[0], b[1] + 3, 1.2, 1.9, '#fff', gO(0.8))).join('') + '</g>'; },
+  moonfl(q) { return q.k === 'eve' ? '' : glMond(q).map(f => gC(f[0], f[1], 14, 'url(#hg-mfl)') + petals(f[0], f[1]) + gC(f[0], f[1], 1.7, '#fde68a')).join(''); },
   owl(q) { return q.k === 'eve' ? '' : [155.4, 164.6].map(x => gC(x, 245.4, 7.4, '#fde68a', gO(0.26)) + gC(x, 245.4, 3.3, '#facc15') + gC(x + 0.4, 245.7, 1.6, '#1c1917') + gC(x + 1, 244.8, 0.6, '#fff')).join(''); },
   fount(q) { return q.k === 'eve' ? '' : gE(60, 394, 46, 17, 'url(#hg-aqua)') + gE(60, 396.6, 26, 6.2, '#a5f3fc') + gE(52, 395.4, 10, 1.8, '#fff', gO(0.7)) + gE(60, 363.2, 15.4, 2.7, '#a5f3fc') + gC(60, 343, 32, 'url(#hg-glow)', gO(0.7)) + gP(CRES, '#fef3c7', ' transform="translate(45.4 329.6) scale(1.36)"') + gL('M66 351q9 4 11 11M54 352q-9 4-11 10M44 366q-3 14-4 28M76 366q3 14 4 27', '#cffafe', 1.7); },
   cat(q) { return q.k === 'night' ? '<text x="222" y="330" font-size="13" font-weight="800" fill="#c7d2fe">z</text><text x="231" y="319" font-size="9.5" font-weight="800" fill="#c7d2fe" opacity=".75">z</text>' : ''; },

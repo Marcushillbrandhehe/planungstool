@@ -82,8 +82,10 @@ function hsDeck(q, id, tr) {
   return hsPat(id, 14, 22, tr, '<path d="M0 0v5a7 5.4 0 0 0 14 0v-5M-7 11v5a7 5.4 0 0 0 14 0v-5M7 11v5a7 5.4 0 0 0 14 0v-5" fill="none" stroke="' + shade(r, 0.7) + '" stroke-width="1.1" opacity=".62"/><path d="M1.6 5a5.6 4 0 0 0 10.8 0M8.6 16a5.6 4 0 0 0 10.8 0M-5.4 16a5.6 4 0 0 0 10.8 0" fill="none" stroke="' + mix(r, '#ffffff', 0.4) + '" stroke-width=".7" opacity=".4"/>');
 }
 const hsBlock = q => mix(q.wall, '#a86d3a', 0.7), hsLebk = q => mix(q.wall, '#b06a32', 0.82);
-const HSSEI = 'matrix(-.95 -.14 0 1 233 212)'; // Seitenwand: x von der Hausecke nach hinten, 0 bis 100, y ab Traufe nach unten
-const hsDefs = q => (q.hs ? hsWand(q, 'hg-wm', 'translate(233 212)') + hsWand(q, 'hg-wmS', 'matrix(-.75 -.1105 0 1 233 212)') + (q.rf === 'sattel' && q.rt === 'biber' ? '' : hsDeck(q, 'hg-tileB', 'matrix(1 0 .224 1 204.7 158)') + hsDeck(q, 'hg-tileU', 'matrix(1 0 .433 .6 171.5 112)') + hsDeck(q, 'hg-tileL', 'matrix(-.95 -.1574 0 1 219 222)')) : '');
+const hsSei = (b, s) => '<g transform="matrix(' + gn4(-b.d / 100) + ' ' + gn4(-b.d * HBE / 100) + ' 0 1 ' + gn(b.x0) + ' ' + gn(b.e) + ')">' + s + '</g>'; // Seitenwand: x von der Hausecke nach hinten, 0 bis 100, y ab Traufe nach unten
+// Muster liegen in der Schräge ihrer Fläche. Die Deckung heißt je nach Fläche tile (Vorderseite), tileB und tileU (unten steil, oben flach) und tileL (linker Walm)
+const hsDefs = q => { const b = q.G.b, k = b.sk / b.h, at = (x, y) => gn(b.X(x)) + ' ' + gn(b.Y(y)); return (q.hs ? hsWand(q, 'hg-wm', 'translate(' + gn(b.x0) + ' ' + gn(b.e) + ')') + hsWand(q, 'hg-wmS', 'matrix(-.75 -.1105 0 1 ' + gn(b.x0) + ' ' + gn(b.e) + ')') : '') + (q.rf === 'sattel' && q.rt === 'biber' && !q.G.kopf ? '' : hsDeck(q, 'hg-tileB', 'matrix(1 0 ' + gn4(0.224 * k) + ' 1 ' + at(204.7, 158) + ')') + hsDeck(q, 'hg-tileU', 'matrix(1 0 ' + gn4(0.433 * k) + ' .6 ' + at(171.5, 112) + ')') + hsDeck(q, 'hg-tileL', 'matrix(-.95 -.1574 0 1 ' + at(219, 222) + ')')); };
+const hsTileD = q => { const b = q.G.b; return hsDeck(q, 'hg-tile', 'matrix(1 0 ' + gn4(0.4318 * b.sk / b.h) + ' 1 ' + gn(b.X(171.5)) + ' ' + gn(b.f) + ')'); };
 // Eckpunkte der Dachformen im Bild von vorn. f Vorderseite, l linke Walmfläche, g Giebelwand, s Untersicht, ri First
 const HSF = {
   sattel: {g: [[233, 326], [233, 212], [185.5, 119], [138, 198], [138, 312]], sh: 'M233 212L185.5 119L138 198L138 210L185.5 134L233 226Z', ri: [171.5, 614.5]},
@@ -102,114 +104,153 @@ const HSF = {
   })(),
   flach: {g: [[233, 326], [233, 134], [138, 120], [138, 312]], sh: 'M233 137L138 123V134L233 150Z', ri: [180, 600]}
 };
-// Der Schnee auf der Vorderseite hängt in Zapfen zwischen linker und rechter Dachkante L und R, darunter der an der Traufe
-const hsRinne = () => gR(216.6, 220, 448, 6.6, '#e9edf0', ' rx="3"') + gR(216.6, 224, 448, 2.8, '#aeb8c1', ' rx="1.4"') + hsRohr(226);
-const hsRohr = y => gL('M649 ' + y + 'C649 ' + (y + 8) + ' 641.6 ' + (y + 6) + ' 641.6 ' + (y + 14) + 'V318', '#c4ccd3', 3.6) + gL('M640.8 ' + (y + 16) + 'V318', '#eef1f3', 1);
-const hsTraufS = y => gP('M240 222C242 214 258 215 266 217S288 211 298 222ZM470 222C476 213 492 217 500 215S520 214 524 222ZM584 222C590 214 606 216 616 215S632 214 638 222Z', '#fff') + gP(gCap(218, 662, y, 4.4, 19), '#fff');
-function hsSchnee(a, b, L, R) {
-  const ys = 166, l0 = L(ys), r0 = R(ys), n = 13; let d = 'M' + gn(a - 3) + ' 113Q' + gn(a + 2) + ' 104.6 ' + gn(a + 12) + ' 105H' + gn(b - 10) + 'Q' + gn(b + 2) + ' 104.4 ' + gn(b + 4) + ' 113';
-  for (let y = 122; y <= ys; y += 11) d += 'L' + gn(R(y)) + ' ' + y;
-  for (let i = 0; i < n; i++) { const x0 = r0 + (l0 - r0) * i / n, x1 = r0 + (l0 - r0) * (i + 1) / n, h = [12, 3, 15, 6, 12, 2, 10, 5][i % 8]; d += 'C' + gn(x0 - 6) + ' ' + (ys + h) + ' ' + gn(x1 + 6) + ' ' + (ys + h) + ' ' + gn(x1) + ' ' + ys; }
-  for (let y = 155; y > 114; y -= 11) d += 'L' + gn(L(y)) + ' ' + y;
+const hsRinne = b => { const x = b.X(216.6), w = b.X(664.6) - x, y = b.e; return gR(x, y + 8, w, 6.6, '#e9edf0', ' rx="3"') + gR(x, y + 12, w, 2.8, '#aeb8c1', ' rx="1.4"') + hsRohr(b, y + 14); };
+const hsRohr = (b, y) => { const x = b.x1 - 3.4, z = b.X(649); return gL('M' + gn(z) + ' ' + y + 'C' + gn(z) + ' ' + (y + 8) + ' ' + gn(x) + ' ' + (y + 6) + ' ' + gn(x) + ' ' + (y + 14) + 'V318', '#c4ccd3', 3.6) + gL('M' + gn(x - 0.8) + ' ' + (y + 16) + 'V318', '#eef1f3', 1); };
+const hsTraufS = (b, y) => gP(b.v('M240 222C242 214 258 215 266 217S288 211 298 222ZM584 222C590 214 606 216 616 215S632 214 638 222Z') + (b.w > 380 ? b.v('M470 222C476 213 492 217 500 215S520 214 524 222Z') : ''), '#fff') + gP(gCap(b.X(218), b.X(662), b.Y(y), 4.4, 19), '#fff');
+// Eiszapfen an der Traufe, y wie im Musterhaus
+const hsEis = (b, y) => { let i = ''; GEIS.forEach((x, k) => { i += 'M' + gn(b.x0 + (x - 233) * b.w / 412) + ' ' + gn(b.Y(y)) + 'h3.4l-1.7 ' + (7 + (k * 5) % 9) + 'z'; }); return gP(i, '#dcecf8') + gP(i.replace(/h3\.4l-1\.7/g, 'h1.4l-.7'), '#fff', gO(0.9)); };
+// Der Schnee auf der Vorderseite hängt in Zapfen zwischen linker und rechter Dachkante L und R, darunter der an der Traufe. a z Enden vom First, alles wie im Musterhaus
+function hsSchnee(b, a, z, L, R) {
+  const ys = 166, l = y => b.X(L(y)), r = y => b.X(R(y)), A = b.X(a), Z = b.X(z), f = b.f, Y = b.Y(ys), l0 = l(ys), r0 = r(ys), n = Math.max(6, Math.round(13 * (r0 - l0) / 443)); let d = 'M' + gn(A - 3) + ' ' + gn(f + 1) + 'Q' + gn(A + 2) + ' ' + gn(f - 7.4) + ' ' + gn(A + 12) + ' ' + gn(f - 7) + 'H' + gn(Z - 10) + 'Q' + gn(Z + 2) + ' ' + gn(f - 7.6) + ' ' + gn(Z + 4) + ' ' + gn(f + 1);
+  for (let y = 122; y <= ys; y += 11) d += 'L' + gn(r(y)) + ' ' + gn(b.Y(y));
+  for (let i = 0; i < n; i++) { const x0 = r0 + (l0 - r0) * i / n, x1 = r0 + (l0 - r0) * (i + 1) / n, h = [12, 3, 15, 6, 12, 2, 10, 5][i % 8]; d += 'C' + gn(x0 - 6) + ' ' + gn(Y + h) + ' ' + gn(x1 + 6) + ' ' + gn(Y + h) + ' ' + gn(x1) + ' ' + gn(Y); }
+  for (let y = 155; y > 114; y -= 11) d += 'L' + gn(l(y)) + ' ' + gn(b.Y(y));
   return gP(d + 'Z', 'url(#hg-snow)');
 }
 const hsGie = q => !['walm', 'flach', 'pagode'].includes(q.rf); // hat eine Giebelwand mit rundem Fenster
-const hsPfad = a => 'M' + a.map((p, i) => (i && p[0] === a[i - 1][0] ? 'V' + p[1] : (i ? 'L' : '') + p[0] + ' ' + p[1])).join('') + 'Z';
-// Fachwerk: Balken der Vorderwand ab Höhe y und der Seite, flach gezeichnet
-function hsBalk(q, y) {
-  const c = hsL(q.wall) < 0.42 ? '#d8c39b' : '#5f4029', k = shade(c, 0.72), b = (x, t, w, h) => gR(x, t, w, h, c) + gR(x, t + h - 0.9, w, 0.9, k, gO(0.7)), st = (x, t, h) => gR(x, t, 5.4, h, c) + gR(x + 4.5, t, 0.9, h, k, gO(0.6)), di = d => gL(d, c, 4.6, ' style="stroke-linecap:butt"');
-  return di('M320 ' + (y + 81) + 'L366 ' + (y + 24) + 'M454 ' + (y + 81) + 'L486 ' + (y + 24) + 'M577 ' + (y + 81) + 'L602 ' + (y + 24) + 'M637 ' + (y + 81) + 'L612 ' + (y + 24)) + st(233, y, 92) + st(639.6, y, 92) + [313, 366, 447, 487.6, 567.4, 604.6].map(x => st(x, y + 20, 64)).join('') + b(233, y + 17, 412, 5.4) + b(233, y + 81, 412, 5.4) + [258, 276, 294, 340, 392, 410, 428, 470, 512, 530, 548, 588, 624].map(x => st(x - 2.700, y + 2, 16)).join('') + b(233, y, 412, 4);
+const hsPfad = a => 'M' + a.map((p, i) => (i && p[0] === a[i - 1][0] ? 'V' + gn(p[1]) : (i ? 'L' : '') + gn(p[0]) + ' ' + gn(p[1]))).join('') + 'Z';
+// Eine Wandfläche mit ihrem Muster, P Eckpunkte, sei in der Seitenwand
+const hsPutz = q => q.wm === 'putz' || q.wm === 'fachwerk';
+const hsMus = (q, P, sei) => (hsPutz(q) ? '' : hsPl(P, 'url(#hg-wm' + (sei ? 'S)' : ')'), sei ? gO(0.9) : '') + (sei ? hsPl(P, '#1a1423', gO(0.14)) : ''));
+const hsFlae = (q, P, sei) => hsPl(P, 'url(#hg-wall' + (sei ? 'S)' : 'F)')) + hsMus(q, P, sei);
+// Öffnungen der Vorderwand als [links, rechts] mit Läden und Tür, dazwischen die freien Felder
+function hsOeff(q) {
+  const h = HSW[q.fe], hb = f => (['pano', 'papier'].includes(q.fe) ? 37 : q.ldc && f.ld !== 0 && !(h && !h.h) ? 36.4 : 27) * (f.kx || 1);
+  return q.G.vf.filter(f => f.y > 230).map(f => [f.x - hb(f), f.x + hb(f)]).concat([q.G.tb || [373, 447]]).sort((a, b) => a[0] - b[0]);
 }
+function hsFeld(q) { const b = q.G.b, L = hsOeff(q), F = []; let x = b.x0; L.forEach(([a, z]) => { if (a > x) F.push([x, a]); x = Math.max(x, z); }); if (b.x1 > x) F.push([x, b.x1]); return F; }
+// Fachwerk: Balken einer Wand von x0 bis x1 ab Höhe y, gezeichnet um die Öffnungen L herum. Pfosten stehen neben jeder Öffnung, Streben in den freien Feldern
+const hsBalF = q => (hsL(q.wall) < 0.42 ? '#d8c39b' : '#5f4029');
+function hsBalk(q, x0, x1, y, L) {
+  const c = hsBalF(q), k = shade(c, 0.72), b = (x, t, w, h) => gR(x, t, w, h, c) + gR(x, t + h - 0.9, w, 0.9, k, gO(0.7)), st = (x, t, h) => gR(x, t, 5.4, h, c) + gR(x + 4.5, t, 0.9, h, k, gO(0.6)), di = d => (d ? gL(d, c, 4.6, ' style="stroke-linecap:butt"') : '');
+  const P = []; let d = '', x = x0, s = ''; const feld = (a, z, i, n) => { // freies Feld mit Pfosten an beiden Seiten
+    const w = z - a; if (w < 5) return; if (w < 13) { if (a > x0 && z < x1) P.push((a + z) / 2 - 2.7); return; } if (a > x0) P.push(a + 0.8); if (z < x1) P.push(z - 6.2); const l = a + (a > x0 ? 6 : 5), r = z - (z < x1 ? 6 : 5), n2 = r - l; if (n2 < 13) return;
+    const m = Math.max(1, Math.round(n2 / 48)); for (let j = 0; j < m; j++) { const u = l + n2 * j / m, v = l + n2 * (j + 1) / m, auf = m > 1 ? j % 2 === 0 : i < n / 2; if (j) P.push(u - 2.7); d += auf ? 'M' + gn(u + 1) + ' ' + (y + 81) + 'L' + gn(v - 1) + ' ' + (y + 24) : 'M' + gn(v - 1) + ' ' + (y + 81) + 'L' + gn(u + 1) + ' ' + (y + 24); }
+  };
+  const S = L.filter(o => o[1] > x0 && o[0] < x1), n = S.length + 1; S.forEach((o, i) => { feld(x, o[0], i, n); x = Math.max(x, o[1]); }); feld(x, x1, n - 1, n);
+  s = di(d) + st(x0, y, 92) + st(x1 - 5.4, y, 92) + P.map(p => st(p, y + 20, 64)).join('') + b(x0, y + 17, x1 - x0, 5.4) + b(x0, y + 81, x1 - x0, 5.4);
+  const m = Math.round((x1 - x0) / 25); for (let i = 1; i < m; i++) s += st(x0 + (x1 - x0) * i / m - 2.7, y + 2, 16); return s + b(x0, y, x1 - x0, 4);
+}
+// Dasselbe in der Seitenwand, x läuft von 0 bis 100. gie auch der Giebel darüber
 function hsBalkS(q, y, gie) {
-  const c = shade(hsL(q.wall) < 0.42 ? '#d8c39b' : '#5f4029', 0.86), l = (d, w) => gL(d, c, w || 5.4, ' style="stroke-linecap:butt"');
-  return l('M9 ' + (y + 80) + 'L18 ' + (y + 20) + 'M91 ' + (y + 80) + 'L87 ' + (y + 20), 4.6) + l('M3 ' + y + 'V' + (y + 92) + 'M97 ' + y + 'V' + (y + 92) + 'M19 ' + (y + 18) + 'V' + (y + 83) + 'M85 ' + (y + 18) + 'V' + (y + 83) + 'M0 ' + (y + 19) + 'H100M0 ' + (y + 83) + 'H100M0 ' + (y + 3) + 'H100M50 ' + (y + 3) + 'V' + (y + 18)) + (gie ? l('M22 0V-34M80 0V-32M20 -36H80M50 -36V-52') + l('M24 -4L38 -32M78 -4L66 -32', 4) : '');
+  const c = shade(hsBalF(q), 0.86), b = q.G.b, h = v => gn(-v * b.h), l = (d, w) => gL(d, c, w || 5.4, ' style="stroke-linecap:butt"'), F = q.G.sf.map(f => [f.u, 18.5 * (f.kx || 1)]).map(([u, w]) => [(u - w) / b.d * 100, (u + w) / b.d * 100]).sort((a, z) => a[0] - z[0]);
+  let p = 'M3 ' + y + 'V' + (y + 92) + 'M97 ' + y + 'V' + (y + 92), d = '', x = 5; F.concat([[95, 95]]).forEach(([a, z], i) => { const w = a - x; if (w > 9 && i < F.length && i) p += 'M' + gn(x + 2.4) + ' ' + (y + 18) + 'V' + (y + 83) + 'M' + gn(a - 2.4) + ' ' + (y + 18) + 'V' + (y + 83); else if (w > 3 && i && i < F.length) p += 'M' + gn((x + a) / 2) + ' ' + (y + 18) + 'V' + (y + 83); if (w > 8 && (!i || i === F.length)) d += i ? 'M' + gn(x + 3) + ' ' + (y + 80) + 'L' + gn(a - 1) + ' ' + (y + 20) : 'M' + gn(a - 3) + ' ' + (y + 80) + 'L' + gn(x + 1) + ' ' + (y + 20); x = z; });
+  return (d ? l(d, 4.6) : '') + l(p + 'M0 ' + (y + 19) + 'H100M0 ' + (y + 83) + 'H100M0 ' + (y + 3) + 'H100M50 ' + (y + 3) + 'V' + (y + 18)) + (gie ? l('M22 0V' + h(34) + 'M80 0V' + h(32) + 'M20 ' + h(36) + 'H80M50 ' + h(36) + 'V' + h(52)) + l('M24 ' + h(4) + 'L38 ' + h(32) + 'M78 ' + h(4) + 'L66 ' + h(32), 4) : '');
 }
 // Zuckerguss und Bonbons auf dem Lebkuchen
+const HSBON = ['#e8495c', '#58b368', '#f5c542', '#5aa5e0', '#ef86b6'];
+const hsHerz = (x, y, k, f) => hbAn(x, y, gP('M0 14C-22-2-12-16 0-6C12-16 22-2 0 14Z', f, ' stroke="#fff8f0" stroke-width="2.6"') + gC(-6, -4, 1.6, '#ffffff', gO(0.7)), k);
+const hsGuss = (x0, x1, y) => { const n = Math.max(2, Math.round((x1 - x0) / 27.47)), w = (x1 - x0) / n / 2; let d = 'M' + gn(x0) + ' ' + gn(y); for (let i = 0; i < n; i++) d += 'v' + [7, 3, 10, 5][i % 4] + 'q' + gn(w / 2) + ' 9 ' + gn(w) + ' 0v-' + [7, 3, 10, 5][i % 4] + 'q' + gn(w / 2) + '-6 ' + gn(w) + ' 0'; return gP(d + 'V' + gn(y - 10) + 'H' + gn(x0) + 'Z', '#fff8f0'); };
+const hsBonb = (x, y, i) => gC(x, y, 4, HSBON[i % 5]) + gC(x - 1.2, y - 1.3, 1.2, '#ffffff', gO(0.8));
 function hsZucker(q, y0) {
-  const f = ['#e8495c', '#58b368', '#f5c542', '#5aa5e0', '#ef86b6']; let d = 'M233 ' + (y0 + 14), s = ''; for (let i = 0; i < 15; i++) d += 'v' + [7, 3, 10, 5][i % 4] + 'q6.8 9 13.733 0v-' + [7, 3, 10, 5][i % 4] + 'q6.900-6 13.733 0'; s += gP(d + 'V' + (y0 + 4) + 'H233Z', '#fff8f0') + gP('M233 ' + (y0 + 14) + 'L138 ' + (y0) + 'V' + (y0 + 8) + 'q12 10 24 3.500t24 3.500t24 3.500t23 3.500Z', '#e6dace');
-  for (let i = 0; i < 6; i++) { const y = y0 + 34 + i * 11.4; if (y < 300) s += [238, 640].map((x, k) => gC(x, y, 4, f[(i + k * 2) % 5]) + gC(x - 1.2, y - 1.3, 1.2, '#ffffff', gO(0.8))).join(''); }
-  [[336, 262], [478, 262], [600, 262]].forEach(([x, y], i) => { s += gP('M' + x + ' ' + (y + 14) + 'C' + (x - 22) + ' ' + (y - 2) + ' ' + (x - 12) + ' ' + (y - 16) + ' ' + x + ' ' + (y - 6) + 'C' + (x + 12) + ' ' + (y - 16) + ' ' + (x + 22) + ' ' + (y - 2) + ' ' + x + ' ' + (y + 14) + 'Z', f[(i * 3) % 5], ' stroke="#fff8f0" stroke-width="2.600"') + gC(x - 6, y - 4, 1.6, '#ffffff', gO(0.7)); });
-  s += gL('M243 297' + 'q6-7 12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0M452 297' + 'q6-7 12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0', '#fff8f0', 2.6); return s;
+  const b = q.G.b; let s = hsGuss(b.x0, b.x1, y0 + 14), p = b.s([[233, 226], [138, 212], [138, 220]]), dy = y0 - b.e, z = (b.d / 4 / 24); s += gP('M' + gn(p[0][0]) + ' ' + gn(p[0][1] + dy) + 'L' + gn(p[1][0]) + ' ' + gn(p[1][1] + dy) + 'v8' + [0, 1, 2, 3].map(() => 'q' + gn(12 * z) + ' 10 ' + gn(24 * z) + ' 3.5').join('') + 'Z', '#e6dace');
+  for (let i = 0; i < 6; i++) { const y = y0 + 34 + i * 11.4; if (y < 300) s += hsBonb(b.x0 + 5, y, i) + (q.G.xr ? '' : hsBonb(b.x1 - 5, y, i + 2)); }
+  hsFeld(q).forEach(([a, e], i) => { const z = Math.min(e, q.G.xr || e), w = z - a; if (w > 15 && !(q.G.pf || []).some(x => x > a - 4 && x < z + 4)) s += hsHerz((a + z) / 2, 262, w > 30 ? 1 : w > 22 ? 0.8 : 0.6, HSBON[(i * 3) % 5]); });
+  const t = q.G.tb || [373, 447], we = (a, z) => { const n = Math.floor((z - a) / 12); return n < 2 ? '' : 'M' + gn(a) + ' 297q6-7 12 0' + 't12 0'.repeat(n - 1); }; return s + gL(we(b.x0 + 10, t[0] - 4) + we(t[1] + 4, b.x1 - 10), '#fff8f0', 2.6);
 }
 // alles, was auf die nackte Wand kommt: Muster, Eckleisten, Balken
 function hsHaut(q) {
-  if (q.wm === 'putz') return ''; const roof = q.o('roof'), fl = roof && q.rf === 'flach', g = roof ? HSF[q.rf].g : [[233, 326], [233, 212], [138, 198], [138, 312]], y0 = fl ? 134 : 212;
-  if (q.wm === 'fachwerk') return '<g transform="' + HSSEI + '">' + hsBalkS(q, 0, roof && !fl && hsGie(q)) + (fl ? hsBalkS(q, -78) : '') + '</g>' + (roof && hsGie(q) ? gL(hsPfad(g.slice(1, -1)).replace('Z', ''), shade(hsL(q.wall) < 0.42 ? '#d8c39b' : '#5f4029', 0.86), 6) : '') + hsBalk(q, 212) + (fl ? hsBalk(q, 134) : '');
-  let s = gP(hsPfad(g), 'url(#hg-wmS)', gO(0.9)) + gP(hsPfad(g), '#1a1423', gO(0.14)) + gR(233, y0, 412, 326 - y0, 'url(#hg-wm)');
-  if (q.wm === 'block') { // die Enden der Stämme stehen an der Ecke über
-    const b = hsBlock(q), e = mix(b, '#ffe6bd', 0.55); for (let y = y0 + 7, i = 0; y < 303; y += 15, i++) s += gE(233 - (i % 2) * 2.6, y, 5.6, 7, shade(b, 0.6)) + gE(233 - (i % 2) * 2.6, y, 4.6, 6, e) + gE(233 - (i % 2) * 2.6, y, 2.4, 3.2, 'none', ' stroke="' + shade(b, 0.8) + '" stroke-width=".8"') + gE(643 + (i % 2) * 2.6, y, 5.6, 7, shade(b, 0.6)) + gE(643 + (i % 2) * 2.6, y, 4.6, 6, e) + gE(643 + (i % 2) * 2.6, y, 2.4, 3.2, 'none', ' stroke="' + shade(b, 0.8) + '" stroke-width=".8"'); }
+  if (q.wm === 'putz') return ''; const b = q.G.b, roof = q.o('roof'), fl = roof && q.rf === 'flach', g = b.s(roof ? HSF[q.rf].g : [[233, 326], [233, 212], [138, 198], [138, 312]]), y0 = fl ? b.e - 78 : b.e, L = hsOeff(q), x0 = b.x0, x1 = b.x1;
+  if (q.wm === 'fachwerk') return hsSei(b, hsBalkS(q, 0, roof && !fl && hsGie(q)) + (fl ? hsBalkS(q, -78) : '')) + (roof && hsGie(q) ? gL(hsPfad(g.slice(1, -1)).replace('Z', ''), shade(hsBalF(q), 0.86), 6) : '') + hsBalk(q, x0, x1, b.e, L) + (fl ? hsBalk(q, x0, x1, b.e - 78, q.G.vo.map(f => [f.x - 30 * (f.kx || 1), f.x + 30 * (f.kx || 1)])) : '');
+  let s = hsMus(q, g, true) + gR(x0, y0, b.w, 326 - y0, 'url(#hg-wm)');
+  if (q.wm === 'block') s += hsStamm(q, x0, y0, 303, -1) + hsStamm(q, x1 - 2, y0, 303, 1); // die Enden der Stämme stehen an der Ecke über
   if (q.wm === 'lebkuchen') s += hsZucker(q, y0);
-  if (q.wm === 'leisten' || q.wm === 'schuppen') { const c = hsL(q.wall) > 0.86 ? shade(q.wall, 0.9) : '#fbf8f0'; s += gR(233, y0, 6, 304 - y0, c) + gR(639, y0, 6, 304 - y0, c) + gP('M233 ' + y0 + 'L227 ' + (y0 - 0.9) + 'V303.1L233 304Z', shade(c, 0.82)); }
-  if (q.wm === 'holz') { const c = hsL(q.wall) > 0.8 ? mix(q.wall, '#8c8272', 0.25) : '#fbf8f0'; s += gR(233, y0, 5, 304 - y0, c) + gR(640, y0, 5, 304 - y0, c) + gP('M233 ' + y0 + 'L227.6 ' + (y0 - 0.8) + 'V303.2L233 304Z', shade(c, 0.82)) + gP('M138 ' + (fl ? 120 : 198) + 'L143.4 ' + (fl ? 120.8 : 198.8) + 'V290.8L138 290Z', shade(c, 0.82)); }
+  if (hsEckF(q)) s += hsLeist(q, x0, x1, y0, 304) + gP('M' + gn(x0 - b.d) + ' ' + gn(y0 - b.d * HBE) + 'l5.4 .8V' + gn(303.2 - (b.d - 5.4) * HBE) + 'l-5.4-.8Z', shade(hsEckF(q), 0.82));
   return s;
 }
-// Wände mit Giebel in der Form des Dachs oder mit zweitem Stockwerk unter dem Flachdach
-function hsWalls(q, alt) {
-  let s = alt(q); const roof = q.o('roof'), fl = roof && q.rf === 'flach', A = HSF.sattel, B = HSF[q.rf], fr = 'M233 212H645V326H233Z', t = (a, b) => { s = s.split(a).join(b); };
-  if (roof && !['sattel', 'treppe'].includes(q.rf)) { t('M233 326V212L185.5 119L138 198V312Z', hsPfad(B.g)); t(A.sh, B.sh); }
-  if (fl) { t(fr, 'M233 134H645V326H233Z'); t('M233 212H645V244H233Z', 'M233 137H645V162H233Z'); t('M233 212V326', 'M233 134V326'); t('M645 212V326', 'M645 134V326'); }
-  const m = '" fill="url(#hg-wallF)"/>', i = s.indexOf(m) + m.length; s = s.slice(0, i) + hsHaut(q) + s.slice(i);
-  if (fl) { const c = mix(q.wall, '#ffffff', 0.45); s += gP('M231 216L136 202V206L231 220.600Z', shade(c, 0.76)) + gR(230.6, 216, 416.8, 4.6, c, ' rx="1"') + gR(233, 220.6, 412, 3, '#1a1423', gO(0.16)); }
+function hsStamm(q, x, y0, y1, r) { const b = hsBlock(q), e = mix(b, '#ffe6bd', 0.55), z = shade(b, 0.8); let s = ''; for (let y = y0 + 7, i = 0; y < y1; y += 15, i++) { const X = x + r * (i % 2) * 2.6; s += gE(X, y, 5.6, 7, shade(b, 0.6)) + gE(X, y, 4.6, 6, e) + gE(X, y, 2.4, 3.2, 'none', ' stroke="' + z + '" stroke-width=".8"'); } return s; }
+// Farbe der Eckleisten bei Holzwänden, sonst nichts
+const hsEckF = q => (q.wm === 'leisten' || q.wm === 'schuppen' ? (hsL(q.wall) > 0.86 ? shade(q.wall, 0.9) : '#fbf8f0') : q.wm === 'holz' ? (hsL(q.wall) > 0.8 ? mix(q.wall, '#8c8272', 0.25) : '#fbf8f0') : '');
+const hsLeist = (q, x0, x1, y0, y1) => { const c = hsEckF(q), w = q.wm === 'holz' ? 5 : 6; return gR(x0, y0, w, y1 - y0, c) + gR(x1 - w, y0, w, y1 - y0, c) + gP('M' + gn(x0) + ' ' + gn(y0) + 'l-5.6-.8V' + gn(y1 - 0.8) + 'l5.6 .8Z', shade(c, 0.82)); };
+// Wände mit Giebel in der Form des Dachs oder mit zweitem Stockwerk unter dem Flachdach, unten ein Sockel aus Feldsteinen
+function hsWalls(q) {
+  const b = q.G.b, w = q.wall, roof = q.o('roof'), fl = roof && q.rf === 'flach', B = HSF[q.rf], y0 = fl ? b.e - 78 : b.e, x0 = b.x0, x1 = b.x1;
+  let s = hsPl(b.s(roof ? B.g : [[233, 326], [233, 212], [138, 198], [138, 312]]), 'url(#hg-wallS)') + gR(x0, y0, b.w, 326 - y0, 'url(#hg-wallF)') + hsHaut(q);
+  s += gP(b.s('M233 304L138 290V312L233 326Z'), '#8e867b') + gR(x0, 304, b.w, 22, '#b9b0a2') + hsFeldst(b.w, 3, x0, 304, '#cbc3b5', '#a69d8f') + hbSeit(b, b.d, hsFeldst(b.d, 5, 0, 304 - b.e, '#a39b8f', '#7f776c'));
+  s += gL('M' + gn(x0) + ' 304H' + gn(x1), '#ddd6c9', 1.3) + gL(b.s('M233 304L138 290'), '#a39b8f', 1.1) + gL('M' + gn(x0) + ' ' + gn(y0) + 'V326', shade(w, 1.08), 1.4, gO(0.8)) + gL('M' + gn(x1) + ' ' + gn(y0) + 'V326', shade(w, 0.74), 1, gO(0.6));
+  if (roof) s += (fl ? gR(x0, y0 + 3, b.w, 25, 'url(#hg-eave)') : gR(x0, y0, b.w, 32, 'url(#hg-eave)')) + gP(b.s(B.sh || 'M233 212L185.5 119L138 198L138 210L185.5 134L233 226Z'), '#000', gO(0.16));
+  if (fl) { const c = mix(w, '#ffffff', 0.45), y = b.e + 4; s += gP(b.s('M231 216L136 202V206L231 220.6Z'), shade(c, 0.76)) + gR(x0 - 2.4, y, b.w + 4.8, 4.6, c, ' rx="1"') + gR(x0, y + 4.6, b.w, 3, '#1a1423', gO(0.16)); }
   return s;
 }
-// Dach in allen Formen außer der ersten
-function hsDach(q, alt) {
-  const c = q.rfc, W = q.win, f = q.rf, reet = q.rt === 'reet', H = HSF[f];
-  let s = '';
-  if (f === 'treppe') s = hsTreppe(q, alt);
-  else if (f === 'sattel') s = alt(Object.assign({}, q, {roof: c}));
-  else if (f === 'flach') {
-    const top = q.rt === 'gras' ? 'url(#hg-tileU)' : mix(c, '#c9c4b8', 0.7);
-    s += hsPl([[227, 126], [651, 126], [553, 111.5], [129, 111.5]], mix(c, '#ffffff', 0.3)) + hsPl([[236, 123.6], [637, 123.6], [551, 113.4], [150, 113.4]], W ? '#ffffff' : top) + hsPl([[236, 123.6], [150, 113.4], [553, 113.4], [557, 114.4], [158, 114.4], [242, 123.6]], '#000000', gO(0.14));
-    s += hsPl([[129, 111.5], [227, 126], [227, 137.4], [129, 122.900]], shade(c, 0.7)) + gR(227, 126, 424, 11.4, c) + gR(227, 126, 424, 2.2, mix(c, '#ffffff', 0.35)) + gR(227, 135.6, 424, 1.8, shade(c, 0.62));
-    if (q.rt === 'gras' && !W) s += gP(gLeaves(439, 125, 208, 2.4, 102, 4, 3.4), q.se === 'autumn' ? '#93a04c' : '#5f9c4a') + gP(gLeaves(439, 124, 206, 2, 44, 9, 3), '#8cc06a');
-    s += gL('M641.6 137V318', '#c4ccd3', 3.6) + gL('M640.8 138V318', '#eef1f3', 1);
-    if (W) s += gP(gCap(227, 651, 127, 5.4, 19), 'url(#hg-snow)') + gP('M129 112L227 126.6V121L134 107.600Z', '#ffffff') + gP(GEIS.map((x, k) => 'M' + x + ' 137h3.4l-1.700 ' + (7 + (k * 5) % 9) + 'z').join(''), '#dcecf8');
+// Zwei Reihen Feldsteine in einem Streifen von 22 Höhe
+function hsFeldst(w, sd, x0, y, c1, c2) {
+  const r = gRnd(sd); let a = '', b = ''; for (let j = 0; j < 2; j++) for (let x = j ? -4 : 0; x < w - 2;) { const z = 13 + r() * 9, u = Math.max(1, x), v = Math.min(w - 1, x + z - 1.6); if (v - u > 3) { const d = 'M' + gn(x0 + u + 1.5) + ' ' + gn(y + 1.4 + j * 10.6) + 'H' + gn(x0 + v - 1.5) + 'q1.5 0 1.5 2v4.6q0 2-1.5 2H' + gn(x0 + u + 1.5) + 'q-1.5 0-1.5-2v-4.6q0-2 1.5-2z'; if (r() < 0.5) a += d; else b += d; } x += z; } return gP(a, c1) + gP(b, c2);
+}
+// Eine Dachfläche: Grundton, Deckung und was sonst noch darauf liegt
+const hsDfl = (a, t, ex) => hsPl(a, 'url(#hg-roof)') + hsPl(a, 'url(#hg-' + t + ')') + (ex || '');
+// Dach in allen Formen
+function hsDach(q) {
+  const c = q.rfc, W = q.win, f = q.rf, reet = q.rt === 'reet', H = HSF[f], b = q.G.b, v = b.v, k = b.k, so = mix(shade(c, 0.42), '#6b5846', 0.55); let s = '';
+  if (f === 'treppe') s = hsTreppe(q);
+  else if (f === 'sattel') {
+    s += gP(k('M171.5 114L117 205L138 200L185.5 121L233 216L223 224Z'), so) + gP(k('M171.5 116L185.5 121L233 216L223 224Z'), '#000', gO(0.18));
+    s += gP(k('M171.5 112L117 204V211L171.5 120L219 229V222Z'), '#fbf6ec') + gP(k('M171.5 112L117 204V211L171.5 120Z'), '#cfc6b6') + gP(k('M171.5 120L176.5 118L223 228H219Z'), '#000', gO(0.12));
+    s += hsDfl(v([[219, 222], [171.5, 112], [614.5, 112], [662, 222]]), 'tile') + gP(v('M219 222L171.5 112H235L282 222Z'), 'url(#hg-roofS)', gO(0.5));
+    s += gL(v('M614.5 112L662 222'), shade(c, 0.62), 2) + gL(v('M171.5 112H614.5'), shade(c, 0.74), 6.4) + gL(v('M172.5 110.4H613.5'), shade(c, 1.16), 1.8, gO(0.75)) + hsRinne(b);
+    if (W) s += hsSchnee(b, 171.5, 614.5, y => 219 - (222 - y) * 0.4318, y => 662 - (222 - y) * 0.4318) + hsTraufS(b, 221) + hsEis(b, 226) + gP(k('M171.5 107L117 203Q112 205 114 198L166.5 109Z'), '#fff');
+  } else if (f === 'flach') {
+    const top = q.rt === 'gras' ? 'url(#hg-tileU)' : mix(c, '#c9c4b8', 0.7), hi = (x, y) => b.s([[x, y]])[0], B0 = hi(129, 111.5), B1 = hi(150, 113.4), B2 = hi(158, 114.4), X = b.X, Y = b.Y;
+    s += hsPl([[X(227), Y(126)], [X(651), Y(126)], [X(553), B0[1]], B0], mix(c, '#ffffff', 0.3)) + hsPl([[X(236), Y(123.6)], [X(637), Y(123.6)], [X(551), B1[1]], B1], W ? '#ffffff' : top) + hsPl([[X(236), Y(123.6)], B1, [X(553), B1[1]], [X(557), B2[1]], B2, [X(242), Y(123.6)]], '#000000', gO(0.14));
+    const V = v([[227, 126], [651, 126]]), a = V[0][0], w = V[1][0] - a, y = V[0][1]; s += hsPl([B0, V[0], [a, y + 11.4], [B0[0], B0[1] + 11.4]], shade(c, 0.7)) + gR(a, y, w, 11.4, c) + gR(a, y, w, 2.2, mix(c, '#ffffff', 0.35)) + gR(a, y + 9.6, w, 1.8, shade(c, 0.62));
+    if (q.rt === 'gras' && !W) s += gP(gLeaves(a + w / 2, y - 1, w / 2 - 4, 2.4, Math.round(w / 4.2), 4, 3.4), q.se === 'autumn' ? '#93a04c' : '#5f9c4a') + gP(gLeaves(a + w / 2, y - 2, w / 2 - 6, 2, Math.round(w / 9.6), 9, 3), '#8cc06a');
+    s += gL('M' + gn(b.x1 - 3.4) + ' ' + gn(y + 11) + 'V318', '#c4ccd3', 3.6) + gL('M' + gn(b.x1 - 4.2) + ' ' + gn(y + 12) + 'V318', '#eef1f3', 1);
+    if (W) s += gP(gCap(a, a + w, y + 1, 5.4, 19), 'url(#hg-snow)') + hsPl([B0, [a, y + 0.6], [a, y - 5], [B0[0] + 5, B0[1] - 4.4]], '#ffffff') + hsEis(b, 137);
     return s;
   } else {
-    const so = mix(shade(c, 0.42), '#6b5846', 0.55), bv = (a, n) => hsPl([...a, ...a.slice().reverse().map(p => [p[0], p[1] + 7.4])], n);
-    if (H.s) s += hsPl(H.s, so) + hsPl(H.s, '#000000', gO(0.14));
-    if (f === 'schopf') s += bv([[117, 204], [150.5, 147.3]], '#cfc6b6') + bv([[189.5, 153.8], [219, 222]], '#fbf6ec') + bv([[150.5, 147.3], [189.5, 153.8]], '#ded5c5');
-    if (f === 'tonne') { const m = H.ra.length >> 1, up = H.ra.map(p => [p[0], p[1] - 0.6]); s += bv(up.slice(m).reverse(), '#cfc6b6') + bv(up.slice(0, m + 1), '#fbf6ec'); }
-    if (f === 'mansard') s += bv([[117, 204], [133, 149], [171.5, 112]], '#cfc6b6') + bv([[171.5, 112], [204.7, 158], [219, 222]], '#fbf6ec');
-    const face = (a, t, ex) => hsPl(a, 'url(#hg-roof)') + hsPl(a, 'url(#hg-' + t + ')') + (ex || '');
-    if (H.l) s += hsPl(H.l, shade(c, 0.72)) + hsPl(H.l, 'url(#hg-tileL)') + hsPl(H.l, '#1a1020', gO(0.26));
-    s += H.u ? face(H.f, 'tileB') + face(H.u, 'tileU', hsPl(H.u, '#ffffff', gO(0.08))) + (f === 'tonne' ? hsPl([...H.f.slice(0, 5), ...H.f.slice(5)], '#1a1020', gO(0.1)) : hsPl([[204.7, 158], [647.7, 158], [649, 163], [206, 163]], '#1a1020', gO(0.2)) + gL('M204.7 158H647.7', shade(c, 0.7), 3) + gL('M206 156.800H646', mix(c, '#ffffff', 0.4), 1, gO(0.7))) : face(H.f, 'tile');
-    s += f === 'tonne' ? hsPl([...H.ra.slice(0, (H.ra.length >> 1) + 1), [232, 112], [270, 130], [282, 222]], 'url(#hg-roofS)', gO(0.45)) : f === 'pagode' ? hsPl([...H.L, [290, 112], [322, 224], [270, 224], [220, 219]], 'url(#hg-roofS)', gO(0.4)) : H.u ? hsPl([[219, 222], [204.7, 158], [171.5, 112], [235, 112], [262, 158], [282, 222]], 'url(#hg-roofS)', gO(0.45)) : hsPl([H.f[0], [H.f[1][0], H.f[1][1]], ...(f === 'schopf' ? [H.f[2]] : []), [290, 112], [330, 222]], 'url(#hg-roofS)', gO(0.4));
-    const [a, b] = H.ri, zug = l => 'M' + l.map(p => gn(p[0]) + ' ' + gn(p[1])).join('L'), gr = f === 'pagode' ? zug(H.L) : f === 'walm' ? 'M219 222L221 112' : f === 'schopf' ? 'M189.5 153.8L221 112' : '';
-    if (gr) s += gL(gr, shade(c, 0.78), 4.6) + gL(gr, shade(c, 1.14), 1.4, gO(0.7)) + gL(f === 'pagode' ? zug(H.R) : f === 'walm' ? 'M564.5 112L662 222' : 'M564.5 112L632.5 153.8L662 222', shade(c, 0.62), 2.4);
-    else s += gL(f === 'tonne' ? zug(H.ra.slice(0, (H.ra.length >> 1) + 1).map(p => [p[0] + 443, p[1]])) : 'M614.5 112L647.7 158L662 222', shade(c, 0.62), 2);
-    s += gL('M' + a + ' 112H' + b, shade(c, 0.74), 6.4) + gL('M' + (a + 1) + ' 110.4H' + (b - 1), shade(c, 1.16), 1.8, gO(0.75));
-    if (f === 'walm') s += gL('M117 206.6L219 223.6', '#aeb8c1', 5.6) + gL('M117 205.4L219 222.400', '#e3e8ec', 3.4);
+    const bv = (a, n) => hsPl([...a, ...a.slice().reverse().map(p => [p[0], p[1] + 7.4])], n);
+    if (H.s) s += hsPl(k(H.s), so) + hsPl(k(H.s), '#000000', gO(0.14));
+    if (f === 'schopf') { const u = v([[189.5, 153.8], [219, 222]]), z = k([[117, 204], [150.5, 147.3]]); s += bv(z, '#cfc6b6') + bv(u, '#fbf6ec') + bv([z[1], u[0]], '#ded5c5'); }
+    if (f === 'tonne') { const m = H.ra.length >> 1, up = H.ra.map(p => [p[0], p[1] - 0.6]); s += bv(k(up.slice(m)).reverse(), '#cfc6b6') + bv(v(up.slice(0, m + 1)), '#fbf6ec'); }
+    if (f === 'mansard') s += bv(k([[117, 204], [133, 149], [171.5, 112]]), '#cfc6b6') + bv(v([[171.5, 112], [204.7, 158], [219, 222]]), '#fbf6ec');
+    if (H.l) { const l = f === 'schopf' ? [...v([H.l[0]]), ...k([H.l[1]]), ...v([H.l[2]])] : k(H.l); s += hsPl(l, shade(c, 0.72)) + hsPl(l, 'url(#hg-tileL)') + hsPl(l, '#1a1020', gO(0.26)); }
+    s += H.u ? hsDfl(v(H.f), 'tileB') + hsDfl(v(H.u), 'tileU', hsPl(v(H.u), '#ffffff', gO(0.08))) + (f === 'tonne' ? hsPl(v(H.f), '#1a1020', gO(0.1)) : hsPl(v([[204.7, 158], [647.7, 158], [649, 163], [206, 163]]), '#1a1020', gO(0.2)) + gL(v('M204.7 158H647.7'), shade(c, 0.7), 3) + gL(v('M206 156.8H646'), mix(c, '#ffffff', 0.4), 1, gO(0.7))) : hsDfl(v(H.f), 'tile');
+    s += f === 'tonne' ? hsPl(v([...H.ra.slice(0, (H.ra.length >> 1) + 1), [232, 112], [270, 130], [282, 222]]), 'url(#hg-roofS)', gO(0.45)) : f === 'pagode' ? hsPl(v([...H.L, [290, 112], [322, 224], [270, 224], [220, 219]]), 'url(#hg-roofS)', gO(0.4)) : H.u ? hsPl(v([[219, 222], [204.7, 158], [171.5, 112], [235, 112], [262, 158], [282, 222]]), 'url(#hg-roofS)', gO(0.45)) : hsPl(v([H.f[0], H.f[1], ...(f === 'schopf' ? [H.f[2]] : []), [290, 112], [330, 222]]), 'url(#hg-roofS)', gO(0.4));
+    const [a, z] = H.ri, zug = l => 'M' + l.map(p => gn(p[0]) + ' ' + gn(p[1])).join('L'), gr = f === 'pagode' ? zug(v(H.L)) : f === 'walm' ? v('M219 222L221 112') : f === 'schopf' ? v('M189.5 153.8L221 112') : '';
+    if (gr) s += gL(gr, shade(c, 0.78), 4.6) + gL(gr, shade(c, 1.14), 1.4, gO(0.7)) + gL(f === 'pagode' ? zug(v(H.R)) : f === 'walm' ? v('M564.5 112L662 222') : v('M564.5 112L632.5 153.8L662 222'), shade(c, 0.62), 2.4);
+    else s += gL(f === 'tonne' ? zug(v(H.ra.slice(0, (H.ra.length >> 1) + 1).map(p => [p[0] + 443, p[1]]))) : v('M614.5 112L647.7 158L662 222'), shade(c, 0.62), 2);
+    s += gL(v('M' + a + ' 112H' + z), shade(c, 0.74), 6.4) + gL(v('M' + (a + 1) + ' 110.4H' + (z - 1)), shade(c, 1.16), 1.8, gO(0.75));
+    if (f === 'walm') s += gL(k('M117 206.6L219 223.6'), '#aeb8c1', 5.6) + gL(k('M117 205.4L219 222.4'), '#e3e8ec', 3.4);
     if (f === 'pagode') { // aufgebogene Traufe mit Goldkante und Glöckchen
-      const v = [[206, 213], [220, 219], [238, 222.5], [270, 224], [612, 224], [644, 222.5], [664, 218], [676, 212]], z = [[103, 195], [112, 200], [126, 205], [160, 211.5], [186, 215.5], [200, 216], [206, 213]];
-      s += gL(zug(z), shade(c, 0.5), 6) + gL(zug(v), shade(c, 0.62), 7) + gL(zug(v.map(p => [p[0], p[1] - 1.6])), '#d9a441', 1.8) + gL(zug(z.map(p => [p[0], p[1] - 1.4])), '#a97c33', 1.6) + [[206, 214], [676, 213], [103, 196]].map(p => gL('M' + p[0] + ' ' + p[1] + 'v5', '#6b5a34', 0.9) + gP('M' + (p[0] - 2.8) + ' ' + (p[1] + 10.500) + 'q.4-5.500 2.800-5.500t2.800 5.500z', '#e0b04a') + gC(p[0], p[1] + 11.4, 0.9, '#8a6a2a')).join('');
-      s += [[a, -1], [b, 1]].map(([x, k]) => gP('M' + (x - k * 8) + ' 113V107.500Q' + x + ' 107 ' + (x + k * 6) + ' 98Q' + (x + k * 7) + ' 106 ' + (x + k * 3) + ' 113Z', '#d9a441', ' stroke="#9a7430" stroke-width=".8"')).join('');
-    } else s += hsRinne();
+      const u = v([[206, 213], [220, 219], [238, 222.5], [270, 224], [612, 224], [644, 222.5], [664, 218], [676, 212]]), i = k([[103, 195], [112, 200], [126, 205], [160, 211.5], [186, 215.5], [200, 216], [206, 213]]), hoch = (l, d) => l.map(p => [p[0], p[1] - d]);
+      s += gL(zug(i), shade(c, 0.5), 6) + gL(zug(u), shade(c, 0.62), 7) + gL(zug(hoch(u, 1.6)), '#d9a441', 1.8) + gL(zug(hoch(i, 1.4)), '#a97c33', 1.6) + [u[0], u[u.length - 1], i[0]].map(p => gL('M' + gn(p[0]) + ' ' + gn(p[1] + 1) + 'v5', '#6b5a34', 0.9) + gP('M' + gn(p[0] - 2.8) + ' ' + gn(p[1] + 11.5) + 'q.4-5.5 2.8-5.5t2.8 5.5z', '#e0b04a') + gC(p[0], p[1] + 12.4, 0.9, '#8a6a2a')).join('');
+      s += [[b.X(a), -1], [b.X(z), 1]].map(([x, m]) => hsGold(x, b.f, m)).join('');
+    } else s += hsRinne(b);
     if (W) {
       const an = (l, d) => y => { for (let i = 1; i < l.length; i++) if (y >= l[i][1]) return l[i][0] + (l[i - 1][0] - l[i][0]) * (y - l[i][1]) / ((l[i - 1][1] - l[i][1]) || 1) + (d || 0); return l[l.length - 1][0] + (d || 0); }, ra = H.ra && H.ra.slice(0, (H.ra.length >> 1) + 1), L = H.L ? an(H.L) : ra ? an(ra) : y => (f === 'mansard' ? (y < 158 ? 171.5 + (y - 112) * 0.7217 : 204.7 + (y - 158) * 0.2234) : f === 'walm' ? 221 - (y - 112) * 0.018 : y < 153.8 ? 221 - (y - 112) * 0.7536 : 189.5 + (y - 153.8) * 0.4326), R = H.R ? an(H.R) : ra ? an(ra, 443) : y => (f === 'mansard' ? (y < 158 ? 614.5 + (y - 112) * 0.7217 : 647.7 + (y - 158) * 0.2234) : f === 'walm' ? 564.5 + (y - 112) * 0.8864 : y < 153.8 ? 564.5 + (y - 112) * 1.627 : 632.5 + (y - 153.8) * 0.4326);
-      s += hsSchnee(a, b, L, R) + (f === 'pagode' ? gP(gCap(238, 644, 223, 5, 19), '#fff') : hsTraufS(221));
-      if (H.l) s += hsPl(f === 'pagode' ? [[221, 108], [178, 147], [150, 168], [172, 172], [190, 167], [205, 176], [218, 172]] : f === 'walm' ? [[221, 107], [147, 172], [168, 176], [186, 171], [203, 181], [220, 178]] : [[221, 107], [150, 146], [189.5, 153]], '#ffffff', gO(0.92));
-      if (f === 'mansard') s += gP('M171.5 107L132 146L117 203Q112 205 114 198L128 145L166 109Z', '#fff');
-      if (f === 'tonne') s += gL(zug(H.ra.slice((H.ra.length >> 1) - 5).map(p => [p[0], p[1] - 2])), '#ffffff', 6);
-      let i = ''; GEIS.forEach((x, k) => { i += 'M' + x + ' 226h3.4l-1.700 ' + (7 + (k * 5) % 9) + 'z'; }); s += gP(i, '#dcecf8');
+      s += hsSchnee(b, a, z, L, R) + (f === 'pagode' ? gP(gCap(b.X(238), b.X(644), b.Y(223), 5, 19), '#fff') : hsTraufS(b, 221));
+      if (H.l) s += hsPl(k(f === 'pagode' ? [[221, 108], [178, 147], [150, 168], [172, 172], [190, 167], [205, 176], [218, 172]] : f === 'walm' ? [[221, 107], [147, 172], [168, 176], [186, 171], [203, 181], [220, 178]] : [[221, 107], [150, 146], [189.5, 153]]), '#ffffff', gO(0.92));
+      if (f === 'mansard') s += gP(k('M171.5 107L132 146L117 203Q112 205 114 198L128 145L166 109Z'), '#fff');
+      if (f === 'tonne') s += gL(zug(k(H.ra.slice((H.ra.length >> 1) - 5).map(p => [p[0], p[1] - 2]))), '#ffffff', 6);
+      s += hsEis(b, 226);
     }
   }
   // Reet hat eine dicke, runde Kante und keine Rinne
-  if (reet && f !== 'pagode') s = s.replace(hsRohr(226), '') + gR(215, 216.6, 450, 9.6, shade(c, 0.86), ' rx="4.6"') + gL('M220 218.4H660', mix(c, '#ffffff', 0.35), 1.4, gO(0.7)) + gL([...Array(55)].map((_, i) => 'M' + (222 + i * 8) + ' 220.4v4.6').join(''), shade(c, 0.66), 0.8, gO(0.7)) + (f === 'pagode' ? '' : f === 'walm' ? gL('M119 205.4L218 221.600', shade(c, 0.66), 8.6) : '') + (W ? gP(gCap(218, 662, 218.4, 4.4, 19), '#fff') : '');
+  if (reet && f !== 'pagode') { const x = b.X(215), w = b.X(665) - x, y = b.e; s = s.replace(hsRohr(b, y + 14), '') + gR(x, y + 4.6, w, 9.6, shade(c, 0.86), ' rx="4.6"') + gL('M' + gn(x + 5) + ' ' + gn(y + 6.4) + 'h' + gn(w - 10), mix(c, '#ffffff', 0.35), 1.4, gO(0.7)) + gL([...Array(Math.floor((w - 14) / 8))].map((_, i) => 'M' + gn(x + 7 + i * 8) + ' ' + gn(y + 8.4) + 'v4.6').join(''), shade(c, 0.66), 0.8, gO(0.7)) + (f === 'walm' ? gL(k('M119 205.4L218 221.6'), shade(c, 0.66), 8.6) : '') + (W ? gP(gCap(x + 3, x + w - 3, y + 6.4, 4.4, 19), '#fff') : ''); }
   return s;
 }
+// Goldene Spitze am Ende vom First, m Richtung
+const hsGold = (x, y, m, k) => hbAn(x, y, gP('M' + -m * 8 + ' 1V-4.5Q0-5 ' + m * 6 + '-14Q' + m * 7 + '-6 ' + m * 3 + ' 1Z', '#d9a441', ' stroke="#9a7430" stroke-width=".8"'), k);
 // Treppengiebel: Dach ohne Überstand, davor die Giebelwand mit Stufen und Abdeckplatten. d Dicke der Mauer
-function hsStufen() { const p = (u, h) => [233 - 95 * u, 212 - 14 * u - h], o = [p(0, 0)]; let v = 0; [[0, 21], [0.1, 39], [0.2, 57], [0.3, 75], [0.4, 95]].forEach(([u, h]) => { o.push(p(u, h)); o.push(p(u + 0.1 + (u === 0.4 ? 0.1 : 0), h)); v = h; }); [75, 57, 39, 21].forEach((h, i) => { const u = 0.6 + i * 0.1; o.push(p(u, h)); o.push(p(u + 0.1, h)); }); o.push(p(1, 0)); return v ? o : o; }
-function hsTreppe(q, alt) {
-  const c = q.rfc, W = q.win, F = HSF.treppe.f, d = 9, st = hsStufen(), hl = mix(q.wall, '#ffffff', 0.5), wm = q.wm !== 'putz' && q.wm !== 'fachwerk', kl = 'M' + F.map(p => p.join(' ')).join('L') + 'Z';
-  let s = hsPl(F, 'url(#hg-roof)') + gP(kl, 'url(#hg-tile)') + hsPl([[230, 222], [184, 112], [236, 112], [284, 222]], 'url(#hg-roofS)', gO(0.55)) + gL('M614.5 112L662 222', shade(c, 0.62), 2) + gL('M186 112H614.5', shade(c, 0.74), 6.4) + gL('M187 110.4H613.5', shade(c, 1.16), 1.8, gO(0.75)) + hsRinne();
-  if (W) { s += hsSchnee(188, 614.5, y => 230 - (222 - y) * 0.4182, y => 662 - (222 - y) * 0.4318) + hsTraufS(221); let i = ''; GEIS.forEach((x, k) => { i += 'M' + x + ' 226h3.4l-1.700 ' + (7 + (k * 5) % 9) + 'z'; }); s += gP(i, '#dcecf8'); }
+function hsStufen() { const p = (u, h) => [233 - 95 * u, 212 - 14 * u - h], o = [p(0, 0)]; [[0, 21], [0.1, 39], [0.2, 57], [0.3, 75], [0.4, 95]].forEach(([u, h]) => { o.push(p(u, h)); o.push(p(u + 0.1 + (u === 0.4 ? 0.1 : 0), h)); }); [75, 57, 39, 21].forEach((h, i) => { const u = 0.6 + i * 0.1; o.push(p(u, h)); o.push(p(u + 0.1, h)); }); o.push(p(1, 0)); return o; }
+function hsTreppe(q) {
+  const b = q.G.b, v = b.v, c = q.rfc, W = q.win, F = v(HSF.treppe.f), d = 9, st = b.s(hsStufen()), hl = mix(q.wall, '#ffffff', 0.5), wm = !hsPutz(q);
+  let s = hsDfl(F, 'tile') + hsPl(v([[230, 222], [184, 112], [236, 112], [284, 222]]), 'url(#hg-roofS)', gO(0.55)) + gL(v('M614.5 112L662 222'), shade(c, 0.62), 2) + gL(v('M186 112H614.5'), shade(c, 0.74), 6.4) + gL(v('M187 110.4H613.5'), shade(c, 1.16), 1.8, gO(0.75)) + hsRinne(b);
+  if (W) s += hsSchnee(b, 188, 614.5, y => 230 - (222 - y) * 0.4182, y => 662 - (222 - y) * 0.4318) + hsTraufS(b, 221) + hsEis(b, 226);
   // Abdeckplatten und Stirnseiten der Stufen, von hinten nach vorn
-  for (let i = st.length - 2; i > 0; i--) { const a = st[i], b = st[i - 1]; if (Math.abs(a[0] - b[0]) < 0.1) s += a[1] < b[1] ? gP('M' + gn(b[0]) + ' ' + gn(b[1] + (i === 1 ? 8 : 0)) + 'V' + gn(a[1]) + 'h' + d + 'V' + gn(b[1] + (i === 1 ? 8 : 0)) + 'Z', q.wall) + (wm ? gR(b[0], a[1], d, b[1] - a[1], 'url(#hg-wm)') : '') : ''; }
-  s += hsPl(st, 'url(#hg-wallS)') + (wm ? hsPl(st, 'url(#hg-wmS)', gO(0.9)) + hsPl(st, '#1a1423', gO(0.14)) : '');
-  for (let i = st.length - 2; i > 0; i--) { const a = st[i], b = st[i - 1]; if (Math.abs(a[0] - b[0]) > 0.1) s += hsPl([[b[0] + 1.4, b[1]], [a[0] - 1.4, a[1]], [a[0] - 1.4 + d, a[1] - 0.6], [b[0] + 1.4 + d, b[1] - 0.6]], W ? '#ffffff' : hl) + hsPl([[b[0] + 1.4, b[1]], [a[0] - 1.4, a[1]], [a[0] - 1.4, a[1] + 3], [b[0] + 1.4, b[1] + 3]], W ? '#eef4fa' : shade(hl, 0.8)) + gR(b[0] + 1.4, b[1] - 0.6, d, 3, W ? '#ffffff' : hl); }
+  for (let i = st.length - 2; i > 0; i--) { const a = st[i], z = st[i - 1]; if (Math.abs(a[0] - z[0]) < 0.1) s += a[1] < z[1] ? gP('M' + gn(z[0]) + ' ' + gn(z[1] + (i === 1 ? 8 : 0)) + 'V' + gn(a[1]) + 'h' + d + 'V' + gn(z[1] + (i === 1 ? 8 : 0)) + 'Z', q.wall) + (wm ? gR(z[0], a[1], d, z[1] - a[1], 'url(#hg-wm)') : '') : ''; }
+  s += hsFlae(q, st, true);
+  for (let i = st.length - 2; i > 0; i--) { const a = st[i], z = st[i - 1]; if (Math.abs(a[0] - z[0]) > 0.1) s += hsPl([[z[0] + 1.4, z[1]], [a[0] - 1.4, a[1]], [a[0] - 1.4 + d, a[1] - 0.6], [z[0] + 1.4 + d, z[1] - 0.6]], W ? '#ffffff' : hl) + hsPl([[z[0] + 1.4, z[1]], [a[0] - 1.4, a[1]], [a[0] - 1.4, a[1] + 3], [z[0] + 1.4, z[1] + 3]], W ? '#eef4fa' : shade(hl, 0.8)) + gR(z[0] + 1.4, z[1] - 0.6, d, 3, W ? '#ffffff' : hl); }
   return s;
 }
-const hsRund = q => rGieb(rundF('url(#hg-glassS)', '#f7f3ea', '#b5ac9c') + (q.win ? gP('M-8.6-7.4C-7.6-12-3.4-13.2 0-13.2S7.8-11.8 8.6-7.4Q5-9.6 0-9.8T-8.6-7.4Z', '#fff') : ''));
-const hsRundL = q => { const n = q.k === 'night'; return gC(RUGI[0], RUGI[1], 25, 'url(#hg-glow)', gO(n ? 0.5 : 0.28)) + rGieb(rundF(n ? '#ffd877' : '#ffe6a6', 0, 0, n ? '#8d7a5a' : '#a89a8a')); };
+const hsRund = q => rGieb(q, rundF('url(#hg-glassS)', '#f7f3ea', '#b5ac9c') + (q.win ? gP('M-8.6-7.4C-7.6-12-3.4-13.2 0-13.2S7.8-11.8 8.6-7.4Q5-9.6 0-9.8T-8.6-7.4Z', '#fff') : ''));
+const hsRundL = q => { const n = q.k === 'night', [x, y] = q.G.gf; return gC(x, y, 25, 'url(#hg-glow)', gO(n ? 0.5 : 0.28)) + rGieb(q, rundF(n ? '#ffd877' : '#ffe6a6', 0, 0, n ? '#8d7a5a' : '#a89a8a')); };

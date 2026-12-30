@@ -214,14 +214,14 @@ function boSeen() {
 // Bewegung über dem Bild: Rauch, Wasser, Laub, Blüten, Schmetterlinge und Schnee
 function gsFx(q, t) {
   const at = (x, y) => '--x:' + x + ';--y:' + y, dl = (d, i, n) => 'animation-delay:-' + ((t + d * i / n) % d).toFixed(2) + 's;animation-duration:' + d + 's', own = q.own, W = q.win, day = q.k === 'day' || q.k === 'eve'; let s = '';
-  if (own('chim')) { const n = W ? 6 : 4, d = W ? 8 : 9; for (let i = 0; i < n; i++) s += '<i class="gs-sm" style="' + at(i % 2 ? 374 : 364, 60) + ';' + dl(d, i, n) + '"></i>'; }
+  if (own('chim')) { const n = W ? 6 : 4, d = W ? 8 : 9, c = q.G.ch || [0, 0], z = c[2] || 1; for (let i = 0; i < n; i++) s += '<i class="gs-sm" style="' + at(gn((i % 2 ? 480 : 470) * z + c[0]), gn(60 * z + c[1])) + ';' + dl(d, i, n) + '"></i>'; }
   if (own('pond') && !W) [[136, 389, 26], [196, 387, 20], [158, 404, 30], [224, 396, 16], [178, 396, 18]].forEach((p, i) => { s += '<i class="gs-gl" style="' + at(p[0], p[1]) + ';--w:' + p[2] + ';' + dl(4.6 + i * 0.7, i, 5) + '"></i>'; });
-  if (day && own('win') && own('roof') && hsGie(q)) s += '<i class="gs-st" style="' + at(grOrte(q, () => RUGI[0]) - 3, RUGI[1] - 4) + ';' + dl(9, 1, 2) + '"></i>';
+  if (day && own('win') && own('roof') && hsGie(q) && q.G.gf) s += '<i class="gs-st" style="' + at(gn(q.G.gf[0] - 3), gn(q.G.gf[1] - 4)) + ';' + dl(9, 1, 2) + '"></i>';
   if (own('pond') && W) [[138, 390], [186, 386], [214, 396], [160, 402]].forEach((p, i) => { s += '<i class="gs-st" style="' + at(p[0], p[1]) + ';' + dl(5 + i, i, 4) + '"></i>'; });
   if (own('fount') && !W) [[-17, 0], [-9, 1], [9, 2], [17, 3]].forEach(p => { s += '<i class="gs-dr' + (q.lit ? ' lit' : '') + '" style="' + at(60 + p[0], 366) + ';' + dl(1.5, p[1], 4) + '"></i>'; });
   if (q.se === 'autumn') { const src = own('tree') ? [[50, 236], [92, 262], [122, 226], [70, 250], [30, 230], [106, 250]] : [[60, 120], [520, 90], [700, 140]]; src.forEach((p, i) => { s += '<i class="gs-lf" style="' + at(p[0], p[1]) + ';--c:' + ['#d9652a', '#eea23a', '#c8472a', '#f2be4a'][i % 4] + ';--h:' + (own('tree') ? 344 + i * 5 - p[1] : 300) + ';' + dl(7 + i % 3, i, src.length) + '"></i>'; }); }
   if (q.se === 'spring' && own('tree')) [[44, 244], [84, 262], [124, 236], [66, 258], [104, 256]].forEach((p, i) => { s += '<i class="gs-lf pt" style="' + at(p[0], p[1]) + ';--c:#fbc6d6;--h:' + (346 + i * 6 - p[1]) + ';' + dl(8 + i % 3, i, 5) + '"></i>'; });
-  if (day && q.k === 'day' && (q.se === 'spring' || q.se === 'summer')) { const bf = [[own('flowers') ? 512 : 300, own('flowers') ? 340 : 390, '#f59e42', 19], [own('boxes') ? 274 : 640, own('boxes') ? 262 : 330, '#7aa7f0', 23]]; bf.forEach((p, i) => { s += '<i class="gs-bf" style="' + at(p[0], p[1]) + ';--c:' + p[2] + ';' + dl(p[3], i, 2) + '"><b></b><b></b></i>'; }); }
+  if (day && q.k === 'day' && (q.se === 'spring' || q.se === 'summer')) { const bf = [[own('flowers') ? 512 : 300, own('flowers') ? 340 : 390, '#f59e42', 19], [own('boxes') ? gn(q.G.vf[0].x - 2) : 640, own('boxes') ? 262 : 330, '#7aa7f0', 23]]; bf.forEach((p, i) => { s += '<i class="gs-bf" style="' + at(p[0], p[1]) + ';--c:' + p[2] + ';' + dl(p[3], i, 2) + '"><b></b><b></b></i>'; }); }
   if (q.k === 'day' && !W) s += '<svg class="gs-fl" viewBox="0 0 90 40" style="' + dl(64, 1, 3) + '">' + [[10, 22], [28, 12], [30, 30], [50, 6], [54, 24]].map((p, i) => '<path class="gs-wg" style="animation-delay:-' + (i * 0.27).toFixed(2) + 's" d="M' + (p[0] - 6) + ' ' + (p[1] - 3) + 'q4-2 6 3q2-5 6-3" fill="none" stroke="#51617a" stroke-width="1.6" stroke-linecap="round"/>').join('') + '</svg>';
   if (q.k === 'night') s += '<i class="gs-ss" style="' + dl(17, 0, 1) + '"></i>';
   if (W) s += [[1, 15], [2, 11], [3, 8]].map(p => '<i class="gs-sn s' + p[0] + '" style="' + dl(p[1], 0, 1) + '"></i>').join('');
@@ -229,7 +229,7 @@ function gsFx(q, t) {
 }
 const gsSea = () => (SEAS.includes(ui.sea) ? ui.sea : seasonOf(today()));
 function gsStage() {
-  grBoxen();
+  hfBoxen();
   const sel = gsSel(), gh = gsGhost(sel); let P = Object.assign({}, S.plot, {vz: vzShown(), vp: S.vz.p});
   if (sel && sel.part) hsSetz(P, sel.part, sel.c[0]);
   if (voVornJa(sel)) P = voVorn(P);

@@ -1,4 +1,4 @@
-// --- Haus gestalten: Fenster und Türen. x linke Kante der Scheibe minus 2, wie beim Sprossenfenster (319 und 455)
+// --- Haus gestalten: Fenster und Türen. Jedes Fenster ist flach gezeichnet, Mitte 23|264, und kommt dann an seine Orte aus q.G (vf vorn, sf in der Seitenwand)
 // f Rahmen, g Scheibe, b Sprossen, w deren Breite, l Spiegelung, v Vorhang, s Fensterbank, h Höhe der Läden (0 keine)
 const hsRaut = () => { let d = ''; const X0 = 2, X1 = 44, Y0 = 242, Y1 = 286, m = 1.1; for (let k = -44; k <= 88; k += 10.5) { const a = (x0, dir) => { const p = []; [[X0, 0], [X1, 0]].forEach(([x]) => { const y = dir > 0 ? Y0 + (x - x0) * m : Y1 - (x - x0) * m; if (y >= Y0 && y <= Y1) p.push([x, y]); }); [Y0, Y1].forEach(y => { const x = dir > 0 ? x0 + (y - Y0) / m : x0 + (Y1 - y) / m; if (x > X0 && x < X1) p.push([x, y]); }); if (p.length > 1) d += 'M' + gn(p[0][0]) + ' ' + gn(p[0][1]) + 'L' + gn(p[1][0]) + ' ' + gn(p[1][1]); }; a(k, 1); a(k, -1); } return d; };
 const HSW = {
@@ -11,7 +11,11 @@ const HSW = {
   papier: {f: 'M-10 240H56V290H-10Z', g: 'M-7 243H53V287H-7Z', b: 'M8 243V287M38 243V287M-7 254H53M-7 265H53M-7 276H53', w: 1.3, m: 'M23 243V287', mw: 3.2, l: 'M-7 243H53V287H-7Z', h: 0, dk: '#4a3226', pa: 1},
   glas: {f: 'M-2 290V253A25 15 0 0 1 48 253V290Z', g: 'M2 286V254A21 11.8 0 0 1 44 254V286Z', b: 'M9 246V286M37 246V286M2 276H44M2 256H9M37 256H44M2 266H9M37 266H44M23 242.400V253M23 273V286M9 263H13M33 263H37', w: 1, l: 'M25 246h10L15 284H5z', s: 1, h: 49, blei: 1, x: n => { const f = n ? ['#ffb0a0', '#ffe08a', '#b9e6a8', '#a9d4ff', '#e6bdf5'] : ['#d9534f', '#f2bd3d', '#58a65c', '#3f7fc4', '#9a62b8']; return [[2, 256, 7, 10, 0], [2, 266, 7, 10, 1], [2, 276, 7, 10, 3], [37, 256, 7, 10, 1], [37, 266, 7, 10, 0], [37, 276, 7, 10, 3], [9, 276, 14, 10, 2], [23, 276, 14, 10, 2]].map(p => gR(p[0], p[1], p[2], p[3], f[p[4]], gO(0.8))).join('') + [0, 60, 120, 180, 240, 300].map((w, i) => { const a = w * Math.PI / 180; return gC(23 + Math.cos(a) * 6.3, 263 + Math.sin(a) * 6.3, 4, f[i % 2 ? 4 : 0], ' stroke="#6b7480" stroke-width=".8"'); }).join('') + gC(23, 263, 3.6, f[1], ' stroke="#6b7480" stroke-width=".8"') + gC(23, 263, 10.6, 'none', ' stroke="#6b7480" stroke-width="1"'); }}
 };
-const hsAb = (d, x) => '<g transform="translate(' + x + ' 0)">' + d + '</g>';
+// ein Bild an die Stelle eines Fensters setzen. f: x y Mitte, kx ky Größe
+const hsAn = (f, s) => hbAn(f.x - 23 * (f.kx || 1), f.y - 264 * (f.ky || 1), s, f.kx || 1, f.ky || 1);
+// Sprossenfenster vorn und in der Seitenwand (dort liegt 0|0 an der Traufe)
+const hsSpV = q => gR(-2, 238, 50, 52, '#fffdf8', ' rx="2" stroke="' + shade(q.wall, 0.68) + '" stroke-width="1"') + gR(2, 242, 42, 44, 'url(#hg-glass)') + gP('M2 242h12q-1 17-12 24zM44 242h-12q1 17 12 24z', '#fff7e4', gO(0.92)) + gP('M24 242h12L14 286H4z', '#fff', gO(0.26)) + gL('M23 242v44M2 262h42', '#fffdf8', 2.8) + gR(2, 242, 42, 4, '#000', gO(0.14)) + gR(-5, 289, 56, 4.4, '#e3dccd', ' rx="1.4"') + gR(-5, 292.4, 56, 1.4, '#000', gO(0.14));
+const hsSpS = q => gR(-17, 33, 34, 43, '#efe9dd') + gR(-13.4, 37, 26.8, 35.4, 'url(#hg-glassS)') + gL('M0 37V72.4M-13.4 54.4H13.4', '#efe9dd', 2.2) + gR(-19.4, 75.6, 39, 3.3, '#cfc7b8') + (q.win ? gP(gCap(-19, 19, 76, 3.4, 5), '#fff') : '');
 // ein Fenster ohne Läden, sei für die Seitenwand
 function hsFen(q, sei) {
   const o = HSW[q.fe], r = o.dk || '#fffdf8', k = shade(q.wall, 0.68); let s = gP(o.f, r, ' stroke="' + (o.dk ? '#252b36' : k) + '" stroke-width="1"') + gP(o.g, sei ? 'url(#hg-glassS)' : 'url(#hg-glass)');
@@ -27,14 +31,16 @@ function hsLad(q, h) {
   const c = q.ldc; if (!c || !h) return ''; const y0 = h > 50 ? 239 : 240, z = []; for (let y = y0 + 6; y < y0 + h - 7; y += 4) if (Math.abs(y - y0 - h / 2) > 4) z.push(y);
   return [-13.4, 47.4].map(a => gR(a, y0, 12, h, c, ' rx="1.2"') + gL(z.map(y => 'M' + gn(a + 2.4) + ' ' + y + 'h7.2').join(''), shade(c, 0.72), 1.3) + gR(a, y0, 1.6, h, '#fff', gO(0.22))).join('');
 }
-// Fenster der Vorderwand (vorn) und der Seite. Beim Sprossenfenster bleibt das bisherige Bild
-const hsVorn = q => HFX.map(x => hsAb(hsLad(q, HSW[q.fe].h) + hsFen(q) + hsBank(q), x) + (q.win && !q.o('boxes') && !HSW[q.fe].git ? gSnow(x - 5, x + 51, 290, 4.4, x) : '')).join('');
-const hsSeit = (q, inn) => HGX.map(x => '<g transform="matrix(' + (['pano', 'papier'].includes(q.fe) ? '.54 .0796' : '.66 .0973') + ' 0 .94 ' + gn(x) + ' ' + gn(267.2 - (GSEI[0] - x) * GSEI[1]) + ') translate(-23 -264)">' + inn + '</g>').join('');
-const hsOb = (q, s) => (q.o('roof') && q.rf === 'flach' ? '<g transform="translate(0 -80)">' + s + '</g>' : '');
-// Licht in den Scheiben
+// alle Fenster der Seitenwand, inn ist das flache Bild
+const hsSeit = (q, inn) => q.G.sf.map(f => { const kx = f.kx || 1, ky = f.ky || 1, y = f.y || 0; return q.fe === 'sprosse' ? hbSeit(q.G.b, f.u, inn, kx, ky, y + 54.5 * (1 - ky)) : hbSeit(q.G.b, f.u, '<g transform="translate(-23 -264)">' + inn + '</g>', (['pano', 'papier'].includes(q.fe) ? 0.54 : 0.66) * kx, 0.94 * ky, 55.2 + y); }).join('');
+// Licht in den Scheiben, davor am Boden ein Schein
 function hsLicht(q) {
-  const n = q.k === 'night', b = n ? '#8d7a5a' : '#a89a8a', o = HSW[q.fe], sc = '<g>' + gP(o.g, 'url(#hg-warm)') + (o.x ? o.x(1) : '') + (o.v ? gP(o.v, '#fff3d0', gO(0.75)) : '') + gL(o.b, b, o.w) + (o.m ? gL(o.m, b, o.mw || 2.6) : '') + (o.git ? gL('M-4 277H50' + [...Array(10)].map((_, i) => 'M' + gn(-2.5 + i * 5.66) + ' 277V299').join(''), '#2b3040', 1.2) : '') + '</g>';
-  return {s: hsSeit(q, sc), v: HFX.map((x, i) => gE(x + 23, 264, 66, 56, 'url(#hg-glow)', gO(n ? 0.62 : 0.34)) + hsAb(sc, x) + (q.win && i === 0 && !o.git ? gL('M' + (x + 7) + ' 284a16 12 0 0 1 32 0', '#6b4a2b', 1.8) + [[7, 280], [13, 274.6], [23, 271.4], [33, 274.6], [39, 280]].map(p => gC(x + p[0], p[1] - 2, 1.5, '#fff7cf') + gC(x + p[0], p[1] - 2, 3.4, '#ffe48a', gO(0.45))).join('') : '')).join('')};
+  const G = q.G, n = q.k === 'night', b = n ? '#8d7a5a' : '#a89a8a', sp = q.fe === 'sprosse', o = HSW[q.fe] || {}, c = n ? '#ffd877' : '#ffe6a6';
+  const v = sp ? gR(2, 242, 42, 44, 'url(#hg-warm)') + gP('M2 242h12q-1 17-12 24zM44 242h-12q1 17 12 24z', '#fff3d0', gO(0.75)) + gL('M23 242v44M2 262h42', b, 2.6) : '<g>' + gP(o.g, 'url(#hg-warm)') + (o.x ? o.x(1) : '') + (o.v ? gP(o.v, '#fff3d0', gO(0.75)) : '') + gL(o.b, b, o.w) + (o.m ? gL(o.m, b, o.mw || 2.6) : '') + (o.git ? gL('M-4 277H50' + [...Array(10)].map((_, i) => 'M' + gn(-2.5 + i * 5.66) + ' 277V299').join(''), '#2b3040', 1.2) : '') + '</g>';
+  // Schwibbogen im Winter
+  const bog = gL('M7 285a16 12 0 0 1 32 0', '#6b4a2b', 1.8) + [[7, 281], [13, 275.6], [23, 272.4], [33, 275.6], [39, 281]].map(p => gC(p[0], p[1] - 2, 1.5, '#fff7cf') + gC(p[0], p[1] - 2, 3.4, '#ffe48a', gO(0.45))).join('');
+  return (q.o('roof') && hsGie(q) && G.gf ? hsRundL(q) : '') + hsSeit(q, sp ? gR(-13.4, 37, 26.8, 35.4, c, gO(0.92)) + gL('M0 37V72.4M-13.4 54.4H13.4', b, 2.2) : v) +
+    G.vf.map((f, i) => { const k = f.kx || 1; return gE(f.x, f.y, 66 * k, 56 * (f.ky || 1), 'url(#hg-glow)', gO(n ? 0.62 : 0.34)) + hsAn(f, v + (q.win && !i && !o.git ? bog : '')) + (f.y > 236 ? gE(f.x - 3, 352, 62 * k, 12, 'url(#hg-glow)', gO(n ? 0.42 : 0.2)) : ''); }).join('') + (G.lwin ? G.lwin(q) : '');
 }
 // Haustüren außer der ersten. g Türfarbe
 function hsTuer(q, g) {
@@ -59,7 +65,7 @@ function hsTLicht(q) {
 // Teile, die auf dem Dach sitzen, folgen seiner Form
 function hsSolar(q) {
   if (q.rf !== 'flach') return soBild(q);
-  let s = ''; for (let i = 0, n = Math.floor((420 + (q.ga || 0) + (q.gb || 0)) / 42); i < n; i++) { const x = 188 - (q.ga || 0) + i * 42; if ((q.o('chim') && x > 308 && x < 398) || (q.o('tower') && x > 350)) continue; s += gP('M' + (x + 3) + ' 121L' + (x + 30) + ' 121L' + (x + 26) + ' 118.500L' + (x - 2) + ' 118.500Z', '#000', gO(0.16)) + gL('M' + (x + 4) + ' 120L' + (x + 1) + ' 104M' + (x + 36) + ' 120L' + (x + 33) + ' 104', '#8b96a2', 1.4) + gP('M' + x + ' 119L' + (x - 7) + ' 99.500H' + (x + 31) + 'L' + (x + 38) + ' 119Z', 'url(#hg-pv)', ' stroke="#c7d6e6" stroke-width="1.2"') + gL('M' + gn(x - 3.5) + ' 109.2H' + gn(x + 34.5) + 'M' + (x + 12.7) + ' 119L' + (x + 5.7) + ' 99.5M' + (x + 25.3) + ' 119L' + (x + 18.3) + ' 99.5', '#5f86d8', 0.7, gO(0.8)) + gP('M' + (x + 22) + ' 119L' + (x + 14) + ' 99.5h7L' + (x + 29) + ' 119Z', '#fff', gO(0.13)) + (q.win ? gP(gCap(x - 7, x + 31, 100, 3.4, i + 5), '#fff') : ''); }
+  const k = q.G.b.sk, y = q.G.b.Y(119); let s = ''; soFlach(q).forEach((x, i) => { s += '<g transform="translate(' + gn(x) + ' ' + gn(y - 119 * k) + ') scale(' + gn4(k) + ')">' + gP('M3 121L30 121L26 118.5L-2 118.5Z', '#000', gO(0.16)) + gL('M4 120L1 104M36 120L33 104', '#8b96a2', 1.4) + gP('M0 119L-7 99.5H31L38 119Z', 'url(#hg-pv)', ' stroke="#c7d6e6" stroke-width="1.2"') + gL('M-3.5 109.2H34.5M12.7 119L5.7 99.5M25.3 119L18.3 99.5', '#5f86d8', 0.7, gO(0.8)) + gP('M22 119L14 99.5h7L29 119Z', '#fff', gO(0.13)) + (q.win ? gP(gCap(-7, 31, 100, 3.4, i + 5), '#fff') : '') + '</g>'; });
   return s;
 }
 const hsKamin = (q, alt) => (q.rf !== 'flach' ? alt : alt.replace('M462 74V141L453 129V70Z', 'M462 74V123L453 118V70Z').replace('width="25" height="67"', 'width="25" height="49"').replace(/M460 141H490L494 147H464Z/, 'M460 123H490L493 125H463Z').replace(/M462 (\d+(?:\.\d+)?)h25/g, (a, y) => (+y < 122 ? a : '')).replace(/M4\d\d(?:\.\d+)? (\d+(?:\.\d+)?)v7\.4/g, (a, y) => (+y < 115 ? a : '')).replace(/M458 143Q462 136 474 138T492 143Z/, 'M458 124Q462 118 474 120T492 124Z'));
@@ -72,41 +78,35 @@ function hsGaube(q, alt) {
   return s;
 }
 const hsGLicht = (q, alt) => { if (q.rf !== 'flach') return alt; const n = q.k === 'night', c = n ? '#ffd877' : '#ffe6a6', b = n ? '#8d7a5a' : '#a89a8a'; return gE(479, 178, 56, 40, 'url(#hg-glow)', gO(n ? 0.5 : 0.28)) + [444.6, 469.8, 495].map(x => gR(x + 2, 160, 13, 34, c) + gL('M' + (x + 2) + ' 171H' + (x + 15), b, 1.4)).join(''); };
-// die Teile hängen sich vor die bisherigen Zeichnungen, ohne eigene Wahl bleibt alles wie es war
-const HSO = Object.assign({}, GPART); // die bisherigen Zeichnungen
-// Neben dem breiten Haus rücken Baum, Fernrohr und Burg zur Seite, die Mühle steht rechts neben der Burg, auf dem Dach Schornstein und Gaube über das Dachzimmer: Teil, nach rechts, Größe um den Punkt x, y
-const GVER = {chim: [-106], dormer: [-167], tree: [-46], treeh: [-46], owl: [-46], bird: [-46], mill: [749.2, 0.8, 0, 116], balloon: [46], scope: [62], castle: [0, 0.8, 790, 268]};
-const gsVer = (id, q, s) => { const v = GVER[id], x = id === 'dormer' && q && q.o('roof') && q.rf === 'flach' ? -202 : v[0]; return !s ? '' : '<g transform="translate(' + (v[1] ? gn(x + v[2] * (1 - v[1])) + ' ' + gn(v[3] * (1 - v[1])) + ') scale(' + v[1] : x + ' 0') + ')">' + s + '</g>'; };
+// Schornstein, Gaube und Turm sind an einem festen Ort gezeichnet, HSO sind diese Zeichnungen. Wohin sie am Haus kommen, steht in q.G: [nach rechts, nach unten, Größe um 0|0]
+const HSO = Object.assign({}, GPART), hsOrt = (o, s) => (!s ? '' : o ? hbAn(o[0], o[1], s, o[2]) : s);
+// Baum, Fernrohr und Burg stehen neben dem Haus, die Mühle rechts neben der Burg: Teil, nach rechts, Größe um den Punkt x, y
+const GVER = {tree: [-46], treeh: [-46], owl: [-46], bird: [-46], mill: [749.2, 0.8, 0, 116], balloon: [46], scope: [62], castle: [0, 0.8, 790, 268]};
+const gsVer = (id, q, s) => { const v = GVER[id], x = v[0] + (q && q.G && q.G.ver[id] || 0); return !s ? '' : '<g transform="translate(' + (v[1] ? gn(x + v[2] * (1 - v[1])) + ' ' + gn(v[3] * (1 - v[1])) + ') scale(' + v[1] : gn(x) + ' 0') + ')">' + s + '</g>'; };
 {
   const G = HSO, L = Object.assign({}, GLIT);
-  GPART.walls = q => (q.hs ? hsWalls(q, G.walls) : G.walls(q));
-  GPART.roof = q => (q.hs && (q.rf !== 'sattel' || q.rt !== 'biber') ? hsDach(q, G.roof) : G.roof(q));
-  GPART.win = q => {
-    const o = q.o('roof') && q.rf === 'flach'; if (q.fe === 'sprosse') { const s = G.win(q); if (!o) return s; const i = s.indexOf('<rect'); return s + hsOb(q, G.win(Object.assign({}, q, {o: id => id === 'boxes' || (id !== 'roof' && q.o(id))}))); }
-    const v = hsVorn(q), sei = hsSeit(q, hsFen(q, true) + hsBank(q, true)); return (q.o('roof') && hsGie(q) ? hsRund(q) : '') + sei + v + (o ? hsOb(q, sei + v) : '');
-  };
-  GPART.solar = hsSolar; GPART.chim = q => gsVer('chim', q, hsKamin(q, G.chim(q))); GPART.dormer = q => gsVer('dormer', q, hsGaube(q, G.dormer(q)));
-  GLIT.dormer = q => gsVer('dormer', q, hsGLicht(q, L.dormer(q)));
-  ['castle', 'mill', 'balloon', 'tree', 'treeh', 'owl', 'bird', 'scope'].forEach(id => { GPART[id] = q => gsVer(id, q, G[id](q)); if (L[id]) GLIT[id] = q => gsVer(id, q, L[id](q)); });
-  GLIT.win = q => { const o = q.o('roof') && q.rf === 'flach'; if (q.fe === 'sprosse') { const s = L.win(q); return o ? s + hsOb(q, L.win(Object.assign({}, q, {win: false, o: id => id !== 'roof' && q.o(id)}))) : s; } const z = hsLicht(q); return (q.o('roof') && hsGie(q) ? hsRundL(q) : '') + z.s + z.v + (o ? hsOb(q, z.s + z.v) : ''); };
-  GLIT.door = q => (q.ds === 'bogen' ? L.door(q) : hsTLicht(q));
+  GPART.solar = hsSolar; GPART.chim = q => hsOrt(q.G.ch, hsKamin(q, G.chim(q)));
+  GPART.dormer = q => (q.G.gau ? q.G.gau(q) : hsOrt(q.G.ga, hsGaube(q, G.dormer(q)))); GLIT.dormer = q => (q.G.lgau ? q.G.lgau(q) : hsOrt(q.G.ga, hsGLicht(q, L.dormer(q))));
+  GPART.tower = q => (q.G.tower ? q.G.tower(q) : G.tower(q)); GLIT.tower = q => (q.G.ltower ? q.G.ltower(q) : L.tower(q));
+  Object.keys(GVER).forEach(id => { GPART[id] = q => gsVer(id, q, G[id](q)); if (L[id]) GLIT[id] = q => gsVer(id, q, L[id](q)); });
+  GLIT.win = hsLicht; GLIT.door = q => (q.G.ldoor ? q.G.ldoor(q) : q.ds === 'bogen' ? L.door(q) : hsTLicht(q));
 }
 const GORD = ['hedge', 'fund', 'walls', 'roof', 'win', 'tower', 'door', 'boxes', 'solar', 'chim', 'dormer', 'lights', 'moonfl', 'tree', 'treeh', 'owl', 'bird', 'scope', 'cat', 'gnome', 'path', 'fount', 'pond', 'ducks', 'bench', 'flowers', 'lamp', 'wurf', 'veg', 'dog', 'dog2'];
 // ferne Teile hinter dem Grundstück
 const GFAR = ['castle', 'mill'];
 function gsDefs(q) {
-  const c = q.c, sh = shade, W = q.win, lg = (id, st, ex) => '<linearGradient id="hg-' + id + '" ' + (ex || 'x1="0" y1="0" x2="0" y2="1"') + '>' + st.map(s => '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"' + (s[2] != null ? ' stop-opacity="' + s[2] + '"' : '') + '/>').join('') + '</linearGradient>';
+  const c = q.c, B = q.G.b, sh = shade, W = q.win, lg = (id, st, ex) => '<linearGradient id="hg-' + id + '" ' + (ex || 'x1="0" y1="0" x2="0" y2="1"') + '>' + st.map(s => '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"' + (s[2] != null ? ' stop-opacity="' + s[2] + '"' : '') + '/>').join('') + '</linearGradient>';
   const rg = (id, st) => '<radialGradient id="hg-' + id + '">' + st.map(s => '<stop offset="' + s[0] + '" stop-color="' + s[1] + '" stop-opacity="' + s[2] + '"/>').join('') + '</radialGradient>';
   const U = (a, b, x, y) => 'gradientUnits="userSpaceOnUse" x1="' + a + '" y1="' + b + '" x2="' + x + '" y2="' + y + '"';
   const tinted = lg('haze', [[0, c.sky[2], 0], [0.7, c.sky[2], 0.75], [1, c.sky[2], 0.4]]) + lg('h2', [[0, c.h2], [1, mix(c.h2, c.h3, 0.6)]], U(0, 250, 0, 310)) + lg('h3', [[0, c.h3], [1, mix(c.h3, c.nb[0], 0.7)]], U(0, 284, 0, 330)) + lg('nb', [[0, c.nb[0]], [1, c.nb[1]]]) +
     lg('lawn', [[0, c.lawn[0]], [1, c.lawn[1]]]) + lg('soil', W ? [[0, '#c9b591'], [1, '#d9c7a4']] : [[0, '#d3bb8b'], [1, '#e3cfa6']]) + lg('hedge', [[0, c.hedge[0]], [1, c.hedge[1]]]) + lg('snow', [[0, '#ffffff'], [0.6, '#f7fafd'], [1, '#d3e1ef']]) +
-    lg('wallF', [[0, sh(q.wall, 0.97)], [0.6, q.wall], [1, mix(q.wall, '#ffffff', 0.25)]], U(233, 230, 645, 214)) + lg('wallS', [[0, sh(q.wall, 0.7)], [1, sh(q.wall, 0.8)]], U(138, 300, 233, 190)) + lg('tow', [[0, sh(q.wall, 0.7)], [0.4, sh(q.wall, 0.93)], [0.74, mix(q.wall, '#ffffff', 0.12)], [1, sh(q.wall, 0.84)]], 'x1="0" y1="0" x2="1" y2="0"') + lg('tow2', [[0, sh(q.wall, 0.76)], [0.36, sh(q.wall, 0.96)], [0.74, mix(q.wall, '#ffffff', 0.3)], [1, sh(q.wall, 0.88)]], 'x1="0" y1="0" x2="1" y2="0"') + lg('eave', [[0, '#1a1423', 0.34], [0.42, '#1a1423', 0.24], [1, '#1a1423', 0]]) +
+    lg('wallF', [[0, sh(q.wall, 0.97)], [0.6, q.wall], [1, mix(q.wall, '#ffffff', 0.25)]], U(B.x0, 230, B.x1, 214)) + lg('wallS', [[0, sh(q.wall, 0.7)], [1, sh(q.wall, 0.8)]], U(B.x0 - B.d, 300, B.x0, 190)) + lg('tow', [[0, sh(q.wall, 0.7)], [0.4, sh(q.wall, 0.93)], [0.74, mix(q.wall, '#ffffff', 0.12)], [1, sh(q.wall, 0.84)]], 'x1="0" y1="0" x2="1" y2="0"') + lg('tow2', [[0, sh(q.wall, 0.76)], [0.36, sh(q.wall, 0.96)], [0.74, mix(q.wall, '#ffffff', 0.3)], [1, sh(q.wall, 0.88)]], 'x1="0" y1="0" x2="1" y2="0"') + lg('eave', [[0, '#1a1423', 0.34], [0.42, '#1a1423', 0.24], [1, '#1a1423', 0]]) +
     lg('roof', [[0, mix(q.rfc, '#ffffff', 0.16)], [0.5, q.rfc], [1, sh(q.rfc, 0.86)]]) + lg('roofS', [[0, '#1a1020', 0.34], [1, '#1a1020', 0]], 'x1="0" y1="0" x2="1" y2="0"') + lg('shl', [[0, '#1b2a3a', 0], [1, '#1b2a3a', 0.42]], 'x1="0" y1="0" x2="1" y2="0"') +
     lg('glass', [[0, '#9fd0ee'], [0.55, '#cfeafa'], [1, '#e9f6fd']]) + lg('glassS', [[0, '#7fb0cf'], [1, '#a9cfe4']]) + lg('brick', [[0, '#a1574a'], [1, '#bd6f5e']], 'x1="0" y1="0" x2="1" y2="0"') + lg('pv', [[0, '#2b55b8'], [1, '#152c6e']]) + lg('stone', [[0, '#e2dac9'], [1, '#f3eee2']]) + lg('tube', [[0, '#ffffff'], [0.5, '#e2e8f0'], [1, '#aebaca']]) +
     lg('water', [[0, '#2f7fae'], [0.5, '#4fa9d6'], [1, '#86cdec']]) + lg('ice', [[0, '#a9cbe0'], [0.5, '#cfe4f0'], [1, '#eaf5fb']]) +
-    hsDefs(q) + heDefs(q) + (q.rt !== 'biber' ? hsDeck(q, 'hg-tile', 'translate(171.5 112) skewX(23.35)') : '<pattern id="hg-tile" width="14" height="22" patternUnits="userSpaceOnUse" patternTransform="translate(171.5 112) skewX(23.35)"><path d="M0 0v5a7 5.4 0 0 0 14 0v-5M-7 11v5a7 5.4 0 0 0 14 0v-5M7 11v5a7 5.4 0 0 0 14 0v-5" fill="none" stroke="' + sh(q.roof, 0.7) + '" stroke-width="1.1" opacity=".62"/><path d="M1.6 5a5.6 4 0 0 0 10.8 0M8.6 16a5.6 4 0 0 0 10.8 0M-5.4 16a5.6 4 0 0 0 10.8 0" fill="none" stroke="' + mix(q.roof, '#ffffff', 0.4) + '" stroke-width=".7" opacity=".4"/></pattern>');
+    hsDefs(q) + heDefs(q) + hsTileD(q) + (q.G.defs ? q.G.defs(q) : '');
   const raw = rg('sh', [[0, '#14222f', W ? 0.26 : 0.34], [0.55, '#14222f', W ? 0.17 : 0.22], [1, '#14222f', 0]]) + rg('sun', [[0, '#fff6c8', 0.75], [1, '#fff6c8', 0]]) + rg('glow', [[0, '#ffe08c', 0.95], [0.4, '#ffd774', 0.45], [1, '#ffcf66', 0]]) + rg('aqua', [[0, '#67e8f9', 0.5], [1, '#67e8f9', 0]]) + rg('fly', [[0, '#e6ffab', 0.75], [0.3, '#d9f99d', 0.4], [1, '#d9f99d', 0]]) + rg('mfl', [[0, '#e0f2fe', 0.6], [1, '#e0f2fe', 0]]) + LBC.map((c, i) => rg('b' + i, [[0, c, 0.85], [0.4, c, 0.4], [1, c, 0]])).join('') + lg('warm', [[0, '#ffc861'], [0.6, '#ffe08a'], [1, '#ffeeb4']]);
-  return '<defs>' + gsTint(tinted + hdDefs, q.k) + raw + grDefs(q, tinted) + '</defs>';
+  return '<defs>' + gsTint(tinted + hdDefs, q.k) + raw + '</defs>';
 }
 // Mitte jedes Teils: dort steht das Plus oder das Warnzeichen
 const GPIN = {wurf: [734, 306], heck: [40, 390], dog2: [640, 388], fund: [186, 324], walls: [466, 268], roof: [440, 168], door: [410, 298], win: [276, 256], chim: [378, 100], solar: [240, 166], grass: [300, 430], path: [406, 398], hedge: [700, 306], tree: [82, 224], veg: [672, 384], pond: [174, 394], fence: [64, 420], flowers: [530, 372], boxes: [276, 296], bench: [314, 372], lamp: [462, 338], bird: [151, 268], fly: [640, 352], moonfl: [332, 326], cat: [214, 330], lights: [410, 234], owl: [114, 250], scope: [628, 300], fount: [60, 372], aurora: [552, 64], gnome: [259, 326], arch: [400, 338], ducks: [186, 384], dog: [704, 386], dormer: [336, 184], rainbow: [516, 60], treeh: [72, 234], mill: [772, 244], balloon: [652, 56], tower: [543, 150], castle: [716, 204], dragon: [748, 86]};
@@ -121,7 +121,7 @@ const GANI = {wurf: 'grow', heck: 'grow', dog2: 'pop', fund: 'grow', walls: 'gro
 // Kontext für eine Zeichnung: P Grundstück, k Tageszeit, se Jahreszeit, gh Vorschau, nw gerade gebaut
 function gsCtx(P, k, se, o) {
   const own = id => !!(P.own && P.own[id]), gh = (o && o.gh) || [], q = {P, k, se, c: GSEA[se], win: se === 'winter', lit: k === 'night' || k === 'dusk', own, gh, nw: (o && o.nw) || '', who: o && o.who, o: id => own(id) || gh.includes(id)};
-  q.wall = PAINT.wall.find(c => c[0] === P.wall)[2]; q.roof = PAINT.roof.find(c => c[0] === P.roof)[2]; hsCtx(q, P); grCtx(q, P);
+  q.wall = PAINT.wall.find(c => c[0] === P.wall)[2]; q.roof = PAINT.roof.find(c => c[0] === P.roof)[2]; hsCtx(q, P); grCtx(q, P); q.G = hfGeo(q);
   return q;
 }
 // Tiere, Lichterkette und Glühwürmchen bewegen sich: im großen Bild liegen sie in einer eigenen, leichten Ebene
