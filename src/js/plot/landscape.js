@@ -73,7 +73,6 @@ const gH1 = x => 243 + 9 * Math.sin(x / 110 + 0.6) + 5 * Math.sin(x / 47);
 const gH2 = x => 268 + 10 * Math.sin(x / 140 + 2.4) + 4 * Math.sin(x / 52 + 1);
 const gH3 = x => 294 + 6 * Math.sin(x / 120 + 4.2) + 3 * Math.sin(x / 45 + 0.4);
 function gHill(f, bot, x0, x1) { let d = 'M' + x0 + ' ' + bot; for (let x = x0; x <= x1; x += 20) d += 'L' + x + ' ' + gn(f(x)); return d + 'V' + bot + 'Z'; }
-const GPEAK = [[-430, 200, 130], [-300, 166, 160], [-140, 196, 125], [-22, 176, 140], [118, 200, 115], [250, 168, 150], [392, 194, 120], [524, 160, 160], [664, 194, 125], [806, 168, 150], [936, 198, 115], [1064, 164, 160], [1214, 192, 135]];
 function gsHouse2(x, y, s, wall, roof, q) {
   // schlichtes Nachbarhaus, gleiche Blickrichtung wie das eigene
   const X = v => gn(x + v * s), Y = v => gn(y + v * s), p = a => 'M' + a.map(t => X(t[0]) + ' ' + Y(t[1])).join('L') + 'Z';
@@ -86,17 +85,7 @@ function gsHouse2(x, y, s, wall, roof, q) {
 }
 function gsWorld(q) {
   const c = q.c, W = q.win; let s = '', lit = '';
-  const t = {winter: 0.5, spring: 0.34, autumn: 0.26, summer: 0.16}[q.se];
-  let a = '', b = '', cp = '', cs = '';
-  GPEAK.forEach(p => {
-    const x = p[0], y = p[1], w = p[2], h = 272 - y;
-    a += 'M' + (x - w) + ' 272L' + x + ' ' + y + 'L' + (x + w) + ' 272Z';
-    b += 'M' + (x - w) + ' 272L' + x + ' ' + y + 'l' + gn(w * 0.1) + ' ' + gn(h * 0.3) + 'l' + gn(-w * 0.16) + ' ' + gn(h * 0.26) + 'l' + gn(w * 0.12) + ' ' + gn(h * 0.44) + 'Z';
-    const e = w * t, g = h * t;
-    cp += 'M' + x + ' ' + y + 'l' + gn(e) + ' ' + gn(g) + 'l' + gn(-e * 0.34) + ' ' + gn(-g * 0.16) + 'l' + gn(-e * 0.28) + ' ' + gn(g * 0.3) + 'l' + gn(-e * 0.36) + ' ' + gn(-g * 0.34) + 'l' + gn(-e * 0.36) + ' ' + gn(g * 0.36) + 'l' + gn(-e * 0.3) + ' ' + gn(-g * 0.3) + 'L' + gn(x - e) + ' ' + gn(y + g) + 'Z';
-    cs += 'M' + x + ' ' + y + 'l' + gn(-e * 0.05) + ' ' + gn(g * 0.8) + 'l' + gn(-e * 0.31) + ' ' + gn(g * 0.36) + 'L' + gn(x - e) + ' ' + gn(y + g) + 'Z';
-  });
-  s += gP(a, c.far[0]) + gP(b, c.far[1], gO(0.75)) + gP(cp, c.cap) + gP(cs, c.far[1], gO(0.35)) + gR(-600, 196, 2000, 80, 'url(#hg-haze)');
+  s += gsBerge(q);
   // ferner Hügel mit Wald
   s += gP(gHill(gH1, 330, -600, 1400), c.h1);
   const firs = [[-560, -330, 8], [-240, -70, 8], [6, 96, 8], [196, 262, 9], [546, 628, 8], [812, 1000, 8], [1076, 1380, 8]];
