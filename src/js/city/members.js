@@ -58,14 +58,14 @@ function stFriendRow(nb) {
   const mine=stLink(nb.peer,true), host=stLink(nb.peer,false), remote=nb.town;
   const reply=mine && mine.id===remote.reply ? remote.type : '';
   const btn=(act,t,pri=false)=>'<button type="button" class="btn '+(pri?'pri':'ghost')+'" data-act="fr-city-'+act+'" data-peer="'+esc(nb.peer)+'">'+t+'</button>';
-  const share='<small>Mitglieder sehen die Bauchronik und bauen gemeinsam mit deinen Freundschaftstalern. Nur du verwaltest die Mitgliedschaften.</small>';
+  const share='<small>Für jede neue Person kommen einmalig '+CITYGIFT+' Freundschaftstaler in die Stadtkasse. Mitglieder sehen die Bauchronik und bauen gemeinsam mit deinen Freundschaftstalern. Nur du verwaltest die Mitgliedschaften.</small>';
   let home,away;
   if(stIncoming(nb))home='<div class="st-ask"><b>'+esc(nb.n)+' möchte in deine Stadt ziehen</b>'+share+btn('yes','Annehmen',true)+btn('no','Ablehnen')+'</div>';
   else if(host?.type==='yes')home='<div><b>In deiner Stadt ✓</b>'+btn('home','Zum Grundstück')+btn('remove','Ausziehen lassen')+'</div>';
   else if(host?.type==='invite')home='<div><b>In deine Stadt eingeladen</b>'+btn('withdraw','Einladung zurückziehen')+'</div>';
   else home='<div><b>Deine Stadt · '+esc(S.st.n)+'</b>'+
     (stReserved()>=STGUESTS?'<small>Alle Wohnplätze sind belegt.</small>':btn('invite','In meine Stadt einladen',true)+share)+'</div>';
-  if(stInvited(nb))away='<div class="st-ask"><b>'+esc(nb.n)+' lädt dich in die Stadt ein</b><small>Ihr teilt die Stadtkasse und seht, wer was baut. Deine eigene Stadt bleibt erhalten.</small>'+btn('join','Annehmen',true)+btn('pass','Ablehnen')+'</div>';
+  if(stInvited(nb))away='<div class="st-ask"><b>'+esc(nb.n)+' lädt dich in die Stadt ein</b><small>Mit deinem ersten Einzug kommen '+CITYGIFT+' Freundschaftstaler in die Stadtkasse. Ihr teilt sie und seht, wer was baut. Deine eigene Stadt bleibt erhalten.</small>'+btn('join','Annehmen',true)+btn('pass','Ablehnen')+'</div>';
   else {
     const status=reply==='yes'?'<span>Du bist Mitglied ✓</span>'+btn('visit','Gemeinsam bauen',true)+btn('cancel','Austreten'):
       mine && mine.type!=='pass' && !reply?(mine.type==='join'?'<small>Angenommen · Dein Platz erscheint, sobald '+esc(nb.n)+' PlayDo synchronisiert.</small>'+btn('cancel','Beitritt zurückziehen'):'<span>Beitritt angefragt</span>'+btn('cancel','Zurückziehen')):
