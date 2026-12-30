@@ -26,7 +26,7 @@ function inMasAn(r) {
 // Die beiden Außenseiten eines Zimmers: [Richtung, Seite wie bei INTU]
 const grSei = r => { const [x, y] = INHP[r.id]; return [[x ? 'h' : 'v', x ? 3 : 1], [y ? 'r' : 'l', y ? 2 : 0]]; };
 const grMit = d => INROOM.filter(r => inRoomOk(r) && grSei(r).some(s => s[0] === d)); // Zimmer, die mitwachsen
-function grOrt(r, k) { const w = r.w.filter(w => w.k === k); if (k > 1) return k === 2 ? [INL * 0.42, INT + 30, 0] : [INL + 30, INT * 0.42, 0]; const p = k ? INT * 0.5 : INL * 0.5; return k ? [-INWD / 2, p, inHt(r, 1, p) + 22] : [p, -INWD / 2, inHt(r, 0, p) + 22]; }
+function grOrt(r, k) { const w = r.w.filter(w => w.k === k); if (k > 1) return k === 2 ? [INL * 0.42, INT + 30, 0] : [INL + 30, INT * 0.42, 0]; const p = k ? INT * 0.5 : INL * 0.68; return k ? [-INWD / 2, p, inHt(r, 1, p) + 22] : [p, -INWD / 2, inHt(r, 0, p) + 22]; }
 const grPlus = r => (ui.ip >= 0 || ui.ig ? '' : grSei(r).map(([d, k]) => { if (grZ(d) >= GRP.length) return ''; const [X, Y, Z] = grOrt(r, k), t = r.n + ' ' + GRD[d] + ' vergrößern'; return '<button type="button" class="inplus' + (ui.igr === d ? ' on' : '') + '" data-act="ingr" data-d="' + d + '" aria-pressed="' + (ui.igr === d) + '" style="--x:' + gn(iX(X, Y)) + ';--y:' + gn(iY(X, Y, Z)) + '" aria-label="' + esc(t) + '" title="' + esc(t) + '">' + PLUSI + '</button>'; }).join(''));
 // Vorschau: der neue Streifen Boden und die Wand, wie sie danach steht
 function grBild(r) {
