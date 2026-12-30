@@ -68,7 +68,7 @@ Object.assign(GPART, {
     glMond(q).forEach(f => { a += 'M' + f[0] + ' 344V' + (f[1] + 3); b += gBlob(f[0] - 4, f[1] + 14, 4.6, 2.2, 5, f[0]) + gBlob(f[0] + 4, f[1] + 19, 4.6, 2.2, 5, f[0] + 1); });
     s += gL(a, '#3f7f4f', 1.8) + gP(b, '#4a9a5c');
     if (!lit) s += glMond(q).map(f => gP('M' + f[0] + ' ' + (f[1] - 4.6) + 'q3.6 4 0 9.4q-3.6-5.4 0-9.4z', '#eef2f7', ' stroke="#b9c7d6" stroke-width=".9"')).join('');
-    if (q.win) s += gP(gCap(q.G.b.x0 + 5, 342, 345, 4, 5) + gCap(448, q.G.b.x1 - 20, 345, 4, 6), '#fff');
+    if (q.win) { const L = glMond(q).map(f => f[0]); s += gP((L.some(x => x < 400) ? gCap(q.G.b.x0 + 5, 342, 345, 4, 5) : '') + (L.some(x => x > 440) ? gCap(448, q.G.b.x1 - 20, 345, 4, 6) : ''), '#fff'); }
     return s;
   },
   fount(q) {
@@ -165,7 +165,7 @@ Object.assign(GPART, {
 // Mondblumen vor der Hauswand
 const GMF = [[243, 317], [257, 323], [273, 315], [290, 324], [310, 316], [331, 323], [457, 323], [474, 315], [493, 324], [516, 316], [541, 323], [563, 315]];
 // links und rechts der Tür verteilt, so breit wie das Haus
-const glMond = q => { const b = q.G.b, l = (356 - b.x0) / 123, r = (b.x1 - 457) / 188; return GMF.map(f => [+gn(f[0] < 400 ? b.x0 + (f[0] - 233) * l : 457 + (f[0] - 457) * r), f[1]]); };
+const glMond = q => { const b = q.G.b, l = (356 - b.x0) / 123, r = (b.x1 - 457) / 188; return GMF.map(f => [+gn(f[0] < 400 ? b.x0 + (f[0] - 233) * l : 457 + (f[0] - 457) * r), f[1]]).filter(f => !q.G.mo || q.G.mo(f[0])); };
 // Licht über der eingefärbten Szene: Fenster, Laterne und Nachtschätze leuchten in ihren eigenen Farben
 const GLIT = {
   door(q) { return gC(410, 277, 6.2, q.k === 'night' ? '#ffd877' : '#ffe6a6') + gL('M410 270.8v12.4M403.8 277h12.4', '#5a4a33', 1.4) + gE(410, 336, 46, 12, 'url(#hg-glow)', gO(0.35)); },
