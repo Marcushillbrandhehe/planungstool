@@ -192,8 +192,8 @@ const GPART = {
     if (an) s += hsTuer(q, g); else s += gP('M386 322V279a24 24 0 0 1 48 0V322Z', '#fffdf8', ' stroke="' + shade(q.wall, 0.66) + '" stroke-width="1"') + gP('M390.4 322V280a19.6 19.6 0 0 1 39.2 0V322Z', g) + gL('M397.4 266V321M404 261.4V321M410 260.4V321M416 261.4V321M422.6 266V321', shade(g, 0.78), 1) + gP('M390.4 322V280a19.6 19.6 0 0 1 6-14V322Z', '#000', gO(0.12));
     if (!an) s += gC(410, 277, 7.4, 'url(#hg-glass)', ' stroke="' + shade(g, 0.66) + '" stroke-width="2"') + gL('M410 270v14M403 277h14', shade(g, 0.66), 1.4) + gC(424, 299, 2.5, '#f0c04c') + gC(423.4, 298.4, 0.9, '#fff', gO(0.9)) + gR(394, 319.6, 32, 2.6, shade(g, 0.6));
     // Vordach
-    if (q.ds === 'modern') s += hsVordM(q); else s += gP('M384 262L392 252V262ZM436 262L428 252V262Z', '#8a5f38') + gP('M378 263L410 239L442 263L437 266L410 246L383 266Z', q.roof) + gP('M383 266L410 246L437 266V263.6L410 243.4L383 263.6Z', '#fffdf8') + gP('M386 263.6L410 246L434 263.6Z', '#efe6d4') + gL('M378 263L410 239L442 263', shade(q.roof, 0.72), 1.2);
-    if (q.win) s += (q.ds === 'modern' ? '' : gP('M377 262.6C384 254 402 240 410 235.6C418 240 436 254 443 262.6Q436 263 432 259Q426 259 421 253Q414 252 410 247.4Q406 252 399 253Q394 259 388 259Q384 263 377 262.6Z', 'url(#hg-snow)')) +
+    if (q.ds === 'modern') s += hsVordM(q); else s += hdVord(q);
+    if (q.win) s += (q.ds === 'modern' ? '' : hdVordS()) +
       gC(410, 294, 8.2, 'none', ' stroke="#2f7d46" stroke-width="5"') + gC(410, 294, 8.2, 'none', ' stroke="#58a868" stroke-width="2" stroke-dasharray="2.4 2.8"') + ['404 288', '416.6 290', '403 298', '414.6 300.6'].map(p => gL('M' + p + 'h.01', '#d62f36', 2.6)).join('') + gP('M410 302l-6 5 1.6-6zM410 302l6 5-1.6-6z', '#d62f36') + gC(410, 301.6, 2, '#b3222a');
     return s;
   },
