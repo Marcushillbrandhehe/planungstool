@@ -4,6 +4,8 @@
 .inn .gspan{overflow:hidden}
 .in-ob .ip{pointer-events:auto}
 .in-lm{mix-blend-mode:multiply}
+/* Nachbarzimmer hinter den Wänden: blass und ohne Bewegung */
+.in-nb *{animation:none!important}
 /* Auswahl: grüne Fläche unter dem Stück, dazu ein heller Rand. Beim Verschieben erscheint ein Raster am Boden */
 .inft{fill:rgba(46,196,108,.34);stroke:#1c9a50;stroke-width:3;stroke-linejoin:round;pointer-events:none}
 .ip.sel > g:last-child{filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 2.4px rgba(28,154,80,.95))}

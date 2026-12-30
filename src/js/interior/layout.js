@@ -106,7 +106,7 @@ function inStage() {
   const wl = S.hm.w[r.id], E = inEnv(r), A = E.L.concat(inSmall(E)), gp = ui.igp;
   if (pv && pv.it && gp) { const e = inEin(r, [pv.it.id, gp.x, gp.y, 0, gp.r || 0, 0, gp.z || 0]); A.push(Object.assign(pv.it.t === 's' ? inKlein(r, e, -1, pv.it, E.F) : inObj(r, e, -1, pv.it), {gh: 1})); }
   // Zimmer und Landschaft bleiben stehen, solange sich nur die Möbel ändern
-  const L = inReih(A), lk = JSON.stringify(['in', r.id, INS.h, k, se, wl, S.hm.f[r.id], owns('win'), inNb(r).map(n => (n ? n.id : ''))]), same = !!gsOld && gsOld.lk === lk, keep = c => '<i class="gs-keep" data-l="' + c + '"></i>', lay = (c, s) => '<svg class="gs-l ' + c + '" ' + inVB() + ' aria-hidden="true">' + s + '</svg>';
+  const L = inReih(A), lk = JSON.stringify(['in', r.id, INS.h, k, se, wl, S.hm.f[r.id], owns('win'), inNbKey(r, q.st)]), same = !!gsOld && gsOld.lk === lk, keep = c => '<i class="gs-keep" data-l="' + c + '"></i>', lay = (c, s) => '<svg class="gs-l ' + c + '" ' + inVB() + ' aria-hidden="true">' + s + '</svg>';
   gsLk = lk; inQ = {r, q, L};
   const land = same ? keep('in-vw') : inView(k, se), room = same ? keep('in-rm') : lay('in-rm', inDefs() + inShell(r, q)), bu = inBulb(L), on = k !== 'day' && !S.hm.u[r.id], bx = iX(INBU[0], INBU[1]), by = iY(...INBU);
   [S.hm.w[r.id], S.hm.f[r.id]] = was;

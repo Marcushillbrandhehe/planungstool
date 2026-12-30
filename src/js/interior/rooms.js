@@ -26,11 +26,11 @@ function inTor(r, k) {
 }
 // Licht, das durch die Fenster auf den Boden fällt, sh wie schräg es kommt
 const inSun = (r, sh) => r.w.map(w => { const a = w.p - w.w / 2 + 6, m = w.w - 12, pt = (u, v) => (w.k ? gn(v) + ' ' + gn(u + v * sh) : gn(u + v * sh) + ' ' + gn(v)), pane = (u0, u1, v0, v1) => 'M' + pt(u0, v0) + 'L' + pt(u1, v0) + 'L' + pt(u1, v1) + 'L' + pt(u0, v1) + 'Z'; return [[0, 0.48], [0.52, 1]].map(p => pane(a + m * p[0], a + m * p[1], 44, 104) + pane(a + m * p[0], a + m * p[1], 110, 158)).join(''); }).join('');
-function inShell(r, q) {
+function inShell(r, q, nb) { // nb: als blasses Nachbarzimmer, ohne Umgebung und Schatten
   const W = inOf(INWALL, S.hm.w[r.id] || r.wall), F = inOf(INFLOOR, S.hm.f[r.id] || r.floor), D = 12, h = r.h || INZ, L = INL, T = INT, cap = '#fdf9f0', e0 = '#e9e1d1', e1 = '#d3c9b6';
-  let s = '<defs>' + inPat(W, 'hg-iwp') + '</defs>' + inUm(r, q);
+  let s = '<defs>' + inPat(W, 'hg-iwp') + '</defs>' + (nb ? '' : inUm(r, q) + inNachbarn(r, q));
   // Schatten und Bodenplatte
-  if (!r.up) s += gP(iPo([-D, T, -D], [L, T, -D], [L, -D, -D], [L + 46, 10, -D], [L + 34, T + 30, -D], [20, T + 34, -D]), '#1d1420', gO(0.13));
+  if (!r.up && !nb) s += gP(iPo([-D, T, -D], [L, T, -D], [L, -D, -D], [L + 46, 10, -D], [L + 34, T + 30, -D], [20, T + 34, -D]), '#1d1420', gO(0.13));
   s += gP(iPo([-D, T, 0], [L, T, 0], [L, T, -D], [-D, T, -D]), '#d8c9ae') + gP(iPo([L, T, 0], [L, -D, 0], [L, -D, -D], [L, T, -D]), '#bba98b') + gL('M' + iP(-D, T, -4) + 'L' + iP(L, T, -4) + 'L' + iP(L, -D, -4), '#1d1420', 0.8, gO(0.14));
   // Boden
   s += iMx(INTF, inFloor(F, 'hg-ifp') + gR(0, 0, L, 60, 'url(#hg-iu)', gO(0.62)) + gR(0, 0, 70, T, 'url(#hg-ir)', gO(0.9)) + gP('M0 ' + T + 'H' + L + 'V0', 'none', ' stroke="#fff" stroke-width="2.4"' + gO(0.35)));
