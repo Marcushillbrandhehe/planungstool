@@ -60,6 +60,7 @@ function barDialog() {
     let note='';
     if (S.set.unplanned) note='Ohne Arbeitsfenster kannst du jederzeit außerhalb von Terminen starten.';
     else if (!valid) note='Prüfe Dauer und Wegzeit.';
+    else if (!suggestions.length && !fixedBlocks()) note='Kein passender Vorschlag vor der Schlafenszeit. Im Raster kannst du selbst eine Uhrzeit eintragen.';
     else if (!suggestions.length) note='Dafür ist heute kein passender Zeitraum frei. Du kannst die Dauer ändern.';
     else if (free[0].z-free[0].a<m) note='Von '+barTime(free[0].a)+' bis '+barTime(free[0].z)+' bleiben '+dur(free[0].z-free[0].a)+'. Was passt für dich?';
     else note='Wähle die Zeit, die zu dir passt.';

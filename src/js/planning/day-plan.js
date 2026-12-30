@@ -49,7 +49,7 @@ function barReserve(booking,w,free,calendar) {
 // Nur zusammenhängende Lücken anbieten. Bereits laufende Pausen und die selbst
 // gewählte Wegzeit nach einem Termin gelten auch bei überlappenden Terminen.
 function barGaps(x,pad,earliest=0) {
-  return gridGaps(dayPlan(today(),x?.id),pad,earliest);
+  return gridGaps(dayPlan(today(),x?.id),pad,earliest,today(),suggestionEnd());
 }
 function barChoices(free,minutes) {
   const options = [];

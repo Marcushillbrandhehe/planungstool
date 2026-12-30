@@ -18139,7 +18139,7 @@ function barReserve(booking,w,free,calendar) {
 // Nur zusammenhängende Lücken anbieten. Bereits laufende Pausen und die selbst
 // gewählte Wegzeit nach einem Termin gelten auch bei überlappenden Terminen.
 function barGaps(x,pad,earliest=0) {
-  return gridGaps(dayPlan(today(),x?.id),pad,earliest);
+  return gridGaps(dayPlan(today(),x?.id),pad,earliest,today(),suggestionEnd());
 }
 function barChoices(free,minutes) {
   const options = [];
@@ -18756,6 +18756,7 @@ function barDialog() {
     let note='';
     if (S.set.unplanned) note='Ohne Arbeitsfenster kannst du jederzeit außerhalb von Terminen starten.';
     else if (!valid) note='Prüfe Dauer und Wegzeit.';
+    else if (!suggestions.length && !fixedBlocks()) note='Kein passender Vorschlag vor der Schlafenszeit. Im Raster kannst du selbst eine Uhrzeit eintragen.';
     else if (!suggestions.length) note='Dafür ist heute kein passender Zeitraum frei. Du kannst die Dauer ändern.';
     else if (free[0].z-free[0].a<m) note='Von '+barTime(free[0].a)+' bis '+barTime(free[0].z)+' bleiben '+dur(free[0].z-free[0].a)+'. Was passt für dich?';
     else note='Wähle die Zeit, die zu dir passt.';
@@ -18863,6 +18864,8 @@ const fixedBlocks = () => !S.set.unplanned && S.set.flexible !== true;
 // läuft dann vom Aufstehen bis zum nächsten Aufstehen, auch über Mitternacht.
 const eveningStart = () => S.set.unplanned ? 1440 : Math.min(rel(shutdown()),rel(tMin(S.set.bed)));
 const workLimit = () => fixedBlocks() ? eveningStart() : 1440;
+// Die Schlafenszeit begrenzt nur Vorschläge. Manuelle Buchungen dürfen später liegen.
+const suggestionEnd = () => fixedBlocks() || S.set.unplanned ? workLimit() : rel(tMin(S.set.bed));
 const flexWindow = () => ({i:FLEX_WIN,flex:true,s:S.set.wake,e:S.set.wake});
 const flexOption = v => v===FLEX_WIN || !fixedBlocks()
   ? '<option value="'+FLEX_WIN+'"'+(v===FLEX_WIN?' selected':'')+'>Flexible Uhrzeit</option>' : '';
@@ -18896,11 +18899,11 @@ function addFlexTasks(plan,xs,booked,calendar,mins) {
 
 // Gemeinsame Grundlage für Raster, Platzierung und das Tagesziel. Zeiten
 // relativ zum Aufstehen lassen auch Tage mit Schlafbeginn nach Mitternacht zu.
-function gridGaps(plan,pad=0,earliest=0,k=today()) {
+function gridGaps(plan,pad=0,earliest=0,k=today(),until=workLimit()) {
   if (k<today()) return [];
   const start=k===today()?Math.max(earliest,barNow()+Math.max(0,Math.ceil(brkLeft()/60))):earliest;
   const busy=calBlk(k).map(([a,z])=>[a,z+pad]).concat(gridParts(plan)).sort(gridSort);
-  const windows=fixedBlocks()?plan.filter(p=>!p.w.flex):[{a:0,z:workLimit(),w:flexWindow()}];
+  const windows=fixedBlocks()?plan.filter(p=>!p.w.flex):[{a:0,z:until,w:flexWindow()}];
   const gaps=[];
   for (const p of [...windows].sort((a,b)=>a.a-b.a)) {
     const from=Math.max(start,p.a,gaps.at(-1)?.z||0);
@@ -18936,12 +18939,12 @@ function gridControl(k) {
 
 function gridRows(pl,goal,k) {
   const td=k===today(), past=k<today(), now=td?barNow():-1;
-  const fixed=fixedBlocks(), end=workLimit(), off=eveningStart(), bed=rel(tMin(S.set.bed));
+  const fixed=fixedBlocks(), end=suggestionEnd(), off=eveningStart(), bed=rel(tMin(S.set.bed));
   const evening=td && !S.set.unplanned && now>=off;
   const d=S.days[k];
   const rows=[], cal=calRel(k), all=calOn(k).filter(e=>!e.s);
   const pad=goal && barBooking(goal.x,k)?.pad || 0;
-  const gaps=gridGaps(pl,pad,0,k);
+  const gaps=gridGaps(pl,pad,0,k,end);
   const available=gaps.reduce((sum,g)=>sum+g.z-g.a,0);
   const parts=gridParts(pl), missed=new Set();
   const windows=pl.filter(p=>!p.w.flex);
@@ -18972,7 +18975,7 @@ function gridRows(pl,goal,k) {
   if (!blank) {
     // Die Erinnerungen unterteilen die Anzeige, aber keine Buchung.
     for (const g of gaps) {
-      const cuts=[g.a,...(!fixed && !S.set.unplanned?[off,bed].filter(t=>t>g.a && t<g.z):[]),g.z];
+      const cuts=g.a<off && off<g.z ? [g.a,off,g.z] : [g.a,g.z];
       for (let i=1;i<cuts.length;i++) {
         const a=cuts[i-1],z=cuts[i];
         if (z-a>=5) push(a,z,'gap','Aufgabe einplanen',block(windowAt(a,z))+dur(z-a)+' frei','plus','slot','data-a="'+a+'" data-z="'+z+'"','forward');
@@ -19133,15 +19136,19 @@ function gridTaskSheet(original,a,z) {
   const form=box.querySelector('form'), f=form.elements, error=box.querySelector('.bar-error');
   const picker=box.querySelector('.dg-slots'), note=box.querySelector('[data-note]');
   let x=null, spent=0, draft='', pad=0;
-  const gaps=()=>gridGaps(dayPlan(k,x?.id),pad,0,k);
+  const gaps=until=>gridGaps(dayPlan(k,x?.id),pad,0,k,until);
   const fresh=()=>state===S && base===today() && dkey()===k && k>=base && !S.timer && (!x || dkOpen(k).includes(x));
   function showGaps() {
     const m=+f.minutes.value;
-    const free=gaps().filter(g=>g.z-g.a>=m);
+    const free=gaps(suggestionEnd()).filter(g=>g.z-g.a>=m);
     error.textContent='';
     picker.innerHTML=free.map(g=>'<button type="button" data-at="'+barTime(g.a)+'" aria-pressed="'+(barTime(g.a)===f.start.value)+'">'+gridRange(g.a,g.z)+'</button>').join('');
+    const hint=free.length?'Tippe auf eine freie Zeit oder wähle den Beginn selbst.':
+      fixedBlocks()?'Keine passende Lücke. Ändere die Dauer oder die Zeitblöcke.':
+      S.set.unplanned?'Keine passende Lücke. Wähle eine kürzere Dauer oder einen anderen Tag.':
+      'Kein passender Vorschlag vor der Schlafenszeit. Du kannst den Beginn selbst wählen.';
     note.textContent=(x?'„'+x.title+'“ · ':'')+(x && barBooking(x,k)?.parts.length>1?'Die beiden Teile werden zu einem Block. ':'')+
-      (free.length?'Tippe auf eine freie Zeit oder wähle den Beginn selbst.':fixedBlocks()?'Keine passende Lücke. Ändere die Dauer oder die Zeitblöcke.':'Keine passende Lücke. Wähle eine kürzere Dauer oder einen anderen Tag.')+
+      hint+
       (!original&&!fromSlot?' Ohne Beginn bleibt die Aufgabe offen.':'');
   }
   function selectTask() {
@@ -19181,7 +19188,7 @@ function gridTaskSheet(original,a,z) {
     const m=+f.minutes.value, start=f.start.value?rel(tMin(f.start.value)):null;
     const title=f.title.value.trim();
     if (!x && !title) {error.textContent='Gib der Aufgabe einen Namen.';f.title.focus();return;}
-    const slot=start==null?null:gaps().find(g=>g.a<=start && start+m<=g.z);
+    const slot=start==null?null:gaps(workLimit()).find(g=>g.a<=start && start+m<=g.z);
     if (!slot && (start!=null || f.start.required)) {
       showGaps(); error.textContent='Dieser Zeitraum ist nicht frei. Wähle eine passende Zeit.'; return;
     }
