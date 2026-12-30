@@ -95,6 +95,21 @@ function cityReduce(data,owner,op){
     data.history.length=Math.min(80,data.history.length);
   });
 }
+// Startguthaben: Mit dem ersten Einzug beginnt die gemeinsame Stadt mit 200 für alle,
+// danach bringt jede weitere Person einmalig 200. „welcomed“ bleibt nach dem Austritt erhalten, damit ein
+// erneuter Beitritt nichts bringt. Ältere Städte ohne Liste erhalten es nachträglich.
+const CITYGIFT=200;
+function cityWelcome(data,owner,uids){
+  const seen=data.welcomed=Array.isArray(data.welcomed)?data.welcomed:[];
+  for(const uid of uids){
+    if(seen.includes(uid))continue;
+    const start=!seen.length;
+    seen.push(uid);
+    data.money.day+=CITYGIFT;
+    data.history.unshift({who:data.people[start?owner:uid],what:start?'Startguthaben für die Stadt':'Neu in der Stadt',cost:-CITYGIFT,night:false,time:Date.now()});
+  }
+  data.history.length=Math.min(80,data.history.length);
+}
 function cityGrow(b){
   const old=STN,y=STAUS,road=stRd(stAt(old-1,y));
   b.z=old+2;
@@ -145,9 +160,9 @@ function cityHistory(){
   if(!data)return stWalletDialog();
   const list=data.history.map(e=>'<li>'+(e.cost?(e.night?STNIGHT:STDAY):'<span aria-hidden="true">✓</span>')+
     '<span><strong>'+esc(e.who)+'</strong> · '+esc(e.what)+'<small>'+esc(new Date(e.time).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))+'</small></span>'+
-    '<b>'+(e.cost?'−'+tsd(e.cost):'0')+'</b></li>').join('');
+    '<b>'+(e.cost<0?'+'+tsd(-e.cost):e.cost?'−'+tsd(e.cost):'0')+'</b></li>').join('');
   dlg('<p class="kick">Gemeinsame Stadtkasse</p><h2 id="dlg-h">Bauchronik</h2>'+stMoneyBar()+
-    '<p class="small">Alle Mitglieder bauen aus dieser Kasse. Sie enthält das bisherige Stadtguthaben und die Freundesserien-Boni der Gründerin oder des Gründers. Deine anderen Städte bleiben getrennt.</p>'+
+    '<p class="small">Alle Mitglieder bauen aus dieser Kasse. Sie enthält das bisherige Stadtguthaben und die Freundesserien-Boni der Gründerin oder des Gründers. Zum Start gibt es '+CITYGIFT+' Freundschaftstaler, für jede weitere Person einmalig '+CITYGIFT+' dazu. Deine anderen Städte bleiben getrennt.</p>'+
     (list?'<ul class="st-ledger">'+list+'</ul>':'<p>Noch keine gemeinsamen Bauaktionen.</p>')+
     '<div class="dacts"><button class="btn pri" data-act="close">Zurück</button></div>');
 }
