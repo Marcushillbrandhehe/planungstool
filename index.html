@@ -8815,7 +8815,7 @@ function hpBalkon(q, h, yh, v, yv, t) {
 }
 // Alles zusammen: Schatten auf der Wand, Säulen, Balkon. o: m Säulen, y Standlinie, h yh v yv t wie beim Balkon
 function hpVorbau(q, o) {
-  const yo = o.yv + 10.4, P = o.m, [l, r] = o.t; let s = [0, 1, 2, 3].map(k => hsPl([[l - 8 + k * 2.6, yo - 1.4], [r + 2 - k * 2.6, yo - 1.4], [r - 3 - k * 2.6, yo + 34 - k * 2], [l - 13 + k * 2.6, yo + 34 - k * 2]], 'url(#hg-hpb)')).join('');
+  const yo = o.yv + 10.4, P = o.m, [l, r] = o.t; let s = [0, 1, 2, 3, 4, 5, 6].map(k => hsPl([[l - 9 + k * 1.7, yo - 1.4], [r + 3 - k * 1.7, yo - 1.4], [r - 2 - k * 1.7, yo + 34 - k], [l - 14 + k * 1.7, yo + 34 - k]], 'url(#hg-hpb)')).join(''); // in Lagen, damit der Schatten am Rand weich ausläuft
   s += gP(P.map(x => 'M' + gn(x - 11) + ' ' + gn(yo) + 'h5.4V' + (o.y - 14) + 'h-5.4z').join(''), '#1a1423', gO(0.07));
   return s + P.map((x, i) => hpSaeule(q, x, yo, o.y, i, i ? 10.5 : Math.min(10.5, x - l - 3), i < P.length - 1 ? 10.5 : Math.min(10.5, r - x - 3))).join('') + hpBalkon(q, o.h, o.yh, o.v, o.yv, o.t);
 }
@@ -8823,7 +8823,7 @@ function hpVorbau(q, o) {
 const hpM = q => (q.G.vs && q.o('door') ? q.G.vs.m : []);
 const hpNeben = (q, x, b) => { const m = hpM(q).find(m => Math.abs(x - m) < b); return m == null ? x : x > m ? m + b : m - b; };
 const hpLuecke = (q, a, z) => hpM(q).reduce((L, m) => L.flatMap(([l, r]) => [[l, Math.min(r, m - 7)], [Math.max(l, m + 7), r]].filter(k => k[1] - k[0] > 6)), [[a, z]]);
-const hpDefs = '<linearGradient id="hg-hpb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1423" stop-opacity=".135"/><stop offset=".3" stop-color="#1a1423" stop-opacity=".075"/><stop offset="1" stop-color="#1a1423" stop-opacity="0"/></linearGradient>';
+const hpDefs = '<linearGradient id="hg-hpb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1423" stop-opacity=".08"/><stop offset=".3" stop-color="#1a1423" stop-opacity=".044"/><stop offset="1" stop-color="#1a1423" stop-opacity="0"/></linearGradient>';
 // --- Viereckiger Turm, der aus dem Haus wächst, für alle Wände und Dachformen. a b linke und rechte Kante vorn, yb wo er unten endet, yk Oberkante der Wand, ys Spitze, d Tiefe,
 // hoch: was links an den Turm stößt, wenn es nicht nur das große Dach ist, als Bildhöhe in der Tiefe t, fe Fenster, bal Balkon [Boden, halbe Breite], uhr Höhe einer Uhr, rei: ein Türmchen auf dem First, ges: Gesims am Fuß. Links sieht man die Seite, sie endet dort, wo sie auf das große Dach trifft
 // Umriss der Turmdächer von der Spitze 0 bis zur Traufe 1 als Anteil der Breite: Haube, geschwungen oder Zelt mit flachem Auslauf
