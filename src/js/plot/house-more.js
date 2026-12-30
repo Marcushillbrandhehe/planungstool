@@ -14,7 +14,7 @@ function hfVorbau(q, o) {
 // Fundament dazu, aus demselben Beton
 function hfVorFu(q, o) {
   const y = 326 + o.v * HBE, l = o.x0 - 8, r = o.x1 + 8, W = q.win, S = (u, z) => [l - u, z - u * HBE]; let s = hsPl([[l, y + 15], [r, y + 15], [r + 6, y + 20], [l - 7, y + 20]], W ? '#eef3f8' : '#6f6a62');
-  s += hdKies(Object.assign({}, q, {G: Object.assign({}, q.G, {ki: []})}), l, r, 0.1).replace(/340\.4/g, gn(y + 14.6)).replace(/345\.6/g, gn(y + 19.6)).replace(/ 346/g, ' ' + gn(y + 20)) + hsPl([[l, y + 14.6], [r, y + 14.6], [r + 1, y + 17], [l - 1, y + 17.2]], '#14202a', gO(W ? 0.16 : 0.3));
+  s += hdKies(Object.assign({}, q, {G: Object.assign({}, q.G, {ki: []})}), l, r, 0.1).replace(/340\.4/g, gn(y + 14.6)).replace(/345\.6/g, gn(y + 19.6)).replace(/ 346\.6/g, ' ' + gn(y + 20.6)).replace(/ 346(?![.\d])/g, ' ' + gn(y + 20)) + hsPl([[l, y + 14.6], [r, y + 14.6], [r + 1, y + 17], [l - 1, y + 17.2]], '#14202a', gO(W ? 0.16 : 0.3));
   return s + hsPl([[l, y], S(o.v, y), [r - o.v, y - o.v * HBE], [r, y]], BET[2]) + hdBeton(q, 0, o.v, y, y + 15, 31, 8, S, true) + hdBeton(q, l, r, y, y + 15, 44, 9) + gL('M' + gn(l - o.v) + ' ' + gn(y - o.v * HBE + 0.4) + 'L' + gn(l) + ' ' + gn(y + 0.4), mix(BET[1], '#ffffff', 0.42), 1.3) + gL('M' + gn(l) + ' ' + gn(y + 0.3) + 'H' + gn(r), BET[3], 1.7) + (W ? gP(gCap(l, r, y + 15, 4, 12), '#fff') : '');
 }
 // Vordach, das rechts an einem vorstehenden Teil anliegt, links auf einem Pfosten. l r Enden an der Hauswand

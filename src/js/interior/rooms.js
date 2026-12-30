@@ -37,7 +37,7 @@ function inShell(r, q, nb) { // nb: als blasses Zimmer nebenan, ohne Umgebung un
   s += (lw ? gP(iPo([-D, T, inHt(r, 1, T)], [0, T, inHt(r, 1, T)], [0, T, 0], [-D, T, 0]), en) : '') + (!re ? '' : gP(iPo([L, 0, inHt(r, 0, L)], [L, -D, inHt(r, 0, L)], [L, -D, 0], [L, 0, 0]), shade(en, 0.86)));
   const kap = (P, f) => P.slice(1).map((q, i) => { const p = P[i]; return q[0] === p[0] && q[1] < p[1] ? '' : gP(iPo(...f(p, q)), q[1] > p[1] ? e0 : cap); }).join('');
   s += (!lw ? '' : kap(P1, (p, q) => [[0, p[0], p[1]], [-D, e(p[0]), p[1]], [-D, q[0], q[1]], [0, q[0], q[1]]])) + (!re ? '' : kap(P0, (p, q) => [[p[0], 0, p[1]], [e(p[0]), -D, p[1]], [q[0], -D, q[1]], [q[0], 0, q[1]]]));
-  s += gL('M' + (lw ? P1.slice().reverse().map(p => iP(0, p[0], p[1])) : []).concat(re ? P0.map(p => iP(p[0], 0, p[1])) : []).join('L'), e1, 1) + (r.id === 'dach' && lw ? dgSparren(r, re, nb) : '');
+  s += (lw || re ? gL('M' + (lw ? P1.slice().reverse().map(p => iP(0, p[0], p[1])) : []).concat(re ? P0.map(p => iP(p[0], 0, p[1])) : []).join('L'), e1, 1) : '') + (r.id === 'dach' && lw ? dgSparren(r, re, nb) : '');
   if (r.zi && lw) { // Zinnen auf dem Turm
     const z = 17, b = (X0, X1, Y0, Y1) => gP(iPo([X0, Y1, h], [X1, Y1, h], [X1, Y1, h + z], [X0, Y1, h + z]), e0) + gP(iPo([X1, Y1, h], [X1, Y0, h], [X1, Y0, h + z], [X1, Y1, h + z]), e1) + gP(iPo([X0, Y0, h + z], [X1, Y0, h + z], [X1, Y1, h + z], [X0, Y1, h + z]), cap); let m = b(-D, 26, -D, 0) + b(-D, 0, 0, 26);
     if (re) for (let i = 1; i < 9; i++) { const p = 26 + i * 57 - 26; if (p + 30 <= L) m += b(p, p + 30, -D, 0); }
