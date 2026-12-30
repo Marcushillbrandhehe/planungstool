@@ -4,6 +4,24 @@ const BRKT = ['Steh auf und hol dir ein Glas Wasser.', 'Mach das Fenster auf und
 const brkLen = min => Math.max(3, Math.min(15, Math.round(min / 4)));
 const brkLeft = () => (S.brk ? S.brk.m * 60 - (Date.now() - S.brk.ts) / 1000 : 0);
 const tmU = () => (S.timer && S.timer.m) || +S.set.unit || 20;
+// Länger geplante Aufgaben: Der Ring steht für alles, was von der geplanten Dauer noch offen ist. 0, wenn eine Einheit reicht.
+// Die fünf Minuten beim Loslegen bleiben klein, erst danach zählt die ganze Aufgabe.
+function tmTotal(sec) {
+  const t = S.timer, x = t && S.tasks.find(q => q.id === t.id), unit = +S.set.unit || 20;
+  if (!x || !x.dur || (t.m && t.m < unit && sec < t.m * 60)) return 0;
+  const left = x.dur - (taskMins()[x.id] || 0);
+  return left > unit ? left : 0;
+}
+// Abschnitt der ersten Einheit im Ring, der Haken sitzt in seiner Mitte
+function tmPart(el, part, done, fresh) {
+  const g = el.querySelector('.trp'); g.toggleAttribute('hidden', !part);
+  if (!part) return;
+  const at = p => { const w = p * 2 * Math.PI; return [50 + 45 * Math.cos(w), 50 + 45 * Math.sin(w)].map(v => v.toFixed(2)).join(' '); };
+  g.querySelector('.trs').setAttribute('stroke-dasharray', part * 100 + ' 100');
+  g.querySelector('.tre').setAttribute('transform', 'translate(' + at(part) + ') rotate(' + part * 360 + ')');
+  g.querySelector('.trk').setAttribute('transform', 'translate(' + at(part / 2) + ') rotate(90)');
+  g.classList.toggle('ok', done); if (fresh) g.classList.add('neu');
+}
 function normBrk(o) { const b = o.brk; if (!b || typeof b !== 'object' || !(b.ts > 0) || !(b.m >= 1 && b.m <= 60)) { delete o.brk; return; } o.brk = Object.assign({ts: +b.ts, m: Math.round(b.m), id: String(b.id || '')}, typeof b.rw === 'string' && b.rw.trim() ? {rw: b.rw.slice(0, 80)} : {}, b.o ? {o: 1} : {}); }
 // r: was unitStop liefert. Endet das Arbeitsfenster ohnehin gleich, startet keine Pause
 function brkStart(r) {
@@ -90,7 +108,7 @@ function timerHtml() {
   if (!S.timer) return '';
   const x = S.tasks.find(t => t.id === S.timer.id);
   const kz = S.timer.m && S.timer.m < S.set.unit;
-  return '<div class="timer" id="timer" role="group" aria-label="Laufende Einheit" aria-live="off"><div class="tin"><div class="tring"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="trb" cx="50" cy="50" r="45"/><circle class="trf" cx="50" cy="50" r="45" pathLength="100"/></svg><div class="clock">00:00</div></div>' +
+  return '<div class="timer" id="timer" role="group" aria-label="Laufende Einheit" aria-live="off"><div class="tin"><div class="tring"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="trb" cx="50" cy="50" r="45"/><circle class="trf" cx="50" cy="50" r="45" pathLength="100"/><g class="trp" hidden><circle class="trs" cx="50" cy="50" r="45" pathLength="100"/><path class="tre" d="M-4 0H4"/><g class="trk"><g><circle r="8"/><path d="m-3.7 .2 2.6 2.7 4.9-5.5"/></g></g></g></svg><div class="tnum"><div class="clock">00:00</div><small class="tof" hidden></small></div></div>' +
     '<div class="tinfo"><p class="tkick"><i></i><span>Einheit läuft</span></p><p class="tt">' + esc(x ? x.title : 'Einheit') + '</p><p class="tmsg"></p></div>' +
     '<div class="tacts">' + (kz ? '<button type="button" class="btn pri" data-act="slon" hidden>Weiter bis ' + S.set.unit + ' Min</button>' : '') + '<button type="button" class="btn" data-act="end">Einheit beenden</button></div>' +
     '<p class="tfx"><button type="button" class="link" data-act="focus">' + (ui.focusOff ? 'Nur diese Aufgabe zeigen' : 'Alle Aufgaben zeigen') + '</button>' + (kz ? whyBtn('w-loslegen', 'Warum ' + S.timer.m + ' Minuten?') : whyBtn('w-start20', 'Warum 20 Minuten?')) + '</p></div></div>' + whLine();

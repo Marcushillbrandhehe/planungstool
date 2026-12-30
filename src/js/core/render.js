@@ -84,12 +84,23 @@ function tick() {
   const el = document.getElementById('timer');
   if (S.timer && hoOn() && !g$('dstrip').hidden && dkey()===today()) dyLine(today()); helfTick(); inTick();
   if (!S.timer || !el) return;
-  const u = tmU(), kl = S.timer.m && S.timer.m < S.set.unit, sec = Math.floor((Date.now() - S.timer.ts) / 1000), rem = u * 60 - sec, a = Math.abs(rem), x = kl && S.tasks.find(t => t.id === S.timer.id), o = x && stOpen(x), on = el.querySelector('[data-act=slon]');
-  const ck = el.querySelector('.clock'); ck.textContent = (rem < 0 ? '+' : '') + pad(Math.floor(a / 60)) + ':' + pad(a % 60); ck.classList.toggle('lang', ck.textContent.length > 5);
-  el.querySelector('.trf').style.strokeDashoffset = rem > 0 ? 100 - Math.min(100, rem / (u * 60) * 100) : 0;
+  const sec = Math.floor((Date.now() - S.timer.ts) / 1000), unit = +S.set.unit || 20, total = tmTotal(sec), kl = S.timer.m && S.timer.m < unit;
+  const u = total || tmU(), rem = u * 60 - sec, a = Math.abs(rem), x = kl && S.tasks.find(t => t.id === S.timer.id), o = x && stOpen(x), on = el.querySelector('[data-act=slon]');
+  const ck = el.querySelector('.clock'); ck.textContent = (rem < 0 ? '+' : '') + (total && a >= 3600 ? Math.floor(a / 3600) + ':' + pad(Math.floor(a / 60) % 60) : pad(Math.floor(a / 60))) + ':' + pad(a % 60); ck.classList.toggle('lang', ck.textContent.length > 5);
+  // Bei längeren Aufgaben füllt sich der Ring, sonst läuft er leer
+  const ring = el.querySelector('.trf'), full = Math.min(100, sec / (u * 60) * 100), first = sec >= unit * 60;
+  ring.style.strokeDashoffset = total ? 100 - full : rem > 0 ? full : 0;
+  el.classList.toggle('ganz', !!total);
+  tmPart(el, total ? unit / total : 0, first, first && sec < unit * 60 + 3);
+  const of = el.querySelector('.tof'); of.hidden = !total || rem < 0; of.textContent = total ? 'von ' + (total > 60 && total % 60 ? Math.floor(total / 60) + ':' + pad(total % 60) + ' Std' : dur(total)) : '';
   el.querySelector('.tkick span').textContent = rem > 0 ? 'Einheit läuft' : 'Zeit geschafft';
-  el.classList.toggle('over', rem <= 0); if (on) on.hidden = rem > 0;
-  el.querySelector('.tmsg').textContent = calTimerMsg() || (rem > 0 ? 'Nur ' + u + ' Minuten' + (kl && o ? ': ' + o.t.replace(/[.!]+$/, '') + '.' : '. Danach darfst du neu entscheiden.') : u + ' Minuten geschafft. ' + (kl ? 'Du bist drin.' : 'Weitermachen oder Einheit beenden?'));
+  el.classList.toggle('over', rem <= 0); if (on) on.hidden = total ? first : rem > 0;
+  const small = kl && !first, half = small ? S.timer.m : unit;
+  el.querySelector('.tmsg').textContent = calTimerMsg() || (total
+    ? rem <= 0 ? 'Die geplante Zeit ist geschafft. Weitermachen oder Einheit beenden?'
+      : first || small ? half + ' Minuten geschafft. ' + (small ? 'Du bist drin.' : 'Der Timer läuft weiter, aufhören darfst du jederzeit.')
+      : 'Erst nur ' + unit + ' Minuten. Danach darfst du neu entscheiden.'
+    : rem > 0 ? 'Nur ' + u + ' Minuten' + (kl && o ? ': ' + o.t.replace(/[.!]+$/, '') + '.' : '. Danach darfst du neu entscheiden.') : u + ' Minuten geschafft. ' + (kl ? 'Du bist drin.' : 'Weitermachen oder Einheit beenden?'));
 }
 
 // o.m: kurze Einheit beim Loslegen, o.rw: die Belohnung danach
