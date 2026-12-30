@@ -13,10 +13,10 @@ const INTF = [IA, IB, -IA, IB, INO[0], INO[1]], INTW = [[IA, IB, 0, IC, INO[0], 
 const iMx = (m, s, ex) => '<g transform="matrix(' + m.map(v => Math.round(v * 1000) / 1000).join(' ') + ')"' + (ex || '') + '>' + s + '</g>';
 const inVB = () => 'viewBox="' + [400 - INS.w / 2, 460 - INS.h, INS.w, INS.h].join(' ') + '" preserveAspectRatio="xMidYMax meet" focusable="false"';
 // Zimmer. w Fenster: k Wand (0 rechts, 1 links), p Abstand der Mitte von der Ecke, z Höhe der Fensterbank, w h Maße, r Rundung oben,
-// ox oy zo Ausschnitt der Landschaft, inn ein Fenster ins Zimmer nebenan. h Wandhöhe in der Ecke, hh höchste Stelle, prof schräge Oberkanten der Wände, up liegt über dem Garten, need Teil des Hauses, das es dafür braucht
+// ox oy zo Ausschnitt der Landschaft, inn ein Fenster ins Zimmer nebenan. Zwei Fenster nebeneinander teilen sich Fensterbank und Vorhang: sl sr Überstand der Bank, gp gw Mitte und Breite für den Vorhang, gn ohne eigenen Vorhang. h Wandhöhe in der Ecke, hh höchste Stelle, prof schräge Oberkanten der Wände, up liegt über dem Garten, need Teil des Hauses, das es dafür braucht
 const INROOM = [
   {id: 'wohn', n: 'Wohnzimmer', a: 'im Wohnzimmer', z: 'ins Wohnzimmer', wall: 'creme', floor: 'eiche', w: [{k: 1, p: 84, z: 80, w: 112, h: 108, ox: 40, oy: 96, zo: 0.56}, {k: 0, p: 312, z: 80, w: 124, h: 108, ox: 610, oy: 96, zo: 0.56}]},
-  {id: 'lern', n: 'Lernzimmer', a: 'im Lernzimmer', z: 'ins Lernzimmer', wall: 'salbei', floor: 'fisch', w: [{k: 0, p: 220, z: 84, w: 164, h: 108, ox: 330, oy: 90, zo: 0.56}]},
+  {id: 'lern', n: 'Lernzimmer', a: 'im Lernzimmer', z: 'ins Lernzimmer', wall: 'salbei', floor: 'fisch', wn: 1, w: [{k: 0, p: 168, z: 84, w: 72, h: 108, sr: 16, gp: 220, gw: 176, ox: 319, oy: 90, zo: 0.56}, {k: 0, p: 272, z: 84, w: 72, h: 108, sl: 16, gn: 1, ox: 505, oy: 90, zo: 0.56}]},
   {id: 'kueche', n: 'Küche', a: 'in der Küche', z: 'in die Küche', wall: 'senf', floor: 'schach', w: [{k: 0, p: 232, z: 106, w: 136, h: 86, inn: 'lern'}]},
   {id: 'schlaf', n: 'Schlafzimmer', a: 'im Schlafzimmer', z: 'ins Schlafzimmer', wall: 'himmel', floor: 'hell', w: [{k: 1, p: 196, z: 78, w: 112, h: 116, r: 56, ox: 610, oy: 30, zo: 0.52}]},
   {id: 'dach', n: 'Dachzimmer', a: 'im Dachzimmer', z: 'ins Dachzimmer', wall: 'rose', floor: 'hell', need: 'roof', up: 1, wn: 2, get h() { return dgForm().kn; }, get hh() { return dgForm().hh; }, get prof() { return dgForm().prof; }, get w() { return dgForm().w; }},
@@ -114,8 +114,8 @@ const iVor = (k, t) => (IJ === IJS ? [k ? t : -t, IQ * t] : k ? [t * IJ[0] / IJ[
 const INSILL = 17; // so weit steht die Fensterbank vor
 function inWin(w, i, q) {
   const f = inWr(w), sg = w.k ? -1 : 1, b = f.y + f.h, wh = '#fbf8f1', [gx, gy] = iVor(w.k, -9), [sx, sy] = iVor(w.k, INSILL), g = Object.assign({}, f, {x: f.x + gx, y: f.y + gy}); let s = gP(inArch(f, -8), wh, ' stroke="#cfc6b4" stroke-width="1"') + gP(inArch(f, -1), '#d9d2c3');
-  const sill = () => { const y = b + 3, x0 = f.x - 13, x1 = f.x + f.w + 13, X0 = x0 + sx, X1 = x1 + sx, Y = y + sy, up = 'M' + gn(x0) + ' ' + gn(y) + 'H' + gn(x1) + 'L' + gn(X1) + ' ' + gn(Y) + 'H' + gn(X0) + 'Z', e = w.k ? [x0, X0] : [x1, X1];
-    return gP('M' + gn(X0) + ' ' + gn(Y + 4) + 'H' + gn(X1) + 'L' + gn(x1 - sx * 0.2) + ' ' + gn(y + 19) + 'H' + gn(x0 - sx * 0.2) + 'Z', '#1d1420', gO(0.13)) + gP('M' + gn(e[0]) + ' ' + gn(y) + 'L' + gn(e[1]) + ' ' + gn(Y) + 'v5L' + gn(e[0]) + ' ' + gn(y + 5) + 'Z', w.k ? '#ddd4c2' : '#cfc6b3') + gR(X0, Y, f.w + 26, 5, w.k ? '#ddd4c2' : '#eee7d9') + gP(up, '#fffdf8') + gL('M' + gn(X0) + ' ' + gn(Y) + 'H' + gn(X1), '#fff', 1.2); };
+  const sill = () => { const y = b + 3, x0 = f.x - (w.sl || 13), x1 = f.x + f.w + (w.sr || 13), X0 = x0 + sx, X1 = x1 + sx, Y = y + sy, up = 'M' + gn(x0) + ' ' + gn(y) + 'H' + gn(x1) + 'L' + gn(X1) + ' ' + gn(Y) + 'H' + gn(X0) + 'Z', e = w.k ? [x0, X0] : [x1, X1];
+    return gP('M' + gn(X0) + ' ' + gn(Y + 4) + 'H' + gn(X1) + 'L' + gn(x1 - sx * 0.2) + ' ' + gn(y + 19) + 'H' + gn(x0 - sx * 0.2) + 'Z', '#1d1420', gO(0.13)) + gP('M' + gn(e[0]) + ' ' + gn(y) + 'L' + gn(e[1]) + ' ' + gn(Y) + 'v5L' + gn(e[0]) + ' ' + gn(y + 5) + 'Z', w.k ? '#ddd4c2' : '#cfc6b3') + gR(X0, Y, x1 - x0, 5, w.k ? '#ddd4c2' : '#eee7d9') + gP(up, '#fffdf8') + gL('M' + gn(X0) + ' ' + gn(Y) + 'H' + gn(X1), '#fff', 1.2); };
   if (!owns('win')) {
     s += gP(inArch(f, 3), '#4a3a2c'); let p = '';
     for (let y = f.y + 6, k = 0; y < b - 8; y += 24, k++) p += '<g transform="rotate(' + [1.6, -1.8, 0.9, -1.2, 2, -1][k % 6] + ' ' + gn(f.x + f.w / 2) + ' ' + gn(y) + ')">' + gR(f.x - 5, y, f.w + 10, 19, ['#c39a66', '#b78c58', '#cda775'][k % 3], ' rx="1.5"') + gR(f.x - 5, y, f.w + 10, 19, 'url(#hg-iv)', ' rx="1.5"') + gC(f.x + 4, y + 9, 1.5, '#5f4a35') + gC(f.x + f.w - 4, y + 9, 1.5, '#5f4a35') + '</g>';
@@ -137,7 +137,8 @@ function inWin(w, i, q) {
 // Blick durch ein Fenster ins Zimmer nebenan: dessen Wand gegenüber mit seinem Fenster
 function inBlick(n, g, q) {
   const W = inOf(INWALL, S.hm.w[n.id] || n.wall)[2], x = g.x + g.w * 0.3, w = g.w * 0.46, h = g.h * 0.5, y = g.y + g.h * 0.14, hi = {day: '#cfe8f7', eve: '#f6d6b0', dusk: '#a9a6d2', night: '#59609a'}[q.k];
-  return gR(g.x, g.y, g.w, g.h, W) + gR(g.x, g.y, g.w, g.h, 'url(#hg-iv)', gO(0.7)) + gR(g.x, g.y, g.w * 0.16, g.h, '#1d1420', gO(0.1)) + gR(x - 4, y - 4, w + 8, h + 8, '#fbf8f1') + gR(x, y, w, h, hi) + gL('M' + gn(x + w / 2) + ' ' + gn(y) + 'v' + gn(h) + 'M' + gn(x) + ' ' + gn(y + h * 0.4) + 'h' + gn(w), '#fbf8f1', 3) + gR(x - 8, y + h + 4, w + 16, 4, '#eee7d9');
+  const F = n.w.length > 1 && n.w.every(f => f.k === n.w[0].k) ? [[x - 3, w * 0.42], [x + 3 + w * 0.58, w * 0.42]] : [[x, w]];
+  return gR(g.x, g.y, g.w, g.h, W) + gR(g.x, g.y, g.w, g.h, 'url(#hg-iv)', gO(0.7)) + gR(g.x, g.y, g.w * 0.16, g.h, '#1d1420', gO(0.1)) + F.map(([x, w]) => gR(x - 4, y - 4, w + 8, h + 8, '#fbf8f1') + gR(x, y, w, h, hi) + gL('M' + gn(x + w / 2) + ' ' + gn(y) + 'v' + gn(h) + 'M' + gn(x) + ' ' + gn(y + h * 0.4) + 'h' + gn(w), '#fbf8f1', 3)).join('') + gR(x - 8, y + h + 4, w + 16, 4, '#eee7d9');
 }
 // Die Landschaft liegt einmal versteckt im Dokument und wird von den Fenstern nur gezeigt
 function inView(k, se) {

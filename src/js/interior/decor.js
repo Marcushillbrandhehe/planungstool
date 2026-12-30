@@ -43,7 +43,7 @@ function normHm1(o) {
 function inRuck(r, l) {
   const E = {r, L: [], F: []}, g = {};
   return l.filter((e, i) => {
-    const it = inIt(e[0]); if (it.t === 'g') { if (g[e[1]]) { const j = r.w.findIndex((w, k) => !g[k]); if (j < 0) return false; e[1] = j; } g[e[1]] = 1; return true; }
+    const it = inIt(e[0]); if (it.t === 'g') { if (g[e[1]]) { const j = r.w.findIndex((w, k) => !g[k] && !w.gn); if (j < 0) return false; e[1] = j; } g[e[1]] = 1; return true; }
     if (it.t !== 'b') return true; const q = inPlatz(it, e[4], e[1], e[2], E); if (!q) return false; e[1] = inNum(q.x); e[2] = inNum(q.y); E.L.push(inObj(r, e, i, it)); return true;
   });
 }
@@ -56,7 +56,7 @@ const INPLU = ['kerzen', 'umzug', 'gard']; // Mehrzahl
 const inHalb = (it, r) => (r & 1 ? [(it.d || it.w) / 2, it.w / 2] : [it.w / 2, (it.d || it.w) / 2]), inCw = (it, r) => (it.cw ? [it.cw / 2, it.cw / 2] : inHalb(it, r));
 function inObj(R, e, i, it) {
   const o = {i, e, it, r: e[4], z: 0};
-  if (it.t === 'g') { const w = R.w[e[1]] || R.w[0]; Object.assign(o, {j: e[1], r: w.k, p: w.p, z: w.z + w.h / 2, ww: w.w, wh: w.h, w: 'am Fenster'}); }
+  if (it.t === 'g') { const w = R.w[e[1]] || R.w[0]; Object.assign(o, {j: e[1], r: w.k, p: w.gp || w.p, z: w.z + w.h / 2, ww: w.gw || w.w, wh: w.h, w: 'am Fenster'}); }
   else if (it.t === 'w') Object.assign(o, {p: e[1], z: e[2], w: e[4] ? 'an der linken Wand' : 'an der rechten Wand'});
   if (it.t === 'g' || it.t === 'w') { // auf der Wand
     const d = it.dp || 0, k = o.r, a = o.p - (o.ww || it.w) / 2, b = o.p + (o.ww || it.w) / 2, z = [o.z - (o.wh || it.h) / 2, o.z + (o.wh || it.h) / 2]; o.X = k ? d / 2 : o.p; o.Y = k ? o.p : d / 2;
@@ -71,7 +71,7 @@ const inSx = o => (o.fx == null ? iX(o.X, o.Y) : o.fx), inSy = o => (o.fx == nul
 const inBox = o => { const b = inPb(o.it, o.r, o.ww, o.wh), x = inSx(o) + b[0], y = inSy(o) + b[1]; return [x, y, x + b[2], y + b[3]]; }; // Rahmen im Bild
 const INON = {sofa: 'auf dem Sofa', sessel: 'auf dem Sessel', bett: 'auf dem Bett', himmel: 'auf dem Himmelbett', couch: 'auf dem Couchtisch', kamin: 'auf dem Kaminsims', regal: 'auf dem Bücherregal', desk: 'auf dem Schreibtisch', esst: 'auf dem Esstisch', spuele: 'neben der Spüle', unter: 'auf dem Unterschrank', kuehl: 'auf dem Kühlschrank', schrank: 'auf dem Kleiderschrank', nachtt: 'auf dem Nachttisch', kommode: 'auf der Kommode', klavier: 'auf dem Klavier', umzug: 'auf den Kartons', brett: 'auf dem Wandregal', hschrank: 'auf dem Hängeschrank'};
 // Zimmer ohne die Stücke in skip: große Stücke L und alle Ablagen F [q Fläche, z Höhe, k Stück], dazu die Fensterbänke
-const inSims = r => r.w.map((w, k) => { if (w.ru) return null; const a = w.p - w.w / 2 - 11, b = w.p + w.w / 2 + 11; return {q: w.k ? [0, INSILL, a, b] : [a, b, 0, INSILL], z: w.z - 3, k: 'f' + k, w: 'auf der Fensterbank'}; }).filter(Boolean);
+const inSims = r => r.w.map((w, k) => { if (w.ru) return null; const a = w.p - w.w / 2 - (w.sl || 11), b = w.p + w.w / 2 + (w.sr || 11); return {q: w.k ? [0, INSILL, a, b] : [a, b, 0, INSILL], z: w.z - 3, k: 'f' + k, w: 'auf der Fensterbank'}; }).filter(Boolean);
 function inEnv(r, skip) {
   const E = {r, L: [], F: owns('win') ? inSims(r) : [], z: tuPl(r)};
   inPl(r.id).forEach((e, i) => { const it = inIt(e[0]); if (it && it.t !== 's' && !(skip && skip.includes(i))) E.L.push(inObj(r, e, i, it)); });
@@ -163,7 +163,7 @@ function inSpot(it, R) {
   const r = R || INR[ui.in], E = inEnv(r), K = inSmall(E), A = E.L.concat(K), n = A.filter(o => o.it.id === it.id).length, C = []; let b = null; const add = (c, q) => { if (!b || c < b.c) b = Object.assign({c}, q); };
   const seh = (q, w) => { const o = inObj(r, [it.id, q.x, q.y, 0, q.r || 0, 0], -1, it), B = inBox(o); return A.reduce((s, k) => { // Wie viel verdeckt es, wie viel wird verdeckt?
     if (k.it.t === 'r' || k.it.t === 'c' || k.it.fr) return s; const K = inBox(k); if (vpOv(B, K) < 40) return s; const h = inFla(k) ? -1 : inFla(o) ? 1 : iHint(k.q, o.q); return s + (h < 0 ? inDeck(k, o, K) : h ? inDeck(o, k, B) : 0) * w; }, 0); };
-  if (it.t === 'g') { const j = r.w.findIndex((w, i) => !E.L.some(o => o.it.t === 'g' && o.j === i)); return j < 0 ? null : {x: j, y: 0, r: 0}; }
+  if (it.t === 'g') { const j = r.w.findIndex((w, i) => !w.gn && !E.L.some(o => o.it.t === 'g' && o.j === i)); return j < 0 ? null : {x: j, y: 0, r: 0}; }
   if (it.t === 'c') { for (const [x, y] of [[260, 220], [140, 220], [380, 220], [260, 110], [260, 330], [140, 110], [380, 330]]) if (!E.L.some(o => o.it.t === 'c' && Math.hypot(o.X - x, o.Y - y) < 60)) return {x, y, r: 0}; return {x: 260, y: 220, r: 0}; }
   if (it.t === 'r') { const [ax, ay] = it.at; [0, 1].forEach(q => { if (q && !(it.ro > 1)) return; const [hx, hy] = inHalb(it, q); for (let x = hx; x <= INL - hx; x += 12) for (let y = hy; y <= INT - hy; y += 12) add(Math.hypot(x - ax, y - ay) / 200 + q * 0.4 + E.L.reduce((s, o) => s + (o.it.t === 'r' ? inUeb([x - hx, y - hy, x + hx, y + hy], [o.q[0], o.q[2], o.q[1], o.q[3]]) * 9 : 0), 0), {x, y, r: q}); }); return b; }
   if (it.t === 'w') {

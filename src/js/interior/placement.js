@@ -123,7 +123,7 @@ function inLoop() {
 // Eintrag für ein Stück, dessen Fußpunkt im Bild bei x, y liegen soll. r Drehung, fix: von Hand gedreht
 function inZiel(o, x, y, r, E, fix) {
   const it = o.it, R = E.r, mk = (a, b, q, z) => inEin(R, [it.id, a, b, o.e[3], q, o.e[5], z]);
-  if (it.t === 'g') { const f = R.w.map((w, j) => ({j, d: Math.hypot((w.k ? iX(0, w.p) : iX(w.p, 0)) - x, iY(w.p, 0, w.z + w.h / 2) - y)})).filter(f => !E.L.some(k => k.it.t === 'g' && k.j === f.j)).sort((a, b) => a.d - b.d)[0]; return f ? mk(f.j, 0, 0) : null; }
+  if (it.t === 'g') { const f = R.w.map((w, j) => ({j, d: Math.hypot((w.k ? iX(0, w.gp || w.p) : iX(w.gp || w.p, 0)) - x, iY(w.gp || w.p, 0, w.z + w.h / 2) - y)})).filter(f => !R.w[f.j].gn && !E.L.some(k => k.it.t === 'g' && k.j === f.j)).sort((a, b) => a.d - b.d)[0]; return f ? mk(f.j, 0, 0) : null; }
   if (it.t === 'w') {
     const h = (it.dp || 0) / 2, s = x - INO[0], k = Math.abs(s) < 10 ? r : s < 0 ? 1 : 0, p = Math.abs(s) / IA + h, z = (INO[1] + IB * (p + h) - y) / IC; let q = inPlatzW(it, k, p, z, E); if (q) return mk(q.x, q.y, k);
     q = inPlatzW(it, 1 - k, p, z, E); return q ? mk(q.x, q.y, 1 - k) : null;
@@ -189,7 +189,7 @@ function inKey(e) {
 // Neuer Eintrag nach einer Pfeiltaste oder Bild auf und ab, sonst null. Rechts und links laufen an der rechten Wand entlang, auf und ab an der linken
 function inPfeil(o, a, pg, small) {
   const it = o.it, E = inEnv(inQ.r, [o.i]), n = o.e.slice(), sg = a === 'Left' || a === 'Up' ? -1 : 1, st = small ? 2 : it.t === 's' ? 8 : 20, hor = a === 'Left' || a === 'Right';
-  if (it.t === 'g') { const F = E.r.w.map((w, j) => ({j, x: w.k ? -w.p : w.p})).filter(f => !E.L.some(q => q.it.t === 'g' && q.j === f.j)), x = o.r ? -o.p : o.p, f = hor && F.filter(q => (q.x - x) * sg > 0).sort((p, q) => Math.abs(p.x - x) - Math.abs(q.x - x))[0]; if (!f) return null; n[1] = f.j; return n; }
+  if (it.t === 'g') { const F = E.r.w.map((w, j) => ({j, x: w.k ? -(w.gp || w.p) : w.gp || w.p})).filter(f => !E.r.w[f.j].gn && !E.L.some(q => q.it.t === 'g' && q.j === f.j)), x = o.r ? -o.p : o.p, f = hor && F.filter(q => (q.x - x) * sg > 0).sort((p, q) => Math.abs(p.x - x) - Math.abs(q.x - x))[0]; if (!f) return null; n[1] = f.j; return n; }
   if (it.t === 'w') {
     if (!a) return null; let q = null; if (!hor) { for (let s = st; s <= 90 && !q; s += st) { q = inPlatzW(it, o.r, o.p, o.z - sg * s, E); if (q && (q.y - o.z) * -sg < 0.9) q = null; } }
     else { const x = o.r ? -o.p : o.p; for (let s = st; s <= 960 && !q; s += st) { const t = x + sg * s, k = t < 0 ? 1 : 0; if (t < -INT || t > INL) break; q = inPlatzW(it, k, Math.abs(t), o.z, E); if (q && ((k ? -q.x : q.x) - x) * sg < 0.9) q = null; else if (q) n[4] = k; } }
