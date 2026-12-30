@@ -2,6 +2,7 @@
 // Gewählt ist, was in S.plot.st steht (nur Abweichungen vom Anfang), gekauft ist es in S.plot.own, zum Beispiel wm-holz.
 // Wand- und Dachfarbe stehen weiter in S.plot.wall und S.plot.roof. Beides bleibt auf dem Gerät, nur die Farben stehen im Code für Nachbarn.
 const HST = {
+  hf: {n: 'Haus', need: 'roof', l: [['mitte', 'Giebel in der Mitte', 0], ['anfang', 'Wie am Anfang', 150], ['kompakt', 'Kompakt mit Turm', 150], ['land', 'Landhaus', 200], ['winkel', 'Winkelhaus', 200], ['giebel', 'Giebel zur Straße', 200], ['ecke', 'Blick auf die Ecke', 200], ['stock', 'Zwei Stockwerke', 250], ['villa', 'Villa mit Eckturm', 300], ['nurdach', 'Nurdachhaus', 300], ['zwei', 'Zwei Stadthäuser', 350], ['wuerfel', 'Moderne Würfel', 400], ['zauber', 'Zauberhaus', 400], ['japan', 'Japanisches Haus', 400], ['schloss', 'Kleines Schloss', 500]]},
   wm: {n: 'Wand', need: 'walls', l: [['putz', 'Putz', 0], ['holz', 'Holzlatten', 30], ['klinker', 'Klinker', 40], ['fachwerk', 'Fachwerk', 50], ['stein', 'Naturstein', 50], ['platte', 'Betonplatten', 50], ['leisten', 'Deckleisten', 40], ['schuppen', 'Holzschuppen', 50], ['block', 'Blockhaus', 60], ['quader', 'Sandsteinquader', 70], ['kachel', 'Bunte Kacheln', 80], ['efeu', 'Efeuwand', 80], ['lebkuchen', 'Lebkuchen', 100]]},
   rf: {n: 'Dachform', need: 'roof', l: [['sattel', 'Satteldach', 0], ['schopf', 'Schopfwalmdach', 60], ['walm', 'Walmdach', 60], ['mansard', 'Mansarddach', 80], ['flach', 'Flachdach', 120], ['treppe', 'Treppengiebel', 90], ['tonne', 'Tonnendach', 90], ['pagode', 'Geschwungenes Dach', 110]]},
   rt: {n: 'Dachdeckung', need: 'roof', l: [['biber', 'Biberschwanz', 0], ['pfanne', 'Dachpfannen', 30], ['schiefer', 'Schiefer', 40], ['schindel', 'Holzschindeln', 40], ['blech', 'Metalldach', 40], ['reet', 'Reetdach', 60], ['gras', 'Gründach', 60], ['moench', 'Mönch und Nonne', 50], ['kupfer', 'Kupferdach', 80], ['bunt', 'Bunte Rauten', 90], ['zucker', 'Zuckerguss', 100]]},
@@ -33,14 +34,15 @@ const HSS = [
   ['schloss', 'Schlösschen', {wm: 'quader', wall: 'sand', rf: 'treppe', rt: 'kupfer', roof: 'kupfer', fe: 'spitz', ld: 'ohne', ds: 'portal', dc: 'holz'}],
   ['lebkuchen', 'Lebkuchenhaus', {wm: 'lebkuchen', wall: 'sand', rf: 'schopf', rt: 'zucker', roof: 'braun', fe: 'rund', ld: 'ohne', ds: 'zucker', dc: 'rot'}]
 ];
-const HSK = ['wm', 'rf', 'rt', 'fe', 'ds', 'ld', 'dc'], hsOpt = (p, k) => (HST[p] ? HST[p].l.find(o => o[0] === k) : null), hsRe = /^(wm|rf|rt|fe|ds|ld|dc|wall|roof)-([a-z]+)$/;
+const HSK = ['hf', 'wm', 'rf', 'rt', 'fe', 'ds', 'ld', 'dc'], hsOpt = (p, k) => (HST[p] ? HST[p].l.find(o => o[0] === k) : null), hsRe = /^(hf|wm|rf|rt|fe|ds|ld|dc|wall|roof)-([a-z]+)$/;
 const hsKey = k => { const m = hsRe.exec(k); return m ? hsOpt(m[1], m[2]) : null; }, hsPreis = k => { const o = hsKey(k); return o ? o[2] : /^(wall|roof)-/.test(k) ? PAINTP : 0; };
 const hsOf = P => { const s = (P && P.st) || {}, o = {}; HSK.forEach(p => { o[p] = hsOpt(p, s[p]) ? s[p] : HST[p].l[0][0]; }); return o; };
 const hsCur = p => (p === 'wall' || p === 'roof' ? S.plot[p] : hsOf(S.plot)[p]);
-const hsHat = (p, k) => { const o = hsOpt(p, k); return !!o && (!o[2] || owns(p + '-' + k)); };
+// Gehört dir die Auswahl? Was ein Haus mit eigenem Aussehen mitbringt, ist dort frei. f: für dieses Haus
+const hsHat = (p, k, f) => { const o = hsOpt(p, k); return !!o && (!o[2] || owns(p + '-' + k) || p !== 'hf' && (HFS[f || hsOf(S.plot).hf] || {})[p] === k); };
 function hsNorm(P) { if (!P.st || typeof P.st !== 'object' || Array.isArray(P.st)) { delete P.st; return; } Object.keys(P.st).forEach(p => { if (!HSK.includes(p) || !hsOpt(p, P.st[p]) || P.st[p] === HST[p].l[0][0]) delete P.st[p]; }); if (!Object.keys(P.st).length) delete P.st; }
 // Teil p in ein Grundstück eintragen, ohne das alte Objekt zu ändern
-function hsMit(P, p, k) { if (p === 'wall' || p === 'roof') { P[p] = k; return P; } P.st = Object.assign({}, P.st, {[p]: k}); hsNorm(P); return P; }
+function hsMit(P, p, k) { if (p === 'hf') return hfWechsel(P, k); if (p === 'wall' || p === 'roof') { P[p] = k; return P; } P.st = Object.assign({}, P.st, {[p]: k}); hsNorm(P); return P; }
 // Farben und Merkmale für eine Zeichnung
 function hsCtx(q, P) {
   const o = hsOf(P); Object.assign(q, o); q.hs = ['wm', 'rf', 'rt', 'fe'].some(p => o[p] !== HST[p].l[0][0]);

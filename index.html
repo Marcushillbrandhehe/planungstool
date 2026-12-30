@@ -6003,7 +6003,7 @@ function normCoins(o) {
   Object.keys(o.plot.own).forEach(k => { if (!ITEM[k] && !/^(wall|roof)-/.test(k) && !hsKey(k)) delete o.plot.own[k]; });
   if (!PAINT.wall.some(c => c[0] === o.plot.wall)) o.plot.wall = PAINT.wall[0][0];
   if (!PAINT.roof.some(c => c[0] === o.plot.roof)) o.plot.roof = PAINT.roof[0][0];
-  hsNorm(o.plot); grNorm(o.plot);
+  hsNorm(o.plot); hfNorm(o.plot); grNorm(o.plot);
   return o;
 }
 function coinLog(n, w, nt) { const e = {d: today(), t: hm(nowMin()), n, w: String(w || '')}; if (nt) e.c = 'n'; S.coinLog.unshift(e); if (S.coinLog.length > 40) S.coinLog.length = 40; if (n < 0) { ui.fso = false; kgKauf(); } }
@@ -7835,6 +7835,7 @@ Object.assign(GLIT, {
 // Gewählt ist, was in S.plot.st steht (nur Abweichungen vom Anfang), gekauft ist es in S.plot.own, zum Beispiel wm-holz.
 // Wand- und Dachfarbe stehen weiter in S.plot.wall und S.plot.roof. Beides bleibt auf dem Gerät, nur die Farben stehen im Code für Nachbarn.
 const HST = {
+  hf: {n: 'Haus', need: 'roof', l: [['mitte', 'Giebel in der Mitte', 0], ['anfang', 'Wie am Anfang', 150], ['kompakt', 'Kompakt mit Turm', 150], ['land', 'Landhaus', 200], ['winkel', 'Winkelhaus', 200], ['giebel', 'Giebel zur Straße', 200], ['ecke', 'Blick auf die Ecke', 200], ['stock', 'Zwei Stockwerke', 250], ['villa', 'Villa mit Eckturm', 300], ['nurdach', 'Nurdachhaus', 300], ['zwei', 'Zwei Stadthäuser', 350], ['wuerfel', 'Moderne Würfel', 400], ['zauber', 'Zauberhaus', 400], ['japan', 'Japanisches Haus', 400], ['schloss', 'Kleines Schloss', 500]]},
   wm: {n: 'Wand', need: 'walls', l: [['putz', 'Putz', 0], ['holz', 'Holzlatten', 30], ['klinker', 'Klinker', 40], ['fachwerk', 'Fachwerk', 50], ['stein', 'Naturstein', 50], ['platte', 'Betonplatten', 50], ['leisten', 'Deckleisten', 40], ['schuppen', 'Holzschuppen', 50], ['block', 'Blockhaus', 60], ['quader', 'Sandsteinquader', 70], ['kachel', 'Bunte Kacheln', 80], ['efeu', 'Efeuwand', 80], ['lebkuchen', 'Lebkuchen', 100]]},
   rf: {n: 'Dachform', need: 'roof', l: [['sattel', 'Satteldach', 0], ['schopf', 'Schopfwalmdach', 60], ['walm', 'Walmdach', 60], ['mansard', 'Mansarddach', 80], ['flach', 'Flachdach', 120], ['treppe', 'Treppengiebel', 90], ['tonne', 'Tonnendach', 90], ['pagode', 'Geschwungenes Dach', 110]]},
   rt: {n: 'Dachdeckung', need: 'roof', l: [['biber', 'Biberschwanz', 0], ['pfanne', 'Dachpfannen', 30], ['schiefer', 'Schiefer', 40], ['schindel', 'Holzschindeln', 40], ['blech', 'Metalldach', 40], ['reet', 'Reetdach', 60], ['gras', 'Gründach', 60], ['moench', 'Mönch und Nonne', 50], ['kupfer', 'Kupferdach', 80], ['bunt', 'Bunte Rauten', 90], ['zucker', 'Zuckerguss', 100]]},
@@ -7866,14 +7867,15 @@ const HSS = [
   ['schloss', 'Schlösschen', {wm: 'quader', wall: 'sand', rf: 'treppe', rt: 'kupfer', roof: 'kupfer', fe: 'spitz', ld: 'ohne', ds: 'portal', dc: 'holz'}],
   ['lebkuchen', 'Lebkuchenhaus', {wm: 'lebkuchen', wall: 'sand', rf: 'schopf', rt: 'zucker', roof: 'braun', fe: 'rund', ld: 'ohne', ds: 'zucker', dc: 'rot'}]
 ];
-const HSK = ['wm', 'rf', 'rt', 'fe', 'ds', 'ld', 'dc'], hsOpt = (p, k) => (HST[p] ? HST[p].l.find(o => o[0] === k) : null), hsRe = /^(wm|rf|rt|fe|ds|ld|dc|wall|roof)-([a-z]+)$/;
+const HSK = ['hf', 'wm', 'rf', 'rt', 'fe', 'ds', 'ld', 'dc'], hsOpt = (p, k) => (HST[p] ? HST[p].l.find(o => o[0] === k) : null), hsRe = /^(hf|wm|rf|rt|fe|ds|ld|dc|wall|roof)-([a-z]+)$/;
 const hsKey = k => { const m = hsRe.exec(k); return m ? hsOpt(m[1], m[2]) : null; }, hsPreis = k => { const o = hsKey(k); return o ? o[2] : /^(wall|roof)-/.test(k) ? PAINTP : 0; };
 const hsOf = P => { const s = (P && P.st) || {}, o = {}; HSK.forEach(p => { o[p] = hsOpt(p, s[p]) ? s[p] : HST[p].l[0][0]; }); return o; };
 const hsCur = p => (p === 'wall' || p === 'roof' ? S.plot[p] : hsOf(S.plot)[p]);
-const hsHat = (p, k) => { const o = hsOpt(p, k); return !!o && (!o[2] || owns(p + '-' + k)); };
+// Gehört dir die Auswahl? Was ein Haus mit eigenem Aussehen mitbringt, ist dort frei. f: für dieses Haus
+const hsHat = (p, k, f) => { const o = hsOpt(p, k); return !!o && (!o[2] || owns(p + '-' + k) || p !== 'hf' && (HFS[f || hsOf(S.plot).hf] || {})[p] === k); };
 function hsNorm(P) { if (!P.st || typeof P.st !== 'object' || Array.isArray(P.st)) { delete P.st; return; } Object.keys(P.st).forEach(p => { if (!HSK.includes(p) || !hsOpt(p, P.st[p]) || P.st[p] === HST[p].l[0][0]) delete P.st[p]; }); if (!Object.keys(P.st).length) delete P.st; }
 // Teil p in ein Grundstück eintragen, ohne das alte Objekt zu ändern
-function hsMit(P, p, k) { if (p === 'wall' || p === 'roof') { P[p] = k; return P; } P.st = Object.assign({}, P.st, {[p]: k}); hsNorm(P); return P; }
+function hsMit(P, p, k) { if (p === 'hf') return hfWechsel(P, k); if (p === 'wall' || p === 'roof') { P[p] = k; return P; } P.st = Object.assign({}, P.st, {[p]: k}); hsNorm(P); return P; }
 // Farben und Merkmale für eine Zeichnung
 function hsCtx(q, P) {
   const o = hsOf(P); Object.assign(q, o); q.hs = ['wm', 'rf', 'rt', 'fe'].some(p => o[p] !== HST[p].l[0][0]);
@@ -8731,6 +8733,28 @@ HF.mitte = {n: 'Giebel in der Mitte', geo: q => {
 function hfQFrei(q, o) { const f = hfQKante(q, o), m = (o.x0 + o.x1) / 2, R = (o.x1 - o.x0) / 2 + 10, L = []; for (let y = o.a - 12; y < o.e + 14; y += 9) { let v = 0; while (v < R && f(v) < y + 9) v += 2; if (v) L.push([m - v - 46, m + v + 3, y, y + 9]); } return L; }
 // Der Quergiebel im Dachstuhl
 function hfQStuhl(q, o) { const h = '#d0a067', m = (o.x0 + o.x1) / 2, k = [m, o.a - 4], z = hfKehl(hfTief(Object.assign({}, q, {rf: 'sattel'}), q.G.b), k), L = (a, b, c, w) => gL('M' + gn(a[0]) + ' ' + gn(a[1]) + 'L' + gn(b[0]) + ' ' + gn(b[1]), c, w, ' style="stroke-linecap:butt"'), l = [o.x0 - 5, 216], r = [o.x1 + 5, 216], bal = (a, b, w) => L(a, b, shade(h, 0.7), w + 1.6) + L([a[0] - 0.6, a[1]], [b[0] - 0.6, b[1]], mix(h, '#ffffff', 0.12), w); return bal(z, k, 4) + bal([o.x0 + 30, 162], [o.x1 - 30, 162], 3) + bal([m, k[1]], [m, 214], 3) + bal(l, k, 4) + bal(r, k, 4); }
+// --- Häuser zum Kaufen (2026-12-30): HST.hf nennt sie, gewählt ist S.plot.st.hf, gekauft hf-land und so weiter in S.plot.own. Die Zeichnungen stehen in house-forms.js und house-special.js.
+// Die gewöhnlichen Häuser übernehmen deinen Stil. Ein Haus aus HFS bringt sein eigenes Aussehen mit: Was hier steht, ist frei, solange du darin wohnst, und dein alter Stil kommt beim Wechsel zurück.
+// Bis dahin liegt er in S.plot.sf, unter n der gemeinsame Stil der gewöhnlichen Häuser. mit: auf dem Stil aufbauen, den du gerade hast
+const HFS = {};
+const hfGrp = k => (HFS[k] ? k : 'n');
+// Alles, was zum Aussehen gehört, ohne die Hausform
+const hfLook = P => { const o = hsOf(P); delete o.hf; return Object.assign({wall: P.wall, roof: P.roof}, o); };
+function hfWechsel(P, neu) {
+  const a = hfGrp(hsOf(P).hf), n = hfGrp(neu);
+  if (a !== n) {
+    const alt = hfLook(P), sf = Object.assign({}, P.sf, {[a]: alt}), f = HFS[n] || {}, z = {}, da = sf[n]; delete sf[n];
+    Object.keys(alt).forEach(p => { const w = da ? da[p] : f[p] || (f.mit ? alt[p] : HST[p].l[0][0]); z[p] = hsOpt(p, w) && (f[p] === w || !da || hsHat(p, w, neu)) ? w : f[p] || HST[p].l[0][0]; });
+    P.wall = z.wall; P.roof = z.roof; delete z.wall; delete z.roof; P.st = z; P.sf = sf;
+  }
+  P.st = Object.assign({}, P.st, {hf: neu}); hsNorm(P); return P;
+}
+// Gespeicherte Stile prüfen
+function hfNorm(P) {
+  const s = P.sf; if (!s || typeof s !== 'object' || Array.isArray(s)) { delete P.sf; return; } const jetzt = hfGrp(hsOf(P).hf);
+  Object.keys(s).forEach(g => { const o = s[g]; if ((g !== 'n' && !HFS[g]) || g === jetzt || !o || typeof o !== 'object') { delete s[g]; return; } const z = {}; Object.keys(hfLook(P)).forEach(p => { z[p] = hsOpt(p, o[p]) ? o[p] : HST[p].l[0][0]; }); s[g] = z; });
+  if (!Object.keys(s).length) delete P.sf;
+}
 // Wildschwein (2026-12-22): Es kommt, wenn man über dem Social-Media-Plan lag oder den Eintrag vergessen hat, bricht durch den Zaun
 // und wühlt ein Loch in den Rasen. Es bleibt, bis alle Löcher zugeschüttet sind. Was gebaut ist, bleibt heil.
 // Vier Stellen (BZ), an jeder höchstens ein Loch: b Stand des Wildschweins, h Mitte des Lochs, d Blickrichtung, f umgeworfenes Stück Zaun.
@@ -9090,8 +9114,9 @@ function gsTab() {
 }
 // --- Reiter „Gestalten“ (v42): links die Gruppen, darunter Kacheln mit dem eigenen Haus. ui.hp ist die offene Gruppe.
 // Ein Tipp zeigt die Auswahl im großen Bild, gekauft wird erst in der Karte. Was dir gehört, wechselst du mit einem Tipp
-const HSG = [['stil', 'Stile', 'Fertige Stile'], ['wm', 'Wände', 'Wände', 'wall'], ['rf', 'Dachform', 'Dachform'], ['rt', 'Deckung', 'Dachdeckung', 'roof'], ['fe', 'Fenster', 'Fenster', 'ld'], ['ds', 'Haustür', 'Haustür', 'dc']];
+const HSG = [['hf', 'Häuser', 'Häuser'], ['stil', 'Stile', 'Fertige Stile'], ['wm', 'Wände', 'Wände', 'wall'], ['rf', 'Dachform', 'Dachform'], ['rt', 'Deckung', 'Dachdeckung', 'roof'], ['fe', 'Fenster', 'Fenster', 'ld'], ['ds', 'Haustür', 'Haustür', 'dc']];
 const HSX = {
+  hf: {mitte: 'Balkon über dem Eingang und ein runder Turm.', anfang: 'Wie dein erstes Haus, nur größer.', kompakt: 'Kurz und hoch, mit steilem Dach.', land: 'Unten Putz, oben Holz, mit überdachter Veranda.', winkel: 'Das Schlafzimmer steht vor, darüber ein Balkon und eine Uhr auf dem First.', giebel: 'Die Giebelseite schaut zur Straße.', ecke: 'Du siehst das Haus über Eck, mit einem großen Giebelfenster.', stock: 'Zwei volle Stockwerke unter einem flachen Dach mit Ziegeln.', villa: 'Zwei Stockwerke, ein Walmdach und ein runder Eckturm.', nurdach: 'Das Dach reicht bis zum Boden, der Giebel ist ganz aus Glas.', zwei: 'Ein rotes und ein blaues Backsteinhaus, innen verbunden.', wuerfel: 'Weiße und hölzerne Würfel mit Dachterrasse.', zauber: 'Krummes Dach, runde Fenster und ein schiefer Turm.', japan: 'Drei geschwungene Dächer, Papierfenster und rote Geländer.', schloss: 'Zwei runde Türme mit Fahnen und ein Balkon in der Mitte.'},
   wm: {putz: 'Glatter Putz.', holz: 'Bretter mit hellen Eckleisten.', klinker: 'Gebrannte Steine mit hellen Fugen.', fachwerk: 'Dunkle Balken auf hellem Putz.', stein: 'Große, unregelmäßige Steine.', platte: 'Glatte Platten wie an einem modernen Stadthaus.', leisten: 'Senkrechte Bretter mit schmalen Leisten.', schuppen: 'Kleine runde Holzschindeln.', block: 'Dicke Stämme, die an den Ecken überstehen.', quader: 'Große, glatt behauene Blöcke.', kachel: 'Gemusterte Kacheln wie in Lissabon.', efeu: 'Ganz zugewachsen, im Herbst wird sie rot.', lebkuchen: 'Mit Zuckerguss, Herzen und Bonbons.'},
   rf: {sattel: 'Zwei Schrägen und ein First.', schopf: 'Ein Satteldach, dem oben die Spitzen fehlen.', walm: 'Alle vier Seiten sind schräg.', mansard: 'Unten steil, oben flach.', flach: 'Darunter bekommt dein Haus einen zweiten Stock.', treppe: 'Die Giebelwand steigt in Stufen nach oben.', tonne: 'Rund wie eine alte Scheune.', pagode: 'Die Ecken biegen sich nach oben, mit Glöckchen.'},
   rt: {biber: 'Ziegel wie Fischschuppen.', pfanne: 'Geschwungene Ziegel in Reihen.', schiefer: 'Dünne Platten aus Stein.', schindel: 'Kleine Bretter aus Holz.', blech: 'Lange Bahnen mit Falz.', reet: 'Dicke Halme wie an der Nordsee.', gras: 'Gras und Blumen wachsen oben.', moench: 'Halbrunde Ziegel wie am Mittelmeer.', kupfer: 'Grün geworden wie auf alten Türmen.', bunt: 'Glasierte Ziegel in einem Rautenmuster.', zucker: 'Schokolade, Zuckerguss und Bonbons.'},
@@ -9101,7 +9126,7 @@ const HSX = {
 };
 const hsG = () => HSG.find(g => g[0] === ui.hp) || HSG[0];
 const hsAlle = () => Object.assign({wall: S.plot.wall, roof: S.plot.roof}, hsOf(S.plot));
-const hsStil = k => { const h = HSS.find(x => x[0] === k), o = {}; if (!h) return null; ['wall', 'roof'].concat(HSK).forEach(p => { o[p] = HST[p].l[0][0]; }); return Object.assign(o, h[2]); };
+const hsStil = k => { const h = HSS.find(x => x[0] === k), o = {}; if (!h) return null; ['wall', 'roof'].concat(HSK).forEach(p => { if (p !== 'hf') o[p] = HST[p].l[0][0]; }); return Object.assign(o, h[2]); };
 const hsFehlt = k => { const o = hsStil(k); return Object.keys(o).filter(p => !hsHat(p, o[p])).map(p => p + '-' + o[p]); };
 const hsIst = k => { const o = hsStil(k), a = hsAlle(); return Object.keys(o).every(p => o[p] === a[p]); };
 const hsKost = (p, k) => (p === 'stil' ? hsFehlt(k).reduce((a, x) => a + hsPreis(x), 0) : hsHat(p, k) ? 0 : hsOpt(p, k)[2]);
@@ -9126,28 +9151,31 @@ function paint(part, c) {
   if (pr || st) toast((st ? info[1] : name) + (pr ? ' gekauft.' : ' gewählt.'), 'Rückgängig', () => {
     if (!neu.every(k => S.plot.own[k])) return;
     const war = da(); neu.forEach(k => { delete S.plot.own[k]; }); S.coins += pr;
-    const n = hsAlle(); Object.keys(alt).forEach(p => { if (war || !hsHat(p, n[p])) hsMit(S.plot, p, hsHat(p, alt[p]) ? alt[p] : HST[p].l[0][0]); });
+    if (part === 'hf') { if (war) hfWechsel(S.plot, hsHat('hf', alt.hf) ? alt.hf : 'mitte'); if (S.plot.sf) delete S.plot.sf[c]; }
+    else { const n = hsAlle(); Object.keys(alt).forEach(p => { if (war || !hsHat(p, n[p])) hsMit(S.plot, p, hsHat(p, alt[p]) ? alt[p] : HST[p].l[0][0]); }); }
     if (pr) { const i = S.coinLog.findIndex(e => e.n === -pr && e.w === name); if (i >= 0) S.coinLog.splice(i, 1); }
     save(); render();
   });
 }
+// Was man zu einem Haus vor dem Kaufen wissen sollte
+const hfHin = k => (owns('tower') || !HF[k] ? '' : 'Den Turm baust du unter Haus dazu. ') + (HFS[k] && !HFS[k].mit ? 'Farben und Wände sind dabei, dein Stil kommt beim Zurückwechseln wieder.' : 'Dein Stil bleibt.');
 // Karte zur Auswahl
 function hsKarte(sel, box, go) {
   const p = sel.part, k = sel.c[0], pr = hsKost(p, k), short = pr - S.coins, nm = hsNam(p, sel.c), need = hsNeed(p)[0], tx = (HSX[p] || {})[k] || '', teil = p === 'stil' && pr && hsFehlt(k).length < Object.keys(hsStil(k)).filter(x => hsPreis(x + '-' + hsStil(k)[x])).length;
   if (need) return box(nm, '<p>' + tx + '</p><p class="gsneed">' + needTxt(need) + '.</p>', '<button type="button" class="btn" data-act="gssel" data-it="' + need + '">' + ITEM[need].n + ' ansehen</button>', ' glk');
-  const t = short > 0 ? gsLack(short) : (tx ? tx + ' ' : '') + (p === 'stil' ? (teil ? 'Du zahlst nur, was dir davon noch fehlt.' : 'Alles auf einmal, einzelne Teile tauschst du danach.') : 'Einmal bezahlen, danach wechselst du kostenlos.');
+  const t = short > 0 ? gsLack(short) : (tx ? tx + ' ' : '') + (p === 'hf' ? hfHin(k) : p === 'stil' ? (teil ? 'Du zahlst nur, was dir davon noch fehlt.' : 'Alles auf einmal, einzelne Teile tauschst du danach.') : 'Einmal bezahlen, danach wechselst du kostenlos.');
   return box(nm, '<p>' + t + '</p>', go('paint', 'data-part="' + p + '" data-c="' + k + '"', COIN, pr, short, nm + ' für ' + tsd(pr) + ' Taler kaufen'), short > 0 ? ' short' : '');
 }
 // Kleine Bilder: das eigene Haus mit genau dieser Auswahl. Jedes bringt nur die Verläufe mit, die es braucht
 const hsV = (p, G) => { const b = G.b, f = G.vf[0]; return (G.bild && G.bild[p]) || {wm: [b.x0 - 6, 206, 146, 104], rt: [b.X(200), b.f + 2, 180, 114], fe: [f.x - 52, 225, 104, 78], ds: [340, 226, 140, 106]}[p] || G.ganz || [b.X(117) - 12, b.f - 20, b.X(664) - b.X(117) + 24, 356 - b.f]; }, hsTM = {};
-const hsNah = p => p !== 'stil' && p !== 'rf';
+const hsNah = p => !['hf', 'stil', 'rf'].includes(p);
 let hsTn = 0;
 function hsNur(d, s) {
   const all = {}, da = []; d.replace(/<(linearGradient|radialGradient|pattern|filter|clipPath|mask|symbol)\b[^>]*\bid="hg-(\w+)"[\s\S]*?<\/\1>/g, (a, t, id) => { all[id] = a; });
   const hol = t => t.replace(/#hg-(\w+)/g, (a, id) => { if (all[id] && !da.includes(id)) { da.push(id); hol(all[id]); } }); hol(s); return '<defs>' + da.map(id => all[id]).join('') + '</defs>';
 }
 function hsTh(p, k) {
-  const P = hsSetz({own: {fund: 1, walls: 1, roof: 1, win: 1, door: 1}, wall: S.plot.wall, roof: S.plot.roof, st: S.plot.st}, p, k); if (p === 'rt' && P.st && P.st.rf === 'flach') hsMit(P, 'rf', 'sattel');
+  const P = hsSetz(Object.assign({own: Object.assign({fund: 1, walls: 1, roof: 1, win: 1, door: 1}, p === 'hf' ? {tower: 1, chim: 1, dormer: 1} : {}), wall: S.plot.wall, roof: S.plot.roof, st: S.plot.st}, S.plot.sf ? {sf: S.plot.sf} : {}), p, k); if (p === 'rt' && P.st && P.st.rf === 'flach') hsMit(P, 'rf', 'sattel');
   const key = p + JSON.stringify([P.wall, P.roof, P.st]);
   if (!hsTM[key]) {
     if (Object.keys(hsTM).length > 80) Object.keys(hsTM).forEach(x => { delete hsTM[x]; });
@@ -9161,18 +9189,22 @@ function hsTile(p, o) {
   const st = need ? '<span class="gst glk">' + LOCKI + 'erst ' + ITEM[need].n + '</span>' : da ? '<span class="gst gow">gewählt</span>' : !pr ? '<span class="gst hsd">gehört dir</span>' : '<span class="gst ' + (short ? 'short' : 'can') + '">' + COIN + tsd(pr) + '<span class="vh"> Taler</span></span>';
   return '<button type="button" class="gstile ' + (need ? 'is-lock' : da || !pr ? 'is-own' : short ? 'is-short' : 'is-can') + '" ' + (need || pr ? 'data-act="gssel" data-it="' + id + '"' : 'data-act="paint"') + ' data-part="' + p + '" data-c="' + k + '" aria-pressed="' + an + '">' + hsTh(p, k) + '<b>' + o[1] + '</b>' + st + '</button>';
 }
-const hsN = () => ['wm', 'rf', 'rt', 'fe', 'ds'].reduce((a, p) => [a[0] + HST[p].l.filter(o => hsHat(p, o[0])).length, a[1] + HST[p].l.length], [0, 0]);
+const hsN = () => ['hf', 'wm', 'rf', 'rt', 'fe', 'ds'].reduce((a, p) => [a[0] + HST[p].l.filter(o => hsHat(p, o[0])).length, a[1] + HST[p].l.length], [0, 0]);
+// Hat das Haus ein Dach, das zu ihm gehört?
+const hfDach = () => !!(HF[hsOf(S.plot).hf] || {}).dach;
 function hsTipp(p) {
   const o = hsOf(S.plot);
+  if (p === 'hf') return 'Jedes Haus kaufst du einmal, danach ziehst du kostenlos um. Zimmer, Möbel und alles im Garten bleiben, wie sie sind.';
   if (p === 'stil') return 'Ein Stil ändert alles auf einmal. Du zahlst nur, was dir davon noch fehlt, und mischst danach frei weiter.';
   if (p === 'rt' && o.rf === 'flach') return 'Auf dem Flachdach siehst du davon nur das Gründach. Die Dachfarbe gilt für den Rand.';
   if (p === 'rt') return 'Reet, Gründach, Kupfer und Zuckerguss behalten ihre eigene Farbe. Eine neue Dachfarbe kostet einmalig ' + PAINTP + ' Taler.';
   if (p === 'fe') return (['rund', 'pano', 'papier'].includes(o.fe) ? 'Zu diesen Fenstern gibt es keine Läden. ' : '') + 'Eine neue Farbe kostet einmalig ' + PAINTP + ' Taler, danach wechselst du kostenlos.';
+  if (p === 'rf' && hfDach()) return 'Dieses Haus hat sein eigenes Dach. Deckung und Farbe suchst du unter Deckung aus.';
   return p === 'rf' ? 'Solaranlage, Schornstein und Dachgaube passen sich der Form an.' : 'Eine neue Farbe kostet einmalig ' + PAINTP + ' Taler, danach wechselst du kostenlos.';
 }
 function hsTab() {
   const g = hsG(), p = g[0], l = p === 'stil' ? HSS : HST[p].l, mix = HSS.find(h => hsIst(h[0]));
-  return '<div class="gsgrid hsg"><div class="hsch" role="group" aria-label="Was möchtest du gestalten?">' + HSG.map(x => '<button type="button" data-act="hspart" data-p="' + x[0] + '" aria-pressed="' + (x === g) + '"><b>' + x[1] + '</b><span>' + (x[0] === 'stil' ? (mix ? mix[1] : 'eigene Mischung') : hsOpt(x[0], hsCur(x[0]))[1]) + '</span></button>').join('') + '</div><div class="gstiles hs n' + l.length + '" role="group" aria-label="' + g[2] + '">' + l.map(o => hsTile(p, o)).join('') + '</div>' +
+  return '<div class="gsgrid hsg"><div class="hsch" role="group" aria-label="Was möchtest du gestalten?">' + HSG.map(x => '<button type="button" data-act="hspart" data-p="' + x[0] + '" aria-pressed="' + (x === g) + '"><b>' + x[1] + '</b><span>' + (x[0] === 'stil' ? (mix ? mix[1] : 'eigene Mischung') : hsOpt(x[0], hsCur(x[0]))[1]) + '</span></button>').join('') + '</div><div class="gstiles hs n' + l.length + '" role="group" aria-label="' + g[2] + '">' + (p === 'rf' && hfDach() ? '' : l.map(o => hsTile(p, o)).join('')) + '</div>' +
     (g[3] ? '<div class="paints">' + swatches(g[3]) + '<p class="small mute">' + hsTipp(p) + '</p></div>' : '<p class="small mute hstp">' + hsTipp(p) + '</p>') + '</div>';
 }
 function hsGeh(p) { ui.hp = p; ui.gs = ''; render(); const b = document.querySelector('.hsch [data-p="' + p + '"]'); if (b) b.focus({preventScroll: true}); }
