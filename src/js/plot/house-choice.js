@@ -3,6 +3,8 @@
 // Bis dahin liegt er in S.plot.sf, unter n der gemeinsame Stil der gewöhnlichen Häuser. mit: auf dem Stil aufbauen, den du gerade hast
 const HFS = {};
 const hfGrp = k => (HFS[k] ? k : 'n');
+// Dachform, die man sieht: Manche Häuser haben ihr eigenes Dach
+const hfRf = P => { const o = hsOf(P); return (HF[o.hf] || {}).dach || o.rf; };
 // Alles, was zum Aussehen gehört, ohne die Hausform
 const hfLook = P => { const o = hsOf(P); delete o.hf; return Object.assign({wall: P.wall, roof: P.roof}, o); };
 function hfWechsel(P, neu) {

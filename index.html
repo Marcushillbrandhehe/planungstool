@@ -8969,6 +8969,8 @@ HF.ecke = {n: 'Blick auf die Ecke', geo: q => {
 // Bis dahin liegt er in S.plot.sf, unter n der gemeinsame Stil der gewöhnlichen Häuser. mit: auf dem Stil aufbauen, den du gerade hast
 const HFS = {};
 const hfGrp = k => (HFS[k] ? k : 'n');
+// Dachform, die man sieht: Manche Häuser haben ihr eigenes Dach
+const hfRf = P => { const o = hsOf(P); return (HF[o.hf] || {}).dach || o.rf; };
 // Alles, was zum Aussehen gehört, ohne die Hausform
 const hfLook = P => { const o = hsOf(P); delete o.hf; return Object.assign({wall: P.wall, roof: P.roof}, o); };
 function hfWechsel(P, neu) {
@@ -9705,7 +9707,7 @@ function hsTipp(p) {
   const o = hsOf(S.plot);
   if (p === 'hf') return 'Jedes Haus kaufst du einmal, danach ziehst du kostenlos um. Zimmer, Möbel und alles im Garten bleiben, wie sie sind.';
   if (p === 'stil') return 'Ein Stil ändert alles auf einmal. Du zahlst nur, was dir davon noch fehlt, und mischst danach frei weiter.';
-  if (p === 'rt' && ((HF[o.hf] || {}).dach || o.rf) === 'flach') return 'Auf dem Flachdach siehst du davon nur das Gründach. Die Dachfarbe gilt für den Rand.';
+  if (p === 'rt' && hfRf(S.plot) === 'flach') return 'Auf dem Flachdach siehst du davon nur das Gründach. Die Dachfarbe gilt für den Rand.';
   if (p === 'rt') return 'Reet, Gründach, Kupfer und Zuckerguss behalten ihre eigene Farbe. Eine neue Dachfarbe kostet einmalig ' + PAINTP + ' Taler.';
   if (p === 'fe') return (['rund', 'pano', 'papier'].includes(o.fe) ? 'Zu diesen Fenstern gibt es keine Läden. ' : '') + 'Eine neue Farbe kostet einmalig ' + PAINTP + ' Taler, danach wechselst du kostenlos.';
   if (p === 'rf' && hfDach()) return 'Dieses Haus hat sein eigenes Dach. Deckung und Farbe suchst du unter Deckung aus.';
@@ -10346,7 +10348,7 @@ const INR = {}; INROOM.forEach(r => { INR[r.id] = r; });
 const DGST = 0.5, DGGA = [106, 330]; // Steigung der Schräge, Gaube
 let dgM = null;
 function dgForm() {
-  const o = id => { try { return grO ? !!grO.plot.own[id] : owns(id); } catch (e) { return true; } }, g = o('dormer'), t = o('tower'), [rf, voll] = (() => { try { const s = hsOf((grO || S).plot), h = HF[s.hf] || {}; return [h.dach || s.rf, !!h.voll]; } catch (e) { return ['', false]; } })(), [L, T] = inMas(INR.dach), key = [g, t, rf, voll, L, T].join(); if (dgM && dgM.key === key) return dgM;
+  const o = id => { try { return grO ? !!grO.plot.own[id] : owns(id); } catch (e) { return true; } }, g = o('dormer'), t = o('tower'), [rf, voll] = (() => { try { const P = (grO || S).plot; return [hfRf(P), !!(HF[hsOf(P).hf] || {}).voll]; } catch (e) { return ['', false]; } })(), [L, T] = inMas(INR.dach), key = [g, t, rf, voll, L, T].join(); if (dgM && dgM.key === key) return dgM;
   const fl = rf === 'flach' || voll, kn = fl ? INZ : 92 + (g ? 32 : 0) + (t ? 24 : 0) + (rf === 'mansard' ? 34 : 0), hh = fl ? INZ + (g ? 0 : 0) : 222 + (g ? 14 : 0) + (t ? 14 : 0), xc = (hh - kn) / DGST, m = (DGGA[0] + DGGA[1]) / 2, gh = Math.max(kn + 10, 190), gg = Math.max(hh + 4, gh + 46);
   const w0 = {k: 1, p: 218, z: 92, w: 112, h: 112, r: 56, ox: 90, oy: 64, zo: 0.56}, w1 = {k: 0, p: 404, z: 112, w: 78, h: 78, ru: 1, r: 39, ox: 640, oy: 60, zo: 0.5}; // rund wie das Giebelfenster draußen
   const w = fl ? [g ? w0 : {k: 1, p: 218, z: 84, w: 112, h: 104, ox: 90, oy: 70, zo: 0.56}, {k: 0, p: 312, z: 84, w: 124, h: 104, ox: 640, oy: 60, zo: 0.56}] : g ? [w0, w1] : [w1];
@@ -26311,7 +26313,7 @@ function voDach(F, form, c, z, se, wall, U, zu) { // zu: Felder, auf denen das H
 }
 // Dach eines Hauses: Form und Farbe stehen beim Haus, sonst gilt, was vorn gewählt ist
 const voDachR = (l, i) => { const m = voRaum().hs[l]; return S.vo.r.find(r => m[r[0] + ',' + r[1]] === i); };
-const voDachS = (l, i) => { const r = voDachR(l, i), f = {flach: 'flach', sattel: 'sattel'}[(S.plot.st || {}).rf]; return r ? [r[2], r[3]] : [f || 'sattel', S.plot.roof || 'rot']; };
+const voDachS = (l, i) => { const r = voDachR(l, i), f = {flach: 'flach', sattel: 'sattel'}[hfRf(S.plot)]; return r ? [r[2], r[3]] : [f || 'sattel', S.plot.roof || 'rot']; };
 // --- Dinge. Kleines steht auf dem höchsten Möbel darunter
 const voOb = {}, voHalb = (it, r) => (it.cw ? [it.cw / 2, it.cw / 2] : inHalb(it, r));
 function voSvg(it, c, r, q) {
@@ -27059,7 +27061,7 @@ function voAct(act, b) {
 let voKein = false; // der Browser lässt keine fertigen Bilder zu, dann bleibt überall das bisherige Haus
 const voEig = () => !voKein && voOk() && S.vo.a === 2 && Object.keys(S.vo.w).length + Object.keys(S.vo.f).length + S.vo.o.length > 0;
 let voVs = '', voVn = 0; const voFo = {}, voFl0 = {}; // Fotos nach Schlüssel und das zuletzt fertige je Art
-function voVer() { const o = S.vo, s = JSON.stringify([o.b, o.w, o.f, o.o, o.r, S.plot.wall, S.plot.roof, (S.plot.st || {}).rf, owns('chim'), owns('dog')]); if (s !== voVs) { voVs = s; voVn++; } return voVn; }
+function voVer() { const o = S.vo, s = JSON.stringify([o.b, o.w, o.f, o.o, o.r, S.plot.wall, S.plot.roof, hfRf(S.plot), owns('chim'), owns('dog')]); if (s !== voVs) { voVs = s; voVn++; } return voVn; }
 // Maße: j Blick wie IJ, s Maßstab, x0 y0 w h Ausschnitt in Einheiten der Szene, X Y wo der Nullpunkt im Bild liegt
 const VOVY = 400; // so weit unten endet das Grundstück im Bild von vorn, davor liegt Rasen für die Tiere
 function voMasz(art) {

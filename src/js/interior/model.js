@@ -29,7 +29,7 @@ const INR = {}; INROOM.forEach(r => { INR[r.id] = r; });
 const DGST = 0.5, DGGA = [106, 330]; // Steigung der Schräge, Gaube
 let dgM = null;
 function dgForm() {
-  const o = id => { try { return grO ? !!grO.plot.own[id] : owns(id); } catch (e) { return true; } }, g = o('dormer'), t = o('tower'), [rf, voll] = (() => { try { const s = hsOf((grO || S).plot), h = HF[s.hf] || {}; return [h.dach || s.rf, !!h.voll]; } catch (e) { return ['', false]; } })(), [L, T] = inMas(INR.dach), key = [g, t, rf, voll, L, T].join(); if (dgM && dgM.key === key) return dgM;
+  const o = id => { try { return grO ? !!grO.plot.own[id] : owns(id); } catch (e) { return true; } }, g = o('dormer'), t = o('tower'), [rf, voll] = (() => { try { const P = (grO || S).plot; return [hfRf(P), !!(HF[hsOf(P).hf] || {}).voll]; } catch (e) { return ['', false]; } })(), [L, T] = inMas(INR.dach), key = [g, t, rf, voll, L, T].join(); if (dgM && dgM.key === key) return dgM;
   const fl = rf === 'flach' || voll, kn = fl ? INZ : 92 + (g ? 32 : 0) + (t ? 24 : 0) + (rf === 'mansard' ? 34 : 0), hh = fl ? INZ + (g ? 0 : 0) : 222 + (g ? 14 : 0) + (t ? 14 : 0), xc = (hh - kn) / DGST, m = (DGGA[0] + DGGA[1]) / 2, gh = Math.max(kn + 10, 190), gg = Math.max(hh + 4, gh + 46);
   const w0 = {k: 1, p: 218, z: 92, w: 112, h: 112, r: 56, ox: 90, oy: 64, zo: 0.56}, w1 = {k: 0, p: 404, z: 112, w: 78, h: 78, ru: 1, r: 39, ox: 640, oy: 60, zo: 0.5}; // rund wie das Giebelfenster draußen
   const w = fl ? [g ? w0 : {k: 1, p: 218, z: 84, w: 112, h: 104, ox: 90, oy: 70, zo: 0.56}, {k: 0, p: 312, z: 84, w: 124, h: 104, ox: 640, oy: 60, zo: 0.56}] : g ? [w0, w1] : [w1];

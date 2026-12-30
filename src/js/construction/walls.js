@@ -118,7 +118,7 @@ function voDach(F, form, c, z, se, wall, U, zu) { // zu: Felder, auf denen das H
 }
 // Dach eines Hauses: Form und Farbe stehen beim Haus, sonst gilt, was vorn gewählt ist
 const voDachR = (l, i) => { const m = voRaum().hs[l]; return S.vo.r.find(r => m[r[0] + ',' + r[1]] === i); };
-const voDachS = (l, i) => { const r = voDachR(l, i), f = {flach: 'flach', sattel: 'sattel'}[(S.plot.st || {}).rf]; return r ? [r[2], r[3]] : [f || 'sattel', S.plot.roof || 'rot']; };
+const voDachS = (l, i) => { const r = voDachR(l, i), f = {flach: 'flach', sattel: 'sattel'}[hfRf(S.plot)]; return r ? [r[2], r[3]] : [f || 'sattel', S.plot.roof || 'rot']; };
 // --- Dinge. Kleines steht auf dem höchsten Möbel darunter
 const voOb = {}, voHalb = (it, r) => (it.cw ? [it.cw / 2, it.cw / 2] : inHalb(it, r));
 function voSvg(it, c, r, q) {

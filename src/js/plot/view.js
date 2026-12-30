@@ -108,7 +108,7 @@ function hsTipp(p) {
   const o = hsOf(S.plot);
   if (p === 'hf') return 'Jedes Haus kaufst du einmal, danach ziehst du kostenlos um. Zimmer, Möbel und alles im Garten bleiben, wie sie sind.';
   if (p === 'stil') return 'Ein Stil ändert alles auf einmal. Du zahlst nur, was dir davon noch fehlt, und mischst danach frei weiter.';
-  if (p === 'rt' && ((HF[o.hf] || {}).dach || o.rf) === 'flach') return 'Auf dem Flachdach siehst du davon nur das Gründach. Die Dachfarbe gilt für den Rand.';
+  if (p === 'rt' && hfRf(S.plot) === 'flach') return 'Auf dem Flachdach siehst du davon nur das Gründach. Die Dachfarbe gilt für den Rand.';
   if (p === 'rt') return 'Reet, Gründach, Kupfer und Zuckerguss behalten ihre eigene Farbe. Eine neue Dachfarbe kostet einmalig ' + PAINTP + ' Taler.';
   if (p === 'fe') return (['rund', 'pano', 'papier'].includes(o.fe) ? 'Zu diesen Fenstern gibt es keine Läden. ' : '') + 'Eine neue Farbe kostet einmalig ' + PAINTP + ' Taler, danach wechselst du kostenlos.';
   if (p === 'rf' && hfDach()) return 'Dieses Haus hat sein eigenes Dach. Deckung und Farbe suchst du unter Deckung aus.';
