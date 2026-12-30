@@ -16,7 +16,7 @@ const inIt = id => {
 // Ein gespeichertes Stück auf gültige Werte bringen
 function inEin(r, e) {
   const it = inIt(e[0]); if (!it) return null; const N = (v, a, z) => Math.max(a, Math.min(z, inNum(+v || 0))), c = Math.max(0, Math.min(9, Math.floor(+e[3] || 0))), off = e[5] ? 1 : 0, n = it.t === 'w' ? 2 : it.ro || 1, q = ((Math.floor(+e[4] || 0) % n) + n) % n;
-  if (it.t === 'g') return [it.id, N(Math.floor(+e[1] || 0), 0, r.w.length - 1), 0, c, 0, 0];
+  if (it.t === 'g') return [it.id, N(Math.floor(+e[1] || 0), 0, (r.wn || r.w.length) - 1), 0, c, 0, 0];
   if (it.t === 'w') return [it.id, N(e[1], 0, q ? INT : INL), N(e[2], 0, 300), c, q, off];
   return [it.id, N(e[1], 0, INL), N(e[2], 0, INT), c, q, off].concat(it.t === 's' ? [N(e[6], 0, 300)] : []);
 }
@@ -69,7 +69,7 @@ const inSx = o => (o.fx == null ? iX(o.X, o.Y) : o.fx), inSy = o => (o.fx == nul
 const inBox = o => { const b = inPb(o.it, o.r, o.ww, o.wh), x = inSx(o) + b[0], y = inSy(o) + b[1]; return [x, y, x + b[2], y + b[3]]; }; // Rahmen im Bild
 const INON = {sofa: 'auf dem Sofa', sessel: 'auf dem Sessel', bett: 'auf dem Bett', himmel: 'auf dem Himmelbett', couch: 'auf dem Couchtisch', kamin: 'auf dem Kaminsims', regal: 'auf dem Bücherregal', desk: 'auf dem Schreibtisch', esst: 'auf dem Esstisch', spuele: 'neben der Spüle', unter: 'auf dem Unterschrank', kuehl: 'auf dem Kühlschrank', schrank: 'auf dem Kleiderschrank', nachtt: 'auf dem Nachttisch', kommode: 'auf der Kommode', klavier: 'auf dem Klavier', umzug: 'auf den Kartons', brett: 'auf dem Wandregal', hschrank: 'auf dem Hängeschrank'};
 // Zimmer ohne die Stücke in skip: große Stücke L und alle Ablagen F [q Fläche, z Höhe, k Stück], dazu die Fensterbänke
-const inSims = r => r.w.map((w, k) => { const a = w.p - w.w / 2 - 11, b = w.p + w.w / 2 + 11; return {q: w.k ? [0, INSILL, a, b] : [a, b, 0, INSILL], z: w.z - 3, k: 'f' + k, w: 'auf der Fensterbank'}; });
+const inSims = r => r.w.map((w, k) => { if (w.ru) return null; const a = w.p - w.w / 2 - 11, b = w.p + w.w / 2 + 11; return {q: w.k ? [0, INSILL, a, b] : [a, b, 0, INSILL], z: w.z - 3, k: 'f' + k, w: 'auf der Fensterbank'}; }).filter(Boolean);
 function inEnv(r, skip) {
   const E = {r, L: [], F: owns('win') ? inSims(r) : [], z: tuPl(r)};
   inPl(r.id).forEach((e, i) => { const it = inIt(e[0]); if (it && it.t !== 's' && !(skip && skip.includes(i))) E.L.push(inObj(r, e, i, it)); });
@@ -88,6 +88,7 @@ function inPlatz(it, r, X, Y, E, mg) {
   const [hx, hy] = inCw(it, r), x1 = INL - hx, y1 = INT - hy, O = []; if (x1 < hx || y1 < hy) return null;
   E.L.forEach(o => { if (o.it.t !== 'b') return; const [a, b] = inCw(o.it, o.r), u = (it.st && o.it.tb) || (it.tb && o.it.st) ? 20 : 0.6; O.push([o.X - a - hx + u, o.X + a + hx - u, o.Y - b - hy + u, o.Y + b + hy - u]); });
   if (E.z) { const [a, b] = it.id ? inHalb(it, r) : [hx / 0.6, hy / 0.6]; E.z.map(tuQ).forEach(q => O.push([q[0] - a, q[1] + a, q[2] - b, q[3] + b])); } // kleine Stücke prüfen nur ihren Fuß, hier zählt der ganze Umriss
+  dgZu(E.r, it.h).forEach(q => O.push([q[0] - 999, q[1] + hx, q[2] ? q[2] - hy : -999, q[3] < INT ? q[3] + hy : 9999])); // unter der Schräge
   if (mg) {
     if (X < hx + 10) X = hx; if (Y < hy + 10) Y = hy;
     if (it.mod) { const m = E.L.filter(o => o.it.mod && o.r === r).map(o => { const w = (o.it.w + it.w) / 2, s = r & 1 ? [o.X, o.Y + (Y < o.Y ? -w : w)] : [o.X + (X < o.X ? -w : w), o.Y]; return {x: s[0] + (r & 1 ? hx - inCw(o.it, o.r)[0] : 0), y: s[1] + (r & 1 ? 0 : hy - inCw(o.it, o.r)[1]), d: Math.hypot(s[0] - X, s[1] - Y)}; }).filter(q => q.d < 17).sort((p, q) => p.d - q.d)[0]; if (m) { X = m.x; Y = m.y; } }
@@ -98,14 +99,14 @@ function inPlatz(it, r, X, Y, E, mg) {
 }
 // Dasselbe an der Wand k: Fenster, Türen und andere Stücke bleiben frei. p Abstand von der Ecke, z Höhe der Mitte
 function inPlatzW(it, k, p, z, E) {
-  const R = E.r, w = it.w / 2, h = it.h / 2, O = [], add = (a, b, c, d) => O.push([a - w, b + w, c - h, d + h]), hi = x => Math.min(inHt(R, k, x - w), inHt(R, k, x + w)) - h - (R.g ? 16 : 4), lo = h + 14;
+  const R = E.r, w = it.w / 2, h = it.h / 2, O = [], add = (a, b, c, d) => O.push([a - w, b + w, c - h, d + h]), hi = x => Math.min(inHt(R, k, x - w), inHt(R, k, x + w)) - h - (R.prof ? 16 : 4), lo = h + 14;
   if (E.z) E.z.forEach(v => { if (v.k === k) add(v.a, v.b, -1, v.h); });
   if (!it.fr) {
     R.w.forEach(v => { if (v.k === k) add(v.p - v.w / 2 - 9, v.p + v.w / 2 + 9, v.z - 9, v.z + v.h + 9); });
     if (inDk(R).includes(k)) add(INDO.p[k] - INDO.w / 2 - 10, INDO.p[k] + INDO.w / 2 + 10, -1, inDh(R) + 10);
     E.L.forEach(o => { if (o.it.t === 'w' && !o.it.fr && o.r === k) add(o.q[k ? 2 : 0] - 2, o.q[k ? 3 : 1] + 2, o.q[4] - 2, o.q[5] + 2); });
   }
-  const P = [Math.max(w + 3, Math.min((k ? INT : INL) - w - 3, p))].concat(R.g && k ? [INT / 2] : [], O.flatMap(q => [q[0], q[1]]).filter(x => x >= w + 3 && x <= (k ? INT : INL) - w - 3)).sort((a, b) => Math.abs(a - p) - Math.abs(b - p)); let b = null;
+  const P = [Math.max(w + 3, Math.min((k ? INT : INL) - w - 3, p))].concat(R.prof && k ? [218] : [], O.flatMap(q => [q[0], q[1]]).filter(x => x >= w + 3 && x <= (k ? INT : INL) - w - 3)).sort((a, b) => Math.abs(a - p) - Math.abs(b - p)); let b = null;
   for (const x of P) {
     const dx = Math.abs(x - p), H = hi(x); if (b && dx >= b.d) break; if (H < lo) continue;
     for (const y of [Math.max(lo, Math.min(H, z)), H].concat(O.flatMap(q => [q[2], q[3]]).filter(v => v >= lo && v <= H)).sort((a, c) => Math.abs(a - z) - Math.abs(c - z))) { const d = Math.hypot(dx, y - z); if (b && d >= b.d) break; if (O.every(q => x <= q[0] + 0.01 || x >= q[1] - 0.01 || y <= q[2] + 0.01 || y >= q[3] - 0.01)) { b = {x, y, d}; break; } }

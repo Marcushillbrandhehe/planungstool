@@ -43,12 +43,12 @@ const XSHOP = [
   {g: 'ausbau', id: 'dog', n: 'Hund mit Hütte', a: 'den Hund mit Hütte', p: 180, v: 'eingezogen', i: 'kaufen', d: 'Läuft zwischen Hütte und Haus hin und her und bellt Wildschweine an.'},
   {g: 'ausbau', id: 'wurf', n: 'Ballwurfmaschine', a: 'die Ballwurfmaschine', p: 200, v: 'aufgestellt', i: 'aufstellen', get d() { return owns('dog2') ? 'Steht hinter der Hundehütte und wirft Bälle. Deine Hunde rennen hinterher und bringen sie zurück. Tipp sie an, um sie an- oder auszuschalten.' : 'Steht hinter der Hundehütte und wirft Bälle. Dein Hund rennt hinterher und bringt sie zurück. Tipp sie an, um sie an- oder auszuschalten.'; }, req: 'dog'},
   {g: 'ausbau', id: 'dog2', n: 'Golden Retriever', a: 'den Golden Retriever', p: 220, v: 'eingezogen', d: 'Dein zweiter Hund. Die Hütte wird zum Doppelhaus, und alle drei Minuten spielen die beiden.', req: 'dog'},
-  {g: 'ausbau', id: 'dormer', n: 'Dachgaube', a: 'die Dachgaube', p: 250, v: 'eingebaut', d: 'Ein helles Zimmer unter dem Dach.', req: 'roof'},
+  {g: 'ausbau', id: 'dormer', n: 'Dachgaube', a: 'die Dachgaube', p: 250, v: 'eingebaut', d: 'Macht das Dachzimmer höher und heller, mit einem großen Fenster nach vorn.', req: 'roof'},
   {g: 'ausbau', id: 'rainbow', n: 'Regenbogen', a: 'den Regenbogen', p: 300, v: 'freigeschaltet', d: 'Spannt sich über dein Haus. Nachts leuchtet er blass im Mondlicht.'},
   {g: 'ausbau', id: 'treeh', n: 'Baumhaus', a: 'das Baumhaus', p: 400, v: 'gebaut', d: 'Mit Leiter und Wimpeln oben im Apfelbaum.', req: 'tree'},
   {g: 'ausbau', id: 'mill', n: 'Windmühle', a: 'die Windmühle', p: 500, v: 'gebaut', d: 'Ihre Flügel drehen sich hinter dem Zaun.'},
   {g: 'ausbau', id: 'balloon', n: 'Heißluftballon', a: 'den Heißluftballon', p: 650, v: 'gestartet', d: 'Schwebt über deinem Haus und glüht am Abend.'},
-  {g: 'ausbau', id: 'tower', n: 'Turm', a: 'den Turm', p: 800, v: 'gebaut', d: 'Ein breiter Turm mit eigenem Zimmer und Blick bis zu den Bergen.', req: 'roof'},
+  {g: 'ausbau', id: 'tower', n: 'Turm', a: 'den Turm', p: 800, v: 'gebaut', d: 'Ein breiter Turm mit eigenem Zimmer. Eine Tür führt vom Dachzimmer hinüber, und das Dach wird noch höher.', req: 'roof'},
   {g: 'ausbau', id: 'castle', n: 'Schloss', a: 'das Schloss', p: 1100, v: 'gebaut', i: 'bauen', d: 'Steht auf dem Berg über dem Dorf.'},
   {g: 'ausbau', id: 'dragon', n: 'Drache', a: 'den Drachen', p: 1500, v: 'eingezogen', d: 'Ein freundlicher Drache, der über dem Schloss fliegt.', req: 'castle'}
 ];

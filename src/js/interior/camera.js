@@ -17,7 +17,7 @@ function inGrenz(V, own) {
 }
 const inZw = (v, g) => (g[0] > g[1] ? (g[0] + g[1]) / 2 : Math.max(g[0], Math.min(g[1], v))); // was kleiner ist als die Bühne, steht in der Mitte
 // Rahmen des ganzen Stockwerks im Bild: links, oben, rechts, unten
-function inHausR(r) { const [x0, x1, y0, y1] = inHaus(r), h = inRauf(r).reduce((m, n) => Math.max(m, n.g || n.h || INZ), 0), m = 40; return [iX(x0, y1) - m, iY(x0, y0, h) - m, iX(x1, y0) + m, iY(x1, y1, -INWD) + m]; }
+function inHausR(r) { const [x0, x1, y0, y1] = inHaus(r), h = inRauf(r).reduce((m, n) => Math.max(m, inHh(n)), 0), m = 40; return [iX(x0, y1) - m, iY(x0, y0, h) - m, iX(x1, y0) + m, iY(x1, y1, -INWD) + m]; }
 // Vergrößerung, bei der das ganze Stockwerk in die Bühne passt.
 function inKHaus() { const p = document.getElementById('gspan'), R = inHausR(inNow()); if (!p || !p.clientWidth) return 0.5; const u = Math.min(p.clientWidth / INS.w, p.clientHeight / INS.h); return Math.max(0.25, Math.min(0.95, p.clientWidth / (R[2] - R[0]) / u, (p.clientHeight - 64) / (R[3] - R[1]) / u)); } // oben liegt die Zimmerwahl
 const inWeit = () => !!ui.iz && inK() < 0.98;

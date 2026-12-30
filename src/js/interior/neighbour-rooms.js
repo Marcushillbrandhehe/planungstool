@@ -16,8 +16,7 @@ const INTU = {
   schlaf: [[0, 462, 'wohn'], [3, 382, 'kueche']], dach: [[2, 462, 'turm'], [3, 70, 'wohn', 1]], turm: [[0, 462, 'dach']]
 };
 function inTu(r) {
-  let l = INTU[r.id]; if (inRoomOk(INR.turm) && !inRoomOk(INR.dach)) l = r.id === 'turm' ? [[3, 382, 'schlaf', 1]] : r.id === 'schlaf' ? l.concat([[3, 70, 'turm', 1]]) : l; // Turm ohne Gaube: die Treppe führt vom Schlafzimmer hinauf
-  return l.filter(t => !t[2] || inRoomOk(INR[t[2]])).map(t => ({k: t[0], p: t[1], zu: t[2], tr: t[3]}));
+  return INTU[r.id].filter(t => !t[2] || inRoomOk(INR[t[2]])).map(t => ({k: t[0], p: t[1], zu: t[2], tr: t[3]}));
 }
 // Das nächste Zimmer auf dem kürzesten Weg von a nach b, b '' ist draußen
 function inWeg(a, b) {
@@ -47,7 +46,7 @@ function inLueck(v, z, L, a, qu, u) {
 }
 // Der Flur mit der Treppe. Unten beginnen die Stufen, oben ist es die Öffnung im Boden, durch die man hinuntergeht. x y Ecke des Hauses
 function inFlur(r) {
-  const [, , y0, y1] = inHaus(r), x = -INHP[r.id][0] * INPX + INL + INWD, z = x + INFL, h = inRauf(r).reduce((m, n) => Math.max(m, n.h || INZ), 0), yh = y0 + INWD; let s = inFlaech(x, z, yh, y1, '#d9b98c'), d = '';
+  const [, , y0, y1] = inHaus(r), x = -INHP[r.id][0] * INPX + INL + INWD, z = x + INFL, h = inRauf(r).reduce((m, n) => Math.max(m, inHh(n)), 0), yh = y0 + INWD; let s = inFlaech(x, z, yh, y1, '#d9b98c'), d = '';
   for (let a = x + 22; a < z; a += 22) d += 'M' + iP(a, yh, 0) + 'L' + iP(a, y1, 0); s += gL(d, '#b08a5a', 0.9, gO(0.6)) + inFlaech(x, z, yh, yh + 46, '#1d1420', gO(0.1));
   s += gP(iPo([x - INWD, yh, 0], [z + INWD, yh, 0], [z + INWD, yh, h], [x - INWD, yh, h]), '#f4ecdc') + gP(iPo([x - INWD, yh, 0], [z + INWD, yh, 0], [z + INWD, yh, 10], [x - INWD, yh, 10]), '#fffdf8') + gP(iPo([x - INWD, yh, h], [z + INWD, yh, h], [z + INWD, y0, h], [x - INWD, y0, h]), '#fdf9f0');
   if (r.up) s += gP(iPo([z, yh, 0], [z, y1, 0], [z, y1, -INWD], [z, yh, -INWD]), '#bba98b') + gP(iPo([x - INWD, y1, 0], [z, y1, 0], [z, y1, -INWD], [x - INWD, y1, -INWD]), '#d8c9ae');
@@ -68,9 +67,9 @@ function inInnen(r) {
   return s;
 }
 function inNachbarn(r, q) {
-  const N = inNbNah(r).sort((a, b) => INHP[a.id][0] + INHP[a.id][1] - INHP[b.id][0] - INHP[b.id][1]), [x0, x1, y0, y1] = inHaus(r), D = INWD, H = n => n.h || INZ, F = r.up ? '#edf3f6' : INGRAS[q.se][q.win ? 0 : 1];
+  const N = inNbNah(r).sort((a, b) => INHP[a.id][0] + INHP[a.id][1] - INHP[b.id][0] - INHP[b.id][1]), [x0, x1, y0, y1] = inHaus(r), D = INWD, F = r.up ? '#edf3f6' : INGRAS[q.se][q.win ? 0 : 1];
   // Umriss in der Farbe der Umgebung, sonst schienen Bäume und Büsche durch
-  const um = gP(iPo([x0, y0, -D], [x1, y0, -D], [x1, y1, -D], [x0, y1, -D]), F) + N.map(n => { const [X, Y] = inNbAt(r, n), A = inAussen(n), h = H(n); return (A.includes(1) ? gP(iPo([X - D, Y + INT, -D], [X - D, Y + INT, h], ...(n.g ? [[X - D, Y + INT / 2, n.g]] : []), [X - D, Y - D, h], [X, Y, -D]), F) : '') + (A.includes(0) ? gP(iPo([X - D, Y - D, -D], [X - D, Y - D, h], [X + INL, Y - D, h], [X + INL, Y - D, -D]), F) : ''); }).join('');
+  const um = gP(iPo([x0, y0, -D], [x1, y0, -D], [x1, y1, -D], [x0, y1, -D]), F) + N.map(n => { const [X, Y] = inNbAt(r, n), A = inAussen(n), O = k => inProf(n, k); return (A.includes(1) ? gP(iPo([X - D, Y + INT, -D], ...O(1).slice().reverse().map(p => [X - D, Y + (p[0] || -D), p[1]]), [X, Y, -D]), F) : '') + (A.includes(0) ? gP(iPo([X - D, Y - D, -D], ...O(0).map(p => [X + (p[0] || -D), Y - D, p[1]]), [X + INL, Y - D, -D]), F) : ''); }).join('');
   const sch = r.up ? '' : gP(iPo([x0, y1, -D], [x1, y1, -D], [x1, y0, -D], [x1 + 46, y0 + 22, -D], [x1 + 34, y1 + 30, -D], [x0 + 32, y1 + 34, -D]), '#1d1420', gO(0.12));
   const pl = gP(iPo([x0, y1, 0], [x1, y1, 0], [x1, y1, -D], [x0, y1, -D]), '#d8c9ae') + gP(iPo([x1, y1, 0], [x1, y0, 0], [x1, y0, -D], [x1, y1, -D]), '#bba98b');
   const hr = N.map(n => inNbG(r, n, inNbId(inShell(n, q, inAussen(n)), 'nb' + n.id + '-'))).join(''), mo = N.map(n => inNbG(r, n, inNbId(inNbMoebel(n, q), 'nm' + n.id + '-'))).join('');
@@ -78,8 +77,8 @@ function inNachbarn(r, q) {
 }
 // Vor dem Zimmer: die Wände zu den Zimmern davor, unten abgeschnitten, mit Lücken als Tür, dazu ganz blass die Möbel, die von dort ins Bild ragen
 function inVorn(r, q) {
-  const [gx, gy] = INHP[r.id], T = inTu(r), V = inNbNah(r).filter(n => INHP[n.id][0] >= gx && INHP[n.id][1] >= gy), D = INWD, H = r.h || INZ, li = T.some(t => t.k === 2), re = !gx, id = 'hg-ivc-' + r.id; if (!li && !re) return '';
-  const s = '<defs><clipPath id="' + id + '"><path d="' + iPo([-D, INT, 0], [-D, INT, inHt(r, 1, INT)], ...(r.g ? [[-D, INT / 2, r.g]] : []), [-D, -D, H], [INL, -D, H], [INL, -D, 0], [INL, INT, 0]) + '"/></clipPath></defs><g clip-path="url(#' + id + ')"' + gO(INNV) + '>' + (re && !gy && !r.up ? inTreppe(r, INL + D, 0) : '') + V.map(n => inNbG(r, n, inNbId(inNbMoebel(n, q), 'nv' + n.id + '-'))).join('') + '</g>';
+  const [gx, gy] = INHP[r.id], T = inTu(r), V = inNbNah(r).filter(n => INHP[n.id][0] >= gx && INHP[n.id][1] >= gy), D = INWD, li = T.some(t => t.k === 2), re = !gx, id = 'hg-ivc-' + r.id; if (!li && !re) return '';
+  const s = '<defs><clipPath id="' + id + '"><path d="' + iPo([-D, INT, 0], ...inProf(r, 1).slice().reverse().map(p => [-D, p[0] || -D, p[1]]), ...inProf(r, 0).slice(1).map(p => [p[0], -D, p[1]]), [INL, -D, 0], [INL, INT, 0]) + '"/></clipPath></defs><g clip-path="url(#' + id + ')"' + gO(INNV) + '>' + (re && !gy && !r.up ? inTreppe(r, INL + D, 0) : '') + V.map(n => inNbG(r, n, inNbId(inNbMoebel(n, q), 'nv' + n.id + '-'))).join('') + '</g>';
   const p = k => T.filter(t => t.k === k).map(t => t.p), u = -D;
   return s + (li ? inLueck(gx ? 0 : -D, INL, p(2), INT, false, u) : '') + (re ? inLueck(gy ? 0 : -D, INT + (li ? D : 0), p(3), INL, true, u) : '');
 }

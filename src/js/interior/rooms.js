@@ -1,16 +1,15 @@
 // --- Zimmer ohne Möbel: Bodenplatte, zwei Wände mit Fenstern und Türen, Boden
 function inWand(r, k, W) {
-  const len = k ? INT : INL, c = W[2], pn = W[3] === 'panel', dark = ['wald', 'stern'].includes(W[0]), h = r.h || INZ, x0 = k ? -len : 0, top = k && r.g ? 'V' + -h + 'L' + -len / 2 + ' ' + -r.g + 'L0 ' + -h : 'V' + -h + 'H' + (x0 + len), full = 'M' + x0 + ' 0' + top + 'V0Z';
+  const len = k ? INT : INL, c = W[2], pn = W[3] === 'panel', dark = ['wald', 'stern'].includes(W[0]), h = r.h || INZ, x0 = k ? -len : 0, pr = inProf(r, k), W2 = d => pr.map(p => gn(k ? -p[0] : p[0]) + ' ' + gn(d - p[1])), full = 'M' + (k ? 0 : 0) + ' 0L' + W2(0).join('L') + 'L' + (k ? -len : len) + ' 0Z';
   let s = gP(full, 'url(#hg-iwp)');
   if (pn) { // Täfelung bis 74 cm
     s += gR(x0, -74, len, 74, '#f7f3ea') + gR(x0, -78, len, 5, '#fffdf8') + gR(x0, -73, len, 5, 'url(#hg-iu)', gO(0.7)); const n = Math.round(len / 46), w = len / n; for (let i = 0; i < n; i++) { const x = x0 + i * w + 4; s += gR(x, -62, w - 8, 44, '#fbf8f1', ' stroke="#cfc5b1" stroke-width="1" rx="1"') + gL('M' + gn(x + 1.4) + ' -19V-60.6h' + gn(w - 11), '#b9ad97', 0.9, gO(0.7)); }
   }
   // Schatten in der Ecke, oben etwas Licht, links liegt die Wand im Schatten
   s += gR(k ? -46 : 0, -h, 46, h, k ? 'url(#hg-il)' : 'url(#hg-ir)', gO(k ? 0.85 : 0.7)) + gP(full, k ? '#1d1420' : '#fff', gO(k ? (dark ? 0.16 : 0.1) : 0.05));
-  if (r.g) { // Balken unter dem Dach
+  if (r.prof) { // Balken unter der Schräge
     const w = '#a97c4f', l = '#c99d6c';
-    s += k ? gP('M' + x0 + ' ' + -h + 'L' + -len / 2 + ' ' + -r.g + 'L0 ' + -h + 'v15L' + -len / 2 + ' ' + (-r.g + 15) + 'L' + x0 + ' ' + (15 - h) + 'Z', w) + gL('M' + x0 + ' ' + (15 - h) + 'L' + -len / 2 + ' ' + (15 - r.g) + 'L0 ' + (15 - h), shade(w, 0.74), 1.4) + gL('M' + x0 + ' ' + (4 - h) + 'L' + -len / 2 + ' ' + (4 - r.g) + 'L0 ' + (4 - h), l, 1.6, gO(0.8)) + gR(-len / 2 - 6, -r.g + 14, 12, 18, w) + gR(-len / 2 - 6, -r.g + 14, 3, 18, l, gO(0.7))
-      : gR(0, -h, len, 12, w) + gR(0, -h + 2, len, 2, l, gO(0.8)) + gR(0, -h + 12, len, 6, 'url(#hg-iu)');
+    s += gP('M' + W2(0).join('L') + 'L' + W2(13).reverse().join('L') + 'Z', w) + gL('M' + W2(13).join('L'), shade(w, 0.74), 1.4) + gL('M' + W2(4).join('L'), l, 1.6, gO(0.8));
   }
   // Fußleiste
   return s + gR(x0, -11, len, 11, k ? '#ece5d8' : '#faf6ee') + gR(x0, -11, len, 1.6, '#fff') + gR(x0, -17, len, 6, 'url(#hg-id)', gO(0.35)) + gR(x0, -1.6, len, 1.6, '#8d7a64', gO(0.6));
@@ -34,9 +33,11 @@ function inShell(r, q, nb) { // nb: als blasses Zimmer nebenan, ohne Umgebung un
   s += iMx(INTF, inFloor(F, 'hg-ifp') + gR(0, 0, L, 60, 'url(#hg-iu)', gO(0.62)) + gR(0, 0, 70, T, 'url(#hg-ir)', gO(0.9)) + gP('M0 ' + T + 'H' + L + 'V0', 'none', ' stroke="#fff" stroke-width="2.4"' + gO(0.35)));
   // Wände, darüber ihre Dicke
   s += Wd.map(k => iMx(INTW[k], inWand(r, k, W) + inTor(r, k))).join('');
-  const en = '#efe8da'; s += (lw ? gP(iPo([-D, T, inHt(r, 1, T)], [0, T, inHt(r, 1, T)], [0, T, 0], [-D, T, 0]), en) : '') + (!re ? '' : gP(iPo([L, 0, h], [L, -D, h], [L, -D, 0], [L, 0, 0]), shade(en, 0.86)));
-  s += !lw ? '' : r.g ? gP(iPo([0, 0, h], [-D, -D, h], [-D, T / 2, r.g], [0, T / 2, r.g]), e0) + gP(iPo([0, T, h], [-D, T, h], [-D, T / 2, r.g], [0, T / 2, r.g]), cap) : gP(iPo([0, 0, h], [-D, -D, h], [-D, T, h], [0, T, h]), cap);
-  s += (!re ? '' : gP(iPo([0, 0, h], [-D, -D, h], [L, -D, h], [L, 0, h]), cap)) + gL((lw ? 'M' + iP(0, T, inHt(r, 1, T)) + (r.g ? 'L' + iP(0, T / 2, r.g) : '') + 'L' : 'M') + iP(0, 0, h) + (!re ? '' : 'L' + iP(L, 0, h)), e1, 1);
+  const en = '#efe8da', P1 = inProf(r, 1), P0 = inProf(r, 0), e = p => p || -D; // e: die Außenkante läuft um die Ecke
+  s += (lw ? gP(iPo([-D, T, inHt(r, 1, T)], [0, T, inHt(r, 1, T)], [0, T, 0], [-D, T, 0]), en) : '') + (!re ? '' : gP(iPo([L, 0, inHt(r, 0, L)], [L, -D, inHt(r, 0, L)], [L, -D, 0], [L, 0, 0]), shade(en, 0.86)));
+  const kap = (P, f) => P.slice(1).map((q, i) => { const p = P[i]; return q[0] === p[0] && q[1] < p[1] ? '' : gP(iPo(...f(p, q)), q[1] > p[1] ? e0 : cap); }).join('');
+  s += (!lw ? '' : kap(P1, (p, q) => [[0, p[0], p[1]], [-D, e(p[0]), p[1]], [-D, q[0], q[1]], [0, q[0], q[1]]])) + (!re ? '' : kap(P0, (p, q) => [[p[0], 0, p[1]], [e(p[0]), -D, p[1]], [q[0], -D, q[1]], [q[0], 0, q[1]]]));
+  s += gL('M' + (lw ? P1.slice().reverse().map(p => iP(0, p[0], p[1])) : []).concat(re ? P0.map(p => iP(p[0], 0, p[1])) : []).join('L'), e1, 1) + (r.id === 'dach' && lw ? dgSparren(r, re, nb) : '');
   if (r.zi && lw) { // Zinnen auf dem Turm
     const z = 17, b = (X0, X1, Y0, Y1) => gP(iPo([X0, Y1, h], [X1, Y1, h], [X1, Y1, h + z], [X0, Y1, h + z]), e0) + gP(iPo([X1, Y1, h], [X1, Y0, h], [X1, Y0, h + z], [X1, Y1, h + z]), e1) + gP(iPo([X0, Y0, h + z], [X1, Y0, h + z], [X1, Y1, h + z], [X0, Y1, h + z]), cap); let m = b(-D, 26, -D, 0) + b(-D, 0, 0, 26);
     if (re) for (let i = 1; i < 9; i++) { const p = 26 + i * 57 - 26; if (p + 30 <= L) m += b(p, p + 30, -D, 0); }
@@ -47,8 +48,14 @@ function inShell(r, q, nb) { // nb: als blasses Zimmer nebenan, ohne Umgebung un
   if (owns('win') && (q.k === 'day' || q.k === 'eve')) s += iMx(INTF, gP(inSun(r, q.k === 'eve' ? 0.6 : 0.24), q.k === 'eve' ? '#ffcf8a' : '#fff6d6', gO(q.win ? 0.2 : 0.32)));
   return s;
 }
+// Die Schräge des Dachs ist abgenommen wie die vorderen Wände, zu sehen bleiben die Enden der Sparren auf der niedrigen Wand vorn
+function dgSparren(r, re, nb) {
+  const F = dgForm(); if (F.fl) return ''; const n = nb ? 34 : 46, w = '#b98a5a', h = z => F.kn + z * DGST; let s = '';
+  for (let y = 12; y < INT; y += 52) { if (F.ga && y > F.ga[0] - 16 && y < F.ga[1] + 4) continue; const a = y, b = y + 12; s += gP(iPo([-INWD, b, F.kn - 6], [n, b, h(n)], [n, b, h(n) + 11], [-INWD, b, F.kn + 5]), shade(w, 0.86)) + gP(iPo([n, a, h(n)], [n, b, h(n)], [n, b, h(n) + 11], [n, a, h(n) + 11]), shade(w, 0.7)) + gP(iPo([-INWD, a, F.kn + 5], [n, a, h(n) + 11], [n, b, h(n) + 11], [-INWD, b, F.kn + 5]), w); }
+  return s;
+}
 // Umriss des Zimmers im Bild, dort bleibt abends das Licht
-const inRand = r => { const h = r.h || INZ; return iPo([0, INT, 0], [0, INT, inHt(r, 1, INT)], [0, INT / 2, r.g || h], [0, 0, h], [INL, 0, h], [INL, 0, 0], [INL, INT, 0]); };
+const inRand = r => iPo([0, INT, 0], ...inProf(r, 1).slice().reverse().map(p => [0, p[0], p[1]]), ...inProf(r, 0).slice(1).map(p => [p[0], 0, p[1]]), [INL, 0, 0], [INL, INT, 0]);
 // --- Möbel und Deko. t: b Boden, r Teppich, s klein (auch auf Tischen, Brettern und Fensterbänken), w Wand, c Decke, g am Fenster
 // w d h Maße in cm (Wand: Breite und Höhe, dp wie weit es vorsteht), ro mögliche Drehungen, wa steht am liebsten an der Wand,
 // top Ablagen [x0, x1, y0, y1, Höhe], li Lichter [x, y, z, Weite, Art], at bevorzugter Platz [X, Y, Drehung], bei Wandstücken [Abstand von der Ecke, Höhe, Wand],

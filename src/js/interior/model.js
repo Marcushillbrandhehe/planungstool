@@ -11,21 +11,42 @@ const INTF = [IA, IB, -IA, IB, INO[0], INO[1]], INTW = [[IA, IB, 0, IC, INO[0], 
 const iMx = (m, s, ex) => '<g transform="matrix(' + m.map(v => Math.round(v * 1000) / 1000).join(' ') + ')"' + (ex || '') + '>' + s + '</g>';
 const inVB = () => 'viewBox="' + [400 - INS.w / 2, 460 - INS.h, INS.w, INS.h].join(' ') + '" preserveAspectRatio="xMidYMax meet" focusable="false"';
 // Zimmer. w Fenster: k Wand (0 rechts, 1 links), p Abstand der Mitte von der Ecke, z Höhe der Fensterbank, w h Maße, r Rundung oben,
-// ox oy zo Ausschnitt der Landschaft, inn ein Fenster ins Zimmer nebenan. h Wandhöhe, g Giebel an der linken Wand, up liegt über dem Garten, need Teil des Hauses, das es dafür braucht
+// ox oy zo Ausschnitt der Landschaft, inn ein Fenster ins Zimmer nebenan. h Wandhöhe in der Ecke, hh höchste Stelle, prof schräge Oberkanten der Wände, up liegt über dem Garten, need Teil des Hauses, das es dafür braucht
 const INROOM = [
   {id: 'wohn', n: 'Wohnzimmer', a: 'im Wohnzimmer', z: 'ins Wohnzimmer', wall: 'creme', floor: 'eiche', w: [{k: 1, p: 84, z: 80, w: 112, h: 108, ox: 40, oy: 96, zo: 0.56}, {k: 0, p: 312, z: 80, w: 124, h: 108, ox: 610, oy: 96, zo: 0.56}]},
   {id: 'lern', n: 'Lernzimmer', a: 'im Lernzimmer', z: 'ins Lernzimmer', wall: 'salbei', floor: 'fisch', w: [{k: 0, p: 220, z: 84, w: 164, h: 108, ox: 330, oy: 90, zo: 0.56}]},
   {id: 'kueche', n: 'Küche', a: 'in der Küche', z: 'in die Küche', wall: 'senf', floor: 'schach', w: [{k: 0, p: 232, z: 106, w: 136, h: 86, inn: 'lern'}]},
   {id: 'schlaf', n: 'Schlafzimmer', a: 'im Schlafzimmer', z: 'ins Schlafzimmer', wall: 'himmel', floor: 'hell', w: [{k: 1, p: 196, z: 78, w: 112, h: 116, r: 56, ox: 610, oy: 30, zo: 0.52}]},
-  {id: 'dach', n: 'Dachzimmer', a: 'im Dachzimmer', z: 'ins Dachzimmer', wall: 'rose', floor: 'hell', need: 'dormer', h: 172, g: 256, up: 1, w: [{k: 1, p: 218, z: 92, w: 112, h: 112, r: 56, ox: 90, oy: 64, zo: 0.56}]},
+  {id: 'dach', n: 'Dachzimmer', a: 'im Dachzimmer', z: 'ins Dachzimmer', wall: 'rose', floor: 'hell', need: 'roof', up: 1, wn: 2, get h() { return dgForm().kn; }, get hh() { return dgForm().hh; }, get prof() { return dgForm().prof; }, get w() { return dgForm().w; }},
   {id: 'turm', n: 'Turmzimmer', a: 'im Turmzimmer', z: 'ins Turmzimmer', wall: 'stein', floor: 'nuss', need: 'tower', h: 206, up: 1, zi: 1, w: [{k: 1, p: 196, z: 64, w: 82, h: 126, r: 41, ox: 330, oy: 44, zo: 0.66}, {k: 0, p: 128, z: 64, w: 82, h: 126, r: 41, ox: 560, oy: 38, zo: 0.66}, {k: 0, p: 306, z: 64, w: 82, h: 126, r: 41, ox: 780, oy: 44, zo: 0.66}]}
 ];
 const INR = {}; INROOM.forEach(r => { INR[r.id] = r; });
-// Höhe der Wand k im Abstand p von der Ecke
-const inHt = (r, k, p) => (r.g && k ? r.h + (r.g - r.h) * (1 - Math.abs(Math.max(0, Math.min(INT, p)) - INT / 2) / (INT / 2)) : r.h || INZ);
-const inWr = w => ({x: (w.k ? -w.p : w.p) - w.w / 2, y: -w.z - w.h, w: w.w, h: w.h, r: w.r}); // Fenster auf seiner Wandfläche
+// --- Dachgeschoss: Es gibt es, sobald das Dach steht. Anfangs ist es niedrig: vorn eine kurze Wand unter der Schräge, Licht kommt durch das runde Giebelfenster.
+// Die Dachgaube hebt das Dach und gibt vorn Stehhöhe und ein großes Fenster, der Turm hebt es noch einmal und öffnet die Tür zum Turmzimmer. Unter einem
+// Flachdach ist es ein ganzer zweiter Stock. kn Höhe der Wand vorn, xc ab hier ist die Decke gerade, hh Höhe dort, ga Gaube von bis entlang der vorderen Wand
+const DGST = 0.5, DGGA = [106, 330]; // Steigung der Schräge, Gaube
+let dgM = null;
+function dgForm() {
+  const o = id => { try { return owns(id); } catch (e) { return true; } }, g = o('dormer'), t = o('tower'), rf = (() => { try { return hsOf(S.plot).rf; } catch (e) { return ''; } })(), key = [g, t, rf, INL, INT].join(); if (dgM && dgM.key === key) return dgM;
+  const fl = rf === 'flach', kn = fl ? INZ : 92 + (g ? 32 : 0) + (t ? 24 : 0) + (rf === 'mansard' ? 34 : 0), hh = fl ? INZ + (g ? 0 : 0) : 222 + (g ? 14 : 0) + (t ? 14 : 0), xc = (hh - kn) / DGST, m = (DGGA[0] + DGGA[1]) / 2, gh = Math.max(kn + 10, 190), gg = Math.max(hh + 4, gh + 46);
+  const w0 = {k: 1, p: 218, z: 92, w: 112, h: 112, r: 56, ox: 90, oy: 64, zo: 0.56}, w1 = {k: 0, p: Math.min(INL - 90, 404), z: 112, w: 78, h: 78, ru: 1, r: 39, ox: 640, oy: 60, zo: 0.5}; // rund wie das Giebelfenster draußen
+  const w = fl ? [g ? w0 : {k: 1, p: 218, z: 84, w: 112, h: 104, ox: 90, oy: 70, zo: 0.56}, {k: 0, p: 312, z: 84, w: 124, h: 104, ox: 640, oy: 60, zo: 0.56}] : g ? [w0, w1] : [w1];
+  return dgM = {key, g, t, fl, kn, hh, xc, ga: g ? DGGA : null, w, prof: [fl ? [[0, kn], [INL, kn]] : [[0, kn], [xc, hh], [INL, hh]], g ? [[0, kn], [DGGA[0], kn], [DGGA[0], gh], [m, gg], [DGGA[1], gh], [DGGA[1], kn], [INT, kn]] : [[0, kn], [INT, kn]]]};
+}
+// Oberkante der Wand k von der Ecke aus: Punkte [Abstand, Höhe]
+const inProf = (r, k) => (r.prof ? r.prof[k] : [[0, r.h || INZ], [k ? INT : INL, r.h || INZ]]), inHh = r => r.hh || r.h || INZ;
+// Höhe der Wand k im Abstand p von der Ecke. Wo die Wand springt, zählt die niedrigere Seite
+function inHt(r, k, p) {
+  const P = inProf(r, k), x = Math.max(0, Math.min(P[P.length - 1][0], p)); let h = 1 / 0;
+  for (let i = 1; i < P.length; i++) { const [a, u] = P[i - 1], [b, v] = P[i]; if (x >= a && x <= b) h = Math.min(h, a === b ? Math.min(u, v) : u + (v - u) * (x - a) / (b - a)); } return h;
+}
+// Wo im Dachgeschoss ein Stück der Höhe h nicht unter die Schräge passt: Rechtecke [X von, bis, Y von, bis]
+function dgZu(r, h) {
+  if (r.id !== 'dach' || !h) return []; const F = dgForm(), x = Math.min(INL, (h - 6 - F.kn) / DGST); if (F.fl || x <= 0) return []; return F.ga && h < 196 ? [[0, x, 0, F.ga[0]], [0, x, F.ga[1], INT]] : [[0, x, 0, INT]];
+}
+const inWr = w => ({x: (w.k ? -w.p : w.p) - w.w / 2, y: -w.z - w.h, w: w.w, h: w.h, r: w.r, ru: w.ru}); // Fenster auf seiner Wandfläche
 // Türen: w Breite, p Abstand von der Ecke in der rechten (0) und linken Wand (1). Wohin sie führen, steht bei INTU
-const INDO = {w: 82, p: [INL - 58, INT - 58]}, inDh = r => (r.g ? 158 : 184);
+const INDO = {w: 82, p: [INL - 58, INT - 58]}, inDh = r => (r.id === 'dach' ? 158 : 184);
 // Tapeten und Böden: Kennung, Name, Grundfarbe, Muster. Eine kostet einmal INP Taler (die Sterne Nachttaler), danach wechselt man kostenlos
 const INWALL = [
   ['creme', 'Cremeweiß', '#f4ecdc', ''], ['salbei', 'Salbei mit Täfelung', '#b7cbb2', 'panel'], ['himmel', 'Himmelblau mit Wolken', '#bfd9ea', 'wolke'], ['rose', 'Altrosa mit Punkten', '#e9c9c4', 'punkt'], ['senf', 'Sonnengelb', '#f3d995', 'panel'],
@@ -80,10 +101,10 @@ function inFloor(f, id) {
   return pat(100, gR(0, 0, 100, 100, c) + gL(a, '#fff', 1.5, gO(0.36)) + gL(b, shade(c, 0.72), 1.5, gO(0.4)));
 }
 // --- Fenster: Laibung, Landschaft aus inView, Sprossen, Fensterbank. Ohne gekaufte Fenster sind es Bretter
-const inArch = (w, i) => { const x = w.x + i, y = w.y + i, W = w.w - 2 * i, H = w.h - 2 * i, r = w.r ? Math.max(0, w.r - i) : 0; return r ? 'M' + gn(x) + ' ' + gn(y + H) + 'V' + gn(y + r) + 'a' + gn(W / 2) + ' ' + r + ' 0 0 1 ' + gn(W) + ' 0V' + gn(y + H) + 'Z' : 'M' + gn(x) + ' ' + gn(y) + 'h' + gn(W) + 'v' + gn(H) + 'h' + gn(-W) + 'Z'; };
+const inArch = (w, i) => { if (w.ru) { const R = w.w / 2 - i; return 'M' + gn(w.x + i) + ' ' + gn(w.y + w.h / 2) + 'a' + R + ' ' + R + ' 0 1 1 ' + 2 * R + ' 0a' + R + ' ' + R + ' 0 1 1 ' + -2 * R + ' 0Z'; } const x = w.x + i, y = w.y + i, W = w.w - 2 * i, H = w.h - 2 * i, r = w.r ? Math.max(0, w.r - i) : 0; return r ? 'M' + gn(x) + ' ' + gn(y + H) + 'V' + gn(y + r) + 'a' + gn(W / 2) + ' ' + r + ' 0 0 1 ' + gn(W) + ' 0V' + gn(y + H) + 'Z' : 'M' + gn(x) + ' ' + gn(y) + 'h' + gn(W) + 'v' + gn(H) + 'h' + gn(-W) + 'Z'; };
 // Sprossen eines Fensters: Linie und Breite
 function inBars(w) {
-  const b = w.y + w.h, v = f => 'M' + gn(w.x + w.w * f) + ' ' + gn(w.y + 5) + 'V' + gn(b - 5), cy = w.r ? w.y + w.r + (w.h - w.r) * 0.24 : w.y + w.h * 0.36;
+  const b = w.y + w.h, v = f => 'M' + gn(w.x + w.w * f) + ' ' + gn(w.y + 5) + 'V' + gn(b - 5), cy = w.ru ? w.y + w.h / 2 : w.r ? w.y + w.r + (w.h - w.r) * 0.24 : w.y + w.h * 0.36;
   return [[v(0.5), w.w > 130 ? 5 : 4], ['M' + gn(w.x + 5) + ' ' + gn(cy) + 'H' + gn(w.x + w.w - 5), 3.4]].concat(w.w > 130 ? [[v(0.25) + v(0.75), 2.6]] : []);
 }
 // Etwas, das t cm vor der Wand k liegt (hinter ihr mit Minus), ist auf der Wandfläche so weit verschoben
@@ -109,7 +130,7 @@ function inWin(w, i, q) {
   // Rahmen und Sprossen, hinten in der Laibung
   s += gP(inArch(g, 3), 'none', ' stroke="' + wh + '" stroke-width="6"') + gP(inArch(g, 6.4), 'none', ' stroke="#bdb39f" stroke-width=".9"' + gO(0.8)) + inBars(g).map(k => gL(k[0], wh, k[1]) + gL(k[0], '#bdb39f', 0.7, gO(0.4))).join('') + gC(g.x + g.w / 2 + sg * 5, g.y + g.h * 0.6, 1.8, '#c9a24a');
   s += '</g>' + gP(inArch(f, 3), 'none', ' stroke="#b9ae99" stroke-width="1"' + gO(0.7));
-  return s + sill();
+  return s + (w.ru ? '' : sill());
 }
 // Blick durch ein Fenster ins Zimmer nebenan: dessen Wand gegenüber mit seinem Fenster
 function inBlick(n, g, q) {

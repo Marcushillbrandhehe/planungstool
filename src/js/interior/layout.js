@@ -86,7 +86,7 @@ function inLight(r, L, q) {
 function inGlow(r, L, q) {
   const z = {eve: 0.3, dusk: 0.44, night: 0.52}[q.k]; let s = inLights(r, L, q).map(l => '<g class="in-li' + (l.a === 1 ? ' in-fl' : '') + '" data-l="' + inLid(l) + '">' + gC(l.x, l.y, l.r * 0.32, 'url(#hg-i' + (l.a === 2 ? 'mo' : l.a === 1 ? 'fi' : 'gl') + ')', gO(z)) + '</g>').join('');
   if (q.k !== 'eve' && L.some(o => o.it.id === 'stern' && inOn(o, q))) {
-    const g = gRnd(77), h = (r.h || INZ) - 34, st = (n, x, y) => [...Array(n)].map((_, i) => { const k = 2.4 + g() * 3.6; return gP(vStar(x(), y(), k, k * 0.4, i % 3 ? 4 : 5), i % 4 ? '#dfe5ff' : '#ffe9a8', gO((0.5 + g() * 0.5).toFixed(2)) + (i % 3 ? '' : ' class="in-tw" style="animation-delay:-' + (g() * 3.6).toFixed(1) + 's"')); }).join('');
+    const g = gRnd(77), h = Math.max(60, (r.h || INZ) - 34), st = (n, x, y) => [...Array(n)].map((_, i) => { const k = 2.4 + g() * 3.6; return gP(vStar(x(), y(), k, k * 0.4, i % 3 ? 4 : 5), i % 4 ? '#dfe5ff' : '#ffe9a8', gO((0.5 + g() * 0.5).toFixed(2)) + (i % 3 ? '' : ' class="in-tw" style="animation-delay:-' + (g() * 3.6).toFixed(1) + 's"')); }).join('');
     s += iMx(INTW[0], st(20, () => 8 + g() * (INL - 16), () => -20 - g() * h)) + iMx(INTW[1], st(17, () => -8 - g() * (INT - 16), () => -20 - g() * h)) + iMx(INTF, st(26, () => 8 + g() * (INL - 16), () => 8 + g() * (INT - 16)));
   }
   return s;

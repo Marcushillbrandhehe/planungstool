@@ -5861,12 +5861,12 @@ const XSHOP = [
   {g: 'ausbau', id: 'dog', n: 'Hund mit Hütte', a: 'den Hund mit Hütte', p: 180, v: 'eingezogen', i: 'kaufen', d: 'Läuft zwischen Hütte und Haus hin und her und bellt Wildschweine an.'},
   {g: 'ausbau', id: 'wurf', n: 'Ballwurfmaschine', a: 'die Ballwurfmaschine', p: 200, v: 'aufgestellt', i: 'aufstellen', get d() { return owns('dog2') ? 'Steht hinter der Hundehütte und wirft Bälle. Deine Hunde rennen hinterher und bringen sie zurück. Tipp sie an, um sie an- oder auszuschalten.' : 'Steht hinter der Hundehütte und wirft Bälle. Dein Hund rennt hinterher und bringt sie zurück. Tipp sie an, um sie an- oder auszuschalten.'; }, req: 'dog'},
   {g: 'ausbau', id: 'dog2', n: 'Golden Retriever', a: 'den Golden Retriever', p: 220, v: 'eingezogen', d: 'Dein zweiter Hund. Die Hütte wird zum Doppelhaus, und alle drei Minuten spielen die beiden.', req: 'dog'},
-  {g: 'ausbau', id: 'dormer', n: 'Dachgaube', a: 'die Dachgaube', p: 250, v: 'eingebaut', d: 'Ein helles Zimmer unter dem Dach.', req: 'roof'},
+  {g: 'ausbau', id: 'dormer', n: 'Dachgaube', a: 'die Dachgaube', p: 250, v: 'eingebaut', d: 'Macht das Dachzimmer höher und heller, mit einem großen Fenster nach vorn.', req: 'roof'},
   {g: 'ausbau', id: 'rainbow', n: 'Regenbogen', a: 'den Regenbogen', p: 300, v: 'freigeschaltet', d: 'Spannt sich über dein Haus. Nachts leuchtet er blass im Mondlicht.'},
   {g: 'ausbau', id: 'treeh', n: 'Baumhaus', a: 'das Baumhaus', p: 400, v: 'gebaut', d: 'Mit Leiter und Wimpeln oben im Apfelbaum.', req: 'tree'},
   {g: 'ausbau', id: 'mill', n: 'Windmühle', a: 'die Windmühle', p: 500, v: 'gebaut', d: 'Ihre Flügel drehen sich hinter dem Zaun.'},
   {g: 'ausbau', id: 'balloon', n: 'Heißluftballon', a: 'den Heißluftballon', p: 650, v: 'gestartet', d: 'Schwebt über deinem Haus und glüht am Abend.'},
-  {g: 'ausbau', id: 'tower', n: 'Turm', a: 'den Turm', p: 800, v: 'gebaut', d: 'Ein breiter Turm mit eigenem Zimmer und Blick bis zu den Bergen.', req: 'roof'},
+  {g: 'ausbau', id: 'tower', n: 'Turm', a: 'den Turm', p: 800, v: 'gebaut', d: 'Ein breiter Turm mit eigenem Zimmer. Eine Tür führt vom Dachzimmer hinüber, und das Dach wird noch höher.', req: 'roof'},
   {g: 'ausbau', id: 'castle', n: 'Schloss', a: 'das Schloss', p: 1100, v: 'gebaut', i: 'bauen', d: 'Steht auf dem Berg über dem Dorf.'},
   {g: 'ausbau', id: 'dragon', n: 'Drache', a: 'den Drachen', p: 1500, v: 'eingezogen', d: 'Ein freundlicher Drache, der über dem Schloss fliegt.', req: 'castle'}
 ];
@@ -9359,21 +9359,42 @@ const INTF = [IA, IB, -IA, IB, INO[0], INO[1]], INTW = [[IA, IB, 0, IC, INO[0], 
 const iMx = (m, s, ex) => '<g transform="matrix(' + m.map(v => Math.round(v * 1000) / 1000).join(' ') + ')"' + (ex || '') + '>' + s + '</g>';
 const inVB = () => 'viewBox="' + [400 - INS.w / 2, 460 - INS.h, INS.w, INS.h].join(' ') + '" preserveAspectRatio="xMidYMax meet" focusable="false"';
 // Zimmer. w Fenster: k Wand (0 rechts, 1 links), p Abstand der Mitte von der Ecke, z Höhe der Fensterbank, w h Maße, r Rundung oben,
-// ox oy zo Ausschnitt der Landschaft, inn ein Fenster ins Zimmer nebenan. h Wandhöhe, g Giebel an der linken Wand, up liegt über dem Garten, need Teil des Hauses, das es dafür braucht
+// ox oy zo Ausschnitt der Landschaft, inn ein Fenster ins Zimmer nebenan. h Wandhöhe in der Ecke, hh höchste Stelle, prof schräge Oberkanten der Wände, up liegt über dem Garten, need Teil des Hauses, das es dafür braucht
 const INROOM = [
   {id: 'wohn', n: 'Wohnzimmer', a: 'im Wohnzimmer', z: 'ins Wohnzimmer', wall: 'creme', floor: 'eiche', w: [{k: 1, p: 84, z: 80, w: 112, h: 108, ox: 40, oy: 96, zo: 0.56}, {k: 0, p: 312, z: 80, w: 124, h: 108, ox: 610, oy: 96, zo: 0.56}]},
   {id: 'lern', n: 'Lernzimmer', a: 'im Lernzimmer', z: 'ins Lernzimmer', wall: 'salbei', floor: 'fisch', w: [{k: 0, p: 220, z: 84, w: 164, h: 108, ox: 330, oy: 90, zo: 0.56}]},
   {id: 'kueche', n: 'Küche', a: 'in der Küche', z: 'in die Küche', wall: 'senf', floor: 'schach', w: [{k: 0, p: 232, z: 106, w: 136, h: 86, inn: 'lern'}]},
   {id: 'schlaf', n: 'Schlafzimmer', a: 'im Schlafzimmer', z: 'ins Schlafzimmer', wall: 'himmel', floor: 'hell', w: [{k: 1, p: 196, z: 78, w: 112, h: 116, r: 56, ox: 610, oy: 30, zo: 0.52}]},
-  {id: 'dach', n: 'Dachzimmer', a: 'im Dachzimmer', z: 'ins Dachzimmer', wall: 'rose', floor: 'hell', need: 'dormer', h: 172, g: 256, up: 1, w: [{k: 1, p: 218, z: 92, w: 112, h: 112, r: 56, ox: 90, oy: 64, zo: 0.56}]},
+  {id: 'dach', n: 'Dachzimmer', a: 'im Dachzimmer', z: 'ins Dachzimmer', wall: 'rose', floor: 'hell', need: 'roof', up: 1, wn: 2, get h() { return dgForm().kn; }, get hh() { return dgForm().hh; }, get prof() { return dgForm().prof; }, get w() { return dgForm().w; }},
   {id: 'turm', n: 'Turmzimmer', a: 'im Turmzimmer', z: 'ins Turmzimmer', wall: 'stein', floor: 'nuss', need: 'tower', h: 206, up: 1, zi: 1, w: [{k: 1, p: 196, z: 64, w: 82, h: 126, r: 41, ox: 330, oy: 44, zo: 0.66}, {k: 0, p: 128, z: 64, w: 82, h: 126, r: 41, ox: 560, oy: 38, zo: 0.66}, {k: 0, p: 306, z: 64, w: 82, h: 126, r: 41, ox: 780, oy: 44, zo: 0.66}]}
 ];
 const INR = {}; INROOM.forEach(r => { INR[r.id] = r; });
-// Höhe der Wand k im Abstand p von der Ecke
-const inHt = (r, k, p) => (r.g && k ? r.h + (r.g - r.h) * (1 - Math.abs(Math.max(0, Math.min(INT, p)) - INT / 2) / (INT / 2)) : r.h || INZ);
-const inWr = w => ({x: (w.k ? -w.p : w.p) - w.w / 2, y: -w.z - w.h, w: w.w, h: w.h, r: w.r}); // Fenster auf seiner Wandfläche
+// --- Dachgeschoss: Es gibt es, sobald das Dach steht. Anfangs ist es niedrig: vorn eine kurze Wand unter der Schräge, Licht kommt durch das runde Giebelfenster.
+// Die Dachgaube hebt das Dach und gibt vorn Stehhöhe und ein großes Fenster, der Turm hebt es noch einmal und öffnet die Tür zum Turmzimmer. Unter einem
+// Flachdach ist es ein ganzer zweiter Stock. kn Höhe der Wand vorn, xc ab hier ist die Decke gerade, hh Höhe dort, ga Gaube von bis entlang der vorderen Wand
+const DGST = 0.5, DGGA = [106, 330]; // Steigung der Schräge, Gaube
+let dgM = null;
+function dgForm() {
+  const o = id => { try { return owns(id); } catch (e) { return true; } }, g = o('dormer'), t = o('tower'), rf = (() => { try { return hsOf(S.plot).rf; } catch (e) { return ''; } })(), key = [g, t, rf, INL, INT].join(); if (dgM && dgM.key === key) return dgM;
+  const fl = rf === 'flach', kn = fl ? INZ : 92 + (g ? 32 : 0) + (t ? 24 : 0) + (rf === 'mansard' ? 34 : 0), hh = fl ? INZ + (g ? 0 : 0) : 222 + (g ? 14 : 0) + (t ? 14 : 0), xc = (hh - kn) / DGST, m = (DGGA[0] + DGGA[1]) / 2, gh = Math.max(kn + 10, 190), gg = Math.max(hh + 4, gh + 46);
+  const w0 = {k: 1, p: 218, z: 92, w: 112, h: 112, r: 56, ox: 90, oy: 64, zo: 0.56}, w1 = {k: 0, p: Math.min(INL - 90, 404), z: 112, w: 78, h: 78, ru: 1, r: 39, ox: 640, oy: 60, zo: 0.5}; // rund wie das Giebelfenster draußen
+  const w = fl ? [g ? w0 : {k: 1, p: 218, z: 84, w: 112, h: 104, ox: 90, oy: 70, zo: 0.56}, {k: 0, p: 312, z: 84, w: 124, h: 104, ox: 640, oy: 60, zo: 0.56}] : g ? [w0, w1] : [w1];
+  return dgM = {key, g, t, fl, kn, hh, xc, ga: g ? DGGA : null, w, prof: [fl ? [[0, kn], [INL, kn]] : [[0, kn], [xc, hh], [INL, hh]], g ? [[0, kn], [DGGA[0], kn], [DGGA[0], gh], [m, gg], [DGGA[1], gh], [DGGA[1], kn], [INT, kn]] : [[0, kn], [INT, kn]]]};
+}
+// Oberkante der Wand k von der Ecke aus: Punkte [Abstand, Höhe]
+const inProf = (r, k) => (r.prof ? r.prof[k] : [[0, r.h || INZ], [k ? INT : INL, r.h || INZ]]), inHh = r => r.hh || r.h || INZ;
+// Höhe der Wand k im Abstand p von der Ecke. Wo die Wand springt, zählt die niedrigere Seite
+function inHt(r, k, p) {
+  const P = inProf(r, k), x = Math.max(0, Math.min(P[P.length - 1][0], p)); let h = 1 / 0;
+  for (let i = 1; i < P.length; i++) { const [a, u] = P[i - 1], [b, v] = P[i]; if (x >= a && x <= b) h = Math.min(h, a === b ? Math.min(u, v) : u + (v - u) * (x - a) / (b - a)); } return h;
+}
+// Wo im Dachgeschoss ein Stück der Höhe h nicht unter die Schräge passt: Rechtecke [X von, bis, Y von, bis]
+function dgZu(r, h) {
+  if (r.id !== 'dach' || !h) return []; const F = dgForm(), x = Math.min(INL, (h - 6 - F.kn) / DGST); if (F.fl || x <= 0) return []; return F.ga && h < 196 ? [[0, x, 0, F.ga[0]], [0, x, F.ga[1], INT]] : [[0, x, 0, INT]];
+}
+const inWr = w => ({x: (w.k ? -w.p : w.p) - w.w / 2, y: -w.z - w.h, w: w.w, h: w.h, r: w.r, ru: w.ru}); // Fenster auf seiner Wandfläche
 // Türen: w Breite, p Abstand von der Ecke in der rechten (0) und linken Wand (1). Wohin sie führen, steht bei INTU
-const INDO = {w: 82, p: [INL - 58, INT - 58]}, inDh = r => (r.g ? 158 : 184);
+const INDO = {w: 82, p: [INL - 58, INT - 58]}, inDh = r => (r.id === 'dach' ? 158 : 184);
 // Tapeten und Böden: Kennung, Name, Grundfarbe, Muster. Eine kostet einmal INP Taler (die Sterne Nachttaler), danach wechselt man kostenlos
 const INWALL = [
   ['creme', 'Cremeweiß', '#f4ecdc', ''], ['salbei', 'Salbei mit Täfelung', '#b7cbb2', 'panel'], ['himmel', 'Himmelblau mit Wolken', '#bfd9ea', 'wolke'], ['rose', 'Altrosa mit Punkten', '#e9c9c4', 'punkt'], ['senf', 'Sonnengelb', '#f3d995', 'panel'],
@@ -9428,10 +9449,10 @@ function inFloor(f, id) {
   return pat(100, gR(0, 0, 100, 100, c) + gL(a, '#fff', 1.5, gO(0.36)) + gL(b, shade(c, 0.72), 1.5, gO(0.4)));
 }
 // --- Fenster: Laibung, Landschaft aus inView, Sprossen, Fensterbank. Ohne gekaufte Fenster sind es Bretter
-const inArch = (w, i) => { const x = w.x + i, y = w.y + i, W = w.w - 2 * i, H = w.h - 2 * i, r = w.r ? Math.max(0, w.r - i) : 0; return r ? 'M' + gn(x) + ' ' + gn(y + H) + 'V' + gn(y + r) + 'a' + gn(W / 2) + ' ' + r + ' 0 0 1 ' + gn(W) + ' 0V' + gn(y + H) + 'Z' : 'M' + gn(x) + ' ' + gn(y) + 'h' + gn(W) + 'v' + gn(H) + 'h' + gn(-W) + 'Z'; };
+const inArch = (w, i) => { if (w.ru) { const R = w.w / 2 - i; return 'M' + gn(w.x + i) + ' ' + gn(w.y + w.h / 2) + 'a' + R + ' ' + R + ' 0 1 1 ' + 2 * R + ' 0a' + R + ' ' + R + ' 0 1 1 ' + -2 * R + ' 0Z'; } const x = w.x + i, y = w.y + i, W = w.w - 2 * i, H = w.h - 2 * i, r = w.r ? Math.max(0, w.r - i) : 0; return r ? 'M' + gn(x) + ' ' + gn(y + H) + 'V' + gn(y + r) + 'a' + gn(W / 2) + ' ' + r + ' 0 0 1 ' + gn(W) + ' 0V' + gn(y + H) + 'Z' : 'M' + gn(x) + ' ' + gn(y) + 'h' + gn(W) + 'v' + gn(H) + 'h' + gn(-W) + 'Z'; };
 // Sprossen eines Fensters: Linie und Breite
 function inBars(w) {
-  const b = w.y + w.h, v = f => 'M' + gn(w.x + w.w * f) + ' ' + gn(w.y + 5) + 'V' + gn(b - 5), cy = w.r ? w.y + w.r + (w.h - w.r) * 0.24 : w.y + w.h * 0.36;
+  const b = w.y + w.h, v = f => 'M' + gn(w.x + w.w * f) + ' ' + gn(w.y + 5) + 'V' + gn(b - 5), cy = w.ru ? w.y + w.h / 2 : w.r ? w.y + w.r + (w.h - w.r) * 0.24 : w.y + w.h * 0.36;
   return [[v(0.5), w.w > 130 ? 5 : 4], ['M' + gn(w.x + 5) + ' ' + gn(cy) + 'H' + gn(w.x + w.w - 5), 3.4]].concat(w.w > 130 ? [[v(0.25) + v(0.75), 2.6]] : []);
 }
 // Etwas, das t cm vor der Wand k liegt (hinter ihr mit Minus), ist auf der Wandfläche so weit verschoben
@@ -9457,7 +9478,7 @@ function inWin(w, i, q) {
   // Rahmen und Sprossen, hinten in der Laibung
   s += gP(inArch(g, 3), 'none', ' stroke="' + wh + '" stroke-width="6"') + gP(inArch(g, 6.4), 'none', ' stroke="#bdb39f" stroke-width=".9"' + gO(0.8)) + inBars(g).map(k => gL(k[0], wh, k[1]) + gL(k[0], '#bdb39f', 0.7, gO(0.4))).join('') + gC(g.x + g.w / 2 + sg * 5, g.y + g.h * 0.6, 1.8, '#c9a24a');
   s += '</g>' + gP(inArch(f, 3), 'none', ' stroke="#b9ae99" stroke-width="1"' + gO(0.7));
-  return s + sill();
+  return s + (w.ru ? '' : sill());
 }
 // Blick durch ein Fenster ins Zimmer nebenan: dessen Wand gegenüber mit seinem Fenster
 function inBlick(n, g, q) {
@@ -9496,17 +9517,16 @@ function inBaum(x, y, z, bu, q) {
 }
 // --- Zimmer ohne Möbel: Bodenplatte, zwei Wände mit Fenstern und Türen, Boden
 function inWand(r, k, W) {
-  const len = k ? INT : INL, c = W[2], pn = W[3] === 'panel', dark = ['wald', 'stern'].includes(W[0]), h = r.h || INZ, x0 = k ? -len : 0, top = k && r.g ? 'V' + -h + 'L' + -len / 2 + ' ' + -r.g + 'L0 ' + -h : 'V' + -h + 'H' + (x0 + len), full = 'M' + x0 + ' 0' + top + 'V0Z';
+  const len = k ? INT : INL, c = W[2], pn = W[3] === 'panel', dark = ['wald', 'stern'].includes(W[0]), h = r.h || INZ, x0 = k ? -len : 0, pr = inProf(r, k), W2 = d => pr.map(p => gn(k ? -p[0] : p[0]) + ' ' + gn(d - p[1])), full = 'M' + (k ? 0 : 0) + ' 0L' + W2(0).join('L') + 'L' + (k ? -len : len) + ' 0Z';
   let s = gP(full, 'url(#hg-iwp)');
   if (pn) { // Täfelung bis 74 cm
     s += gR(x0, -74, len, 74, '#f7f3ea') + gR(x0, -78, len, 5, '#fffdf8') + gR(x0, -73, len, 5, 'url(#hg-iu)', gO(0.7)); const n = Math.round(len / 46), w = len / n; for (let i = 0; i < n; i++) { const x = x0 + i * w + 4; s += gR(x, -62, w - 8, 44, '#fbf8f1', ' stroke="#cfc5b1" stroke-width="1" rx="1"') + gL('M' + gn(x + 1.4) + ' -19V-60.6h' + gn(w - 11), '#b9ad97', 0.9, gO(0.7)); }
   }
   // Schatten in der Ecke, oben etwas Licht, links liegt die Wand im Schatten
   s += gR(k ? -46 : 0, -h, 46, h, k ? 'url(#hg-il)' : 'url(#hg-ir)', gO(k ? 0.85 : 0.7)) + gP(full, k ? '#1d1420' : '#fff', gO(k ? (dark ? 0.16 : 0.1) : 0.05));
-  if (r.g) { // Balken unter dem Dach
+  if (r.prof) { // Balken unter der Schräge
     const w = '#a97c4f', l = '#c99d6c';
-    s += k ? gP('M' + x0 + ' ' + -h + 'L' + -len / 2 + ' ' + -r.g + 'L0 ' + -h + 'v15L' + -len / 2 + ' ' + (-r.g + 15) + 'L' + x0 + ' ' + (15 - h) + 'Z', w) + gL('M' + x0 + ' ' + (15 - h) + 'L' + -len / 2 + ' ' + (15 - r.g) + 'L0 ' + (15 - h), shade(w, 0.74), 1.4) + gL('M' + x0 + ' ' + (4 - h) + 'L' + -len / 2 + ' ' + (4 - r.g) + 'L0 ' + (4 - h), l, 1.6, gO(0.8)) + gR(-len / 2 - 6, -r.g + 14, 12, 18, w) + gR(-len / 2 - 6, -r.g + 14, 3, 18, l, gO(0.7))
-      : gR(0, -h, len, 12, w) + gR(0, -h + 2, len, 2, l, gO(0.8)) + gR(0, -h + 12, len, 6, 'url(#hg-iu)');
+    s += gP('M' + W2(0).join('L') + 'L' + W2(13).reverse().join('L') + 'Z', w) + gL('M' + W2(13).join('L'), shade(w, 0.74), 1.4) + gL('M' + W2(4).join('L'), l, 1.6, gO(0.8));
   }
   // Fußleiste
   return s + gR(x0, -11, len, 11, k ? '#ece5d8' : '#faf6ee') + gR(x0, -11, len, 1.6, '#fff') + gR(x0, -17, len, 6, 'url(#hg-id)', gO(0.35)) + gR(x0, -1.6, len, 1.6, '#8d7a64', gO(0.6));
@@ -9530,9 +9550,11 @@ function inShell(r, q, nb) { // nb: als blasses Zimmer nebenan, ohne Umgebung un
   s += iMx(INTF, inFloor(F, 'hg-ifp') + gR(0, 0, L, 60, 'url(#hg-iu)', gO(0.62)) + gR(0, 0, 70, T, 'url(#hg-ir)', gO(0.9)) + gP('M0 ' + T + 'H' + L + 'V0', 'none', ' stroke="#fff" stroke-width="2.4"' + gO(0.35)));
   // Wände, darüber ihre Dicke
   s += Wd.map(k => iMx(INTW[k], inWand(r, k, W) + inTor(r, k))).join('');
-  const en = '#efe8da'; s += (lw ? gP(iPo([-D, T, inHt(r, 1, T)], [0, T, inHt(r, 1, T)], [0, T, 0], [-D, T, 0]), en) : '') + (!re ? '' : gP(iPo([L, 0, h], [L, -D, h], [L, -D, 0], [L, 0, 0]), shade(en, 0.86)));
-  s += !lw ? '' : r.g ? gP(iPo([0, 0, h], [-D, -D, h], [-D, T / 2, r.g], [0, T / 2, r.g]), e0) + gP(iPo([0, T, h], [-D, T, h], [-D, T / 2, r.g], [0, T / 2, r.g]), cap) : gP(iPo([0, 0, h], [-D, -D, h], [-D, T, h], [0, T, h]), cap);
-  s += (!re ? '' : gP(iPo([0, 0, h], [-D, -D, h], [L, -D, h], [L, 0, h]), cap)) + gL((lw ? 'M' + iP(0, T, inHt(r, 1, T)) + (r.g ? 'L' + iP(0, T / 2, r.g) : '') + 'L' : 'M') + iP(0, 0, h) + (!re ? '' : 'L' + iP(L, 0, h)), e1, 1);
+  const en = '#efe8da', P1 = inProf(r, 1), P0 = inProf(r, 0), e = p => p || -D; // e: die Außenkante läuft um die Ecke
+  s += (lw ? gP(iPo([-D, T, inHt(r, 1, T)], [0, T, inHt(r, 1, T)], [0, T, 0], [-D, T, 0]), en) : '') + (!re ? '' : gP(iPo([L, 0, inHt(r, 0, L)], [L, -D, inHt(r, 0, L)], [L, -D, 0], [L, 0, 0]), shade(en, 0.86)));
+  const kap = (P, f) => P.slice(1).map((q, i) => { const p = P[i]; return q[0] === p[0] && q[1] < p[1] ? '' : gP(iPo(...f(p, q)), q[1] > p[1] ? e0 : cap); }).join('');
+  s += (!lw ? '' : kap(P1, (p, q) => [[0, p[0], p[1]], [-D, e(p[0]), p[1]], [-D, q[0], q[1]], [0, q[0], q[1]]])) + (!re ? '' : kap(P0, (p, q) => [[p[0], 0, p[1]], [e(p[0]), -D, p[1]], [q[0], -D, q[1]], [q[0], 0, q[1]]]));
+  s += gL('M' + (lw ? P1.slice().reverse().map(p => iP(0, p[0], p[1])) : []).concat(re ? P0.map(p => iP(p[0], 0, p[1])) : []).join('L'), e1, 1) + (r.id === 'dach' && lw ? dgSparren(r, re, nb) : '');
   if (r.zi && lw) { // Zinnen auf dem Turm
     const z = 17, b = (X0, X1, Y0, Y1) => gP(iPo([X0, Y1, h], [X1, Y1, h], [X1, Y1, h + z], [X0, Y1, h + z]), e0) + gP(iPo([X1, Y1, h], [X1, Y0, h], [X1, Y0, h + z], [X1, Y1, h + z]), e1) + gP(iPo([X0, Y0, h + z], [X1, Y0, h + z], [X1, Y1, h + z], [X0, Y1, h + z]), cap); let m = b(-D, 26, -D, 0) + b(-D, 0, 0, 26);
     if (re) for (let i = 1; i < 9; i++) { const p = 26 + i * 57 - 26; if (p + 30 <= L) m += b(p, p + 30, -D, 0); }
@@ -9543,8 +9565,14 @@ function inShell(r, q, nb) { // nb: als blasses Zimmer nebenan, ohne Umgebung un
   if (owns('win') && (q.k === 'day' || q.k === 'eve')) s += iMx(INTF, gP(inSun(r, q.k === 'eve' ? 0.6 : 0.24), q.k === 'eve' ? '#ffcf8a' : '#fff6d6', gO(q.win ? 0.2 : 0.32)));
   return s;
 }
+// Die Schräge des Dachs ist abgenommen wie die vorderen Wände, zu sehen bleiben die Enden der Sparren auf der niedrigen Wand vorn
+function dgSparren(r, re, nb) {
+  const F = dgForm(); if (F.fl) return ''; const n = nb ? 34 : 46, w = '#b98a5a', h = z => F.kn + z * DGST; let s = '';
+  for (let y = 12; y < INT; y += 52) { if (F.ga && y > F.ga[0] - 16 && y < F.ga[1] + 4) continue; const a = y, b = y + 12; s += gP(iPo([-INWD, b, F.kn - 6], [n, b, h(n)], [n, b, h(n) + 11], [-INWD, b, F.kn + 5]), shade(w, 0.86)) + gP(iPo([n, a, h(n)], [n, b, h(n)], [n, b, h(n) + 11], [n, a, h(n) + 11]), shade(w, 0.7)) + gP(iPo([-INWD, a, F.kn + 5], [n, a, h(n) + 11], [n, b, h(n) + 11], [-INWD, b, F.kn + 5]), w); }
+  return s;
+}
 // Umriss des Zimmers im Bild, dort bleibt abends das Licht
-const inRand = r => { const h = r.h || INZ; return iPo([0, INT, 0], [0, INT, inHt(r, 1, INT)], [0, INT / 2, r.g || h], [0, 0, h], [INL, 0, h], [INL, 0, 0], [INL, INT, 0]); };
+const inRand = r => iPo([0, INT, 0], ...inProf(r, 1).slice().reverse().map(p => [0, p[0], p[1]]), ...inProf(r, 0).slice(1).map(p => [p[0], 0, p[1]]), [INL, 0, 0], [INL, INT, 0]);
 // --- Möbel und Deko. t: b Boden, r Teppich, s klein (auch auf Tischen, Brettern und Fensterbänken), w Wand, c Decke, g am Fenster
 // w d h Maße in cm (Wand: Breite und Höhe, dp wie weit es vorsteht), ro mögliche Drehungen, wa steht am liebsten an der Wand,
 // top Ablagen [x0, x1, y0, y1, Höhe], li Lichter [x, y, z, Weite, Art], at bevorzugter Platz [X, Y, Drehung], bei Wandstücken [Abstand von der Ecke, Höhe, Wand],
@@ -9637,8 +9665,7 @@ const INTU = {
   schlaf: [[0, 462, 'wohn'], [3, 382, 'kueche']], dach: [[2, 462, 'turm'], [3, 70, 'wohn', 1]], turm: [[0, 462, 'dach']]
 };
 function inTu(r) {
-  let l = INTU[r.id]; if (inRoomOk(INR.turm) && !inRoomOk(INR.dach)) l = r.id === 'turm' ? [[3, 382, 'schlaf', 1]] : r.id === 'schlaf' ? l.concat([[3, 70, 'turm', 1]]) : l; // Turm ohne Gaube: die Treppe führt vom Schlafzimmer hinauf
-  return l.filter(t => !t[2] || inRoomOk(INR[t[2]])).map(t => ({k: t[0], p: t[1], zu: t[2], tr: t[3]}));
+  return INTU[r.id].filter(t => !t[2] || inRoomOk(INR[t[2]])).map(t => ({k: t[0], p: t[1], zu: t[2], tr: t[3]}));
 }
 // Das nächste Zimmer auf dem kürzesten Weg von a nach b, b '' ist draußen
 function inWeg(a, b) {
@@ -9668,7 +9695,7 @@ function inLueck(v, z, L, a, qu, u) {
 }
 // Der Flur mit der Treppe. Unten beginnen die Stufen, oben ist es die Öffnung im Boden, durch die man hinuntergeht. x y Ecke des Hauses
 function inFlur(r) {
-  const [, , y0, y1] = inHaus(r), x = -INHP[r.id][0] * INPX + INL + INWD, z = x + INFL, h = inRauf(r).reduce((m, n) => Math.max(m, n.h || INZ), 0), yh = y0 + INWD; let s = inFlaech(x, z, yh, y1, '#d9b98c'), d = '';
+  const [, , y0, y1] = inHaus(r), x = -INHP[r.id][0] * INPX + INL + INWD, z = x + INFL, h = inRauf(r).reduce((m, n) => Math.max(m, inHh(n)), 0), yh = y0 + INWD; let s = inFlaech(x, z, yh, y1, '#d9b98c'), d = '';
   for (let a = x + 22; a < z; a += 22) d += 'M' + iP(a, yh, 0) + 'L' + iP(a, y1, 0); s += gL(d, '#b08a5a', 0.9, gO(0.6)) + inFlaech(x, z, yh, yh + 46, '#1d1420', gO(0.1));
   s += gP(iPo([x - INWD, yh, 0], [z + INWD, yh, 0], [z + INWD, yh, h], [x - INWD, yh, h]), '#f4ecdc') + gP(iPo([x - INWD, yh, 0], [z + INWD, yh, 0], [z + INWD, yh, 10], [x - INWD, yh, 10]), '#fffdf8') + gP(iPo([x - INWD, yh, h], [z + INWD, yh, h], [z + INWD, y0, h], [x - INWD, y0, h]), '#fdf9f0');
   if (r.up) s += gP(iPo([z, yh, 0], [z, y1, 0], [z, y1, -INWD], [z, yh, -INWD]), '#bba98b') + gP(iPo([x - INWD, y1, 0], [z, y1, 0], [z, y1, -INWD], [x - INWD, y1, -INWD]), '#d8c9ae');
@@ -9689,9 +9716,9 @@ function inInnen(r) {
   return s;
 }
 function inNachbarn(r, q) {
-  const N = inNbNah(r).sort((a, b) => INHP[a.id][0] + INHP[a.id][1] - INHP[b.id][0] - INHP[b.id][1]), [x0, x1, y0, y1] = inHaus(r), D = INWD, H = n => n.h || INZ, F = r.up ? '#edf3f6' : INGRAS[q.se][q.win ? 0 : 1];
+  const N = inNbNah(r).sort((a, b) => INHP[a.id][0] + INHP[a.id][1] - INHP[b.id][0] - INHP[b.id][1]), [x0, x1, y0, y1] = inHaus(r), D = INWD, F = r.up ? '#edf3f6' : INGRAS[q.se][q.win ? 0 : 1];
   // Umriss in der Farbe der Umgebung, sonst schienen Bäume und Büsche durch
-  const um = gP(iPo([x0, y0, -D], [x1, y0, -D], [x1, y1, -D], [x0, y1, -D]), F) + N.map(n => { const [X, Y] = inNbAt(r, n), A = inAussen(n), h = H(n); return (A.includes(1) ? gP(iPo([X - D, Y + INT, -D], [X - D, Y + INT, h], ...(n.g ? [[X - D, Y + INT / 2, n.g]] : []), [X - D, Y - D, h], [X, Y, -D]), F) : '') + (A.includes(0) ? gP(iPo([X - D, Y - D, -D], [X - D, Y - D, h], [X + INL, Y - D, h], [X + INL, Y - D, -D]), F) : ''); }).join('');
+  const um = gP(iPo([x0, y0, -D], [x1, y0, -D], [x1, y1, -D], [x0, y1, -D]), F) + N.map(n => { const [X, Y] = inNbAt(r, n), A = inAussen(n), O = k => inProf(n, k); return (A.includes(1) ? gP(iPo([X - D, Y + INT, -D], ...O(1).slice().reverse().map(p => [X - D, Y + (p[0] || -D), p[1]]), [X, Y, -D]), F) : '') + (A.includes(0) ? gP(iPo([X - D, Y - D, -D], ...O(0).map(p => [X + (p[0] || -D), Y - D, p[1]]), [X + INL, Y - D, -D]), F) : ''); }).join('');
   const sch = r.up ? '' : gP(iPo([x0, y1, -D], [x1, y1, -D], [x1, y0, -D], [x1 + 46, y0 + 22, -D], [x1 + 34, y1 + 30, -D], [x0 + 32, y1 + 34, -D]), '#1d1420', gO(0.12));
   const pl = gP(iPo([x0, y1, 0], [x1, y1, 0], [x1, y1, -D], [x0, y1, -D]), '#d8c9ae') + gP(iPo([x1, y1, 0], [x1, y0, 0], [x1, y0, -D], [x1, y1, -D]), '#bba98b');
   const hr = N.map(n => inNbG(r, n, inNbId(inShell(n, q, inAussen(n)), 'nb' + n.id + '-'))).join(''), mo = N.map(n => inNbG(r, n, inNbId(inNbMoebel(n, q), 'nm' + n.id + '-'))).join('');
@@ -9699,8 +9726,8 @@ function inNachbarn(r, q) {
 }
 // Vor dem Zimmer: die Wände zu den Zimmern davor, unten abgeschnitten, mit Lücken als Tür, dazu ganz blass die Möbel, die von dort ins Bild ragen
 function inVorn(r, q) {
-  const [gx, gy] = INHP[r.id], T = inTu(r), V = inNbNah(r).filter(n => INHP[n.id][0] >= gx && INHP[n.id][1] >= gy), D = INWD, H = r.h || INZ, li = T.some(t => t.k === 2), re = !gx, id = 'hg-ivc-' + r.id; if (!li && !re) return '';
-  const s = '<defs><clipPath id="' + id + '"><path d="' + iPo([-D, INT, 0], [-D, INT, inHt(r, 1, INT)], ...(r.g ? [[-D, INT / 2, r.g]] : []), [-D, -D, H], [INL, -D, H], [INL, -D, 0], [INL, INT, 0]) + '"/></clipPath></defs><g clip-path="url(#' + id + ')"' + gO(INNV) + '>' + (re && !gy && !r.up ? inTreppe(r, INL + D, 0) : '') + V.map(n => inNbG(r, n, inNbId(inNbMoebel(n, q), 'nv' + n.id + '-'))).join('') + '</g>';
+  const [gx, gy] = INHP[r.id], T = inTu(r), V = inNbNah(r).filter(n => INHP[n.id][0] >= gx && INHP[n.id][1] >= gy), D = INWD, li = T.some(t => t.k === 2), re = !gx, id = 'hg-ivc-' + r.id; if (!li && !re) return '';
+  const s = '<defs><clipPath id="' + id + '"><path d="' + iPo([-D, INT, 0], ...inProf(r, 1).slice().reverse().map(p => [-D, p[0] || -D, p[1]]), ...inProf(r, 0).slice(1).map(p => [p[0], -D, p[1]]), [INL, -D, 0], [INL, INT, 0]) + '"/></clipPath></defs><g clip-path="url(#' + id + ')"' + gO(INNV) + '>' + (re && !gy && !r.up ? inTreppe(r, INL + D, 0) : '') + V.map(n => inNbG(r, n, inNbId(inNbMoebel(n, q), 'nv' + n.id + '-'))).join('') + '</g>';
   const p = k => T.filter(t => t.k === k).map(t => t.p), u = -D;
   return s + (li ? inLueck(gx ? 0 : -D, INL, p(2), INT, false, u) : '') + (re ? inLueck(gy ? 0 : -D, INT + (li ? D : 0), p(3), INL, true, u) : '');
 }
@@ -10033,7 +10060,7 @@ const inIt = id => {
 // Ein gespeichertes Stück auf gültige Werte bringen
 function inEin(r, e) {
   const it = inIt(e[0]); if (!it) return null; const N = (v, a, z) => Math.max(a, Math.min(z, inNum(+v || 0))), c = Math.max(0, Math.min(9, Math.floor(+e[3] || 0))), off = e[5] ? 1 : 0, n = it.t === 'w' ? 2 : it.ro || 1, q = ((Math.floor(+e[4] || 0) % n) + n) % n;
-  if (it.t === 'g') return [it.id, N(Math.floor(+e[1] || 0), 0, r.w.length - 1), 0, c, 0, 0];
+  if (it.t === 'g') return [it.id, N(Math.floor(+e[1] || 0), 0, (r.wn || r.w.length) - 1), 0, c, 0, 0];
   if (it.t === 'w') return [it.id, N(e[1], 0, q ? INT : INL), N(e[2], 0, 300), c, q, off];
   return [it.id, N(e[1], 0, INL), N(e[2], 0, INT), c, q, off].concat(it.t === 's' ? [N(e[6], 0, 300)] : []);
 }
@@ -10086,7 +10113,7 @@ const inSx = o => (o.fx == null ? iX(o.X, o.Y) : o.fx), inSy = o => (o.fx == nul
 const inBox = o => { const b = inPb(o.it, o.r, o.ww, o.wh), x = inSx(o) + b[0], y = inSy(o) + b[1]; return [x, y, x + b[2], y + b[3]]; }; // Rahmen im Bild
 const INON = {sofa: 'auf dem Sofa', sessel: 'auf dem Sessel', bett: 'auf dem Bett', himmel: 'auf dem Himmelbett', couch: 'auf dem Couchtisch', kamin: 'auf dem Kaminsims', regal: 'auf dem Bücherregal', desk: 'auf dem Schreibtisch', esst: 'auf dem Esstisch', spuele: 'neben der Spüle', unter: 'auf dem Unterschrank', kuehl: 'auf dem Kühlschrank', schrank: 'auf dem Kleiderschrank', nachtt: 'auf dem Nachttisch', kommode: 'auf der Kommode', klavier: 'auf dem Klavier', umzug: 'auf den Kartons', brett: 'auf dem Wandregal', hschrank: 'auf dem Hängeschrank'};
 // Zimmer ohne die Stücke in skip: große Stücke L und alle Ablagen F [q Fläche, z Höhe, k Stück], dazu die Fensterbänke
-const inSims = r => r.w.map((w, k) => { const a = w.p - w.w / 2 - 11, b = w.p + w.w / 2 + 11; return {q: w.k ? [0, INSILL, a, b] : [a, b, 0, INSILL], z: w.z - 3, k: 'f' + k, w: 'auf der Fensterbank'}; });
+const inSims = r => r.w.map((w, k) => { if (w.ru) return null; const a = w.p - w.w / 2 - 11, b = w.p + w.w / 2 + 11; return {q: w.k ? [0, INSILL, a, b] : [a, b, 0, INSILL], z: w.z - 3, k: 'f' + k, w: 'auf der Fensterbank'}; }).filter(Boolean);
 function inEnv(r, skip) {
   const E = {r, L: [], F: owns('win') ? inSims(r) : [], z: tuPl(r)};
   inPl(r.id).forEach((e, i) => { const it = inIt(e[0]); if (it && it.t !== 's' && !(skip && skip.includes(i))) E.L.push(inObj(r, e, i, it)); });
@@ -10105,6 +10132,7 @@ function inPlatz(it, r, X, Y, E, mg) {
   const [hx, hy] = inCw(it, r), x1 = INL - hx, y1 = INT - hy, O = []; if (x1 < hx || y1 < hy) return null;
   E.L.forEach(o => { if (o.it.t !== 'b') return; const [a, b] = inCw(o.it, o.r), u = (it.st && o.it.tb) || (it.tb && o.it.st) ? 20 : 0.6; O.push([o.X - a - hx + u, o.X + a + hx - u, o.Y - b - hy + u, o.Y + b + hy - u]); });
   if (E.z) { const [a, b] = it.id ? inHalb(it, r) : [hx / 0.6, hy / 0.6]; E.z.map(tuQ).forEach(q => O.push([q[0] - a, q[1] + a, q[2] - b, q[3] + b])); } // kleine Stücke prüfen nur ihren Fuß, hier zählt der ganze Umriss
+  dgZu(E.r, it.h).forEach(q => O.push([q[0] - 999, q[1] + hx, q[2] ? q[2] - hy : -999, q[3] < INT ? q[3] + hy : 9999])); // unter der Schräge
   if (mg) {
     if (X < hx + 10) X = hx; if (Y < hy + 10) Y = hy;
     if (it.mod) { const m = E.L.filter(o => o.it.mod && o.r === r).map(o => { const w = (o.it.w + it.w) / 2, s = r & 1 ? [o.X, o.Y + (Y < o.Y ? -w : w)] : [o.X + (X < o.X ? -w : w), o.Y]; return {x: s[0] + (r & 1 ? hx - inCw(o.it, o.r)[0] : 0), y: s[1] + (r & 1 ? 0 : hy - inCw(o.it, o.r)[1]), d: Math.hypot(s[0] - X, s[1] - Y)}; }).filter(q => q.d < 17).sort((p, q) => p.d - q.d)[0]; if (m) { X = m.x; Y = m.y; } }
@@ -10115,14 +10143,14 @@ function inPlatz(it, r, X, Y, E, mg) {
 }
 // Dasselbe an der Wand k: Fenster, Türen und andere Stücke bleiben frei. p Abstand von der Ecke, z Höhe der Mitte
 function inPlatzW(it, k, p, z, E) {
-  const R = E.r, w = it.w / 2, h = it.h / 2, O = [], add = (a, b, c, d) => O.push([a - w, b + w, c - h, d + h]), hi = x => Math.min(inHt(R, k, x - w), inHt(R, k, x + w)) - h - (R.g ? 16 : 4), lo = h + 14;
+  const R = E.r, w = it.w / 2, h = it.h / 2, O = [], add = (a, b, c, d) => O.push([a - w, b + w, c - h, d + h]), hi = x => Math.min(inHt(R, k, x - w), inHt(R, k, x + w)) - h - (R.prof ? 16 : 4), lo = h + 14;
   if (E.z) E.z.forEach(v => { if (v.k === k) add(v.a, v.b, -1, v.h); });
   if (!it.fr) {
     R.w.forEach(v => { if (v.k === k) add(v.p - v.w / 2 - 9, v.p + v.w / 2 + 9, v.z - 9, v.z + v.h + 9); });
     if (inDk(R).includes(k)) add(INDO.p[k] - INDO.w / 2 - 10, INDO.p[k] + INDO.w / 2 + 10, -1, inDh(R) + 10);
     E.L.forEach(o => { if (o.it.t === 'w' && !o.it.fr && o.r === k) add(o.q[k ? 2 : 0] - 2, o.q[k ? 3 : 1] + 2, o.q[4] - 2, o.q[5] + 2); });
   }
-  const P = [Math.max(w + 3, Math.min((k ? INT : INL) - w - 3, p))].concat(R.g && k ? [INT / 2] : [], O.flatMap(q => [q[0], q[1]]).filter(x => x >= w + 3 && x <= (k ? INT : INL) - w - 3)).sort((a, b) => Math.abs(a - p) - Math.abs(b - p)); let b = null;
+  const P = [Math.max(w + 3, Math.min((k ? INT : INL) - w - 3, p))].concat(R.prof && k ? [218] : [], O.flatMap(q => [q[0], q[1]]).filter(x => x >= w + 3 && x <= (k ? INT : INL) - w - 3)).sort((a, b) => Math.abs(a - p) - Math.abs(b - p)); let b = null;
   for (const x of P) {
     const dx = Math.abs(x - p), H = hi(x); if (b && dx >= b.d) break; if (H < lo) continue;
     for (const y of [Math.max(lo, Math.min(H, z)), H].concat(O.flatMap(q => [q[2], q[3]]).filter(v => v >= lo && v <= H)).sort((a, c) => Math.abs(a - z) - Math.abs(c - z))) { const d = Math.hypot(dx, y - z); if (b && d >= b.d) break; if (O.every(q => x <= q[0] + 0.01 || x >= q[1] - 0.01 || y <= q[2] + 0.01 || y >= q[3] - 0.01)) { b = {x, y, d}; break; } }
@@ -10298,7 +10326,7 @@ function inLight(r, L, q) {
 function inGlow(r, L, q) {
   const z = {eve: 0.3, dusk: 0.44, night: 0.52}[q.k]; let s = inLights(r, L, q).map(l => '<g class="in-li' + (l.a === 1 ? ' in-fl' : '') + '" data-l="' + inLid(l) + '">' + gC(l.x, l.y, l.r * 0.32, 'url(#hg-i' + (l.a === 2 ? 'mo' : l.a === 1 ? 'fi' : 'gl') + ')', gO(z)) + '</g>').join('');
   if (q.k !== 'eve' && L.some(o => o.it.id === 'stern' && inOn(o, q))) {
-    const g = gRnd(77), h = (r.h || INZ) - 34, st = (n, x, y) => [...Array(n)].map((_, i) => { const k = 2.4 + g() * 3.6; return gP(vStar(x(), y(), k, k * 0.4, i % 3 ? 4 : 5), i % 4 ? '#dfe5ff' : '#ffe9a8', gO((0.5 + g() * 0.5).toFixed(2)) + (i % 3 ? '' : ' class="in-tw" style="animation-delay:-' + (g() * 3.6).toFixed(1) + 's"')); }).join('');
+    const g = gRnd(77), h = Math.max(60, (r.h || INZ) - 34), st = (n, x, y) => [...Array(n)].map((_, i) => { const k = 2.4 + g() * 3.6; return gP(vStar(x(), y(), k, k * 0.4, i % 3 ? 4 : 5), i % 4 ? '#dfe5ff' : '#ffe9a8', gO((0.5 + g() * 0.5).toFixed(2)) + (i % 3 ? '' : ' class="in-tw" style="animation-delay:-' + (g() * 3.6).toFixed(1) + 's"')); }).join('');
     s += iMx(INTW[0], st(20, () => 8 + g() * (INL - 16), () => -20 - g() * h)) + iMx(INTW[1], st(17, () => -8 - g() * (INT - 16), () => -20 - g() * h)) + iMx(INTF, st(26, () => 8 + g() * (INL - 16), () => 8 + g() * (INT - 16)));
   }
   return s;
@@ -10520,7 +10548,7 @@ function inGrenz(V, own) {
 }
 const inZw = (v, g) => (g[0] > g[1] ? (g[0] + g[1]) / 2 : Math.max(g[0], Math.min(g[1], v))); // was kleiner ist als die Bühne, steht in der Mitte
 // Rahmen des ganzen Stockwerks im Bild: links, oben, rechts, unten
-function inHausR(r) { const [x0, x1, y0, y1] = inHaus(r), h = inRauf(r).reduce((m, n) => Math.max(m, n.g || n.h || INZ), 0), m = 40; return [iX(x0, y1) - m, iY(x0, y0, h) - m, iX(x1, y0) + m, iY(x1, y1, -INWD) + m]; }
+function inHausR(r) { const [x0, x1, y0, y1] = inHaus(r), h = inRauf(r).reduce((m, n) => Math.max(m, inHh(n)), 0), m = 40; return [iX(x0, y1) - m, iY(x0, y0, h) - m, iX(x1, y0) + m, iY(x1, y1, -INWD) + m]; }
 // Vergrößerung, bei der das ganze Stockwerk in die Bühne passt.
 function inKHaus() { const p = document.getElementById('gspan'), R = inHausR(inNow()); if (!p || !p.clientWidth) return 0.5; const u = Math.min(p.clientWidth / INS.w, p.clientHeight / INS.h); return Math.max(0.25, Math.min(0.95, p.clientWidth / (R[2] - R[0]) / u, (p.clientHeight - 64) / (R[3] - R[1]) / u)); } // oben liegt die Zimmerwahl
 const inWeit = () => !!ui.iz && inK() < 0.98;
