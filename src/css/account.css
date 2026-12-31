@@ -18,3 +18,8 @@
 details.actokens{display:block}details.actokens summary{cursor:pointer;color:var(--pri);font-weight:700}
 .actokens[open]>:not(summary){margin:12px 0 0}.actoken button{flex:none}.actokens .link{font-size:14px}
 #ac-once{background:#eaf5ee;border-radius:12px;padding:12px}.actokenlist:empty{display:none}
+.acctform .ac-feedback{margin:0;padding:10px 12px;border-radius:12px;background:#eff6fc;color:#24466e;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.acctform .ac-feedback.ac-error{background:#fff1ed;color:#932d1e}
+.acctform button:disabled{opacity:.65;cursor:wait}
+.ac-backup{display:grid;gap:6px;justify-items:start;border-top:1px solid var(--line);padding-top:12px}
+.ac-backup p{margin:0}

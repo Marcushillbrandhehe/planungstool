@@ -1077,6 +1077,11 @@ p.tprog{display:block}
 details.actokens{display:block}details.actokens summary{cursor:pointer;color:var(--pri);font-weight:700}
 .actokens[open]>:not(summary){margin:12px 0 0}.actoken button{flex:none}.actokens .link{font-size:14px}
 #ac-once{background:#eaf5ee;border-radius:12px;padding:12px}.actokenlist:empty{display:none}
+.acctform .ac-feedback{margin:0;padding:10px 12px;border-radius:12px;background:#eff6fc;color:#24466e;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.acctform .ac-feedback.ac-error{background:#fff1ed;color:#932d1e}
+.acctform button:disabled{opacity:.65;cursor:wait}
+.ac-backup{display:grid;gap:6px;justify-items:start;border-top:1px solid var(--line);padding-top:12px}
+.ac-backup p{margin:0}
 @media(min-width:900px){#v-heute.home .hnext .hdue{display:none}}
 .stkchip::after{content:"";position:absolute;inset:-4px -2px}
 .stkchip:hover{background:var(--panel)}
@@ -5292,7 +5297,34 @@ const LIVE_GAP = (liveEmu && +(/[?&]gap=(\d+)/.exec(location.search) || [])[1] *
 const live = {st: 'off', ready: null, k: null, fs: null, db: null, uid: '', timer: 0, lastKey: '', lastAt: 0, err: '', subs: {}, nst: {}};
 const AC = {user:null, busy:false, removing:'', timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:''};
 function acSigned() { return !!(AC.user && !AC.user.isAnonymous); }
-function acErr(e) { const c = e && e.code || ''; return ({'auth/invalid-email':'Diese E-Mail-Adresse ist ungültig.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto. Melde dich an.','auth/weak-password':'Wähle ein Passwort mit mindestens 6 Zeichen.','auth/invalid-credential':'E-Mail-Adresse oder Passwort stimmt nicht.','auth/popup-closed-by-user':'Google-Anmeldung wurde geschlossen.','auth/popup-blocked':'Der Browser hat das Google-Anmeldefenster blockiert. Erlaube Pop-ups für PlayDo.','auth/unauthorized-domain':'Diese PlayDo-Adresse ist in Firebase noch nicht für die Google-Anmeldung freigeschaltet.','auth/operation-not-allowed':'Google-Anmeldung ist in Firebase nicht aktiviert.','auth/account-exists-with-different-credential':'Diese E-Mail nutzt bereits eine andere Anmeldemethode. Melde dich damit an.','permission-denied':'Firebase hat den Zugriff verweigert. Die Kontoregeln müssen veröffentlicht sein.','unavailable':'Firebase ist gerade nicht erreichbar.'})[c] || 'Anmeldung fehlgeschlagen. Bitte versuche es erneut.'; }
+function acErr(e,google=false) {
+  const c=e?.code || '';
+  const messages={
+    'auth/invalid-email':'Diese E-Mail-Adresse ist ungültig.',
+    'auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto. Melde dich an.',
+    'auth/weak-password':'Wähle ein Passwort mit mindestens 6 Zeichen.',
+    'auth/invalid-credential':google?'Die Google-Bestätigung ist ungültig oder abgelaufen. Wähle dein Konto erneut.':'E-Mail-Adresse oder Passwort stimmt nicht.',
+    'auth/popup-closed-by-user':'Du hast das Google-Fenster geschlossen. Du kannst es erneut öffnen.',
+    'auth/popup-blocked':'Der Browser hat das Google-Anmeldefenster blockiert. Erlaube Pop-ups für PlayDo.',
+    'auth/cancelled-popup-request':'Ein weiteres Fenster hat die Anmeldung unterbrochen. Versuche es mit nur einem Fenster.',
+    'auth/unauthorized-domain':'Diese PlayDo-Adresse ist in Firebase noch nicht für die Google-Anmeldung freigeschaltet.',
+    'auth/operation-not-allowed':google?'Google-Anmeldung ist in Firebase nicht aktiviert.':'Diese Anmeldemethode ist in Firebase nicht aktiviert.',
+    'auth/account-exists-with-different-credential':'Dieses Konto nutzt eine andere Anmeldemethode. Melde dich mit der bisherigen Methode an.',
+    'auth/credential-already-in-use':'Das Google-Konto gehört bereits zu einem PlayDo-Konto. Klicke erneut auf „Mit Google fortfahren“, um dich dort anzumelden.',
+    'auth/network-request-failed':'Die Verbindung zu Firebase wurde unterbrochen. Prüfe deine Internetverbindung und versuche es erneut.',
+    'auth/web-storage-unsupported':'Dein Browser blockiert die Speicherung der Anmeldung. Erlaube Websitedaten für PlayDo.',
+    'auth/operation-not-supported-in-this-environment':'Öffne PlayDo für die Anmeldung direkt in einem normalen Browser.',
+    'auth/user-disabled':'Dieses Konto ist deaktiviert. Wende dich an den PlayDo-Support.',
+    'auth/too-many-requests':'Zu viele Anmeldeversuche. Bitte warte etwas, bevor du es erneut versuchst.',
+    'auth/internal-error':'Firebase konnte die Anmeldung nicht abschließen. Versuche es erneut (auth/internal-error).',
+    'permission-denied':'Firebase hat den Zugriff verweigert. Prüfe die Kontoberechtigungen.',
+    'unavailable':'Firebase ist gerade nicht erreichbar.'
+  };
+  if(Object.hasOwn(messages,c)) return messages[c];
+  // Keine OAuth-Daten, E-Mail-Adressen oder Servermeldungen in die Oberfläche übernehmen.
+  const code=/^auth\/[a-z0-9-]{1,60}$/.test(c)?' ('+c+')':'';
+  return (google?'Google-Anmeldung':'Anmeldung')+' fehlgeschlagen'+code+'. Versuche es erneut.';
+}
 async function acCore() {
   if (AC.core) return AC.core;
   const [A,B,F] = await Promise.all(['app','auth','firestore'].map(n => import(FB_URL+n+'.js')));
@@ -5358,6 +5390,7 @@ function acClearBrowser(uid) {
   try {localStorage.removeItem(pendingFriendKey(uid));} catch {}
   // Clear only PlayDo's own state for this account, never the entire origin.
   try {
+    localStorage.removeItem(acGuestKey(uid));
     const linked=localStorage.getItem(KEY+'-owner');
     if(linked===uid) {
       localStorage.removeItem(KEY);
@@ -5450,6 +5483,7 @@ function acProfileModal() {
   dlg('<section class="acctmodal" data-acmode="profile"><header class="accttitle"><span class="acctmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><h2>Dein Profil</h2><p class="mute">'+esc(AC.user.email||'')+'</p></header>'+
     '<div class="acctform"><label for="ac-profile-name">Dein Name<input id="ac-profile-name" maxlength="30" autocomplete="nickname" value="'+esc(name)+'" placeholder="Zum Beispiel Alex"></label><p class="mute small">Dieser Name erscheint oben in PlayDo und in deinem Grundstückscode.</p>'+
     '<div class="acctrow"><button class="btn pri" type="button" data-act="acsaveprofile">Name speichern</button><button class="btn ghost" type="button" data-act="acsignout">Abmelden</button></div></div>'+
+    (acGuestBackup()?'<div class="ac-backup"><strong>Gaststand auf diesem Gerät</strong><p class="small mute">Dein Fortschritt vor der Anmeldung ist hier separat gesichert.</p><button class="link" type="button" data-act="acguestfile">Gaststand herunterladen</button></div>':'')+
     '<div class="fr-profile"><span>'+(AC.session?.handle?'@'+esc(AC.session.handle):'Noch kein Benutzername')+'</span><button type="button" class="link" data-act="acfriends">Zu Freunden</button></div>'+
     '<details class="actokens" id="ac-api"><summary>API für andere Programme</summary><p class="mute small">Verbundene Programme können Aufgaben und Termine lesen, Aufgaben erstellen, ändern, löschen und abhaken sowie Termine eintragen. Das geht auch bei geschlossenem PlayDo. Tagesplan und Belohnungen werden beim Öffnen abgeglichen.</p>'+
     '<div id="actokenarea" aria-live="polite"></div><div class="acctform"><label for="ac-token-name">Name des Programms<input id="ac-token-name" maxlength="40" placeholder="Zum Beispiel Kalender"></label><button type="button" class="btn" data-act="accreatetoken">Token erstellen</button></div>'+
@@ -5532,7 +5566,7 @@ async function acTokenCopy() {
 }
 function acModal(mode) {
   const create=mode==='create';
-  dlg('<section class="acctmodal" data-acmode="'+(create?'create':'login')+'"><header class="accttitle"><span class="acctmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><h2>'+(create?'Konto erstellen':'Willkommen bei PlayDo')+'</h2><p class="mute">Melde dich mit E-Mail oder Google an.</p></header><div class="acctform"><label for="ac-email">E-Mail-Adresse<input id="ac-email" type="email" autocomplete="email" placeholder="name@beispiel.de" required></label><label for="ac-pass">Passwort<input id="ac-pass" type="password" autocomplete="'+(create?'new-password':'current-password')+'" minlength="6" placeholder="Mindestens 6 Zeichen"></label><button class="btn pri acsubmit" type="button" data-act="acemail">'+(create?'Konto erstellen':'Mit E-Mail anmelden')+'</button><button class="btn acgoogle" type="button" data-act="acgoogle"><span class="acgoogle-mark" aria-hidden="true">G</span>Mit Google fortfahren</button><div class="aclinks"><button type="button" data-act="acreset">Passwort vergessen?</button><span aria-hidden="true">·</span><button type="button" data-act="acmode" data-mode="'+(create?'login':'create')+'">'+(create?'Schon ein Konto? Anmelden':'Neues Konto erstellen')+'</button></div></div><button class="acclose" type="button" data-act="acclose">Schließen</button></section>');
+  dlg('<section class="acctmodal" data-acmode="'+(create?'create':'login')+'"><header class="accttitle"><span class="acctmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><h2>'+(create?'Konto erstellen':'Willkommen bei PlayDo')+'</h2><p class="mute">Melde dich mit E-Mail oder Google an.</p></header><div class="acctform"><label for="ac-email">E-Mail-Adresse<input id="ac-email" type="email" autocomplete="email" placeholder="name@beispiel.de" required></label><label for="ac-pass">Passwort<input id="ac-pass" type="password" autocomplete="'+(create?'new-password':'current-password')+'" minlength="6" placeholder="Mindestens 6 Zeichen"></label><button class="btn pri acsubmit" type="button" data-act="acemail">'+(create?'Konto erstellen':'Mit E-Mail anmelden')+'</button><button class="btn acgoogle" type="button" data-act="acgoogle"><span class="acgoogle-mark" aria-hidden="true">G</span>Mit Google fortfahren</button><p class="ac-feedback" role="status" aria-live="polite" hidden></p><div class="aclinks"><button type="button" data-act="acreset">Passwort vergessen?</button><span aria-hidden="true">·</span><button type="button" data-act="acmode" data-mode="'+(create?'login':'create')+'">'+(create?'Schon ein Konto? Anmelden':'Neues Konto erstellen')+'</button></div></div><button class="acclose" type="button" data-act="acclose">Schließen</button></section>');
   document.getElementById('dlg').classList.add('acctdlg');
 }
 function acCurrent(s) {
@@ -5583,6 +5617,26 @@ function acReceive(s,raw) {
   s.dirty=false; AC.conflict=''; s.published='';
   acApplyState(raw); AC.status='Synchronisiert.'; render(); friendPublish(s); acSchedule(s);
 }
+// Der Gaststand gehört nur zu diesem Browser und der Anmeldung, die ihn ersetzt hat.
+// Nie in den bestehenden Cloud-Stand mischen oder mit einem späteren Login überschreiben.
+const acGuestKey=uid=>KEY+'-guest-before-'+uid;
+function acGuestBackup() {
+  if(!acSigned() || AC.core?.au.currentUser?.uid!==AC.user.uid) return '';
+  try {return localStorage.getItem(acGuestKey(AC.user.uid)) || '';} catch {return '';}
+}
+function acRememberLocal(uid,local,initial) {
+  const previous=localStorage.getItem(KEY+'-owner');
+  let guestSaved=false;
+  if(local!==initial && !previous) {
+    localStorage.setItem(acGuestKey(uid),local);
+    guestSaved=true;
+  } else if(local!==initial) {
+    localStorage.setItem(KEY+'-before-account',local);
+    localStorage.setItem(KEY+'-backup-owner',previous);
+  }
+  if(previous!==uid) localStorage.setItem(KEY+'-owner',uid);
+  return guestSaved;
+}
 async function acHydrate() {
   if(!acSigned()||AC.session||!AC.core||AC.removing||acPendingRemoval(AC.user.uid)) return;
   const {F,db}=AC.core, uid=AC.user.uid, root=F.doc(db,'users',uid);
@@ -5603,19 +5657,23 @@ async function acHydrate() {
       tx.set(s.state,{state,v:1,updatedAt:F.serverTimestamp()}); return state;
     });
     if(!acCurrent(s)) return;
-    if(s.dirty && JSON.stringify(S)!==initial && JSON.stringify(S)!==s.local) {
+    const local=JSON.stringify(S);
+    let guestSaved;
+    try {
+      guestSaved=acRememberLocal(uid,local,initial);
+    } catch {
+      // Bei gesperrtem oder vollem Speicher weder Gastdaten ersetzen noch die Cloud beschreiben.
+      AC.status='Laden pausiert. PlayDo kann den lokalen Stand nicht sichern. Erlaube Websitedaten oder schaffe Speicherplatz und lade PlayDo neu.';
+      AC.apiError=AC.status;
+      accountPaint(); acTokenRender(); toast(AC.status); return;
+    }
+    if(s.dirty && local!==initial && local!==s.local) {
       AC.conflict=initial; AC.lastState=initial;
     } else {
-      try {
-        if(JSON.stringify(S)!==initial) {
-          localStorage.setItem(KEY+'-backup-owner',localStorage.getItem(KEY+'-owner')||'');
-          localStorage.setItem(KEY+'-before-account',JSON.stringify(S));
-        }
-      } catch(e){}
       acApplyState(initial); s.dirty=false;
     }
-    try {localStorage.setItem(KEY+'-owner',uid);} catch(e){}
     AC.status='Synchronisiert.'; s.ready=true; render();
+    if(guestSaved) toast('Dein Gaststand ist in diesem Browser gesichert. Du kannst ihn im Profil herunterladen.');
     friendBoot(s);
     s.off.push(F.onSnapshot(s.state,{includeMetadataChanges:true},snap=>{
       if(!acCurrent(s)||snap.metadata.hasPendingWrites||snap.metadata.fromCache) return;
@@ -5824,9 +5882,53 @@ async function acSignOut() {
     acUserChanged(null); AC.status='Abgemeldet.';closeDlg();accountPaint();toast('Du bist abgemeldet.');
   } catch(e){toast(acErr(e));}
 }
-async function acEmail() { const email=(document.getElementById('ac-email')?.value||'').trim(), pass=document.getElementById('ac-pass')?.value||'', mode=document.querySelector('.acctmodal')?.dataset.acmode||'login'; if(!email||!pass){toast('Gib E-Mail-Adresse und Passwort ein.');return;} AC.busy=true; try {const {B,au}=await acCore(); if(mode==='create') { const cred=B.EmailAuthProvider.credential(email,pass); if(au.currentUser && au.currentUser.isAnonymous) await B.linkWithCredential(au.currentUser,cred); else await B.createUserWithEmailAndPassword(au,email,pass); } else await B.signInWithEmailAndPassword(au,email,pass); closeDlg(); acUserChanged(au.currentUser);} catch(e){toast(acErr(e));} finally{AC.busy=false;} }
-async function acGoogle() { try {const {B,au}=await acCore(), p=new B.GoogleAuthProvider(); if(au.currentUser && au.currentUser.isAnonymous) await B.linkWithPopup(au.currentUser,p); else await B.signInWithPopup(au,p); closeDlg(); acUserChanged(au.currentUser);} catch(e){toast(acErr(e));} }
-async function acReset() { const email=(document.getElementById('ac-email')?.value||'').trim(); if(!email){toast('Trage zuerst deine E-Mail-Adresse ein.');return;} try{const {B,au}=await acCore();await B.sendPasswordResetEmail(au,email);toast('Wenn ein Konto zu dieser Adresse gehört, ist eine E-Mail zum Zurücksetzen unterwegs.');}catch(e){toast(acErr(e));} }
+async function acEmail() { if(AC.busy) return; const email=(document.getElementById('ac-email')?.value||'').trim(), pass=document.getElementById('ac-pass')?.value||'', mode=document.querySelector('.acctmodal')?.dataset.acmode||'login'; if(!email||!pass){toast('Gib E-Mail-Adresse und Passwort ein.');return;} AC.busy=true; try {const {B,au}=await acCore(); if(mode==='create') { const cred=B.EmailAuthProvider.credential(email,pass); if(au.currentUser && au.currentUser.isAnonymous) await B.linkWithCredential(au.currentUser,cred); else await B.createUserWithEmailAndPassword(au,email,pass); } else await B.signInWithEmailAndPassword(au,email,pass); closeDlg(); acUserChanged(au.currentUser);} catch(e){toast(acErr(e));} finally{AC.busy=false;} }
+async function acGoogleLogin(B,au,direct) {
+  await au.authStateReady();
+  const provider=new B.GoogleAuthProvider(), guest=au.currentUser;
+  if(!guest?.isAnonymous || direct) return B.signInWithPopup(au,provider);
+
+  // Bei einem neuen Konto bleiben die Gast-ID und das zugehörige Grundstück erhalten.
+  try { return await B.linkWithPopup(guest,provider); }
+  catch(e) {
+    if(e?.code!=='auth/credential-already-in-use') throw e;
+    if(au.currentUser?.uid!==guest.uid || !au.currentUser?.isAnonymous) throw e;
+    const credential=B.GoogleAuthProvider.credentialFromError(e);
+    // Ohne verwendbare Bestätigung erst beim nächsten Klick ein neues Fenster öffnen.
+    if(!credential) throw e;
+    return B.signInWithCredential(au,credential);
+  }
+}
+
+async function acGoogle() {
+  const form=document.querySelector('.acctmodal .acctform');
+  if(AC.busy || !form || AC.removing) return;
+  const message=form.querySelector('.ac-feedback');
+  const buttons=form.querySelectorAll('button');
+  AC.busy=true;
+  buttons.forEach(b=>b.disabled=true);
+  message.hidden=false;
+  message.classList.remove('ac-error');
+  message.textContent='Wähle dein Konto im Google-Fenster aus.';
+  try {
+    const {B,au}=await acCore();
+    if(!form.isConnected) return;
+    const result=await acGoogleLogin(B,au,form.dataset.direct==='1');
+    if(au.currentUser?.uid!==result.user.uid) return;
+    if(form.isConnected) closeDlg();
+    if(AC.user!==au.currentUser || !AC.session) acUserChanged(au.currentUser);
+  } catch(e) {
+    if(['auth/credential-already-in-use','auth/invalid-credential'].includes(e?.code)) form.dataset.direct='1';
+    const text=AC.core?acErr(e,true):'Firebase konnte nicht geladen werden. Prüfe deine Internetverbindung und lade PlayDo neu.';
+    if(!form.isConnected) {toast(text);return;}
+    message.textContent=text;
+    message.classList.add('ac-error');
+  } finally {
+    AC.busy=false;
+    buttons.forEach(b=>b.disabled=false);
+  }
+}
+async function acReset() { if(AC.busy) return; const email=(document.getElementById('ac-email')?.value||'').trim(); if(!email){toast('Trage zuerst deine E-Mail-Adresse ein.');return;} try{const {B,au}=await acCore();await B.sendPasswordResetEmail(au,email);toast('Wenn ein Konto zu dieser Adresse gehört, ist eine E-Mail zum Zurücksetzen unterwegs.');}catch(e){toast(acErr(e));} }
 let LV = {on: false, uid: '', del: false};
 const borOpen = new Set();
 const PCOL = ['#2456d3', '#d97706', '#11804c', '#7c3aed', '#0e7490', '#be185d'];
@@ -24710,11 +24812,26 @@ function bind() {
       const json = JSON.stringify(S); document.getElementById('s-io').value = json;
       try { navigator.clipboard.writeText(json).then(() => toast('Daten in die Zwischenablage kopiert.'), () => toast('Kopieren nicht erlaubt. Die Daten stehen im Textfeld.')); } catch (err) { toast('Die Daten stehen im Textfeld zum Kopieren.'); }
     }
-    else if (act === 'savefile') {
-      const fn = 'playdo-' + today() + '.json', json = JSON.stringify(S, null, 1);
+    else if (act === 'savefile' || act === 'acguestfile') {
+      const guest=act==='acguestfile';
+      const json=guest?acGuestBackup():JSON.stringify(S,null,1);
+      if(!json) {toast('In diesem Browser ist kein Gaststand verfügbar.');return;}
+      const fn=(guest?'playdo-gast-':'playdo-')+today()+'.json';
+      const failed=guest?'Gaststand konnte nicht heruntergeladen werden. Versuche es in diesem Browser erneut.':'Speichern nicht möglich. Nutze „Daten kopieren“.';
       if (dlNs) dlNs.save({filename: fn, data: json}).then(() => toast('Datei gespeichert.'), err => toast(err && err.code === 'declined' ? 'Speichern abgebrochen.' : 'Speichern ist hier nicht möglich. Nutze „Daten kopieren“.'));
       else if (inArtifact) toast('Speichern ist hier nicht möglich. Nutze „Daten kopieren“.');
-      else { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], {type: 'application/json'})); a.download = fn; document.body.appendChild(a); a.click(); a.remove(); toast('Datei wird gespeichert.'); } catch (err) { toast('Speichern nicht möglich. Nutze „Daten kopieren“.'); } }
+      else {
+        const a=document.createElement('a');
+        try {
+          a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+          a.download=fn;
+          document.body.appendChild(a); a.click(); toast('Datei wird gespeichert.');
+        } catch {toast(failed);}
+        finally {
+          a.remove();
+          if(a.href) setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+        }
+      }
     }
     else if (act === 'import') importJson(document.getElementById('s-io').value);
   });

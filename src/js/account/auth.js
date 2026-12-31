@@ -9,7 +9,34 @@ const LIVE_GAP = (liveEmu && +(/[?&]gap=(\d+)/.exec(location.search) || [])[1] *
 const live = {st: 'off', ready: null, k: null, fs: null, db: null, uid: '', timer: 0, lastKey: '', lastAt: 0, err: '', subs: {}, nst: {}};
 const AC = {user:null, busy:false, removing:'', timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:''};
 function acSigned() { return !!(AC.user && !AC.user.isAnonymous); }
-function acErr(e) { const c = e && e.code || ''; return ({'auth/invalid-email':'Diese E-Mail-Adresse ist ungültig.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto. Melde dich an.','auth/weak-password':'Wähle ein Passwort mit mindestens 6 Zeichen.','auth/invalid-credential':'E-Mail-Adresse oder Passwort stimmt nicht.','auth/popup-closed-by-user':'Google-Anmeldung wurde geschlossen.','auth/popup-blocked':'Der Browser hat das Google-Anmeldefenster blockiert. Erlaube Pop-ups für PlayDo.','auth/unauthorized-domain':'Diese PlayDo-Adresse ist in Firebase noch nicht für die Google-Anmeldung freigeschaltet.','auth/operation-not-allowed':'Google-Anmeldung ist in Firebase nicht aktiviert.','auth/account-exists-with-different-credential':'Diese E-Mail nutzt bereits eine andere Anmeldemethode. Melde dich damit an.','permission-denied':'Firebase hat den Zugriff verweigert. Die Kontoregeln müssen veröffentlicht sein.','unavailable':'Firebase ist gerade nicht erreichbar.'})[c] || 'Anmeldung fehlgeschlagen. Bitte versuche es erneut.'; }
+function acErr(e,google=false) {
+  const c=e?.code || '';
+  const messages={
+    'auth/invalid-email':'Diese E-Mail-Adresse ist ungültig.',
+    'auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto. Melde dich an.',
+    'auth/weak-password':'Wähle ein Passwort mit mindestens 6 Zeichen.',
+    'auth/invalid-credential':google?'Die Google-Bestätigung ist ungültig oder abgelaufen. Wähle dein Konto erneut.':'E-Mail-Adresse oder Passwort stimmt nicht.',
+    'auth/popup-closed-by-user':'Du hast das Google-Fenster geschlossen. Du kannst es erneut öffnen.',
+    'auth/popup-blocked':'Der Browser hat das Google-Anmeldefenster blockiert. Erlaube Pop-ups für PlayDo.',
+    'auth/cancelled-popup-request':'Ein weiteres Fenster hat die Anmeldung unterbrochen. Versuche es mit nur einem Fenster.',
+    'auth/unauthorized-domain':'Diese PlayDo-Adresse ist in Firebase noch nicht für die Google-Anmeldung freigeschaltet.',
+    'auth/operation-not-allowed':google?'Google-Anmeldung ist in Firebase nicht aktiviert.':'Diese Anmeldemethode ist in Firebase nicht aktiviert.',
+    'auth/account-exists-with-different-credential':'Dieses Konto nutzt eine andere Anmeldemethode. Melde dich mit der bisherigen Methode an.',
+    'auth/credential-already-in-use':'Das Google-Konto gehört bereits zu einem PlayDo-Konto. Klicke erneut auf „Mit Google fortfahren“, um dich dort anzumelden.',
+    'auth/network-request-failed':'Die Verbindung zu Firebase wurde unterbrochen. Prüfe deine Internetverbindung und versuche es erneut.',
+    'auth/web-storage-unsupported':'Dein Browser blockiert die Speicherung der Anmeldung. Erlaube Websitedaten für PlayDo.',
+    'auth/operation-not-supported-in-this-environment':'Öffne PlayDo für die Anmeldung direkt in einem normalen Browser.',
+    'auth/user-disabled':'Dieses Konto ist deaktiviert. Wende dich an den PlayDo-Support.',
+    'auth/too-many-requests':'Zu viele Anmeldeversuche. Bitte warte etwas, bevor du es erneut versuchst.',
+    'auth/internal-error':'Firebase konnte die Anmeldung nicht abschließen. Versuche es erneut (auth/internal-error).',
+    'permission-denied':'Firebase hat den Zugriff verweigert. Prüfe die Kontoberechtigungen.',
+    'unavailable':'Firebase ist gerade nicht erreichbar.'
+  };
+  if(Object.hasOwn(messages,c)) return messages[c];
+  // Keine OAuth-Daten, E-Mail-Adressen oder Servermeldungen in die Oberfläche übernehmen.
+  const code=/^auth\/[a-z0-9-]{1,60}$/.test(c)?' ('+c+')':'';
+  return (google?'Google-Anmeldung':'Anmeldung')+' fehlgeschlagen'+code+'. Versuche es erneut.';
+}
 async function acCore() {
   if (AC.core) return AC.core;
   const [A,B,F] = await Promise.all(['app','auth','firestore'].map(n => import(FB_URL+n+'.js')));

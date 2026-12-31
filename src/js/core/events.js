@@ -360,11 +360,26 @@ function bind() {
       const json = JSON.stringify(S); document.getElementById('s-io').value = json;
       try { navigator.clipboard.writeText(json).then(() => toast('Daten in die Zwischenablage kopiert.'), () => toast('Kopieren nicht erlaubt. Die Daten stehen im Textfeld.')); } catch (err) { toast('Die Daten stehen im Textfeld zum Kopieren.'); }
     }
-    else if (act === 'savefile') {
-      const fn = 'playdo-' + today() + '.json', json = JSON.stringify(S, null, 1);
+    else if (act === 'savefile' || act === 'acguestfile') {
+      const guest=act==='acguestfile';
+      const json=guest?acGuestBackup():JSON.stringify(S,null,1);
+      if(!json) {toast('In diesem Browser ist kein Gaststand verfügbar.');return;}
+      const fn=(guest?'playdo-gast-':'playdo-')+today()+'.json';
+      const failed=guest?'Gaststand konnte nicht heruntergeladen werden. Versuche es in diesem Browser erneut.':'Speichern nicht möglich. Nutze „Daten kopieren“.';
       if (dlNs) dlNs.save({filename: fn, data: json}).then(() => toast('Datei gespeichert.'), err => toast(err && err.code === 'declined' ? 'Speichern abgebrochen.' : 'Speichern ist hier nicht möglich. Nutze „Daten kopieren“.'));
       else if (inArtifact) toast('Speichern ist hier nicht möglich. Nutze „Daten kopieren“.');
-      else { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], {type: 'application/json'})); a.download = fn; document.body.appendChild(a); a.click(); a.remove(); toast('Datei wird gespeichert.'); } catch (err) { toast('Speichern nicht möglich. Nutze „Daten kopieren“.'); } }
+      else {
+        const a=document.createElement('a');
+        try {
+          a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+          a.download=fn;
+          document.body.appendChild(a); a.click(); toast('Datei wird gespeichert.');
+        } catch {toast(failed);}
+        finally {
+          a.remove();
+          if(a.href) setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+        }
+      }
     }
     else if (act === 'import') importJson(document.getElementById('s-io').value);
   });

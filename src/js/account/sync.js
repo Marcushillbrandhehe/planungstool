@@ -46,6 +46,26 @@ function acReceive(s,raw) {
   s.dirty=false; AC.conflict=''; s.published='';
   acApplyState(raw); AC.status='Synchronisiert.'; render(); friendPublish(s); acSchedule(s);
 }
+// Der Gaststand gehört nur zu diesem Browser und der Anmeldung, die ihn ersetzt hat.
+// Nie in den bestehenden Cloud-Stand mischen oder mit einem späteren Login überschreiben.
+const acGuestKey=uid=>KEY+'-guest-before-'+uid;
+function acGuestBackup() {
+  if(!acSigned() || AC.core?.au.currentUser?.uid!==AC.user.uid) return '';
+  try {return localStorage.getItem(acGuestKey(AC.user.uid)) || '';} catch {return '';}
+}
+function acRememberLocal(uid,local,initial) {
+  const previous=localStorage.getItem(KEY+'-owner');
+  let guestSaved=false;
+  if(local!==initial && !previous) {
+    localStorage.setItem(acGuestKey(uid),local);
+    guestSaved=true;
+  } else if(local!==initial) {
+    localStorage.setItem(KEY+'-before-account',local);
+    localStorage.setItem(KEY+'-backup-owner',previous);
+  }
+  if(previous!==uid) localStorage.setItem(KEY+'-owner',uid);
+  return guestSaved;
+}
 async function acHydrate() {
   if(!acSigned()||AC.session||!AC.core||AC.removing||acPendingRemoval(AC.user.uid)) return;
   const {F,db}=AC.core, uid=AC.user.uid, root=F.doc(db,'users',uid);
@@ -66,19 +86,23 @@ async function acHydrate() {
       tx.set(s.state,{state,v:1,updatedAt:F.serverTimestamp()}); return state;
     });
     if(!acCurrent(s)) return;
-    if(s.dirty && JSON.stringify(S)!==initial && JSON.stringify(S)!==s.local) {
+    const local=JSON.stringify(S);
+    let guestSaved;
+    try {
+      guestSaved=acRememberLocal(uid,local,initial);
+    } catch {
+      // Bei gesperrtem oder vollem Speicher weder Gastdaten ersetzen noch die Cloud beschreiben.
+      AC.status='Laden pausiert. PlayDo kann den lokalen Stand nicht sichern. Erlaube Websitedaten oder schaffe Speicherplatz und lade PlayDo neu.';
+      AC.apiError=AC.status;
+      accountPaint(); acTokenRender(); toast(AC.status); return;
+    }
+    if(s.dirty && local!==initial && local!==s.local) {
       AC.conflict=initial; AC.lastState=initial;
     } else {
-      try {
-        if(JSON.stringify(S)!==initial) {
-          localStorage.setItem(KEY+'-backup-owner',localStorage.getItem(KEY+'-owner')||'');
-          localStorage.setItem(KEY+'-before-account',JSON.stringify(S));
-        }
-      } catch(e){}
       acApplyState(initial); s.dirty=false;
     }
-    try {localStorage.setItem(KEY+'-owner',uid);} catch(e){}
     AC.status='Synchronisiert.'; s.ready=true; render();
+    if(guestSaved) toast('Dein Gaststand ist in diesem Browser gesichert. Du kannst ihn im Profil herunterladen.');
     friendBoot(s);
     s.off.push(F.onSnapshot(s.state,{includeMetadataChanges:true},snap=>{
       if(!acCurrent(s)||snap.metadata.hasPendingWrites||snap.metadata.fromCache) return;
