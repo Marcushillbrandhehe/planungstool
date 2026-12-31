@@ -24,9 +24,10 @@ function gsTab() {
 }
 // --- Reiter „Gestalten“ (v42): links die Gruppen, darunter Kacheln mit dem eigenen Haus. ui.hp ist die offene Gruppe.
 // Ein Tipp zeigt die Auswahl im großen Bild, gekauft wird erst in der Karte. Was dir gehört, wechselst du mit einem Tipp
-const HSG = [['hf', 'Häuser', 'Häuser'], ['stil', 'Stile', 'Fertige Stile'], ['wm', 'Wände', 'Wände', 'wall'], ['rf', 'Dachform', 'Dachform'], ['rt', 'Deckung', 'Dachdeckung', 'roof'], ['fe', 'Fenster', 'Fenster', 'ld'], ['ds', 'Haustür', 'Haustür', 'dc']];
+const HSG = [['hf', 'Häuser', 'Häuser'], ['bl', 'Blick', 'Blick auf das Haus'], ['stil', 'Stile', 'Fertige Stile'], ['wm', 'Wände', 'Wände', 'wall'], ['rf', 'Dachform', 'Dachform'], ['rt', 'Deckung', 'Dachdeckung', 'roof'], ['fe', 'Fenster', 'Fenster', 'ld'], ['ds', 'Haustür', 'Haustür', 'dc']];
 const HSX = {
   hf: {mitte: 'Balkon über dem Eingang und ein runder Turm.', anfang: 'Wie dein erstes Haus, nur größer.', kompakt: 'Kurz und hoch, mit steilem Dach.', land: 'Unten Putz, oben Holz, mit überdachter Veranda.', winkel: 'Das Schlafzimmer steht vor, darüber ein Balkon und eine Uhr auf dem First.', giebel: 'Die Giebelseite schaut zur Straße.', ecke: 'Du siehst das Haus über Eck, mit einem großen Giebelfenster.', stock: 'Zwei volle Stockwerke unter einem flachen Dach mit Ziegeln.', villa: 'Zwei Stockwerke, ein Walmdach und ein runder Eckturm.', nurdach: 'Das Dach reicht bis zum Boden, der Giebel ist ganz aus Glas.', zwei: 'Ein rotes und ein blaues Backsteinhaus, innen verbunden.', wuerfel: 'Weiße und hölzerne Würfel mit Dachterrasse.', zauber: 'Krummes Dach, runde Fenster und ein schiefer Turm.', japan: 'Drei geschwungene Dächer, Papierfenster und rote Geländer.', schloss: 'Zwei runde Türme mit Fahnen und ein Balkon in der Mitte.'},
+  bl: {schraeg: 'Das Haus ist ein wenig gedreht, der Weg läuft im Bogen zum Tor.', gerade: 'Du schaust genau auf die Haustür, der Weg läuft gerade zum Tor.'},
   wm: {putz: 'Glatter Putz.', holz: 'Bretter mit hellen Eckleisten.', klinker: 'Gebrannte Steine mit hellen Fugen.', fachwerk: 'Dunkle Balken auf hellem Putz.', stein: 'Große, unregelmäßige Steine.', platte: 'Glatte Platten wie an einem modernen Stadthaus.', leisten: 'Senkrechte Bretter mit schmalen Leisten.', schuppen: 'Kleine runde Holzschindeln.', block: 'Dicke Stämme, die an den Ecken überstehen.', quader: 'Große, glatt behauene Blöcke.', kachel: 'Gemusterte Kacheln wie in Lissabon.', efeu: 'Ganz zugewachsen, im Herbst wird sie rot.', lebkuchen: 'Mit Zuckerguss, Herzen und Bonbons.'},
   rf: {sattel: 'Zwei Schrägen und ein First.', schopf: 'Ein Satteldach, dem oben die Spitzen fehlen.', walm: 'Alle vier Seiten sind schräg.', mansard: 'Unten steil, oben flach.', flach: 'Darunter bekommt dein Haus einen zweiten Stock.', treppe: 'Die Giebelwand steigt in Stufen nach oben.', tonne: 'Rund wie eine alte Scheune.', pagode: 'Die Ecken biegen sich nach oben, mit Glöckchen.'},
   rt: {biber: 'Ziegel wie Fischschuppen.', pfanne: 'Geschwungene Ziegel in Reihen.', schiefer: 'Dünne Platten aus Stein.', schindel: 'Kleine Bretter aus Holz.', blech: 'Lange Bahnen mit Falz.', reet: 'Dicke Halme wie an der Nordsee.', gras: 'Gras und Blumen wachsen oben.', moench: 'Halbrunde Ziegel wie am Mittelmeer.', kupfer: 'Grün geworden wie auf alten Türmen.', bunt: 'Glasierte Ziegel in einem Rautenmuster.', zucker: 'Schokolade, Zuckerguss und Bonbons.'},
@@ -34,9 +35,10 @@ const HSX = {
   ds: {bogen: 'Oben rund, mit Bullauge.', land: 'Oben Glas, unten Holz.', doppel: 'Zwei Flügel mit Glasbogen.', modern: 'Glatt, mit flachem Vordach.', stall: 'Zwei Flügel mit gekreuzten Balken.', schiebe: 'Holzgitter und Papier zum Schieben.', portal: 'Schweres Holz mit Eisenbändern.', zucker: 'Mit Zuckerstange und Herz.'},
   stil: {haus: 'So hast du angefangen.', schwede: 'Rote Bretter, weiße Läden und ein dunkles Dach.', fachwerk: 'Balken, Rautenfenster und ein Dach ohne Spitzen.', reet: 'Klinker unter einem dicken Reetdach.', villa: 'Mansarddach, Rundbögen und eine Doppeltür.', berg: 'Naturstein, Holzschindeln und rote Läden.', modern: 'Zwei Stockwerke, viel Glas und ein grünes Flachdach.', finca: 'Weißer Putz, runde Ziegel und blaue Läden.', strand: 'Hellblaue Holzschuppen und Fenster bis zum Boden.', block: 'Dicke Stämme und Schindeln wie im Wald.', hanse: 'Backstein mit Treppengiebel wie in Lübeck.', scheune: 'Rote Bretter, rundes Metalldach und ein Scheunentor.', cottage: 'Zugewachsen, mit Reet und Rautenfenstern.', altstadt: 'Gemusterte Kacheln und Fenster bis zum Boden.', tee: 'Geschwungenes Dach, Papierfenster und Schiebetür.', palais: 'Helle Quader, Buntglas und ein Dach mit Rauten.', schloss: 'Sandstein, Kupferdach und ein Burgportal.', lebkuchen: 'Lebkuchen, Zuckerguss und ganz viele Bonbons.'}
 };
-const hsG = () => HSG.find(g => g[0] === ui.hp) || HSG[0];
+// Den Blick gibt es nur beim Haus, das im Raum gezeichnet ist
+const hsGr = () => HSG.filter(g => g[0] !== 'bl' || hsOf(S.plot).hf === 'mitte'), hsG = () => hsGr().find(g => g[0] === ui.hp) || HSG[0];
 const hsAlle = () => Object.assign({wall: S.plot.wall, roof: S.plot.roof}, hsOf(S.plot));
-const hsStil = k => { const h = HSS.find(x => x[0] === k), o = {}; if (!h) return null; ['wall', 'roof'].concat(HSK).forEach(p => { if (p !== 'hf') o[p] = HST[p].l[0][0]; }); return Object.assign(o, h[2]); };
+const hsStil = k => { const h = HSS.find(x => x[0] === k), o = {}; if (!h) return null; ['wall', 'roof'].concat(HSK).forEach(p => { if (p !== 'hf' && p !== 'bl') o[p] = HST[p].l[0][0]; }); return Object.assign(o, h[2]); };
 const hsFehlt = k => { const o = hsStil(k); return Object.keys(o).filter(p => !hsHat(p, o[p])).map(p => p + '-' + o[p]); };
 const hsIst = k => { const o = hsStil(k), a = hsAlle(); return Object.keys(o).every(p => o[p] === a[p]); };
 const hsKost = (p, k) => (p === 'stil' ? hsFehlt(k).reduce((a, x) => a + hsPreis(x), 0) : hsHat(p, k) ? 0 : hsOpt(p, k)[2]);
@@ -80,18 +82,18 @@ function hsKarte(sel, box, go) {
 const hsV = (p, G) => { const b = G.b, f = G.vf[0]; return (G.bild && G.bild[p]) || {wm: [b.x0 - 6, 206, 146, 104], rt: [b.X(200), b.f + 2, 180, 114], fe: [f.x - 52, 225, 104, 78], ds: [340, 226, 140, 106]}[p] || G.ganz || [b.X(117) - 12, b.f - 20, b.X(664) - b.X(117) + 24, 356 - b.f]; }, hsTM = {};
 // Ein ganzes Haus mit Turm und Schornstein: alle etwa gleich groß, die breiten etwas kleiner
 const hfBild = q => { const B = hfKasten(q)[0], l = ['walls', 'roof', 'tower', 'chim'].map(k => B[k]), a = Math.min(...l.map(r => r[0])) - 8, e = Math.max(...l.map(r => r[2])) + 8, o = Math.min(...l.map(r => r[1])) - 4, w = Math.max(e - a, 430); return [(a + e - w) / 2, Math.min(o, 40), w, (q.G.vs ? 355 : 350) - Math.min(o, 40)].map(gn); };
-const hsNah = p => !['hf', 'stil', 'rf'].includes(p);
+const hsNah = p => !['hf', 'bl', 'stil', 'rf'].includes(p);
 let hsTn = 0;
 function hsNur(d, s) {
   const all = {}, da = []; d.replace(/<(linearGradient|radialGradient|pattern|filter|clipPath|mask|symbol)\b[^>]*\bid="hg-(\w+)"[\s\S]*?<\/\1>/g, (a, t, id) => { all[id] = a; });
   const hol = t => t.replace(/#hg-(\w+)/g, (a, id) => { if (all[id] && !da.includes(id)) { da.push(id); hol(all[id]); } }); hol(s); return '<defs>' + da.map(id => all[id]).join('') + '</defs>';
 }
 function hsTh(p, k) {
-  const P = hsSetz(Object.assign({own: Object.assign({fund: 1, walls: 1, roof: 1, win: 1, door: 1}, p === 'hf' ? {tower: 1, chim: 1, dormer: 1} : {}), wall: S.plot.wall, roof: S.plot.roof, st: S.plot.st}, S.plot.sf ? {sf: S.plot.sf} : {}), p, k); if (p === 'rt' && P.st && P.st.rf === 'flach') hsMit(P, 'rf', 'sattel');
+  const P = hsSetz(Object.assign({own: Object.assign({fund: 1, walls: 1, roof: 1, win: 1, door: 1}, p === 'hf' ? {tower: 1, chim: 1, dormer: 1} : p === 'bl' ? {tower: 1, chim: 1, grass: 1, path: 1} : {}), wall: S.plot.wall, roof: S.plot.roof, st: S.plot.st}, S.plot.sf ? {sf: S.plot.sf} : {}), p, k); if (p === 'rt' && P.st && P.st.rf === 'flach') hsMit(P, 'rf', 'sattel');
   const key = p + JSON.stringify([P.wall, P.roof, P.st]);
   if (!hsTM[key]) {
     if (Object.keys(hsTM).length > 80) Object.keys(hsTM).forEach(x => { delete hsTM[x]; });
-    const q = gsCtx(P, 'day', 'summer', {}), b = p === 'hf' ? hfBild(q) : hsV(p, q.G), g = GORD.filter(id => P.own[id]).map(id => GPART[id](q)).join('').replace(/ class="[^"]*"/g, '');
+    const q = gsCtx(P, 'day', 'summer', {}), b = p === 'hf' ? hfBild(q) : p === 'bl' ? [150, 8, 520, 450] : hsV(p, q.G), g = GORD.filter(id => P.own[id]).map(id => GPART[id](q)).join('').replace(/ class="[^"]*"/g, '');
     hsTM[key] = '<svg viewBox="' + b.join(' ') + '"' + (hsNah(p) ? ' preserveAspectRatio="xMidYMid slice"' : p === 'hf' ? ' preserveAspectRatio="xMidYMax meet"' : '') + ' focusable="false">' + (hsNur(gsDefs(q), g) + g).replace(/hg-/g, 'h' + (++hsTn) + '-') + '</svg>';
   }
   return '<span class="gsth' + (hsNah(p) ? ' nah' : '') + '" aria-hidden="true">' + hsTM[key] + '</span>';
@@ -107,6 +109,7 @@ const hfDach = () => !!(HF[hsOf(S.plot).hf] || {}).dach;
 function hsTipp(p) {
   const o = hsOf(S.plot);
   if (p === 'hf') return 'Jedes Haus kaufst du einmal, danach ziehst du kostenlos um. Zimmer, Möbel und alles im Garten bleiben, wie sie sind.';
+  if (p === 'bl') return 'Wechsle, so oft du magst, das kostet nichts. Haus, Garten und Weg drehen sich mit.';
   if (p === 'stil') return 'Ein Stil ändert alles auf einmal. Du zahlst nur, was dir davon noch fehlt, und mischst danach frei weiter.';
   if (p === 'rt' && hfRf(S.plot) === 'flach') return 'Auf dem Flachdach siehst du davon nur das Gründach. Die Dachfarbe gilt für den Rand.';
   if (p === 'rt') return 'Reet, Gründach, Kupfer und Zuckerguss behalten ihre eigene Farbe. Eine neue Dachfarbe kostet einmalig ' + PAINTP + ' Taler.';
@@ -116,7 +119,7 @@ function hsTipp(p) {
 }
 function hsTab() {
   const g = hsG(), p = g[0], l = p === 'stil' ? HSS : HST[p].l, mix = HSS.find(h => hsIst(h[0]));
-  return '<div class="gsgrid hsg"><div class="hsch" role="group" aria-label="Was möchtest du gestalten?">' + HSG.map(x => '<button type="button" data-act="hspart" data-p="' + x[0] + '" aria-pressed="' + (x === g) + '"><b>' + x[1] + '</b><span>' + (x[0] === 'stil' ? (mix ? mix[1] : 'eigene Mischung') : hsOpt(x[0], hsCur(x[0]))[1]) + '</span></button>').join('') + '</div><div class="gstiles hs n' + l.length + '" role="group" aria-label="' + g[2] + '">' + (p === 'rf' && hfDach() ? '' : l.map(o => hsTile(p, o)).join('')) + '</div>' +
+  return '<div class="gsgrid hsg"><div class="hsch n' + hsGr().length + '" role="group" aria-label="Was möchtest du gestalten?">' + hsGr().map(x => '<button type="button" data-act="hspart" data-p="' + x[0] + '" aria-pressed="' + (x === g) + '"><b>' + x[1] + '</b><span>' + (x[0] === 'stil' ? (mix ? mix[1] : 'eigene Mischung') : hsOpt(x[0], hsCur(x[0]))[1]) + '</span></button>').join('') + '</div><div class="gstiles hs n' + l.length + '" role="group" aria-label="' + g[2] + '">' + (p === 'rf' && hfDach() ? '' : l.map(o => hsTile(p, o)).join('')) + '</div>' +
     (g[3] ? '<div class="paints">' + swatches(g[3]) + '<p class="small mute">' + hsTipp(p) + '</p></div>' : '<p class="small mute hstp">' + hsTipp(p) + '</p>') + '</div>';
 }
 function hsGeh(p) { ui.hp = p; ui.gs = ''; render(); const b = document.querySelector('.hsch [data-p="' + p + '"]'); if (b) b.focus({preventScroll: true}); }

@@ -16,6 +16,7 @@ const hcVor = v => z => { if (z <= v[0][1]) return v[0][0]; for (let i = 1; i < 
 // G.teil sagt, was in der Stadt anders ist als im Bild von vorn: vorn so weit steht dieser Teil vor der Hauswand, idz eigener Name, osl 0 links ohne Überstand, ohr 0 rechts ohne Überstand,
 // eck: rechts vorn steht ein Turm oder ein Vorbau, dort hört das Dach auf
 function hcBau(K, Q, o) {
+  if (Q.G.stadtG) Q = Object.assign({}, Q, {G: Object.assign({ver: {}, la: [366.5, 453.5], bu: [], sp: 0, tb: [373, 447]}, Q.G.stadtG(), Q.G.als ? {als: Q.G.als} : {})});
   const te = Q.G.teil || {}, G = Object.assign({}, Q.G, {vf: Q.G.vf.filter(f => !f.te), bu: te.bx ? Q.G.bu.filter(p => p[0] < te.bx) : Q.G.bu, bu0: Q.G.bu, dreh: null, dr0: Q.G.dreh}); Q = Object.assign({}, Q, {G}); const b = G.b, W = K.W, lit = K.lit, w = Q.wall, c = Q.rfc, dr = o('roof'), rf = dr ? Q.rf : '', fl = rf === 'flach', C = {K, Q, G, b, W, lit, w, c, dr, rf, fl, o};
   const [li, re] = G.ort || [b.x0, o('tower') && G.xr ? G.xr + 56 : b.x1], k = Math.min(0.34, 76 / (re - 410), 52 / (410 - li)), kz = k * 1.235, kk = k / 0.34, ti = 0.826 * kk, yv = 114 + (te.vorn || 0) * ti, yh = yv - Math.min(84, b.d * ti), ym = (yv + yh) / 2, ue = 5.5 * kk, os = 4.6 * kk;
   const X = x => 112 + (x - 410) * k, Z = y => 6 + (326 - y) * kz, T = fl ? () => 0 : hfTief(Q, b), fh = b.fh == null ? 78 : b.fh, zt = Z(fl ? b.e - fh : b.e), zf = Z(b.f + T(b.f) * HBE), pr = hcProfil(rf || 'sattel', yv, yh, zt, zf, ue), vor = hcVor(pr.v), x0 = X(b.x0), x1 = X(b.x1), tief = (yv - yh) / 100;
@@ -170,12 +171,12 @@ const hcHaus = C => (C.o('walls') ? C.defs() + (HC[!C.dr && C.Q.G.als || C.Q.hf]
 const hcBlock = C => { const {o} = C; return C.boden() + C.waende() + (o('roof') ? C.dach() + (o('solar') ? C.solar() : '') + (o('chim') ? C.kamin() : '') + (o('dormer') && !C.G.gau ? C.gaube() : '') : C.stuhl()); };
 // C: Giebel in der Mitte mit Balkon auf Säulen, rechts der runde Turm
 HC.mitte = C => {
-  const {K, Q, o, X, Z, yv, kk, k, kz, F, vorn, G, W} = C, q = Object.assign({}, G.hq, {v: 0, yb: 215}), vq = 5 * kk, d = 13 * kk, vs = G.vs.m.map((x, i) => (i === 1 ? x + 13 : x)), [mc, md, art] = hfMat(Q), a = X(356), e = X(515), z = Z(209), zu = Z(214.6), zb = Z(219.4), v = yv + d; let s = hcBlock(C);
+  const {K, Q, o, X, Z, yv, kk, k, kz, F, vorn, G, W} = C, q = Object.assign({}, G.hq, {v: 0, yb: 215}), vq = 5 * kk, d = 13 * kk, vs = G.vs.m, [mc, md, art] = hfMat(Q), a = X(331), e = X(489), z = Z(209), zu = Z(214.6), zb = Z(219.4), v = yv + d; let s = hcBlock(C);
   if (o('roof')) s += C.quer(q, vq) + vorn(F(o('win') ? hfFens(Q, G.gie) : hfRoh(Q, G.gie)), (Q.rf === 'flach' ? vq + 3 * kk : vq) + 0.3); if (o('lights')) s += C.kette(); if (o('boxes') && o('win')) s += C.kaesten(); if (o('moonfl')) s += C.mond();
-  if (o('door')) { // Balkon auf Säulen, sie stehen vor den Stufen auf Sockeln im Rasen. Die mittlere rückt hier etwas nach rechts, sonst verdeckt sie die Tür
+  if (o('door')) { // Balkon auf Säulen, sie stehen vor den Stufen auf Sockeln im Rasen. Die Tür liegt zwischen ihnen unter dem Giebel
     const h = 12 * kz, r = 2.2 * kk, f = art === 'zucker' ? '#ff9fb2' : art === 'gitter' ? '#959da0' : BET[0], fo = W ? '#ffffff' : art === 'zucker' ? '#ffc4cf' : art === 'gitter' ? '#c4cacb' : BET[2];
-    s += vorn(gR(357, 217, 160, 30, '#1a1423', gO(0.2)), 0.2) + vs.map(m => { const x = X(m); return K.gr(x - 1.2 * r, x + 3.4 * r, v - 2.4 * r, v + 1.5 * r, '#1d2a20', 0, gO(0.2)) + K.gr(x - 1.6 * r, x + 1.6 * r, v - 2.6 * r, v + 0.6 * r, W ? '#f4f8fc' : '#c9cecd', 0.1) + K.box(x - r, x + r, v - 2 * r, v, 0, h, f, fo); }).join('');
-    s += vorn(vs.map(x => F(hfSaeule(Q, x, 219, 326 + (6 - h) / kz))).join(''), d - r) + K.box(X(362), X(509), yv, v - 0.6, zb, zu, mix(mc, md, 0.5)) + K.box(a, e, yv, v, zu, z, mc, W ? '#ffffff' : art === 'stab' ? '#7c8795' : mix(mc, '#b79f7e', 0.45));
+    s += vorn(gR(332, 217, 156, 30, '#1a1423', gO(0.2)), 0.2) + vs.map(m => { const x = X(m); return K.gr(x - 1.2 * r, x + 3.4 * r, v - 2.4 * r, v + 1.5 * r, '#1d2a20', 0, gO(0.2)) + K.gr(x - 1.6 * r, x + 1.6 * r, v - 2.6 * r, v + 0.6 * r, W ? '#f4f8fc' : '#c9cecd', 0.1) + K.box(x - r, x + r, v - 2 * r, v, 0, h, f, fo); }).join('');
+    s += vorn(vs.map(x => F(hfSaeule(Q, x, 219, 326 + (6 - h) / kz))).join(''), d - r) + K.box(X(337), X(483), yv, v - 0.6, zb, zu, mix(mc, md, 0.5)) + K.box(a, e, yv, v, zu, z, mc, W ? '#ffffff' : art === 'stab' ? '#7c8795' : mix(mc, '#b79f7e', 0.45));
     s += C.gel([a, yv], [a, v], z, null, 3) + C.gel([a, v], [e, v], z) + C.gel([e, v], [e, yv], z, null, 3);
   }
   return s + (o('tower') && o('roof') ? C.turmR(G.tu) : '');

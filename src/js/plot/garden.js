@@ -17,6 +17,7 @@ function heTupf(q, a, b, n, seed, r) {
   return q.se === 'spring' ? gP(l.join(''), '#ffffff', gO(0.94)) : gP(l[0], '#e2a53a', gO(0.92)) + gP(l[1], '#c8602a', gO(0.92));
 }
 function heB(q) { // hinten und an den Seiten
+  if (gvAn(q)) return gvHecke(q);
   const W = q.win; let s = '';
   // hinten: Schatten am Fuß, Wand, helle Oberseite
   s += gP('M58 254' + heKant([58, 254], [742, 254], 62, 2.6, 5) + 'V318H58Z', 'url(#hg-hkh)') + heDk('M58 300H742V318H58Z', 0.2) + heDk('M58 309H742V318H58Z', 0.22) + gP('M58 255' + heKant([58, 255], [742, 255], 62, 2.6, 5) + 'V259' + heKant([742, 259], [58, 259], 48, -1.6, 9) + 'Z', mix(heC(q)[2], '#ffffff', 0.12), gO(0.55)) + heTupf(q, [70, 262, 312], [730, 262, 312], 120, 3, 1.5);
@@ -42,7 +43,7 @@ function heF(q) { // vorn, mit zwei Kugelbüschen am Tor. Das Tor und seine Pfos
     const m = X(330), r = gRnd(5 + k); s += gP('M' + (m - 10.6) + ' 456V414' + heKant([m - 10.6, 414], [m + 10.6, 414], 3, 2, 91) + 'V456Z', 'url(#hg-hkv)') + heDk('M' + (m - 10.6) + ' 414h5v42h-5zM' + (m - 10.6) + ' 446h21.200v10h-21.200z', 0.16) + gP(gBlob(m, 401, 13.4, 13.2, 15, 7 + k), 'url(#hg-hkv)') + gP(gBlob(m + 3, 396.4, 8, 6.4, 9, 3 + k), mix(c[2], '#ffffff', 0.24), gO(0.42)) + heDk('M' + (m - 12.8) + ' 403a13 13 0 0 0 25.600 1a16 12 0 0 1-25.600-1z', 0.22) + heTupf(q, [m - 9, 392, 412], [m + 9, 392, 412], 7, 95 + k, 2.2);
     if (W) s += gP('M' + (m - 12) + ' 398.600C' + (m - 11) + ' 390.400 ' + (m - 5) + ' 386.400 ' + m + ' 386.400S' + (m + 11) + ' 390.400 ' + (m + 12) + ' 398.600Q' + (m + 8.4) + ' 395.600 ' + (m + 5) + ' 399Q' + m + ' 395.600 ' + (m - 4.6) + ' 399.200Q' + (m - 8) + ' 395.800 ' + (m - 12) + ' 398.600Z', '#ffffff');
   });
-  return s + tor;
+  return (gvAn(q) ? gvVorn(q) : '') + s + tor;
 }
 // Die Hecke in klein für die Stadt: hinten hoch, vorn niedrig, vorn mit Lücke am Tor
 function heHof(K, vorn) {

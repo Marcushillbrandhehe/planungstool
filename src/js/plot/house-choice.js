@@ -5,16 +5,16 @@ const HFS = {};
 const hfGrp = k => (HFS[k] ? k : 'n');
 // Dachform, die man sieht: Manche Häuser haben ihr eigenes Dach
 const hfRf = P => { const o = hsOf(P); return (HF[o.hf] || {}).dach || o.rf; };
-// Alles, was zum Aussehen gehört, ohne die Hausform
-const hfLook = P => { const o = hsOf(P); delete o.hf; return Object.assign({wall: P.wall, roof: P.roof}, o); };
+// Alles, was zum Aussehen gehört, ohne Hausform und Blick
+const hfLook = P => { const o = hsOf(P); delete o.hf; delete o.bl; return Object.assign({wall: P.wall, roof: P.roof}, o); };
 function hfWechsel(P, neu) {
   const a = hfGrp(hsOf(P).hf), n = hfGrp(neu);
-  if (a !== n) {
+  const bl = (P.st || {}).bl; if (a !== n) {
     const alt = hfLook(P), sf = Object.assign({}, P.sf, {[a]: alt}), f = HFS[n] || {}, z = {}, da = sf[n]; delete sf[n];
     Object.keys(alt).forEach(p => { const w = da ? da[p] : f[p] || (f.mit ? alt[p] : HST[p].l[0][0]); z[p] = hsOpt(p, w) && (f[p] === w || !da || hsHat(p, w, neu)) ? w : f[p] || HST[p].l[0][0]; });
     P.wall = z.wall; P.roof = z.roof; delete z.wall; delete z.roof; P.st = z; P.sf = sf;
   }
-  P.st = Object.assign({}, P.st, {hf: neu}); hsNorm(P); return P;
+  P.st = Object.assign({}, P.st, {hf: neu}, bl ? {bl} : {}); hsNorm(P); return P;
 }
 // Gespeicherte Stile prüfen
 function hfNorm(P) {

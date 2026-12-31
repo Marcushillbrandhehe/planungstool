@@ -62,7 +62,7 @@ function wuLay(q) {
 
 // --- Tierklappe (v50, 2026-12-23): sitzt links neben der Haustür unter dem Fenster, an derselben Stelle und so groß wie innen (TIK in interior/pets.js), und ist da, sobald Wände und Tür stehen und ein Tier eingezogen
 // ist. KL: x Mitte, o Oberkante, y Schwelle, w halbe Breite, v so weit vorn steht ein Tier davor
-const KL = {x: 361, o: 311, y: 341, w: 11.25, v: 346};
+const KL = {get x() { return hsOf(S.plot).hf === 'mitte' && S.plot.st && S.plot.st.bl === 'gerade' || hsOf(S.plot).hf !== 'mitte' ? 361 : 330; }, o: 311, y: 341, w: 11.25, v: 346};
 const klDa = q => !q.who && ['fund', 'walls', 'door'].every(id => q.own(id)) && (q.own('dog') || q.own('cat'));
 const klLeb = q => klDa(q) && !q.arr && !gsCalm() && !fwMe();
 function klBau(q) {
@@ -78,7 +78,7 @@ function klBild(w, now) {
   spTr(e, a ? 'translate(0 ' + KL.o + ') scale(1 ' + Math.round(Math.cos(a * Math.PI / 180) * 1000) / 1000 + ') translate(0 ' + -KL.o + ')' : '');
 }
 // Ausschnitt der Öffnung für eine Ebene über das ganze Bild
-const klClip = (() => { const x = v => 'calc(50cqw + ' + (v - 400) + '*var(--u))', y = v => 'calc(100cqh - ' + (460 - v) + '*var(--u))', a = x(KL.x - KL.w), b = x(KL.x + KL.w), c = y(KL.o + 0.5), d = y(KL.y + 0.4); return 'polygon(' + [a + ' ' + c, b + ' ' + c, b + ' ' + d, a + ' ' + d].join() + ')'; })();
+const klClip = () => { const x = v => 'calc(50cqw + ' + (v - 400) + '*var(--u))', y = v => 'calc(100cqh - ' + (460 - v) + '*var(--u))', a = x(KL.x - KL.w), b = x(KL.x + KL.w), c = y(KL.o + 0.5), d = y(KL.y + 0.4); return 'polygon(' + [a + ' ' + c, b + ' ' + c, b + ' ' + d, a + ' ' + d].join() + ')'; };
 // Durchgang: u von 0 (steht davor) bis 1 (drin). Höhe im Bild, Größe, Deckkraft, ab wann die Öffnung den Körper begrenzt
 const klGang = u => ({y: KL.v + (KL.y - 1 - KL.v) * Math.min(1, u * 2.2), g: 1 - 0.24 * u, o: u < 0.6 ? 1 : Math.max(0, (1 - u) / 0.4), c: u > 0.2, d: 1 - 0.32 * Math.min(1, u * 2.6)}); // d: so weit duckt sich ein Hund
 // Weiter hinten im Garten sind die Tiere kleiner

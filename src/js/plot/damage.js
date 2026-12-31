@@ -252,7 +252,7 @@ function gsHeaven(q) {
   if (k === 'day' || k === 'eve') {
     const e = k === 'eve', x = e ? 640 : 662, y = e ? 196 : W ? 92 : 78, c = e ? ['#ffd9a0', '#ff9a52', '#ffe9bd'] : W ? ['#fff6df', '#ffeebf', '#fffaf0'] : ['#ffe9a3', '#ffd35c', '#fff3c4'];
     s += rg('sun1', [[0, c[0], 0.95], [0.25, c[0], 0.5], [1, c[0], 0]]) + rg('sun2', [[0, c[2], 1], [0.6, c[2], 1], [1, c[1], 1]]);
-    b += gC(x, y, e ? 230 : 150, 'url(#hg-sun1)', gO(e ? 0.95 : 0.9)) + gC(x, y, e ? 38 : W ? 25 : 28, 'url(#hg-sun2)');
+    if (e || !gvAn(q)) b += gC(x, y, e ? 230 : 150, 'url(#hg-sun1)', gO(e ? 0.95 : 0.9)) + gC(x, y, e ? 38 : W ? 25 : 28, 'url(#hg-sun2)');
   } else {
     const n = k === 'night';
     s += rg('moon1', [[0, '#e9ecff', n ? 0.42 : 0.34], [1, '#e9ecff', 0]]);

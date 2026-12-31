@@ -3,6 +3,7 @@
 // Wand- und Dachfarbe stehen weiter in S.plot.wall und S.plot.roof. Beides bleibt auf dem Gerät, nur die Farben stehen im Code für Nachbarn.
 const HST = {
   hf: {n: 'Haus', need: 'roof', l: [['mitte', 'Giebel in der Mitte', 0], ['anfang', 'Wie am Anfang', 150], ['kompakt', 'Kompakt mit Turm', 150], ['land', 'Landhaus', 200], ['winkel', 'Winkelhaus', 200], ['giebel', 'Giebel zur Straße', 200], ['ecke', 'Blick auf die Ecke', 200], ['stock', 'Zwei Stockwerke', 250], ['villa', 'Villa mit Eckturm', 300], ['nurdach', 'Nurdachhaus', 300], ['zwei', 'Zwei Stadthäuser', 350], ['wuerfel', 'Moderne Würfel', 400], ['zauber', 'Zauberhaus', 400], ['japan', 'Japanisches Haus', 400], ['schloss', 'Kleines Schloss', 500]]},
+  bl: {n: 'Blick', need: 'fund', l: [['schraeg', 'Schräg von vorn', 0], ['gerade', 'Gerade von vorn', 0]]}, // nur beim Haus am Anfang
   wm: {n: 'Wand', need: 'walls', l: [['putz', 'Putz', 0], ['holz', 'Holzlatten', 30], ['klinker', 'Klinker', 40], ['fachwerk', 'Fachwerk', 50], ['stein', 'Naturstein', 50], ['platte', 'Betonplatten', 50], ['leisten', 'Deckleisten', 40], ['schuppen', 'Holzschuppen', 50], ['block', 'Blockhaus', 60], ['quader', 'Sandsteinquader', 70], ['kachel', 'Bunte Kacheln', 80], ['efeu', 'Efeuwand', 80], ['lebkuchen', 'Lebkuchen', 100]]},
   rf: {n: 'Dachform', need: 'roof', l: [['sattel', 'Satteldach', 0], ['schopf', 'Schopfwalmdach', 60], ['walm', 'Walmdach', 60], ['mansard', 'Mansarddach', 80], ['flach', 'Flachdach', 120], ['treppe', 'Treppengiebel', 90], ['tonne', 'Tonnendach', 90], ['pagode', 'Geschwungenes Dach', 110]]},
   rt: {n: 'Dachdeckung', need: 'roof', l: [['biber', 'Biberschwanz', 0], ['pfanne', 'Dachpfannen', 30], ['schiefer', 'Schiefer', 40], ['schindel', 'Holzschindeln', 40], ['blech', 'Metalldach', 40], ['reet', 'Reetdach', 60], ['gras', 'Gründach', 60], ['moench', 'Mönch und Nonne', 50], ['kupfer', 'Kupferdach', 80], ['bunt', 'Bunte Rauten', 90], ['zucker', 'Zuckerguss', 100]]},
@@ -34,7 +35,7 @@ const HSS = [
   ['schloss', 'Schlösschen', {wm: 'quader', wall: 'sand', rf: 'treppe', rt: 'kupfer', roof: 'kupfer', fe: 'spitz', ld: 'ohne', ds: 'portal', dc: 'holz'}],
   ['lebkuchen', 'Lebkuchenhaus', {wm: 'lebkuchen', wall: 'sand', rf: 'schopf', rt: 'zucker', roof: 'braun', fe: 'rund', ld: 'ohne', ds: 'zucker', dc: 'rot'}]
 ];
-const HSK = ['hf', 'wm', 'rf', 'rt', 'fe', 'ds', 'ld', 'dc'], hsOpt = (p, k) => (HST[p] ? HST[p].l.find(o => o[0] === k) : null), hsRe = /^(hf|wm|rf|rt|fe|ds|ld|dc|wall|roof)-([a-z]+)$/;
+const HSK = ['hf', 'bl', 'wm', 'rf', 'rt', 'fe', 'ds', 'ld', 'dc'], hsOpt = (p, k) => (HST[p] ? HST[p].l.find(o => o[0] === k) : null), hsRe = /^(hf|bl|wm|rf|rt|fe|ds|ld|dc|wall|roof)-([a-z]+)$/;
 const hsKey = k => { const m = hsRe.exec(k); return m ? hsOpt(m[1], m[2]) : null; }, hsPreis = k => { const o = hsKey(k); return o ? o[2] : /^(wall|roof)-/.test(k) ? PAINTP : 0; };
 const hsOf = P => { const s = (P && P.st) || {}, o = {}; HSK.forEach(p => { o[p] = hsOpt(p, s[p]) ? s[p] : HST[p].l[0][0]; }); return o; };
 const hsCur = p => (p === 'wall' || p === 'roof' ? S.plot[p] : hsOf(S.plot)[p]);
@@ -215,7 +216,7 @@ function hsDach(q) {
     if (W) s += gP(gCap(a, a + w, y + 1, 5.4, 19), 'url(#hg-snow)') + hsPl([B0, [a, y + 0.6], [a, y - 5], [B0[0] + 5, B0[1] - 4.4]], '#ffffff') + hsEis(b, 137);
     return s;
   } else {
-    const bv = (a, n) => hsPl([...a, ...a.slice().reverse().map(p => [p[0], p[1] + 7.4])], n);
+    const bv = (a, n) => b.raum ? '' : hsPl([...a, ...a.slice().reverse().map(p => [p[0], p[1] + 7.4])], n);
     if (H.s) s += hsPl(k(H.s), so) + hsPl(k(H.s), '#000000', gO(0.14));
     if (f === 'schopf') { const u = v([[189.5, 153.8], [219, 222]]), z = k([[117, 204], [150.5, 147.3]]); s += bv(z, '#cfc6b6') + bv(u, '#fbf6ec') + bv([z[1], u[0]], '#ded5c5'); }
     if (f === 'tonne') { const m = H.ra.length >> 1, up = H.ra.map(p => [p[0], p[1] - 0.6]); s += bv(k(up.slice(m)).reverse(), '#cfc6b6') + bv(v(up.slice(0, m + 1)), '#fbf6ec'); }
@@ -254,6 +255,7 @@ function hsTreppe(q) {
   const b = q.G.b, v = b.v, c = q.rfc, W = q.win, F = v(HSF.treppe.f), d = 9, st = b.s(hsStufen()), hl = mix(q.wall, '#ffffff', 0.5), wm = !hsPutz(q);
   let s = hsDfl(F, 'tile') + hsPl(v([[230, 222], [184, 112], [236, 112], [284, 222]]), 'url(#hg-roofS)', gO(0.55)) + gL(v('M614.5 112L662 222'), shade(c, 0.62), 2) + gL(v('M186 112H614.5'), shade(c, 0.74), 6.4) + gL(v('M187 110.4H613.5'), shade(c, 1.16), 1.8, gO(0.75)) + hsRinne(b);
   if (W) s += hsSchnee(b, 188, 614.5, y => 230 - (222 - y) * 0.4182, y => 662 - (222 - y) * 0.4318) + hsTraufS(b, 221) + hsEis(b, 226);
+  if (b.raum) return s; // Das Haus am Anfang baut den Giebel im Raum
   // Abdeckplatten und Stirnseiten der Stufen, von hinten nach vorn
   for (let i = st.length - 2; i > 0; i--) { const a = st[i], z = st[i - 1]; if (Math.abs(a[0] - z[0]) < 0.1) s += a[1] < z[1] ? gP('M' + gn(z[0]) + ' ' + gn(z[1] + (i === 1 ? 8 : 0)) + 'V' + gn(a[1]) + 'h' + d + 'V' + gn(z[1] + (i === 1 ? 8 : 0)) + 'Z', q.wall) + (wm ? gR(z[0], a[1], d, z[1] - a[1], 'url(#hg-wm)') : '') : ''; }
   s += hsFlae(q, st, true);

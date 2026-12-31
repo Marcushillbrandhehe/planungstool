@@ -16,10 +16,11 @@
 .sw i.no{background:linear-gradient(135deg,#fff 46%,#c93a2e 46% 54%,#fff 54%)}
 @media(max-width:699px){
 .gstabs .nlg{display:none}
-/* sieben Gruppen: oben Häuser und Stile, darunter die einzelnen Teile */
+/* sieben Gruppen: oben Häuser und Stile, darunter die einzelnen Teile. Mit dem Blick sind es acht */
 .hsch{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .hsch button{grid-column:span 2;min-height:48px;padding:5px 9px;border-radius:12px}
 .hsch button:nth-child(-n+2),.hsch button:nth-child(n+6){grid-column:span 3}
+.hsch.n8 button:nth-child(n+6){grid-column:span 2}
 .hsch b{font-size:14px}.hsch span{font-size:12px}
 .gstiles.hs{grid-template-columns:repeat(3,minmax(0,1fr))}
 .gstiles.hs .gsth{height:76px}

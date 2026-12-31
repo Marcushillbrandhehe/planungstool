@@ -23,9 +23,9 @@ function vpGr(x, s, own, q) {
   let a = [[318, 456]];
   const cut = (p, q) => { a = a.flatMap(i => [[i[0], Math.min(i[1], p)], [Math.max(i[0], q), i[1]]].filter(k => k[1] - k[0] > 0.01)); }, on = (l, r) => x > l && x < r, e = Math.min(x, 800 - x) - s * 0.28;
   cut(0, Math.min(454.5, 452 - e * 138 / 62));
-  if (own('fund') && on(fl, fr)) cut(0, (x < b.x0 - 8 ? 343.5 - (b.x0 - 8 - x) * HBE : 343.5) + hfDy(q.G, x));
-  if (own('door') && on(370, 450)) cut(0, 344);
-  if (own('door') && q.G.vs && q.G.vs.m.some(m => Math.abs(x - m) < 8 + s * 0.3)) cut(0, 354.5);
+  if (own('fund') && on(fl, fr)) cut(0, q.G.fuss ? q.G.fuss(x) : (x < b.x0 - 8 ? 343.5 - (b.x0 - 8 - x) * HBE : 343.5) + hfDy(q.G, x));
+  if (own('door') && on(370, 450)) cut(0, q.G.fuss ? q.G.vs.y + 3 : 344);
+  if (own('door') && q.G.vs && q.G.vs.m.some(m => Math.abs(x - m) < 8 + s * 0.3)) cut(0, q.G.fuss ? q.G.vs.y + 5 : 354.5);
   if (own('hedge') && on(653, 753)) cut(0, 342);
   if (own('tree') && on(62, 107)) cut(0, 347);
   if (own('bench') && on(266, 361)) cut(389, 402);
@@ -44,7 +44,7 @@ const vpIn = (x, y, id) => (id === 'pond' ? Math.hypot((x - 172) / 78, (y - 394)
 function vpRest(r, x, y, own, vz, Q) {
   Q = vpHaus(Q);
   let s = vpSz(r, 400); x = Math.max(s * 0.42, Math.min(800 - s * 0.42, +x || 0)); y = Math.max(20, Math.min(456, +y || 0));
-  const hy = (f, x) => f.y + (f.z === 343 ? hfDy(Q.G, x) : 0), F = vpFl(Q).filter(f => own(f.n) && !(f.no && own(f.no))), fl = f => {
+  const hy = (f, x) => f.y + (f.nei ? f.nei(x) : f.z === 343 ? hfDy(Q.G, x) : 0), F = vpFl(Q).filter(f => own(f.n) && !(f.no && own(f.no))), fl = f => {
     let k = Math.max(f.a, Math.min(f.b, x)); // Schornstein und Turm stehen auf dem First im Weg
     for (let i = 0; i < 2; i++) (f.weg || []).forEach(([l, m]) => { if (k > l && k < m) k = l < f.a ? Math.min(f.b, m) : m > f.b ? l : k - l < m - k ? l : m; });
     return {x: k, y: hy(f, k), z: f.z, w: f.w, f: f.n, s: vpSz(r, 314)};

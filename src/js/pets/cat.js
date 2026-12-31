@@ -161,7 +161,7 @@ function kaBild(w, now, dt) {
   const z = now - Z.t, sicht = Z.m === 'sitz' ? (Z.a === 'streck' || Z.a === 'spring' ? 'r' : 's') : Z.m === 'rein' ? (z < 0.13 ? 'r' : 'b') : Z.m === 'raus' ? (z > 1.02 ? 'r' : 's') : 'r'; if (sicht !== Z.si) { Z.si = sicht; Z.st = now; if (sicht === 'r') { Z.R = null; Z.fx = Z.f; } }
   const br = 0.45 + 0.55 * Math.min(1, (now - (Z.st || 0)) / 0.14), O = kaOrt(Z.s, Z.w); let x = O[0], y = O[1], g = O[2] * KAF, op = 1, cl = '', zeig = true;
   if (Z.m === 'drin') zeig = false; if (Z.m === 'eck' && Z.s >= 1) zeig = false;
-  if (Z.m === 'rein' || Z.m === 'raus') { const G = klGang(Z.m === 'rein' ? Math.max(0, Math.min(1, (z - 0.45) / 0.6)) : Math.max(0, 1 - z / 0.6)); x = KL.x; y = G.y; g *= G.g; op = G.o; if (G.c) cl = klClip; }
+  if (Z.m === 'rein' || Z.m === 'raus') { const G = klGang(Z.m === 'rein' ? Math.max(0, Math.min(1, (z - 0.45) / 0.6)) : Math.max(0, 1 - z / 0.6)); x = KL.x; y = G.y; g *= G.g; op = G.o; if (G.c) cl = klClip(); }
   Z.fx += Math.max(-dt * 12, Math.min(dt * 12, Z.f - Z.fx)); const fx = Math.abs(Z.fx) < 0.3 ? 0.3 * (Math.sign(Z.fx) || 1) : Z.fx;
   const c = 'gs-ka ' + (zeig ? 'ka-' + sicht + 'a' : 'ka-weg') + (Z.w === 'h' && Z.s >= KAH && zeig ? ' ka-hi' : ''); if (e.className !== c) e.className = c; if (e.kaC !== cl) { e.kaC = cl; e.style.clipPath = cl; }
   if (zeig) {

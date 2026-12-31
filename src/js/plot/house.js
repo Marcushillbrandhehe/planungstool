@@ -1,6 +1,6 @@
 // Lämpchen der Lichterkette unter der Dachrinne
 // Birnen der Lichterkette, q.G.lk: von x bis x in Höhe y
-const glBirnen = q => { const [x0, x1, y] = q.G.lk, n = Math.max(3, Math.round((x1 - x0) / 44.2)), w = (x1 - x0) / n, L = []; for (let i = 0; i < n; i++) for (const t of [0.2, 0.5, 0.8]) L.push([x0 + (i + t) * w, y + 30 * (1 - t) * t]); return L; };
+const glBirnen = q => { if (q.G.birnen) return q.G.birnen(); const [x0, x1, y] = q.G.lk, n = Math.max(3, Math.round((x1 - x0) / 44.2)), w = (x1 - x0) / n, L = []; for (let i = 0; i < n; i++) for (const t of [0.2, 0.5, 0.8]) L.push([x0 + (i + t) * w, y + 30 * (1 - t) * t]); return L; };
 Object.assign(GPART, {
   path(q) {
     const W = q.win, r = gRnd(6); let s = '', a = '', b = '', c = '';
