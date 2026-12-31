@@ -36,28 +36,32 @@ function hpSaeule(q, x, yo, y, i, li, re) {
   // runde Säule mit Kapitell, nach unten etwas dicker
   return s + gP('M' + X(-2.9) + ' ' + gn(yo + 5) + 'Q' + X(-3.6) + ' ' + gn(yo + h * 0.6) + ' ' + X(-3.6) + ' ' + gn(u - 4) + 'H' + X(3.6) + 'Q' + X(3.6) + ' ' + gn(yo + h * 0.6) + ' ' + X(2.9) + ' ' + gn(yo + 5) + 'Z', c, st) + gP('M' + X(-2.9) + ' ' + gn(yo + 5) + 'Q' + X(-3.6) + ' ' + gn(yo + h * 0.6) + ' ' + X(-3.6) + ' ' + gn(u - 4) + 'H' + X(-1.2) + 'Q' + X(-1.2) + ' ' + gn(yo + h * 0.6) + ' ' + X(-0.9) + ' ' + gn(yo + 5) + 'Z', d, gO(0.75)) + gP('M' + X(-4.8) + ' ' + gn(yo + 2) + 'H' + X(4.8) + 'Q' + X(4.4) + ' ' + gn(yo + 4.6) + ' ' + X(3) + ' ' + gn(yo + 5.200) + 'H' + X(-3) + 'Q' + X(-4.4) + ' ' + gn(yo + 4.6) + ' ' + X(-4.8) + ' ' + gn(yo + 2) + 'Z', mix(c, d, 0.35), st) + gR(x - 5.4, yo, 10.8, 2.4, c, st) + gR(x - 3.8, yo + 6.600, 7.6, 1.5, c, st + ' rx=".7"') + gR(x - 4.6, u - 5.4, 9.2, 2.4, c, st + ' rx="1.2"') + gR(x - 5.2, u - 3, 10.4, 3.2, c, st);
 }
-// Balkon mit Tiefe: hinten an der Wand von h[0] bis h[1] auf der Höhe yh, vorn von v[0] bis v[1] auf der Höhe yv, darunter ein Balken von t[0] bis t[1]
-function hpBalkon(q, h, yh, v, yv, t) {
-  const [c, d, a] = hfMat(q), W = q.win, n = Math.round((v[1] - v[0]) / 7.4), F = {balu: '#d8cdbb', kreuz: '#cdbfa8', brett: mix(c, '#ffffff', 0.2), stab: '#7c8795', gitter: '#a9694a', zucker: '#e2b27c'}[a], X = (u, k) => v[0] + (v[1] - v[0]) * u + ((h[0] + (h[1] - h[0]) * u) - (v[0] + (v[1] - v[0]) * u)) * k; let f = '', z = '';
-  for (let i = 1; i < 27; i++) f += 'M' + gn(X(i / 27, 1)) + ' ' + yh + 'L' + gn(X(i / 27, 0)) + ' ' + yv;
-  // Boden aus Dielen, hinten im Schatten der Wand
-  let s = hsPl([[h[0], yh], [h[1], yh], [v[1], yv], [v[0], yv]], W ? '#eef4fa' : F) + (W ? '' : gL(f, shade(F, 0.7), 0.7, gO(0.8))) + hsPl([[h[0], yh], [h[1], yh], [X(1, 0.6), yh + (yv - yh) * 0.4], [X(0, 0.6), yh + (yv - yh) * 0.4]], '#1a1423', gO(W ? 0.12 : 0.2));
+// Balkon mit Tiefe, in derselben Schrägansicht wie das Haus: vorn von v[0] bis v[1] auf der Höhe yv, nach hinten d weit nach links und etwas hinauf. Darunter ein Balken von t[0] bis t[1]. g: x0 x1 der Giebelwand und wie weit sie hinter der Vorderkante steht
+function hpBalkon(q, o) {
+  const {v, yv, t, g} = o, h = v.map(x => x - o.d), yh = yv - o.d * HBE, yg = yv - g[2] * HBE, [c, d, a] = hfMat(q), W = q.win, n = Math.round((v[1] - v[0]) / 7.4), F = {balu: '#d8cdbb', kreuz: '#cdbfa8', brett: mix(c, '#ffffff', 0.2), stab: '#7c8795', gitter: '#a9694a', zucker: '#e2b27c'}[a], X = (u, k) => v[0] + (v[1] - v[0]) * u + ((h[0] + (h[1] - h[0]) * u) - (v[0] + (v[1] - v[0]) * u)) * k; let f = '', z = '';
+  for (let i = 1; i < 27; i++) { const x = X(i / 27, 0), k = x - g[2] > g[0] && x - g[2] < g[1] ? g[2] : o.d; f += 'M' + gn(x - k) + ' ' + gn(yv - k * HBE) + 'L' + gn(x) + ' ' + yv; }
+  // Boden aus Dielen bis an die Giebelwand, dort im Schatten
+  const bo = [[h[0], yh], [g[0] - o.d + g[2], yh], [g[0], yg], [g[1], yg], [Math.max(g[1], h[1]), yh], [v[1], yv], [v[0], yv]];
+  let s = hsPl(bo, W ? '#eef4fa' : F) + (W ? '' : gL(f, shade(F, 0.7), 0.7, gO(0.8))) + hsPl([[g[0], yg], [g[1], yg], [g[1] + 6, yg + 1], [g[0] + 6, yg + 1]], '#1a1423', gO(W ? 0.12 : 0.25));
+  // linke Seite von Balken und Platte, sie endet an der Dachrinne, am Flachdach an der Wand
+  const z0 = q.rf === 'flach' ? 21 : 16, li = (x, y, b, l, r, f) => hsPl([[x, y], [x - l, y - l * HBE], [x - r, y + b - r * HBE], [x, y + b]], f); s += li(t[0], yv + 5, 5.6, z0, z0, shade(mix(c, d, 0.7), 0.82));
   // Balken unter der Platte, im Schatten
   s += gR(t[0], yv + 5, t[1] - t[0], 5.6, mix(c, d, 0.5)) + gR(t[0], yv + 5, t[1] - t[0], 2, '#1a1423', gO(0.2)) + gR(t[0], yv + 9.8, t[1] - t[0], 0.9, d);
   if (a === 'balu') { for (let x = t[0] + 2.6; x < t[1] - 3; x += 5.4) z += 'M' + gn(x) + ' ' + gn(yv + 5) + 'h2.800v2.200h-2.800z'; s += gP(z, c); }
   else if (a === 'brett') { for (let x = t[0] + 8; x < t[1] - 6; x += 15.6) z += 'M' + gn(x) + ' ' + gn(yv + 5) + 'h5v3.4h-5z'; s += gP(z, d); }
-  // seitliche Geländer laufen zur Wand zurück, davor das vordere mit Eckpfosten
-  const L = 17.5, pf = a === 'stab' ? 1.4 : 2.6, hw = a === 'stab' ? 1.5 : 2.6; s += [0, 1].map(k => gR(h[k] - hw / 2, yh - L - 0.8, hw, L + 1, c, ' stroke="' + d + '" stroke-width=".5"') + (W ? gR(h[k] - hw / 2 - 0.3, yh - L - 2.2, hw + 0.6, 1.8, '#ffffff', ' rx=".9"') : '') + hfGel(q, w => { const u = k ? w : 1 - w; return [h[k] + (v[k] + (k ? -pf : pf) - h[k]) * u, yh + (yv - yh) * u, 0.45]; }, 3, L)).join('');
+  s += li(v[0] + 0.6, yv - 0.6, 6.2, 22, z0 + 1, shade(mix(c, d, 0.5), 0.88));
+  // seitliche Geländer laufen zum Dach zurück, davor das vordere mit Eckpfosten
+  const L = 17.5, pf = a === 'stab' ? 1.4 : 2.6, hw = a === 'stab' ? 1.5 : 2.6; s += [0, 1].map(k => gR(h[k] - hw / 2, yh - L - 0.8, hw, L + 1, c, ' stroke="' + d + '" stroke-width=".5"') + (W ? gR(h[k] - hw / 2 - 0.3, yh - L - 2.2, hw + 0.6, 1.8, '#ffffff', ' rx=".9"') : '') + hfGel(q, w => { const u = k ? w : 1 - w; return [h[k] + (v[k] + (k ? -pf : pf) - h[k]) * u, yh + (yv - yh) * u, 0.45]; }, 4, L)).join('');
   s += gR(v[0], yv - 0.6, v[1] - v[0], 6.2, c, ' rx="1"') + gR(v[0] + 0.5, yv - 0.4, v[1] - v[0] - 1, 1, mix(c, '#ffffff', 0.6)) + gR(v[0], yv + 3.8, v[1] - v[0], 1.8, d, ' rx=".9"');
   s += hfGel(q, u => [v[0] + pf + (v[1] - v[0] - 2 * pf) * u, yv - 0.4, 1], a === 'kreuz' ? n + n % 2 : n, L) + hfPfo(q, v[0] + pf, yv - 0.4, L + 2) + hfPfo(q, v[1] - pf, yv - 0.4, L + 2);
   if (W) { let e = ''; [0.025, 0.1, 0.17, 0.27, 0.44, 0.52, 0.68, 0.78, 0.87, 0.965].forEach((u, i) => { e += 'M' + gn(v[0] + (v[1] - v[0]) * u) + ' ' + gn(yv + 4.8) + 'h3l-1.500 ' + (4 + (i * 5) % 7) + 'z'; }); s += gP(e, '#dcecf8') + gP(e.replace(/h3l-1\.500/g, 'h1.200l-.6'), '#fff', gO(0.9)) + gP(gCap(v[0] + 0.6, v[1] - 0.6, yv + 0.8, 3.6, 5), '#fff'); }
   return s;
 }
-// Alles zusammen: Schatten auf der Wand, Säulen, Balkon. o: m Säulen, y Standlinie, h yh v yv t wie beim Balkon
+// Alles zusammen: Schatten auf der Wand, Säulen, Balkon. o: m Säulen, y Standlinie, v yv t d g wie beim Balkon
 function hpVorbau(q, o) {
   const yo = o.yv + 10.4, P = o.m, [l, r] = o.t; let s = [0, 1, 2, 3, 4, 5, 6].map(k => hsPl([[l - 9 + k * 1.7, yo - 1.4], [r + 3 - k * 1.7, yo - 1.4], [r - 2 - k * 1.7, yo + 34 - k], [l - 14 + k * 1.7, yo + 34 - k]], 'url(#hg-hpb)')).join(''); // in Lagen, damit der Schatten am Rand weich ausläuft
-  s += gP(P.map(x => 'M' + gn(x - 11) + ' ' + gn(yo) + 'h5.4V' + (o.y - 14) + 'h-5.4z').join(''), '#1a1423', gO(0.07));
-  return s + P.map((x, i) => hpSaeule(q, x, yo, o.y, i, i ? 10.5 : Math.min(10.5, x - l - 3), i < P.length - 1 ? 10.5 : Math.min(10.5, r - x - 3))).join('') + hpBalkon(q, o.h, o.yh, o.v, o.yv, o.t);
+  s += gP(P.map(x => 'M' + gn(x - 19) + ' ' + gn(yo) + 'h5.4V' + (o.y - 14) + 'h-5.4z').join(''), '#1a1423', gO(0.07));
+  return s + P.map((x, i) => hpSaeule(q, x, yo, o.y, i, i ? 10.5 : Math.min(10.5, x - l - 3), i < P.length - 1 ? 10.5 : Math.min(10.5, r - x - 3))).join('') + hpBalkon(q, o);
 }
 // Wo die Säulen vor dem Haus stehen, G.vs in der Hausform. hpNeben schiebt eine Stelle x so weit zur Seite, dass b Platz bleibt, hpLuecke teilt eine Strecke an den Säulen
 const hpM = q => (q.G.vs && q.o('door') ? q.G.vs.m : []);
