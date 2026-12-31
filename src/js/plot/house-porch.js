@@ -12,14 +12,14 @@ function hpSockel(q, x, y, i) {
     if (W) s += gP(gCap(x - 10, x + 10, y + 2.6, 3.4, 5 + i), '#ffffff'); return [s, y - 9.6];
   }
   // Platte, bündig mit dem Rasen
-  s += hsPl(P([[1.4 - pl, -3.4], [pr - 1.4, -3.4], [pr, 1.6], [-pl, 1.6]]), W ? '#e3ebf2' : '#c3c8c7') + gR(x - pl, y + 1.5, pl + pr, 1.9, '#8d9496') + gL('M' + gn(x - pl + 0.1) + ' ' + gn(y + 1.6) + 'H' + gn(x + pr - 0.1), '#e6e9e8', 0.9);
+  s += hsPl(P([[-pl - 3.6, -3], [pr - 3.6, -3], [pr, 1.6], [-pl, 1.6], [-pl - 3.6, -1.2]]), W ? '#e3ebf2' : '#c3c8c7') + gR(x - pl, y + 1.5, pl + pr, 1.9, '#8d9496') + gL('M' + gn(x - pl + 0.1) + ' ' + gn(y + 1.6) + 'H' + gn(x + pr - 0.1), '#e6e9e8', 0.9);
   if (a === 'gitter') { // ein runder Findling, wie er unter den Pfosten eines Teehauses liegt
     s += gP('M' + gn(x - 8) + ' ' + gn(y + 0.6) + 'C' + gn(x - 9) + ' ' + gn(y - 6) + ' ' + gn(x - 6) + ' ' + gn(y - 9.4) + ' ' + gn(x - 0.6) + ' ' + gn(y - 9.6) + 'S' + gn(x + 8.8) + ' ' + gn(y - 6.4) + ' ' + gn(x + 8) + ' ' + gn(y + 0.6) + 'Q' + gn(x) + ' ' + gn(y + 2.2) + ' ' + gn(x - 8) + ' ' + gn(y + 0.6) + 'Z', '#959da0') + gP('M' + gn(x - 8) + ' ' + gn(y + 0.6) + 'C' + gn(x - 9) + ' ' + gn(y - 6) + ' ' + gn(x - 6) + ' ' + gn(y - 9.4) + ' ' + gn(x - 0.6) + ' ' + gn(y - 9.6) + 'C' + gn(x - 5) + ' ' + gn(y - 7) + ' ' + gn(x - 5) + ' ' + gn(y - 2) + ' ' + gn(x - 3) + ' ' + gn(y + 1.4) + 'Z', '#5f686c', gO(0.4)) + gE(x + 0.6, y - 8.2, 5, 1.6, '#c4cacb') + gL('M' + gn(x + 2) + ' ' + gn(y - 3) + 'q2-.6 3.6-2.200', '#737c80', 0.7);
     if (W) s += gP(gCap(x - 8.6, x + 8.6, y - 5.6, 3.4, 5 + i), '#ffffff') + gP(gCap(x - pl - 0.4, x + pr + 0.4, y + 3, 2.6, 9 + i), '#ffffff'); return [s, y - 8];
   }
   // Betonstein mit Fase, links im Schatten
   const o = y - kl, r = gRnd(60 + i); let p = ''; for (let j = 0; j < 7; j++) p += 'M' + gn(x - 4.4 + r() * 8.8) + ' ' + gn(o + 1.6 + r() * (kl - 3)) + 'h.01';
-  s += gR(x - 6, y - 0.4, 12, 1.2, '#14202a', gO(0.24)) + gR(x - 5.7, o, 11.4, kl, 'url(#hg-betF)') + gR(x - 5.7, o, 2.9, kl, '#1a1423', gO(0.14)) + gL(p, BET[4], 0.9, gO(0.7)) + hsPl(P([[-5.7, -kl], [-4.7, -kl - 2.6], [4.7, -kl - 2.6], [5.7, -kl]]), BET[2]) + gL('M' + gn(x - 5.5) + ' ' + gn(o + 0.2) + 'h11', BET[3], 1) + gR(x + 4.9, o + 0.6, 0.8, kl - 1, '#ffffff', gO(0.4)) + gP('M' + gn(x - 5.7) + ' ' + gn(y) + 'v-2.6l2.500 .5 2.300-.9 2.700 .8 2.300-.6 1.600 .5v2.300z', '#3f4a42', gO(0.2));
+  s += gR(x - 6, y - 0.4, 12, 1.2, '#14202a', gO(0.24)) + gR(x - 5.7, o, 11.4, kl, 'url(#hg-betF)') + hsPl(P([[-5.7, -kl], [-9.3, -kl - 1.1], [-9.3, -1.1], [-5.7, 0]]), BET[4]) + hsPl(P([[-5.7, -kl], [-9.3, -kl - 1.1], [-9.3, -1.1], [-5.7, 0]]), '#1a1423', gO(0.12)) + gL(p, BET[4], 0.9, gO(0.7)) + hsPl(P([[-5.7, -kl], [-9.3, -kl - 2.4], [2.1, -kl - 2.4], [5.7, -kl]]), BET[2]) + gL('M' + gn(x - 5.5) + ' ' + gn(o + 0.2) + 'h11', BET[3], 1) + gR(x + 4.9, o + 0.6, 0.8, kl - 1, '#ffffff', gO(0.4)) + gP('M' + gn(x - 5.7) + ' ' + gn(y) + 'v-2.6l2.500 .5 2.300-.9 2.700 .8 2.300-.6 1.600 .5v2.300z', '#3f4a42', gO(0.2));
   if (W) s += gP(gCap(x - 6.1, x + 6.1, o + 0.4, 2.8, 3 + i), '#ffffff') + gP(gCap(x - pl - 0.6, x + pr + 0.6, y + 3.2, 3.2, 7 + i), '#ffffff');
   else if (q.o('grass')) s += gP(gGras(x - 9, y + 4.2) + gGras(x - 5.4, y + 4.8) + gGras(x + 8.6, y + 4.2), q.se === 'autumn' ? '#8f9a48' : '#5da24d');
   return [s, o - 1.2];
@@ -38,13 +38,13 @@ function hpSaeule(q, x, yo, y, i, li, re) {
 }
 // Balkon mit Tiefe, in derselben Schrägansicht wie das Haus: vorn von v[0] bis v[1] auf der Höhe yv, nach hinten d weit nach links und etwas hinauf. Darunter ein Balken von t[0] bis t[1]. g: x0 x1 der Giebelwand und wie weit sie hinter der Vorderkante steht
 function hpBalkon(q, o) {
-  const {v, yv, t, g} = o, h = v.map(x => x - o.d), yh = yv - o.d * HBE, yg = yv - g[2] * HBE, [c, d, a] = hfMat(q), W = q.win, n = Math.round((v[1] - v[0]) / 7.4), F = {balu: '#d8cdbb', kreuz: '#cdbfa8', brett: mix(c, '#ffffff', 0.2), stab: '#7c8795', gitter: '#a9694a', zucker: '#e2b27c'}[a], X = (u, k) => v[0] + (v[1] - v[0]) * u + ((h[0] + (h[1] - h[0]) * u) - (v[0] + (v[1] - v[0]) * u)) * k; let f = '', z = '';
-  for (let i = 1; i < 27; i++) { const x = X(i / 27, 0), k = x - g[2] > g[0] && x - g[2] < g[1] ? g[2] : o.d; f += 'M' + gn(x - k) + ' ' + gn(yv - k * HBE) + 'L' + gn(x) + ' ' + yv; }
+  const {v, yv, t, g} = o, h = v.map(x => x - o.d), H = o.dr ? o.dr.h : HBE, yh = yv - o.d * H, yg = yv - g[2] * H, [c, d, a] = hfMat(q), W = q.win, n = Math.round((v[1] - v[0]) / 7.4), F = {balu: '#d8cdbb', kreuz: '#cdbfa8', brett: mix(c, '#ffffff', 0.2), stab: '#7c8795', gitter: '#a9694a', zucker: '#e2b27c'}[a], X = (u, k) => v[0] + (v[1] - v[0]) * u + ((h[0] + (h[1] - h[0]) * u) - (v[0] + (v[1] - v[0]) * u)) * k; let f = '', z = '';
+  for (let i = 1; i < 27; i++) { const x = X(i / 27, 0), k = x - g[2] > g[0] && x - g[2] < g[1] ? g[2] : o.d; f += 'M' + gn(x - k) + ' ' + gn(yv - k * H) + 'L' + gn(x) + ' ' + yv; }
   // Boden aus Dielen bis an die Giebelwand, dort im Schatten
   const bo = [[h[0], yh], [g[0] - o.d + g[2], yh], [g[0], yg], [g[1], yg], [Math.max(g[1], h[1]), yh], [v[1], yv], [v[0], yv]];
   let s = hsPl(bo, W ? '#eef4fa' : F) + (W ? '' : gL(f, shade(F, 0.7), 0.7, gO(0.8))) + hsPl([[g[0], yg], [g[1], yg], [g[1] + 6, yg + 1], [g[0] + 6, yg + 1]], '#1a1423', gO(W ? 0.12 : 0.25));
   // linke Seite von Balken und Platte, sie endet an der Dachrinne, am Flachdach an der Wand
-  const z0 = q.rf === 'flach' ? 21 : 16, li = (x, y, b, l, r, f) => hsPl([[x, y], [x - l, y - l * HBE], [x - r, y + b - r * HBE], [x, y + b]], f); s += li(t[0], yv + 5, 5.6, z0, z0, shade(mix(c, d, 0.7), 0.82));
+  const z0 = q.rf === 'flach' ? 21 : 16, li = (x, y, b, l, r, f) => hsPl([[x, y], [x - l, y - l * H], [x - r, y + b - r * H], [x, y + b]], f); s += li(t[0], yv + 5, 5.6, z0, z0, shade(mix(c, d, 0.7), 0.82));
   // Balken unter der Platte, im Schatten
   s += gR(t[0], yv + 5, t[1] - t[0], 5.6, mix(c, d, 0.5)) + gR(t[0], yv + 5, t[1] - t[0], 2, '#1a1423', gO(0.2)) + gR(t[0], yv + 9.8, t[1] - t[0], 0.9, d);
   if (a === 'balu') { for (let x = t[0] + 2.6; x < t[1] - 3; x += 5.4) z += 'M' + gn(x) + ' ' + gn(yv + 5) + 'h2.800v2.200h-2.800z'; s += gP(z, c); }
@@ -61,7 +61,8 @@ function hpBalkon(q, o) {
 function hpVorbau(q, o) {
   const yo = o.yv + 10.4, P = o.m, [l, r] = o.t; let s = [0, 1, 2, 3, 4, 5, 6].map(k => hsPl([[l - 9 + k * 1.7, yo - 1.4], [r + 3 - k * 1.7, yo - 1.4], [r - 2 - k * 1.7, yo + 34 - k], [l - 14 + k * 1.7, yo + 34 - k]], 'url(#hg-hpb)')).join(''); // in Lagen, damit der Schatten am Rand weich ausläuft
   s += gP(P.map(x => 'M' + gn(x - 19) + ' ' + gn(yo) + 'h5.4V' + (o.y - 14) + 'h-5.4z').join(''), '#1a1423', gO(0.07));
-  return s + P.map((x, i) => hpSaeule(q, x, yo, o.y, i, i ? 10.5 : Math.min(10.5, x - l - 3), i < P.length - 1 ? 10.5 : Math.min(10.5, r - x - 3))).join('') + hpBalkon(q, o);
+  // jede Säule steht senkrecht, Fuß und Kopf folgen der Richtung des Balkens. So stehen die linken weiter vorn als die rechten
+  const D = o.dr, sn = D.s / D.k; return s + P.map((x, i) => { const t = hpSaeule(q, x, yo, o.y, i, i ? 10.5 : Math.min(10.5, x - D.auf([l, 0])[0] - 3), i < P.length - 1 ? 10.5 : Math.min(10.5, D.auf([r, 0])[0] - x - 3)); return '<g transform="matrix(1 ' + gn4(-sn) + ' 0 1 0 ' + gn4(sn * D.m) + ')">' + t + '</g>'; }).join('') + D.um(hpBalkon(q, o));
 }
 // Wo die Säulen vor dem Haus stehen, G.vs in der Hausform. hpNeben schiebt eine Stelle x so weit zur Seite, dass b Platz bleibt, hpLuecke teilt eine Strecke an den Säulen
 const hpM = q => (q.G.vs && q.o('door') ? q.G.vs.m : []);
