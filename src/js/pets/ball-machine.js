@@ -62,7 +62,7 @@ function wuLay(q) {
 
 // --- Tierklappe (v50, 2026-12-23): sitzt links neben der Haustür unter dem Fenster, an derselben Stelle und so groß wie innen (TIK in interior/pets.js), und ist da, sobald Wände und Tür stehen und ein Tier eingezogen
 // ist. KL: x Mitte, o Oberkante, y Schwelle, w halbe Breite, v so weit vorn steht ein Tier davor
-const KL = {get x() { return hsOf(S.plot).hf === 'mitte' && S.plot.st && S.plot.st.bl === 'gerade' || hsOf(S.plot).hf !== 'mitte' ? 361 : 330; }, o: 311, y: 341, w: 11.25, v: 346};
+const KL = {get x() { return hsOf(S.plot).hf === 'mitte' && hsOf(S.plot).bl !== 'schraeg' || hsOf(S.plot).hf !== 'mitte' ? 361 : 330; }, o: 311, y: 341, w: 11.25, v: 346};
 const klDa = q => !q.who && ['fund', 'walls', 'door'].every(id => q.own(id)) && (q.own('dog') || q.own('cat'));
 const klLeb = q => klDa(q) && !q.arr && !gsCalm() && !fwMe();
 function klBau(q) {
