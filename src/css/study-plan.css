@@ -1,0 +1,72 @@
+/* Lernplan */
+.lp-card,.lp-modal{--lp-leaf:#116544;--lp-soft:#edf8f2;display:grid;gap:14px;color:var(--ink);text-align:left;overflow-wrap:anywhere;line-height:1.42}
+.lp-card{border:1px solid #cfe7d9;border-radius:18px;padding:18px;margin:12px 0;background:linear-gradient(112deg,#eefaf3,#fcfffd 82%)}
+.lp-card p,.lp-modal p{margin:0}
+.lp-line,.lp-head,.lp-brand,.lp-open,.lp-modal .lp-check,.lp-choice{display:flex;align-items:center;gap:12px}
+.lp-line,.lp-head,.lp-open{justify-content:space-between}
+.lp-line{flex-wrap:wrap}
+.lp-brand svg{width:44px;height:44px;color:var(--lp-leaf);padding:10px;border-radius:14px;background:#d7f0e2;flex:none}
+.lp-brand h2,.lp-modal h3{font-size:19px}
+.lp-brand p,.lp-day p,.lp-card small,.lp-modal small,.lp-modal .lp-caution{font-size:14px;color:var(--mute);font-weight:500;line-height:1.4}
+.lp-entry{display:grid;gap:7px;border-top:1px solid #d5e8df;padding-top:10px}
+.lp-open,.lp-row{width:100%;text-align:left;cursor:pointer;background:transparent;border:0;padding:0;min-height:40px;font-weight:750}
+.lp-open{font-size:18px}
+.lp-open small{color:var(--lp-leaf);font-weight:700;flex:none}
+.lp-open:hover span{text-decoration:underline;text-underline-offset:3px}
+.lp-metrics{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:#40526a}
+.lp-metrics span{display:block}
+.lp-metrics b{color:var(--ink)}
+.lp-metrics span+span{color:#314d8a}
+.lp-day{gap:8px;padding:12px 14px;margin-top:16px}
+.lp-day .lp-open{min-height:36px}
+.lp-day .lp-metrics{padding:0 0 4px}
+.lp-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;background:white;border:1px solid var(--line);border-radius:13px;font-size:15px;line-height:1.35;padding:9px 12px}
+.lp-row:hover{border-color:var(--pri);background:#fafefb}
+.lp-code{display:grid;place-items:center;min-width:36px;min-height:36px;font-size:14px;background:#e8efff;color:#28508d;border-radius:10px;padding:4px}
+.lp-code.tutorial{background:#f1eafb;color:#5a3998}
+.lp-row small,.lp-modal .lp-check small{display:block;margin-top:2px}
+.lp-row>span:last-child{font-size:20px;color:var(--lp-leaf)}
+.lp-row.finished{background:#f7fbf9}
+.cmd .cme.lp-marker{background:#13805c;color:white}
+#dlg:has(.lp-modal){width:min(560px,100%);grid-template-columns:minmax(0,1fr);overscroll-behavior:contain}
+.lp-modal{gap:16px}
+.lp-modal .lp-head{align-items:flex-start}
+.lp-head p{font-size:14px;font-weight:700;color:var(--lp-leaf);margin-bottom:5px}
+.lp-head h2{outline:none;line-height:1.12}
+.lp-head .btn{font-size:26px;line-height:1;background:var(--panel);flex:none;width:44px;padding:0;border-radius:50%}
+.lp-modal label{display:block;font-size:15px;font-weight:650;margin:0}
+.lp-modal :is(input:not([type=checkbox],[type=radio]),select,textarea){display:block;font-weight:500;margin-top:5px;max-width:100%;min-height:46px;color:var(--ink)}
+.lp-modal textarea{resize:vertical}
+.lp-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lp-modal input:is([type=checkbox],[type=radio]){width:20px;height:20px;flex:none;accent-color:var(--pri);margin:0}
+.lp-modal .lp-check,.lp-modal .lp-choice{cursor:pointer;display:flex}
+.lp-modal .lp-choice{border-radius:12px;border:1px solid var(--field);padding:12px}
+.lp-modal .lp-choice:has(:checked){background:var(--lp-soft);border-color:var(--pri)}
+.lp-panel,.lp-question{background:var(--lp-soft);border-radius:14px;padding:14px;display:grid;gap:7px;font-size:15px}
+.lp-question{font-size:18px;font-weight:700;color:#203e7e;background:#f0f5ff}
+.lp-panel progress{width:100%;height:10px;accent-color:var(--pri)}
+.lp-track{display:flex;flex-wrap:wrap;gap:6px;margin-block:4px}
+.lp-track span{flex:1 1 98px;font-size:13px;font-weight:600;background:white;border-radius:10px;padding:9px}
+.lp-track b{display:block;color:var(--lp-leaf);margin-top:4px}
+.lp-stack{display:grid;gap:10px}
+.lp-box{border:1px solid var(--line);border-radius:14px;padding:0 12px;background:#fff}
+.lp-modal summary{cursor:pointer;padding:13px 0;font-weight:700}
+.lp-modal summary small{float:right}
+.lp-box[open]>*:not(summary){margin-bottom:10px}
+.lp-box .lp-line{padding:6px 0}
+.lp-log-entry{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:6px}
+.lp-log-entry .link{justify-self:start}
+#lp-error:empty{display:none}
+#lp-error,.lp-modal .lp-caution,.lp-modal .lp-delete{color:#a03915}
+@media(max-width:540px){
+  .lp-cal .lp-line>.btn{width:100%}
+  #dlg:has(.lp-modal){padding:17px}
+  .lp-modal{gap:13px}
+  .lp-modal .lp-head h2{font-size:22px}
+  .lp-track span{flex:1 1 70px;padding:6px;font-size:12px}
+  .lp-modal .lp-line .link{min-height:38px}
+  .lp-day{padding:10px}
+  .lp-row{padding:9px}
+  .lp-card .lp-open{font-size:16px}
+  .lp-modal .lp-pair{gap:10px}
+}

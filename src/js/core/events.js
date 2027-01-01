@@ -23,6 +23,7 @@ function bind() {
     // Aktion im kleinen Fenster unter dem Zeitstrahl: erst schließen, dann ausführen
     const wb = ui.dq && act === 'why' ? ui.qBack : '', inEv = !!b.closest('#ev');
     if ((ui.tq || ui.q || ui.dq) && b.closest('#dlg') && ['why', 'start', 'end', 'done', 'undone', 'pull', 'pp', 'edit', 'del', 'goto', 'caldel', 'calskip', 'calgo', 'sl'].includes(act)) closeDlg();
+    if(act.startsWith('lp-')){lpAction(b);return;}
     if(act.startsWith('grid-')){gridAction(b);return;}
     if(act.startsWith('bar-')){barAction(b);return;}
     if(act.startsWith('xt-')){xtAction(b);return;}
@@ -476,6 +477,12 @@ function bind() {
     if (ce && !ce.hidden && e.key === 'Tab') {
       const bs = [...ce.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
       if (bs.length && (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === bs.length - 1))) { e.preventDefault(); bs[e.shiftKey ? bs.length - 1 : 0].focus(); }
+      return;
+    }
+    if (e.key==='Tab' && document.querySelector('#dlg .lp-modal')) {
+      const bs=[...document.querySelectorAll('#dlg button,#dlg input,#dlg select,#dlg textarea,#dlg summary')].filter(el=>!el.disabled && el.getClientRects().length);
+      const i=bs.indexOf(document.activeElement);
+      if (bs.length && (e.shiftKey ? i<=0 : i===bs.length-1)) { e.preventDefault(); bs[e.shiftKey?bs.length-1:0].focus(); }
       return;
     }
     if (e.key === 'Tab' && (ui.q || ui.tq || ui.wq || ui.dq || g$('dlg').matches('.smdlg,.hdlg'))) {

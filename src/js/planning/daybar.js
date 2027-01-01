@@ -56,6 +56,7 @@ function barPaint() {
     if (focus) [...el.querySelectorAll('button')].find(b=>b.dataset.act===focus.act && b.dataset.at===focus.at)?.focus({preventScroll:true});
   };
   gridPaint(g$('day-grid'),pl,goal,k);
+  fill(g$('lp-day'),lpDay(k,true));
   fill(g$('bar-goal'),barGoalHtml(pl,goal));
 }
 function barAction(b) {

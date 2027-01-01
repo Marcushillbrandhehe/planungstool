@@ -2,7 +2,7 @@ function importJson(txt) {
   try {
     const o = JSON.parse(txt);
     if (!o || !Array.isArray(o.tasks) || typeof o.days !== 'object') throw new Error('Format');
-    o.set = normSet(o.set); o.sleep = o.sleep || {}; normDays(o); normCoins(o); normRep(o); normNb(o); normTasks(o); normStk(o); normScr(o); normCal(o); normVz(o); normHm(o); normVo(o); normSt(o); normWm(o); normFw(o); normBrk(o);
+    o.set = normSet(o.set); o.sleep = o.sleep || {}; normDays(o); normCoins(o); normRep(o); normNb(o); normTasks(o); normStk(o); normScr(o); normCal(o); normStudy(o); normVz(o); normHm(o); normVo(o); normSt(o); normWm(o); normFw(o); normBrk(o);
     delete o.tut; delete o.tutk; tutNorm(o); S = o; vzNews = []; FW.clear(); ui.in = ''; ui.dk = ''; ui.slk = null; save(); view = 'heute'; render(); liveKick(); toast('Daten importiert.');
   } catch (err) { toast('Das sind keine gültigen Daten für PlayDo.'); }
 }
@@ -13,7 +13,7 @@ function start(hot) {
   try {removed=sessionStorage.getItem(KEY+'-removed')==='1';sessionStorage.removeItem(KEY+'-removed');} catch(e){}
   if (!S || !Array.isArray(S.tasks)) { S = fresh(); if(!removed)tutErst(); save(); }
   tutNorm(S);
-  S.set = normSet(S.set); S.sleep = S.sleep || {}; normDays(S); normCoins(S); normRep(S); normNb(S); normTasks(S); normStk(S); normScr(S); normCal(S); normVz(S); normHm(S); normVo(S); normSt(S); normWm(S); normFw(S); normBrk(S);
+  S.set = normSet(S.set); S.sleep = S.sleep || {}; normDays(S); normCoins(S); normRep(S); normNb(S); normTasks(S); normStk(S); normScr(S); normCal(S); normStudy(S); normVz(S); normHm(S); normVo(S); normSt(S); normWm(S); normFw(S); normBrk(S);
   view = VIEWS.includes(S.tab) ? S.tab : 'heute';
   const acct = document.getElementById('acctchip'), navwrap = document.querySelector('.tabs .wrap'); if (acct && navwrap) navwrap.appendChild(acct);
   liveBoot(); apiBoot(); acBoot();

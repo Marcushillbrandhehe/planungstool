@@ -1,7 +1,7 @@
 const VIEWS = ['heute', 'schlaf', 'handy', 'rueck', 'kal', 'haus', 'wissen', 'set'];
 const inArtifact = !!(window.claude && typeof window.claude.use === 'function');
 
-function fresh() { return {v:1, set:normSet({unplanned:true, wake:'00:00', bed:'00:00', wins:[]}), tasks:[], days:{}, sleep:{}, timer:null, tab:'heute', sampled:false, coins:0, ncoins:0, friendMoney:{day:0,night:0,log:[]}, coinLog:[], plot:{own:{}, wall:'weiss', roof:'rot', ho:{}, mh:{}}, nbs:[], scr:{plan:60, d:{}, apps:{}, h:{}, ev:{}}, stk:{frz:0, fd:[], chk:'', spent:0, cel:'', fa:{d:'', t:[], x:0}, cb:{d:'', g:'', x:''}}, cal:[], vz:{f:{}, fn:{}, g:{}, u:[], s:0, p:[]}, wm:[], fwn:{}, hm: normHm({}).hm, st: normSt({}).st}; }
+function fresh() { return {v:1, set:normSet({unplanned:true, wake:'00:00', bed:'00:00', wins:[]}), tasks:[], days:{}, sleep:{}, timer:null, tab:'heute', sampled:false, coins:0, ncoins:0, friendMoney:{day:0,night:0,log:[]}, coinLog:[], plot:{own:{}, wall:'weiss', roof:'rot', ho:{}, mh:{}}, nbs:[], scr:{plan:60, d:{}, apps:{}, h:{}, ev:{}}, stk:{frz:0, fd:[], chk:'', spent:0, cel:'', fa:{d:'', t:[], x:0}, cb:{d:'', g:'', x:''}}, cal:[], studyPlans:[], vz:{f:{}, fn:{}, g:{}, u:[], s:0, p:[]}, wm:[], fwn:{}, hm: normHm({}).hm, st: normSt({}).st}; }
 function load() { try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch (e) { return mem; } }
 function save() { if(AC.removing==='data') return; try { daySnap(); } catch (e) {} try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { mem = JSON.parse(JSON.stringify(S)); } liveTouch(); apiTouch(); acTouch(); }
 

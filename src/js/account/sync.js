@@ -2,7 +2,7 @@ function acCurrent(s) {
   return !!s && AC.session===s && AC.core.au.currentUser?.uid===s.uid && acSigned();
 }
 function acDisconnect() {
-  if(g$('xt-modal'))closeDlg();
+  if(g$('xt-modal') || document.querySelector('#dlg .lp-modal'))closeDlg();
   cityExit();
   if(visiting?.key.startsWith('user:'))g$('visit').close();
   const s=AC.session;
@@ -30,7 +30,7 @@ function acApplyState(raw) {
   const o=JSON.parse(raw);
   if(!o||!Array.isArray(o.tasks)||!o.days) throw Error('invalid-state');
   o.set=normSet(o.set); o.sleep=o.sleep||{};
-  normDays(o); normCoins(o); normRep(o); normNb(o); normTasks(o); normStk(o); normScr(o); normCal(o);
+  normDays(o); normCoins(o); normRep(o); normNb(o); normTasks(o); normStk(o); normScr(o); normCal(o); normStudy(o);
   normVz(o); normHm(o); normVo(o); normSt(o); normWm(o); normFw(o); normBrk(o); tutNorm(o);
   S=o; AC.lastState=raw;
   const local=JSON.stringify(o); AC.session.local=local;
