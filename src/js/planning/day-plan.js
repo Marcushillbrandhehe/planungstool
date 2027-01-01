@@ -5,7 +5,7 @@ const barRange = (a,z) => barTime(a) + '–' + barTime(z);
 const barNow = () => rel(nowMin());
 function barBooking(x,k) {
   const b = S.days[k]?.bookings?.find(v => v.id === x.id);
-  if (!b || b.dur !== x.dur || b.parts[0].w !== x.win || b.parts[0].at !== x.at) return null;
+  if (!b || b.dur !== portionDuration(x) || b.parts[0].w !== x.win || b.parts[0].at !== x.at) return null;
   return b;
 }
 function barNormalize(d) {
@@ -76,7 +76,7 @@ function barStatus(x,pl) {
   const parts = pl.flatMap(p => p.items.filter(i=>i.x.id===x.id)
     .flatMap(i=>i.parts.filter(v=>v[0]<p.z).map(v=>[v[0],Math.min(v[1],p.z)]))).sort((a,b)=>a[0]-b[0]);
   const total = parts.reduce((m,p)=>m+p[1]-p[0],0);
-  const clash = b ? parts.length!==b.parts.length : x.win!=null && (!parts.length || total<(x.dur||S.set.unit));
+  const clash = b ? parts.length!==b.parts.length : x.win!=null && (!parts.length || total<(portionDuration(x)||S.set.unit));
   const next = parts.find(v => v[1]>now);
   const missed = parts.length && !next;
   return {clash,missed,next,parts};

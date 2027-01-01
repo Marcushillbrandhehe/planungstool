@@ -83,6 +83,10 @@ function apiEdit(x,o){
   if(has('frist')){if(o.frist!==''&&!okDay(o.frist))return fail('Ungültige Frist.');y.dl=o.frist;}
   if(has('dauer')){if(!Number.isInteger(o.dauer)||o.dauer<5||o.dauer>600)return fail('Ungültige Dauer.');y.dur=o.dauer;}
   if(has('langeweile')){if(!Number.isInteger(o.langeweile)||o.langeweile<0||o.langeweile>7)return fail('Ungültige Langeweile.');y.bor=o.langeweile;}
+  if (x.portions) {
+    if (y.dur!==x.dur || y.plan!==x.plan) return fail('Ändere die Tagesanteile in der Aufteilung der Aufgabe.');
+    if (!y.dl || y.dl<x.portions.at(-1).d) return fail('Die Frist muss alle Tagesanteile einschließen.');
+  }
   const k=y.plan>today()?y.plan:today();
   if(has('fenster')){
     delete y.at;

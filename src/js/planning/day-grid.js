@@ -23,7 +23,7 @@ function addFlexTasks(plan,xs,booked,calendar,mins) {
   const w=flexWindow(), z=winEnd(w), items=[], taken=[];
   const free=calFree(0,z,[...calendar,...gridParts(plan)].sort(gridSort));
   for (const x of tasks) {
-    const b=booked.get(x) || {pad:0,parts:[{w:FLEX_WIN,at:x.at,m:x.dur || +S.set.unit || 20}]};
+    const b=booked.get(x) || {pad:0,parts:[{w:FLEX_WIN,at:x.at,m:portionDuration(x) || +S.set.unit || 20}]};
     if (!calT(b.parts[0].at)) continue;
     for (const slot of barReserve(b,w,free,calendar)) {
       const {a,z:end,index,before,clash}=slot;
@@ -153,7 +153,7 @@ function gridRows(pl,goal,k) {
   const alerts=[...missed].map(x=>'<button type="button" data-act="grid-task" data-id="'+esc(x.id)+'" class="dg-alert">'+gridIcon('move')+'<span>'+esc(x.title)+(x.at?' · '+esc(atOf(x,k)||x.at):'')+'<small>Passt nicht vollständig · Neu planen</small></span></button>').join('');
   const intro=blank && past?'<div class="dg-empty">Keine Einträge an diesem Tag.</div>':blank?'<div class="dg-empty"><strong>Noch keine Zeiten eingetragen</strong><span>Plane flexibel oder richte mit Toni feste Zeiten ein.</span></div>':'';
   const output=rows.sort((a,b)=>a.a-b.a || Number(gridReminder(b))-Number(gridReminder(a)) || a.z-b.z).map((r,i)=>gridRow(r,now,rows[i+1])).join('');
-  const loose=k>today()?dkOpen(k).filter(x=>x.win==null).map(x=>'<button type="button" class="dg-all" data-act="grid-task" data-id="'+esc(x.id)+'">'+gridIcon('task')+'<span>'+esc(x.title)+' · Zeit wählen</span></button>').join(''):'';
+  const loose=k>today()?dkOpen(k).filter(x=>x.win==null&&!x.portions).map(x=>'<button type="button" class="dg-all" data-act="grid-task" data-id="'+esc(x.id)+'">'+gridIcon('task')+'<span>'+esc(x.title)+' · Zeit wählen</span></button>').join(''):'';
   return {html:allDay+alerts+intro+output+loose,available,blank,evening};
 }
 
@@ -273,6 +273,7 @@ function gridTaskSheet(original,a,z) {
     '<div class="bar-fields"><label>Beginn<input type="time" name="start"></label>'+
     '<label>Dauer in Min.<input type="number" inputmode="numeric" name="minutes" min="5" max="600" required></label></div>'+
     '<label>Frist <small>optional</small><input type="date" name="deadline"></label>'+
+    '<button type="button" class="pt-toggle" data-parts>Auf mehrere Tage verteilen</button>'+
     '<small data-note></small><div class="dg-slots" aria-label="Freie Zeiten"></div>'+
     // Beim reinen Verschieben bleibt der Plan, wie er ist.
     (scheduled?'':'<fieldset class="dg-plan"><legend>Wenn-dann-Plan <small>optional</small></legend>'+
@@ -319,13 +320,21 @@ function gridTaskSheet(original,a,z) {
     f.title.required=!x;
     f.title.value=x?'':draft;
     f.deadline.value=x?x.dl||'':deadline;
-    f.minutes.value=x?Math.max(5,(x.dur||+S.set.unit)-spent):fromSlot?Math.min(60,z-a):+S.set.unit;
+    f.deadline.readOnly=f.minutes.readOnly=!!x?.portions;
+    box.querySelector('[data-parts]').hidden=!!x?.rep;
+    box.querySelector('[data-parts]').textContent=x?.portions?'Aufteilung bearbeiten':'Auf mehrere Tage verteilen';
+    f.minutes.value=x?Math.max(5,(portionDuration(x)||+S.set.unit)-spent):fromSlot?Math.min(60,z-a):+S.set.unit;
     f.start.required=!!original || fromSlot;
     f.start.value=fromSlot?barTime(a):x?atOf(x,k)||'':'';
     if (sentence) {f.first.value=x?thenOf(x):notes.first; f.trigger.value=x?x.when||'':notes.trigger;}
     showGaps(); showPlan();
     box.scrollTop=0;
   }
+  box.querySelector('[data-parts]').onclick=()=>{
+    if (!fresh()) return box.close();
+    portionEditor({x,host:box,start:k,title:f.title.value,dl:f.deadline.value,minutes:+f.minutes.value!==+S.set.unit?+f.minutes.value:0,
+      then:f.first?.value,when:f.trigger?.value});
+  };
   if (f.task) f.task.onchange=selectTask;
   f.title.oninput=()=>{draft=f.title.value;};
   f.deadline.oninput=()=>{if (!x) deadline=f.deadline.value;};
@@ -364,9 +373,10 @@ function gridTaskSheet(original,a,z) {
     if (x) x.dl=dl;
     if (slot) {
       const d=day(k), at=atStd(barTime(start),slot.w);
-      task.dur=Math.min(600,spent+m); task.win=slot.w.i; task.at=at;
+      if (!task.portions) task.dur=Math.min(600,spent+m);
+      task.win=slot.w.i; task.at=at;
       d.bookings=(d.bookings||[]).filter(b=>b.id!==task.id);
-      d.bookings.push({id:task.id,dur:task.dur,pad,measured:spent,parts:[{at,w:task.win,m}]});
+      d.bookings.push({id:task.id,dur:portionDuration(task),pad,measured:spent,parts:[{at,w:task.win,m}]});
     }
     // Nur ein neuer oder geänderter Plan wird übernommen und einmal eingeprägt.
     const first=sentence?f.first.value.trim():'', trigger=sentence?f.trigger.value.trim():'';

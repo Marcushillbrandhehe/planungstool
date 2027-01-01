@@ -5306,6 +5306,47 @@ html.gsfs:has(#ov:not([hidden]) .st-coin-info) :is(#toast,.friend-flash){visibil
 #lp-day .lp-shared,.calday .lp-shared{margin-top:14px;background:#f8fafc;text-align:left}
 .lp-box>summary .lp-caution{display:inline}
 @media(max-width:440px){.lp-shared{padding:10px}.lp-shared .btn{width:100%}.lp-modal>.lp-line{gap:8px}}
+/* Mehrtägige Aufgaben */
+.pt-toggle,.pt-progress{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;border:1px solid #cde7d8;border-radius:13px;background:#edf8f2;padding:10px 12px;min-height:44px;text-align:left;cursor:pointer;color:#115e40;font-size:15px;font-weight:700;grid-column:1/-1}
+.pt-toggle::after{content:'›';font-size:22px;line-height:1}
+.pt-toggle:hover,.pt-progress:hover{background:#e2f5eb;border-color:#76b895}
+.pt-progress{width:100%;margin:8px 0;flex-wrap:wrap;font-size:14px}
+.pt-progress span{color:#334863;font-weight:550}
+.pt-day{margin:12px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #d6e3f7;border-radius:14px;background:#f3f7ff;padding:11px 14px;line-height:1.35;text-align:left;overflow-wrap:anywhere}
+.pt-day small{display:block;color:#405979;font-size:14px;margin-top:3px}
+.pt-day .link{min-height:40px;flex:none}
+.pt-line,.pt-pair{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pt-pair{align-items:flex-end}
+.pt-pair label:first-child{flex:1.35}
+.pt-pair label+label{flex:1}
+.pt-rows{display:grid;gap:12px}
+.pt-row{display:grid;gap:5px 9px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 40px;align-items:end}
+#day-sheet .pt-row button{font-size:23px;padding:0;min-height:44px;line-height:1}
+#day-sheet .pt-row button:disabled{opacity:.55}
+#day-sheet .pt-editor input{min-height:44px;min-width:0;max-width:100%;padding:8px}
+#day-sheet .pt-row small{grid-column:1/-1}
+#day-sheet .pt-row small:empty{display:none}
+#day-sheet .pt-editor .pt-warn{color:#98401d}
+#day-sheet .pt-summary{background:#ecf8f1;color:#14633f;border-radius:15px;padding:13px;display:grid;gap:7px;line-height:1.3;font-size:15px;overflow-wrap:anywhere}
+#day-sheet .pt-summary progress{accent-color:var(--pri);height:10px;width:100%}
+#day-sheet .pt-summary p{margin:0}
+#day-sheet .pt-add{color:var(--pri);border-color:#9fcbaf;border-style:dashed}
+#day-sheet .pt-editor footer{z-index:1;padding-bottom:8px}
+#day-sheet .pt-editor :is(input,.bar-error){scroll-margin-bottom:90px}
+#day-sheet .pt-editor .pt-line .link{min-height:36px;font-size:14px}
+#day-sheet .pt-editor .bar-error{color:#943609}
+@media(max-width:440px){
+  #day-sheet form.pt-editor{padding:16px;gap:10px}
+  #day-sheet .pt-editor h2{font-size:20px}
+  .pt-row{grid-template-columns:minmax(0,1fr) 86px 36px;column-gap:5px}
+  .pt-row label{min-width:0}
+}
+@media(max-width:360px){
+  #day-sheet .pt-editor input{padding:6px}
+  .pt-row{grid-template-columns:minmax(0,1fr) 70px 34px}
+  .pt-pair label:first-child{flex:1.45}
+  #day-sheet .pt-editor label{font-size:13px}
+}
 </style>
 <footer>
   <div class="wrap"><p>Begleit-App zur Hausarbeit „Mir selbst im Weg: Prokrastination bei der Klausurvorbereitung und beim Zubettgehen“, Universität Münster, Wintersemester 2026/27. Ohne Konto bleiben deine Daten in diesem Browser, sofern du keine Freigabe aktivierst. Mit Konto synchronisiert PlayDo deine Daten über Firebase.</p><p>Fassung 83 vom 27. Dezember 2026</p></div>
@@ -19505,6 +19546,239 @@ function fwNews(a, b) {
   const g = nbGz(b), o = a && a.id === b.id ? nbGz(a) : null; if (!g || g[0] !== today() || (o && o[0] === g[0]) || !nbWait(b) || S.timer || (view === 'haus' && ui.hv === 'nb')) return;
   toast(b.n + ' hat das Tagesziel geschafft. Über dem Haus steigt ein Feuerwerk auf.', 'Ansehen', () => goNb(b.id));
 }
+// Eine Aufgabe mit einem Gesamtaufwand, einer Frist und einer Belohnung.
+// x.plan und ggf. x.win/x.at gelten für den nächsten offenen Tagesanteil.
+function portionMinutes(value) {
+  const match=String(value).trim().match(/^(\d{1,7})(?:([.,:])(\d{1,2}))?$/);
+  if (!match) return 0;
+  if (match[2]===':') return +match[3]<60 ? +match[1]*60 + +match[3] : 0;
+  return Math.round(Number(String(value).trim().replace(',','.'))*60);
+}
+const portionHours=m=>m%15===0?String(m/60).replace('.',','):Math.floor(m/60)+':'+pad(m%60);
+const portionNext=x=>x?.portions?.find(r=>!r.finished);
+const portionDuration=x=>portionNext(x)?.m || x?.dur;
+const portionSum=rows=>rows.reduce((s,r)=>s+r.m,0);
+function portionError(rows,total,dl,base) {
+  if (!okDay(dl)) return 'Wähle die Frist für die gesamte Aufgabe.';
+  if (dl<base) return 'Die Frist liegt in der Vergangenheit.';
+  if (!total) return 'Gib den Gesamtaufwand in Stunden an.';
+  if (!rows.length) return 'Füge mindestens einen Arbeitstag hinzu.';
+  const seen=new Set();
+  for (const r of rows) {
+    if (!okDay(r.d)) return 'Wähle für jeden Anteil einen Tag.';
+    if (!r.finished && r.d<base) return 'Verschiebe noch offene Anteile auf heute oder später.';
+    if (r.d>dl) return 'Alle Arbeitstage müssen spätestens am Abgabetag liegen.';
+    if (seen.has(r.d)) return 'Wähle jeden Tag nur einmal. Fasse die Stunden eines Tages zusammen.';
+    seen.add(r.d);
+    if (!Number.isInteger(r.m) || r.m<5 || r.m>1440) return 'Plane zwischen 5 Minuten und 24 Stunden pro Tag.';
+  }
+  if (!rows.some(r=>!r.finished)) return 'Lass mindestens einen offenen Anteil stehen oder schließe die Aufgabe ab.';
+  const diff=total-portionSum(rows);
+  return diff>0?'Noch '+dur(diff)+' zu verteilen.':diff<0?dur(-diff)+' zu viel verteilt.':'';
+}
+function normalizePortions(x) {
+  if (!Array.isArray(x.portions)) {delete x.portions;return;}
+  const rows=x.portions.filter(r=>r && okDay(r.d) && Number.isInteger(r.m) && r.m>=5 && r.m<=1440)
+    .map(r=>({d:r.d,m:r.m,finished:okDay(r.finished)?r.finished:''})).sort((a,b)=>a.d.localeCompare(b.d));
+  if (!rows.length || !okDay(x.dl) || rows.at(-1).d>x.dl || new Set(rows.map(r=>r.d)).size!==rows.length || x.rep) { delete x.portions; return; }
+  if (!rows.some(r=>!r.finished)) rows.at(-1).finished='';
+  x.portions=rows;
+  x.dur=portionSum(rows);
+  if (!x.done) x.plan=portionNext(x).d;
+}
+function portionSpread(rows,total) {
+  const remaining=total-portionSum(rows.filter(r=>r.finished));
+  const open=rows.filter(r=>!r.finished);
+  if (!open.length || remaining<5*open.length || remaining>1440*open.length) return false;
+  const m=Math.floor(remaining/open.length);
+  open.forEach((r,i)=>{r.m=m+(i<remaining%open.length?1:0);});
+  return true;
+}
+function portionClearBooking(x) {
+  delete x.win; delete x.at;
+  for (const [k,d] of Object.entries(S.days)) if (k>=today() && d.bookings) d.bookings=d.bookings.filter(b=>b.id!==x.id);
+}
+function portionPull(x) {
+  if (!x.portions) return true;
+  if (x.portions.some(r=>r.d===today())) {
+    toast('Für heute ist schon ein Anteil eingetragen. Ändere die Aufteilung, um weitere Zeiten zu planen.');
+    return false;
+  }
+  portionClearBooking(x);
+  portionNext(x).d=today();
+  return true;
+}
+function portionCommit(x,rows,title,dl) {
+  const first=portionNext(x);
+  rows.sort((a,b)=>a.d.localeCompare(b.d));
+  const next=rows.find(r=>!r.finished);
+  if (x.plan!==next.d || (first?.m||x.dur)!==next.m) portionClearBooking(x);
+  x.title=title; x.dl=dl; x.dur=portionSum(rows); x.portions=rows; x.plan=next.d;
+}
+function portionProgress(x) {
+  if (!x.portions || x.done) return '';
+  const count=x.portions.filter(r=>r.finished).length;
+  return `<button type="button" class="pt-progress" data-act="pt-edit" data-id="${esc(x.id)}"><span>${count} von ${x.portions.length} Tagen erledigt · ${dur(x.dur)} gesamt</span><strong>Aufteilung ändern ›</strong></button>`;
+}
+function portionDay(k) {
+  const items=[];
+  for (const x of S.tasks) {
+    if (!x.portions || !okDay(x.dl)) continue;
+    const r=x.portions.find(row=>row.d===k);
+    if (!r || (x.done && !r.finished && x.doneAt!==k)) continue;
+    const done=r.finished||x.done;
+    items.push(`<div class="pt-day"><div><strong>${esc(x.title)}</strong><small>${dur(r.m)} von ${dur(x.dur)} · Frist ${dLabel(x.dl)}${done?' · erledigt':''}</small></div>
+      ${x.done?'':`<button type="button" class="link" data-act="pt-edit" data-id="${esc(x.id)}">Aufteilung</button>`}</div>`);
+  }
+  return items.join('');
+}
+function portionFinish(x) {
+  const r=portionNext(x);
+  if (!r || x.portions.filter(p=>!p.finished).length<2) return taskDone(x);
+  const box=barSheet('Was ist geschafft?',`<div class="pt-summary"><strong>${esc(x.title)}</strong>
+    <p>${dLabel(r.d)} · ${dur(r.m)} von ${dur(x.dur)}</p></div>
+    <button type="button" class="link" data-entire>Gesamte Aufgabe abschließen</button>`,'Tagesanteil erledigt');
+  const valid=()=>S.tasks.includes(x)&&!x.done&&portionNext(x)===r;
+  box.querySelector('[data-entire]').onclick=()=>{box.close();if(valid()) taskDone(x);};
+  box.querySelector('form').onsubmit=e=>{
+    e.preventDefault(); box.close();
+    if (!valid()) return;
+    if (S.timer?.id===x.id) endUnit();
+    r.finished=today();
+    portionClearBooking(x);
+    x.plan=portionNext(x).d;
+    save();render();
+    toast('Tagesanteil geschafft. Weiter am '+dLabel(x.plan),'Rückgängig',()=>{
+      if (!S.tasks.includes(x) || !x.portions.includes(r) || x.done || S.timer?.id===x.id) return;
+      r.finished=''; x.plan=r.d; portionClearBooking(x); save(); render();
+    });
+  };
+}
+
+// Das kleine Formular und der ausführliche Dialog benutzen denselben Entwurf.
+// Beim Abbrechen bleibt das ursprüngliche Formular samt Eingaben erhalten.
+function portionEditor(opts={}) {
+  const {x,host}=opts, base=today(), state=S, start=opts.start||base;
+  if (x && (x.done || x.rep || x.id===S.timer?.id)) return;
+  const total=x?.dur||opts.minutes||0;
+  const firstDay=x?.plan>base?x.plan:start;
+  const due=opts.dl||x?.dl||'';
+  const rows=x?.portions?.map(r=>({...r}))||[{d:firstDay,m:0,finished:''}];
+  if (!x?.portions && (!due || due>firstDay)) rows.push({d:addD(firstDay,1),m:0,finished:''});
+  if (!x?.portions && total) portionSpread(rows,total);
+  const title=x?.title||opts.title||'';
+  const html=`<label>Aufgabe<input type="text" name="label" maxlength="180" required placeholder="z. B. Projektbericht" value="${esc(title)}"></label>
+    <div class="pt-pair"><label>Frist<input type="date" name="due" required min="${base}" value="${esc(due)}"></label>
+    <label>Gesamtstunden<input type="text" inputmode="decimal" name="total" required placeholder="z. B. 6" value="${total?portionHours(total):''}"></label></div>
+    <div class="pt-summary" aria-live="polite"></div>
+    <div class="pt-line"><b>Deine Arbeitstage</b><button type="button" class="link" data-spread>Gleich verteilen</button></div>
+    <small>1,5 Stunden entsprechen 1 Std 30 Min. Du kannst auch 1:30 eingeben.</small>
+    <div class="pt-rows"></div><button type="button" class="btn pt-add">+ Tag hinzufügen</button>
+    <small data-foot>Die Stunden bleiben an diesen Tagen für die Aufgabe reserviert. Deine Lernpläne passen sich an.</small>`;
+  const heading=x?.portions?'Aufteilung bearbeiten':'Auf mehrere Tage verteilen';
+  const hostForm=host?.querySelector('form');
+  const box=host || barSheet(heading,html,'Speichern');
+  let form=box.querySelector('form');
+  if (hostForm) {
+    form=document.createElement('form');
+    form.innerHTML=`<header>${barToni()}<div><span class="kick">Dein Tag mit Toni</span><h2 id="bar-heading" tabindex="-1">${heading}</h2></div></header>
+      ${html}<p class="bar-error" role="alert"></p><footer><button type="button" class="btn" data-back>Zurück</button><button type="submit" class="btn pri">Speichern</button></footer>`;
+    hostForm.replaceWith(form);
+    form.querySelector('[data-back]').onclick=()=>{form.replaceWith(hostForm);hostForm.querySelector('[data-parts]')?.focus();};
+  }
+  form.className='pt-editor';
+  const f=form.elements, list=form.querySelector('.pt-rows'), error=form.querySelector('.bar-error');
+  const summary=form.querySelector('.pt-summary'), add=form.querySelector('.pt-add');
+  const report=msg=>{error.textContent=msg; if(msg) error.scrollIntoView({block:'nearest'});};
+  const getTotal=()=>portionMinutes(f.total.value);
+  const nextDate=()=>{
+    const used=new Set(rows.map(r=>r.d));
+    let k=rows.at(-1)?.d||firstDay;
+    if (k<base || !okDay(k)) k=base;
+    while (used.has(k)) k=addD(k,1);
+    if (f.due.value && k>f.due.value) {
+      k=base;
+      while (used.has(k)) k=addD(k,1);
+      if (k>f.due.value) return '';
+    }
+    return k;
+  };
+  const limits=new Map();
+  function update() {
+    report('');
+    const target=getTotal(), sum=portionSum(rows), delta=target-sum;
+    const hint=!target?'Trage die Gesamtstunden ein.':delta===0?'Vollständig verteilt':delta>0?'Noch '+dur(delta)+' offen':dur(-delta)+' zu viel verteilt';
+    summary.innerHTML=`<div class="pt-line"><b>${dur(sum)}${target?' von '+dur(target):''}</b><span>${rows.length===1?'1 Tag':rows.length+' Tage'}</span></div>
+      <progress value="${Math.min(sum,target)}" max="${target||1}" aria-label="Verteilte Zeit"></progress>
+      <span class="${delta<0&&target?'pt-warn':''}">${hint}</span>`;
+    const seen=new Set(), messages=[];
+    const existing=lpCurrentBalance();
+    for (const [i,r] of rows.entries()) {
+      if (r.finished) continue;
+      const row=list.children[i], input=row.querySelector('[type=date]');
+      input.max=f.due.value;
+      let reason='';
+      if (r.d && seen.has(r.d)) reason='Tag doppelt gewählt.';
+      else if (r.d && f.due.value && r.d>f.due.value) reason='Nach der Frist.';
+      else if (r.d && r.d<base) reason='Termin nachholen oder verschieben.';
+      else if (r.d && r.m) {
+        const d=existing?.byDay.get(r.d), own=d?.entries.filter(e=>e.x===x).reduce((s,e)=>s+e.n,0)||0;
+        if (!d && !limits.has(r.d)) {
+          const gaps=gridGaps(dayPlan(r.d,x?.id),0,0,r.d,suggestionEnd());
+          const other=S.tasks.reduce((s,v)=>s+(v===x || v.done || v.win!=null ? 0 :
+            v.portions?.find(p=>p.d===r.d && !p.finished)?.m || (!v.portions && v.plan===r.d ? v.dur||S.set.unit : 0)),0);
+          limits.set(r.d,Math.max(0,Math.min(S.days[r.d]?.prod||lpBudget().limit,gaps.reduce((s,w)=>s+w.z-w.a,0))-other));
+        }
+        const left=d?Math.max(0,d.limit-d.work+own):limits.get(r.d);
+        if (r.m>left) reason='Über dem Zeitbudget · '+dur(left)+' verfügbar.';
+      }
+      row.querySelector('small').textContent=reason;
+      if (reason) messages.push(reason);
+      seen.add(r.d);
+    }
+    add.disabled=!nextDate();
+    form.querySelector('[data-foot]').textContent=messages.length?'Prüfe die markierten Tage. Bei zu wenig Zeit kannst du die Stunden trotzdem bewusst so verteilen.':'Die gewählten Tage haben Vorrang bei der Lernplanung. Es wird keine feste Uhrzeit eingetragen.';
+  }
+  function draw() {
+    list.innerHTML=rows.map((r,i)=>`<div class="pt-row"><label>Tag ${i+1}<input type="date" min="${base}" required value="${r.d}" ${r.finished?'disabled':''}></label>
+      <label>Stunden<input type="text" inputmode="decimal" placeholder="0" required value="${r.m?portionHours(r.m):''}" ${r.finished?'disabled':''}></label>
+      <button type="button" class="btn ghost" aria-label="Tag ${i+1} entfernen" ${r.finished||rows.length===1?'disabled':''}>${r.finished?'✓':'×'}</button>
+      <small class="pt-warn">${r.finished?'Erledigt am '+dLabel(r.finished):''}</small></div>`).join('');
+    [...list.children].forEach((el,i)=>{
+      const r=rows[i];
+      el.querySelector('[type=date]').oninput=e=>{r.d=e.target.value;update();};
+      el.querySelector('[type=text]').oninput=e=>{r.m=portionMinutes(e.target.value);update();};
+      el.querySelector('button').onclick=()=>{rows.splice(i,1);draw();};
+    });
+    update();
+  }
+  f.due.oninput=f.total.oninput=update;
+  add.onclick=()=>{
+    const d=nextDate();
+    if (!d) return;
+    rows.push({d,m:Math.min(1440,Math.max(0,getTotal()-portionSum(rows))),finished:''});
+    draw();list.lastElementChild.querySelector('[type=date]').focus();
+  };
+  form.querySelector('[data-spread]').onclick=()=>{
+    if (!portionSpread(rows,getTotal())) return report('Prüfe die Gesamtstunden und die Anzahl offener Tage.');
+    draw();
+  };
+  form.onsubmit=e=>{
+    e.preventDefault();
+    if (S!==state || today()!==base || (x && (!S.tasks.includes(x)||x.done||x.id===S.timer?.id))) return report('Die Aufgabe hat sich geändert. Öffne sie erneut.');
+    const name=f.label.value.trim(), dl=f.due.value;
+    if (!name) return report('Gib der Aufgabe einen Namen.');
+    const bad=portionError(rows,getTotal(),dl,base);
+    if (bad) return report(bad);
+    const task=x||planTask({title:name,plan:rows.map(r=>r.d).sort()[0],dl,proj:opts.proj,then:opts.then||'',when:opts.when,bor:opts.bor});
+    portionCommit(task,rows,name,dl);
+    box.close();
+    if (!g$('ov').hidden) closeDlg();
+    save();render();
+    toast('„'+name+'“ · '+dur(task.dur)+' auf '+rows.length+(rows.length===1?' Tag':' Tage')+' verteilt.');
+  };
+  draw(); box.scrollTop=0; form.querySelector('h2').focus({preventScroll:true});
+}
 // Wiederkehrende Aufgaben
 const REPK = ['daily', 'workdays', 'weekly', 'biweekly', 'monthly'];
 const REPN = {daily: 'täglich', workdays: 'werktags', weekly: 'wöchentlich', biweekly: 'alle zwei Wochen', monthly: 'monatlich'};
@@ -19561,6 +19835,7 @@ function normTasks(o) {
     if (x.win != null && !(Number.isInteger(x.win) && x.win >= 0 && (x.win < n || x.win===FLEX_WIN))) delete x.win;
     if (x.at !== undefined && (x.win == null || !calT(x.at))) delete x.at;
     if (x.win===FLEX_WIN && !x.at) delete x.win;
+    normalizePortions(x);
     normSteps(x);
   });
 }
@@ -20666,7 +20941,7 @@ const barRange = (a,z) => barTime(a) + '–' + barTime(z);
 const barNow = () => rel(nowMin());
 function barBooking(x,k) {
   const b = S.days[k]?.bookings?.find(v => v.id === x.id);
-  if (!b || b.dur !== x.dur || b.parts[0].w !== x.win || b.parts[0].at !== x.at) return null;
+  if (!b || b.dur !== portionDuration(x) || b.parts[0].w !== x.win || b.parts[0].at !== x.at) return null;
   return b;
 }
 function barNormalize(d) {
@@ -20737,7 +21012,7 @@ function barStatus(x,pl) {
   const parts = pl.flatMap(p => p.items.filter(i=>i.x.id===x.id)
     .flatMap(i=>i.parts.filter(v=>v[0]<p.z).map(v=>[v[0],Math.min(v[1],p.z)]))).sort((a,b)=>a[0]-b[0]);
   const total = parts.reduce((m,p)=>m+p[1]-p[0],0);
-  const clash = b ? parts.length!==b.parts.length : x.win!=null && (!parts.length || total<(x.dur||S.set.unit));
+  const clash = b ? parts.length!==b.parts.length : x.win!=null && (!parts.length || total<(portionDuration(x)||S.set.unit));
   const next = parts.find(v => v[1]>now);
   const missed = parts.length && !next;
   return {clash,missed,next,parts};
@@ -20839,7 +21114,7 @@ function dayPlan(k, skipId, o) {
       }
     }
     const put = (x, ok) => {
-      const d = x.dur || u, f = at.get(x), parts = []; let r = d;
+      const d = portionDuration(x) || u, f = at.get(x), parts = []; let r = d;
       for (const p of fp) { if (r <= 0) break; if (!ok(p)) continue; const n = Math.min(r, p[1] - p[0]); parts.push([p[0], p[0] + n]); p[0] += n; r -= n; }
       fp = fp.filter(p => p[1] > p[0]); if (r > 0) { parts.push([ov, ov + r]); ov += r; }
       if (f != null) fix.push(...parts); used += d;
@@ -20848,7 +21123,7 @@ function dayPlan(k, skipId, o) {
     xs.filter(x => at.get(x) != null).sort((p, q) => at.get(p) - at.get(q)).forEach(x => { const v = at.get(x); fp = fp.flatMap(p => (p[0] < v && p[1] > v ? [[p[0], v], [v, p[1]]] : [p])); put(x, p => p[0] >= v); });
     // Stücke zwischen zwei fest liegenden Aufgaben gehören zusammen
     const gr = p => fix.reduce((n, f) => n + (f[0] < p[0] ? 1 : 0), 0);
-    its.filter(x => at.get(x) == null).forEach(x => { const s = []; fp.forEach(p => { const g = gr(p); s[g] = (s[g] || 0) + p[1] - p[0]; }); const g = s.findIndex(m => m >= (x.dur || u)); put(x, g < 0 ? () => true : p => gr(p) === g); });
+    its.filter(x => at.get(x) == null).forEach(x => { const s = []; fp.forEach(p => { const g = gr(p); s[g] = (s[g] || 0) + p[1] - p[0]; }); const g = s.findIndex(m => m >= (portionDuration(x) || u)); put(x, g < 0 ? () => true : p => gr(p) === g); });
     items.sort((p, q) => p.a - q.a);
     return {w, a, z, items, used, cap, blk, left: fp};
   });
@@ -21348,7 +21623,8 @@ function barDialog() {
     f.first.value=again && !active && prev.g.next || (old?.f?old.t:'');
     f.trigger.value=task?.when || '';
     f.resume.value=b?.resume || '';
-    const minutes=task?.dur || +S.set.unit || 20;
+    const minutes=portionDuration(task) || +S.set.unit || 20;
+    f.minutes.readOnly=!!task?.portions;
     f.minutes.value=Math.max(5,minutes-spent);
     f.earliest.value='';
     f.pad.value=b?.pad || 0;
@@ -21396,12 +21672,12 @@ function barDialog() {
       const current=barBooking(x,k);
       if (current?.parts.length===2) current.resume=f.resume.value.trim();
     } else {
-      x.dur=Math.min(600,spent+m);
+      if (!x.portions) x.dur=Math.min(600,spent+m);
       d.bookings=(d.bookings||[]).filter(b=>b.id!==x.id);
       if (slots) {
         const parts=slots.map(p=>({w:p.w.i,at:atStd(barTime(p.a),p.w),m:p.z-p.a}));
         x.win=parts[0].w; x.at=parts[0].at;
-        d.bookings.push({id:x.id,dur:x.dur,pad,parts,measured:spent,resume:parts.length>1?f.resume.value.trim():''});
+        d.bookings.push({id:x.id,dur:portionDuration(x),pad,parts,measured:spent,resume:parts.length>1?f.resume.value.trim():''});
       } else { delete x.win; delete x.at; }
     }
     planNew(x,key);
@@ -21453,7 +21729,7 @@ function addFlexTasks(plan,xs,booked,calendar,mins) {
   const w=flexWindow(), z=winEnd(w), items=[], taken=[];
   const free=calFree(0,z,[...calendar,...gridParts(plan)].sort(gridSort));
   for (const x of tasks) {
-    const b=booked.get(x) || {pad:0,parts:[{w:FLEX_WIN,at:x.at,m:x.dur || +S.set.unit || 20}]};
+    const b=booked.get(x) || {pad:0,parts:[{w:FLEX_WIN,at:x.at,m:portionDuration(x) || +S.set.unit || 20}]};
     if (!calT(b.parts[0].at)) continue;
     for (const slot of barReserve(b,w,free,calendar)) {
       const {a,z:end,index,before,clash}=slot;
@@ -21583,7 +21859,7 @@ function gridRows(pl,goal,k) {
   const alerts=[...missed].map(x=>'<button type="button" data-act="grid-task" data-id="'+esc(x.id)+'" class="dg-alert">'+gridIcon('move')+'<span>'+esc(x.title)+(x.at?' · '+esc(atOf(x,k)||x.at):'')+'<small>Passt nicht vollständig · Neu planen</small></span></button>').join('');
   const intro=blank && past?'<div class="dg-empty">Keine Einträge an diesem Tag.</div>':blank?'<div class="dg-empty"><strong>Noch keine Zeiten eingetragen</strong><span>Plane flexibel oder richte mit Toni feste Zeiten ein.</span></div>':'';
   const output=rows.sort((a,b)=>a.a-b.a || Number(gridReminder(b))-Number(gridReminder(a)) || a.z-b.z).map((r,i)=>gridRow(r,now,rows[i+1])).join('');
-  const loose=k>today()?dkOpen(k).filter(x=>x.win==null).map(x=>'<button type="button" class="dg-all" data-act="grid-task" data-id="'+esc(x.id)+'">'+gridIcon('task')+'<span>'+esc(x.title)+' · Zeit wählen</span></button>').join(''):'';
+  const loose=k>today()?dkOpen(k).filter(x=>x.win==null&&!x.portions).map(x=>'<button type="button" class="dg-all" data-act="grid-task" data-id="'+esc(x.id)+'">'+gridIcon('task')+'<span>'+esc(x.title)+' · Zeit wählen</span></button>').join(''):'';
   return {html:allDay+alerts+intro+output+loose,available,blank,evening};
 }
 
@@ -21703,6 +21979,7 @@ function gridTaskSheet(original,a,z) {
     '<div class="bar-fields"><label>Beginn<input type="time" name="start"></label>'+
     '<label>Dauer in Min.<input type="number" inputmode="numeric" name="minutes" min="5" max="600" required></label></div>'+
     '<label>Frist <small>optional</small><input type="date" name="deadline"></label>'+
+    '<button type="button" class="pt-toggle" data-parts>Auf mehrere Tage verteilen</button>'+
     '<small data-note></small><div class="dg-slots" aria-label="Freie Zeiten"></div>'+
     // Beim reinen Verschieben bleibt der Plan, wie er ist.
     (scheduled?'':'<fieldset class="dg-plan"><legend>Wenn-dann-Plan <small>optional</small></legend>'+
@@ -21749,13 +22026,21 @@ function gridTaskSheet(original,a,z) {
     f.title.required=!x;
     f.title.value=x?'':draft;
     f.deadline.value=x?x.dl||'':deadline;
-    f.minutes.value=x?Math.max(5,(x.dur||+S.set.unit)-spent):fromSlot?Math.min(60,z-a):+S.set.unit;
+    f.deadline.readOnly=f.minutes.readOnly=!!x?.portions;
+    box.querySelector('[data-parts]').hidden=!!x?.rep;
+    box.querySelector('[data-parts]').textContent=x?.portions?'Aufteilung bearbeiten':'Auf mehrere Tage verteilen';
+    f.minutes.value=x?Math.max(5,(portionDuration(x)||+S.set.unit)-spent):fromSlot?Math.min(60,z-a):+S.set.unit;
     f.start.required=!!original || fromSlot;
     f.start.value=fromSlot?barTime(a):x?atOf(x,k)||'':'';
     if (sentence) {f.first.value=x?thenOf(x):notes.first; f.trigger.value=x?x.when||'':notes.trigger;}
     showGaps(); showPlan();
     box.scrollTop=0;
   }
+  box.querySelector('[data-parts]').onclick=()=>{
+    if (!fresh()) return box.close();
+    portionEditor({x,host:box,start:k,title:f.title.value,dl:f.deadline.value,minutes:+f.minutes.value!==+S.set.unit?+f.minutes.value:0,
+      then:f.first?.value,when:f.trigger?.value});
+  };
   if (f.task) f.task.onchange=selectTask;
   f.title.oninput=()=>{draft=f.title.value;};
   f.deadline.oninput=()=>{if (!x) deadline=f.deadline.value;};
@@ -21794,9 +22079,10 @@ function gridTaskSheet(original,a,z) {
     if (x) x.dl=dl;
     if (slot) {
       const d=day(k), at=atStd(barTime(start),slot.w);
-      task.dur=Math.min(600,spent+m); task.win=slot.w.i; task.at=at;
+      if (!task.portions) task.dur=Math.min(600,spent+m);
+      task.win=slot.w.i; task.at=at;
       d.bookings=(d.bookings||[]).filter(b=>b.id!==task.id);
-      d.bookings.push({id:task.id,dur:task.dur,pad,measured:spent,parts:[{at,w:task.win,m}]});
+      d.bookings.push({id:task.id,dur:portionDuration(task),pad,measured:spent,parts:[{at,w:task.win,m}]});
     }
     // Nur ein neuer oder geänderter Plan wird übernommen und einmal eingeprägt.
     const first=sentence?f.first.value.trim():'', trigger=sentence?f.trigger.value.trim():'';
@@ -22079,8 +22365,9 @@ function slNext() {
   const x = S.tasks.find(t => t.id === q.id), can = canStart() && !S.timer; if (!x) { closeDlg(); return; }
   if (q.v[1]) x.why = q.v[1];
   thenNew(x, q.v[2]); if (q.v[3]) x.rw = q.v[3]; else delete x.rw; x.sl = today();
-  if (x.plan > today() && can) x.plan = today();
+  if (x.plan > today() && can && portionPull(x)) x.plan=today();
   save(); ui.sl = null; ui.slk = null; closeDlg();
+  if (x.plan>today() && can) { render(); return; }
   if (can && startUnit(x.id, {m: SLM, rw: x.rw})) return;
   render(); toast('Dein kleiner Anfang steht. ' + startWhy());
 }
@@ -22263,7 +22550,7 @@ function card(x, kind, slot) {
   const boring = x.bor >= 5, run = !!(S.timer && S.timer.id === x.id), lm = taskMins()[x.id] || 0, hasW = x.win != null && !!winAt(x.win,x.plan>today()?x.plan:today());
   const wd = dl && dl.wd != null && dl.diff > 0 ? dl.wd + ' Arbeitstag' + (dl.wd === 1 ? '' : 'e') : '';
   const hm = !slim && !run && hoOn(), linked = hm && dkey()===t && barGoal()?.x===x; let hd = '';
-  const timing=slot?' · '+gridRange(slot.a,slot.z):x.dur?' · '+dur(x.dur):'';
+  const timing=slot?' · '+gridRange(slot.a,slot.z):x.dur?' · '+dur(portionDuration(x)):'';
   const heading=run?'Gerade dran':(linked?'Aufgabe zum Ziel':'Dein nächster Schritt')+(hoOn()?timing+(dl?.cls==='hot'?' · <span class="hot">'+dl.cat+'</span>':''):'');
   let h = '<article class="task ' + (slim ? 'slim' : linked ? 'next goal-task' : 'next') + (hm?' dg-next':'') + '" data-id="' + x.id + '">' + (slim ? '' : '<p class="kick">'+heading+'</p>') + '<h3>' + esc(x.title) + '</h3>';
 
@@ -22316,7 +22603,7 @@ function card(x, kind, slot) {
   if (hm) { hd += h.slice(h2); h = h.slice(0, h2); }
   const mi = (act, label, cls) => '<button type="button"' + (cls ? ' class="' + cls + '"' : '') + ' data-act="' + act + '">' + label + '</button>';
   const menu = items => '<details class="menu"><summary class="btn ghost" title="Weitere Aktionen">Mehr</summary><div class="mlist">' + items + '</div></details>';
-  h += '<div class="acts">';
+  h += portionProgress(x) + '<div class="acts">';
   if (later) h += '<button type="button" class="btn" data-act="pull">Auf heute holen</button>' + menu(mi('edit', 'Bearbeiten') + mi('del', 'Löschen', 'dang'));
   else {
     h += '<button type="button" class="btn' + (slim ? '' : ' pri') + '" data-act="start"' + (S.timer?' disabled':!cs?' aria-haspopup="dialog"':'') + '>' + (run ? 'Läuft gerade' : slim || !hoOn() ? S.set.unit + ' Min starten' : cs || S.timer ? PLAYI + (hm && x.win!=null?'Jetzt starten':S.set.unit + ' Min starten') : (hm?'Startzeit prüfen':'Wann kann ich starten?')) + '</button>';
@@ -24195,7 +24482,7 @@ function lpFrame(k) {
     measured.delete(x.id);
   }
   for (const n of measured.values()) spent+=n;
-  return {k,free,bookings,spent,goal:day?.prod||0};
+  return {k,free,bookings,measured:dayMins(k),spent,goal:day?.prod||0};
 }
 function lpFrames(plans,cache=new Map()) {
   const t=today(),lastExam=plans.at(-1)?.exam,frames=[];
@@ -24222,7 +24509,27 @@ function lpWork(frames,tasks,mins,unit,b) {
     days.push({index:days.length,k:f.k,limit,work:f.spent,study:0,entries,subjects:new Map()});
   }
   const jobs=tasks.filter(x=>!x.done).sort((a,b)=>(a.dl||'9999').localeCompare(b.dl||'9999') || String(a.plan).localeCompare(String(b.plan)));
+  // Fest gewählte Tagesanteile haben Vorrang vor den flexiblen Vorschlägen.
+  // Nur den noch nicht gebuchten oder gemessenen Rest pro Arbeitstag abziehen.
+  const indexes=new Map(days.map(d=>[d.k,d.index]));
   for (const x of jobs) {
+    if (!x.portions) continue;
+    const demand=new Map();
+    for (const r of x.portions) if (!r.finished) {
+      const k=r.d<t?t:r.d;
+      if (indexes.has(k)) demand.set(k,(demand.get(k)||0)+r.m);
+    }
+    if (!demand.size) continue;
+    deadlines.push(x);
+    if (x.dl<t) issues.push({x,left:0,late:true,after:false});
+    for (const [k,amount] of demand) {
+      const i=indexes.get(k), f=frames[i], d=days[i];
+      const n=amount-Math.max(f.bookings.get(x)||0,f.measured?.[x.id]||0);
+      if (n>0) { d.work+=n; d.entries.push({x,n,portion:true}); }
+    }
+  }
+  for (const x of jobs) {
+    if (x.portions) continue;
     const due=lpValidDay(x.dl)?x.dl:'', planned=x.plan>t?x.plan:t;
     if (planned>end && (!due || due>end)) continue;
     if (due) deadlines.push(x);
@@ -24257,7 +24564,7 @@ function lpMakeRoom(d,minutes,exam,days,exams) {
   if (need<=0 || d.limit<minutes || d.study+d.work>d.limit) return false;
   const transfers=[], used=new Map();
   for (const e of d.entries) {
-    if (e.booked || !e.x.dl || e.x.dl<=exam) continue;
+    if (e.booked || e.portion || !e.x.dl || e.x.dl<=exam) continue;
     let available=e.n;
     for (const later of days) {
       if (!available || !need || later.k>e.x.dl) break;
@@ -24382,7 +24689,7 @@ function lpSignature(t) {
   const s=S.set;
   return JSON.stringify([t,calV,s.unit,s.unplanned,s.flexible,s.wins,s.wake,s.offAt,s.bed,s.demo,
     S.wm,S.winSkip,S.studyBudget,lpPlans().filter(p=>p.exam>t),
-    S.tasks.filter(x=>!x.done||x.doneAt===t).map(x=>[x.id,x.title,x.plan,x.dl,x.at,x.win,x.dur,x.done,x.bor]),
+    S.tasks.filter(x=>!x.done||x.doneAt===t).map(x=>[x.id,x.title,x.plan,x.dl,x.at,x.win,x.dur,x.done,x.bor,x.portions]),
     Object.entries(S.days).filter(([k,d])=>k>=t&&(d.prod||d.bookings||d.units?.length))
       .map(([k,d])=>[k,d.prod,d.bookings,d.units?.map(u=>[u.id,u.min])])]);
 }
@@ -24423,7 +24730,7 @@ function lpMonth() {
   const dates=new Map();
   function mark(k,kind) {
     if (!k) return;
-    if (!dates.has(k)) dates.set(k,{exam:0,work:0,buffer:0});
+    if (!dates.has(k)) dates.set(k,{exam:0,work:0,buffer:0,portions:0});
     dates.get(k)[kind]++;
   }
   for (const p of lpPlans()) {
@@ -24431,10 +24738,13 @@ function lpMonth() {
     for (const {a} of lpRows(p)) mark(lpDayKey(a),'work');
     for (const k of lpReserve(p)) mark(k,'buffer');
   }
+  for (const x of S.tasks) if (x.portions) {
+    for (const r of x.portions) if (!x.done || r.finished || x.doneAt===r.d) mark(r.d,'portions');
+  }
   return dates;
 }
 function lpMarker(x) {
-  return x ? [x.exam?(x.exam===1?'Klausur':x.exam+' Klausuren'):'',x.work?x.work+'× Lernen':'',x.buffer?'Puffer':''].filter(Boolean).join(' · ') : '';
+  return x ? [x.exam?(x.exam===1?'Klausur':x.exam+' Klausuren'):'',x.work?x.work+'× Lernen':'',x.buffer?'Puffer':'',x.portions?x.portions+'× Aufgabe':''].filter(Boolean).join(' · ') : '';
 }
 function lpRow(u,a,showDate=false) {
   const status=a.result ? lpGrades[a.result] : a.done ? a.kind==='test'?'Bewertung offen':'Erledigt' : lpPhase(u,a);
@@ -24446,7 +24756,7 @@ function lpRow(u,a,showDate=false) {
 }
 function lpDay(k,home=false) {
   const t=today();
-  return lpDayBudget(k)+[...lpPlans()].sort((a,b)=>a.exam.localeCompare(b.exam)).map(p=>{
+  return portionDay(k)+lpDayBudget(k)+[...lpPlans()].sort((a,b)=>a.exam.localeCompare(b.exam)).map(p=>{
     const rows=lpRows(p).filter(({a})=>lpDayKey(a)===k).sort(lpOrder);
     const reserve=lpReserve(p).includes(k);
     const budget=lpCurrentBalance()?.byDay.get(k);
@@ -24814,14 +25124,14 @@ function lpMeter(d) {
 function lpDayBudget(k) {
   const m=lpCurrentBalance(), d=m?.byDay.get(k);
   if (!d || (!d.work && !d.study && k!==today())) return '';
-  const suggestions=d.entries.filter(e=>!e.booked && e.x.dl);
+  const suggestions=d.entries.filter(e=>!e.booked && !e.portion && e.x.dl);
   return `<div class="lp-shared"><div class="lp-line"><b>Zeitbudget · ${d.limit} Min.</b>
     ${lpBtn('overview','Aufteilung ansehen','link lp-settings',`data-k="${k}"`)}</div>
     ${lpMeter(d)}${suggestions.map(({x,n})=>`<p>${esc(x.title)} · ${n} Min. vorgemerkt · Frist ${lpDate(x.dl)}</p>`).join('')}
     ${k===today()?lpWarnings(m):''}</div>`;
 }
 function lpDayDetail(d) {
-  const tasks=d.entries.map(({x,n,booked})=>`<li>${esc(x.title)} · ${n} Min.${booked?' im Raster':' vorgemerkt'}${lpValidDay(x.dl)?' · Frist '+lpDate(x.dl):''}</li>`);
+  const tasks=d.entries.map(({x,n,booked,portion})=>`<li>${esc(x.title)} · ${n} Min.${booked?' im Raster':portion?' fest verteilt':' vorgemerkt'}${lpValidDay(x.dl)?' · Frist '+lpDate(x.dl):''}</li>`);
   const study=[...d.subjects].map(([p,n])=>`<li>${esc(p.title)} · ${n} Min. Lernen</li>`);
   const recorded=d.work-d.entries.reduce((s,e)=>s+e.n,0);
   if (recorded>0) tasks.push(`<li>Bereits erfasst · ${recorded} Min.</li>`);
@@ -25704,7 +26014,7 @@ function quickHtml() {
         '<div class="q2"><div><label for="q-bor">Langeweile <output id="q-bo" for="q-bor">' + q.bor + '</output>/7</label><input type="range" id="q-bor" min="0" max="7" value="' + q.bor + '"' + rgV(q.bor, 7) + '></div><div><label for="q-rep">Wiederholen</label><select id="q-rep">' + repOpts(q.rep, k) + '</select></div></div>' : '');
   const lk = (act, t, x) => '<button type="button" class="link" data-act="' + act + '"' + (x || '') + '>' + t + '</button>', dc = ev ? ' data-c="' + ev.id + '"' : '';
   return '<div class="qtop">' + (ev ? '<h2 id="dlg-h">Termin</h2>' : '<h2 id="dlg-h" class="vh">Eintragen für ' + dRel(k) + '</h2><div class="rvswitch qsw" role="group" aria-label="Was möchtest du eintragen?">' + kb('a', 'Aufgabe') + kb('t', 'Termin') + '</div>') + '<span class="qday">' + qFor(k) + '</span>' + qxBtn + '</div>' +
-    '<form id="qf" class="qform" novalidate>' + f + '<p class="qhint" id="q-hint" aria-live="polite"></p>' +
+    '<form id="qf" class="qform" novalidate>' + f + (!cal?'<button type="button" class="pt-toggle" data-act="pt-new">Auf mehrere Tage verteilen</button>':'') + '<p class="qhint" id="q-hint" aria-live="polite"></p>' +
     '<p class="qacts"><button type="submit" class="btn pri">' + (ev ? 'Speichern' : cal ? 'Termin speichern' : 'Aufgabe planen') + '</button>' + (ev ? '<button type="button" class="btn" data-act="caldel"' + dc + '>' + (ev.r ? 'Serie löschen' : 'Löschen') + '</button>' : cal ? lk('qmore', 'Ganztägig oder Serie') : q.more ? '' : lk('qmore', 'Mehr Angaben')) + '</p>' +
     (!cal && k === today() && !winsLeft() ? '<p class="qnote">Deine Arbeitsfenster sind für heute vorbei. <button type="button" class="link" data-act="qtom">Für ' + dRel(calFreeDay(addD(k, 1))) + ' planen</button></p>' : '') +
     (ev ? '<p class="qacts qlinks">' + (ev.r ? lk('calskip', 'Nur diesmal absagen', dc + ' data-k="' + q.d + '"') : '') + lk('calgo', 'Im Kalender bearbeiten', dc) + '</p>' : '') + '</form>';
@@ -25841,8 +26151,8 @@ function taskHtml(x) {
   const so = x.done ? null : stOpen(x);
   const note = split && !x.done ? 'Diese Aufgabe hat zwei Teile. Änderungen an der Zeit planen sie wieder am Stück.' : it && it.at != null && !x.done && atNote(p, x.id, k) || (it && !x.done && (it.parts.length > vis.length || it.z > p.z) ? (vis.length ? 'Passt nicht mehr ganz ins Fenster.' : 'Passt nicht mehr ins Fenster.') : '');
   return '<div class="qtop"><h2 id="dlg-h">' + esc(x.title) + '</h2>' + qxBtn + '</div><div class="tqi" id="tq-m">' + (m.length ? '<p class="tqm">' + m.join('') + '</p>' : '') + (so ? '<p class="tqs"><b>' + (stN(x) ? 'Nächster Schritt:' : 'Erster Schritt:') + '</b> ' + esc(so.t) + '</p>' : '') + '</div>' +
-    '<div class="tqa">' + acts + '</div><div class="tqi" id="tq-n">' + (sw || note ? '<p class="qnote' + (note ? ' hotn' : '') + '">' + esc([note, sw].filter(Boolean).join(' ')) + '</p>' : '') + '</div>' +
-    (x.done ? '' : '<div class="q3 tqf">' + (fixedBlocks() ? '<div class="qw"><label for="t-win">Arbeitsfenster</label><select id="t-win">' + qwOpts(x.win) + '</select></div>' : '') + '<div class="qa">' + atFld('t-at', atOf(x, k), 'tq-n') + '</div><div class="qd"><label for="t-dur">Dauer</label>' + durFld('t-dur', x.dur, true) + '</div></div>') +
+    portionProgress(x) + '<div class="tqa">' + acts + '</div><div class="tqi" id="tq-n">' + (sw || note ? '<p class="qnote' + (note ? ' hotn' : '') + '">' + esc([note, sw].filter(Boolean).join(' ')) + '</p>' : '') + '</div>' +
+    (x.done ? '' : '<div class="q3 tqf">' + (fixedBlocks() ? '<div class="qw"><label for="t-win">Arbeitsfenster</label><select id="t-win">' + qwOpts(x.win) + '</select></div>' : '') + '<div class="qa">' + atFld('t-at', atOf(x, k), 'tq-n') + '</div><div class="qd"><label for="t-dur">Dauer</label>' + (x.portions?'<input id="t-dur" readonly value="'+dur(portionDuration(x))+'">':durFld('t-dur', x.dur, true)) + '</div></div>') +
     '<p class="qacts qlinks">' + (x.done ? '' : (run || S.timer ? '' : lk('sl', 'Hilfe zum Loslegen')) + lk('edit', 'Bearbeiten')) + lk('goto', 'In der Liste zeigen') + lk('del', 'Löschen') + '</p>';
 }
 function taskOpen(id) {
@@ -25896,11 +26206,12 @@ function openEdit(id) {
   ui.ek = x.done && okD(x.doneAt) ? x.doneAt : x.plan > today() ? x.plan : today();
   dlg('<h2 id="dlg-h">Aufgabe bearbeiten</h2><div><label for="e-title">Titel</label><input id="e-title" value="' + esc(x.title) + '"></div>' +
   '<div><label for="e-proj">Projekt</label><input id="e-proj" list="e-projs" value="' + esc(projOf(x)) + '" placeholder="z. B. Klausur Wirtschaftspolitik"><datalist id="e-projs">' + projects().map(q => '<option value="' + esc(q) + '">').join('') + '</datalist></div>' +
-  '<div><label for="e-dl">Frist</label><input type="date" id="e-dl" value="' + esc(x.dl) + '"></div>' +
-  '<div><label for="e-dur">Dauer insgesamt</label>' + durFld('e-dur', x.dur) + '</div>' +
+  (x.portions?portionProgress(x):
+    '<div><label for="e-dl">Frist</label><input type="date" id="e-dl" value="' + esc(x.dl) + '"></div>' +
+    '<div><label for="e-dur">Dauer insgesamt</label>' + durFld('e-dur', x.dur) + '</div>') +
   '<div class="q2 qew">' + (fixedBlocks() ? '<div><label for="e-win">Arbeitsfenster</label><select id="e-win">' + winOpts(x.win, x.id, ui.ek) + '</select></div>' : '') + '<div>' + atFld('e-at', atOf(x, ui.ek)) + '</div></div>' +
   '<div><label for="e-bor">Langeweile <output id="e-bo">' + x.bor + '</output>/7</label><input type="range" id="e-bor" min="0" max="7" value="' + x.bor + '"' + rgV(x.bor, 7) + '></div>' +
-  '<div><label for="e-rep">Wiederholen</label><select id="e-rep">' + repOpts(x.rep ? x.rep.k : '', x.rep ? x.rep.a : x.plan) + '</select></div>' +
+  (x.portions?'':'<div><label for="e-rep">Wiederholen</label><select id="e-rep">' + repOpts(x.rep ? x.rep.k : '', x.rep ? x.rep.a : x.plan) + '</select></div>') +
   '<div><label for="e-when">In welchem Moment? (wann und wo)</label><input id="e-when" list="e-whl" value="' + esc(x.when) + '" placeholder="z. B. 9:00 in der Bibliothek">' + whenList('e-whl') + '</div>' +
   '<div><label for="e-then">Womit fängst du genau an?</label><input id="e-then" list="e-thl" maxlength="200" value="' + esc(x.then) + '" placeholder="erster kleiner Schritt">' + thenList('e-thl') + '</div>' +
   '<div class="dacts"><button type="button" class="btn pri" data-act="esave" data-id="' + id + '">Speichern</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>');
@@ -25956,6 +26267,18 @@ function bind() {
     // Aktion im kleinen Fenster unter dem Zeitstrahl: erst schließen, dann ausführen
     const wb = ui.dq && act === 'why' ? ui.qBack : '', inEv = !!b.closest('#ev');
     if ((ui.tq || ui.q || ui.dq) && b.closest('#dlg') && ['why', 'start', 'end', 'done', 'undone', 'pull', 'pp', 'edit', 'del', 'goto', 'caldel', 'calskip', 'calgo', 'sl'].includes(act)) closeDlg();
+    if (act==='pt-new') {
+      qRead();
+      const q=ui.q;
+      if (q.rep) return toast('Deaktiviere die Wiederholung, um diese Aufgabe auf mehrere Tage zu verteilen.');
+      return portionEditor({start:dkey(),title:q.t,dl:q.dl,minutes:q.dur,then:q.then,when:q.when,bor:q.bor,proj:q.proj});
+    }
+    if (act==='pt-edit' || (x?.portions && act==='pp')) {
+      if (S.timer?.id===id) return toast('Beende zuerst die laufende Einheit.');
+      if (x) portionEditor({x});
+      return;
+    }
+    if (act==='done' && x?.portions) return portionFinish(x);
     if(act.startsWith('lp-')){lpAction(b);return;}
     if(act.startsWith('grid-')){gridAction(b);return;}
     if(act.startsWith('bar-')){barAction(b);return;}
@@ -25999,15 +26322,15 @@ function bind() {
     else if (act === 'pp') openPP(id);
     else if (act === 'done' && x) taskDone(x);
     else if (act === 'undone' && x) { x.done = false; save(); render(); }
-    else if (act === 'pull' && x) { x.plan = today(); save(); render(); toast('„' + x.title + '“ steht jetzt auf heute.'); }
+    else if (act === 'pull' && x) { if (!portionPull(x)) return; x.plan = today(); save(); render(); toast('„' + x.title + '“ steht jetzt auf heute.'); }
     else if (act === 'edit') openEdit(id);
     else if (act === 'esave' && x) {
       const g = k => document.getElementById(k).value.trim(), at = g('e-at').slice(0, 5), ab = atHalf(g$('e-at')) || atBad(at, ui.ek), aw = calT(at) ? winFor(at, ui.ek) : null;
       if (ab) { toast(ab); g$('e-at').focus(); return; }
       if (g('e-title')) x.title = g('e-title');
-      x.proj = g('e-proj'); x.dl = g('e-dl'); x.bor = +document.getElementById('e-bor').value; const pk = planKey(x); planSet(x, g('e-when'), g('e-then'));
-      const rk = g('e-rep'); if (!REPN[rk]) delete x.rep; else if (!x.rep) x.rep = {k: rk, a: x.plan, on: x.plan}; else x.rep.k = rk;
-      const du = +g('e-dur') || 0;
+      x.proj = g('e-proj'); if (!x.portions) x.dl = g('e-dl'); x.bor = +document.getElementById('e-bor').value; const pk = planKey(x); planSet(x, g('e-when'), g('e-then'));
+      const rk = x.portions?'':g('e-rep'); if (!REPN[rk]) delete x.rep; else if (!x.rep) x.rep = {k: rk, a: x.plan, on: x.plan}; else x.rep.k = rk;
+      const du = x.portions?x.dur:+g('e-dur') || 0;
       if (du) x.dur = du; else delete x.dur;
       // Bei reinen Textänderungen bleiben frühere Zuweisungen und geteilte Aufgaben intakt.
       if (fixedBlocks() || at!==atOf(x,ui.ek)) {
@@ -26412,6 +26735,7 @@ function bind() {
       if (bs.length && (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === bs.length - 1))) { e.preventDefault(); bs[e.shiftKey ? bs.length - 1 : 0].focus(); }
       return;
     }
+    if (e.target.closest?.('#day-sheet')) return;
     if (e.key==='Tab' && document.querySelector('#dlg .lp-modal')) {
       const bs=[...document.querySelectorAll('#dlg button,#dlg input,#dlg select,#dlg textarea,#dlg summary')].filter(el=>!el.disabled && el.getClientRects().length);
       const i=bs.indexOf(document.activeElement);
@@ -26573,6 +26897,10 @@ function apiEdit(x,o){
   if(has('frist')){if(o.frist!==''&&!okDay(o.frist))return fail('Ungültige Frist.');y.dl=o.frist;}
   if(has('dauer')){if(!Number.isInteger(o.dauer)||o.dauer<5||o.dauer>600)return fail('Ungültige Dauer.');y.dur=o.dauer;}
   if(has('langeweile')){if(!Number.isInteger(o.langeweile)||o.langeweile<0||o.langeweile>7)return fail('Ungültige Langeweile.');y.bor=o.langeweile;}
+  if (x.portions) {
+    if (y.dur!==x.dur || y.plan!==x.plan) return fail('Ändere die Tagesanteile in der Aufteilung der Aufgabe.');
+    if (!y.dl || y.dl<x.portions.at(-1).d) return fail('Die Frist muss alle Tagesanteile einschließen.');
+  }
   const k=y.plan>today()?y.plan:today();
   if(has('fenster')){
     delete y.at;

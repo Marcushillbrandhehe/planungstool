@@ -297,3 +297,63 @@ test('Erledigte Selbsttests und Fehlernotizen bleiben bei knapper Zeit erhalten'
   assert.equal(u.items[2].day,day(7));
   assert.equal(lpLog(p)[0].issues[0].note,'Schritt zwei');
 });
+
+const portionsSource=readFileSync(new URL('../src/js/planning/task-portions.js',import.meta.url),'utf8');
+const partsContext={...ctx,pad:n=>String(n).padStart(2,'0'),dur:m=>m+' Min',S:{days:{}}};
+const {portionHours,portionMinutes,portionError,portionSum,portionSpread,portionCommit,portionDuration,normalizePortions}=
+  runInNewContext(portionsSource+
+  '\n({portionHours,portionMinutes,portionError,portionSum,portionSpread,portionCommit,portionDuration,normalizePortions})',partsContext);
+const share=(n,m,finished='')=>({d:day(n),m,finished});
+test('Stunden und Minuten werden ohne Rundungsverlust auf Tagesanteile verteilt',()=>{
+  assert.equal(portionMinutes('1,5'),90);
+  assert.equal(portionMinutes('1.25'),75);
+  assert.equal(portionMinutes('1:35'),95);
+  for (const bad of ['-2','1:60','1.5.0','']) assert.equal(portionMinutes(bad),0);
+  for (let m=5;m<=1440;m++) assert.equal(portionMinutes(portionHours(m)),m);
+  const a=[share(1,80,day(1)),share(3,0),share(5,0),share(6,0)];
+  assert.ok(portionSpread(a,360));
+  assert.equal(a[0].m,80);
+  assert.equal(portionSum(a),360);
+  assert.ok(Math.max(...a.slice(1).map(r=>r.m))-Math.min(...a.slice(1).map(r=>r.m))<=1);
+});
+test('Frist, eindeutige Tage, Mindestdauer und Summe müssen zusammenpassen',()=>{
+  const validate=(rows,total=360,dl=day(5))=>portionError(rows,total,dl,day(1));
+  assert.equal(validate([share(1,90),share(3,120),share(5,150)]),'');
+  assert.match(validate([share(1,90),share(1,270)]),/nur einmal/);
+  assert.match(validate([share(1,90),share(6,270)]),/Abgabetag/);
+  assert.match(validate([share(1,90),share(3,200)]),/70 Min/);
+  assert.match(validate([share(1,90),share(3,300)]),/30 Min/);
+  assert.match(validate([share(2,0)]),/5 Minuten/);
+  assert.match(validate([share(1,360)],360,''),/Frist/);
+});
+test('Eine Aufgabe behält Gesamtzeit, erledigte Tage und Identität auch jenseits von zehn Stunden',()=>{
+  const x={id:'one',plan:day(1),title:'Alt',win:1,at:'10:00',dur:15};
+  const rows=[share(5,330),share(1,90,day(1)),share(3,300)];
+  portionCommit(x,rows,'Bericht',day(7));
+  assert.equal(x.plan,day(3));
+  assert.equal(x.dur,720);
+  assert.equal(x.win,undefined);
+  assert.equal(x.at,undefined);
+  const copy=structuredClone(x);
+  delete copy.dur;
+  normalizePortions(copy);
+  assert.equal(copy.id,x.id);
+  assert.equal(copy.dur,720);
+  assert.equal(portionDuration(copy),300);
+  assert.equal(copy.portions[0].finished,day(1));
+});
+test('Fest verteilte Stunden gehen vor Selbsttests und werden bei Timer und Buchungen nur einmal berücksichtigt',()=>{
+  const x={id:'split',plan:day(1),dl:day(7),dur:360,portions:[share(1,90),share(3,120),share(5,150)]};
+  const cal=frames(7,180);
+  Object.assign(cal[0],{goal:180,free:90,bookings:new Map([[x,90]]),spent:90});
+  Object.assign(cal[2],{spent:30,measured:{split:30}});
+  const model=mix([make(3,1,1)],cal,[x]);
+  assert.deepEqual(Array.from(model.days,d=>d.work),[90,0,120,0,150,0,0]);
+  assert.equal(model.deadlines.length,1);
+  assert.equal(model.days[0].entries.length,1);
+  assert.equal(model.days[2].entries[0].n,90);
+  const tight=mix([make(1,1,0)],frames(7,90),[x]);
+  assert.equal(tight.days[0].work,90);
+  assert.equal(tight.missing.length,1);
+  assert.equal(tight.over.length,2);
+});

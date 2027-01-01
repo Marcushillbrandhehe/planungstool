@@ -32,7 +32,7 @@ function quickHtml() {
         '<div class="q2"><div><label for="q-bor">Langeweile <output id="q-bo" for="q-bor">' + q.bor + '</output>/7</label><input type="range" id="q-bor" min="0" max="7" value="' + q.bor + '"' + rgV(q.bor, 7) + '></div><div><label for="q-rep">Wiederholen</label><select id="q-rep">' + repOpts(q.rep, k) + '</select></div></div>' : '');
   const lk = (act, t, x) => '<button type="button" class="link" data-act="' + act + '"' + (x || '') + '>' + t + '</button>', dc = ev ? ' data-c="' + ev.id + '"' : '';
   return '<div class="qtop">' + (ev ? '<h2 id="dlg-h">Termin</h2>' : '<h2 id="dlg-h" class="vh">Eintragen für ' + dRel(k) + '</h2><div class="rvswitch qsw" role="group" aria-label="Was möchtest du eintragen?">' + kb('a', 'Aufgabe') + kb('t', 'Termin') + '</div>') + '<span class="qday">' + qFor(k) + '</span>' + qxBtn + '</div>' +
-    '<form id="qf" class="qform" novalidate>' + f + '<p class="qhint" id="q-hint" aria-live="polite"></p>' +
+    '<form id="qf" class="qform" novalidate>' + f + (!cal?'<button type="button" class="pt-toggle" data-act="pt-new">Auf mehrere Tage verteilen</button>':'') + '<p class="qhint" id="q-hint" aria-live="polite"></p>' +
     '<p class="qacts"><button type="submit" class="btn pri">' + (ev ? 'Speichern' : cal ? 'Termin speichern' : 'Aufgabe planen') + '</button>' + (ev ? '<button type="button" class="btn" data-act="caldel"' + dc + '>' + (ev.r ? 'Serie löschen' : 'Löschen') + '</button>' : cal ? lk('qmore', 'Ganztägig oder Serie') : q.more ? '' : lk('qmore', 'Mehr Angaben')) + '</p>' +
     (!cal && k === today() && !winsLeft() ? '<p class="qnote">Deine Arbeitsfenster sind für heute vorbei. <button type="button" class="link" data-act="qtom">Für ' + dRel(calFreeDay(addD(k, 1))) + ' planen</button></p>' : '') +
     (ev ? '<p class="qacts qlinks">' + (ev.r ? lk('calskip', 'Nur diesmal absagen', dc + ' data-k="' + q.d + '"') : '') + lk('calgo', 'Im Kalender bearbeiten', dc) + '</p>' : '') + '</form>';
@@ -169,8 +169,8 @@ function taskHtml(x) {
   const so = x.done ? null : stOpen(x);
   const note = split && !x.done ? 'Diese Aufgabe hat zwei Teile. Änderungen an der Zeit planen sie wieder am Stück.' : it && it.at != null && !x.done && atNote(p, x.id, k) || (it && !x.done && (it.parts.length > vis.length || it.z > p.z) ? (vis.length ? 'Passt nicht mehr ganz ins Fenster.' : 'Passt nicht mehr ins Fenster.') : '');
   return '<div class="qtop"><h2 id="dlg-h">' + esc(x.title) + '</h2>' + qxBtn + '</div><div class="tqi" id="tq-m">' + (m.length ? '<p class="tqm">' + m.join('') + '</p>' : '') + (so ? '<p class="tqs"><b>' + (stN(x) ? 'Nächster Schritt:' : 'Erster Schritt:') + '</b> ' + esc(so.t) + '</p>' : '') + '</div>' +
-    '<div class="tqa">' + acts + '</div><div class="tqi" id="tq-n">' + (sw || note ? '<p class="qnote' + (note ? ' hotn' : '') + '">' + esc([note, sw].filter(Boolean).join(' ')) + '</p>' : '') + '</div>' +
-    (x.done ? '' : '<div class="q3 tqf">' + (fixedBlocks() ? '<div class="qw"><label for="t-win">Arbeitsfenster</label><select id="t-win">' + qwOpts(x.win) + '</select></div>' : '') + '<div class="qa">' + atFld('t-at', atOf(x, k), 'tq-n') + '</div><div class="qd"><label for="t-dur">Dauer</label>' + durFld('t-dur', x.dur, true) + '</div></div>') +
+    portionProgress(x) + '<div class="tqa">' + acts + '</div><div class="tqi" id="tq-n">' + (sw || note ? '<p class="qnote' + (note ? ' hotn' : '') + '">' + esc([note, sw].filter(Boolean).join(' ')) + '</p>' : '') + '</div>' +
+    (x.done ? '' : '<div class="q3 tqf">' + (fixedBlocks() ? '<div class="qw"><label for="t-win">Arbeitsfenster</label><select id="t-win">' + qwOpts(x.win) + '</select></div>' : '') + '<div class="qa">' + atFld('t-at', atOf(x, k), 'tq-n') + '</div><div class="qd"><label for="t-dur">Dauer</label>' + (x.portions?'<input id="t-dur" readonly value="'+dur(portionDuration(x))+'">':durFld('t-dur', x.dur, true)) + '</div></div>') +
     '<p class="qacts qlinks">' + (x.done ? '' : (run || S.timer ? '' : lk('sl', 'Hilfe zum Loslegen')) + lk('edit', 'Bearbeiten')) + lk('goto', 'In der Liste zeigen') + lk('del', 'Löschen') + '</p>';
 }
 function taskOpen(id) {
@@ -224,11 +224,12 @@ function openEdit(id) {
   ui.ek = x.done && okD(x.doneAt) ? x.doneAt : x.plan > today() ? x.plan : today();
   dlg('<h2 id="dlg-h">Aufgabe bearbeiten</h2><div><label for="e-title">Titel</label><input id="e-title" value="' + esc(x.title) + '"></div>' +
   '<div><label for="e-proj">Projekt</label><input id="e-proj" list="e-projs" value="' + esc(projOf(x)) + '" placeholder="z. B. Klausur Wirtschaftspolitik"><datalist id="e-projs">' + projects().map(q => '<option value="' + esc(q) + '">').join('') + '</datalist></div>' +
-  '<div><label for="e-dl">Frist</label><input type="date" id="e-dl" value="' + esc(x.dl) + '"></div>' +
-  '<div><label for="e-dur">Dauer insgesamt</label>' + durFld('e-dur', x.dur) + '</div>' +
+  (x.portions?portionProgress(x):
+    '<div><label for="e-dl">Frist</label><input type="date" id="e-dl" value="' + esc(x.dl) + '"></div>' +
+    '<div><label for="e-dur">Dauer insgesamt</label>' + durFld('e-dur', x.dur) + '</div>') +
   '<div class="q2 qew">' + (fixedBlocks() ? '<div><label for="e-win">Arbeitsfenster</label><select id="e-win">' + winOpts(x.win, x.id, ui.ek) + '</select></div>' : '') + '<div>' + atFld('e-at', atOf(x, ui.ek)) + '</div></div>' +
   '<div><label for="e-bor">Langeweile <output id="e-bo">' + x.bor + '</output>/7</label><input type="range" id="e-bor" min="0" max="7" value="' + x.bor + '"' + rgV(x.bor, 7) + '></div>' +
-  '<div><label for="e-rep">Wiederholen</label><select id="e-rep">' + repOpts(x.rep ? x.rep.k : '', x.rep ? x.rep.a : x.plan) + '</select></div>' +
+  (x.portions?'':'<div><label for="e-rep">Wiederholen</label><select id="e-rep">' + repOpts(x.rep ? x.rep.k : '', x.rep ? x.rep.a : x.plan) + '</select></div>') +
   '<div><label for="e-when">In welchem Moment? (wann und wo)</label><input id="e-when" list="e-whl" value="' + esc(x.when) + '" placeholder="z. B. 9:00 in der Bibliothek">' + whenList('e-whl') + '</div>' +
   '<div><label for="e-then">Womit fängst du genau an?</label><input id="e-then" list="e-thl" maxlength="200" value="' + esc(x.then) + '" placeholder="erster kleiner Schritt">' + thenList('e-thl') + '</div>' +
   '<div class="dacts"><button type="button" class="btn pri" data-act="esave" data-id="' + id + '">Speichern</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>');

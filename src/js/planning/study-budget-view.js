@@ -26,14 +26,14 @@ function lpMeter(d) {
 function lpDayBudget(k) {
   const m=lpCurrentBalance(), d=m?.byDay.get(k);
   if (!d || (!d.work && !d.study && k!==today())) return '';
-  const suggestions=d.entries.filter(e=>!e.booked && e.x.dl);
+  const suggestions=d.entries.filter(e=>!e.booked && !e.portion && e.x.dl);
   return `<div class="lp-shared"><div class="lp-line"><b>Zeitbudget · ${d.limit} Min.</b>
     ${lpBtn('overview','Aufteilung ansehen','link lp-settings',`data-k="${k}"`)}</div>
     ${lpMeter(d)}${suggestions.map(({x,n})=>`<p>${esc(x.title)} · ${n} Min. vorgemerkt · Frist ${lpDate(x.dl)}</p>`).join('')}
     ${k===today()?lpWarnings(m):''}</div>`;
 }
 function lpDayDetail(d) {
-  const tasks=d.entries.map(({x,n,booked})=>`<li>${esc(x.title)} · ${n} Min.${booked?' im Raster':' vorgemerkt'}${lpValidDay(x.dl)?' · Frist '+lpDate(x.dl):''}</li>`);
+  const tasks=d.entries.map(({x,n,booked,portion})=>`<li>${esc(x.title)} · ${n} Min.${booked?' im Raster':portion?' fest verteilt':' vorgemerkt'}${lpValidDay(x.dl)?' · Frist '+lpDate(x.dl):''}</li>`);
   const study=[...d.subjects].map(([p,n])=>`<li>${esc(p.title)} · ${n} Min. Lernen</li>`);
   const recorded=d.work-d.entries.reduce((s,e)=>s+e.n,0);
   if (recorded>0) tasks.push(`<li>Bereits erfasst · ${recorded} Min.</li>`);

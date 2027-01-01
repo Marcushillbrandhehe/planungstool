@@ -23,6 +23,18 @@ function bind() {
     // Aktion im kleinen Fenster unter dem Zeitstrahl: erst schließen, dann ausführen
     const wb = ui.dq && act === 'why' ? ui.qBack : '', inEv = !!b.closest('#ev');
     if ((ui.tq || ui.q || ui.dq) && b.closest('#dlg') && ['why', 'start', 'end', 'done', 'undone', 'pull', 'pp', 'edit', 'del', 'goto', 'caldel', 'calskip', 'calgo', 'sl'].includes(act)) closeDlg();
+    if (act==='pt-new') {
+      qRead();
+      const q=ui.q;
+      if (q.rep) return toast('Deaktiviere die Wiederholung, um diese Aufgabe auf mehrere Tage zu verteilen.');
+      return portionEditor({start:dkey(),title:q.t,dl:q.dl,minutes:q.dur,then:q.then,when:q.when,bor:q.bor,proj:q.proj});
+    }
+    if (act==='pt-edit' || (x?.portions && act==='pp')) {
+      if (S.timer?.id===id) return toast('Beende zuerst die laufende Einheit.');
+      if (x) portionEditor({x});
+      return;
+    }
+    if (act==='done' && x?.portions) return portionFinish(x);
     if(act.startsWith('lp-')){lpAction(b);return;}
     if(act.startsWith('grid-')){gridAction(b);return;}
     if(act.startsWith('bar-')){barAction(b);return;}
@@ -66,15 +78,15 @@ function bind() {
     else if (act === 'pp') openPP(id);
     else if (act === 'done' && x) taskDone(x);
     else if (act === 'undone' && x) { x.done = false; save(); render(); }
-    else if (act === 'pull' && x) { x.plan = today(); save(); render(); toast('„' + x.title + '“ steht jetzt auf heute.'); }
+    else if (act === 'pull' && x) { if (!portionPull(x)) return; x.plan = today(); save(); render(); toast('„' + x.title + '“ steht jetzt auf heute.'); }
     else if (act === 'edit') openEdit(id);
     else if (act === 'esave' && x) {
       const g = k => document.getElementById(k).value.trim(), at = g('e-at').slice(0, 5), ab = atHalf(g$('e-at')) || atBad(at, ui.ek), aw = calT(at) ? winFor(at, ui.ek) : null;
       if (ab) { toast(ab); g$('e-at').focus(); return; }
       if (g('e-title')) x.title = g('e-title');
-      x.proj = g('e-proj'); x.dl = g('e-dl'); x.bor = +document.getElementById('e-bor').value; const pk = planKey(x); planSet(x, g('e-when'), g('e-then'));
-      const rk = g('e-rep'); if (!REPN[rk]) delete x.rep; else if (!x.rep) x.rep = {k: rk, a: x.plan, on: x.plan}; else x.rep.k = rk;
-      const du = +g('e-dur') || 0;
+      x.proj = g('e-proj'); if (!x.portions) x.dl = g('e-dl'); x.bor = +document.getElementById('e-bor').value; const pk = planKey(x); planSet(x, g('e-when'), g('e-then'));
+      const rk = x.portions?'':g('e-rep'); if (!REPN[rk]) delete x.rep; else if (!x.rep) x.rep = {k: rk, a: x.plan, on: x.plan}; else x.rep.k = rk;
+      const du = x.portions?x.dur:+g('e-dur') || 0;
       if (du) x.dur = du; else delete x.dur;
       // Bei reinen Textänderungen bleiben frühere Zuweisungen und geteilte Aufgaben intakt.
       if (fixedBlocks() || at!==atOf(x,ui.ek)) {
@@ -479,6 +491,7 @@ function bind() {
       if (bs.length && (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === bs.length - 1))) { e.preventDefault(); bs[e.shiftKey ? bs.length - 1 : 0].focus(); }
       return;
     }
+    if (e.target.closest?.('#day-sheet')) return;
     if (e.key==='Tab' && document.querySelector('#dlg .lp-modal')) {
       const bs=[...document.querySelectorAll('#dlg button,#dlg input,#dlg select,#dlg textarea,#dlg summary')].filter(el=>!el.disabled && el.getClientRects().length);
       const i=bs.indexOf(document.activeElement);

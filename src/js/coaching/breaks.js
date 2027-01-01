@@ -131,7 +131,7 @@ function card(x, kind, slot) {
   const boring = x.bor >= 5, run = !!(S.timer && S.timer.id === x.id), lm = taskMins()[x.id] || 0, hasW = x.win != null && !!winAt(x.win,x.plan>today()?x.plan:today());
   const wd = dl && dl.wd != null && dl.diff > 0 ? dl.wd + ' Arbeitstag' + (dl.wd === 1 ? '' : 'e') : '';
   const hm = !slim && !run && hoOn(), linked = hm && dkey()===t && barGoal()?.x===x; let hd = '';
-  const timing=slot?' · '+gridRange(slot.a,slot.z):x.dur?' · '+dur(x.dur):'';
+  const timing=slot?' · '+gridRange(slot.a,slot.z):x.dur?' · '+dur(portionDuration(x)):'';
   const heading=run?'Gerade dran':(linked?'Aufgabe zum Ziel':'Dein nächster Schritt')+(hoOn()?timing+(dl?.cls==='hot'?' · <span class="hot">'+dl.cat+'</span>':''):'');
   let h = '<article class="task ' + (slim ? 'slim' : linked ? 'next goal-task' : 'next') + (hm?' dg-next':'') + '" data-id="' + x.id + '">' + (slim ? '' : '<p class="kick">'+heading+'</p>') + '<h3>' + esc(x.title) + '</h3>';
 
@@ -184,7 +184,7 @@ function card(x, kind, slot) {
   if (hm) { hd += h.slice(h2); h = h.slice(0, h2); }
   const mi = (act, label, cls) => '<button type="button"' + (cls ? ' class="' + cls + '"' : '') + ' data-act="' + act + '">' + label + '</button>';
   const menu = items => '<details class="menu"><summary class="btn ghost" title="Weitere Aktionen">Mehr</summary><div class="mlist">' + items + '</div></details>';
-  h += '<div class="acts">';
+  h += portionProgress(x) + '<div class="acts">';
   if (later) h += '<button type="button" class="btn" data-act="pull">Auf heute holen</button>' + menu(mi('edit', 'Bearbeiten') + mi('del', 'Löschen', 'dang'));
   else {
     h += '<button type="button" class="btn' + (slim ? '' : ' pri') + '" data-act="start"' + (S.timer?' disabled':!cs?' aria-haspopup="dialog"':'') + '>' + (run ? 'Läuft gerade' : slim || !hoOn() ? S.set.unit + ' Min starten' : cs || S.timer ? PLAYI + (hm && x.win!=null?'Jetzt starten':S.set.unit + ' Min starten') : (hm?'Startzeit prüfen':'Wann kann ich starten?')) + '</button>';

@@ -80,7 +80,8 @@ function barDialog() {
     f.first.value=again && !active && prev.g.next || (old?.f?old.t:'');
     f.trigger.value=task?.when || '';
     f.resume.value=b?.resume || '';
-    const minutes=task?.dur || +S.set.unit || 20;
+    const minutes=portionDuration(task) || +S.set.unit || 20;
+    f.minutes.readOnly=!!task?.portions;
     f.minutes.value=Math.max(5,minutes-spent);
     f.earliest.value='';
     f.pad.value=b?.pad || 0;
@@ -128,12 +129,12 @@ function barDialog() {
       const current=barBooking(x,k);
       if (current?.parts.length===2) current.resume=f.resume.value.trim();
     } else {
-      x.dur=Math.min(600,spent+m);
+      if (!x.portions) x.dur=Math.min(600,spent+m);
       d.bookings=(d.bookings||[]).filter(b=>b.id!==x.id);
       if (slots) {
         const parts=slots.map(p=>({w:p.w.i,at:atStd(barTime(p.a),p.w),m:p.z-p.a}));
         x.win=parts[0].w; x.at=parts[0].at;
-        d.bookings.push({id:x.id,dur:x.dur,pad,parts,measured:spent,resume:parts.length>1?f.resume.value.trim():''});
+        d.bookings.push({id:x.id,dur:portionDuration(x),pad,parts,measured:spent,resume:parts.length>1?f.resume.value.trim():''});
       } else { delete x.win; delete x.at; }
     }
     planNew(x,key);

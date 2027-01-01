@@ -105,8 +105,9 @@ function slNext() {
   const x = S.tasks.find(t => t.id === q.id), can = canStart() && !S.timer; if (!x) { closeDlg(); return; }
   if (q.v[1]) x.why = q.v[1];
   thenNew(x, q.v[2]); if (q.v[3]) x.rw = q.v[3]; else delete x.rw; x.sl = today();
-  if (x.plan > today() && can) x.plan = today();
+  if (x.plan > today() && can && portionPull(x)) x.plan=today();
   save(); ui.sl = null; ui.slk = null; closeDlg();
+  if (x.plan>today() && can) { render(); return; }
   if (can && startUnit(x.id, {m: SLM, rw: x.rw})) return;
   render(); toast('Dein kleiner Anfang steht. ' + startWhy());
 }

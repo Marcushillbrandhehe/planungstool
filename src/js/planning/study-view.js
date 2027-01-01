@@ -24,7 +24,7 @@ function lpMonth() {
   const dates=new Map();
   function mark(k,kind) {
     if (!k) return;
-    if (!dates.has(k)) dates.set(k,{exam:0,work:0,buffer:0});
+    if (!dates.has(k)) dates.set(k,{exam:0,work:0,buffer:0,portions:0});
     dates.get(k)[kind]++;
   }
   for (const p of lpPlans()) {
@@ -32,10 +32,13 @@ function lpMonth() {
     for (const {a} of lpRows(p)) mark(lpDayKey(a),'work');
     for (const k of lpReserve(p)) mark(k,'buffer');
   }
+  for (const x of S.tasks) if (x.portions) {
+    for (const r of x.portions) if (!x.done || r.finished || x.doneAt===r.d) mark(r.d,'portions');
+  }
   return dates;
 }
 function lpMarker(x) {
-  return x ? [x.exam?(x.exam===1?'Klausur':x.exam+' Klausuren'):'',x.work?x.work+'× Lernen':'',x.buffer?'Puffer':''].filter(Boolean).join(' · ') : '';
+  return x ? [x.exam?(x.exam===1?'Klausur':x.exam+' Klausuren'):'',x.work?x.work+'× Lernen':'',x.buffer?'Puffer':'',x.portions?x.portions+'× Aufgabe':''].filter(Boolean).join(' · ') : '';
 }
 function lpRow(u,a,showDate=false) {
   const status=a.result ? lpGrades[a.result] : a.done ? a.kind==='test'?'Bewertung offen':'Erledigt' : lpPhase(u,a);
@@ -47,7 +50,7 @@ function lpRow(u,a,showDate=false) {
 }
 function lpDay(k,home=false) {
   const t=today();
-  return lpDayBudget(k)+[...lpPlans()].sort((a,b)=>a.exam.localeCompare(b.exam)).map(p=>{
+  return portionDay(k)+lpDayBudget(k)+[...lpPlans()].sort((a,b)=>a.exam.localeCompare(b.exam)).map(p=>{
     const rows=lpRows(p).filter(({a})=>lpDayKey(a)===k).sort(lpOrder);
     const reserve=lpReserve(p).includes(k);
     const budget=lpCurrentBalance()?.byDay.get(k);

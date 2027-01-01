@@ -33,7 +33,7 @@ function lpFrame(k) {
     measured.delete(x.id);
   }
   for (const n of measured.values()) spent+=n;
-  return {k,free,bookings,spent,goal:day?.prod||0};
+  return {k,free,bookings,measured:dayMins(k),spent,goal:day?.prod||0};
 }
 function lpFrames(plans,cache=new Map()) {
   const t=today(),lastExam=plans.at(-1)?.exam,frames=[];
@@ -60,7 +60,27 @@ function lpWork(frames,tasks,mins,unit,b) {
     days.push({index:days.length,k:f.k,limit,work:f.spent,study:0,entries,subjects:new Map()});
   }
   const jobs=tasks.filter(x=>!x.done).sort((a,b)=>(a.dl||'9999').localeCompare(b.dl||'9999') || String(a.plan).localeCompare(String(b.plan)));
+  // Fest gewählte Tagesanteile haben Vorrang vor den flexiblen Vorschlägen.
+  // Nur den noch nicht gebuchten oder gemessenen Rest pro Arbeitstag abziehen.
+  const indexes=new Map(days.map(d=>[d.k,d.index]));
   for (const x of jobs) {
+    if (!x.portions) continue;
+    const demand=new Map();
+    for (const r of x.portions) if (!r.finished) {
+      const k=r.d<t?t:r.d;
+      if (indexes.has(k)) demand.set(k,(demand.get(k)||0)+r.m);
+    }
+    if (!demand.size) continue;
+    deadlines.push(x);
+    if (x.dl<t) issues.push({x,left:0,late:true,after:false});
+    for (const [k,amount] of demand) {
+      const i=indexes.get(k), f=frames[i], d=days[i];
+      const n=amount-Math.max(f.bookings.get(x)||0,f.measured?.[x.id]||0);
+      if (n>0) { d.work+=n; d.entries.push({x,n,portion:true}); }
+    }
+  }
+  for (const x of jobs) {
+    if (x.portions) continue;
     const due=lpValidDay(x.dl)?x.dl:'', planned=x.plan>t?x.plan:t;
     if (planned>end && (!due || due>end)) continue;
     if (due) deadlines.push(x);
@@ -95,7 +115,7 @@ function lpMakeRoom(d,minutes,exam,days,exams) {
   if (need<=0 || d.limit<minutes || d.study+d.work>d.limit) return false;
   const transfers=[], used=new Map();
   for (const e of d.entries) {
-    if (e.booked || !e.x.dl || e.x.dl<=exam) continue;
+    if (e.booked || e.portion || !e.x.dl || e.x.dl<=exam) continue;
     let available=e.n;
     for (const later of days) {
       if (!available || !need || later.k>e.x.dl) break;
@@ -220,7 +240,7 @@ function lpSignature(t) {
   const s=S.set;
   return JSON.stringify([t,calV,s.unit,s.unplanned,s.flexible,s.wins,s.wake,s.offAt,s.bed,s.demo,
     S.wm,S.winSkip,S.studyBudget,lpPlans().filter(p=>p.exam>t),
-    S.tasks.filter(x=>!x.done||x.doneAt===t).map(x=>[x.id,x.title,x.plan,x.dl,x.at,x.win,x.dur,x.done,x.bor]),
+    S.tasks.filter(x=>!x.done||x.doneAt===t).map(x=>[x.id,x.title,x.plan,x.dl,x.at,x.win,x.dur,x.done,x.bor,x.portions]),
     Object.entries(S.days).filter(([k,d])=>k>=t&&(d.prod||d.bookings||d.units?.length))
       .map(([k,d])=>[k,d.prod,d.bookings,d.units?.map(u=>[u.id,u.min])])]);
 }

@@ -74,7 +74,7 @@ function dayPlan(k, skipId, o) {
       }
     }
     const put = (x, ok) => {
-      const d = x.dur || u, f = at.get(x), parts = []; let r = d;
+      const d = portionDuration(x) || u, f = at.get(x), parts = []; let r = d;
       for (const p of fp) { if (r <= 0) break; if (!ok(p)) continue; const n = Math.min(r, p[1] - p[0]); parts.push([p[0], p[0] + n]); p[0] += n; r -= n; }
       fp = fp.filter(p => p[1] > p[0]); if (r > 0) { parts.push([ov, ov + r]); ov += r; }
       if (f != null) fix.push(...parts); used += d;
@@ -83,7 +83,7 @@ function dayPlan(k, skipId, o) {
     xs.filter(x => at.get(x) != null).sort((p, q) => at.get(p) - at.get(q)).forEach(x => { const v = at.get(x); fp = fp.flatMap(p => (p[0] < v && p[1] > v ? [[p[0], v], [v, p[1]]] : [p])); put(x, p => p[0] >= v); });
     // Stücke zwischen zwei fest liegenden Aufgaben gehören zusammen
     const gr = p => fix.reduce((n, f) => n + (f[0] < p[0] ? 1 : 0), 0);
-    its.filter(x => at.get(x) == null).forEach(x => { const s = []; fp.forEach(p => { const g = gr(p); s[g] = (s[g] || 0) + p[1] - p[0]; }); const g = s.findIndex(m => m >= (x.dur || u)); put(x, g < 0 ? () => true : p => gr(p) === g); });
+    its.filter(x => at.get(x) == null).forEach(x => { const s = []; fp.forEach(p => { const g = gr(p); s[g] = (s[g] || 0) + p[1] - p[0]; }); const g = s.findIndex(m => m >= (portionDuration(x) || u)); put(x, g < 0 ? () => true : p => gr(p) === g); });
     items.sort((p, q) => p.a - q.a);
     return {w, a, z, items, used, cap, blk, left: fp};
   });
