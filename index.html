@@ -5223,6 +5223,7 @@ html.gsfs:has(#ov:not([hidden]) .st-coin-info) :is(#toast,.friend-flash){visibil
 .lp-brand svg{width:44px;height:44px;color:var(--lp-leaf);padding:10px;border-radius:14px;background:#d7f0e2;flex:none}
 .lp-brand h2,.lp-modal h3{font-size:19px}
 .lp-brand p,.lp-day p,.lp-card small,.lp-modal small,.lp-modal .lp-caution{font-size:14px;color:var(--mute);font-weight:500;line-height:1.4}
+.lp-settings{justify-self:start;min-height:36px;font-size:15px}
 .lp-entry{display:grid;gap:7px;border-top:1px solid #d5e8df;padding-top:10px}
 .lp-open,.lp-row{width:100%;text-align:left;cursor:pointer;background:transparent;border:0;padding:0;min-height:40px;font-weight:750}
 .lp-open{font-size:18px}
@@ -23934,8 +23935,9 @@ function normStudy(o) {
   const plans = [];
   for (const p of Array.isArray(o.studyPlans) ? o.studyPlans : []) {
     if (!p || !lpId(p.id) || plans.some(other=>other.id===p.id) || !lpValidDay(p.exam) || !Array.isArray(p.units)) continue;
-    const units=[], ids=new Set();
-    for (const u of p.units) {
+    const units=[], archived=[], ids=new Set();
+    const stored=Array.isArray(p.archived)?p.archived:[];
+    for (const [index,u] of p.units.concat(stored).entries()) {
       if (!u || typeof u.code!=='string' || !/^[VT][1-9]\d{0,2}$/.test(u.code) || ids.has(u.code) || !Array.isArray(u.items)) continue;
       const items=[];
       for (const a of u.items) {
@@ -23949,10 +23951,11 @@ function normStudy(o) {
       }
       if (!items.length) continue;
       ids.add(u.code);
-      units.push({code:u.code,name:lpText(u.name,70),question:lpText(u.question,240),items});
+      const target=index<p.units.length?units:archived;
+      target.push({code:u.code,name:lpText(u.name,70),question:lpText(u.question,240),items});
     }
     const reserve=Array.isArray(p.reserve) ? [...new Set(p.reserve.filter(k=>lpValidDay(k)&&k<p.exam))].sort() : [];
-    if (units.length) plans.push({id:p.id,title:lpText(p.title,70)||'Klausur',exam:p.exam,units,reserve,buffer:!!p.buffer});
+    if (units.length) plans.push({id:p.id,title:lpText(p.title,70)||'Klausur',exam:p.exam,units,archived,reserve,buffer:!!p.buffer});
   }
   o.studyPlans=plans;
 }
@@ -24023,6 +24026,33 @@ function lpBuild(title,exam,v,t,free,buffer) {
   }
   return {id:uid(),title:lpText(title,70)||'Klausur',exam,units,reserve,buffer:!!(buffer&&t)};
 }
+// Nur Umfang, Prüfungstag und Puffer ändern die Verteilung. Auch beim
+// Verkleinern bleibt jede Einheit mit ihrer Kennung im Plan erhalten.
+function lpCounts(p) {
+  const t=p.units.filter(u=>u.code.startsWith('T')).length;
+  return {v:p.units.length-t,t};
+}
+function lpRevise(p,title,exam,v,t,free,buffer) {
+  const counts=lpCounts(p);
+  title=lpText(title,70)||'Klausur';
+  buffer=!!(buffer && t>0);
+  if (exam===p.exam && v===counts.v && t===counts.t && buffer===p.buffer) {
+    return {...p,title};
+  }
+  if (!lpValidDay(exam) || exam<=today() || exam>addD(today(),730)) return null;
+  const base=lpBuild(title,exam,v,t,free,buffer);
+  if (!base) return null;
+  const previous=new Map([...p.units,...(p.archived||[])].map(u=>[u.code,u]));
+  const units=base.units.map(fresh=>{
+    const old=previous.get(fresh.code);
+    if (!old) return fresh;
+    previous.delete(fresh.code);
+    // Bei einer längeren Frist die im Kurzplan fehlenden Tests ergänzen.
+    const count=old.items.filter(a=>!a.extra).length;
+    return count<fresh.items.length ? {...old,items:old.items.concat(fresh.items.slice(count))} : old;
+  });
+  return lpReplan({...base,id:p.id,units,archived:[...previous.values()]},free);
+}
 function lpLoad(p) {
   const load=new Map();
   for (const {a} of lpRows(p)) if (a.day && !a.done) load.set(a.day,(load.get(a.day)||0)+1);
@@ -24051,7 +24081,7 @@ function lpReplan(p,free) {
       const start=Math.min(slots[0],usable.length-count);
       const end=Math.max(start+count-1,slots.at(-1));
       const idx=count===1 ? Math.floor(i*Math.min(active.length,usable.length)/active.length)
-        : Math.round(start+j*(end-start)/(count-1));
+        : Math.floor(start+j*(end-start)/(count-1));
       a.day=usable[idx];
     });
   });
@@ -24116,7 +24146,8 @@ function lpCalendar() {
     <h2>Lernpläne</h2><p>${lpPlans().length?'Deine Klausuren und Selbsttests':'Von der ersten Vorlesung bis zum letzten Selbsttest'}</p></div></div>
     ${lpBtn('new','Klausur vorbereiten','btn pri')}</div>
     ${lpPlans().map(p=>`<div class="lp-entry" data-plan="${p.id}">
-      ${lpBtn('plan',`<span>${esc(p.title)}</span><small>${lpYear(p.exam)} ›</small>`,'lp-open')}${lpMetrics(p)}</div>`).join('')}</section>`;
+      ${lpBtn('plan',`<span>${esc(p.title)}</span><small>${lpYear(p.exam)} ›</small>`,'lp-open')}${lpMetrics(p)}
+      ${lpBtn('settings','Lernplan bearbeiten','link lp-settings')}</div>`).join('')}</section>`;
 }
 function lpMonth() {
   const dates=new Map();
@@ -24163,6 +24194,8 @@ function lpDay(k,home=false) {
   }).join('');
 }
 function lpDialog(kicker,title,body,p) {
+  const notice=g$('toast');
+  if (!notice.querySelector('button')) notice.hidden=true;
   dlg(`<div class="lp-modal" ${p?'data-plan="'+p.id+'"':''}><div class="lp-head"><div>
     <p>${esc(kicker)}</p><h2 tabindex="-1" id="dlg-h">${esc(title)}</h2></div>
     <button class="btn ghost" type="button" data-act="close" aria-label="Schließen">×</button></div>
@@ -24174,33 +24207,40 @@ function lpError(message) {
   const el=g$('lp-error');
   if (el) { el.textContent=message; el.scrollIntoView({block:'nearest'}); }
 }
-function lpNew() {
-  const t=today(), max=addD(t,730), k=ui.calD>t && ui.calD<=max ? ui.calD : '';
-  const events=k?calOn(k):[], title=events.length===1 ? events[0].t : '';
-  lpDialog('Neuer Lernplan','Klausur vorbereiten',`
+function lpForm(current=null) {
+  const t=today(), max=addD(t,730), k=current?current.exam:ui.calD>t && ui.calD<=max ? ui.calD : '';
+  const events=k&&!current?calOn(k):[], title=current?current.title:events.length===1 ? events[0].t : '';
+  const counts=current?lpCounts(current):{v:'',t:''};
+  const action=current?'update':'create';
+  lpDialog(current?'Bestehender Lernplan':'Neuer Lernplan',current?'Lernplan bearbeiten':'Klausur vorbereiten',`
     ${events.length>1?`<label>Termin am ${lpDate(k)} übernehmen<select id="lp-event">
       <option value="">Termin auswählen</option>${events.map(e=>`<option>${esc(e.t)}</option>`).join('')}</select></label>`:''}
     <label>Fach oder Klausur <small>optional</small><input type="text" id="lp-title" maxlength="70" value="${esc(title)}" placeholder="z. B. Statistik"></label>
-    <label>Klausurtermin<input type="date" id="lp-exam" required min="${addD(t,1)}" max="${max}" value="${k}"></label>
-    <div class="lp-pair"><label>Vorlesungen<input id="lp-v" inputmode="numeric" type="number" min="0" max="200" required placeholder="12"></label>
-      <label>Tutorien<input id="lp-t" inputmode="numeric" type="number" min="0" max="200" required placeholder="6"></label></div>
-    <label class="lp-check" id="lp-buffer-box" hidden><input type="checkbox" id="lp-buffer" checked>
+    <label>Klausurtermin<input type="date" id="lp-exam" required min="${current&&k<=t?k:addD(t,1)}" max="${max}" value="${k}"></label>
+    <div class="lp-pair"><label>Vorlesungen<input id="lp-v" inputmode="numeric" type="number" min="0" max="200" required value="${counts.v}" placeholder="12"></label>
+      <label>Tutorien<input id="lp-t" inputmode="numeric" type="number" min="0" max="200" required value="${counts.t}" placeholder="6"></label></div>
+    <label class="lp-check" id="lp-buffer-box" hidden><input type="checkbox" id="lp-buffer" ${!current || !counts.t || current.buffer?'checked':''}>
       <span>Tutoriumspuffer freihalten<small>Jeder siebte freie Lerntag bleibt in diesem Plan für zusätzliche Übungen frei.</small></span></label>
     <div class="lp-panel" id="lp-preview" aria-live="polite"></div>
-    ${lpBtn('create','In meinen Kalender übernehmen','btn pri','disabled')}`);
+    ${lpBtn(action,current?'Änderungen speichern':'In meinen Kalender übernehmen','btn pri','disabled')}
+    ${current?lpBtn('plan','Abbrechen','btn ghost'):''}`,current);
   const modal=g$('lp-preview').closest('.lp-modal');
+  const submit=modal.querySelector('[data-act="lp-'+action+'"]');
+  // Das Formular darf nach einem Gerätewechsel keinen neueren Stand überschreiben.
+  submit.sourcePlan=current;
   let cached='',free=[];
   const preview=()=>{
     const d=g$('lp-exam').value;
     if (cached!==d) { cached=d; free=d>t&&d<=max?lpDays(d):[]; }
-    const p=lpDraft(free);
+    const p=lpDraft(free,current);
+    g$('lp-error').textContent='';
     g$('lp-buffer-box').hidden=!(+g$('lp-t').value>0);
-    modal.querySelector('[data-act="lp-create"]').disabled=!p;
+    submit.disabled=!p || !!(current && p.title===current.title && p.units===current.units);
     const hint=!d?'Wähle einen Termin oder öffne den Plan an einem Klausurtag im Kalender.' :
-      d<=t||d>max?'Wähle einen Termin in den nächsten 730 Tagen ab morgen.' :
+      d<=t||d>max?'Wähle für eine neue Verteilung einen Termin in den nächsten 730 Tagen ab morgen.' :
       !free.length?'Bis zur Klausur ist kein Lerntag mehr frei. Prüfe Termine und Arbeitsfenster.':
       'Gib beide Anzahlen ein, auch wenn eine 0 ist. Insgesamt sind 1 bis 200 Einheiten möglich.';
-    g$('lp-preview').innerHTML=p?lpPreview(p,free.length):hint;
+    g$('lp-preview').innerHTML=!p?hint:current?lpChanges(current,p):lpPreview(p,free.length);
   };
   modal.addEventListener('input',e=>{
     if (e.target.id==='lp-event') g$('lp-title').value=e.target.value;
@@ -24208,10 +24248,37 @@ function lpNew() {
   });
   preview();
 }
-function lpDraft(free) {
+function lpDraft(free,current) {
   const read=id=>g$('lp-'+id), exam=read('exam').value;
-  if (['v','t','exam'].some(id=>!read(id).validity.valid) || !lpValidDay(exam) || exam<=today() || exam>addD(today(),730)) return null;
-  return lpBuild(read('title').value,exam,+read('v').value,+read('t').value,free||lpDays(exam),read('buffer').checked);
+  if (['v','t','exam'].some(id=>!read(id).validity.valid) || !lpValidDay(exam)) return null;
+  if (exam!==current?.exam && (exam<=today() || exam>addD(today(),730))) return null;
+  const args=[read('title').value,exam,+read('v').value,+read('t').value,free||lpDays(exam),read('buffer').checked];
+  return current?lpRevise(current,...args):lpBuild(...args);
+}
+function lpChanges(current,p) {
+  if (current.units===p.units) return current.title===p.title?
+    'Ändere die Angaben, um die neue Verteilung zu sehen. Abgeschlossene Aufgaben bleiben gespeichert.':
+    'Nur der Name ändert sich. Alle Lerntage und dein Fortschritt bleiben erhalten.';
+  const {first,peak}=lpLoad(p), stats=lpStats(p);
+  const oldCodes=new Set(current.units.map(u=>u.code));
+  const removed=p.archived.filter(u=>oldCodes.has(u.code)).map(u=>u.code);
+  const restored=p.units.filter(u=>!oldCodes.has(u.code)&&current.archived?.some(a=>a.code===u.code)).map(u=>u.code);
+  const list=codes=>codes.slice(0,6).join(', ')+(codes.length>6?' und '+(codes.length-6)+' weitere':'');
+  return `<b>${first?'Ab '+lpDate(first)+' · maximal '+peak+' pro Tag':'Keine offenen Aufgaben mit Termin'}</b>
+    <p>Im Plan · ${stats.done} erledigt · ${stats.total-stats.done} offen · ${p.reserve.length} ${p.reserve.length===1?'Puffertag':'Puffertage'}</p>
+    ${removed.length?`<p>PlayDo archiviert ${list(removed)} samt Lernstand. Erhöhst du die Anzahl, kommen die Einheiten wieder in den Plan.</p>`:''}
+    ${restored.length?`<p>Aus dem Archiv zurück im Plan · ${list(restored)}</p>`:''}
+    ${stats.missing?`<p class="lp-caution">${stats.missing===1?'Eine Aufgabe bleibt':stats.missing+' Aufgaben bleiben'} ohne Termin. Dafür fehlen freie Lerntage.</p>`:''}
+    <small>PlayDo verteilt offene Aufgaben neu, auch manuell verschobene. Erledigte Aufgaben und Notizen bleiben erhalten.${p.exam!==current.exam?' Separate Kalendertermine bleiben unverändert.':''}</small>`;
+}
+function lpArchive(p) {
+  if (!p.archived?.length) return '';
+  return `<details class="lp-box"><summary>Archivierte Einheiten (${p.archived.length})</summary>
+    <p>Erhöhe die Anzahl unter „Lernplan bearbeiten“, um diese Einheiten wieder aufzunehmen.</p>
+    ${p.archived.map(u=>`<div class="lp-log-entry"><b>${u.name?u.code+' · ':''}${esc(lpName(u))}</b>
+      ${u.question?`<p>${esc(u.question)}</p>`:''}
+      ${u.items.filter(a=>a.done).map(a=>`<small>${lpDate(a.done)} · ${lpPhase(u,a)} · ${lpGrades[a.result]||'Bearbeitet'}${a.note?' · '+esc(a.note):''}</small>`).join('')}
+    </div>`).join('')}</details>`;
 }
 function lpPreview(p,n) {
   const {first,peak}=lpLoad(p),days=n-p.reserve.length,tests=p.units[0].items.length-1;
@@ -24233,7 +24300,8 @@ function lpLogView(p) {
   return `<details class="lp-box" id="lp-log"><summary>Fehlerprotokoll · ${open.length} offen</summary>${open.map(row).join('')}
     ${log.length>open.length?`<details><summary>Gelöst (${log.length-open.length})</summary>${log.filter(e=>e.solved).map(row).join('')}</details>`:''}</details>`;
 }
-function lpPlan(p) {
+function lpPlan(p,message='') {
+  const counts=lpCounts(p);
   const s=lpStats(p), t=today(), active=p.exam>t;
   const rows=lpRows(p).filter(({a})=>!a.done&&a.day).sort((x,y)=>x.a.day.localeCompare(y.a.day)||lpOrder(x,y));
   const next=rows[0], late=rows.filter(({a})=>a.day<t).length;
@@ -24244,7 +24312,9 @@ function lpPlan(p) {
     ${u.items.map(a=>lpRow(u,a,true)).join('')}
     <div class="lp-line">${lpBtn('edit','Einheit bearbeiten','link')}${active?lpBtn('extra','Übung hinzufügen','link'):''}</div></details>`;
   lpDialog('Klausur · '+lpYear(p.exam),p.title,`
-    <div class="lp-panel">${lpMetrics(p)}<progress value="${s.done}" max="${s.total}" aria-label="Erledigte Aufgaben"></progress></div>
+    <div class="lp-line"><small>${counts.v} ${counts.v===1?'Vorlesung':'Vorlesungen'} · ${counts.t} ${counts.t===1?'Tutorium':'Tutorien'}</small>
+      ${lpBtn('settings','Lernplan bearbeiten','link')}</div>
+    <div class="lp-panel">${message?`<b role="status">${esc(message)}</b>`:''}${lpMetrics(p)}<progress value="${s.done}" max="${s.total}" aria-label="Erledigte Aufgaben"></progress></div>
     ${active&&next?`<div><h3>${next.a.day<t?'Nachholen':next.a.day===t?'Heute':'Als Nächstes · '+lpDate(next.a.day)}</h3>${lpRow(next.u,next.a)}</div>`:''}
     ${s.pending?`<details class="lp-box"><summary>Bewertung offen (${s.pending})</summary>${ungraded.map(({u,a})=>lpRow(u,a)).join('')}</details>`:''}
     ${active?`<div class="lp-line">${lpBtn('extra',free.length?'Puffer nutzen ('+free.length+')':'Übung hinzufügen','btn')}
@@ -24252,7 +24322,7 @@ function lpPlan(p) {
     ${active&&free.length?`<small>Puffer · ${free.slice(0,4).map(lpDate).join(' · ')}${free.length>4?' und '+(free.length-4)+' weitere':''}</small>`:''}
     ${late||s.missing?`<p class="lp-caution">${late} verpasst · ${s.missing} ohne Termin</p>`:''}
     <div class="lp-line"><h3>Einheiten und Selbsttests</h3>${log&&p.units.length>5?lpBtn('log','Zum Fehlerprotokoll','link'):''}</div><div class="lp-stack">${p.units.map(unit).join('')}</div>
-    ${log}
+    ${log}${lpArchive(p)}
     ${lpBtn('remove','Lernplan entfernen','btn ghost')}`,p);
 }
 
@@ -24343,16 +24413,27 @@ function lpSave(p,msg) {
   closeDlg();
   save();
   render();
-  if (p) lpPlan(p);
-  if (msg) toast(msg);
+  if (p) lpPlan(p,msg);
+  else if (msg) toast(msg);
 }
 function lpAction(button) {
   const act=button.dataset.act.slice(3);
-  if (act==='new') return lpNew();
-  if (act==='create') {
-    const p=lpDraft();
+  if (act==='new') return lpForm();
+  if (act==='create' || act==='update') {
+    const source=button.sourcePlan;
+    if (act==='update' && (!source || !lpPlans().includes(source))) {
+      return lpError('Der Plan wurde inzwischen geändert. Öffne ihn erneut.');
+    }
+    const p=lpDraft(null,source);
     if (!p) return lpError('Prüfe deine Angaben und die verfügbaren Lerntage.');
-    if (lpPlans().some(x=>x.title===p.title&&x.exam===p.exam)) return lpError('Diesen Lernplan gibt es bereits. Wähle einen anderen Namen.');
+    if (lpPlans().some(x=>x!==source && x.title===p.title&&x.exam===p.exam)) return lpError('Diesen Lernplan gibt es bereits. Wähle einen anderen Namen.');
+    if (source) {
+      S.studyPlans[S.studyPlans.indexOf(source)]=p;
+      if (ui.calD===source.exam && source.exam!==p.exam) {
+        ui.calD=p.exam; ui.calM=monFirst(p.exam);
+      }
+      return lpSave(p,'Lernplan aktualisiert.');
+    }
     (S.studyPlans??=[]).push(p);
     ui.calD=lpLoad(p).first; ui.calM=monFirst(ui.calD);
     return lpSave(p,'Lernplan erstellt.');
@@ -24367,6 +24448,7 @@ function lpAction(button) {
   if ((id&&!a)||(code&&!u)) return lpPlan(p);
   switch (act) {
     case 'plan': return lpPlan(p);
+    case 'settings': return lpForm(p);
     case 'log':
       g$('lp-log').open=true;
       g$('lp-log').querySelector('summary').focus();

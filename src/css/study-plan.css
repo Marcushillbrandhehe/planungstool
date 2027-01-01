@@ -8,6 +8,7 @@
 .lp-brand svg{width:44px;height:44px;color:var(--lp-leaf);padding:10px;border-radius:14px;background:#d7f0e2;flex:none}
 .lp-brand h2,.lp-modal h3{font-size:19px}
 .lp-brand p,.lp-day p,.lp-card small,.lp-modal small,.lp-modal .lp-caution{font-size:14px;color:var(--mute);font-weight:500;line-height:1.4}
+.lp-settings{justify-self:start;min-height:36px;font-size:15px}
 .lp-entry{display:grid;gap:7px;border-top:1px solid #d5e8df;padding-top:10px}
 .lp-open,.lp-row{width:100%;text-align:left;cursor:pointer;background:transparent;border:0;padding:0;min-height:40px;font-weight:750}
 .lp-open{font-size:18px}

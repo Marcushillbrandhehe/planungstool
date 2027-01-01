@@ -9,8 +9,9 @@ function normStudy(o) {
   const plans = [];
   for (const p of Array.isArray(o.studyPlans) ? o.studyPlans : []) {
     if (!p || !lpId(p.id) || plans.some(other=>other.id===p.id) || !lpValidDay(p.exam) || !Array.isArray(p.units)) continue;
-    const units=[], ids=new Set();
-    for (const u of p.units) {
+    const units=[], archived=[], ids=new Set();
+    const stored=Array.isArray(p.archived)?p.archived:[];
+    for (const [index,u] of p.units.concat(stored).entries()) {
       if (!u || typeof u.code!=='string' || !/^[VT][1-9]\d{0,2}$/.test(u.code) || ids.has(u.code) || !Array.isArray(u.items)) continue;
       const items=[];
       for (const a of u.items) {
@@ -24,10 +25,11 @@ function normStudy(o) {
       }
       if (!items.length) continue;
       ids.add(u.code);
-      units.push({code:u.code,name:lpText(u.name,70),question:lpText(u.question,240),items});
+      const target=index<p.units.length?units:archived;
+      target.push({code:u.code,name:lpText(u.name,70),question:lpText(u.question,240),items});
     }
     const reserve=Array.isArray(p.reserve) ? [...new Set(p.reserve.filter(k=>lpValidDay(k)&&k<p.exam))].sort() : [];
-    if (units.length) plans.push({id:p.id,title:lpText(p.title,70)||'Klausur',exam:p.exam,units,reserve,buffer:!!p.buffer});
+    if (units.length) plans.push({id:p.id,title:lpText(p.title,70)||'Klausur',exam:p.exam,units,archived,reserve,buffer:!!p.buffer});
   }
   o.studyPlans=plans;
 }
@@ -98,6 +100,33 @@ function lpBuild(title,exam,v,t,free,buffer) {
   }
   return {id:uid(),title:lpText(title,70)||'Klausur',exam,units,reserve,buffer:!!(buffer&&t)};
 }
+// Nur Umfang, Prüfungstag und Puffer ändern die Verteilung. Auch beim
+// Verkleinern bleibt jede Einheit mit ihrer Kennung im Plan erhalten.
+function lpCounts(p) {
+  const t=p.units.filter(u=>u.code.startsWith('T')).length;
+  return {v:p.units.length-t,t};
+}
+function lpRevise(p,title,exam,v,t,free,buffer) {
+  const counts=lpCounts(p);
+  title=lpText(title,70)||'Klausur';
+  buffer=!!(buffer && t>0);
+  if (exam===p.exam && v===counts.v && t===counts.t && buffer===p.buffer) {
+    return {...p,title};
+  }
+  if (!lpValidDay(exam) || exam<=today() || exam>addD(today(),730)) return null;
+  const base=lpBuild(title,exam,v,t,free,buffer);
+  if (!base) return null;
+  const previous=new Map([...p.units,...(p.archived||[])].map(u=>[u.code,u]));
+  const units=base.units.map(fresh=>{
+    const old=previous.get(fresh.code);
+    if (!old) return fresh;
+    previous.delete(fresh.code);
+    // Bei einer längeren Frist die im Kurzplan fehlenden Tests ergänzen.
+    const count=old.items.filter(a=>!a.extra).length;
+    return count<fresh.items.length ? {...old,items:old.items.concat(fresh.items.slice(count))} : old;
+  });
+  return lpReplan({...base,id:p.id,units,archived:[...previous.values()]},free);
+}
 function lpLoad(p) {
   const load=new Map();
   for (const {a} of lpRows(p)) if (a.day && !a.done) load.set(a.day,(load.get(a.day)||0)+1);
@@ -126,7 +155,7 @@ function lpReplan(p,free) {
       const start=Math.min(slots[0],usable.length-count);
       const end=Math.max(start+count-1,slots.at(-1));
       const idx=count===1 ? Math.floor(i*Math.min(active.length,usable.length)/active.length)
-        : Math.round(start+j*(end-start)/(count-1));
+        : Math.floor(start+j*(end-start)/(count-1));
       a.day=usable[idx];
     });
   });

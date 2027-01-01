@@ -14,9 +14,9 @@ const ctx={
   calOff:k=>k===day(3), dayPlan:k=>k, gridGaps:k=>k===day(5)?[]:[{}], suggestionEnd:()=>900
 };
 const {lpBuild,lpLoad,lpDays,lpSlots,lpLog,lpFinish,lpCanFinish,lpStats,lpMove,
-  lpPrompt,lpOrder,lpAdd,lpReserve,lpReplan,normStudy}=runInNewContext(source+
+  lpPrompt,lpOrder,lpAdd,lpReserve,lpReplan,lpRevise,normStudy}=runInNewContext(source+
   '\n({lpBuild,lpLoad,lpDays,lpSlots,lpLog,lpFinish,lpCanFinish,lpStats,lpMove,'+
-  'lpPrompt,lpOrder,lpAdd,lpReserve,lpReplan,normStudy})',ctx);
+  'lpPrompt,lpOrder,lpAdd,lpReserve,lpReplan,lpRevise,normStudy})',ctx);
 const make=(n=28,v=12,t=6,buffer=false)=>lpBuild('Statistik',day(n+1),v,t,days(n),buffer);
 const dates=u=>Array.from(u.items,a=>a.day);
 
@@ -132,4 +132,67 @@ test('Bestandsdaten und importierte Ergebnisse werden sicher eingelesen',()=>{
   assert.equal(o.studyPlans.length,1);
   assert.equal(o.studyPlans[0].units[0].items[0].result,'');
   assert.equal(lpLog(o.studyPlans[0])[0].issues[0].note,'Begründung fehlt');
+});
+
+test('Reine Umbenennung lässt Lerntage und Zusatzübungen auch ohne freien Tag unverändert',()=>{
+  const p=make(28,2,1,true);
+  assert.ok(lpAdd(p,p.units[0],'review',day(7)));
+  const before=structuredClone(p);
+  const renamed=lpRevise(p,'  Statistik II  ',p.exam,2,1,[],true);
+  assert.equal(renamed.title,'Statistik II');
+  assert.equal(renamed.id,p.id);
+  assert.equal(renamed.units,p.units);
+  assert.deepEqual(structuredClone(p),before);
+  assert.equal(lpRevise(p,'Neu',p.exam,0,0,days(28),false),null);
+  assert.equal(lpRevise(p,'Neu',day(1),2,1,[],true),null);
+});
+test('Planänderung bewahrt erledigte Aufgaben, manuelle Einträge und unveränderte Vorschauquelle',()=>{
+  const p=make(14,1,1,true), u=p.units[1];
+  u.name='Schätzung'; u.question='Welche Stichprobe?';
+  assert.ok(lpFinish(p,u,u.items[0],u.items[0].day));
+  assert.ok(lpFinish(p,u,u.items[1],u.items[1].day,'wrong','Varianz'));
+  assert.ok(lpAdd(p,u,'review',day(14)));
+  const before=structuredClone(p);
+  const longer=lpRevise(p,'Statistik II',day(36),4,2,days(35).slice(7),false);
+  assert.deepEqual(structuredClone(p),before);
+  assert.equal(longer.units.length,6);
+  assert.equal(longer.reserve.length,0);
+  assert.equal(longer.id,p.id);
+  const saved=longer.units.find(x=>x.code==='T1');
+  assert.equal(saved.name,u.name);
+  assert.equal(saved.question,u.question);
+  assert.deepEqual(saved.items.slice(0,2),before.units[1].items.slice(0,2));
+  assert.deepEqual(saved.items.map(a=>a.id),before.units[1].items.map(a=>a.id));
+  assert.equal(lpLog(longer)[0].issues[0].note,'Varianz');
+  for (const x of longer.units) {
+    const ks=dates(x);
+    assert.ok(ks.every((k,j)=>k<longer.exam && (!j||k>ks[j-1])));
+  }
+});
+test('Verkleinern archiviert nach Kennung und Wiederaufnahme stellt den Verlauf auch nach dem Laden her',()=>{
+  const p=make(14,2,1), u=p.units.at(-1);
+  u.question='Aufgabe 5';
+  lpFinish(p,u,u.items[0],u.items[0].day);
+  lpFinish(p,u,u.items[1],u.items[1].day,'help','Schritt 3');
+  const smaller=lpRevise(p,p.title,p.exam,2,0,days(14).slice(9),false);
+  assert.equal(smaller.archived.length,1);
+  assert.equal(lpStats(smaller).graded,0);
+  const o=JSON.parse(JSON.stringify({studyPlans:[smaller]}));
+  normStudy(o);
+  const restored=lpRevise(o.studyPlans[0],p.title,day(25),2,2,days(24).slice(9),true);
+  assert.equal(restored.archived.length,0);
+  assert.equal(restored.units.length,4);
+  assert.equal(restored.units.find(x=>x.code==='T1').question,'Aufgabe 5');
+  assert.equal(lpLog(restored)[0].issues[0].note,'Schritt 3');
+  assert.equal(lpStats(restored).done,2);
+});
+test('Verschobene Klausur erlaubt weitere Selbsttests oder zeigt fehlende Zeit an',()=>{
+  const p=make(1,1,0);
+  lpFinish(p,p.units[0],p.units[0].items[0],day(1));
+  const later=lpRevise(p,p.title,day(15),1,0,days(14),false);
+  assert.equal(lpStats(later).total,3);
+  assert.equal(lpStats(later).done,1);
+  const earlier=lpRevise(later,p.title,day(3),1,0,days(2),false);
+  assert.deepEqual(dates(earlier.units[0]),[day(1),day(2),'']);
+  assert.equal(lpStats(earlier).missing,1);
 });
