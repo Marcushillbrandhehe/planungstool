@@ -38,6 +38,7 @@ function render() {
   paintInbox();
   if (kgIv) setTimeout(kgSync, 0);
   if (brkTidy()) save();
+  if (view==='heute' || view==='kal') lpRefreshBalance();
   fwLeave();
   const jn = jtNow(); ui.jt = jn ? jn.p : '';
   lastKey = stateKey();

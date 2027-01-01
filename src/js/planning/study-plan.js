@@ -20,7 +20,10 @@ function normStudy(o) {
         const done=lpValidDay(a.done) && a.done<p.exam ? a.done : '';
         const result=done && a.kind==='test' && typeof a.result==='string' && Object.hasOwn(lpGrades,a.result) ? a.result : '';
         const note=result && result!=='solo' ? lpText(a.note,400) : '';
-        items.push({id:a.id,kind:a.kind,day,done,result,note,extra:!!a.extra});
+        const item={id:a.id,kind:a.kind,day,done,result,note,extra:!!a.extra};
+        if (lpValidDay(a.anchor) && a.anchor<p.exam) item.anchor=a.anchor;
+        if (a.pinned===true && day) item.pinned=true;
+        items.push(item);
         ids.add(a.id);
       }
       if (!items.length) continue;
@@ -150,6 +153,8 @@ function lpReplan(p,free) {
     const slots=lpSlots(i,active.length,usable.length);
     const count=Math.min(remaining.length,usable.length);
     remaining.forEach((a,j)=>{
+      delete a.anchor;
+      delete a.pinned;
       if (j>=count) { a.day=''; return; }
       // Bei einem Resttest früh verteilen, bei zwei Kontakten Abstand lassen.
       const start=Math.min(slots[0],usable.length-count);
@@ -178,6 +183,8 @@ function lpMove(p,u,a,k) {
   const i=u.items.indexOf(a), prev=u.items[i-1], next=u.items[i+1];
   if ((prev && (!(prev.done||prev.day) || (prev.done||prev.day)>=k)) || (next?.day && next.day<=k)) return false;
   a.day=k;
+  a.pinned=true;
+  delete a.anchor;
   return true;
 }
 function lpExtraDays(p,u,free) {
@@ -187,7 +194,7 @@ function lpExtraDays(p,u,free) {
 function lpAdd(p,u,kind,k) {
   if (!['test','review'].includes(kind) || !lpValidDay(k) || k<today() || !lpExtraDays(p,u,[k]).length || !lpAvailable(k)) return false;
   const i=u.items.findIndex(a=>!a.done && (!a.day || a.day>k));
-  u.items.splice(i<0?u.items.length:i,0,lpTask(kind,k,true));
+  u.items.splice(i<0?u.items.length:i,0,{...lpTask(kind,k,true),pinned:true});
   return true;
 }
 function lpPrompt(u,a) {

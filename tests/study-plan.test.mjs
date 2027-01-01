@@ -196,3 +196,104 @@ test('Verschobene Klausur erlaubt weitere Selbsttests oder zeigt fehlende Zeit a
   assert.deepEqual(dates(earlier.units[0]),[day(1),day(2),'']);
   assert.equal(lpStats(earlier).missing,1);
 });
+
+const balanceSource=readFileSync(new URL('../src/js/planning/study-balance.js',import.meta.url),'utf8');
+const {lpBudget,lpWork,lpDistribute,lpApplyBalance}=runInNewContext(source+'\n'+balanceSource+
+  '\n({lpBudget,lpWork,lpDistribute,lpApplyBalance})',{...ctx});
+const frames=(n,cap=180)=>days(n).map(k=>({k,free:cap,bookings:new Map(),spent:0,goal:0}));
+function mix(plans,calendar,work=[],config={},mins={}) {
+  const b=lpBudget(config);
+  const input=lpWork(calendar,work,mins,20,b);
+  return lpDistribute([...plans].sort((a,b)=>a.exam.localeCompare(b.exam)),input,b);
+}
+test('Zwei Klausuren teilen ein Tagesbudget, frühere Prüfung hat Vorrang',()=>{
+  const early=make(3,1,0), late=make(8,1,0);
+  const b=mix([late,early],frames(8,45));
+  assert.equal(b.missing.length,0);
+  assert.equal(b.days[0].subjects.get(early),45);
+  assert.ok(b.days.every(d=>d.study+d.work<=d.limit));
+  assert.equal(b.days[3].study,0);
+  lpApplyBalance(b);
+  assert.deepEqual(dates(early.units[0]),[1,2,3].map(day));
+  assert.ok(dates(late.units[0]).every((k,j,a)=>k<late.exam && (!j||a[j-1]<k)));
+  assert.equal(lpApplyBalance(mix([late,early],frames(8,45))),false);
+});
+test('Arbeitsfrist aufteilen, beide Fächer nach Erledigung auf ursprüngliche Tage zurückführen',()=>{
+  const ps=[make(9,2,1),make(14,3,1)], cal=frames(14,120);
+  lpApplyBalance(mix(ps,cal));
+  const snapshot=()=>ps.map(p=>Array.from(p.units,dates));
+  const original=snapshot(),job={id:'job',plan:day(1),dl:day(2),dur:180};
+  const b=mix(ps,cal,[job]);
+  assert.equal(b.days[0].work,120);
+  assert.equal(b.days[1].work,60);
+  assert.equal(b.days[0].study,0);
+  assert.equal(b.issues.length,0);
+  assert.ok(b.days.every(d=>d.study+d.work<=d.limit));
+  lpApplyBalance(b);
+  assert.notDeepEqual(snapshot()[0],original[0]);
+  assert.notDeepEqual(snapshot()[1],original[1]);
+  assert.equal(job.plan,day(1));
+  job.done=true;
+  lpApplyBalance(mix(ps,cal,[job]));
+  assert.deepEqual(snapshot(),original);
+});
+test('Eine spätere flexible Abgabe lässt der morgigen Klausur Platz',()=>{
+  const exam=make(1,1,0), job={plan:day(1),dl:day(4),dur:90};
+  const b=mix([exam],frames(4,90),[job]);
+  assert.equal(b.missing.length,0);
+  assert.equal(b.days[0].study,45);
+  assert.equal(b.days[0].work,45);
+  assert.equal(b.days[1].work,0);
+  assert.equal(b.days[2].work,45);
+  assert.equal(b.days.reduce((n,d)=>n+d.work,0),90);
+  assert.equal(job.plan,day(1));
+  const finished=make(1,1,0), u=finished.units[0];
+  assert.ok(lpFinish(finished,u,u.items[0],day(1)));
+  const after=mix([finished],frames(4,90),[job]);
+  assert.equal(after.over.length,0);
+  assert.equal(after.days[0].work,45);
+  assert.equal(after.days[2].work,45);
+  const blocked=mix([exam],frames(4,90),[{...job,dl:day(1)}]);
+  assert.equal(blocked.missing.length,1);
+});
+test('Gebuchte Minuten nur einmal zählen, gemessene Zeiten und Tagesziel berücksichtigen',()=>{
+  const job={id:'x',plan:day(1),dl:day(2),dur:120}, cal=frames(6);
+  Object.assign(cal[0],{goal:90,spent:60,bookings:new Map([[job,60]])});
+  const b=mix([make(6,1,0)],cal,[job],{}, {x:30});
+  assert.equal(b.days[0].limit,90);
+  assert.equal(b.days[0].work,90);
+  assert.equal(b.days[1].work,0);
+  assert.equal(b.days[0].study,0);
+  assert.equal(b.days[1].study,45);
+  const fallback=mix([make(6,1,0)],cal,[{id:'y',plan:day(2),dl:day(2)}]);
+  assert.equal(fallback.days[1].work,20);
+});
+test('Fehlende Zeit und überfällige Abgaben sichtbar machen, Puffer und feste Lerntage schützen',()=>{
+  const p=make(14,0,1,true), u=p.units[0];
+  const manual=u.items[0];
+  assert.ok(lpMove(p,u,manual,day(2)));
+  const cal=frames(14,60);
+  cal[0].free=0;
+  const b=mix([p],cal,[{plan:day(1),dl:'2026-12-31',dur:80},{plan:day(2),dl:day(2),dur:90}]);
+  assert.equal(b.issues[0].late,true);
+  assert.equal(b.issues[1].left,30);
+  assert.equal(b.over.length,1);
+  lpApplyBalance(b);
+  assert.equal(manual.day,day(2));
+  assert.ok(dates(u).every(k=>!p.reserve.includes(k)));
+  assert.deepEqual(lpStats(p).done,0);
+});
+test('Erledigte Selbsttests und Fehlernotizen bleiben bei knapper Zeit erhalten',()=>{
+  const p=make(7,1,0), u=p.units[0];
+  lpFinish(p,u,u.items[0],day(1));
+  lpFinish(p,u,u.items[1],day(4),'help','Schritt zwei');
+  const before=structuredClone(u.items.slice(0,2));
+  const b=mix([p],frames(7,5));
+  lpApplyBalance(b);
+  assert.equal(b.missing.length,1);
+  assert.equal(u.items[2].day,'');
+  assert.deepEqual(structuredClone(u.items.slice(0,2)),before);
+  lpApplyBalance(mix([p],frames(7,5),[],{test:5}));
+  assert.equal(u.items[2].day,day(7));
+  assert.equal(lpLog(p)[0].issues[0].note,'Schritt zwei');
+});

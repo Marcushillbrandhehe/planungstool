@@ -1,0 +1,237 @@
+// Ein gemeinsames Minutenbudget für alle Klausuren. Zeitangaben sind
+// Schätzwerte, keine festen Kalenderbuchungen. Die Originalaufgaben bleiben
+// unverändert. Berechnung und Übernahme sind für die Vorschau getrennt.
+const lpDefaults={limit:180,lecture:45,tutorial:60,test:15};
+function lpBudget(values=S.studyBudget) {
+  const b={...lpDefaults};
+  for (const key of Object.keys(b)) {
+    const n=values?.[key];
+    if (Number.isInteger(n) && n>=5 && n<=(key==='limit'?1440:600)) b[key]=n;
+  }
+  return b;
+}
+const lpMinutes=(b,u,a)=>a.kind==='test'?b.test:u.code[0]==='T'?b.tutorial:b.lecture;
+const lpLeft=d=>Math.max(0,d.limit-d.work-d.study);
+const lpActive=(plans,t)=>plans.filter(p=>p.exam>t).sort((a,b)=>a.exam.localeCompare(b.exam));
+
+// Das Raster berücksichtigt Arbeitsfenster, Kalender und die tatsächlich
+// liegenden Aufgabenteile. Einen bereits gebuchten Teil niemals doppelt zählen.
+function lpFrame(k) {
+  const plan=dayPlan(k), bookings=new Map(), measured=new Map();
+  const free=gridGaps(plan,0,0,k,suggestionEnd()).reduce((s,g)=>s+g.z-g.a,0);
+  for (const [start,end,it] of gridParts(plan)) {
+    const x=it.x;
+    bookings.set(x,(bookings.get(x)||0)+end-start);
+  }
+  const day=S.days[k];
+  for (const u of day?.units||[]) {
+    if (u && u.min>0) measured.set(u.id,(measured.get(u.id)||0)+Number(u.min));
+  }
+  let spent=0;
+  for (const [x,n] of bookings) {
+    spent+=Math.max(n,measured.get(x.id)||0);
+    measured.delete(x.id);
+  }
+  for (const n of measured.values()) spent+=n;
+  return {k,free,bookings,spent,goal:day?.prod||0};
+}
+function lpFrames(plans,cache=new Map()) {
+  const t=today(),lastExam=plans.at(-1)?.exam,frames=[];
+  let end=lastExam;
+  for (const x of S.tasks) {
+    if (!x.done && x.plan<lastExam && lpValidDay(x.dl) && x.dl>=end) end=addD(x.dl,1);
+  }
+  for (let k=t,i=0;k<end && i<730;i++,k=addD(k,1)) {
+    if (!cache.has(k)) cache.set(k,lpFrame(k));
+    frames.push(cache.get(k));
+  }
+  return frames;
+}
+function lpWork(frames,tasks,mins,unit,b) {
+  const days=[],scheduled=new Map(),issues=[],deadlines=[];
+  const t=frames[0].k, end=frames.at(-1).k;
+  for (const f of frames) {
+    const entries=[];
+    for (const [x,n] of f.bookings) {
+      entries.push({x,n,booked:true});
+      scheduled.set(x,(scheduled.get(x)||0)+n);
+    }
+    const limit=Math.min(f.goal||b.limit,f.spent+f.free);
+    days.push({index:days.length,k:f.k,limit,work:f.spent,study:0,entries,subjects:new Map()});
+  }
+  const jobs=tasks.filter(x=>!x.done).sort((a,b)=>(a.dl||'9999').localeCompare(b.dl||'9999') || String(a.plan).localeCompare(String(b.plan)));
+  for (const x of jobs) {
+    const due=lpValidDay(x.dl)?x.dl:'', planned=x.plan>t?x.plan:t;
+    if (planned>end && (!due || due>end)) continue;
+    if (due) deadlines.push(x);
+    const late=!!due && due<t, after=!!due && x.plan>due;
+    const duration=x.dur||unit;
+    let left=Math.max(0,duration-(mins[x.id]||0)-(scheduled.get(x)||0));
+    // Ohne Frist gilt der gewählte Tag. Mit Frist zunächst ab dem Plantermin
+    // bis einschließlich Abgabe reservieren, bei Engpässen auch davor.
+    const until=late?t:due||planned;
+    const reserve=d=>{
+      const n=Math.min(left,lpLeft(d));
+      if (n>0) { d.entries.push({x,n,booked:false}); d.work+=n; left-=n; }
+    };
+    for (const d of days) {
+      if (!left || d.k>until) break;
+      if (d.k>=planned) reserve(d);
+    }
+    if (due && left) for (let i=days.length-1;i>=0 && left;i--) {
+      const d=days[i];
+      if (d.k<planned && d.k<=until) reserve(d);
+    }
+    if ((left>0 && until<=end) || late || after) issues.push({x,left:until<=end?left:0,late,after});
+  }
+  return {days,deadlines,issues};
+}
+
+// Ein später fälliger, zeitlich flexibler Auftrag soll den letzten Platz
+// für eine frühere Klausur nicht belegen. Erst prüfen, ob der Vorschlag bis
+// zur Abgabe vollständig umverteilt werden kann. Feste Termine bleiben fest.
+function lpMakeRoom(d,minutes,exam,days,exams) {
+  let need=minutes-lpLeft(d);
+  if (need<=0 || d.limit<minutes || d.study+d.work>d.limit) return false;
+  const transfers=[], used=new Map();
+  for (const e of d.entries) {
+    if (e.booked || !e.x.dl || e.x.dl<=exam) continue;
+    let available=e.n;
+    for (const later of days) {
+      if (!available || !need || later.k>e.x.dl) break;
+      if (later.k<=exam || exams.has(later.k)) continue;
+      const n=Math.min(need,available,lpLeft(later)-(used.get(later)||0));
+      if (n<=0) continue;
+      transfers.push({e,later,n});
+      used.set(later,(used.get(later)||0)+n);
+      available-=n; need-=n;
+    }
+  }
+  if (need || !transfers.length) return false;
+  for (const {e,later,n} of transfers) {
+    const target=later.entries.find(x=>x.x===e.x&&!x.booked);
+    if (target) target.n+=n;
+    else later.entries.push({x:e.x,n,booked:false});
+    e.n-=n; d.work-=n; later.work+=n;
+  }
+  d.entries=d.entries.filter(e=>e.n>0);
+  return true;
+}
+
+// Frühe Klausuren zuerst. Innerhalb derselben Frist abwechselnd die
+// Erarbeitungen und dann die folgenden Kontakte beider Fächer einplanen.
+// Die Ankertage bleiben stabil, wenn sich die Auslastung vorübergehend ändert.
+function lpDistribute(plans,work,b) {
+  const {days}=work, t=days[0].k, byDay=new Map(days.map(d=>[d.k,d]));
+  const exams=new Set(plans.map(p=>p.exam)), assignments=new Map(),missing=[],jobs=[];
+  const charge=(p,d,n)=>{
+    d.study+=n;
+    d.subjects.set(p,(d.subjects.get(p)||0)+n);
+  };
+  for (const p of plans) {
+    const buffer=new Set(p.reserve);
+    const pool=days.filter(d=>d.k<p.exam && !exams.has(d.k) && !buffer.has(d.k));
+    p.units.forEach((u,index)=>{
+      for (const a of u.items) {
+        const fixed=a.done || (a.pinned && a.day>=t ? a.day : '');
+        if (!fixed) continue;
+        const d=byDay.get(fixed);
+        if (d) {
+          const n=lpMinutes(b,u,a);
+          lpMakeRoom(d,n,d.k,days,exams);
+          charge(p,d,n);
+        }
+      }
+      const pending=u.items.filter(a=>!a.done);
+      const prior=u.items.findLast(a=>a.done)?.done || '';
+      const chain={prior,blocked:false};
+      pending.forEach((a,j)=>jobs.push({p,u,index,a,j,pending,chain,pool}));
+    });
+  }
+  jobs.sort((x,y)=>x.p.exam.localeCompare(y.p.exam)||x.j-y.j||lpOrder(x,y)||x.index-y.index);
+  for (const job of jobs) {
+    const {p,u,a,j,pending,chain,pool}=job;
+    if (a.pinned && a.day>=t) {
+      chain.prior=a.day;
+      continue;
+    }
+    const minutes=lpMinutes(b,u,a), target=a.anchor||a.day||t;
+    let best=null,score=Infinity;
+    if (!chain.blocked) {
+      // Genug spätere Tage für die nächsten Tests zurückhalten, soweit
+      // möglich. Ein manuell gewählter Tag ist eine feste Grenze.
+      const following=[];
+      let before=p.exam;
+      for (let h=j+1;h<pending.length;h++) {
+        const next=pending[h];
+        if (next.pinned && next.day>=t) { before=next.day; break; }
+        following.push(lpMinutes(b,u,next));
+      }
+      let right=pool.length-1;
+      while (right>=0 && pool[right].k>=before) right--;
+      let last=right;
+      for (let h=following.length-1;h>=0;h--) {
+        while (last>=0 && lpLeft(pool[last])<following[h]) last--;
+        last--;
+      }
+      const ideal=byDay.get(target)?.index??(target<t?-1:days.length);
+      for (let i=0;i<=right;i++) {
+        const d=pool[i];
+        if (d.k<=chain.prior || lpLeft(d)<minutes) continue;
+        const load=plans.length>1 || d.work ? (d.work+d.study)/d.limit : 0;
+        const cost=Math.abs(d.index-ideal)+5*load+(i>last?1000:0);
+        if (cost<score) { best=d; score=cost; }
+      }
+      if (!best) for (let i=0;i<=right;i++) {
+        const d=pool[i];
+        if (d.k>chain.prior && lpMakeRoom(d,minutes,p.exam,days,exams)) { best=d; break; }
+      }
+    }
+    assignments.set(a,best?.k||'');
+    if (!best) {
+      missing.push({p,u,a,minutes});
+      chain.blocked=true;
+    } else {
+      charge(p,best,minutes);
+      chain.prior=best.k;
+    }
+  }
+  return {...work,plans,assignments,missing,byDay,over:days.filter(d=>d.work+d.study>d.limit)};
+}
+function lpCompute(plans,settings=lpBudget(),frames) {
+  const active=lpActive(plans,today());
+  if (!active.length) return null;
+  const work=lpWork(lpFrames(active,frames),S.tasks,taskMins(),+S.set.unit||20,settings);
+  return lpDistribute(active,work,settings);
+}
+function lpApplyBalance(model) {
+  let changed=false;
+  for (const [a,k] of model.assignments) {
+    if (a.day===k) continue;
+    if (!a.anchor && a.day) a.anchor=a.day;
+    a.day=k;
+    delete a.pinned;
+    changed=true;
+  }
+  return changed;
+}
+let lpLastBalance=null;
+function lpSignature(t) {
+  const s=S.set;
+  return JSON.stringify([t,calV,s.unit,s.unplanned,s.flexible,s.wins,s.wake,s.offAt,s.bed,s.demo,
+    S.wm,S.winSkip,S.studyBudget,lpPlans().filter(p=>p.exam>t),
+    S.tasks.filter(x=>!x.done||x.doneAt===t).map(x=>[x.id,x.title,x.plan,x.dl,x.at,x.win,x.dur,x.done,x.bor]),
+    Object.entries(S.days).filter(([k,d])=>k>=t&&(d.prod||d.bookings||d.units?.length))
+      .map(([k,d])=>[k,d.prod,d.bookings,d.units?.map(u=>[u.id,u.min])])]);
+}
+function lpRefreshBalance() {
+  const t=today();
+  if (!lpPlans().some(p=>p.exam>t)) {lpLastBalance=null;return;}
+  const key=lpSignature(t);
+  if (lpLastBalance?.state===S && lpLastBalance.key===key) return;
+  const model=lpCompute(lpPlans());
+  const changed=lpApplyBalance(model);
+  lpLastBalance={state:S,key:changed?lpSignature(t):key,model};
+  if (changed) save();
+}
+const lpCurrentBalance=()=>lpLastBalance?.state===S ? lpLastBalance.model : null;

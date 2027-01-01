@@ -5286,6 +5286,26 @@ html.gsfs:has(#ov:not([hidden]) .st-coin-info) :is(#toast,.friend-flash){visibil
   .lp-card .lp-open{font-size:16px}
   .lp-modal .lp-pair{gap:10px}
 }
+
+/* Gemeinsame Zeitaufteilung für Aufgaben und Lernpläne */
+.lp-shared{display:grid;gap:8px;line-height:1.4;border-radius:14px;padding:13px 15px;background:#fff;border:1px solid #d6e5e2;overflow-wrap:anywhere;font-size:15px}
+.lp-shared .lp-line{gap:4px 12px}
+.lp-shared p,.lp-shared ul,.lp-box ul{margin:0;font-size:14px;line-height:1.45}
+.lp-shared>ul,.lp-box ul{padding-inline-start:18px}
+.lp-shared small,.lp-shared p{color:var(--mute)}
+.lp-shared .lp-caution,.lp-card .lp-caution{color:#953d16;font-weight:650}
+.lp-meter{height:9px;display:flex;overflow:hidden;border-radius:6px;background:#e6ebef}
+.lp-meter i{background:#4367b0}
+.lp-meter i+i{background:#198453}
+.lp-totals{display:flex;flex-wrap:wrap;gap:4px 13px;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.lp-totals span:nth-child(1){color:#314d8a}
+.lp-totals span:nth-child(2){color:#116544}
+.lp-totals span::before{display:inline-block;content:'';border-radius:100%;margin-right:5px;width:8px;height:8px;background:#d8dfe4}
+.lp-totals span:first-child::before{background:#4367b0}
+.lp-totals span:nth-child(2)::before{background:#198453}
+#lp-day .lp-shared,.calday .lp-shared{margin-top:14px;background:#f8fafc;text-align:left}
+.lp-box>summary .lp-caution{display:inline}
+@media(max-width:440px){.lp-shared{padding:10px}.lp-shared .btn{width:100%}.lp-modal>.lp-line{gap:8px}}
 </style>
 <footer>
   <div class="wrap"><p>Begleit-App zur Hausarbeit „Mir selbst im Weg: Prokrastination bei der Klausurvorbereitung und beim Zubettgehen“, Universität Münster, Wintersemester 2026/27. Ohne Konto bleiben deine Daten in diesem Browser, sofern du keine Freigabe aktivierst. Mit Konto synchronisiert PlayDo deine Daten über Firebase.</p><p>Fassung 83 vom 27. Dezember 2026</p></div>
@@ -21682,6 +21702,7 @@ function gridTaskSheet(original,a,z) {
     '<label data-title>Was möchtest du tun?<input name="title" maxlength="180" autocomplete="off" placeholder="z. B. Einleitung schreiben"></label>'+
     '<div class="bar-fields"><label>Beginn<input type="time" name="start"></label>'+
     '<label>Dauer in Min.<input type="number" inputmode="numeric" name="minutes" min="5" max="600" required></label></div>'+
+    '<label>Frist <small>optional</small><input type="date" name="deadline"></label>'+
     '<small data-note></small><div class="dg-slots" aria-label="Freie Zeiten"></div>'+
     // Beim reinen Verschieben bleibt der Plan, wie er ist.
     (scheduled?'':'<fieldset class="dg-plan"><legend>Wenn-dann-Plan <small>optional</small></legend>'+
@@ -21693,7 +21714,7 @@ function gridTaskSheet(original,a,z) {
   const form=box.querySelector('form'), f=form.elements, error=box.querySelector('.bar-error');
   const picker=box.querySelector('.dg-slots'), note=box.querySelector('[data-note]');
   const sentence=box.querySelector('[data-plan]'), notes={first:'',trigger:''};
-  let x=null, spent=0, draft='', pad=0;
+  let x=null, spent=0, draft='', deadline='', pad=0;
   const gaps=until=>gridGaps(dayPlan(k,x?.id),pad,0,k,until);
   const fresh=()=>state===S && base===today() && dkey()===k && k>=base && !S.timer && (!x || dkOpen(k).includes(x));
   function showGaps() {
@@ -21727,6 +21748,7 @@ function gridTaskSheet(original,a,z) {
     f.title.closest('label').hidden=!!x;
     f.title.required=!x;
     f.title.value=x?'':draft;
+    f.deadline.value=x?x.dl||'':deadline;
     f.minutes.value=x?Math.max(5,(x.dur||+S.set.unit)-spent):fromSlot?Math.min(60,z-a):+S.set.unit;
     f.start.required=!!original || fromSlot;
     f.start.value=fromSlot?barTime(a):x?atOf(x,k)||'':'';
@@ -21736,6 +21758,7 @@ function gridTaskSheet(original,a,z) {
   }
   if (f.task) f.task.onchange=selectTask;
   f.title.oninput=()=>{draft=f.title.value;};
+  f.deadline.oninput=()=>{if (!x) deadline=f.deadline.value;};
   f.minutes.oninput=showGaps;
   f.start.oninput=()=>{showGaps(); showPlan();};
   if (sentence) {
@@ -21766,7 +21789,9 @@ function gridTaskSheet(original,a,z) {
     if (!slot && (start!=null || f.start.required)) {
       showGaps(); error.textContent='Dieser Zeitraum ist nicht frei. Wähle eine passende Zeit.'; return;
     }
-    const task=x || planTask({title,dur:m,plan:k});
+    const dl=okDay(f.deadline.value)?f.deadline.value:'';
+    const task=x || planTask({title,dur:m,plan:k,dl});
+    if (x) x.dl=dl;
     if (slot) {
       const d=day(k), at=atStd(barTime(start),slot.w);
       task.dur=Math.min(600,spent+m); task.win=slot.w.i; task.at=at;
@@ -23946,7 +23971,10 @@ function normStudy(o) {
         const done=lpValidDay(a.done) && a.done<p.exam ? a.done : '';
         const result=done && a.kind==='test' && typeof a.result==='string' && Object.hasOwn(lpGrades,a.result) ? a.result : '';
         const note=result && result!=='solo' ? lpText(a.note,400) : '';
-        items.push({id:a.id,kind:a.kind,day,done,result,note,extra:!!a.extra});
+        const item={id:a.id,kind:a.kind,day,done,result,note,extra:!!a.extra};
+        if (lpValidDay(a.anchor) && a.anchor<p.exam) item.anchor=a.anchor;
+        if (a.pinned===true && day) item.pinned=true;
+        items.push(item);
         ids.add(a.id);
       }
       if (!items.length) continue;
@@ -24076,6 +24104,8 @@ function lpReplan(p,free) {
     const slots=lpSlots(i,active.length,usable.length);
     const count=Math.min(remaining.length,usable.length);
     remaining.forEach((a,j)=>{
+      delete a.anchor;
+      delete a.pinned;
       if (j>=count) { a.day=''; return; }
       // Bei einem Resttest früh verteilen, bei zwei Kontakten Abstand lassen.
       const start=Math.min(slots[0],usable.length-count);
@@ -24104,6 +24134,8 @@ function lpMove(p,u,a,k) {
   const i=u.items.indexOf(a), prev=u.items[i-1], next=u.items[i+1];
   if ((prev && (!(prev.done||prev.day) || (prev.done||prev.day)>=k)) || (next?.day && next.day<=k)) return false;
   a.day=k;
+  a.pinned=true;
+  delete a.anchor;
   return true;
 }
 function lpExtraDays(p,u,free) {
@@ -24113,7 +24145,7 @@ function lpExtraDays(p,u,free) {
 function lpAdd(p,u,kind,k) {
   if (!['test','review'].includes(kind) || !lpValidDay(k) || k<today() || !lpExtraDays(p,u,[k]).length || !lpAvailable(k)) return false;
   const i=u.items.findIndex(a=>!a.done && (!a.day || a.day>k));
-  u.items.splice(i<0?u.items.length:i,0,lpTask(kind,k,true));
+  u.items.splice(i<0?u.items.length:i,0,{...lpTask(kind,k,true),pinned:true});
   return true;
 }
 function lpPrompt(u,a) {
@@ -24128,6 +24160,243 @@ function lpPrompt(u,a) {
   if (prev?.result==='solo') return tutorial ? 'Löse eine weitere Aufgabe desselben Typs ohne Vorlage.' : 'Begründe den Zusammenhang ohne Unterlagen an einem neuen Beispiel.';
   return tutorial ? 'Löse die Aufgabe selbstständig, ohne die Musterlösung anzusehen.' : 'Beantworte die Kernfrage aus dem Gedächtnis. Lass das Skript zunächst geschlossen.';
 }
+// Ein gemeinsames Minutenbudget für alle Klausuren. Zeitangaben sind
+// Schätzwerte, keine festen Kalenderbuchungen. Die Originalaufgaben bleiben
+// unverändert. Berechnung und Übernahme sind für die Vorschau getrennt.
+const lpDefaults={limit:180,lecture:45,tutorial:60,test:15};
+function lpBudget(values=S.studyBudget) {
+  const b={...lpDefaults};
+  for (const key of Object.keys(b)) {
+    const n=values?.[key];
+    if (Number.isInteger(n) && n>=5 && n<=(key==='limit'?1440:600)) b[key]=n;
+  }
+  return b;
+}
+const lpMinutes=(b,u,a)=>a.kind==='test'?b.test:u.code[0]==='T'?b.tutorial:b.lecture;
+const lpLeft=d=>Math.max(0,d.limit-d.work-d.study);
+const lpActive=(plans,t)=>plans.filter(p=>p.exam>t).sort((a,b)=>a.exam.localeCompare(b.exam));
+
+// Das Raster berücksichtigt Arbeitsfenster, Kalender und die tatsächlich
+// liegenden Aufgabenteile. Einen bereits gebuchten Teil niemals doppelt zählen.
+function lpFrame(k) {
+  const plan=dayPlan(k), bookings=new Map(), measured=new Map();
+  const free=gridGaps(plan,0,0,k,suggestionEnd()).reduce((s,g)=>s+g.z-g.a,0);
+  for (const [start,end,it] of gridParts(plan)) {
+    const x=it.x;
+    bookings.set(x,(bookings.get(x)||0)+end-start);
+  }
+  const day=S.days[k];
+  for (const u of day?.units||[]) {
+    if (u && u.min>0) measured.set(u.id,(measured.get(u.id)||0)+Number(u.min));
+  }
+  let spent=0;
+  for (const [x,n] of bookings) {
+    spent+=Math.max(n,measured.get(x.id)||0);
+    measured.delete(x.id);
+  }
+  for (const n of measured.values()) spent+=n;
+  return {k,free,bookings,spent,goal:day?.prod||0};
+}
+function lpFrames(plans,cache=new Map()) {
+  const t=today(),lastExam=plans.at(-1)?.exam,frames=[];
+  let end=lastExam;
+  for (const x of S.tasks) {
+    if (!x.done && x.plan<lastExam && lpValidDay(x.dl) && x.dl>=end) end=addD(x.dl,1);
+  }
+  for (let k=t,i=0;k<end && i<730;i++,k=addD(k,1)) {
+    if (!cache.has(k)) cache.set(k,lpFrame(k));
+    frames.push(cache.get(k));
+  }
+  return frames;
+}
+function lpWork(frames,tasks,mins,unit,b) {
+  const days=[],scheduled=new Map(),issues=[],deadlines=[];
+  const t=frames[0].k, end=frames.at(-1).k;
+  for (const f of frames) {
+    const entries=[];
+    for (const [x,n] of f.bookings) {
+      entries.push({x,n,booked:true});
+      scheduled.set(x,(scheduled.get(x)||0)+n);
+    }
+    const limit=Math.min(f.goal||b.limit,f.spent+f.free);
+    days.push({index:days.length,k:f.k,limit,work:f.spent,study:0,entries,subjects:new Map()});
+  }
+  const jobs=tasks.filter(x=>!x.done).sort((a,b)=>(a.dl||'9999').localeCompare(b.dl||'9999') || String(a.plan).localeCompare(String(b.plan)));
+  for (const x of jobs) {
+    const due=lpValidDay(x.dl)?x.dl:'', planned=x.plan>t?x.plan:t;
+    if (planned>end && (!due || due>end)) continue;
+    if (due) deadlines.push(x);
+    const late=!!due && due<t, after=!!due && x.plan>due;
+    const duration=x.dur||unit;
+    let left=Math.max(0,duration-(mins[x.id]||0)-(scheduled.get(x)||0));
+    // Ohne Frist gilt der gewählte Tag. Mit Frist zunächst ab dem Plantermin
+    // bis einschließlich Abgabe reservieren, bei Engpässen auch davor.
+    const until=late?t:due||planned;
+    const reserve=d=>{
+      const n=Math.min(left,lpLeft(d));
+      if (n>0) { d.entries.push({x,n,booked:false}); d.work+=n; left-=n; }
+    };
+    for (const d of days) {
+      if (!left || d.k>until) break;
+      if (d.k>=planned) reserve(d);
+    }
+    if (due && left) for (let i=days.length-1;i>=0 && left;i--) {
+      const d=days[i];
+      if (d.k<planned && d.k<=until) reserve(d);
+    }
+    if ((left>0 && until<=end) || late || after) issues.push({x,left:until<=end?left:0,late,after});
+  }
+  return {days,deadlines,issues};
+}
+
+// Ein später fälliger, zeitlich flexibler Auftrag soll den letzten Platz
+// für eine frühere Klausur nicht belegen. Erst prüfen, ob der Vorschlag bis
+// zur Abgabe vollständig umverteilt werden kann. Feste Termine bleiben fest.
+function lpMakeRoom(d,minutes,exam,days,exams) {
+  let need=minutes-lpLeft(d);
+  if (need<=0 || d.limit<minutes || d.study+d.work>d.limit) return false;
+  const transfers=[], used=new Map();
+  for (const e of d.entries) {
+    if (e.booked || !e.x.dl || e.x.dl<=exam) continue;
+    let available=e.n;
+    for (const later of days) {
+      if (!available || !need || later.k>e.x.dl) break;
+      if (later.k<=exam || exams.has(later.k)) continue;
+      const n=Math.min(need,available,lpLeft(later)-(used.get(later)||0));
+      if (n<=0) continue;
+      transfers.push({e,later,n});
+      used.set(later,(used.get(later)||0)+n);
+      available-=n; need-=n;
+    }
+  }
+  if (need || !transfers.length) return false;
+  for (const {e,later,n} of transfers) {
+    const target=later.entries.find(x=>x.x===e.x&&!x.booked);
+    if (target) target.n+=n;
+    else later.entries.push({x:e.x,n,booked:false});
+    e.n-=n; d.work-=n; later.work+=n;
+  }
+  d.entries=d.entries.filter(e=>e.n>0);
+  return true;
+}
+
+// Frühe Klausuren zuerst. Innerhalb derselben Frist abwechselnd die
+// Erarbeitungen und dann die folgenden Kontakte beider Fächer einplanen.
+// Die Ankertage bleiben stabil, wenn sich die Auslastung vorübergehend ändert.
+function lpDistribute(plans,work,b) {
+  const {days}=work, t=days[0].k, byDay=new Map(days.map(d=>[d.k,d]));
+  const exams=new Set(plans.map(p=>p.exam)), assignments=new Map(),missing=[],jobs=[];
+  const charge=(p,d,n)=>{
+    d.study+=n;
+    d.subjects.set(p,(d.subjects.get(p)||0)+n);
+  };
+  for (const p of plans) {
+    const buffer=new Set(p.reserve);
+    const pool=days.filter(d=>d.k<p.exam && !exams.has(d.k) && !buffer.has(d.k));
+    p.units.forEach((u,index)=>{
+      for (const a of u.items) {
+        const fixed=a.done || (a.pinned && a.day>=t ? a.day : '');
+        if (!fixed) continue;
+        const d=byDay.get(fixed);
+        if (d) {
+          const n=lpMinutes(b,u,a);
+          lpMakeRoom(d,n,d.k,days,exams);
+          charge(p,d,n);
+        }
+      }
+      const pending=u.items.filter(a=>!a.done);
+      const prior=u.items.findLast(a=>a.done)?.done || '';
+      const chain={prior,blocked:false};
+      pending.forEach((a,j)=>jobs.push({p,u,index,a,j,pending,chain,pool}));
+    });
+  }
+  jobs.sort((x,y)=>x.p.exam.localeCompare(y.p.exam)||x.j-y.j||lpOrder(x,y)||x.index-y.index);
+  for (const job of jobs) {
+    const {p,u,a,j,pending,chain,pool}=job;
+    if (a.pinned && a.day>=t) {
+      chain.prior=a.day;
+      continue;
+    }
+    const minutes=lpMinutes(b,u,a), target=a.anchor||a.day||t;
+    let best=null,score=Infinity;
+    if (!chain.blocked) {
+      // Genug spätere Tage für die nächsten Tests zurückhalten, soweit
+      // möglich. Ein manuell gewählter Tag ist eine feste Grenze.
+      const following=[];
+      let before=p.exam;
+      for (let h=j+1;h<pending.length;h++) {
+        const next=pending[h];
+        if (next.pinned && next.day>=t) { before=next.day; break; }
+        following.push(lpMinutes(b,u,next));
+      }
+      let right=pool.length-1;
+      while (right>=0 && pool[right].k>=before) right--;
+      let last=right;
+      for (let h=following.length-1;h>=0;h--) {
+        while (last>=0 && lpLeft(pool[last])<following[h]) last--;
+        last--;
+      }
+      const ideal=byDay.get(target)?.index??(target<t?-1:days.length);
+      for (let i=0;i<=right;i++) {
+        const d=pool[i];
+        if (d.k<=chain.prior || lpLeft(d)<minutes) continue;
+        const load=plans.length>1 || d.work ? (d.work+d.study)/d.limit : 0;
+        const cost=Math.abs(d.index-ideal)+5*load+(i>last?1000:0);
+        if (cost<score) { best=d; score=cost; }
+      }
+      if (!best) for (let i=0;i<=right;i++) {
+        const d=pool[i];
+        if (d.k>chain.prior && lpMakeRoom(d,minutes,p.exam,days,exams)) { best=d; break; }
+      }
+    }
+    assignments.set(a,best?.k||'');
+    if (!best) {
+      missing.push({p,u,a,minutes});
+      chain.blocked=true;
+    } else {
+      charge(p,best,minutes);
+      chain.prior=best.k;
+    }
+  }
+  return {...work,plans,assignments,missing,byDay,over:days.filter(d=>d.work+d.study>d.limit)};
+}
+function lpCompute(plans,settings=lpBudget(),frames) {
+  const active=lpActive(plans,today());
+  if (!active.length) return null;
+  const work=lpWork(lpFrames(active,frames),S.tasks,taskMins(),+S.set.unit||20,settings);
+  return lpDistribute(active,work,settings);
+}
+function lpApplyBalance(model) {
+  let changed=false;
+  for (const [a,k] of model.assignments) {
+    if (a.day===k) continue;
+    if (!a.anchor && a.day) a.anchor=a.day;
+    a.day=k;
+    delete a.pinned;
+    changed=true;
+  }
+  return changed;
+}
+let lpLastBalance=null;
+function lpSignature(t) {
+  const s=S.set;
+  return JSON.stringify([t,calV,s.unit,s.unplanned,s.flexible,s.wins,s.wake,s.offAt,s.bed,s.demo,
+    S.wm,S.winSkip,S.studyBudget,lpPlans().filter(p=>p.exam>t),
+    S.tasks.filter(x=>!x.done||x.doneAt===t).map(x=>[x.id,x.title,x.plan,x.dl,x.at,x.win,x.dur,x.done,x.bor]),
+    Object.entries(S.days).filter(([k,d])=>k>=t&&(d.prod||d.bookings||d.units?.length))
+      .map(([k,d])=>[k,d.prod,d.bookings,d.units?.map(u=>[u.id,u.min])])]);
+}
+function lpRefreshBalance() {
+  const t=today();
+  if (!lpPlans().some(p=>p.exam>t)) {lpLastBalance=null;return;}
+  const key=lpSignature(t);
+  if (lpLastBalance?.state===S && lpLastBalance.key===key) return;
+  const model=lpCompute(lpPlans());
+  const changed=lpApplyBalance(model);
+  lpLastBalance={state:S,key:changed?lpSignature(t):key,model};
+  if (changed) save();
+}
+const lpCurrentBalance=()=>lpLastBalance?.state===S ? lpLastBalance.model : null;
 // Lernpläne in Monatsübersicht und Tagesraster. Die zugehörigen Aufgaben
 // beanspruchen keinen Kalenderblock und werden nicht als Termin dupliziert.
 const lpBook = () => LI('<path d="M12 6C8 3 5 4 2 4v15c3-1 6-1 10 1 4-2 7-2 10-1V4c-3 0-6-1-10 2Zm0 0v14"/>');
@@ -24145,6 +24414,7 @@ function lpCalendar() {
   return `<section class="lp-card lp-cal"><div class="lp-line"><div class="lp-brand">${lpBook()}<div>
     <h2>Lernpläne</h2><p>${lpPlans().length?'Deine Klausuren und Selbsttests':'Von der ersten Vorlesung bis zum letzten Selbsttest'}</p></div></div>
     ${lpBtn('new','Klausur vorbereiten','btn pri')}</div>
+    ${lpSharedCard()}
     ${lpPlans().map(p=>`<div class="lp-entry" data-plan="${p.id}">
       ${lpBtn('plan',`<span>${esc(p.title)}</span><small>${lpYear(p.exam)} ›</small>`,'lp-open')}${lpMetrics(p)}
       ${lpBtn('settings','Lernplan bearbeiten','link lp-settings')}</div>`).join('')}</section>`;
@@ -24176,9 +24446,10 @@ function lpRow(u,a,showDate=false) {
 }
 function lpDay(k,home=false) {
   const t=today();
-  return lpPlans().map(p=>{
+  return lpDayBudget(k)+[...lpPlans()].sort((a,b)=>a.exam.localeCompare(b.exam)).map(p=>{
     const rows=lpRows(p).filter(({a})=>lpDayKey(a)===k).sort(lpOrder);
     const reserve=lpReserve(p).includes(k);
+    const budget=lpCurrentBalance()?.byDay.get(k);
     const active=home && k===t && k<p.exam;
     if (!rows.length && !reserve && p.exam!==k && !active) return '';
     const behind=active?p.units.filter(u=>u.items.some(a=>!a.done&&(!a.day || a.day<t))).length:0;
@@ -24190,7 +24461,7 @@ function lpDay(k,home=false) {
       ${upcoming?`<p>Nächste Lernaufgabe am ${lpDate(upcoming)}</p>`:''}
       ${rows.slice(0,5).map(({u,a})=>lpRow(u,a)).join('')}
       ${rows.length>5?`<details class="lp-box"><summary>Weitere Lernaufgaben (${rows.length-5})</summary>${rows.slice(5).map(({u,a})=>lpRow(u,a)).join('')}</details>`:''}
-      ${reserve?`<div class="lp-line"><span>Freier Tutoriumspuffer</span>${k>=t?lpBtn('extra','Puffer nutzen','link',`data-k="${k}"`):''}</div>`:''}</section>`;
+      ${reserve?`<div class="lp-line"><span>Tutoriumspuffer${budget&&!lpLeft(budget)?' · ausgebucht':''}</span>${k>=t?lpBtn('extra','Puffer nutzen','link',`data-k="${k}"`):''}</div>`:''}</section>`;
   }).join('');
 }
 function lpDialog(kicker,title,body,p) {
@@ -24228,6 +24499,7 @@ function lpForm(current=null) {
   const submit=modal.querySelector('[data-act="lp-'+action+'"]');
   // Das Formular darf nach einem Gerätewechsel keinen neueren Stand überschreiben.
   submit.sourcePlan=current;
+  const frames=new Map();
   let cached='',free=[];
   const preview=()=>{
     const d=g$('lp-exam').value;
@@ -24240,7 +24512,8 @@ function lpForm(current=null) {
       d<=t||d>max?'Wähle für eine neue Verteilung einen Termin in den nächsten 730 Tagen ab morgen.' :
       !free.length?'Bis zur Klausur ist kein Lerntag mehr frei. Prüfe Termine und Arbeitsfenster.':
       'Gib beide Anzahlen ein, auch wenn eine 0 ist. Insgesamt sind 1 bis 200 Einheiten möglich.';
-    g$('lp-preview').innerHTML=!p?hint:current?lpChanges(current,p):lpPreview(p,free.length);
+    const shared=p?lpProject(p,current,frames):'';
+    g$('lp-preview').innerHTML=!p?hint:(current?lpChanges(current,p):lpPreview(p,free.length))+shared;
   };
   modal.addEventListener('input',e=>{
     if (e.target.id==='lp-event') g$('lp-title').value=e.target.value;
@@ -24282,7 +24555,7 @@ function lpArchive(p) {
 }
 function lpPreview(p,n) {
   const {first,peak}=lpLoad(p),days=n-p.reserve.length,tests=p.units[0].items.length-1;
-  return `<b>Start am ${lpDate(first)} · ${days} ${days===1?'Lerntag':'Lerntage'}</b>
+  return `<b>${first?'Start am '+lpDate(first):'Kein Starttermin'} · ${days} ${days===1?'Lerntag':'Lerntage'}</b>
     <p>${p.units.length} ${p.units.length===1?'Einheit':'Einheiten'} · ${tests*p.units.length} ${tests*p.units.length===1?'Selbsttest':'Selbsttests'} · ${p.reserve.length} ${p.reserve.length===1?'Puffertag':'Puffertage'}</p>
     <p>Am vollsten Tag ${peak===1?'steht eine Aufgabe an':'stehen '+peak+' Aufgaben an'}. ${peak>=6?'Das ist viel für einen Tag. Prüfe die Verteilung.':''}</p>
     ${tests<2?`<p class="lp-caution">${tests?'Es reicht nur für einen späteren Selbsttest pro Einheit.':'Nur Erarbeiten mit direktem Abruf möglich. Für einen späteren Selbsttest fehlt die Zeit.'}</p>`:''}
@@ -24321,6 +24594,7 @@ function lpPlan(p,message='') {
        ${rows.length||s.missing?lpBtn('replan','Offenes neu verteilen','link'):''}</div>`:''}
     ${active&&free.length?`<small>Puffer · ${free.slice(0,4).map(lpDate).join(' · ')}${free.length>4?' und '+(free.length-4)+' weitere':''}</small>`:''}
     ${late||s.missing?`<p class="lp-caution">${late} verpasst · ${s.missing} ohne Termin</p>`:''}
+    ${active&&lpCurrentBalance()?lpBtn('overview','Gemeinsame Zeitaufteilung','link lp-settings'):''}
     <div class="lp-line"><h3>Einheiten und Selbsttests</h3>${log&&p.units.length>5?lpBtn('log','Zum Fehlerprotokoll','link'):''}</div><div class="lp-stack">${p.units.map(unit).join('')}</div>
     ${log}${lpArchive(p)}
     ${lpBtn('remove','Lernplan entfernen','btn ghost')}`,p);
@@ -24403,10 +24677,11 @@ function lpExtra(p,unit,k) {
   update();
 }
 function lpReplanDialog(p) {
-  const free=lpDays(p.exam), proposed=lpReplan(p,free), stats=lpStats(proposed), {first,peak}=lpLoad(proposed);
+  const free=lpDays(p.exam), proposed=lpReplan(p,free), shared=lpProject(proposed,p);
+  const stats=lpStats(proposed), {first,peak}=lpLoad(proposed);
   lpDialog(p.title,'Offenes neu verteilen',`<p>Alle offenen Lernaufgaben dieses Plans werden ab heute neu verteilt, auch selbst verschobene Übungen. Deine abgeschlossenen Versuche bleiben erhalten.</p>
     <div class="lp-panel">${first?`<b>Ab ${lpDate(first)} · maximal ${peak} pro Tag</b>`:'Kein weiterer freier Lerntag.'}
-    ${stats.missing?`<p class="lp-caution">${stats.missing} Aufgaben bleiben ohne Termin.</p>`:''}</div>
+    ${stats.missing?`<p class="lp-caution">${stats.missing} Aufgaben bleiben ohne Termin.</p>`:''}${shared}</div>
     ${lpBtn('apply','Neu verteilen','btn pri',first?'':'disabled')}${lpBack()}`,p);
 }
 function lpSave(p,msg) {
@@ -24419,6 +24694,16 @@ function lpSave(p,msg) {
 function lpAction(button) {
   const act=button.dataset.act.slice(3);
   if (act==='new') return lpForm();
+  if (act==='overview') return lpOverview(button.dataset.k);
+  if (act==='budget') return lpBudgetForm();
+  if (act==='budget-save') {
+    const next=lpBudgetInput();
+    if (!next) return lpError('Prüfe die Minutenangaben.');
+    S.studyBudget=next;
+    lpSave(null,'Zeitbudget gespeichert.');
+    if (lpCurrentBalance()) lpOverview();
+    return;
+  }
   if (act==='create' || act==='update') {
     const source=button.sourcePlan;
     if (act==='update' && (!source || !lpPlans().includes(source))) {
@@ -24434,8 +24719,9 @@ function lpAction(button) {
       }
       return lpSave(p,'Lernplan aktualisiert.');
     }
+    lpProject(p,null);
     (S.studyPlans??=[]).push(p);
-    ui.calD=lpLoad(p).first; ui.calM=monFirst(ui.calD);
+    ui.calD=lpLoad(p).first||today(); ui.calM=monFirst(ui.calD);
     return lpSave(p,'Lernplan erstellt.');
   }
   const planId=button.closest('[data-plan]')?.dataset.plan;
@@ -24499,6 +24785,109 @@ function lpAction(button) {
       S.studyPlans=lpPlans().filter(x=>x!==p);
       return lpSave(null,'Lernplan entfernt.');
   }
+}
+// Übersicht der gemeinsamen Kapazität im Kalender und im Tagesraster.
+function lpWarnings(m) {
+  const hints=[];
+  if (m.missing.length) hints.push(m.missing.length===1?'1 Lernaufgabe ohne Platz':m.missing.length+' Lernaufgaben ohne Platz');
+  if (m.issues.length) hints.push(m.issues.length===1?'1 Aufgabe prüfen':m.issues.length+' Aufgaben prüfen');
+  if (m.over.length) hints.push(m.over.length===1?'1 übervoller Tag':m.over.length+' übervolle Tage');
+  return hints.length?`<p class="lp-caution">${hints.join(' · ')}</p>`:'';
+}
+function lpScope(m) {
+  const n=m.plans.length, f=m.deadlines.length;
+  return n+' '+(n===1?'Klausur':'Klausuren')+' · '+f+' '+(f===1?'Aufgabe':'Aufgaben')+' mit Frist';
+}
+function lpSharedCard() {
+  const m=lpCurrentBalance();
+  if (!m) return lpBtn('budget','Zeitbudget einstellen','link lp-settings');
+  return `<div class="lp-shared"><div class="lp-line"><div><b>Gemeinsame Planung</b>
+    <p>${lpScope(m)}</p></div>${lpBtn('overview','Zeitaufteilung','btn')}</div>${lpWarnings(m)}
+    <div class="lp-line"><small>Standardzeit pro Tag · ${dur(lpBudget().limit)}</small>
+    ${lpBtn('budget','Zeitbudget ändern','link lp-settings')}</div></div>`;
+}
+function lpMeter(d) {
+  const total=Math.max(d.limit,d.work+d.study,1);
+  return `<div class="lp-meter" aria-hidden="true"><i style="width:${100*d.work/total}%"></i><i style="width:${100*d.study/total}%"></i></div>
+    <div class="lp-totals"><span>Aufgaben ${d.work} Min.</span><span>Lernen ${d.study} Min.</span><span>${d.work+d.study>d.limit?(d.work+d.study-d.limit)+' Min. zu viel':lpLeft(d)+' Min. übrig'}</span></div>`;
+}
+function lpDayBudget(k) {
+  const m=lpCurrentBalance(), d=m?.byDay.get(k);
+  if (!d || (!d.work && !d.study && k!==today())) return '';
+  const suggestions=d.entries.filter(e=>!e.booked && e.x.dl);
+  return `<div class="lp-shared"><div class="lp-line"><b>Zeitbudget · ${d.limit} Min.</b>
+    ${lpBtn('overview','Aufteilung ansehen','link lp-settings',`data-k="${k}"`)}</div>
+    ${lpMeter(d)}${suggestions.map(({x,n})=>`<p>${esc(x.title)} · ${n} Min. vorgemerkt · Frist ${lpDate(x.dl)}</p>`).join('')}
+    ${k===today()?lpWarnings(m):''}</div>`;
+}
+function lpDayDetail(d) {
+  const tasks=d.entries.map(({x,n,booked})=>`<li>${esc(x.title)} · ${n} Min.${booked?' im Raster':' vorgemerkt'}${lpValidDay(x.dl)?' · Frist '+lpDate(x.dl):''}</li>`);
+  const study=[...d.subjects].map(([p,n])=>`<li>${esc(p.title)} · ${n} Min. Lernen</li>`);
+  const recorded=d.work-d.entries.reduce((s,e)=>s+e.n,0);
+  if (recorded>0) tasks.push(`<li>Bereits erfasst · ${recorded} Min.</li>`);
+  return `<section class="lp-shared"><div class="lp-line"><b>${d.k===today()?'Heute':lpDate(d.k)}</b><small>${d.limit} Min. Zeitbudget</small></div>
+    ${lpMeter(d)}${tasks.length||study.length?`<ul>${tasks.join('')}${study.join('')}</ul>`:''}</section>`;
+}
+function lpOverview(k=today()) {
+  const m=lpCurrentBalance();
+  if (!m) return lpBudgetForm();
+  const start=m.byDay.get(k)?.index||0, days=m.days.slice(start,start+7);
+  const problems=m.issues.map(({x,left,late,after})=>`<li>${esc(x.title)}${late?' · überfällig':after?' · nach der Frist geplant':''}${left?' · '+left+' Min. fehlen':''}</li>`);
+  const unplaced=m.missing.map(({p,u,a,minutes})=>`<li>${esc(p.title)} · ${esc(lpName(u))} · ${lpPhase(u,a)} (${minutes} Min.)</li>`);
+  const excess=m.over.map(d=>`<li>${lpDate(d.k)} · ${d.work+d.study-d.limit} Min. über dem Budget</li>`);
+  lpDialog(lpScope(m),'Zeitaufteilung',`<p>PlayDo plant zuerst Zeit für deine Aufgaben ein. Klausuren mit früherem Termin haben bei den verbleibenden Lerntagen Vorrang.</p>
+    <small>Trage Arbeit und Privates unter „Heute“ mit Dauer und Frist ein. Klausurtage bleiben bei der automatischen Lernplanung frei. Vorgemerkte Zeiten sind Vorschläge. Deine Originalaufgaben bleiben unverändert.</small>
+    ${lpBtn('budget','Zeitbudget ändern','btn')}
+    ${lpWarnings(m)?`<details class="lp-box"><summary>${lpWarnings(m)}</summary><ul>${problems.join('')}${excess.join('')}${unplaced.join('')}</ul></details>`:''}
+    <div class="lp-line">${lpBtn('overview','‹ Zurück','btn',start?`data-k="${m.days[Math.max(0,start-7)].k}"`:'disabled')}
+      <b>${lpDate(days[0].k)}</b>${lpBtn('overview','Weiter ›','btn',m.days[start+7]?`data-k="${m.days[start+7].k}"`:'disabled')}</div>
+    ${days.map(lpDayDetail).join('')}`);
+}
+function lpBudgetInput() {
+  const b={};
+  for (const key of Object.keys(lpDefaults)) {
+    const field=g$('lp-b-'+key);
+    if (!field.validity.valid) return null;
+    b[key]=Number(field.value);
+  }
+  return b;
+}
+function lpBudgetForm() {
+  const b=lpBudget();
+  const field=(key,label)=>`<label>${label}<input type="number" inputmode="numeric" id="lp-b-${key}" min="5" max="${key==='limit'?1440:600}" required value="${b[key]}"></label>`;
+  lpDialog('Alle Lernpläne','Zeitbudget',`<p>Wie viel Zeit hast du pro Tag für Arbeit, private Aufgaben und Lernen zusammen?</p>
+    ${field('limit','Minuten pro Tag')}
+    <small>Dein Tagesziel für produktive Zeit ersetzt diesen Wert am jeweiligen Tag. Termine und Arbeitsfenster begrenzen die verfügbare Zeit zusätzlich.</small>
+    <h3>Geschätzte Dauer in Minuten</h3>
+    <div class="lp-pair">${field('lecture','Vorlesung') }${field('tutorial','Tutorium')}</div>${field('test','Kurzer Selbsttest')}
+    <small>Für Aufgaben ohne Dauer rechnet PlayDo mit ${+S.set.unit||20} Min. Verschobene Lerntage und Zusatzübungen bleiben fest.</small>
+    <div id="lp-budget-preview" class="lp-panel" aria-live="polite"></div>
+    ${lpBtn('budget-save','Für alle Pläne speichern','btn pri')}`);
+  const preview=g$('lp-budget-preview'),cache=new Map();
+  function update() {
+    const next=lpBudgetInput(), m=next&&lpCompute(lpPlans(),next,cache);
+    document.querySelector('#dlg [data-act="lp-budget-save"]').disabled=!next;
+    preview.innerHTML=!next?'Gib ganze Minuten ein, mindestens 5 pro Feld.':!m?'Gilt ab deinem ersten Lernplan.':
+      `<b>${lpScope(m)}</b>${lpWarnings(m)||'Alle offenen Lernaufgaben passen in dein Zeitbudget.'}<small>Heute</small>${lpMeter(m.days[0])}`;
+  }
+  preview.closest('.lp-modal').addEventListener('input',update);
+  update();
+}
+// Nur die Vorschau des Entwurfs verändern. Andere Fächer werden erst beim
+// Speichern zusammen mit dem neuen Plan neu verteilt.
+function lpProject(p,source,cache) {
+  if (p.units===source?.units) return '';
+  const sequence=source?lpPlans().map(plan=>plan===source?p:plan):[...lpPlans(),p];
+  const m=lpCompute(sequence,lpBudget(),cache);
+  if (!m) return '';
+  const mine=new Set(lpRows(p).map(r=>r.a));
+  let moves=0;
+  for (const [a,k] of m.assignments) {
+    if (mine.has(a)) { if (!a.anchor && a.day && a.day!==k) a.anchor=a.day; a.day=k; }
+    else if (a.day!==k) moves++;
+  }
+  return `<small>${lpScope(m)} · ${lpBudget().limit} Min. Standardbudget pro Tag</small>
+    ${moves?`<small>${moves} ${moves===1?'Lernaufgabe eines anderen Plans wird':'Lernaufgaben anderer Pläne werden'} neu verteilt.</small>`:''}${lpWarnings(m)}`;
 }
 // Kalender-Ansicht (v23): Monat, Termine des gewählten Tages, Formular, nächste Termine
 const CALI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>';
@@ -25175,6 +25564,7 @@ function render() {
   paintInbox();
   if (kgIv) setTimeout(kgSync, 0);
   if (brkTidy()) save();
+  if (view==='heute' || view==='kal') lpRefreshBalance();
   fwLeave();
   const jn = jtNow(); ui.jt = jn ? jn.p : '';
   lastKey = stateKey();

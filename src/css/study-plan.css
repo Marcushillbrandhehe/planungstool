@@ -71,3 +71,23 @@
   .lp-card .lp-open{font-size:16px}
   .lp-modal .lp-pair{gap:10px}
 }
+
+/* Gemeinsame Zeitaufteilung für Aufgaben und Lernpläne */
+.lp-shared{display:grid;gap:8px;line-height:1.4;border-radius:14px;padding:13px 15px;background:#fff;border:1px solid #d6e5e2;overflow-wrap:anywhere;font-size:15px}
+.lp-shared .lp-line{gap:4px 12px}
+.lp-shared p,.lp-shared ul,.lp-box ul{margin:0;font-size:14px;line-height:1.45}
+.lp-shared>ul,.lp-box ul{padding-inline-start:18px}
+.lp-shared small,.lp-shared p{color:var(--mute)}
+.lp-shared .lp-caution,.lp-card .lp-caution{color:#953d16;font-weight:650}
+.lp-meter{height:9px;display:flex;overflow:hidden;border-radius:6px;background:#e6ebef}
+.lp-meter i{background:#4367b0}
+.lp-meter i+i{background:#198453}
+.lp-totals{display:flex;flex-wrap:wrap;gap:4px 13px;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.lp-totals span:nth-child(1){color:#314d8a}
+.lp-totals span:nth-child(2){color:#116544}
+.lp-totals span::before{display:inline-block;content:'';border-radius:100%;margin-right:5px;width:8px;height:8px;background:#d8dfe4}
+.lp-totals span:first-child::before{background:#4367b0}
+.lp-totals span:nth-child(2)::before{background:#198453}
+#lp-day .lp-shared,.calday .lp-shared{margin-top:14px;background:#f8fafc;text-align:left}
+.lp-box>summary .lp-caution{display:inline}
+@media(max-width:440px){.lp-shared{padding:10px}.lp-shared .btn{width:100%}.lp-modal>.lp-line{gap:8px}}

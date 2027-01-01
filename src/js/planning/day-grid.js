@@ -272,6 +272,7 @@ function gridTaskSheet(original,a,z) {
     '<label data-title>Was möchtest du tun?<input name="title" maxlength="180" autocomplete="off" placeholder="z. B. Einleitung schreiben"></label>'+
     '<div class="bar-fields"><label>Beginn<input type="time" name="start"></label>'+
     '<label>Dauer in Min.<input type="number" inputmode="numeric" name="minutes" min="5" max="600" required></label></div>'+
+    '<label>Frist <small>optional</small><input type="date" name="deadline"></label>'+
     '<small data-note></small><div class="dg-slots" aria-label="Freie Zeiten"></div>'+
     // Beim reinen Verschieben bleibt der Plan, wie er ist.
     (scheduled?'':'<fieldset class="dg-plan"><legend>Wenn-dann-Plan <small>optional</small></legend>'+
@@ -283,7 +284,7 @@ function gridTaskSheet(original,a,z) {
   const form=box.querySelector('form'), f=form.elements, error=box.querySelector('.bar-error');
   const picker=box.querySelector('.dg-slots'), note=box.querySelector('[data-note]');
   const sentence=box.querySelector('[data-plan]'), notes={first:'',trigger:''};
-  let x=null, spent=0, draft='', pad=0;
+  let x=null, spent=0, draft='', deadline='', pad=0;
   const gaps=until=>gridGaps(dayPlan(k,x?.id),pad,0,k,until);
   const fresh=()=>state===S && base===today() && dkey()===k && k>=base && !S.timer && (!x || dkOpen(k).includes(x));
   function showGaps() {
@@ -317,6 +318,7 @@ function gridTaskSheet(original,a,z) {
     f.title.closest('label').hidden=!!x;
     f.title.required=!x;
     f.title.value=x?'':draft;
+    f.deadline.value=x?x.dl||'':deadline;
     f.minutes.value=x?Math.max(5,(x.dur||+S.set.unit)-spent):fromSlot?Math.min(60,z-a):+S.set.unit;
     f.start.required=!!original || fromSlot;
     f.start.value=fromSlot?barTime(a):x?atOf(x,k)||'':'';
@@ -326,6 +328,7 @@ function gridTaskSheet(original,a,z) {
   }
   if (f.task) f.task.onchange=selectTask;
   f.title.oninput=()=>{draft=f.title.value;};
+  f.deadline.oninput=()=>{if (!x) deadline=f.deadline.value;};
   f.minutes.oninput=showGaps;
   f.start.oninput=()=>{showGaps(); showPlan();};
   if (sentence) {
@@ -356,7 +359,9 @@ function gridTaskSheet(original,a,z) {
     if (!slot && (start!=null || f.start.required)) {
       showGaps(); error.textContent='Dieser Zeitraum ist nicht frei. Wähle eine passende Zeit.'; return;
     }
-    const task=x || planTask({title,dur:m,plan:k});
+    const dl=okDay(f.deadline.value)?f.deadline.value:'';
+    const task=x || planTask({title,dur:m,plan:k,dl});
+    if (x) x.dl=dl;
     if (slot) {
       const d=day(k), at=atStd(barTime(start),slot.w);
       task.dur=Math.min(600,spent+m); task.win=slot.w.i; task.at=at;
