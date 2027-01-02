@@ -224,7 +224,15 @@ function inAfter(w, o) {
   if (a) { o.classList.add('ino-' + a); w.classList.add('inn-' + a); } if (a === 'next' && ui.inV) [o, w].forEach(e => { e.style.setProperty('--ax', gn(ui.inV[0])); e.style.setProperty('--ay', gn(ui.inV[1])); });
 }
 // --- Von außen: Knopf im Bild und Klick auf die Haustür. Bis zum ersten Besuch macht ein Zeichen an der Tür darauf aufmerksam
-const inPin = () => (inOk() ? '<button type="button" class="gspin indoor" data-act="ingo" style="--x:410;--y:300" aria-label="Ins Haus gehen"><i>' + inIc.door + '</i><span aria-hidden="true">Ins Haus gehen</span></button>' : '');
+// Der Umriss folgt dem Türrahmen: Form der Tür, Ort und Blick des Hauses
+let inTuK = '', inTuM = null;
+function inTuer() {
+  const P = S.plot, k = JSON.stringify([P.st, P.gr || 0, Object.keys(P.own).sort()]); if (k === inTuK) return inTuM;
+  const q = gsCtx(P, 'day', 'summer', {}), G = q.G, L = [], d = pvPfad(HSTU[q.ds] || HSTU.bogen, (x, y) => { const p = G.tuerB ? G.tuerB(x, y) : [x, y + hfDy(G, x)]; L.push(p); return p; }), X = L.map(p => p[0]), Y = L.map(p => p[1]), x = Math.min(...X), y = Math.min(...Y);
+  inTuK = k; return (inTuM = {d, x, y, w: Math.max(...X) - x, h: Math.max(...Y) - y});
+}
+const inKnopf = (x, y, st, um) => '<button type="button" class="gspin indoor" data-act="ingo" style="--x:' + x + ';--y:' + y + st + '" aria-label="Ins Haus gehen">' + um + '<i>' + inIc.door + '</i><span aria-hidden="true">Ins Haus gehen</span></button>';
+const inPin = () => { if (!inOk()) return ''; const t = inTuer(); return inKnopf(gn(t.x + t.w / 2), gn(t.y + t.h / 2), ';--w:' + gn(t.w) + ';--h:' + gn(t.h), '<svg class="tuum" viewBox="' + [t.x, t.y, t.w, t.h].map(gn).join(' ') + '" focusable="false"><path d="' + t.d + '"/></svg>'); };
 const inBtnOut = cls => (inOk() ? '<button type="button" class="' + (cls || 'nightbtn') + ' ingo" data-act="ingo" title="Ins Haus gehen" aria-label="Ins Haus gehen">' + inIc.door + '<span>Ins Haus</span></button>' : '');
 // --- Tiere im Haus (v54, 2026-12-24): Gehen Hunde oder Katze durch die Klappe, sieht man sie drinnen weiter, jedes in seinem Zimmer: die Hunde dort,
 // wo der Hundekorb steht, die Katze dort, wo der Kratzbaum steht, sonst im Wohnzimmer. Ist man in einem anderen Zimmer, kommen sie auch dorthin.
