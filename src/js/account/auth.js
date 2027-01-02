@@ -7,7 +7,7 @@ const LIVEID = /^[A-Za-z0-9]{20,40}$/;
 const liveEmu = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]emu=1(&|$)/.test(location.search);
 const LIVE_GAP = (liveEmu && +(/[?&]gap=(\d+)/.exec(location.search) || [])[1] * 1000) || 30000;
 const live = {st: 'off', ready: null, k: null, fs: null, db: null, uid: '', timer: 0, lastKey: '', lastAt: 0, err: '', subs: {}, nst: {}};
-const AC = {user:null, busy:false, removing:'', timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:'', known:false, bootError:false};
+const AC = {user:null, busy:false, removing:'', timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:'', known:false, bootError:false, failed:null, stored:true, seen:null, last:null, first:''};
 function acSigned() { return !!(AC.user && !AC.user.isAnonymous); }
 function acErr(e,google=false) {
   const c=e?.code || '';
@@ -37,6 +37,17 @@ function acErr(e,google=false) {
   const code=/^auth\/[a-z0-9-]{1,60}$/.test(c)?' ('+c+')':'';
   return (google?'Google-Anmeldung':'Anmeldung')+' fehlgeschlagen'+code+'. Versuche es erneut.';
 }
+// Warum das Laden des Kontos scheiterte. Ohne erkennbaren Grund nicht die Internetverbindung beschuldigen.
+function acWhy(e) {
+  const c=String(e?.code||'').replace('firestore/','');
+  const more=' ('+(c||(e?(e.name||'Error')+': '+String(e.message||'').slice(0,90):'keine Antwort'))+')';
+  if(c==='resource-exhausted') return 'Das kostenlose Firebase-Kontingent für heute ist aufgebraucht. Ab etwa 9 Uhr geht es wieder.'+more;
+  if(c==='permission-denied'||c==='unauthenticated') return 'Firebase hat den Zugriff auf dein Konto abgelehnt.'+more;
+  if(navigator.onLine===false) return 'Du bist gerade offline. Die Stadt braucht eine Internetverbindung.';
+  if(!e||c==='unavailable'||c==='deadline-exceeded') return 'Firebase antwortet gerade nicht.'+more;
+  if(AC.bootError) return 'Firebase konnte nicht geladen werden. Ein Werbeblocker oder das Netzwerk könnte es blockieren.'+more;
+  return 'Beim Laden ist ein Fehler aufgetreten.'+more;
+}
 async function acCore() {
   if (AC.core) return AC.core;
   const [A,B,F] = await Promise.all(['app','auth','firestore'].map(n => import(FB_URL+n+'.js')));
@@ -48,7 +59,7 @@ async function acCore() {
 }
 function acBoot() {
   if (!liveHost()) { AC.status = 'Anmeldung ist auf der veröffentlichten PlayDo-Seite verfügbar. Diese lokale Datei kann Firebase nicht erreichen.'; accountPaint(); return; }
-  acCore().then(c=>c.au.onAuthStateChanged(acUserChanged)).catch(()=>{AC.bootError=true;AC.status='Firebase konnte nicht geladen werden.';accountPaint();});
+  acCore().then(c=>c.au.onAuthStateChanged(acUserChanged)).catch(e=>{AC.bootError=true;AC.failed=e;AC.status='Firebase konnte nicht geladen werden.';accountPaint();});
 }
 function accountCard() {
   const msg = AC.status || (acSigned() ? 'Deine PlayDo-Daten werden privat mit deinem Konto synchronisiert.' : 'Melde dich an, damit deine Aufgaben, Einstellungen und dein Fortschritt mit deinem Konto verbunden sind.');

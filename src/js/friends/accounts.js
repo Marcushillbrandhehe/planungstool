@@ -54,7 +54,7 @@ function friendPaint(s){
 function friendBoot(s){
   const {F,db}=AC.core;
   s.notified=new Set();s.pics=new Map();s.watch=new Map();s.links=[];s.sender=[];s.recipient=[];
-  const fail=()=>{s.friendError=true;friendPaint(s);};
+  const fail=e=>{AC.failed=e;s.friendError=true;friendPaint(s);};
   s.off.push(()=>{for(const stop of s.watch.values())stop();});
   s.off.push(F.onSnapshot(F.doc(db,'members',s.uid),{includeMetadataChanges:true},doc=>{
     if(!acCurrent(s)||doc.metadata.hasPendingWrites||doc.metadata.fromCache)return;

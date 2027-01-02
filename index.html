@@ -5570,7 +5570,7 @@ const LIVEID = /^[A-Za-z0-9]{20,40}$/;
 const liveEmu = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]emu=1(&|$)/.test(location.search);
 const LIVE_GAP = (liveEmu && +(/[?&]gap=(\d+)/.exec(location.search) || [])[1] * 1000) || 30000;
 const live = {st: 'off', ready: null, k: null, fs: null, db: null, uid: '', timer: 0, lastKey: '', lastAt: 0, err: '', subs: {}, nst: {}};
-const AC = {user:null, busy:false, removing:'', timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:'', known:false, bootError:false};
+const AC = {user:null, busy:false, removing:'', timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:'', known:false, bootError:false, failed:null, stored:true, seen:null, last:null, first:''};
 function acSigned() { return !!(AC.user && !AC.user.isAnonymous); }
 function acErr(e,google=false) {
   const c=e?.code || '';
@@ -5600,6 +5600,17 @@ function acErr(e,google=false) {
   const code=/^auth\/[a-z0-9-]{1,60}$/.test(c)?' ('+c+')':'';
   return (google?'Google-Anmeldung':'Anmeldung')+' fehlgeschlagen'+code+'. Versuche es erneut.';
 }
+// Warum das Laden des Kontos scheiterte. Ohne erkennbaren Grund nicht die Internetverbindung beschuldigen.
+function acWhy(e) {
+  const c=String(e?.code||'').replace('firestore/','');
+  const more=' ('+(c||(e?(e.name||'Error')+': '+String(e.message||'').slice(0,90):'keine Antwort'))+')';
+  if(c==='resource-exhausted') return 'Das kostenlose Firebase-Kontingent für heute ist aufgebraucht. Ab etwa 9 Uhr geht es wieder.'+more;
+  if(c==='permission-denied'||c==='unauthenticated') return 'Firebase hat den Zugriff auf dein Konto abgelehnt.'+more;
+  if(navigator.onLine===false) return 'Du bist gerade offline. Die Stadt braucht eine Internetverbindung.';
+  if(!e||c==='unavailable'||c==='deadline-exceeded') return 'Firebase antwortet gerade nicht.'+more;
+  if(AC.bootError) return 'Firebase konnte nicht geladen werden. Ein Werbeblocker oder das Netzwerk könnte es blockieren.'+more;
+  return 'Beim Laden ist ein Fehler aufgetreten.'+more;
+}
 async function acCore() {
   if (AC.core) return AC.core;
   const [A,B,F] = await Promise.all(['app','auth','firestore'].map(n => import(FB_URL+n+'.js')));
@@ -5611,7 +5622,7 @@ async function acCore() {
 }
 function acBoot() {
   if (!liveHost()) { AC.status = 'Anmeldung ist auf der veröffentlichten PlayDo-Seite verfügbar. Diese lokale Datei kann Firebase nicht erreichen.'; accountPaint(); return; }
-  acCore().then(c=>c.au.onAuthStateChanged(acUserChanged)).catch(()=>{AC.bootError=true;AC.status='Firebase konnte nicht geladen werden.';accountPaint();});
+  acCore().then(c=>c.au.onAuthStateChanged(acUserChanged)).catch(e=>{AC.bootError=true;AC.failed=e;AC.status='Firebase konnte nicht geladen werden.';accountPaint();});
 }
 function accountCard() {
   const msg = AC.status || (acSigned() ? 'Deine PlayDo-Daten werden privat mit deinem Konto synchronisiert.' : 'Melde dich an, damit deine Aufgaben, Einstellungen und dein Fortschritt mit deinem Konto verbunden sind.');
@@ -5666,6 +5677,7 @@ function acClearBrowser(uid) {
   // Clear only PlayDo's own state for this account, never the entire origin.
   try {
     localStorage.removeItem(acGuestKey(uid));
+    if(!AC.seen||AC.seen.uid===uid) acForget();
     const linked=localStorage.getItem(KEY+'-owner');
     if(linked===uid) {
       localStorage.removeItem(KEY);
@@ -5882,17 +5894,75 @@ function acNorm(raw) {
 }
 // Welcher Bereich gerade offen ist, zählt beim Vergleich nicht als Änderung.
 function acKern(o) { return JSON.stringify({...o,tab:''}); }
+// Merkt sich über das Neuladen hinweg, auf welchem Cloud-Stand die lokalen Daten aufbauen (base)
+// und ob danach noch Änderungen offen sind (open). Sonst gingen Änderungen aus einem Ausfall verloren.
+// AC.seen gehört zum Stand in diesem Fenster, denn ein zweites Fenster kann schon weiter sein.
+function acHash(t) {
+  let a=0xdeadbeef, b=0x41c6ce57;
+  for(let i=0;i<t.length;i++) {const c=t.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677);}
+  return t.length+'-'+(a>>>0).toString(36)+(b>>>0).toString(36);
+}
+function acSeenLoad() {
+  const last=S.coinLog?.[0];
+  AC.last=last?{...last}:null;
+  try {
+    const x=JSON.parse(localStorage.getItem(KEY+'-sync'));
+    AC.seen=typeof x?.uid==='string'?x:null;
+  } catch {AC.seen=null;}
+}
+function acMark(uid,raw,open) {
+  const base=raw?acHash(raw):AC.seen?.uid===uid?AC.seen.base:'';
+  AC.seen={uid,base,open:open?1:0};
+  try {
+    // Ohne gespeicherten lokalen Stand darf der nächste Start nicht auf ihn vertrauen.
+    if(AC.stored) localStorage.setItem(KEY+'-sync',JSON.stringify(AC.seen));
+    else localStorage.removeItem(KEY+'-sync');
+  } catch {}
+}
+// Nach Abmelden, Zurücksetzen oder Importieren baut der lokale Stand nicht mehr auf dem Konto auf.
+function acForget() {
+  AC.seen=null; AC.last=null;
+  try {localStorage.removeItem(KEY+'-sync');} catch {}
+}
+// Eine Änderung ist noch nicht im Konto. Wer abgemeldet weiterarbeitet, wird beim nächsten Anmelden gefragt.
+function acMarkOpen() {
+  const s=AC.session, seen=AC.seen, out=AC.known&&!acSigned();
+  let uid=s?.uid||seen?.uid||'';
+  if(!uid&&AC.bootError) try {uid=localStorage.getItem(KEY+'-owner')||'';} catch {}
+  if(!uid||!AC.first) return;
+  if(seen?.uid!==uid||!seen.open) {
+    // Ohne Anmeldung zählt der Stand beim Öffnen der Seite als Vergleich.
+    if(acKern(S)===(s?acKern(JSON.parse(s.local)):AC.first)) return;
+  } else if(AC.stored&&!(out&&seen.base)) return;
+  if(out&&seen) seen.base='';
+  acMark(uid,'',true);
+}
+// Ist in a etwas erledigt, das in b fehlt oder noch offen ist?
+function acAhead(a,b) {
+  const done=o=>(Array.isArray(o.tasks)?o.tasks:[]).filter(t=>t?.done).map(t=>t.id), known=new Set(done(b));
+  return done(a).some(id=>!known.has(id));
+}
+// Stände aus älteren Fassungen haben noch keinen Vermerk. Dann verraten Erledigtes, neue Aufgaben
+// und die letzte Buchung, ob dem Konto etwas fehlt.
+function acUnsent(cloud) {
+  const list=x=>Array.isArray(x)?x:[], all=list(cloud.tasks), log=list(cloud.coinLog), last=AC.last;
+  const ids=new Set(all.map(t=>t?.id)), day=[log[0]?.d,...all.flatMap(t=>[t?.created,t?.doneAt])].filter(Boolean).sort().pop()||'';
+  return acAhead(S,cloud) || S.tasks.some(t=>t.created>=day&&!ids.has(t.id))
+    || !!last && last.d>=(log[0]?.d||'') && !log.some(e=>JSON.stringify(e)===JSON.stringify(last));
+}
 function acApplyState(raw) {
   const o=acNorm(raw);
   S=o; AC.lastState=raw;
   const local=JSON.stringify(o); AC.session.local=local;
-  try {localStorage.setItem(KEY,local);} catch(e){mem=o;}
+  try {localStorage.setItem(KEY,local); AC.stored=true;} catch(e){AC.stored=false; mem=o;}
+  acMark(AC.session.uid,raw,false);
 }
 function acReceive(s,raw) {
   if(!acCurrent(s)||!raw) return;
   if(raw===AC.lastState) return;
   if(s.writing) {s.incoming=raw; return;}
   if(s.dirty && acKern(S)!==acKern(JSON.parse(s.local)) && JSON.stringify(S)!==raw) {
+    if(!AC.conflict) acAsk();
     AC.conflict=raw; AC.status=''; accountPaint(); acTokenRender(); return;
   }
   s.dirty=false; AC.conflict=''; s.published='';
@@ -5938,9 +6008,10 @@ async function acHydrate() {
       tx.set(s.state,{state,v:1,updatedAt:F.serverTimestamp()}); return state;
     });
     if(!acCurrent(s)) return;
-    const local=JSON.stringify(S);
-    let guestSaved;
+    const local=JSON.stringify(S), cloud=JSON.parse(initial);
+    let guestSaved, mine=false;
     try {
+      mine=localStorage.getItem(KEY+'-owner')===uid;
       guestSaved=acRememberLocal(uid,local,initial);
     } catch {
       // Bei gesperrtem oder vollem Speicher weder Gastdaten ersetzen noch die Cloud beschreiben.
@@ -5948,18 +6019,24 @@ async function acHydrate() {
       AC.apiError=AC.status;
       accountPaint(); acTokenRender(); toast(AC.status); return;
     }
-    const before=acKern(JSON.parse(s.local));
-    if(s.dirty && local!==initial && acKern(S)!==before) {
+    const before=acKern(JSON.parse(s.local)), seen=AC.seen?.uid===uid?AC.seen:null;
+    const edited=s.dirty && acKern(S)!==before || mine && (seen?seen.open:acUnsent(cloud));
+    const next=edited?acKern(acNorm(initial)):'';
+    if(edited && acKern(S)!==next) {
       // Hat sich die Cloud seit dem letzten Abgleich nicht geändert, gehen nur die lokalen Änderungen hoch.
-      if(initial!==s.base && acKern(acNorm(initial))!==before) AC.conflict=initial;
-      stGr(S.st.z);
-      AC.lastState=initial;
+      // Fehlt lokal etwas Erledigtes, das im Konto steht, entscheidet trotzdem die Person.
+      const same=seen?.base===acHash(initial) || initial===s.base || next===before;
+      if(!same || acAhead(cloud,S)) AC.conflict=initial;
+      AC.lastState=s.local=initial; s.dirty=true; stGr(S.st.z);
     } else {
       acApplyState(initial); s.dirty=false;
     }
-    AC.status='Synchronisiert.'; s.ready=true; render();
+    AC.status='Synchronisiert.'; AC.failed=null; s.ready=true;
+    // Ein Fehler in der Anzeige darf den Abgleich und die Stadt nicht aufhalten.
+    try {render();} catch(e) {console.error(e);}
     if(s.dirty&&!AC.conflict) acTouch();
     if(guestSaved) toast('Dein Gaststand ist in diesem Browser gesichert. Du kannst ihn im Profil herunterladen.');
+    if(AC.conflict) acAsk();
     friendBoot(s);
     s.off.push(F.onSnapshot(s.state,{includeMetadataChanges:true},snap=>{
       if(!acCurrent(s)||snap.metadata.hasPendingWrites||snap.metadata.fromCache) return;
@@ -5970,7 +6047,7 @@ async function acHydrate() {
         return;
       }
       acReceive(s,snap.data()?.state);
-    },()=>acSyncFailed(s)));
+    },e=>acSyncFailed(s,e)));
     const unavailable=()=>{
       if(!acCurrent(s)) return;
       AC.apiError='Keine Verbindung zur API. Prüfe deine Internetverbindung.'; acTokenRender(); apiCardUp();
@@ -5989,7 +6066,7 @@ async function acHydrate() {
       AC.jobs=snap.docs; acTokenRender(); acSchedule(s);
     },unavailable));
     acCleanup(s); acTokenRender(); accountPaint();
-  } catch(e) { s.loadError=true; acSyncFailed(s); }
+  } catch(e) { s.loadError=true; acSyncFailed(s,e); }
 }
 // Nach einem Ausfall neu verbinden. Nicht gespeicherte Änderungen bleiben auf diesem Gerät
 // und werden nie still durch den Cloud-Stand ersetzt.
@@ -6001,9 +6078,10 @@ function acReconnect() {
   const s=AC.session;
   if(s&&old.dirty) Object.assign(s,{dirty:true,local:old.local,base});
 }
-function acSyncFailed(s) {
+function acSyncFailed(s,e) {
   if(!acCurrent(s)) return;
-  AC.status='Konto nicht verbunden. Deine Änderungen bleiben auf diesem Gerät.';
+  AC.failed=e;
+  AC.status='Konto nicht verbunden. Deine Änderungen bleiben auf diesem Gerät. '+acWhy(e);
   AC.apiError=AC.status; accountPaint();acTokenRender();
 }
 async function acRefreshStand(s) {
@@ -6041,6 +6119,7 @@ async function acCleanup(s) {
 }
 function acTouch() {
   const s=AC.session;
+  acMarkOpen();
   if(!acCurrent(s)) return;
   s.dirty=true; clearTimeout(AC.timer);
   if(s.ready&&!AC.conflict) AC.timer=setTimeout(()=>acFlush(s),1200);
@@ -6088,7 +6167,7 @@ async function acFlush(s,job=null,override='') {
   }
   clearTimeout(AC.timer);
   const local=JSON.stringify(S),base=override||AC.lastState;
-  if(!job&&!override&&local===s.local) {s.dirty=false; acSchedule(s);return true;}
+  if(!job&&!override&&local===s.local) {s.dirty=false; acMark(s.uid,'',false); acSchedule(s);return true;}
   const {F,db}=AC.core;
   const staged=job?acStage(job):{state:local};
   if(!job&&AC.tokens.length) {
@@ -6135,6 +6214,7 @@ async function acFlush(s,job=null,override='') {
     } else {
       AC.lastState=local; s.local=local; AC.conflict='';
       s.dirty=JSON.stringify(S)!==local;
+      acMark(s.uid,local,s.dirty);
     }
     if(staged.stand) s.published=staged.stand;
     friendPublish(s); AC.status='Synchronisiert.';
@@ -6157,6 +6237,11 @@ async function acFlush(s,job=null,override='') {
     }
   }
 }
+// Der Abgleich ruht bis zur Entscheidung, also Bescheid geben.
+function acAsk() {
+  if(document.hidden) {document.addEventListener('visibilitychange',()=>{if(AC.conflict)acAsk();},{once:true}); return;}
+  toast('Dein Konto hat zwei verschiedene Stände. Bis du einen wählst, ruht der Abgleich.','Auswählen',()=>queueMicrotask(()=>citySyncAsk()));
+}
 function acConflictResolve(useCloud) {
   if(!AC.conflict||!acCurrent(AC.session)) return;
   if(!useCloud) {acFlush(AC.session,null,AC.conflict);return;}
@@ -6175,6 +6260,8 @@ async function acSignOut() {
   }
   try {
     await AC.core.B.signOut(AC.core.au);
+    // Noch nicht gespeicherte Änderungen aus einem Ausfall: beim nächsten Anmelden nachfragen.
+    if(AC.seen?.open) {AC.seen.base='';acMark(AC.seen.uid,'',true);} else acForget();
     acUserChanged(null); AC.status='Abgemeldet.';closeDlg();accountPaint();toast('Du bist abgemeldet.');
   } catch(e){toast(acErr(e));}
 }
@@ -15889,9 +15976,9 @@ function cityMissing(){
   if(!AC.known)return 'wait';
   if(!acSigned())return 'login';
   if(!s)return 'stop';
+  if(s.ready && s.handle)return '';
   if(s.loadError || s.friendError)return 'net';
   if(!s.ready)return AC.apiError?'stop':'wait';
-  if(s.handle)return '';
   return s.friendsReady?'name':'wait';
 }
 const CITYWAIT='Deine Stadt wird geladen …';
@@ -15910,7 +15997,11 @@ async function cityReady(args){
       return true;
     }
     if(why==='net' && !tried){tried=true;acReconnect();}
-    else if(why!=='wait' || Date.now()>end){cityTell(why,args);return false;}
+    else if(why!=='wait' || Date.now()>end){
+      // Hängt das Laden, beginnt der nächste Versuch von vorn.
+      if(why==='wait' && AC.session)AC.session.loadError=true;
+      cityTell(why,args);return false;
+    }
     if(Date.now()-said>3000){said=Date.now();toast(CITYWAIT);}
     await new Promise(r=>setTimeout(r,150));
   }
@@ -15921,32 +16012,34 @@ function cityTell(why,args){
   if(why==='name')return toast('Für die gemeinsame Stadt brauchst du einen Benutzernamen.','Namen wählen',()=>{closeDlg();goHaus();ui.hv='nb';render();});
   if(why==='page')return toast('Die gemeinsame Stadt öffnet sich nur auf der veröffentlichten PlayDo-Seite.');
   if(why==='stop')return toast(AC.status || AC.apiError || 'Dein Konto ist gerade nicht verfügbar. Bitte lade PlayDo neu.');
-  toast('Dein Konto ist gerade nicht erreichbar. Prüfe deine Internetverbindung.','Erneut versuchen',()=>cityOpen(...args));
+  toast(acWhy(AC.failed),'Erneut versuchen',()=>queueMicrotask(()=>cityOpen(...args)));
 }
-// Zwei Geräte haben gleichzeitig gespeichert: Erst die Entscheidung, dann die Stadt.
+// Zwei Geräte haben gleichzeitig gespeichert: Erst die Entscheidung, dann mit args die Stadt.
 function citySyncAsk(args){
   const sum=o=>{
     const all=Array.isArray(o?.tasks)?o.tasks:[], done=all.filter(x=>x?.done).length;
     return done+(done===1?' erledigte Aufgabe, ':' erledigte Aufgaben, ')+(all.length-done)+' offen, '+tsd(Math.floor(+o?.coins||0))+' Taler';
   };
   let cloud={};
+  if(!AC.conflict)return toast('Dein Konto ist schon abgeglichen.');
   try{cloud=JSON.parse(AC.conflict);}catch{}
-  cityPick=args;
+  cityPick=args;document.getElementById('toast').hidden=true; // sonst läge die Meldung über den Knöpfen
   dlg('<p class="kick">Konto</p><h2 id="dlg-h">Welcher Stand soll gelten?</h2>'+
-    '<p>Dein Konto wurde auf zwei Geräten oder in zwei Fenstern gleichzeitig geändert. Wähle einen Stand, dann öffnet sich deine Stadt.</p>'+
+    '<p>Dein Konto wurde auf zwei Geräten oder in zwei Fenstern gleichzeitig geändert. '+(args?'Wähle einen Stand, dann öffnet sich deine Stadt.':'Bis du einen Stand wählst, wird nichts mehr abgeglichen.')+'</p>'+
     '<p><b>Cloud:</b> '+sum(cloud)+'<br><b>Dieses Gerät:</b> '+sum(S)+'</p>'+
     '<p class="small mute">Der andere Stand wird ersetzt. Gemeinsam gebaute Gebäude bleiben in beiden Fällen stehen.</p>'+
     '<div class="dacts"><button class="btn" data-act="c-sync" data-pick="cloud">Cloud-Stand laden</button><button class="btn" data-act="c-sync" data-pick="device">Dieses Gerät behalten</button><button class="btn ghost" data-act="close">Später</button></div>');
 }
 async function citySyncPick(cloud){
-  const args=cityPick||[], s=AC.session;
+  const args=cityPick, s=AC.session;
   closeDlg();
   if(AC.conflict && acCurrent(s)){
     if(cloud)acConflictResolve(true);
     else if(!await acFlush(s,null,AC.conflict))
       return toast('Dein Stand konnte nicht gespeichert werden. Bitte versuche es erneut.');
   }
-  return cityOpen(...args);
+  if(args)return cityOpen(...args);
+  toast(cloud?'Der Cloud-Stand ist geladen.':'Der Stand dieses Geräts gilt.');
 }
 // Ein Dokument je gegründeter Stadt. Mitglieder hängen ausschließlich ihre
 // eigenen Aktionen an. Der Gründer fasst diese beim nächsten Abgleich zusammen.
@@ -16016,7 +16109,7 @@ function cityPublish(s){
     if(!S.cityOnline){S.cityOnline=true;save();}
     return true;
   }).catch(err=>{
-    if(acCurrent(s)&&err.message!=='changed')toast('Stadt konnte nicht abgeglichen werden. Bitte Verbindung prüfen.');
+    if(acCurrent(s)&&err.message!=='changed'){AC.failed=err;toast('Stadt konnte nicht abgeglichen werden. '+acWhy(err));}
     return false;
   }).finally(()=>{s.cityPublishing=null;});
   return s.cityPublishing;
@@ -16036,28 +16129,37 @@ async function cityOpen(owner,seat,focusPeer){
   const self=owner===s.uid;
   if(!self && (!confirmedPeer(s,owner)||!seat))return;
   cityExit();closeDlg();
+  const from=view+ui.hv;
   const v=cityView={owner,session:s,seat,ref:cityRef(owner),version:0};
   if(self){
     if(s.dirty)await acFlush(s);
     await cityPublish(s);
   }
   if(cityView!==v||!acCurrent(s))return;
-  const fail=()=>{
+  const fail=e=>{
     if(cityView!==v)return;
     const visible=!!v.data && stNow();
     cityExit();
     if(visible){cityReset();closeDlg();if(ui.fs)fsOff();ui.hv='nb';render();}
-    toast('Die Stadt ist noch nicht freigegeben oder deine Mitgliedschaft ist beendet.');
+    if(!self && (!e || e.code==='permission-denied'))
+      return toast('Die Stadt ist noch nicht freigegeben oder deine Mitgliedschaft ist beendet.');
+    toast('Die Stadt konnte nicht geladen werden. '+acWhy(e||AC.failed),'Erneut versuchen',()=>queueMicrotask(()=>cityOpen(owner,seat,focusPeer)));
   };
+  // Einen Ausfall meldet Firebase an dieser Stelle nicht von selbst.
+  setTimeout(()=>{
+    if(cityView!==v||v.data)return;
+    if(view+ui.hv===from)fail(AC.failed||{code:'deadline-exceeded'});else cityExit();
+  },15000);
   v.off=AC.core.F.onSnapshot(v.ref,{includeMetadataChanges:true},snap=>{
     if(cityView!==v||!acCurrent(s)||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
     const doc=snap.data();
     if(!doc||(!self && (doc.members[s.uid]!==seat || doc.left[s.uid])))return fail();
     if(doc.version<=v.version)return;
     let data;
-    try{data=cityDisplay(cityLoad(doc,owner),owner,s);}catch{return fail();}
+    try{data=cityDisplay(cityLoad(doc,owner),owner,s);}catch(e){return fail(e);}
     const first=!v.data;
-    if(!first&&!stNow()){cityExit();return;}
+    // Wer beim Laden schon woanders hingegangen ist, wird nicht in die Stadt zurückgeholt.
+    if(first?view+ui.hv!==from:!stNow()){cityExit();return;}
     const pos=ui.sxy, prev=v.data?.board;
     v.version=doc.version;v.data=data;
     cityReset();
@@ -16106,7 +16208,7 @@ async function citySend(kind,target,...args){
     });
     if(cityActive()===v){closeDlg();if(ui.fs)fsShop(false);toast(message+'.');}
   }catch(err){
-    if(cityActive()===v)toast(err.code==='aborted'?'Die Stadt hat sich geändert. Bitte versuche es erneut.':err.code?'Änderung nicht gespeichert. Bitte prüfe die Verbindung und deine Mitgliedschaft.':err.message);
+    if(cityActive()===v)toast(err.code==='aborted'?'Die Stadt hat sich geändert. Bitte versuche es erneut.':err.code==='permission-denied'&&v.owner!==s.uid?'Änderung nicht gespeichert. Bitte prüfe deine Mitgliedschaft.':err.code?'Änderung nicht gespeichert. '+acWhy(err):err.message);
   }finally{v.busy=false;}
 }
 async function cityLeave(s,owner,id){
@@ -20288,7 +20390,7 @@ function friendPaint(s){
 function friendBoot(s){
   const {F,db}=AC.core;
   s.notified=new Set();s.pics=new Map();s.watch=new Map();s.links=[];s.sender=[];s.recipient=[];
-  const fail=()=>{s.friendError=true;friendPaint(s);};
+  const fail=e=>{AC.failed=e;s.friendError=true;friendPaint(s);};
   s.off.push(()=>{for(const stop of s.watch.values())stop();});
   s.off.push(F.onSnapshot(F.doc(db,'members',s.uid),{includeMetadataChanges:true},doc=>{
     if(!acCurrent(s)||doc.metadata.hasPendingWrites||doc.metadata.fromCache)return;
@@ -21664,7 +21766,7 @@ const inArtifact = !!(window.claude && typeof window.claude.use === 'function');
 
 function fresh() { return {v:1, set:normSet({unplanned:true, wake:'00:00', bed:'00:00', wins:[]}), tasks:[], days:{}, sleep:{}, timer:null, tab:'heute', sampled:false, coins:0, ncoins:0, friendMoney:{day:0,night:0,log:[]}, coinLog:[], plot:{own:{}, wall:'weiss', roof:'rot', ho:{}, mh:{}}, nbs:[], scr:{plan:60, d:{}, apps:{}, h:{}, ev:{}}, stk:{frz:0, fd:[], chk:'', spent:0, cel:'', fa:{d:'', t:[], x:0}, cb:{d:'', g:'', x:''}}, cal:[], studyPlans:[], vz:{f:{}, fn:{}, g:{}, u:[], s:0, p:[]}, wm:[], fwn:{}, hm: normHm({}).hm, st: normSt({}).st}; }
 function load() { try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch (e) { return mem; } }
-function save() { if(AC.removing==='data') return; try { daySnap(); } catch (e) {} try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { mem = JSON.parse(JSON.stringify(S)); } liveTouch(); apiTouch(); acTouch(); }
+function save() { if(AC.removing==='data') return; try { daySnap(); } catch (e) {} try { localStorage.setItem(KEY, JSON.stringify(S)); AC.stored = true; } catch (e) { AC.stored = false; mem = JSON.parse(JSON.stringify(S)); } liveTouch(); apiTouch(); acTouch(); }
 
 function nowDate() { const d = new Date(); if (S && S.set.demo) { const m = tMin(S.set.demo); d.setHours(Math.floor(m / 60), m % 60, 0, 0); } return d; }
 function nowMin() { const d = nowDate(); return d.getHours() * 60 + d.getMinutes(); }
@@ -28412,7 +28514,7 @@ function bind() {
     else if (act === 'demo') { const v = document.getElementById('s-demo').value; if (v) { S.set.demo = v; save(); render(); toast('Demo-Uhr: ' + v); } }
     else if (act === 'demooff') { S.set.demo = null; save(); render(); toast('Echte Uhrzeit aktiv.'); }
     else if (act === 'reset') dlg('<h2 id="dlg-h">Alles löschen?</h2><p>Aufgaben, Termine, Protokolle, Einstellungen, Taler, Nachttaler, Sammelstücke und dein Grundstück in diesem Browser werden entfernt. Sichere sie vorher mit „Daten kopieren“, wenn du sie behalten willst.' + (LV.on ? ' Live teilen wird ausgeschaltet und dein Grundstück bei Firebase gelöscht.' : '') + (LA.on ? ' Die API wird ausgeschaltet.' : '') + '</p><div class="dacts"><button type="button" class="btn pri" data-act="resetok">Ja, alles löschen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>');
-    else if (act === 'resetok') { ui.vo = false; S = fresh(); tutErst(); setTimeout(() => { if (S.tut) tutAn(); }, 900); vzNews = []; FW.clear(); ui.in = ''; stClear(); ui.slk = null; ui.dk = ''; calV++; ui.calEd = ''; ui.calFresh = true; if (LV.on) liveStop(true); if (LA.on) apiStop(true); save(); liveFollow(); closeDlg(); view = 'heute'; render(); toast('Alles gelöscht. PlayDo ist jetzt wieder leer.'); }
+    else if (act === 'resetok') { ui.vo = false; S = fresh(); tutErst(); setTimeout(() => { if (S.tut) tutAn(); }, 900); vzNews = []; FW.clear(); ui.in = ''; stClear(); ui.slk = null; ui.dk = ''; calV++; ui.calEd = ''; ui.calFresh = true; if (LV.on) liveStop(true); if (LA.on) apiStop(true); acForget(); save(); liveFollow(); closeDlg(); view = 'heute'; render(); toast('Alles gelöscht. PlayDo ist jetzt wieder leer.'); }
     else if (act === 'copy') {
       const json = JSON.stringify(S); document.getElementById('s-io').value = json;
       try { navigator.clipboard.writeText(json).then(() => toast('Daten in die Zwischenablage kopiert.'), () => toast('Kopieren nicht erlaubt. Die Daten stehen im Textfeld.')); } catch (err) { toast('Die Daten stehen im Textfeld zum Kopieren.'); }
@@ -30970,7 +31072,7 @@ function importJson(txt) {
     const o = JSON.parse(txt);
     if (!o || !Array.isArray(o.tasks) || typeof o.days !== 'object') throw new Error('Format');
     o.set = normSet(o.set); o.sleep = o.sleep || {}; normDays(o); normCoins(o); normRep(o); normNb(o); normTasks(o); normStk(o); normScr(o); normCal(o); normStudy(o); normVz(o); normHm(o); normVo(o); normSt(o); normWm(o); normFw(o); normBrk(o);
-    delete o.tut; delete o.tutk; tutNorm(o); S = o; vzNews = []; FW.clear(); ui.in = ''; ui.dk = ''; ui.slk = null; save(); view = 'heute'; render(); liveKick(); toast('Daten importiert.');
+    delete o.tut; delete o.tutk; tutNorm(o); S = o; vzNews = []; FW.clear(); ui.in = ''; ui.dk = ''; ui.slk = null; acForget(); save(); view = 'heute'; render(); liveKick(); toast('Daten importiert.');
   } catch (err) { toast('Das sind keine gültigen Daten für PlayDo.'); }
 }
 
@@ -30978,7 +31080,7 @@ function start(hot) {
   S = (hot && Array.isArray(hot.tasks) && !hot.sampled) ? hot : load();
   let removed=false;
   try {removed=sessionStorage.getItem(KEY+'-removed')==='1';sessionStorage.removeItem(KEY+'-removed');} catch(e){}
-  if (!S || !Array.isArray(S.tasks)) { S = fresh(); if(!removed)tutErst(); save(); }
+  if (!S || !Array.isArray(S.tasks)) { S = fresh(); acForget(); if(!removed)tutErst(); save(); } else acSeenLoad();
   tutNorm(S);
   S.set = normSet(S.set); S.sleep = S.sleep || {}; normDays(S); normCoins(S); normRep(S); normNb(S); normTasks(S); normStk(S); normScr(S); normCal(S); normStudy(S); normVz(S); normHm(S); normVo(S); normSt(S); normWm(S); normFw(S); normBrk(S);
   view = VIEWS.includes(S.tab) ? S.tab : 'heute';
@@ -30989,7 +31091,7 @@ function start(hot) {
   if (stkProcess()) save();
   const cb = payBack(); if (cb) { save(); setTimeout(() => toast(cbSay(cb)), 500); }
   const sb = payBonus(); if (sb) { save(); setTimeout(() => toast('Serienbonus für Tag ' + sb.n + ' deiner Lernserie: +' + talK(sb.b) + ' Taler.'), 500); }
-  document.addEventListener('click', fsKlick, true); bind(); render(); if (S.tut) { if (S.tut.k === 'start') tutAn(); else setTimeout(tutAn, 600); }
+  document.addEventListener('click', fsKlick, true); bind(); render(); AC.first = acKern(S); if (S.tut) { if (S.tut.k === 'start') tutAn(); else setTimeout(tutAn, 600); }
   // Liegt das Handy schon quer, öffnet auch der Weg zum Grundstück gleich das Vollbild
   document.addEventListener('click', () => { if (!fsVor && !ui.fsn && fsLiegt() && fsDarf()) fsSet(true, true); }); (screen.orientation && screen.orientation.addEventListener ? screen.orientation : matchMedia('(orientation: landscape)')).addEventListener('change', fsDreh);
   window.addEventListener('scroll', () => { if (!ui.fs && !fsLiegt()) fsHy = scrollY; }, {passive: true});

@@ -36,17 +36,75 @@ function acNorm(raw) {
 }
 // Welcher Bereich gerade offen ist, zählt beim Vergleich nicht als Änderung.
 function acKern(o) { return JSON.stringify({...o,tab:''}); }
+// Merkt sich über das Neuladen hinweg, auf welchem Cloud-Stand die lokalen Daten aufbauen (base)
+// und ob danach noch Änderungen offen sind (open). Sonst gingen Änderungen aus einem Ausfall verloren.
+// AC.seen gehört zum Stand in diesem Fenster, denn ein zweites Fenster kann schon weiter sein.
+function acHash(t) {
+  let a=0xdeadbeef, b=0x41c6ce57;
+  for(let i=0;i<t.length;i++) {const c=t.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677);}
+  return t.length+'-'+(a>>>0).toString(36)+(b>>>0).toString(36);
+}
+function acSeenLoad() {
+  const last=S.coinLog?.[0];
+  AC.last=last?{...last}:null;
+  try {
+    const x=JSON.parse(localStorage.getItem(KEY+'-sync'));
+    AC.seen=typeof x?.uid==='string'?x:null;
+  } catch {AC.seen=null;}
+}
+function acMark(uid,raw,open) {
+  const base=raw?acHash(raw):AC.seen?.uid===uid?AC.seen.base:'';
+  AC.seen={uid,base,open:open?1:0};
+  try {
+    // Ohne gespeicherten lokalen Stand darf der nächste Start nicht auf ihn vertrauen.
+    if(AC.stored) localStorage.setItem(KEY+'-sync',JSON.stringify(AC.seen));
+    else localStorage.removeItem(KEY+'-sync');
+  } catch {}
+}
+// Nach Abmelden, Zurücksetzen oder Importieren baut der lokale Stand nicht mehr auf dem Konto auf.
+function acForget() {
+  AC.seen=null; AC.last=null;
+  try {localStorage.removeItem(KEY+'-sync');} catch {}
+}
+// Eine Änderung ist noch nicht im Konto. Wer abgemeldet weiterarbeitet, wird beim nächsten Anmelden gefragt.
+function acMarkOpen() {
+  const s=AC.session, seen=AC.seen, out=AC.known&&!acSigned();
+  let uid=s?.uid||seen?.uid||'';
+  if(!uid&&AC.bootError) try {uid=localStorage.getItem(KEY+'-owner')||'';} catch {}
+  if(!uid||!AC.first) return;
+  if(seen?.uid!==uid||!seen.open) {
+    // Ohne Anmeldung zählt der Stand beim Öffnen der Seite als Vergleich.
+    if(acKern(S)===(s?acKern(JSON.parse(s.local)):AC.first)) return;
+  } else if(AC.stored&&!(out&&seen.base)) return;
+  if(out&&seen) seen.base='';
+  acMark(uid,'',true);
+}
+// Ist in a etwas erledigt, das in b fehlt oder noch offen ist?
+function acAhead(a,b) {
+  const done=o=>(Array.isArray(o.tasks)?o.tasks:[]).filter(t=>t?.done).map(t=>t.id), known=new Set(done(b));
+  return done(a).some(id=>!known.has(id));
+}
+// Stände aus älteren Fassungen haben noch keinen Vermerk. Dann verraten Erledigtes, neue Aufgaben
+// und die letzte Buchung, ob dem Konto etwas fehlt.
+function acUnsent(cloud) {
+  const list=x=>Array.isArray(x)?x:[], all=list(cloud.tasks), log=list(cloud.coinLog), last=AC.last;
+  const ids=new Set(all.map(t=>t?.id)), day=[log[0]?.d,...all.flatMap(t=>[t?.created,t?.doneAt])].filter(Boolean).sort().pop()||'';
+  return acAhead(S,cloud) || S.tasks.some(t=>t.created>=day&&!ids.has(t.id))
+    || !!last && last.d>=(log[0]?.d||'') && !log.some(e=>JSON.stringify(e)===JSON.stringify(last));
+}
 function acApplyState(raw) {
   const o=acNorm(raw);
   S=o; AC.lastState=raw;
   const local=JSON.stringify(o); AC.session.local=local;
-  try {localStorage.setItem(KEY,local);} catch(e){mem=o;}
+  try {localStorage.setItem(KEY,local); AC.stored=true;} catch(e){AC.stored=false; mem=o;}
+  acMark(AC.session.uid,raw,false);
 }
 function acReceive(s,raw) {
   if(!acCurrent(s)||!raw) return;
   if(raw===AC.lastState) return;
   if(s.writing) {s.incoming=raw; return;}
   if(s.dirty && acKern(S)!==acKern(JSON.parse(s.local)) && JSON.stringify(S)!==raw) {
+    if(!AC.conflict) acAsk();
     AC.conflict=raw; AC.status=''; accountPaint(); acTokenRender(); return;
   }
   s.dirty=false; AC.conflict=''; s.published='';
@@ -92,9 +150,10 @@ async function acHydrate() {
       tx.set(s.state,{state,v:1,updatedAt:F.serverTimestamp()}); return state;
     });
     if(!acCurrent(s)) return;
-    const local=JSON.stringify(S);
-    let guestSaved;
+    const local=JSON.stringify(S), cloud=JSON.parse(initial);
+    let guestSaved, mine=false;
     try {
+      mine=localStorage.getItem(KEY+'-owner')===uid;
       guestSaved=acRememberLocal(uid,local,initial);
     } catch {
       // Bei gesperrtem oder vollem Speicher weder Gastdaten ersetzen noch die Cloud beschreiben.
@@ -102,18 +161,24 @@ async function acHydrate() {
       AC.apiError=AC.status;
       accountPaint(); acTokenRender(); toast(AC.status); return;
     }
-    const before=acKern(JSON.parse(s.local));
-    if(s.dirty && local!==initial && acKern(S)!==before) {
+    const before=acKern(JSON.parse(s.local)), seen=AC.seen?.uid===uid?AC.seen:null;
+    const edited=s.dirty && acKern(S)!==before || mine && (seen?seen.open:acUnsent(cloud));
+    const next=edited?acKern(acNorm(initial)):'';
+    if(edited && acKern(S)!==next) {
       // Hat sich die Cloud seit dem letzten Abgleich nicht geändert, gehen nur die lokalen Änderungen hoch.
-      if(initial!==s.base && acKern(acNorm(initial))!==before) AC.conflict=initial;
-      stGr(S.st.z);
-      AC.lastState=initial;
+      // Fehlt lokal etwas Erledigtes, das im Konto steht, entscheidet trotzdem die Person.
+      const same=seen?.base===acHash(initial) || initial===s.base || next===before;
+      if(!same || acAhead(cloud,S)) AC.conflict=initial;
+      AC.lastState=s.local=initial; s.dirty=true; stGr(S.st.z);
     } else {
       acApplyState(initial); s.dirty=false;
     }
-    AC.status='Synchronisiert.'; s.ready=true; render();
+    AC.status='Synchronisiert.'; AC.failed=null; s.ready=true;
+    // Ein Fehler in der Anzeige darf den Abgleich und die Stadt nicht aufhalten.
+    try {render();} catch(e) {console.error(e);}
     if(s.dirty&&!AC.conflict) acTouch();
     if(guestSaved) toast('Dein Gaststand ist in diesem Browser gesichert. Du kannst ihn im Profil herunterladen.');
+    if(AC.conflict) acAsk();
     friendBoot(s);
     s.off.push(F.onSnapshot(s.state,{includeMetadataChanges:true},snap=>{
       if(!acCurrent(s)||snap.metadata.hasPendingWrites||snap.metadata.fromCache) return;
@@ -124,7 +189,7 @@ async function acHydrate() {
         return;
       }
       acReceive(s,snap.data()?.state);
-    },()=>acSyncFailed(s)));
+    },e=>acSyncFailed(s,e)));
     const unavailable=()=>{
       if(!acCurrent(s)) return;
       AC.apiError='Keine Verbindung zur API. Prüfe deine Internetverbindung.'; acTokenRender(); apiCardUp();
@@ -143,7 +208,7 @@ async function acHydrate() {
       AC.jobs=snap.docs; acTokenRender(); acSchedule(s);
     },unavailable));
     acCleanup(s); acTokenRender(); accountPaint();
-  } catch(e) { s.loadError=true; acSyncFailed(s); }
+  } catch(e) { s.loadError=true; acSyncFailed(s,e); }
 }
 // Nach einem Ausfall neu verbinden. Nicht gespeicherte Änderungen bleiben auf diesem Gerät
 // und werden nie still durch den Cloud-Stand ersetzt.
@@ -155,9 +220,10 @@ function acReconnect() {
   const s=AC.session;
   if(s&&old.dirty) Object.assign(s,{dirty:true,local:old.local,base});
 }
-function acSyncFailed(s) {
+function acSyncFailed(s,e) {
   if(!acCurrent(s)) return;
-  AC.status='Konto nicht verbunden. Deine Änderungen bleiben auf diesem Gerät.';
+  AC.failed=e;
+  AC.status='Konto nicht verbunden. Deine Änderungen bleiben auf diesem Gerät. '+acWhy(e);
   AC.apiError=AC.status; accountPaint();acTokenRender();
 }
 async function acRefreshStand(s) {
@@ -195,6 +261,7 @@ async function acCleanup(s) {
 }
 function acTouch() {
   const s=AC.session;
+  acMarkOpen();
   if(!acCurrent(s)) return;
   s.dirty=true; clearTimeout(AC.timer);
   if(s.ready&&!AC.conflict) AC.timer=setTimeout(()=>acFlush(s),1200);
@@ -242,7 +309,7 @@ async function acFlush(s,job=null,override='') {
   }
   clearTimeout(AC.timer);
   const local=JSON.stringify(S),base=override||AC.lastState;
-  if(!job&&!override&&local===s.local) {s.dirty=false; acSchedule(s);return true;}
+  if(!job&&!override&&local===s.local) {s.dirty=false; acMark(s.uid,'',false); acSchedule(s);return true;}
   const {F,db}=AC.core;
   const staged=job?acStage(job):{state:local};
   if(!job&&AC.tokens.length) {
@@ -289,6 +356,7 @@ async function acFlush(s,job=null,override='') {
     } else {
       AC.lastState=local; s.local=local; AC.conflict='';
       s.dirty=JSON.stringify(S)!==local;
+      acMark(s.uid,local,s.dirty);
     }
     if(staged.stand) s.published=staged.stand;
     friendPublish(s); AC.status='Synchronisiert.';
@@ -310,6 +378,11 @@ async function acFlush(s,job=null,override='') {
       if(!job) acSchedule(s);
     }
   }
+}
+// Der Abgleich ruht bis zur Entscheidung, also Bescheid geben.
+function acAsk() {
+  if(document.hidden) {document.addEventListener('visibilitychange',()=>{if(AC.conflict)acAsk();},{once:true}); return;}
+  toast('Dein Konto hat zwei verschiedene Stände. Bis du einen wählst, ruht der Abgleich.','Auswählen',()=>queueMicrotask(()=>citySyncAsk()));
 }
 function acConflictResolve(useCloud) {
   if(!AC.conflict||!acCurrent(AC.session)) return;

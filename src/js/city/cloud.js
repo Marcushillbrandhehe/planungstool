@@ -66,7 +66,7 @@ function cityPublish(s){
     if(!S.cityOnline){S.cityOnline=true;save();}
     return true;
   }).catch(err=>{
-    if(acCurrent(s)&&err.message!=='changed')toast('Stadt konnte nicht abgeglichen werden. Bitte Verbindung prüfen.');
+    if(acCurrent(s)&&err.message!=='changed'){AC.failed=err;toast('Stadt konnte nicht abgeglichen werden. '+acWhy(err));}
     return false;
   }).finally(()=>{s.cityPublishing=null;});
   return s.cityPublishing;
@@ -86,28 +86,37 @@ async function cityOpen(owner,seat,focusPeer){
   const self=owner===s.uid;
   if(!self && (!confirmedPeer(s,owner)||!seat))return;
   cityExit();closeDlg();
+  const from=view+ui.hv;
   const v=cityView={owner,session:s,seat,ref:cityRef(owner),version:0};
   if(self){
     if(s.dirty)await acFlush(s);
     await cityPublish(s);
   }
   if(cityView!==v||!acCurrent(s))return;
-  const fail=()=>{
+  const fail=e=>{
     if(cityView!==v)return;
     const visible=!!v.data && stNow();
     cityExit();
     if(visible){cityReset();closeDlg();if(ui.fs)fsOff();ui.hv='nb';render();}
-    toast('Die Stadt ist noch nicht freigegeben oder deine Mitgliedschaft ist beendet.');
+    if(!self && (!e || e.code==='permission-denied'))
+      return toast('Die Stadt ist noch nicht freigegeben oder deine Mitgliedschaft ist beendet.');
+    toast('Die Stadt konnte nicht geladen werden. '+acWhy(e||AC.failed),'Erneut versuchen',()=>queueMicrotask(()=>cityOpen(owner,seat,focusPeer)));
   };
+  // Einen Ausfall meldet Firebase an dieser Stelle nicht von selbst.
+  setTimeout(()=>{
+    if(cityView!==v||v.data)return;
+    if(view+ui.hv===from)fail(AC.failed||{code:'deadline-exceeded'});else cityExit();
+  },15000);
   v.off=AC.core.F.onSnapshot(v.ref,{includeMetadataChanges:true},snap=>{
     if(cityView!==v||!acCurrent(s)||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
     const doc=snap.data();
     if(!doc||(!self && (doc.members[s.uid]!==seat || doc.left[s.uid])))return fail();
     if(doc.version<=v.version)return;
     let data;
-    try{data=cityDisplay(cityLoad(doc,owner),owner,s);}catch{return fail();}
+    try{data=cityDisplay(cityLoad(doc,owner),owner,s);}catch(e){return fail(e);}
     const first=!v.data;
-    if(!first&&!stNow()){cityExit();return;}
+    // Wer beim Laden schon woanders hingegangen ist, wird nicht in die Stadt zurückgeholt.
+    if(first?view+ui.hv!==from:!stNow()){cityExit();return;}
     const pos=ui.sxy, prev=v.data?.board;
     v.version=doc.version;v.data=data;
     cityReset();
@@ -156,7 +165,7 @@ async function citySend(kind,target,...args){
     });
     if(cityActive()===v){closeDlg();if(ui.fs)fsShop(false);toast(message+'.');}
   }catch(err){
-    if(cityActive()===v)toast(err.code==='aborted'?'Die Stadt hat sich geändert. Bitte versuche es erneut.':err.code?'Änderung nicht gespeichert. Bitte prüfe die Verbindung und deine Mitgliedschaft.':err.message);
+    if(cityActive()===v)toast(err.code==='aborted'?'Die Stadt hat sich geändert. Bitte versuche es erneut.':err.code==='permission-denied'&&v.owner!==s.uid?'Änderung nicht gespeichert. Bitte prüfe deine Mitgliedschaft.':err.code?'Änderung nicht gespeichert. '+acWhy(err):err.message);
   }finally{v.busy=false;}
 }
 async function cityLeave(s,owner,id){

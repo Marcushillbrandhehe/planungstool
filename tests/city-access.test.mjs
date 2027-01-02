@@ -23,7 +23,9 @@ test('Jede andere Ursache bekommt ihren eigenen Hinweis', () => {
   assert.equal(missing({}, false), 'login');
   assert.equal(missing({bootError:true}), 'net');
   assert.equal(missing({session:{loadError:true}}), 'net');
-  assert.equal(missing({session:{ready:true, handle:'alex', friendError:true}}), 'net');
+  assert.equal(missing({session:{ready:true, friendError:true}}), 'net');
+  // Die eigene Stadt hängt nicht an der Freundesliste.
+  assert.equal(missing({session:{ready:true, handle:'alex', friendError:true}}), '');
   assert.equal(missing({conflict:'{}', session:{ready:true, handle:'alex'}}), 'conflict');
   assert.equal(missing({apiError:'Speicher voll', session:{}}), 'stop');
   assert.equal(missing({}, true, false), 'page');
