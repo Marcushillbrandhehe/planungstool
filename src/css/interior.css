@@ -61,8 +61,6 @@
 .inrooms{display:flex;align-items:center;gap:8px;padding:8px max(12px,3vw);background:#fff}
 .inout,.inrl button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 13px;border:0;border-radius:999px;font-size:15px;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer}
 .inout{background:var(--ink);color:#fff}
-.roomplus{background:var(--pri);color:#fff}
-.roomplus:hover{background:var(--pri-hover)}
 .inout svg{width:17px;height:17px}
 .inrl{position:relative;display:flex;gap:3px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:999px;background:var(--panel)}
 .inrl::-webkit-scrollbar{display:none}
@@ -131,8 +129,6 @@
 .inctl{right:8px}
 .inout{width:40px;padding:0}
 .inout span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.inout.roomplus{width:auto;min-width:40px;padding:6px 11px}
-.inout.roomplus span{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
 .gscard.inn .gsctl.inctl{right:8px;left:auto}
 .gscard.inn:not(.stc) .gsctl.inctl{max-width:226px}
 }

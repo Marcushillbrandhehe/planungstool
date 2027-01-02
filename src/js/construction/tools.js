@@ -115,7 +115,7 @@ function voAct(act, b) {
 // Gezeichnet wird mit derselben Szene, einmal schräg wie die Stadt (art s), einmal flach von vorn (art v). Daraus wird ein fertiges Foto,
 // damit Tausende kleiner Flächen die beiden Bilder nicht bremsen. S.vo.a: 2 eigenes Haus zeigen, 0 das bisherige (seit v81 der Normalfall)
 let voKein = false; // der Browser lässt keine fertigen Bilder zu, dann bleibt überall das bisherige Haus
-const voEig = () => !voKein && voOk() && S.vo.a === 2 && Object.keys(S.vo.w).length + Object.keys(S.vo.f).length + S.vo.o.length > 0;
+const voEig = () => !VOZU && !voKein && voOk() && S.vo.a === 2 && Object.keys(S.vo.w).length + Object.keys(S.vo.f).length + S.vo.o.length > 0;
 let voVs = '', voVn = 0; const voFo = {}, voFl0 = {}; // Fotos nach Schlüssel und das zuletzt fertige je Art
 function voVer() { const o = S.vo, s = JSON.stringify([o.b, o.w, o.f, o.o, o.r, S.plot.wall, S.plot.roof, hfRf(S.plot), owns('chim'), owns('dog')]); if (s !== voVs) { voVs = s; voVn++; } return voVn; }
 // Maße: j Blick wie IJ, s Maßstab, x0 y0 w h Ausschnitt in Einheiten der Szene, X Y wo der Nullpunkt im Bild liegt

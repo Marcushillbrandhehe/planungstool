@@ -78,7 +78,8 @@ function voLicht(q, D, R, T, m) {
 }
 // --- Stand: Startgrundstück, Teile von vorn, Prüfen gespeicherter Werte
 const voOk = () => !!(S.vo && S.vo.v), voNow = () => !!(ui.vo && view === 'haus' && !['nb', 'vz', 'st'].includes(ui.hv) && !ui.arr && !ui.in && voOk());
-const voCnt = id => (voOk() ? S.vo.o.reduce((n, e) => n + (e[0] === id ? 1 : 0), 0) : 0), voLg = id => (voOk() && S.vo.l[id]) || 0;
+const VOZU = true; // Die Ansicht „Von oben bauen“ hat seit dem 2. Januar 2027 keinen Eingang mehr. S.vo bleibt gespeichert, zählt aber nirgends mit: Die Möbel daraus sind wieder frei, und überall steht das normale Haus
+const voCnt = id => (!VOZU && voOk() ? S.vo.o.reduce((n, e) => n + (e[0] === id ? 1 : 0), 0) : 0), voLg = id => (voOk() && S.vo.l[id]) || 0;
 const voGib = (id, n) => { S.vo.l[id] = Math.min(999, voLg(id) + (n || 1)); }, voPutz = () => (VOWF['p' + S.plot.wall] ? 'p' + S.plot.wall : 'pweiss');
 // Was vorn schon steht, kommt mit: beim ersten Mal steht es gleich da, später liegt es im Lager
 const VOMIT = {tree: ['apfel'], veg: ['hoch'], flowers: ['beet'], bench: ['gbank'], lamp: ['latern'], bird: ['vogelh'], gnome: ['zwerg'], arch: ['rbogen'], dog: ['hhuett'], fount: ['brunn'], ducks: ['enten'], walls: ['wand', 24], door: ['tuer'], win: ['fen', 4], fence: ['latte', 40], hedge: ['hecke', 10]};
