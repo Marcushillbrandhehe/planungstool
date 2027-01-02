@@ -205,6 +205,7 @@ function stAct(act, b, e) {
   if(act==='c-upgrade-port')return portUpgrade(b.dataset.part,Number(b.dataset.level));
   if(act==='c-port-buy')return portBuy(Number(b.dataset.level));
   if(act==='c-history')return cityHistory();
+  if(act==='c-sync')return citySyncPick(b.dataset.pick==='cloud');
   if (act === 'c-taler-info') stTalerInfo(b.dataset.night==='1'); else if (act === 'c-wallet') cityHistory(); else if (act === 'c-go') stGo(); else if (act === 'c-out' || act === 'c-heim') stOut(); else if (act === 'c-name') stNameDlg(); else if (act === 'c-zoom') stZoom(); else if (act === 'c-off') stOff(); else if (act === 'c-build') stBuild(); else if (act === 'c-tile') ikTile(it); else if (act === 'c-more') stTile(it);
   else if (act === 'c-tab') { if (b.dataset.t !== ui.sk) ui.ntDay = false; ui.sk = b.dataset.t; stClear(); render(); inFoc('.intabs [data-t="' + ui.sk + '"]'); }
   else if (act === 'c-rot') { stRot(); inFoc('[data-act=c-rot]'); } else if (act === 'c-move') stMove(ui.sp); else if (act === 'c-away') stAway(ui.sp);

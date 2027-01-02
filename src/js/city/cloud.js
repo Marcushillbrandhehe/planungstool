@@ -79,8 +79,10 @@ function cityReset(){
   stClear();stSim=[];ui.sc=null;ui.sxy=null;ui.snew=null;ui.sck=0;
 }
 async function cityOpen(owner,seat,focusPeer){
+  if(cityMissing() && !await cityReady([owner,seat,focusPeer]))return;
   const s=AC.session;
-  if(!acCurrent(s)||!s.ready||!s.handle||AC.conflict)return toast('Bitte melde dich an und synchronisiere dein Konto.');
+  if(!acCurrent(s))return;
+  owner=owner||s.uid;
   const self=owner===s.uid;
   if(!self && (!confirmedPeer(s,owner)||!seat))return;
   cityExit();closeDlg();

@@ -19,7 +19,7 @@ function acUserChanged(user) {
     acDisconnect();
     if(document.querySelector('[data-acmode="profile"]')) closeDlg();
   }
-  AC.user=user;
+  AC.user=user; AC.known=true;
   if(next && acPendingRemoval(next)) {
     acHaltSync();
     AC.status=AC.apiError='Löschung unvollständig. Bitte im Profil erneut starten.';
@@ -97,11 +97,14 @@ async function acHydrate() {
       accountPaint(); acTokenRender(); toast(AC.status); return;
     }
     if(s.dirty && local!==initial && local!==s.local) {
-      AC.conflict=initial; AC.lastState=initial;
+      // Hat sich die Cloud seit dem letzten Abgleich nicht geändert, gehen nur die lokalen Änderungen hoch.
+      if(initial!==s.base) AC.conflict=initial;
+      AC.lastState=initial;
     } else {
       acApplyState(initial); s.dirty=false;
     }
     AC.status='Synchronisiert.'; s.ready=true; render();
+    if(s.dirty&&!AC.conflict) acTouch();
     if(guestSaved) toast('Dein Gaststand ist in diesem Browser gesichert. Du kannst ihn im Profil herunterladen.');
     friendBoot(s);
     s.off.push(F.onSnapshot(s.state,{includeMetadataChanges:true},snap=>{
@@ -132,7 +135,17 @@ async function acHydrate() {
       AC.jobs=snap.docs; acTokenRender(); acSchedule(s);
     },unavailable));
     acCleanup(s); acTokenRender(); accountPaint();
-  } catch(e) { acSyncFailed(s); }
+  } catch(e) { s.loadError=true; acSyncFailed(s); }
+}
+// Nach einem Ausfall neu verbinden. Nicht gespeicherte Änderungen bleiben auf diesem Gerät
+// und werden nie still durch den Cloud-Stand ersetzt.
+function acReconnect() {
+  if(!AC.core) {AC.bootError=false; AC.status=''; acBoot(); return;}
+  const old=AC.session, base=AC.lastState;
+  if(!old||AC.conflict||AC.removing) return;
+  acDisconnect(); acHydrate();
+  const s=AC.session;
+  if(s&&old.dirty) Object.assign(s,{dirty:true,local:old.local,base});
 }
 function acSyncFailed(s) {
   if(!acCurrent(s)) return;
