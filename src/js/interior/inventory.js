@@ -9,9 +9,27 @@ function inGiftInventory() {
   return vzOwn().filter(r => inStoredGift(r) > 0)
     .sort((a, b) => S.vz.g[b][1].localeCompare(S.vz.g[a][1]) || b - a);
 }
-function inKeepGift(r) {
-  if (!S.vz.g[r] || vpFree(r) < 1) return;
-  if (S.vz.s === r && vpFree(r) === 1) S.vz.s = -1;
+// Ein Klick draußen gilt genau diesem Exemplar, auch wenn weitere im Inventar liegen.
+// Wie beim Verschieben steht -2 für den Sockel, alle anderen Plätze sind Indizes in vz.p.
+function inReleaseGift(r, at) {
+  if (at === -2) {
+    if (vzShown() !== r) return false;
+    S.vz.s = -1;
+  } else {
+    if (S.vz.p[at]?.[0] !== r) return false;
+    S.vz.p.splice(at, 1);
+  }
+  ui.vp = -1;
+  return true;
+}
+function inKeepGift(r, at) {
+  if (!S.vz.g[r]) return;
+  if (at != null) {
+    if (!inReleaseGift(r, at)) return;
+  } else {
+    if (vpFree(r) < 1) return;
+    if (S.vz.s === r && vpFree(r) === 1) S.vz.s = -1;
+  }
   S.vz.u = S.vz.u.filter(k => k !== r);
   ui.vzBack = 0;
   closeDlg();

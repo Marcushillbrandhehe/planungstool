@@ -184,7 +184,7 @@ const pinAt = id => { const m = hills(S.plot).find(k => GPINM[k] && GPINM[k][id]
 // Steht ein Maulwurf neben dem Loch, sitzt die Schaufel für das Loch darüber statt daneben
 const HPINM = {a: ['l', 12, -33], d: ['r', -12, -33]}, hoPin = z => { const k = BZ[z], m = HPINM[z], b = m && S.plot.mh[m[0]]; return b ? [k.h[0] + m[1], k.h[1] + m[2], ' hm'] : z === 'd' ? [682, 397, ' hm'] : [k.h[0] + k.d * 46, k.h[1] - 16, '']; };
 // Knöpfe im Bild: ein Plus je freier Stelle des offenen Reiters, eine Schaufel je Loch im Rasen und je Maulwurfshügel
-function gsPins(sel) {
+function gsPins(sel, q) {
   const gh = gsGhost(sel);
   return '<div class="gspins">' + stPin({k: fwMe() ? 'night' : gsK(), win: gsSea() === 'winter'}) + (sel && sel.part || (gsTab() === 'stil' && ui.hp === 'ds') ? '' : voVornJa(sel) ? voPinT() : inPin()) + gsItems(gsTab()).filter(it => avail(it) && !gh.includes(it.id) && !(voVornJa(sel) && VOWEG.includes(it.id))).map(it => {
     const ok = it.p <= balOf(it), p = pinAt(it.id);
@@ -192,7 +192,7 @@ function gsPins(sel) {
   }).join('') + holes(S.plot).filter(z => !(sel && sel.hole === z)).map(z => {
     const k = BZ[z], pn = hoPin(z); // die Schaufel sitzt neben dem Loch, auf der Seite ohne Wildschwein; das Loch selbst nimmt den Klick mit an
     return '<button type="button" class="gspin fix' + (k.d < 0 || z === 'd' ? ' lf' : '') + (ui.bin && ui.bin.z.includes(z) ? ' in' : '') + pn[2] + '" data-act="gssel" data-it="hole-' + z + '" style="--x:' + pn[0] + ';--y:' + pn[1] + '" aria-label="Loch vom ' + dLabel(S.plot.ho[z]) + ' zuschütten, ' + FIXP + ' Taler"><i>' + SHOVEL + '</i><span aria-hidden="true">Loch zuschütten <b>' + COIN + FIXP + '</b></span></button>';
-  }).join('') + wuBtn() + boBtn() + hillPins(sel) + moleBtn() + gsVzBtn(vzShown()) + vpBtns() + '</div>';
+  }).join('') + wuBtn() + boBtn() + hillPins(sel) + moleBtn() + gsVzBtn(vzShown()) + vpBtns(q) + '</div>';
 }
 const SHOVEL = LI('<path d="M21.56 4.56a1.5 1.5 0 0 1 0 2.122l-.47.47a3 3 0 0 1-4.212-.03 3 3 0 0 1 0-4.243l.44-.44a1.5 1.5 0 0 1 2.121 0z"/><path d="M3 22a1 1 0 0 1-1-1v-3.586a1 1 0 0 1 .293-.707l3.355-3.355a1.205 1.205 0 0 1 1.704 0l3.296 3.296a1.205 1.205 0 0 1 0 1.704l-3.355 3.355a1 1 0 0 1-.707.293z"/><path d="m9 15 7.879-7.878"/>');
 // Das Wildschwein im Bild ist ein Knopf und führt zu dem Loch, an dem es steht
@@ -256,5 +256,5 @@ function gsStage() {
     (keepSky?'<i class="gs-keep" data-l="gs-hv"></i>':lay('gs-hv', () => gsHeaven(q))) + (q.o('aurora') && q.lit ? lay('gs-au', () => '<defs>' + GAUD + '</defs>' + gsAurora(q)) : '') + (q.o('rainbow') ? lay('gs-rb', () => gsAir(q, ['rainbow'])) : '') + '<div class="gs-cls" aria-hidden="true">' + cl + '</div>' + (q.o('balloon') || q.o('dragon') ? lay('gs-sy', () => gsAir(q, ['balloon', 'dragon'])) : '') +
     // Beim Feuerwerk liegen die Berge in einer eigenen Ebene, damit die Raketen dahinter und vor dem Himmel, aber hinter dem Haus aufsteigen
     (fw ? lay('gs-bk', () => gsDefs(q) + gsBack(q, stUm(q, stHofE()))) + (same ? '<i class="gs-keep" data-l="fwc"></i>' : fwCv('me')) : '') + lay('gs-ld', () => gsDefs(q) + (fw ? '' : gsBack(q, stUm(q, stHofE()))) + gsLand(q), 'role="img" aria-label="' + esc(gsLabel(q)) + '" font-family="Figtree,system-ui,sans-serif"') + mo[0] + klLay(q) + wuLay(q) + hu[0] + kaLay(q) + ((huTop(q) || kaTop(q)) && (q.o('lamp') || vpList(q).some(e => e.slot === 96 || e.slot === 97)) ? lay('gs-mi', () => gsMid(q)) : '') + lay('gs-an', () => gsLiv(q)) + (gsTop(q) ? lay('gs-fr', () => gsFront(q)) : '') + mo[1] + hu[1] +
-    (fw ? '<i class="fwg" aria-hidden="true"></i>' : '') + '<div class="gs-fx" aria-hidden="true">' + gsFx(q, t) + '</div>' + (ui.gnew && GPIN[ui.gnew] ? '<div class="gs-pf" aria-hidden="true" style="--x:' + GPIN[ui.gnew][0] + ';--y:' + GPIN[ui.gnew][1] + '">' + [...Array(10)].map((_, i) => '<i style="--a:' + i * 36 + 'deg;--r:' + (i % 2 ? 46 : 64) + '"></i>').join('') + '</div>' : '') + (ui.arr ? '<div class="vppad" data-act="vpat"></div><div class="gspins">' + stPin(q) + gsVzBtn(vzShown()) + vpBtns() + '</div>' : gsPins(sel)) + '</div>';
+    (fw ? '<i class="fwg" aria-hidden="true"></i>' : '') + '<div class="gs-fx" aria-hidden="true">' + gsFx(q, t) + '</div>' + (ui.gnew && GPIN[ui.gnew] ? '<div class="gs-pf" aria-hidden="true" style="--x:' + GPIN[ui.gnew][0] + ';--y:' + GPIN[ui.gnew][1] + '">' + [...Array(10)].map((_, i) => '<i style="--a:' + i * 36 + 'deg;--r:' + (i % 2 ? 46 : 64) + '"></i>').join('') + '</div>' : '') + (ui.arr ? '<div class="vppad" data-act="vpat"></div><div class="gspins">' + stPin(q) + gsVzBtn(vzShown()) + vpBtns(q) + '</div>' : gsPins(sel, q)) + '</div>';
 }

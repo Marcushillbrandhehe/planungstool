@@ -160,7 +160,7 @@ function vzTrack(k, nt) {
   const a = Math.max(1, k.n - 1);
   return '<ol class="vzt" aria-hidden="true">' + [0, 1, 2, 3, 4].map(i => { const n = a + i, nx = n === k.n + 1; return '<li class="' + (n <= k.n ? 'on' : nx ? 'nx' : '') + '">' + vzPic(vzRank(n, nt)) + '<span>' + (nx && !k.st ? (k.on ? 'morgen' : 'heute') : (nt ? '<i>Abend </i>' : 'Tag ') + n) + '</span></li>'; }).join('') + '</ol><span class="vh">' + (k.n ? 'Euer letztes Möbelstück: ' + vzName(vzRank(k.n, nt)) + '. ' : '') + (nt ? 'Am Abend ' : 'An Tag ') + (k.n + 1) + ' gibt es das nächste Stück.</span>';
 }
-// Sockel vor dem Zaun: Dort steht das beste oder das ausgewählte Stück, abends von unten angestrahlt
+// Sockel vor dem Zaun für ein ausdrücklich ausgewähltes Stück, abends von unten angestrahlt
 const GVZ = {x: 540, y: 431, s: 56};
 function gsVz(q) {
   const r = q.P.vz; if (!vzOk(r)) return '';
@@ -173,7 +173,7 @@ function gsVz(q) {
     '<g data-vp="s"' + (fl ? ' filter="url(#hg-vz)"' : '') + '>' + vzUse(r, 'x="' + gn(x - s / 2) + '" y="' + gn(y + 1 - s * 60 / 64) + '" width="' + s + '" height="' + s + '"') + '</g></g>';
 }
 // Knopf über dem Sockel im eigenen Bild
-const gsVzBtn = r => (r ? '<button type="button" class="gsvz' + (ui.arr && ui.vp === -2 ? ' sel' : '') + '" data-act="' + (ui.arr ? 'vpsel' : 'vzopen') + '"' + (ui.arr ? ' aria-pressed="' + (ui.vp === -2) + '"' : '') + ' data-r="' + r + '" style="--x:' + GVZ.x + ';--y:' + (GVZ.y - 10) + '" aria-label="' + (ui.arr ? vzName(r) + ', auf dem Sockel' : 'Möbelstück ' + vzName(r) + ' ansehen') + '"><span aria-hidden="true">' + vzName(r) + '</span></button>' : '');
+const gsVzBtn = r => (r ? '<button type="button" class="gsvz' + (ui.arr && ui.vp === -2 ? ' sel' : '') + '" data-i="-2" data-act="' + (ui.arr ? 'vpsel' : 'vzopen') + '"' + (ui.arr ? ' aria-pressed="' + (ui.vp === -2) + '"' : '') + ' data-r="' + r + '" style="--x:' + GVZ.x + ';--y:' + (GVZ.y - 10) + '" aria-label="' + (ui.arr ? vzName(r) + ', auf dem Sockel' : 'Möbelstück ' + vzName(r) + ' ansehen') + '"><span aria-hidden="true">' + vzName(r) + '</span></button>' : '');
 // Möbel als Miniaturen beim Haus zeigen (v28, 2026-12-22): S.vz.p sind die aufgestellten Stücke als [Stück, x, y], y ist die Standfläche im Bild.
 // Ein Stück steht auf dem Boden oder auf einer Fläche aus VPF, in der Luft bleibt nichts hängen. Jedes gefundene Stück gibt es einmal, doppelte so
 // oft wie gefunden: Es liegt in der Vitrine, steht auf dem Sockel oder beim Haus.

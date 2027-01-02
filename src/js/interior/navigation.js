@@ -26,9 +26,11 @@ function inTop() {
 }
 // --- Aufstellen, kaufen, wegräumen
 const inVoll = it => (it.t === 'g' ? 'Alle Fenster in diesem Zimmer haben schon Vorhänge.' : 'Für ' + (it.a || it.n) + ' ist hier gerade kein Platz. Verschieb oder räum erst etwas weg.');
-function inAdd(id, at) { // at eine feste Stelle, sonst eine freie
+function inAdd(id, at, outside) { // at eine feste Stelle, sonst eine freie
   const l = inPl(ui.in), it = inIt(id); if (l.length >= INMAX) { toast('Mehr als ' + INMAX + ' Stücke passen nicht in ein Zimmer. Räum erst etwas weg.'); return -1; }
   const p = at || inSpot(it); if (!p) { toast(inVoll(it)); return -1; }
+  // Erst nach der Platzprüfung vom Grundstück nehmen. Bei Platzmangel bleibt alles stehen.
+  if (outside != null && !inReleaseGift(it.v, outside)) return -1;
   const look = it.v && S.hm.kept?.[id]?.pop();
   l.push(inEin(INR[ui.in], [id, p.x, p.y, look?.[0] || 0, p.r || 0, look?.[1] || 0, p.z || 0, look?.[2], look?.[3]]));
   if (it.v && S.vz.s === it.v && vpFree(it.v) <= 0) S.vz.s = -1;
@@ -118,18 +120,18 @@ function inMove(i, to) {
 // Sammelstück aus dem Haus holen, etwa für den Sockel oder den Garten
 function inTakeV(v) { const r = inWhere('v' + v)[0]; if (r) inCut(r, inLast(r.id, 'v' + v)); }
 // Vom großen Bild eines Sammelstücks aus: ins Haus stellen oder dort zeigen
-function inVz(v) {
+function inVz(v, outside) {
   const id = 'v' + v, w = inWhere(id)[0], free = vpFree(v) > 0;
-  const outside = S.vz.p.findIndex(e => e[0] === v);
   ui.vzBack = 0; closeDlg();
-  if (!inOk() || !S.vz.g[v] || (!free && !w && outside < 0)) return;
-  if (free || !w) {
+  if (!inOk() || !S.vz.g[v]) return;
+  if (outside == null && !free && !w) {
+    outside = S.vz.p.findIndex(e => e[0] === v);
+    if (outside < 0) return;
+  }
+  if (outside != null || free) {
     if (!inNow()) inGo();
     ui.it = 'vz';
-    if (inAdd(id) >= 0) {
-      if (!free) { S.vz.p.splice(outside, 1); ui.vp = -1; }
-      save();
-    }
+    if (inAdd(id, null, outside) >= 0) save();
   }
   else { if (!inNow() || ui.in !== w.id) inGo(w.id); inClear(); ui.ip = inLast(w.id, id); }
   render(); inFoc('.inp.sel');

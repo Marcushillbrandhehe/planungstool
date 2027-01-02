@@ -18,7 +18,24 @@ function homeProgress() {
   g$('home-parts').textContent = n + ' / ' + total;
   homeBadges();
 }
-function homePlot(act, button) {
+// Im Heute-Bild liegen die Stücke direkt im SVG. Die gezeichneten Flächen
+// berücksichtigen auch den Bildausschnitt am Handy und eigene Grundrisse.
+function homeGiftAt(button, event) {
+  if (!event?.detail || button.id !== 'hero') return false;
+  const pieces = button.querySelectorAll('.vpg[data-vp], .gsvzg');
+  for (let i = pieces.length - 1; i >= 0; i--) {
+    const piece = pieces[i], box = piece.getBoundingClientRect();
+    const pad = Math.max(0, (30 - Math.min(box.width, box.height)) / 2);
+    if (!box.width || event.clientX < box.left - pad || event.clientX > box.right + pad ||
+        event.clientY < box.top - pad || event.clientY > box.bottom + pad) continue;
+    const at = piece.classList.contains('gsvzg') ? -2 : +piece.dataset.vp;
+    const r = at === -2 ? vzShown() : S.vz.p[at]?.[0];
+    if (r) { vzOpen(r, false, at); return true; }
+  }
+  return false;
+}
+function homePlot(act, button, event) {
+  if (act === 'hgo' && homeGiftAt(button, event)) return;
   HO.origin = view === 'heute' ? {button,y:window.scrollY} : null;
   ui.gs = ui.in = ''; ui.arr = ui.vo = false;
   if (act === 'hgo' || act === 'hbuild') {

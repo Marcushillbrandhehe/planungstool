@@ -136,19 +136,20 @@ function vpPut(r) { // Tipp auf ein Stück im Regal
   if (S.vz.p.length >= VPMAX) { toast('Mehr als ' + VPMAX + ' Stücke passen nicht aufs Grundstück. Leg erst eins zurück.'); return; }
   const p = vpSpot(r); vpSet(-1, r, p.x, p.y, [p.x, p.y - 70]);
 }
-function vpTake(i) { // zurück in die Vitrine
+function vpTake(i) { // zurück ins Inventar
   const e = S.vz.p[i]; if (!e) return;
   S.vz.p.splice(i, 1); ui.vp = -1; save(); render();
   const b = document.querySelector('.vptray [data-r="' + e[0] + '"]'); if (b) b.focus({preventScroll: true});
-  toast(vzName(e[0]) + ' liegt wieder im Inventar.', 'Rückgängig', () => { if (S.vz.p.length < VPMAX && vpFree(e[0]) > 0) { S.vz.p.splice(Math.min(i, S.vz.p.length), 0, e); ui.vp = ui.arr ? Math.min(i, S.vz.p.length - 1) : -1; save(); render(); } });
+  toast(vzName(e[0]) + ' liegt wieder im Inventar.', 'Rückgängig', () => { if (S.vz.p.length < VPMAX && inStoredGift(e[0]) > 0) { S.vz.p.splice(Math.min(i, S.vz.p.length), 0, e); ui.vp = ui.arr ? Math.min(i, S.vz.p.length - 1) : -1; save(); render(); } });
 }
 function vpClear() {
   const old = S.vz.p; if (!old.length) return; S.vz.p = []; ui.vp = -1; save(); render();
-  toast('Alle Stücke liegen wieder in der Vitrine.', 'Rückgängig', () => { S.vz.p = old.concat(S.vz.p).slice(0, VPMAX); normVz(S); normHm(S); save(); render(); });
+  toast('Alle Stücke liegen wieder im Inventar.', 'Rückgängig', () => { S.vz.p = old.concat(S.vz.p).slice(0, VPMAX); normVz(S); normHm(S); save(); render(); });
 }
 // Aufstellen beginnen: r ein Stück aus der Vitrine, i ein Stück, das schon steht
 function vpStart(r, i) {
   ui.vzBack = 0; closeDlg(); view = 'haus'; ui.hv = 'mine'; ui.gs = ''; ui.in = ''; ui.arr = true; ui.vp = i == null ? -1 : i; S.tab = view; save();
+  if (i != null && S.vz.p[i]?.[0] === r) { render(); vpSee(); vpFoc(i); return; }
   if (r && vpFree(r) > 0) { render(); vpSee(); vpPut(r); return; }
   if (r) ui.vp = S.vz.p.map(e => e[0]).lastIndexOf(r);
   if (r && ui.vp < 0 && inCnt('v' + r)) { render(); vpSee(); vpPut(r); return; }
@@ -161,13 +162,14 @@ function vpSee() {
   const mi = document.getElementById('mini'), nb = navTop() + (mi && mi.offsetHeight || 52), y = window.scrollY + st.getBoundingClientRect().top - nb - 8;
   window.scrollTo(0, Math.max(0, y));
 }
-function vpBtns() { // Knöpfe über den Stücken, im Bild ansehen oder beim Aufstellen verschieben
-  return vpList(gsCtx(Object.assign({}, S.plot, {vz: vzShown(), vp: S.vz.p}), 'day', 'summer', {})).map(e => '<button type="button" class="gsvp' + (ui.arr && ui.vp === e.i ? ' sel' : '') + (e.x < 64 ? ' l' : e.x > 736 ? ' r' : '') + (e.y < 80 ? ' b' : '') + '" data-act="' + (ui.arr ? 'vpsel' : 'vzopen') + '" data-i="' + e.i + '" data-r="' + e.r + '"' + (ui.arr ? ' aria-pressed="' + (ui.vp === e.i) + '"' : ' tabindex="-1"') + ' style="--x:' + gn(e.x) + ';--y:' + gn(e.y) + ';--s:' + gn(e.s) + '" aria-label="' + vzName(e.r) + ', ' + e.w + (ui.arr ? '. Pfeiltasten verschieben, Entfernen legt das Stück zurück.' : ', ansehen') + '"><span aria-hidden="true">' + vzName(e.r) + '</span></button>').join('');
+function vpBtns(q) { // Knöpfe über den Stücken, im Bild ansehen oder beim Aufstellen verschieben
+  return vpList(q).map(e => '<button type="button" class="gsvp' + (ui.arr && ui.vp === e.i ? ' sel' : '') + (e.x < 64 ? ' l' : e.x > 736 ? ' r' : '') + (e.y < 80 ? ' b' : '') + '" data-act="' + (ui.arr ? 'vpsel' : 'vzopen') + '" data-i="' + e.i + '" data-r="' + e.r + '"' + (ui.arr ? ' aria-pressed="' + (ui.vp === e.i) + '"' : '') + ' style="--x:' + gn(e.x) + ';--y:' + gn(e.y) + ';--s:' + gn(e.s) + '" aria-label="' + vzName(e.r) + ', ' + e.w + (ui.arr ? '. Pfeiltasten verschieben, Entfernen legt das Stück zurück.' : ', ansehen') + '"><span aria-hidden="true">' + vzName(e.r) + '</span></button>').join('');
 }
 function vpBar() {
-  const q = vpNow(ui.vp), r = q ? S.vz.p[ui.vp][0] : 0, n = S.vz.p.length;
+  const q = ui.vp === -2 && vzShown() ? {w: 'auf dem Sockel'} : vpNow(ui.vp);
+  const r = ui.vp === -2 ? vzShown() : q ? S.vz.p[ui.vp][0] : 0, n = S.vz.p.length;
   return '<div class="vpbar" id="vpbar" role="group" aria-label="Möbelstücke aufstellen">' + (q ? '<div class="vpbt"><b>' + vzName(r) + '</b><p>Steht ' + q.w + '. Zieh es an eine andere Stelle oder tipp dorthin.</p></div>' : '<div class="vpbt"><b>' + (n ? (n === 1 ? 'Ein Stück steht' : n + ' Stücke stehen') + ' beim Haus' : 'Noch steht nichts beim Haus') + '</b><p>' + (n ? 'Tipp auf ein Stück im Bild oder im Regal.' : 'Such dir unten ein Stück aus der Vitrine aus.') + '</p></div>') +
-    '<div class="vpbb">' + (q ? '<button type="button" class="btn vptk" data-act="vptake" aria-label="' + vzName(r) + ' zurück in die Vitrine legen">' + BACKI + '<span>Zurück<i> in die Vitrine</i></span></button>' : '') + '<button type="button" class="btn pri" data-act="vpdone">Fertig</button></div></div>';
+    '<div class="vpbb">' + (q ? '<button type="button" class="btn vptk" data-act="vptake" aria-label="' + vzName(r) + ' ins Inventar legen">' + BACKI + '<span>Ins Inventar</span></button>' : '') + '<button type="button" class="btn pri" data-act="vpdone">Fertig</button></div></div>';
 }
 function vpTray() {
   const own = vzOwn().reverse(), sh = vzShown();
@@ -249,14 +251,16 @@ function vpKey(e) {
 function vzOpen(r, neu, at) { // at: Platz in S.vz.p, wenn das Stück im Bild angeklickt wurde
   const e = S.vz.g[r]; if (!e) return;
   const own = vzOwn(), i = own.indexOf(r), t = vzTier(r), m = vzM(r), sh = vzShown() === r, fr = vpFree(r) > 0, hw = inWhere('v' + r), mit = e[2] ? ' mit ' + e[2] : '', am = e[1] ? ' am ' + dLabel(e[1]) : '';
+  if (at == null && !fr && vpCnt(r)) at = S.vz.p.findIndex(p => p[0] === r);
+  const source = at == null ? '' : ' data-i="' + at + '"', yard = at != null && at >= 0;
   if (S.vz.u.includes(r)) { S.vz.u = S.vz.u.filter(k => k !== r); save(); vzTab(); }
   const ar = (k, l, c, d) => '<button type="button" class="vzar ' + c + '" data-act="vzopen" data-r="' + (k || '') + '" aria-label="' + l + '"' + (k ? '' : ' disabled') + '>' + LI('<path d="' + d + '"/>') + '</button>';
   const sp = [...Array(6 + t * 2)].map((_, k, a) => '<i style="--a:' + Math.round(k * 360 / a.length + (k % 2 ? 9 : -9)) + 'deg;--d:' + [104, 84, 122][k % 3] + 'px;--t:' + (k % 4) * 60 + 'ms"></i>').join('');
   const nt = vzNt(r); dlg('<p class="kick vzk" style="--tc:' + VZT[t][1] + '">' + (neu ? (nt ? 'Neues Nachtmöbel' : 'Neues Möbelstück') : VZT[t][0] + (m ? ' ' + VZM[m][0] : '')) + '</p><div class="vzbig' + (nt && !m ? ' nz' : '') + ' t' + t + (m ? ' m' + m : '') + (neu ? ' neu' : '') + '" style="--tc:' + VZT[t][1] + '">' + (own.length > 1 ? ar(own[i - 1], 'Voriges Stück', 'l', 'm15 18-6-6 6-6') + ar(own[i + 1], 'Nächstes Stück', 'r', 'm9 18 6-6-6-6') : '') + '<span class="vzst" aria-hidden="true"><b class="vzray"></b><b class="vzgl"></b>' + sp + vzPic(r) + '</span></div>' +
     '<h2 id="dlg-h">' + vzName(r) + '</h2><p>' + esc(vzDef(r).d) + '</p><p class="mute small">' + (neu ? VZT[t][0] + (m ? ' ' + VZM[m][0] : '') + '. ' : '') + (nt ? 'Gibt es am Abend ' + vzTag(r) + ' einer gemeinsamen Nachtserie. ' : 'Gibt es an Tag ' + r + ' einer gemeinsamen Serie. ') + (e[0] > 1 ? e[0] + '-mal gefunden, zuletzt' + am + esc(mit) + '.' : 'Gefunden' + am + esc(mit) + '.') + '</p>' +
-    '<div class="dacts">' + (fr ? '<button type="button" class="btn pri" data-act="vzkeep" data-r="' + r + '">' + (sh && vpFree(r) === 1 ? 'Vom Sockel ins Inventar' : 'Ins Inventar') + '</button>' : '') +
-    (inOk() && (fr || hw.length || vpCnt(r)) && !(inNow() && !fr && hw.some(k => k.id === ui.in)) ? '<button type="button" class="btn" data-act="invz" data-r="' + r + '">' + (fr ? 'Im Haus aufstellen' : hw.length ? 'Im Haus zeigen' : 'Von draußen ins Haus holen') + '</button>' : '') +
-    (fr || at != null || vpCnt(r) ? '<button type="button" class="btn" data-act="vpgo" data-r="' + r + '"' + (at != null ? ' data-i="' + at + '"' : '') + '>' + (at != null || !fr ? 'Im Bild verschieben' : 'Draußen als Miniatur zeigen') + '</button>' : '') +
+    '<div class="dacts">' + (fr || yard ? '<button type="button" class="btn pri" data-act="vzkeep" data-r="' + r + '"' + source + '>' + (!yard && sh && (at === -2 || vpFree(r) === 1) ? 'Vom Sockel ins Inventar' : 'Ins Inventar') + '</button>' : '') +
+    (inOk() && (fr || yard || hw.length) && !(inNow() && !fr && !yard && hw.some(k => k.id === ui.in)) ? '<button type="button" class="btn" data-act="invz" data-r="' + r + '"' + source + '>' + (fr || yard ? 'Im Haus aufstellen' : 'Im Haus zeigen') + '</button>' : '') +
+    (fr || yard ? '<button type="button" class="btn" data-act="vpgo" data-r="' + r + '"' + (yard ? source : '') + '>' + (yard ? 'Im Bild verschieben' : 'Draußen als Miniatur zeigen') + '</button>' : '') +
     '<button type="button" class="btn" data-act="close">' + (neu ? 'Weiter' : 'Schließen') + '</button>' + '<button type="button" class="btn" data-act="vzshow" data-r="' + (sh ? '' : r) + '">' + (sh ? 'Vom Sockel nehmen' : 'Auf den Sockel stellen') + '</button>' + (view === 'haus' && ui.hv === 'vz' ? '' : '<button type="button" class="link" data-act="vzgo" data-nt="' + (nt ? 1 : 0) + '">Zur Vitrine</button>') + '</div>');
   document.getElementById('dlg').classList.add('vzdlg'); ui.vzBack = r;
   const f = document.querySelector('#dlg [data-act=close]'); if (f) f.focus({preventScroll: true});

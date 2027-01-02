@@ -77,7 +77,7 @@ function bind() {
         startPlannedUnit(x,barStatus(x,dayPlan(today())).next);
       }else startUnit(id);
     }
-    else if (['hgo','hbuild','hdetails','hbalance','hcity','hcollection','hfriends'].includes(act)) homePlot(act,b);
+    else if (['hgo','hbuild','hdetails','hbalance','hcity','hcollection','hfriends'].includes(act)) homePlot(act,b,e);
     else if (act === 'htoday') backToToday();
     else if (act === 'tagauf') tagAuf();
     else if (act === 'mehr') { const o = document.querySelector('nav.tabs').classList.toggle('more'); b.setAttribute('aria-expanded', o); if (o) { const f = document.querySelector('.msub button'); if (e.detail === 0) f.focus(); } }
@@ -234,7 +234,7 @@ function bind() {
     else if (act === 'kgaus') kgAusM();
     else if (act === 'vpdone') vpDone();
     else if (act === 'vpput') vpPut(+b.dataset.r);
-    else if (act === 'vptake') vpTake(ui.vp);
+    else if (act === 'vptake') { if (ui.vp === -2) inKeepGift(vzShown(), -2); else vpTake(ui.vp); }
     else if (act === 'vpclear') vpClear();
     else if (act === 'vpsel') { const i = b.dataset.i == null ? -2 : +b.dataset.i; ui.vp = ui.vp === i ? -1 : i; render(); const vb = document.querySelector(i < 0 ? '.arr .gsvz' : '.arr .gsvp[data-i="' + i + '"]'); if (vb) vb.focus({preventScroll: true}); }
     else if (act === 'vpat') { const G = vpU(), o = vpNow(ui.vp), so = ui.vp === -2 && vzShown(); if (G && o) vpSet(ui.vp, S.vz.p[ui.vp][0], G.x(e.clientX), G.y(e.clientY), [o.x, o.y]); else if (G && so) vpSet(-1, so, G.x(e.clientX), G.y(e.clientY), [GVZ.x, GVZ.y]); }
@@ -277,10 +277,10 @@ function bind() {
     else if (act === 'inlook') { const q = inPl(ui.in)[ui.ip]; if (q) vzOpen(+q[0].slice(1)); }
     else if (act === 'inaway') inAway(ui.ip);
     else if (act === 'inbulb') { if (S.hm.u[ui.in]) delete S.hm.u[ui.in]; else S.hm.u[ui.in] = 1; save(); render(); inFoc('.inbu'); }
-    else if (act === 'vzkeep') inKeepGift(+b.dataset.r);
+    else if (act === 'vzkeep') inKeepGift(+b.dataset.r, b.dataset.i == null ? null : +b.dataset.i);
     else if (act === 'vzbag') inShowGifts();
     else if (act === 'vzroom' && inOk()) { closeDlg(); ui.it = 'vz'; inGo(); }
-    else if (act === 'invz') inVz(+b.dataset.r);
+    else if (act === 'invz') inVz(+b.dataset.r, b.dataset.i == null ? null : +b.dataset.i);
     else if (act === 'hspart') hsGeh(b.dataset.p);
     else if (act === 'gstab') { ui.gs = ''; gsSetTab(b.dataset.t); render(); const tb = document.querySelector('.gstabs [data-t="' + ui.gt + '"]'); if (tb) tb.focus({preventScroll: true}); }
     else if (act === 'gssea') { ui.sea = b.dataset.s === seasonOf(today()) ? '' : b.dataset.s; render(); const sb = document.querySelector('.gssea [data-s="' + b.dataset.s + '"]'); if (sb) sb.focus({preventScroll: true}); }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
-const parts = ['interior/model', 'interior/rooms', 'interior/styles', 'interior/forms', 'interior/decor', 'interior/inventory', 'collection/items', 'collection/rewards'];
+const parts = ['interior/model', 'interior/rooms', 'interior/styles', 'interior/forms', 'interior/decor', 'interior/navigation', 'interior/inventory', 'collection/items', 'collection/rewards'];
 const code = parts.map(p => readFileSync(new URL('../src/js/' + p + '.js', import.meta.url), 'utf8')).join('\n');
 const {inIt, inEin, normHm, normVz, INR, vzRank, IN_STYLES, INI, inStyleOwned, inFormNames} = runInNewContext(
   code + '\n({inIt, inEin, normHm, normVz, INR, vzRank, IN_STYLES, INI, inStyleOwned, inFormNames})',
@@ -166,4 +166,31 @@ test('Inventar zählt doppelte Geschenke und zieht ein ausgestelltes Exemplar ge
   assert.equal(inStoredGift(1), 0);
   S.vz.s = -1;
   assert.equal(inStoredGift(1), 1);
+});
+
+test('Ins Haus kommt genau die gewählte Lesebank, auch bei einer weiteren im Inventar', () => {
+  const other = [1, 142, 390], selected = [1, 535, 401];
+  const S = {vz: {g: {1: [3]}, s: 0, p: [other, selected]}, hm: {p: {wohn: []}}};
+  const {inAdd, inStoredGift, inReleaseGift} = runInNewContext(
+    code + '\n({inAdd, inStoredGift, inReleaseGift})', {
+      S, ui: {in: 'wohn'}, owns: () => false, tuPl: () => [], inClear() {},
+      iBx: (rotation, box) => { assert.equal(rotation, 0); return box; },
+      vpFree: () => 3 - S.vz.p.length - S.hm.p.wohn.length
+    });
+  assert.equal(inAdd('v1', {x: 240, y: 210}, 1), 0);
+  assert.deepEqual(S.vz.p, [other]);
+  assert.equal(S.hm.p.wohn[0][0], 'v1');
+  assert.equal(inStoredGift(1), 1);
+  assert.equal(inReleaseGift(1, 1), false);
+  assert.equal(inReleaseGift(1, 0), true);
+  assert.equal(inStoredGift(1), 2);
+  assert.equal(S.vz.p.length, 0);
+});
+
+test('Bei vollem Zimmer bleibt die Lesebank auf dem Grundstück', () => {
+  const bench = [1, 412, 387];
+  const S = {vz: {p: [bench]}, hm: {p: {wohn: Array(40).fill(['bett'])}}};
+  const {inAdd} = runInNewContext(code + '\n({inAdd})', {S, ui: {in: 'wohn'}, toast() {}});
+  assert.equal(inAdd('v1', null, 0), -1);
+  assert.deepEqual(S.vz.p, [bench]);
 });
