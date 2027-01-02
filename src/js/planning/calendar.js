@@ -115,5 +115,5 @@ function calDayNote(k, lbl) {
 }
 function calTimerMsg() {
   const b = calNowB(); if (b) return b[2].s ? 'Dein Termin ' + calQ(b[2]) + ' hat begonnen. Beende die Einheit.' : '';
-  const nx = calNext(30); return nx ? 'Um ' + nx.e.s + ' beginnt ' + calQ(nx.e) + '. Beende die Einheit rechtzeitig.' : '';
+  const nx = calNext(30); return nx ? 'Um ' + nx.e.s + ' beginnt ' + calQ(nx.e) + '. Beende die Einheit rechtzeitig.' : pauseTimerMsg();
 }

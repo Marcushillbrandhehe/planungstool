@@ -4,6 +4,6 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/build.mjs --check && node tests/google-sign-in.test.mjs && node tests/study-plan.test.mjs"
+    "test": "node scripts/build.mjs --check && node tests/google-sign-in.test.mjs && node tests/study-plan.test.mjs && node tests/day-pauses.test.mjs"
   }
 }

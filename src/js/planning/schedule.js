@@ -52,7 +52,10 @@ function dayPlan(k, skipId, o) {
   }
   const ord = x => (x.done ? 0 : x.id === run ? 1 : 2);
   let bl = calBlk(k);
+  // Geplante Pausen halten Zeit frei wie Termine, ziehen aber keine Wegzeit nach sich.
+  const rests = pauseBlk(k);
   if (o && o.pv) bl = bl.filter(v => v[2].id !== o.ed).concat([[o.pv[0], o.pv[1], null]]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  const cal = bl; bl = [...cal, ...rests].sort(gridSort);
   const plan = (o && o.wv ? winPv(k, o.wv) : wins(k)).map(w => {
     const a = rel(tMin(w.s)), z = Math.max(a, winEnd(w));
     const its = xs.filter(x => x.win === w.i && !booked.has(x)).sort((p, q) => ord(p) - ord(q) || (ord(p) ? rank(p) - rank(q) || q.bor - p.bor : (+p.doneTs || 0) - (+q.doneTs || 0)));
@@ -64,7 +67,7 @@ function dayPlan(k, skipId, o) {
     let fp = fr.map(p => [p[0], p[1]]), ov = z, used = 0; const fix = [], items = [], at = new Map(its.map(x => [x, atRel(x, w)]));
     // Fest bestätigte Teilzeiten vor der automatischen Verteilung reservieren.
     for (const [x,b] of booked) {
-      for (const slot of barReserve(b,w,fp,bl)) {
+      for (const slot of barReserve(b,w,fp,cal)) {
         const {a:start,z:end,index,before,clash} = slot;
         const parts = clash ? [] : [[start,end]], d = end-start;
         fix.push(...parts);
@@ -87,7 +90,7 @@ function dayPlan(k, skipId, o) {
     items.sort((p, q) => p.a - q.a);
     return {w, a, z, items, used, cap, blk, left: fp};
   });
-  return addFlexTasks(plan,xs,booked,bl,mins);
+  return addFlexTasks(plan,xs,booked,cal,mins,rests);
 }
 const PLUS = '<svg class="pl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>';
 // Tag im Tageskalender: heute oder mit den Pfeilen ein anderer Tag, höchstens zwei Wochen voraus und zurück bis zum ersten Eintrag

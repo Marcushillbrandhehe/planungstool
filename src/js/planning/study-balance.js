@@ -299,8 +299,8 @@ function lpSignature(t) {
   return JSON.stringify([t,calV,s.unit,s.unplanned,s.flexible,s.wins,s.wake,s.offAt,s.bed,s.demo,
     S.wm,S.winSkip,S.studyBudget,lpPlans().filter(p=>p.exam>t),
     S.tasks.filter(x=>!x.done||x.doneAt===t).map(x=>[x.id,x.title,x.plan,x.dl,x.at,x.win,x.dur,x.done,x.bor,x.portions,x.study]),
-    Object.entries(S.days).filter(([k,d])=>k>=t&&(d.prod||d.bookings||d.units?.length))
-      .map(([k,d])=>[k,d.prod,d.bookings,d.units?.map(u=>[u.id,u.min])])]);
+    Object.entries(S.days).filter(([k,d])=>k>=t&&(d.prod||d.bookings||d.pauses||d.units?.length))
+      .map(([k,d])=>[k,d.prod,d.bookings,d.pauses?.map(p=>[p.at,p.m]),d.units?.map(u=>[u.id,u.min])])]);
 }
 function lpRefreshBalance() {
   const t=today();
