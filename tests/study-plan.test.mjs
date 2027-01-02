@@ -1022,3 +1022,36 @@ test('Jedes „Warum?“ im Lernplan hat eine Karte, und jede Karte ihre Literat
     assert.ok(new RegExp(`<p>${name}, [^(]*\\(${year}\\)`).test(refs),id+' '+part);
   }
 });
+
+test('Gewählte Tage für Probeklausuren bleiben fest, die übrigen schlägt PlayDo vor',()=>{
+  const api=runInNewContext(source+';({lpBuild,lpRevise,lpReplan,lpMockPicks,lpMocks,lpFinishMock,normStudy})',{...ctx});
+  const build=(n,mockDays,len=28)=>api.lpBuild('X',day(len+1),4,2,days(len),false,{},{mocks:n,mockDays});
+  const mock=p=>p.units.find(u=>u.code==='P1'), plain=x=>JSON.parse(JSON.stringify(x));
+  assert.equal(mock(build(0,[])),undefined);
+  const p=build(3,['',day(12),'']), auto=dates(mock(build(3)));
+  assert.equal(new Set(dates(mock(p))).size,3);
+  assert.ok(dates(mock(p)).includes(day(12)) && dates(mock(p)).every((k,i,a)=>!i||a[i-1]<k));
+  assert.deepEqual(plain(api.lpMockPicks(p)).filter(Boolean),[day(12)]);
+  // Die Reihenfolge der Eingabe spielt keine Rolle, doppelte und unmögliche Tage gelten als offen.
+  assert.deepEqual(plain(dates(mock(build(2,[day(20),day(8)])))),[day(8),day(20)]);
+  const odd=mock(build(3,[day(20),day(20),day(40)]));
+  assert.equal(odd.items.filter(a=>a.pinned).length,1);
+  assert.equal(new Set(dates(odd)).size,3);
+  // Neu verteilen, umbenennen und Speichern lassen die Wahl stehen.
+  for (const q of [api.lpReplan(p,days(28)),api.lpRevise(p,'Neu',p.exam,4,2,days(28),false),api.lpRevise(p,'Neu',p.exam,6,3,days(28),false)])
+    assert.equal(mock(q).items.find(a=>a.pinned).day,day(12));
+  const saved=plain({studyPlans:[p]}); api.normStudy(saved);
+  assert.deepEqual(plain(api.lpMockPicks(saved.studyPlans[0])),plain(api.lpMockPicks(p)));
+  // Nur die Tage ändern: Lerntage bleiben, ein geleertes Feld kehrt zum Vorschlag zurück.
+  const back=api.lpRevise(p,p.title,p.exam,4,2,days(28),false,p.times,{mockDays:['','','']});
+  assert.deepEqual(plain(dates(mock(back))),plain(auto));
+  assert.deepEqual(plain(back.units.slice(0,-1)),plain(p.units.slice(0,-1)));
+  // Eine frühere Klausur hebt einen zu späten Tag auf, Geschriebenes bleibt.
+  const late=build(2,[day(5),day(27)]);
+  assert.ok(api.lpFinishMock(late,mock(late),mock(late).items[0],day(5)));
+  const early=api.lpRevise(late,late.title,day(20),4,2,days(19),false);
+  assert.equal(mock(early).items[0].done,day(5));
+  assert.ok(mock(early).items[1].day>day(5) && mock(early).items[1].day<day(20) && !mock(early).items[1].pinned);
+  // Mehr Probeklausuren als Tage: der Rest bleibt sichtbar ohne Termin.
+  assert.equal(mock(build(5,[],3)).items.filter(a=>!a.day).length,2);
+});

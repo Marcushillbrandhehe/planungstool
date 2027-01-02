@@ -136,7 +136,8 @@ function lpWork(frames,tasks,mins,unit,b,plans=[]) {
     const ref=lpTaskRef(x,plans);
     if (!ref || x.portions) continue;
     const {p,u,a}=ref;
-    const k=a.done || (x.plan<t?t:x.plan);
+    // In der Vorschau kann für die Probeklausur schon ein anderer Tag gewählt sein.
+    const k=a.done || (a.kind==='mock' && a.pinned && a.day>=t ? a.day : x.plan<t?t:x.plan);
     if (!lpValidDay(k) || k<t || k>=p.exam || k>end || reserved.has(a)) continue;
     linked.set(x,{p,u,a,k});
     reserved.set(a,k);

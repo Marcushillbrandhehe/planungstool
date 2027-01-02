@@ -235,7 +235,7 @@ function lpMockDays(n,days) {
   return Array.from({length:n},(_,m)=>m>=count?'':
     days[Math.min(days.length-count+m,Math.max(m,days.length-3-4*(count-1-m)))]);
 }
-function lpBuild(title,exam,v,t,free,buffer,times,{terms,mocks=0,profile,tests=2}={}) {
+function lpBuild(title,exam,v,t,free,buffer,times,{terms,mocks=0,mockDays,profile,tests=2}={}) {
   const {days,reserve}=lpSplit(free,buffer && t>0);
   if (!days.length || !Number.isInteger(v) || !Number.isInteger(t) || v<0 || t<0 || v+t<1 || v+t>200) return null;
   let vi=0,ti=0,from='';
@@ -254,7 +254,7 @@ function lpBuild(title,exam,v,t,free,buffer,times,{terms,mocks=0,profile,tests=2
   units.forEach((u,i)=>{
     u.items=lpPlace(i,n,days,lpHeld(exam,u),tests).map((k,j)=>lpTask(j?'test':'learn',k));
   });
-  if (mocks>0) units.push({code:'P1',name:'',question:'',items:lpMockDays(mocks,days).map(k=>lpTask('mock',k))});
+  units=lpMockUnit(units,mocks,days,exam,mockDays);
   return lpSetFocus({id:uid(),title:lpText(title,70)||'Klausur',exam,units,reserve,spaced:true,...lpProfile(profile),
     buffer:!!(buffer&&t),times:lpUnitTimes(times),terms});
 }
@@ -269,24 +269,45 @@ function lpSameScope(p,exam,v,t,buffer,terms=p.terms) {
   const counts=lpCounts(p);
   return exam===p.exam && v===counts.v && t===counts.t && buffer===!!p.buffer && lpSameTerms(p,terms);
 }
+const lpMockOpen=p=>(p.units.find(lpMock)?.items||[]).filter(a=>!a.done);
+// Selbst gewählte Tage der offenen Probeklausuren. Leer heißt, PlayDo schlägt einen Tag vor.
+const lpMockPicks=p=>lpMockOpen(p).map(a=>a.pinned && a.day>=today() ? a.day : '');
 // Geschriebene Probeklausuren bleiben, nur offene kommen dazu oder fallen weg.
-function lpMockUnit(units,n,days) {
+// Gewählte Tage gelten fest, die übrigen Vorschläge weichen ihnen aus.
+function lpMockUnit(units,n,days,exam,picks) {
   const old=units.find(lpMock), done=old?old.items.filter(a=>a.done):[];
-  const free=days.filter(k=>k>(done.at(-1)?.done||'')), need=Math.max(0,n-done.length);
-  const open=old?old.items.filter(a=>!a.done).slice(0,need):[];
-  const extra=lpMockDays(need,free).slice(open.length).map(k=>lpTask('mock',k));
-  const items=[...done,...open,...extra];
+  const from=done.at(-1)?.done||'', need=Math.max(0,n-done.length), used=new Set();
+  const open=(old?old.items.filter(a=>!a.done):[]).slice(0,need).map(a=>({...a}));
+  while (open.length<need) open.push(lpTask('mock',''));
+  const fits=k=>lpValidDay(k) && k>=today() && k>from && k<exam && !used.has(k);
+  open.forEach((a,j)=>{
+    const own=a.pinned?a.day:'', k=picks?picks[j]||'':own;
+    if (k!==own || !fits(k)) { delete a.pinned; if (own) a.day=''; }
+    if (!fits(k)) return;
+    a.day=k; a.pinned=true; delete a.anchor; used.add(k);
+  });
+  for (const a of open) if (!a.pinned && a.day) { if (fits(a.day)) used.add(a.day); else a.day=''; }
+  // Jeder vergebene Tag ersetzt den Vorschlag, der ihm am nächsten liegt.
+  const free=days.filter(k=>k>from), ideal=lpMockDays(need,free).filter(Boolean);
+  for (const k of used) if (ideal.length) ideal.splice(ideal.reduce((m,x,i)=>Math.abs(lpSpan(x,k))<Math.abs(lpSpan(ideal[m],k))?i:m,0),1);
+  for (const a of open) if (!a.day) {
+    delete a.anchor;
+    a.day=ideal.shift()||free.findLast(k=>!used.has(k) && !ideal.includes(k))||'';
+    if (a.day) used.add(a.day);
+  }
+  open.sort((x,y)=>(x.day||'9999').localeCompare(y.day||'9999'));
+  const items=[...done,...open];
   return units.filter(u=>!lpMock(u)).concat(items.length?[{code:'P1',name:'',question:'',items}]:[]);
 }
-function lpRevise(p,title,exam,v,t,free,buffer,times=p.times,{terms=p.terms,mocks=lpMocks(p),profile=p,tests=2}={}) {
+function lpRevise(p,title,exam,v,t,free,buffer,times=p.times,{terms=p.terms,mocks=lpMocks(p),mockDays=lpMockPicks(p),profile=p,tests=2}={}) {
   title=lpText(title,70)||'Klausur';
   buffer=!!(buffer && t>0);
   if (lpSameScope(p,exam,v,t,buffer,terms)) {
-    const next=lpUnitTimes(times);
-    if (mocks===lpMocks(p) && lpSameProfile(p,profile) && lpTimeKeys.every(key=>next[key]===p.times?.[key])) return {...p,title};
+    const next=lpUnitTimes(times), same=mocks===lpMocks(p) && mockDays.join()===lpMockPicks(p).join();
+    if (same && lpSameProfile(p,profile) && lpTimeKeys.every(key=>next[key]===p.times?.[key])) return {...p,title};
     // Die Vorschau darf offene Aufgaben neu verteilen, aber keine manuellen Tage lösen.
     const units=structuredClone(p.units), {type,share,anki,...rest}=p;
-    return lpSetFocus({...rest,...lpProfile(profile),title,times:next,units:mocks===lpMocks(p)?units:lpMockUnit(units,mocks,lpHold(p,free).days)});
+    return lpSetFocus({...rest,...lpProfile(profile),title,times:next,units:same?units:lpMockUnit(units,mocks,lpHold(p,free).days,exam,mockDays)});
   }
   if (!lpValidDay(exam) || exam<=today() || exam>addD(today(),730)) return null;
   const base=lpBuild(title,exam,v,t,free,buffer,times,{terms,profile,tests});
@@ -305,7 +326,7 @@ function lpRevise(p,title,exam,v,t,free,buffer,times=p.times,{terms=p.terms,mock
     const count=old.items.filter(a=>!a.extra).length;
     return count<fresh.items.length ? {...old,items:old.items.concat(fresh.items.slice(count))} : old;
   });
-  return lpSetFocus(lpReplan({...base,id:p.id,units:lpMockUnit(units.concat(mock),mocks,lpHold(base,free).days),archived:[...previous.values()]},free));
+  return lpSetFocus(lpReplan({...base,id:p.id,units:lpMockUnit(units.concat(mock),mocks,lpHold(base,free).days,exam,mockDays),archived:[...previous.values()]},free));
 }
 function lpLoad(p) {
   const load=new Map();
@@ -323,11 +344,9 @@ function lpReplan(p,free) {
   const {days,reserve}=lpHold(p,free);
   copy.reserve=reserve;
   const active=lpTopics(copy).filter(u=>u.items.some(a=>!a.done));
-  for (const u of copy.units.filter(lpMock)) {
-    const open=u.items.filter(a=>!a.done), last=u.items.findLast(a=>a.done)?.done || '';
-    const slots=lpMockDays(open.length,days.filter(k=>k>last));
-    open.forEach((a,j)=>{ delete a.anchor; delete a.pinned; a.day=slots[j]; });
-  }
+  // Selbst gewählte Tage der Probeklausuren bleiben, nur die Vorschläge wandern mit.
+  for (const a of lpMockOpen(copy)) if (!a.pinned || a.day<today()) { delete a.pinned; a.day=''; }
+  copy.units=lpMockUnit(copy.units,lpMocks(copy),days,copy.exam);
   active.forEach((u,i)=>{
     const remaining=u.items.filter(a=>!a.done);
     let last=u.items.findLast(a=>a.done)?.done || '';
