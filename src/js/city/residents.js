@@ -7,6 +7,7 @@ const LBI = {
 const lbBild = (t, K) => (LBI[t] ? '<g transform="scale(' + (K.r ? -1 : 1) + ' 1)">' + gP('M-3-10.600H3a2 2 0 0 1 2 2v3.600a2 2 0 0 1-2 2H1.300L0-1L-1.300-3H-3a2 2 0 0 1-2-2v-3.600a2 2 0 0 1 2-2Z', '#ffffff', ' stroke="rgba(20,26,46,.24)" stroke-width=".5"') + '<g transform="translate(0 -6.800)">' + LBI[t] + '</g></g>' : '<g transform="scale(' + (K.r ? -0.46 : 0.46) + ' .46)">' + heBlase(t, '#22304a').replace(' class="hl-b"', '') + '</g>');
 // --- Treffpunkte, der Ablauf. Jede Person folgt ihrem eigenen Ablauf (G): eine Zahl heißt so viele Sekunden warten, eine Liste von Punkten dorthin gehen,
 // eine Funktion warten, bis sie wahr ist. In lbL liegen die Szenen, die sich gerade bewegen
+const lbArt = id => LB[id] || VF[id]; // VF: Szenen, die es nur in der Vorführung der Infokarte gibt
 let lbL = {}, lbGr = 1; const lbFC = new Map();
 const lbHaar = (c, k) => (Math.max(0, STCOL.indexOf(c)) * 5 + Math.round(k || 0)) % 6; // Haarfarbe der kleinen Leute, passend zur Jacke
 const lbZ = (o, a, b) => a + o.r() * (b - a), lbW = (o, l) => l[Math.floor(o.r() * l.length)];
@@ -29,15 +30,15 @@ function lbTu(n, dt) { // ein Schritt im Ablauf von n
   }
 }
 function lbSchritt(o, dt) {
-  o.u += dt; const B = LB[o.id]; if (B.takt) B.takt(o, dt); o.F.forEach(f => lbTu(f, dt)); o.F = o.F.filter(f => f.G || f.w > 0);
+  o.u += dt; const B = lbArt(o.id); if (B.takt) B.takt(o, dt); o.F.forEach(f => lbTu(f, dt)); o.F = o.F.filter(f => f.G || f.w > 0);
   [...o.A].forEach(n => { if (n.G || n.L) lbTu(n, dt); if (n.mensch) n.f = (n.f + dt * (LBTE[n.a] || 0) * (n.tp || 1)) % 1; if (n.an) { if (o.u > n.bis || n.an.weg) n.weg = true; n.x = n.an.x; n.y = n.an.y; n.z = n.an.z; } if (n.bl != null) { n.bl += dt * (n.bz == null ? 1 : n.bz) * 1.8; if (n.bl >= 1) n.bl = null; else if (n.bl <= 0) n.weg = true; } });
   if (o.A.some(n => n.weg)) o.A = o.A.filter(n => { if (n.weg && n.el) n.el.remove(); return !n.weg; });
 }
 function lbNeu(id, l, q, r, live, fa) { // eine Szene, die schon eine Weile läuft
   const it = stIt(id), o = {id, l, q, K: stKit(q, r), r: live ? Math.random : gRnd(97531 + l * 641 + id.length * 77), A: [], F: [], B: it.w * 100, H: it.h * 100, nacht: q.k === 'night', u: 0, live, fa}; o.U = stKitU(o.K);
-  LB[id].neu(o, l); for (let t = LB[id].vor || 14; t > 0; t -= 0.1) lbSchritt(o, 0.1); return o;
+  lbArt(id).neu(o, l); for (let t = lbArt(id).vor || 14; t > 0; t -= 0.1) lbSchritt(o, 0.1); return o;
 }
-const lbS = (o, n) => (n.s2 != null ? n.s2 : n.t != null && n.s != null ? n.s : n.x + n.y) + (LB[o.id].vorn && (n.s || 0) < 4e3 && LB[o.id].vorn(n.an || n) ? 6e3 : 0); // Tiefe, größer liegt weiter vorn
+const lbS = (o, n) => (n.s2 != null ? n.s2 : n.t != null && n.s != null ? n.s : n.x + n.y) + (lbArt(o.id).vorn && (n.s || 0) < 4e3 && lbArt(o.id).vorn(n.an || n) ? 6e3 : 0); // Tiefe, größer liegt weiter vorn
 const lbSt = n => { const z = lbGr < 0.6 ? 4 : lbGr < 1 ? 6 : 8; return LBTE[n.a] ? Math.floor(n.f * z) / z : 0; };
 function lbT(o, n) { // Schlüssel und Zeichnung
   if (n.t != null) return [n.k || n.t, () => (n.an || n.hell ? n.t : gsTint(n.t, o.q.k))]; const f = lbSt(n), k = [n.a, f, n.c, n.h, n.r, n.b ? 1 : 0, n.g < 1 ? 1 : 0, n.m || '', n.ho || '', n.w2 || 0, o.q.k, o.K.W ? 1 : 0].join('|');
@@ -69,7 +70,7 @@ function lbTore(o) {
   if (!o.e) return [{p: [o.B * 0.36, o.H - 1]}, {p: [o.B - 1, o.H * 0.86]}]; if (o.T) return o.T; const e = o.e, [w, h] = stWh(stIt(e[0]), e[3]), L = []; for (let i = 0; i < w; i++) L.push([e[1] + i, e[2] - 1], [e[1] + i, e[2] + h]); for (let i = 0; i < h; i++) L.push([e[1] - 1, e[2] + i], [e[1] + w, e[2] + i]);
   const G = L.filter(f => stRd(stAt(f[0], f[1])) === 'w').map(f => ({f, p: seeO(e, f[0] * 100 + 50, f[1] * 100 + 50)})).filter(g => g.p[0] > o.B || g.p[1] > o.H); return (o.T = G.length ? G : [{p: [o.B * 0.36, o.H - 1]}, {p: [o.B - 1, o.H * 0.86]}]);
 }
-const lbRein = (o, p) => [...(p[0] >= o.B - 1 ? [[o.B - 5, Math.min(p[1], o.H - 5)], [o.B - 6, o.H - 6]] : [[Math.max(5, Math.min(o.B - 6, p[0])), o.H - 5]]), ...(LB[o.id].um ? LB[o.id].um(o) : [])]; // vom Tor auf den Platz vorn
+const lbRein = (o, p) => [...(p[0] >= o.B - 1 ? [[o.B - 5, Math.min(p[1], o.H - 5)], [o.B - 6, o.H - 6]] : [[Math.max(5, Math.min(o.B - 6, p[0])), o.H - 5]]), ...(lbArt(o.id).um ? lbArt(o.id).um(o) : [])]; // vom Tor auf den Platz vorn
 function lbKommt(o, x) { // jemand kommt dazu, am liebsten ein Passant vom Fußweg
   const g = lbW(o, lbTore(o)), n = lbM(o, Object.assign({x: g.p[0], y: g.p[1], bl: 0, bz: 1}, x)); n.tor = g; if (STCOL.includes(n.c)) { n.h = STCOL.indexOf(n.c) % 2 ? '#eab98f' : '#7a4c30'; n.r = lbHaar(n.c); } if (!o.e || !g.f || (x && x.g)) return n;
   const v = stSim.find(v => v.a === 'w' && !(v.ru > 0) && v.x === g.f[0] && v.y === g.f[1]); if (v) { const a = stSpur('w', v.o); [n.x, n.y] = seeO(o.e, v.x * 100 + 50 + a[0], v.y * 100 + 50 + a[1]); n.c = v.c === '#eceae4' ? '#4f8f86' : v.c; n.h = STCOL.indexOf(v.c) % 2 ? '#eab98f' : '#7a4c30'; n.r = lbHaar(v.c); n.bl = null; if (v.el) v.el.remove(); stSim = stSim.filter(u => u !== v); } return n;

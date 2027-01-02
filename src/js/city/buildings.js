@@ -8,6 +8,7 @@ const STI = [
   {g: 'wohnen', id: 'reihe', n: 'Reihenhäuser', a: 'die Reihenhäuser', p: 80, pl: 1, w: 2, h: 1, z: 74, e: 12, tx: 'Drei bunte Giebel nebeneinander.'},
   {g: 'wohnen', id: 'alt', n: 'Altbau', a: 'den Altbau', p: 100, w: 1, h: 1, z: 128, e: 24, c: 'h', tx: 'Hohe Decken, Stuck und Balkone.'},
   {g: 'wohnen', id: 'wg', n: 'Studentenwohnheim', a: 'das Studentenwohnheim', p: 140, w: 2, h: 1, z: 112, e: 60, c: 'm', tx: 'Viele Zimmer, eine große Küche und Räder vor der Tür.'},
+  {g: 'wohnen', id: 'baumhaus', n: 'Baumhaussiedlung', a: 'die Baumhaussiedlung', p: 60, w: 1, h: 1, z: 120, e: 7, tx: 'Wohnen zwischen den Ästen, mit Leiter statt Treppenhaus.'},
   {g: 'wohnen', id: 'hoch', n: 'Hochhaus', a: 'das Hochhaus', p: 180, w: 1, h: 1, z: 205, e: 90, c: 'm', tx: 'Von oben sieht man die ganze Stadt.'},
   {g: 'gruen', id: 'park', n: 'Park', a: 'den Park', p: 15, w: 1, h: 1, z: 58, ro: 4, tx: 'Vier verschiedene Ecken. Mehrere Felder wachsen zu einem großen Park zusammen.'},
   {g: 'gruen', id: 'wald', n: 'Wäldchen', a: 'das Wäldchen', p: 10, w: 1, h: 1, z: 66, ro: 4, tx: 'Bäume für gute Luft.'},
@@ -19,6 +20,9 @@ const STI = [
   {g: 'gruen', id: 'sport', n: 'Sportplatz', a: 'den Sportplatz', p: 90, w: 2, h: 2, z: 44, tx: 'Rasen, Laufbahn und zwei Tore.'},
   {g: 'gruen', id: 'schach', n: 'Schachgarten', a: 'den Schachgarten', p: 45, w: 2, h: 1, z: 48, tx: 'Zwei spielen, die anderen schauen zu. Wer verliert, macht Platz.'},
   {g: 'gruen', id: 'eis', n: 'Eisbahn und Freibad', a: 'die Eisbahn mit Freibad', p: 150, w: 3, h: 2, z: 52, tx: 'Im Sommer wird gebadet, sonst laufen hier alle Schlittschuh.'},
+  {g: 'gruen', id: 'zoo', n: 'Streichelzoo', a: 'den Streichelzoo', p: 70, w: 2, h: 1, z: 66, tx: 'Schafe und Ziegen freuen sich über jede Hand voll Futter.'},
+  {g: 'gruen', id: 'skate', n: 'Skatepark', a: 'den Skatepark', p: 75, w: 2, h: 1, z: 69, tx: 'Zwei Rampen, eine Stange und viel Schwung.'},
+  {g: 'gruen', id: 'kletter', n: 'Kletterturm', a: 'den Kletterturm', p: 65, w: 1, h: 1, z: 132, tx: 'Bunte Griffe bis ganz nach oben, unten sichert jemand.'},
   {g: 'stadt', id: 'rat', n: 'Parlament', a: 'das Parlament', p: 0, w: 2, h: 2, z: 128, tx: 'Hier wird die Stadt geplant.'},
   {g: 'stadt', id: 'buch', n: 'Bücherschrank', a: 'den Bücherschrank', p: 12, w: 1, h: 1, z: 58, tx: 'Nimm ein Buch, stell eins hinein.'},
   {g: 'stadt', id: 'kiosk', n: 'Kiosk', a: 'den Kiosk', p: 15, w: 1, h: 1, z: 48, tx: 'Zeitung, Eis und ein Schwatz.'},
@@ -27,6 +31,8 @@ const STI = [
   {g: 'stadt', id: 'dorfs', n: 'Dorfschule', a: 'die Dorfschule', p: 40, w: 1, h: 1, z: 90, tx: 'Ein Klassenzimmer, eine Glocke und viel Platz zum Spielen.'},
   {g: 'stadt', id: 'baeck', n: 'Bäckerei', a: 'die Bäckerei', p: 45, w: 1, h: 1, z: 66, tx: 'Es riecht nach frischen Brötchen.'},
   {g: 'stadt', id: 'cafe', n: 'Café', a: 'das Café', p: 50, w: 1, h: 1, z: 62, c: 'm', tx: 'Pause unter dem Sonnenschirm.'},
+  {g: 'stadt', id: 'eisd', n: 'Eisdiele', a: 'die Eisdiele', p: 45, w: 1, h: 1, z: 116, tx: 'Die Riesenwaffel auf dem Dach weist den Weg.'},
+  {g: 'stadt', id: 'apo', n: 'Apotheke', a: 'die Apotheke', p: 50, w: 1, h: 1, z: 78, tx: 'Guter Rat, Tee und Pflaster gleich um die Ecke.'},
   {g: 'stadt', id: 'markt', n: 'Wochenmarkt', a: 'den Wochenmarkt', p: 55, w: 1, h: 1, z: 42, tx: 'Obst, Blumen und Käse unter bunten Planen.'},
   {g: 'stadt', id: 'halt', n: 'Bushaltestelle', a: 'die Bushaltestelle', p: 25, w: 1, h: 1, z: 48, tx: 'Der nächste Bus kommt bestimmt.'},
   {g: 'stadt', id: 'radst', n: 'Fahrradparkhaus', a: 'das Fahrradparkhaus', p: 60, w: 1, h: 1, z: 62, tx: 'Trockene Plätze für viele Räder.'},
@@ -34,6 +40,10 @@ const STI = [
   {g: 'stadt', id: 'schule', n: 'Schule', a: 'die Schule', p: 110, w: 2, h: 1, z: 96, tx: 'Mit Uhr und Pausenhof.'},
   {g: 'stadt', id: 'bib', n: 'Bibliothek', a: 'die Bibliothek', p: 120, w: 2, h: 1, z: 92, tx: 'Viel Glas, viele Bücher und ruhige Plätze.'},
   {g: 'stadt', id: 'feuer', n: 'Feuerwehr', a: 'die Feuerwehr', p: 100, w: 1, h: 1, z: 104, tx: 'Zwei Tore und ein Turm.'},
+  {g: 'stadt', id: 'polizei', n: 'Polizeiwache', a: 'die Polizeiwache', p: 95, w: 1, h: 1, z: 73, tx: 'Immer jemand wach, damit alle anderen ruhig schlafen.'},
+  {g: 'stadt', id: 'musik', n: 'Musikschule', a: 'die Musikschule', p: 90, w: 1, h: 1, z: 93, tx: 'Aus jedem Fenster klingt ein anderes Instrument.'},
+  {g: 'stadt', id: 'theater', n: 'Theater', a: 'das Theater', p: 130, w: 2, h: 1, z: 111, tx: 'Der Vorhang geht auf, und die ganze Stadt schaut zu.'},
+  {g: 'stadt', id: 'museum', n: 'Museum', a: 'das Museum', p: 140, w: 2, h: 1, z: 86, tx: 'Vor den Säulen wartet ein Dinosaurier.'},
   {g: 'stadt', id: 'film', n: 'Kino', a: 'das Kino', p: 140, w: 2, h: 2, z: 176, tx: 'Popcorn, Leuchtschrift und jeden Tag ein anderer Film.'},
   {g: 'stadt', id: 'bahn', n: 'Bahnhof', a: 'den Bahnhof', p: 150, w: 2, h: 1, z: 84, tx: 'Der Zug steht schon bereit.'},
   {g: 'stadt', id: 'wind', n: 'Windrad', a: 'das Windrad', p: 90, w: 1, h: 1, z: 215, tx: 'Strom für die ganze Stadt.'},
@@ -239,7 +249,9 @@ function stBus(K, x, y, c, s) {
   const l = 16, w = 9; return K.gr(x - w - 2, x + w + 2, y - l - 2, y + l + 2, '#1d2a20', 0, gO(0.2)) + K.box(x - w, x + w, y - l, y + l, 3, 22, c, K.W ? STSN : mix(c, '#ffffff', 0.35)) + K.wL(x - w, x + w, y + l, 11, 20, 1, 1, 0.8, 0.9, 0) + K.wR(x + w, y - l, y + l, 12, 19, 3, 1, 0.8, 0.9, 0) + (s ? K.R(x + w + 0.2, y - l, y + l, 7, 9.4, s) : '') + [-9, 9].map(d => gE(stX(x + w, y + d), stY(x + w, y + d, 3), 1.6, 1.8, '#2f3644')).join('');
 }
 // Alle Bauwerke eines Zustands als Bild. Die Drehung 1 spiegelt das Bild, bei r 2 und 3 wechselt dazu die Bepflanzung
-const stZ = (id, l) => (id === 'rat' ? PAZ[l || 0] : id === 'hoch' && l ? 214 + 27 * l + (l > 9 ? 34 : l > 8 ? 26 : 0) : id === 'see' && l > 1 ? 160 : id === 'film' && l > 1 ? 196 : id === 'eis' && l ? 92 : stIt(id).z); // Höhe je Stufe
+const stZ = (id, l) => (id === 'rat' ? PAZ[l || 0] : id === 'hoch' && l ? 214 + 27 * l + (l > 9 ? 34 : l > 8 ? 26 : 0) : id === 'see' && l > 1 ? 160 : id === 'film' && l > 1 ? 196 : id === 'eis' && l ? 92 : l && STH[id] ? Math.max(stIt(id).z, STH[id][l] - 30) : stIt(id).z); // Höhe je Stufe
+// So viel Platz braucht ein Bild nach oben, damit nichts abgeschnitten wird: gemessen an der Zeichnung jeder Stufe
+const STH = {efh: [101, 101, 108, 135], reihe: [112, 112, 129, 143], alt: [169, 169, 179, 213], wg: [159, 160, 177, 199], baumhaus: [150, 149, 196], hoch: [255, 270, 297, 319, 346, 373, 400, 427, 454, 518, 562], park: [102, 102, 107], wald: [101, 101, 101], teich: [104, 104, 104], see: [117, 117, 174], spiel: [99, 99, 106], garten: [99, 99, 99], brunnen: [97, 97, 113], sport: [126, 126, 149], schach: [97, 97, 97], eis: [99, 99, 99], zoo: [96, 96, 116], skate: [99, 99, 161], kletter: [162, 162, 181], buch: [107, 107, 109], kiosk: [104, 104, 107], spritz: [111, 137, 144], praxis: [105, 105, 117], dorfs: [114, 114, 118], baeck: [105, 105, 121], cafe: [102, 111, 111, 175], eisd: [146, 166, 207], apo: [108, 108, 156], markt: [93, 105, 111, 172], halt: [99, 99, 99], radst: [105, 108, 150], laden: [96, 99, 122], schule: [112, 112, 122, 126], bib: [144, 144, 174, 174], feuer: [157, 157, 185, 185], polizei: [103, 121, 183], musik: [123, 123, 148], theater: [141, 141, 150], museum: [116, 116, 143], film: [145, 162, 227], bahn: [106, 106, 106, 200], wind: [274, 274, 274], klinik: [200, 200, 213, 213], uni: [149, 149, 156, 156], postamt: [121, 121, 143], florist: [101, 101, 111], teehaus: [116, 116, 116], basar: [99, 99, 126], bake: [176, 176, 176], jazz: [125, 129, 129], ballon: [208, 208, 208], licht: [113, 113, 113], kino: [120, 120, 143], stern: [129, 129, 129]}, stH = (id, l) => (STH[id] ? STH[id][l || 0] : stZ(id, l));
 let stDM = {}, stDN = 0;
 function stDraw(id, q, r, c, P, l) { // gleiche Bauwerke werden nur einmal gezeichnet
   if (P || stIt(id).hof || PR !== PRS) return stDraw1(id, q, r, c, P, l); const k = [id, q.k, q.se, r, c, l || 0].join(); if (!stDM[k]) { if (++stDN > 260) { stDM = {}; stDN = 1; } stDM[k] = stDraw1(id, q, r, c, P, l); } return stDM[k];

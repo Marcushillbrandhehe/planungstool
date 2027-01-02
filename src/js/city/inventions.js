@@ -42,7 +42,7 @@ const ERLOG = 60, ERTAGE = 30;
 const erLampe = '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' + gR(25, 44, 14, 10, '#8993a4', ' rx="3"') + gP('M32 8a18 18 0 0 1 10 33q-2 2-2 4H24q0-2-2-4A18 18 0 0 1 32 8Z', '#f2b632') + gP('M24 16q5-4 10-3-10 3-11 14-4-6 1-11Z', '#f9df9a') + gL('M27 30l5 5 5-5M32 35v9', '#fffdf6', 2.4) + '</svg>';
 const erOft = (o, id) => (o.f[id] ? o.f[id][1] : 0);
 function erPaar() { // [Klasse, Platz der Universität auf der Karte], beste zuerst
-  const L = id => stBoard().p.map((e, i) => [stLv(e), i]).filter(q => stBoard().p[q[1]][0] === id).sort((a, b) => b[0] - a[0]), s = L('schule'), u = L('uni'); return u.slice(0, s.length).map((q, i) => [q[0] + s[i][0], q[1]]);
+  const L = id => stBoard().p.map((e, i) => [stLv(e), i]).filter(q => stBoard().p[q[1]][0] === id).sort((a, b) => b[0] - a[0]), s = L('schule'), u = L('uni'); return u.slice(0, s.length).map((q, i) => [Math.min(4, q[0] + s[i][0]), q[1]]);
 }
 // Zuerst etwas Neues aus dieser Klasse, dann etwas Neues aus einer niedrigeren, danach ein weiteres Stück
 function erMach(o, d, k) {

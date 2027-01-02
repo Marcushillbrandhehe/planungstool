@@ -110,7 +110,7 @@ function kiTakt(dt) {
 // Eine Szene o gehört zu einem Bauwerk: A alle Leute und Dinge darin, F Abläufe ohne Person, l Ausbauten, K Zeichenkasten, r Zufall (im Standbild immer derselbe).
 // Punkte gelten auf dem Grundstück des Bauwerks, x nach rechts unten, y nach links unten, je Feld 100. Bei „Bewegung reduzieren“ steht das Standbild
 const LB = {}, LBHA = ['#4a3222', '#2b2320', '#8a5a2e', '#c99a4a', '#6b3f28', '#6a6a72'], LBHO = ['#3c4658', '#5a4a3a', '#2f4f6b', '#4a4f57'], LBHT = ['#eab98f', '#7a4c30', '#eab98f', '#c98f63'];
-const LBTE = {geh: 1.5, renn: 2.3, klatsch: 2, jubel: 1.5, nein: 0.8, rede: 0.6, srede: 0.6, brede: 0.5, strink: 0.22, wink: 1.4, swink: 1.4, glei: 0.7, pir: 1.3, schwimm: 0.9, treib: 0.35, seil: 1.1, wirf: 0.9}; // Bewegungen je Sekunde
+const LBTE = {geh: 1.5, renn: 2.3, klatsch: 2, jubel: 1.5, nein: 0.8, rede: 0.6, srede: 0.6, brede: 0.5, strink: 0.22, wink: 1.4, swink: 1.4, glei: 0.7, pir: 1.3, schwimm: 0.9, treib: 0.35, seil: 1.1, wirf: 0.9, klett: 0.9}; // Bewegungen je Sekunde
 const LBSA = ' fill-opacity=".22"', lbHub = n => { const w = Math.sin((n.f || 0) * 2 * Math.PI), v = Math.cos((n.f || 0) * 2 * Math.PI); return n.a === 'geh' ? -Math.abs(v) * 0.25 : n.a === 'renn' ? -Math.abs(v) * 0.6 : n.a === 'jubel' ? -Math.abs(w) * 1.8 : n.a === 'seil' ? -Math.max(0, w) * 2.2 : 0; }; // Schatten; so hoch hebt die Bewegung den Körper
 // Eine Figur, Füße bei 0 0. a Haltung, f Stelle in der Bewegung (0 bis 1), c Jacke, h Haut, r Haar, g Größe (Kinder 0.74), s -1 schaut nach links, b von hinten, m was sie dabeihat
 function lbFig(n, K) {
@@ -138,6 +138,7 @@ function lbFig(n, K) {
   else if (a === 'glei') { F = [[-0.7 + w * 1.1, w > 0 ? 0 : -0.3], [0.7 - w * 1.4, w > 0 ? -0.6 : 0]]; H = [[-1.9 + w * 0.5, -4], [1.9 + w * 0.5, -3.8]]; ne = 0.5; }
   else if (a === 'pir') { sc = 0.35 + 0.65 * Math.abs(v); H = [[-0.7, -9], [0.7, -9]]; F = [[0, 0], [0.9, -1.2]]; }
   else if (a === 'wirf') { H = [[-1.5, -3.4], [1.8 + v * 0.7, -6.4 - w * 1.6]]; }
+  else if (a === 'klett') { H = [[-1.6, -6.9 - w * 1.3], [1.6, -6.9 + w * 1.3]]; F = [[-1.3, -0.9 + w * 0.8], [1.3, -0.9 - w * 0.8]]; sch = false; }
   else if (a === 'fang') H = [[1.7, -6.4], [2.1, -5.6]];
   else if (a === 'sprung') { H = [[-0.8, -9], [0.8, -9]]; dreh = n.w || 0; sch = false; }
   if (a === 'schwimm' || a === 'treib') { // im Wasser sieht man Kopf und Arme
@@ -152,6 +153,7 @@ function lbFig(n, K) {
   if (hat('helm')) s += gP('M' + P(ko[0] - 1.6, ko[1] - 0.2) + 'a1.600 1.500 0 0 1 3.200 0z', c); else if (hat('doktor')) s += gP('M' + P(ko[0] - 2.2, ko[1] - 1.3) + 'l2.200-.9l2.200.9l-2.200.9z', '#20242c') + gL('M' + P(ko[0] + 1.6, ko[1] - 1.2) + 'v1.400', '#e0b23c', 0.4); else if (hat('koch')) s += gR(ko[0] - 1.2, ko[1] - 2.6, 2.4, 1.6, '#ffffff', ' rx=".7"'); else if (hat('kappe')) s += gP('M' + P(ko[0] - 1.5, ko[1] - 0.3) + 'a1.500 1.400 0 0 1 3 0l.9.3h-3.900z', '#d8372b');
   else if (K.W && !hat('frei')) s += gP('M' + P(ko[0] - 1.6, ko[1] - 0.1) + 'a1.600 1.600 0 0 1 3.200 0z', shade(c, 0.8)) + gC(ko[0], ko[1] - 1.8, 0.55, '#ffffff');
   s += arm(n.b ? 0 : 1); const [hx, hz] = H[1];
+  if (hat('eis')) s += gP('M' + P(hx - 0.9, hz - 1) + 'h1.800l-.9 2.200z', '#d9a066') + gC(hx, hz - 1.6, 1.1, '#f3a5bd');
   if (hat('tablett')) s += gE(hx, hz - 0.5, 2, 0.7, '#dfe4ea') + (hat('voll') ? gR(hx - 1.2, hz - 1.9, 1.1, 1.3, '#ffffff') + gR(hx + 0.2, hz - 1.9, 1.1, 1.3, '#ffffff') : ''); if (hat('tuete')) s += gR(H[0][0] - 0.8, H[0][1], 1.8, 2.2, '#c98f58') + gL('M' + P(H[0][0] - 0.2, H[0][1] + 0.2) + 'l.8-1.600', '#e3b36c', 0.9); if (hat('tasse')) s += gR(hx - 0.2, hz - 1.1, 1.1, 1.2, '#ffffff');
   if (hat('buch')) s += gP('M' + P(H[0][0] - 0.2, H[0][1] - 0.6) + 'l1.300.5l1.300-.7v1.300l-1.300.7l-1.300-.5z', '#fffdf4', ' stroke="#5b8fbf" stroke-width=".35"'); if (hat('zettel')) s += gR(hx, hz - 1.5, 1.4, 1.8, '#fffdf4');
   if (hat('laterne')) s += gL('M' + P(hx, hz) + 'l1.800-1.200v1.400', '#6b4a2e', 0.4) + (K.lit ? gE(hx + 1.8, hz + 1.4, 7, 6, 'url(#hg-stg)') : '') + gC(hx + 1.8, hz + 1.5, 1.2, ['rgb(255,150,90)', 'rgb(255,214,102)', 'rgb(130,225,160)', 'rgb(140,190,255)'][(n.r || 0) % 4]); if (hat('fahne')) s += gL('M' + P(hx, hz + 1) + 'v-5.500', '#8b95a5', 0.5) + gP('M' + P(hx, hz - 4.5) + 'l3.600.6v2.200l-3.600-.4z', c);

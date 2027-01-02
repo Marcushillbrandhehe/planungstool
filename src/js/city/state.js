@@ -63,7 +63,7 @@ function stPlatz(it, cx, cy, t, occ) {
 }
 function normSt(o,cityMembers=null) {
   normFriendMoney(o);
-  const ob = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), hop = (q, k) => Object.prototype.hasOwnProperty.call(q, k), h = paWandel(o, ob(o.st)), n = {v: 2, n: stName(typeof h.n === 'string' ? h.n : '') || STNAME, t: {}, p: [], own: {}, g: h.g ? 1 : 0, pa: 1}, c = {}, occ = {}, lg = {}, alt = h.v !== 2, lz = (v, id) => { v = Math.max(0, Math.floor(+v || 0)); return id === 'hoch' ? Math.min(10, alt ? Math.min(2, v) * 2 : v) : Math.min(id === 'rat' ? PAN - 1 : 2, v); }, zz = Math.floor(+h.z || 0); // bis v39 hatte das Hochhaus nur zwei Ausbauten
+  const ob = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), hop = (q, k) => Object.prototype.hasOwnProperty.call(q, k), h = paWandel(o, ob(o.st)), n = {v: 2, n: stName(typeof h.n === 'string' ? h.n : '') || STNAME, t: {}, p: [], own: {}, g: h.g ? 1 : 0, pa: 1}, c = {}, occ = {}, lg = {}, alt = h.v !== 2, lz = (v, id) => { v = Math.max(0, Math.floor(+v || 0)); return id === 'hoch' ? Math.min(10, alt ? Math.min(2, v) * 2 : v) : Math.min(id === 'rat' ? PAN - 1 : stMx({id}), v); }, zz = Math.floor(+h.z || 0); // bis v39 hatte das Hochhaus nur zwei Ausbauten
   stReadLinks(h,n);
   if(Number.isInteger(h.port)&&h.port>=1&&h.port<=3)n.port=h.port;
   for(const [part,kit] of Object.entries(PORT_KIT)){
@@ -87,8 +87,8 @@ function normSt(o,cityMembers=null) {
   const nu = ob(h.nu), nz = v => Math.max(0, Math.min(99999, Math.floor(+v || 0))); if (h.nu) n.nu = {k: nz(nu.k), a: nz(nu.a), z: nz(nu.z), r: nu.r ? 1 : 0};
   o.st = n; return o;
 }
-// --- Verbessern: jedes Bauwerk hat drei Stufen, das Hochhaus zehn Ausbauten. Was im Bauhof liegt, behält seine Stufe (stBoard().l), die höchste kommt zuerst wieder heraus
-const stLv = e => (e && e[5]) || 0, stLag = id => (stBoard().l && stBoard().l[id]) || [], stUpP = (it, l) => (it.id === 'rat' ? PAP[l] : it.id === 'hoch' ? 60 + 15 * l : Math.max(10, Math.round(it.p * (l ? 1 : 0.6) / 5) * 5)), stEw = (it, l) => Math.round((it.e || 0) * (1 + l / (it.id === 'hoch' ? 3 : 2)));
+// --- Verbessern: jedes Bauwerk hat drei Stufen, manche vier (fourth-stage.js), das Hochhaus zehn Ausbauten. Was im Bauhof liegt, behält seine Stufe (stBoard().l), die höchste kommt zuerst wieder heraus
+const stLv = e => (e && e[5]) || 0, stLag = id => (stBoard().l && stBoard().l[id]) || [], stUpP = (it, l) => (it.id === 'rat' ? PAP[l] : it.id === 'hoch' ? 60 + 15 * l : Math.max(10, Math.round(it.p * (l > 1 ? 1.5 : l ? 1 : 0.6) / 5) * 5)), stEw = (it, l) => Math.round((it.e || 0) * (1 + l / (it.id === 'hoch' ? 3 : 2)));
 const stLn = (it, l) => (it.id === 'hoch' ? 'Ausbau ' + l : 'Stufe ' + (l + 1)); // l Ausbauten: so heißt das
 function stLagRein(id, l) { if (!l) return; stBoard().l = stBoard().l || {}; stBoard().l[id] = [...stLag(id), l].sort((a, b) => b - a); }
 function stLagRaus(id, l) { const q = stLag(id).slice(), i = l == null ? 0 : q.indexOf(l); if (i < 0 || !q.length) return 0; const [v] = q.splice(i, 1); if (q.length) stBoard().l[id] = q; else { delete stBoard().l[id]; if (!Object.keys(stBoard().l).length) delete stBoard().l; } return v; }
