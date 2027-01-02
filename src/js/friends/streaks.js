@@ -20,7 +20,7 @@ function nbStk(nb) {
 }
 const tage = n => n + (n === 1 ? ' Tag' : ' Tage');
 function frList() {
-  if (!seriesFriends().length) return '<p class="small mute">Füg unter „Grundstück“ bei „Freunde“ Freunde hinzu. Dann seht ihr hier, wie viele Tage am Stück ihr beide gelernt habt, und bekommt für jeden davon ein Sammelstück und Freundschaftstaler.</p><p><button type="button" class="btn" data-act="tonb">Zu Freunden</button></p>';
+  if (!seriesFriends().length) return '<p class="small mute">Füg unter „Grundstück“ bei „Freunde“ Freunde hinzu. Dann seht ihr hier, wie viele Tage am Stück ihr beide gelernt habt, und bekommt für jeden davon ein Möbelstück und Freundschaftstaler.</p><p><button type="button" class="btn" data-act="tonb">Zu Freunden</button></p>';
   return '<ul class="frl">' + seriesFriends().map(nb => { const k = nbStk(nb); return '<li class="' + (k && k.n ? 'on' : '') + '">' + FLAME + '<span class="fn">' + esc(nb.n) + '</span><b>' + (k ? tage(k.n) : '') + '</b><span class="fs">' + esc(k ? k.txt : 'Für eure Serie braucht ' + nb.n + ' die neue Version und einen neuen Code.') + '</span>' + friendBonusLabel(k,false) + (nb.peer ? (stkFr(nb,today())==='0' ? pokeButton(nb.peer,false,nb.n) : '') : faBtn(nb, 'btn frbt')) + (k ? vzTrack(k) : '') + '</li>'; }).join('') + '</ul>';
 }
 function stkWeek() {
@@ -76,15 +76,15 @@ function faOpen() {
 const faNames = l => (l.length > 3 ? l.slice(0, 2).map(p => p.nb.n).join(', ') + ' und ' + (l.length - 2) + ' weiteren' : listDe(l.map(p => p.nb.n)));
 function faTxt(l) {
   const p = l[0], n = p.nb.n, off = l.filter(q => !q.nb.lid).length;
-  if (l.length > 1) return 'Wer heute auch lernt, bekommt mit dir ein Sammelstück.' + (off === l.length ? ' Tauscht danach neue Codes.' : off ? ' Wer nicht live teilt, schickt dir danach einen neuen Code.' : '');
-  return 'Lernt ' + n + ' heute auch, ' + (p.n === 1 ? 'startet eure gemeinsame Serie mit dem ersten Sammelstück.' : 'bekommt ihr beide das ' + (p.n ? 'Sammelstück für Tag ' + p.n : 'nächste Sammelstück') + '.') + (off ? ' Tauscht danach neue Codes.' : '');
+  if (l.length > 1) return 'Wer heute auch lernt, bekommt mit dir ein Möbelstück.' + (off === l.length ? ' Tauscht danach neue Codes.' : off ? ' Wer nicht live teilt, schickt dir danach einen neuen Code.' : '');
+  return 'Lernt ' + n + ' heute auch, ' + (p.n === 1 ? 'startet eure gemeinsame Serie mit dem ersten Möbelstück.' : 'bekommt ihr beide das ' + (p.n ? 'Möbelstück für Tag ' + p.n : 'nächste Möbelstück') + '.') + (off ? ' Tauscht danach neue Codes.' : '');
 }
 // Die Nachricht für den Chat. Von der eigenen Seite aus steht auch der Link zu PlayDo darin.
 function faMsg(l) {
   const p = l[0], one = l.length === 1, off = l.filter(q => !q.nb.lid).length;
   return 'Hey' + (one && p.nb.n !== 'Ohne Namen' ? ' ' + p.nb.n : '') + ', ich habe heute schon gelernt 🔥 ' +
-    (one ? 'Wenn du heute auch noch 20 Minuten mit PlayDo lernst, ' + (p.n === 1 ? 'startet unsere gemeinsame Serie, und wir bekommen beide das erste Sammelstück.' : 'bekommen wir beide das ' + (p.n ? 'Sammelstück für Tag ' + p.n + ' unserer gemeinsamen Serie.' : 'nächste Sammelstück für unsere gemeinsame Serie.')) + (off ? ' Schick mir danach deinen neuen Code, ich schicke dir meinen.' : '')
-      : 'Wer von euch heute auch noch 20 Minuten mit PlayDo lernt, bekommt mit mir zusammen ein Sammelstück.' + (off === l.length ? ' Schickt mir danach euren neuen Code, ich schicke euch meinen.' : off ? ' Wer nicht live teilt, schickt mir danach bitte einen neuen Code.' : '')) +
+    (one ? 'Wenn du heute auch noch 20 Minuten mit PlayDo lernst, ' + (p.n === 1 ? 'startet unsere gemeinsame Serie, und wir bekommen beide das erste Möbelstück.' : 'bekommen wir beide das ' + (p.n ? 'Möbelstück für Tag ' + p.n + ' unserer gemeinsamen Serie.' : 'nächste Möbelstück für unsere gemeinsame Serie.')) + (off ? ' Schick mir danach deinen neuen Code, ich schicke dir meinen.' : '')
+      : 'Wer von euch heute auch noch 20 Minuten mit PlayDo lernt, bekommt mit mir zusammen ein Möbelstück.' + (off === l.length ? ' Schickt mir danach euren neuen Code, ich schicke euch meinen.' : off ? ' Wer nicht live teilt, schickt mir danach bitte einen neuen Code.' : '')) +
     (location.protocol === 'https:' && liveHost() ? '\n' + location.origin + location.pathname : '');
 }
 const faCan = () => typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches, faLab = () => 'Nachricht ' + (faCan() ? 'teilen' : 'kopieren');

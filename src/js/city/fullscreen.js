@@ -89,7 +89,7 @@ function vHaus() {
   if (stNow()) { const v = vStadt(); return '<div class="gstop">' + hvSw() + v.top + '</div>' + v.card; }
   if (voNow()) { const v = vOben(); return '<div class="gstop">' + hvSw() + v.top + '</div>' + v.card; }
   if (inNow()) { const v = vInnen(); return '<div class="gstop">' + hvSw() + v.top + '</div>' + v.card; }
-  if (ui.arr) return '<div class="gstop">' + hvSw() + '<div class="gsprog vpprog"><h2>Sammelstücke aufstellen</h2></div></div><section class="card gscard plotcard arr" id="gscard" aria-label="Sammelstücke aufstellen"><div class="gsstick"><div class="scene gsstage" id="gsstage"><div class="gsroom">' + gsStage() + '</div></div>' + vpBar() + '</div>' + vpTray() + '</section>';
+  if (ui.arr) return '<div class="gstop">' + hvSw() + '<div class="gsprog vpprog"><h2>Möbelstücke aufstellen</h2></div></div><section class="card gscard plotcard arr" id="gscard" aria-label="Möbelstücke aufstellen"><div class="gsstick"><div class="scene gsstage" id="gsstage"><div class="gsroom">' + gsStage() + '</div></div>' + vpBar() + '</div>' + vpTray() + '</section>';
   const n = SHOP.filter(it => owns(it.id)).length, all = SHOP.length, xn = XSHOP.filter(it => owns(it.id)).length, xa = XSHOP.length, c = S.coins, sd = shutdown(), tab = gsTab(), nt = tab === 'nacht';
   const av = SHOP.filter(avail).sort((a, b) => a.p - b.p), can = av.filter(it => it.p <= c);
   const h = n + xn === 0 ? 'Ein leeres Grundstück' : n < all ? 'Dein Haus mit Garten wächst' : !xn ? 'Dein Haus mit Garten ist fertig' : xn < xa ? 'Dein Grundstück wächst weiter' : 'Dein Grundstück ist fertig';

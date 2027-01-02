@@ -22,10 +22,9 @@ function inSee() {
 }
 // --- Kacheln und Seite
 const inTh = {}, INDYN = ['uhr', 'kal', 'urk', 'pinn', 'regal', 'vase', 'kratz']; // diese Bilder ändern sich mit Uhrzeit, Aufgaben oder Jahreszeit
-function inThumb(it, c) {
-  if (it.v) return '<span class="gsth" aria-hidden="true">' + vzPic(it.v) + '</span>';
-  const dy = INDYN.includes(it.id), key = it.id + (c || 0), b = it.t === 'g' ? [-90, -76, 180, 162] : it.t === 'w' && !it.dp ? [-it.w / 2, -it.h / 2, it.w, it.h + 3] : inPb(it, 0);
-  if (dy || !inTh[key]) inTh[key] = '<svg viewBox="' + [b[0] - 3, b[1] - 3, b[2] + 6, b[3] + 6].map(gn).join(' ') + '" focusable="false">' + INDRAW[it.id](inCol(it, c || 0), Object.assign({r: 0, on: it.g === 'licht' || it.g === 'nacht' || it.id === 'kamin' || it.id === 'tanne', se: seasonOf(today()), k: 'day', cord: 48, w: 118, h: 108}, dy ? inStat() : {})).replace(/hg-/g, 'gt-').replace(/ class="[^"]*"/g, '') + '</svg>';
+function inThumb(it, c, design = 0) {
+  const dy = INDYN.includes(it.id) || it.model === 'shelf', key = [it.id, c || 0, design].join('-'), b = it.t === 'g' ? [-90, -76, 180, 162] : it.t === 'w' && !it.dp ? [-it.w / 2, -it.h / 2, it.w, it.h + 3] : inPb(it, 0);
+  if (dy || !inTh[key]) inTh[key] = '<svg viewBox="' + [b[0] - 3, b[1] - 3, b[2] + 6, b[3] + 6].map(gn).join(' ') + '" focusable="false">' + inStyled(it, c || 0, design, Object.assign({r: 0, on: !!it.v || it.g === 'licht' || it.g === 'nacht' || it.id === 'kamin' || it.id === 'tanne', se: seasonOf(today()), k: 'day', cord: 48, w: 118, h: 108}, dy ? inStat() : {})).replace(/hg-/g, 'gt-').replace(/ class="[^"]*"/g, '') + '</svg>';
   return '<span class="gsth" aria-hidden="true">' + inTh[key] + '</span>';
 }
 const inThDefs = () => '<svg class="gsshare" width="0" height="0" aria-hidden="true" focusable="false">' + inDefs().replace(/hg-/g, 'gt-') + '</svg>';
@@ -34,7 +33,7 @@ const inShy = t => t.replace(/(Schreibtisch|Ballwurf|Kleider|Weihnachts|Umzugs|H
 function inKach(it) {
   const id = it.id, n = it.v ? S.vz.g[it.v][0] : inOwn(id), fr = it.v ? vpFree(it.v) : inFree(id), w = inWhere(id), l = inPl(ui.in), h = inLast(ui.in, id), lock = !n && it.req && !owns(it.req), short = it.p > balOf(it), on = ui.ig === id || (ui.ip >= 0 && !!l[ui.ip] && l[ui.ip][0] === id);
   const st = fr > 0 ? '<span class="gst can">' + (it.v ? 'aufstellen' : (fr > 1 ? fr + ' ' : '') + 'im Lager') + '</span>' : n ? '<span class="gst gow">' + (h >= 0 ? 'steht hier' : w.length ? w[0].n : 'draußen') + (n > 1 ? ' ×' + n : '') + '</span>' : lock ? '<span class="gst glk">' + LOCKI + 'erst ' + ITEM[it.req].n + '</span>' : '<span class="gst ' + (short ? 'short' : 'can') + '">' + (it.night ? MOON : COIN) + tsd(it.p) + '<span class="vh"> ' + curOf(it) + '</span></span>';
-  return '<button type="button" class="gstile ' + (n ? 'is-own' : lock ? 'is-lock' : short ? 'is-short' : 'is-can') + '" data-act="intile" data-it="' + id + '" aria-pressed="' + on + '">' + inThumb(it, h >= 0 ? l[h][3] : 0) + '<b>' + inShy(esc(it.n)) + '</b>' + st + '</button>';
+  return '<button type="button" class="gstile ' + (n ? 'is-own' : lock ? 'is-lock' : short ? 'is-short' : 'is-can') + '" data-act="intile" data-it="' + id + '" aria-pressed="' + on + '">' + inThumb(it, h >= 0 ? l[h][3] : 0, h >= 0 ? l[h][7] : 0) + '<b>' + inShy(esc(it.n)) + '</b>' + st + '</button>';
 }
 // Muster als kleine Bilder: Ausschnitt der Tapete oder ein Stück Boden
 const inSwPic = {};
@@ -58,7 +57,7 @@ function vInnen() {
     const v = t[0] === 'vz', l = v ? vzOwn() : inItems(t[0]), o = v ? l.filter(k => inWhere('v' + k).length).length : l.filter(it => inOwn(it.id)).length;
     return '<button type="button" data-act="intab" data-t="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + (t[3] || GEMI) + '<span>' + t[1] + '</span><i>' + o + '<span class="vh"> von </span><span aria-hidden="true">/</span>' + l.length + '</i></button>';
   }).join('') + '</div>';
-  const st = INI.filter(it => inFree(it.id) > 0), hint = tab === 'vz' ? 'Sammelstücke passen auch auf Möbel, Bretter und Fensterbänke.' : st.length ? 'Im Lager: ' + listDe(st.slice(0, 4).map(it => it.n)) + (st.length > 4 ? ' und mehr' : '') + '. Ein Tipp auf die Kachel stellt es wieder auf.' : nt ? 'Diese Stücke gibt es nur für Nachttaler, also fürs weggelegte Handy.' : tab === 'wand' ? 'Eine neue Tapete oder ein neuer Boden kostet einmalig ' + INP + ' Taler. Danach nutzt du beides in jedem Zimmer.' : tab === 'licht' ? 'Lampen leuchten ab dem Abend. Mit der Nachtansicht siehst du es schon jetzt.' : tab === 'moebel' ? 'Zieh ein Stück im Zimmer an seinen Platz. Möbel drehst du mit „Drehen“ oder der Taste R.' : 'Zieh ein Stück im Zimmer an seinen Platz. Kleine Dinge passen auch auf Möbel und Fensterbänke.';
+  const st = INI.filter(it => inFree(it.id) > 0), hint = tab === 'vz' ? 'Hier stellst du die Möbel aus euren Freundesserien kostenlos auf. Tippe danach auf „Design“, um den Stil zu ändern.' : st.length ? 'Im Lager: ' + listDe(st.slice(0, 4).map(it => it.n)) + (st.length > 4 ? ' und mehr' : '') + '. Ein Tipp auf die Kachel stellt es wieder auf.' : nt ? 'Diese Stücke gibt es nur für Nachttaler, also fürs weggelegte Handy.' : tab === 'wand' ? 'Eine neue Tapete oder ein neuer Boden kostet einmalig ' + INP + ' Taler. Danach nutzt du beides in jedem Zimmer.' : tab === 'licht' ? 'Lampen leuchten ab dem Abend. Mit der Nachtansicht siehst du es schon jetzt.' : tab === 'moebel' ? 'Zieh ein Möbel an seinen Platz. Tippe es an, um das Design zu wechseln oder es zu drehen.' : 'Zieh ein Stück im Zimmer an seinen Platz. Kleine Dinge passen auch auf Möbel und Fensterbänke.';
   const card = '<section class="card gscard plotcard inn' + (nt ? ' night' : '') + fsCl() + (ui.iz ? ' iz' : '') + '" id="gscard" aria-label="' + inDein(r) + '"><div class="gsstick">' + inRooms() + '<div class="scene gsstage" id="gsstage"><div class="gspan" id="gspan"><div class="gsroom">' + inStage() + '</div></div><div class="gsctl inctl">' + nightBtn() + inPlanBtn() + inZoomBtn() + kgBtn() + fsBtn() + '</div>' + (fwWait() ? '<div class="fwbar"><b>Draußen wartet dein Feuerwerk</b><button type="button" data-act="inout">Ansehen</button></div>' : '') + '</div>' + inCard() + '</div>' +
     fsFeld() + '<div class="gsshop"><div class="gshead">' + (ui.fs ? fsKopf() : '') + tabs + '<div class="bals"><p class="bal">' + COIN + '<b>' + tsd(S.coins) + '</b><span> Taler</span></p><p class="bal nbal">' + MOON + '<b>' + tsd(S.ncoins) + '</b><span> Nachttaler</span></p></div></div><h3 class="vh" id="gstabh" tabindex="-1">' + INTAB.find(t => t[0] === tab)[2] + '</h3>' +
     '<div class="gsgrid"><div class="gstiles">' + its.map(inKach).join('') + '</div>' + (tab === 'wand' ? '<div class="paints">' + inSwatch('w') + inSwatch('f') + '</div>' : '') + '</div><p class="phint">' + hint + '</p></div>' + inThDefs() + '</section>';
@@ -122,7 +121,7 @@ function inLoop() {
 }
 // Eintrag für ein Stück, dessen Fußpunkt im Bild bei x, y liegen soll. r Drehung, fix: von Hand gedreht
 function inZiel(o, x, y, r, E, fix) {
-  const it = o.it, R = E.r, mk = (a, b, q, z) => inEin(R, [it.id, a, b, o.e[3], q, o.e[5], z]);
+  const it = o.it, R = E.r, mk = (a, b, q, z) => inEin(R, [it.id, a, b, o.e[3], q, o.e[5], z, o.e[7]]);
   if (it.t === 'g') { const f = R.w.map((w, j) => ({j, d: Math.hypot((w.k ? iX(0, w.gp || w.p) : iX(w.gp || w.p, 0)) - x, iY(w.gp || w.p, 0, w.z + w.h / 2) - y)})).filter(f => !R.w[f.j].gn && !E.L.some(k => k.it.t === 'g' && k.j === f.j)).sort((a, b) => a.d - b.d)[0]; return f ? mk(f.j, 0, 0) : null; }
   if (it.t === 'w') {
     const h = (it.dp || 0) / 2, s = x - INO[0], k = Math.abs(s) < 10 ? r : s < 0 ? 1 : 0, p = Math.abs(s) / IA + h, z = (INO[1] + IB * (p + h) - y) / IC; let q = inPlatzW(it, k, p, z, E); if (q) return mk(q.x, q.y, k);
@@ -170,7 +169,7 @@ function inDrop(e) {
   // Auch eine schnelle letzte Bewegung vor dem nächsten Bild übernehmen.
   if(ind.moved)inFollow();
   const d = inStop(); if (d && d.pan) inSchwung(d); if (!d || d.pan) return; const l = inPl(inQ.r.id), t = l[d.i]; if (!d.n || !t || t[0] !== d.o.it.id) { render(); return; }
-  if (d.k.length) inMit(d.k, l, d.o, d.v); t.splice(0, 7, ...d.n); inSettle(inQ.r);
+  if (d.k.length) inMit(d.k, l, d.o, d.v); t.splice(0, 8, ...d.n); inSettle(inQ.r);
   ui.ip = d.i; ui.inew = d.fall > 2 ? {i: d.i, f: -d.fall} : null; save(); render(); inFoc('.inp[data-i="' + d.i + '"]');
 }
 // Mit der Tastatur: Pfeiltasten verschieben, mit Umschalt in kleinen Schritten, Bild auf und ab zur nächsten Ablage, R dreht, Entfernen räumt weg

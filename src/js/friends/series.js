@@ -1,4 +1,4 @@
-// Derselbe Tageszähler wie bei den Sammelstücken, getrennt je Freund und Währung.
+// Derselbe Tageszähler wie bei den Möbelstücken, getrennt je Freund und Währung.
 function friendBonus(n) {
   return n >= 14 ? 7000 + (n - 14) * 1000 : 2 * bonOf(n);
 }
@@ -26,7 +26,7 @@ function seriesFriends() {
 function friendSettings() {
   const enabled = sharedSince();
   return '<section class="fr-options"><div><h3>Gemeinsame Serien</h3>' +
-    '<p class="small">Für jeden gemeinsamen Lerntag und Abend bekommt ihr je ein Sammelstück und den doppelten Einzelbonus in Freundschaftstalern oder Freundschafts-Nachttalern für die Stadt. Ab 7.000 steigt er je Freundschaft um 1.000 pro weiterem Tag.</p>' +
+    '<p class="small">Für jeden gemeinsamen Lerntag und Abend bekommt ihr je ein Möbelstück und den doppelten Einzelbonus in Freundschaftstalern oder Freundschafts-Nachttalern für die Stadt. Ab 7.000 steigt er je Freundschaft um 1.000 pro weiterem Tag.</p>' +
     '<p class="small mute">Wenn ihr beide mitmacht, zählen eure Serien ab der Freigabe. Alle bestätigten Freunde sehen für bis zu 100 Tage, ob Lernen und Handyweglegen geklappt haben. Auch geschützte Lerntage sind erkennbar. Aufgaben und Uhrzeiten bleiben privat.</p></div>' +
     '<button type="button" class="btn '+(enabled?'ghost':'pri')+'" data-act="fr-series">'+(enabled?'Freigabe beenden':'Serien aktivieren')+'</button></section>' + pokeSettings();
 }

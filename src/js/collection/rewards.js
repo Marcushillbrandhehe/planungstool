@@ -49,11 +49,11 @@ function bonSec() {
     [0, 1, 2, 3, 4].map(k => { const n = i.n + k, h = !k && !i.off; return '<li class="' + (h ? 'bnow' : '') + (h && i.paid ? ' ok' : '') + '" style="--k:' + (bonOf(n) / mx * 5).toFixed(2) + '"><b>+' + talK(bonOf(n)) + '</b><i aria-hidden="true">' + (h && i.paid ? CHECK : '') + '</i><span>' + (h ? 'heute' : 'Tag ' + n) + '</span></li>'; }).join('') + '</ol><p class="small">' + now + '</p></section>';
 }
 
-// Sammelstücke aus den Freundesserien: Für jeden Tag, an dem beide gelernt haben, gibt es ein Stück. An Tag n einer gemeinsamen Serie
+// Möbelstücke aus den Freundesserien: Für jeden Tag, an dem beide gelernt haben, gibt es ein Stück. An Tag n einer gemeinsamen Serie
 // ist es Stück n. S.vz: f je Freund letzter gezählter Tag und Stand der Serie, g gefundene Stücke [Anzahl, zuletzt am, mit], u noch nicht
 // angesehen, s Stück im Grundstücksbild (0 immer das beste, -1 keins).
 const VZN = VZ.length, VZMAX = VZN * VZM.length;
-const NZ0 = 200, vzNt = r => r > NZ0, vzTag = r => (vzNt(r) ? r - NZ0 : r); // Nachtstücke liegen ab 201
+const NZ0 = 200, vzNt = r => r > NZ0, vzTag = r => (vzNt(r) ? r - NZ0 : r); // Nachtmöbel liegen ab 201
 const vzRank = (n, nt) => (nt ? NZ0 : 0) + (n <= VZMAX ? n : VZMAX - VZN + 1 + (n - 1) % VZN), vzDef = r => (vzNt(r) ? NZ : VZ)[vzI(r)];
 const vzI = r => (vzTag(r) - 1) % VZN, vzM = r => Math.floor((vzTag(r) - 1) / VZN), vzTier = r => Math.floor(vzI(r) / 6);
 const vzName = r => vzDef(r).n + (vzM(r) ? ' ' + VZM[vzM(r)][0] : '');
@@ -62,7 +62,7 @@ const vzOwn = () => Object.keys(S.vz.g).map(Number).sort((a, b) => a - b);
 // auf dem Sockel steht das gewählte Stück, sonst das beste, das gerade nicht beim Haus steht
 const vzBest = () => vzOwn().filter(r => vpFree(r) > 0).reduce((a, r) => (!a || vzTag(r) > vzTag(a) ? r : a), 0), vzShown = () => (S.vz.s < 0 ? 0 : S.vz.s && vpFree(S.vz.s) > 0 ? S.vz.s : vzBest());
 const vzRec = id => (Object.prototype.hasOwnProperty.call(S.vz.f, id) ? S.vz.f[id] : null);
-let vzNews = [], vzTm = 0, vzDrawn = false;
+let vzNews = [], vzTm = 0;
 // aufgestellte Stücke prüfen, auch die aus fremden Codes
 const vpNorm = a => (Array.isArray(a) ? a : []).slice(0, VPMAX).filter(e => Array.isArray(e) && vzOk(e[0]) && Number.isFinite(e[1]) && Number.isFinite(e[2])).map(e => [e[0], Math.max(0, Math.min(800, vpNum(e[1]))), Math.max(0, Math.min(460, vpNum(e[2])))]);
 function normVz(o) {
@@ -117,24 +117,39 @@ function vzTell() {
   if (document.hidden || ['toast', 'cel', 'ov'].some(i => { const e = document.getElementById(i); return e && !e.hidden; })) { vzTm = setTimeout(vzTell, 1200); return; }
   const l = vzNews, p = l[0]; vzNews = [];
   if (view === 'haus' && ui.hv === 'vz') { if (l.some(q => !q.s)) vzRedraw(); if (l.length > 1) return; } // dort stehen sie schon mit „Neu“ im Fach
-  if (l.length > 1) { toast(l.length + ' neue Sammelstücke aus ' + (new Set(l.map(q => q.w)).size > 1 || new Set(l.map(q => vzNt(q.r))).size > 1 ? 'euren gemeinsamen Serien.' : (vzNt(p.r) ? 'deiner Nachtserie mit ' : 'deiner Serie mit ') + p.w + '.'), 'Ansehen', () => goVz(l.every(q => vzNt(q.r)))); document.getElementById('toast').dataset.vz = '1'; }
-  else toast((p.neu ? 'Neues Sammelstück: ' + vzName(p.r) : 'Sammelstück: ' + vzName(p.r) + ', jetzt ' + S.vz.g[p.r][0] + '-mal') + (vzNt(p.r) ? '. Abend ' : '. Tag ') + p.n + ' mit ' + p.w + ' · +' + talK(p.bonus) + ' ' + stCurrency({night:vzNt(p.r)}), 'Ansehen', () => vzOpen(p.r, p.neu));
+  if (l.length > 1) { toast(l.length + ' neue Möbelstücke aus ' + (new Set(l.map(q => q.w)).size > 1 || new Set(l.map(q => vzNt(q.r))).size > 1 ? 'euren gemeinsamen Serien.' : (vzNt(p.r) ? 'deiner Nachtserie mit ' : 'deiner Serie mit ') + p.w + '.'), 'Ansehen', () => goVz(l.every(q => vzNt(q.r)))); document.getElementById('toast').dataset.vz = '1'; }
+  else toast((p.neu ? 'Neues Möbelstück: ' + vzName(p.r) : 'Möbelstück: ' + vzName(p.r) + ', jetzt ' + S.vz.g[p.r][0] + '-mal') + (vzNt(p.r) ? '. Abend ' : '. Tag ') + p.n + ' mit ' + p.w + ' · +' + talK(p.bonus) + ' ' + stCurrency({night:vzNt(p.r)}), 'Ansehen', () => vzOpen(p.r, p.neu));
 }
 // Zeile für die Feier: das beste Stück von heute, dazu die gemeinsamen Tage
 function vzCel(a) {
   const p = a[0]; if (!p) return '';
-  return '<div class="celvz">' + vzPic(p.r) + '<div><b>' + (p.neu ? 'Neues Sammelstück: ' : 'Sammelstück: ') + vzName(p.r) + '</b><p class="celfr">' + (vzNt(p.r) ? NMOON : FLAME) + '<span>' + (vzNt(p.r) ? (p.n === 1 ? 'Erster gemeinsamer Abend' : p.n + ' gemeinsame Abende') : p.n === 1 ? 'Erster gemeinsamer Tag' : p.n + ' gemeinsame Tage') + ' mit ' + esc(p.w) + ' · +' + talK(p.bonus) + ' ' + stCurrency({night:vzNt(p.r)}) + '</span></p>' + (a.length > 1 ? '<span>Dazu ' + (a.length === 2 ? 'ein Stück mit ' + esc(a[1].w) : (a.length - 1) + ' weitere Stücke') + '</span>' : '') + '</div></div>';
+  return '<div class="celvz">' + vzPic(p.r) + '<div><b>' + (p.neu ? 'Neues Möbelstück: ' : 'Möbelstück: ') + vzName(p.r) + '</b><p class="celfr">' + (vzNt(p.r) ? NMOON : FLAME) + '<span>' + (vzNt(p.r) ? (p.n === 1 ? 'Erster gemeinsamer Abend' : p.n + ' gemeinsame Abende') : p.n === 1 ? 'Erster gemeinsamer Tag' : p.n + ' gemeinsame Tage') + ' mit ' + esc(p.w) + ' · +' + talK(p.bonus) + ' ' + stCurrency({night:vzNt(p.r)}) + '</span></p>' + (a.length > 1 ? '<span>Dazu ' + (a.length === 2 ? 'ein Stück mit ' + esc(a[1].w) : (a.length - 1) + ' weitere Stücke') + '</span>' : '') + '</div></div>';
 }
 const vzPlan = () => { if (vzNews.length && !vzTm) vzTm = setTimeout(vzTell, 700); };
 // die Stücke von heute für die Feier, das beste zuerst
 function vzTake(nt) { const t = today(), h = p => p.d === t && vzNt(p.r) === !!nt, a = vzNews.filter(h).sort((x, y) => y.n - x.n); vzNews = vzNews.filter(p => !h(p)); return a; }
 function goVz(nt) { closeDlg(); ui.vznt = !!nt; ui.vo = false; view = 'haus'; ui.gs = ''; ui.in = ''; ui.hv = 'vz'; ui.vzm = null; S.tab = view; save(); render(); const h = document.getElementById('top').offsetHeight; window.scrollTo(0, Math.min(window.scrollY, h)); }
-// Alle Stücke liegen einmal als Symbol im Dokument und werden überall nur verwiesen
+// Nur benötigte Modelle einfügen. Die vier Editionen teilen sich je ein Symbol.
+function vzEnsureDefs() {
+  let defs = document.getElementById('vzdefs');
+  if (!defs) {
+    document.body.insertAdjacentHTML('beforeend', '<svg class="gsshare" id="vzdefs" width="0" height="0" aria-hidden="true" focusable="false"><defs>' + vzDefs() + '</defs></svg>');
+    defs = document.getElementById('vzdefs');
+  }
+  return defs;
+}
 function vzPic(r, cls) {
-  if (!vzDrawn) { vzDrawn = true; document.body.insertAdjacentHTML('beforeend', '<svg class="gsshare" id="vzdefs" width="0" height="0" aria-hidden="true" focusable="false"><defs>' + vzDefs() + VZ.map((v, i) => '<symbol id="vz' + (i + 1) + '" viewBox="0 0 64 64" overflow="visible">' + v.s() + '</symbol>').join('') + NZ.map((v, i) => '<symbol id="nz' + (i + 1) + '" viewBox="0 0 64 64" overflow="visible">' + v.s() + '</symbol>').join('') + '</defs></svg>'); }
   return '<svg class="vzp' + (cls ? ' ' + cls : '') + '" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' + vzUse(r, 'width="64" height="64"') + '</svg>';
 }
-const vzUse = (r, ex) => { const m = vzM(r), u = '<use href="#' + (vzNt(r) ? 'nz' : 'vz') + (vzI(r) + 1) + '" ' + ex + '/>'; return m ? '<g filter="url(#vz-m' + m + ')">' + u + '</g>' : u; };
+function vzUse(r, ex) {
+  if (!vzOk(r)) return '';
+  const id = (vzNt(r) ? 'nz' : 'vz') + (vzI(r) + 1), m = vzM(r);
+  if (!document.getElementById(id)) {
+    vzEnsureDefs().insertAdjacentHTML('beforeend', '<symbol id="' + id + '" viewBox="0 0 64 64" overflow="visible">' + vzDef(r).s() + '</symbol>');
+  }
+  const u = '<use href="#' + id + '" ' + ex + '/>';
+  return m ? '<g filter="url(#vz-m' + m + ')">' + u + '</g>' : u;
+}
 function vzTab() {
   homeBadges();
   const b = document.querySelector('.tabs [data-v=heute]');
@@ -143,13 +158,13 @@ function vzTab() {
 // Die letzten beiden Stücke der laufenden Serie, dahinter als Umriss, was als Nächstes kommt
 function vzTrack(k, nt) {
   const a = Math.max(1, k.n - 1);
-  return '<ol class="vzt" aria-hidden="true">' + [0, 1, 2, 3, 4].map(i => { const n = a + i, nx = n === k.n + 1; return '<li class="' + (n <= k.n ? 'on' : nx ? 'nx' : '') + '">' + vzPic(vzRank(n, nt)) + '<span>' + (nx && !k.st ? (k.on ? 'morgen' : 'heute') : (nt ? '<i>Abend </i>' : 'Tag ') + n) + '</span></li>'; }).join('') + '</ol><span class="vh">' + (k.n ? 'Euer letztes Sammelstück: ' + vzName(vzRank(k.n, nt)) + '. ' : '') + (nt ? 'Am Abend ' : 'An Tag ') + (k.n + 1) + ' gibt es das nächste Stück.</span>';
+  return '<ol class="vzt" aria-hidden="true">' + [0, 1, 2, 3, 4].map(i => { const n = a + i, nx = n === k.n + 1; return '<li class="' + (n <= k.n ? 'on' : nx ? 'nx' : '') + '">' + vzPic(vzRank(n, nt)) + '<span>' + (nx && !k.st ? (k.on ? 'morgen' : 'heute') : (nt ? '<i>Abend </i>' : 'Tag ') + n) + '</span></li>'; }).join('') + '</ol><span class="vh">' + (k.n ? 'Euer letztes Möbelstück: ' + vzName(vzRank(k.n, nt)) + '. ' : '') + (nt ? 'Am Abend ' : 'An Tag ') + (k.n + 1) + ' gibt es das nächste Stück.</span>';
 }
 // Sockel vor dem Zaun: Dort steht das beste oder das ausgewählte Stück, abends von unten angestrahlt
 const GVZ = {x: 540, y: 431, s: 56};
 function gsVz(q) {
   const r = q.P.vz; if (!vzOk(r)) return '';
-  const x = GVZ.x, y = GVZ.y, s = GVZ.s, T = v => gsTint(v, q.k), m = GTINT[q.k], up = q.lit ? 0.62 : 0.3; vzPic(1);
+  const x = GVZ.x, y = GVZ.y, s = GVZ.s, T = v => gsTint(v, q.k), m = GTINT[q.k], up = q.lit ? 0.62 : 0.3;
   // Das Stück wird wie die Szene eingefärbt, im Licht des Sockels aber schwächer
   const fl = m ? '<filter id="hg-vz" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feColorMatrix values="' + m.map((v, i) => [0, 1, 2].map(j => (i === j ? (v[0] + (1 - v[0]) * up).toFixed(3) : 0)).join(' ') + ' 0 ' + (v[1] * (1 - up)).toFixed(3)).join(' ') + ' 0 0 0 1 0"/></filter>' : '';
   return '<g class="gs-p gsvzg" data-p="vz">' + (fl ? '<defs>' + fl + '</defs>' : '') + (q.arr ? '<g data-vp="s">' + vpRing(x, 454.5, 29, 4.6) + '</g>' : '') + T(gShadow(x, 457.5, 31, 4.5, 0.9) + gR(x - 20, 451, 40, 6.4, '#bdb5a5', ' rx="1.6"') + gR(x - 20, 451, 40, 2, '#ddd6c8', ' rx="1"') + gR(x - 14.5, y + 5, 29, 16, 'url(#hg-stone)') + gR(x - 14.5, y + 5, 6, 16, '#8d8574', gO(0.28)) + gR(x - 18.5, y, 37, 5.6, '#e9e3d6', ' rx="1.6"') + gR(x - 18.5, y, 37, 1.8, '#fbf8f0', ' rx=".9"') + gR(x - 14.5, y + 5.6, 29, 1.6, '#8d8574', gO(0.35)) +
@@ -158,8 +173,8 @@ function gsVz(q) {
     '<g data-vp="s"' + (fl ? ' filter="url(#hg-vz)"' : '') + '>' + vzUse(r, 'x="' + gn(x - s / 2) + '" y="' + gn(y + 1 - s * 60 / 64) + '" width="' + s + '" height="' + s + '"') + '</g></g>';
 }
 // Knopf über dem Sockel im eigenen Bild
-const gsVzBtn = r => (r ? '<button type="button" class="gsvz' + (ui.arr && ui.vp === -2 ? ' sel' : '') + '" data-act="' + (ui.arr ? 'vpsel' : 'vzopen') + '"' + (ui.arr ? ' aria-pressed="' + (ui.vp === -2) + '"' : '') + ' data-r="' + r + '" style="--x:' + GVZ.x + ';--y:' + (GVZ.y - 10) + '" aria-label="' + (ui.arr ? vzName(r) + ', auf dem Sockel' : 'Sammelstück ' + vzName(r) + ' ansehen') + '"><span aria-hidden="true">' + vzName(r) + '</span></button>' : '');
-// Sammelstücke beim Haus aufstellen (v28, 2026-12-22): S.vz.p sind die aufgestellten Stücke als [Stück, x, y], y ist die Standfläche im Bild.
+const gsVzBtn = r => (r ? '<button type="button" class="gsvz' + (ui.arr && ui.vp === -2 ? ' sel' : '') + '" data-act="' + (ui.arr ? 'vpsel' : 'vzopen') + '"' + (ui.arr ? ' aria-pressed="' + (ui.vp === -2) + '"' : '') + ' data-r="' + r + '" style="--x:' + GVZ.x + ';--y:' + (GVZ.y - 10) + '" aria-label="' + (ui.arr ? vzName(r) + ', auf dem Sockel' : 'Möbelstück ' + vzName(r) + ' ansehen') + '"><span aria-hidden="true">' + vzName(r) + '</span></button>' : '');
+// Möbel als Miniaturen beim Haus zeigen (v28, 2026-12-22): S.vz.p sind die aufgestellten Stücke als [Stück, x, y], y ist die Standfläche im Bild.
 // Ein Stück steht auf dem Boden oder auf einer Fläche aus VPF, in der Luft bleibt nichts hängen. Jedes gefundene Stück gibt es einmal, doppelte so
 // oft wie gefunden: Es liegt in der Vitrine, steht auf dem Sockel oder beim Haus.
 const VPMAX = 40, VPT = [0.78, 0.88, 0.97, 1.05, 1.14];

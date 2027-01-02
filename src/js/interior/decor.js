@@ -2,7 +2,7 @@
 const iBulb = on => gL('M0-22V-52', '#4a4550', 1.6) + iLa([[70, 5], [72, 7]], '#e9e2d3') + iEl(72, 7, '#fbf7ee') + iC(-3.6, -23, 7.2, 8, '#33323c', 1.4) + (on ? gC(0, -7, 24, 'url(#hg-igl)') : '') + gC(0, -8, 7.4, on ? '#fff6cf' : '#e9e5da') + gL('M-3-9l1.5 3 1.5-3 1.5 3 1.5-3', on ? '#f0a44c' : '#a9a294', 0.9) + gC(-2.4, -11, 1.7, '#fff', gO(0.8));
 // --- Stand: S.hm = {v 2, r zuletzt besuchtes Zimmer, w und f Tapete und Boden je Zimmer, b gekaufte Tapeten und Böden, own Anzahl je Stück,
 // p je Zimmer die aufgestellten Stücke, u Zimmer mit ausgeschalteter Glühbirne, g Geschenk zum Einzug verteilt}. Alles bleibt auf dem Gerät.
-// Ein Stück ist [Kennung, x, y, Farbe, Drehung, Licht aus, Höhe]. Boden, Teppich und Decke: x, y der Mitte in cm, Drehung 0 bis 3; kleine Stücke dazu
+// Ein Stück ist [Kennung, x, y, Farbe, Drehung, Licht aus, Höhe, optionales Design]. Boden, Teppich und Decke: x, y der Mitte in cm, Drehung 0 bis 3; kleine Stücke dazu
 // die Höhe, auf der sie stehen. Wand: x Abstand von der Ecke, y Höhe der Mitte, Drehung 0 rechte und 1 linke Wand. Vorhänge: x Nummer des Fensters.
 const INMAX = 40, INCNT = 12, INHZ = 150; // Stücke je Zimmer, gleiche Stücke im Haus, Höhe der Hängelampe
 const inPl = r => S.hm.p[r] || (S.hm.p[r] = []), inOwn = id => S.hm.own[id] || 0;
@@ -11,10 +11,15 @@ const inNum = v => Math.round(v * 2) / 2;
 const inIt = id => {
   if (Object.prototype.hasOwnProperty.call(INM, id)) return INM[id];
   const m = /^v(\d+)$/.exec(id), r = m ? +m[1] : 0; if (!vzOk(r)) return null;
-  const s = 42 * VPT[vzTier(r)]; return {id, v: r, n: vzName(r), t: 's', p: 0, w: s * 0.8, d: s * 0.8, h: s * 1.1, b: [-s * 0.46, -s * 0.92, s * 0.92, s * 0.96]};
+  return {...vzDef(r).piece, id, v: r, p: 0, n: vzName(r)};
 };
 // Ein gespeichertes Stück auf gültige Werte bringen
 function inEin(r, e) {
+  const a = inBasis(r, e);
+  if (a && (e[7] === 1 || e[7] === 2)) { a[6] ??= 0; a[7] = e[7]; }
+  return a;
+}
+function inBasis(r, e) {
   const it = inIt(e[0]); if (!it) return null; const N = (v, a, z) => Math.max(a, Math.min(z, inNum(+v || 0))), c = Math.max(0, Math.min(9, Math.floor(+e[3] || 0))), off = e[5] ? 1 : 0, n = it.t === 'w' ? 2 : it.ro || 1, q = ((Math.floor(+e[4] || 0) % n) + n) % n;
   if (it.t === 'g') return [it.id, N(Math.floor(+e[1] || 0), 0, (r.wn || r.w.length) - 1), 0, c, 0, 0];
   if (it.t === 'w') return [it.id, N(e[1], 0, q ? INT : INL), N(e[2], 0, 300), c, q, off];
@@ -23,7 +28,7 @@ function inEin(r, e) {
 function normHm(o) { grO = o; try { return normHm1(o); } finally { grO = null; } }
 function normHm1(o) {
   const ob = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), hop = (q, k) => Object.prototype.hasOwnProperty.call(q, k), h = ob(o.hm), c = {};
-  const n = {v: 2, r: hop(INR, h.r) ? h.r : INROOM[0].id, w: {}, f: {}, b: {}, own: {}, p: {}, u: {}, g: h.g ? 1 : 0};
+  const n = {v: 2, roomRewards: 1, r: hop(INR, h.r) ? h.r : INROOM[0].id, w: {}, f: {}, b: {}, own: {}, p: {}, u: {}, g: h.g ? 1 : 0};
   Object.entries(ob(h.b)).forEach(([k, d]) => { const m = /^([wf])-([a-z]+)$/.exec(k); if (m && (m[1] === 'w' ? INWALL : INFLOOR).some(q => q[0] === m[2])) n.b[k] = okD(d) ? d : ''; });
   Object.entries(ob(h.own)).forEach(([k, v]) => { const z = Math.min(INCNT, Math.floor(+v || 0)); if (hop(INM, k) && z > 0) n.own[k] = z; });
   INROOM.forEach(r => {
@@ -35,6 +40,9 @@ function normHm1(o) {
       const v = /^v([1-9]\d{0,2})$/.exec(e[0]), z = v && o.vz && o.vz.g[+v[1]], max = z ? z[0] - o.vz.p.filter(q => q[0] === +v[1]).length : hop(n.own, e[0]) ? n.own[e[0]] : 0;
       c[e[0]] = (c[e[0]] || 0) + 1; return c[e[0]] <= max;
     });
+    // Beim Umstieg zuerst vorhandene Möbel einpassen, dann die früheren Miniaturen.
+    // Wenn es zu eng ist, bleibt das Möbel in der Vitrine verfügbar.
+    if (!h.roomRewards) l.sort((a, b) => Number(/^v\d+$/.test(a[0])) - Number(/^v\d+$/.test(b[0])));
     n.p[r.id] = inRuck(r, h.v === 2 ? l.map(e => inEin(r, e)).filter(Boolean) : inAlt(r, l));
   });
   o.hm = n; return o;
@@ -69,7 +77,7 @@ function inObj(R, e, i, it) {
 }
 const inSx = o => (o.fx == null ? iX(o.X, o.Y) : o.fx), inSy = o => (o.fx == null ? iY(o.X, o.Y, o.z) : o.fy); // fx fy: hängt beim Ziehen gerade in der Luft
 const inBox = o => { const b = inPb(o.it, o.r, o.ww, o.wh), x = inSx(o) + b[0], y = inSy(o) + b[1]; return [x, y, x + b[2], y + b[3]]; }; // Rahmen im Bild
-const INON = {sofa: 'auf dem Sofa', sessel: 'auf dem Sessel', bett: 'auf dem Bett', himmel: 'auf dem Himmelbett', couch: 'auf dem Couchtisch', kamin: 'auf dem Kaminsims', regal: 'auf dem Bücherregal', desk: 'auf dem Schreibtisch', esst: 'auf dem Esstisch', spuele: 'neben der Spüle', unter: 'auf dem Unterschrank', kuehl: 'auf dem Kühlschrank', schrank: 'auf dem Kleiderschrank', nachtt: 'auf dem Nachttisch', kommode: 'auf der Kommode', klavier: 'auf dem Klavier', umzug: 'auf den Kartons', brett: 'auf dem Wandregal', hschrank: 'auf dem Hängeschrank'};
+const INON = {insel: 'auf der Kücheninsel', sofa: 'auf dem Sofa', sessel: 'auf dem Sessel', bett: 'auf dem Bett', himmel: 'auf dem Himmelbett', couch: 'auf dem Couchtisch', kamin: 'auf dem Kaminsims', regal: 'auf dem Bücherregal', desk: 'auf dem Schreibtisch', esst: 'auf dem Esstisch', spuele: 'neben der Spüle', unter: 'auf dem Unterschrank', kuehl: 'auf dem Kühlschrank', schrank: 'auf dem Kleiderschrank', nachtt: 'auf dem Nachttisch', kommode: 'auf der Kommode', klavier: 'auf dem Klavier', umzug: 'auf den Kartons', brett: 'auf dem Wandregal', hschrank: 'auf dem Hängeschrank'};
 // Zimmer ohne die Stücke in skip: große Stücke L und alle Ablagen F [q Fläche, z Höhe, k Stück], dazu die Fensterbänke
 const inSims = r => r.w.map((w, k) => { if (w.ru) return null; const a = w.p - w.w / 2 - (w.sl || 11), b = w.p + w.w / 2 + (w.sr || 11); return {q: w.k ? [0, INSILL, a, b] : [a, b, 0, INSILL], z: w.z - 3, k: 'f' + k, w: 'auf der Fensterbank'}; }).filter(Boolean);
 function inEnv(r, skip) {
@@ -142,7 +150,7 @@ function inCut(r, i) {
   return {e, back: () => {
     const m = inPl(r.id), it = inIt(e[0]), E = inEnv(r); if (m.length >= INMAX) return -1; const x = e[1], y = e[2];
     if (it.t === 'b') { const q = inPlatz(it, e[4], x, y, E); if (!q) return -1; e[1] = inNum(q.x); e[2] = inNum(q.y); } else if (it.t === 'w') { const q = inPlatzW(it, e[4], x, y, E); if (!q) return -1; e[1] = inNum(q.x); e[2] = inNum(q.y); }
-    m.push(e); kd.forEach(k => { if (m.includes(k.e)) { k.e.splice(0, 7, ...k.s); k.e[1] += e[1] - x; k.e[2] += e[2] - y; } }); inSettle(r); return m.length - 1;
+    m.push(e); kd.forEach(k => { if (m.includes(k.e)) { k.e.splice(0, 8, ...k.s); k.e[1] += e[1] - x; k.e[2] += e[2] - y; } }); inSettle(r); return m.length - 1;
   }};
 }
 // --- Platz für ein neues Stück {x, y, r, z}: nah am bevorzugten, möglichst ohne etwas zu verdecken
@@ -172,7 +180,7 @@ function inSpot(it, R) {
     return b;
   }
   if (it.t === 's') {
-    const m = Math.min(it.w, it.d) * 0.3, lieb = {desk: 0, couch: 0, nachtt: 0, kommode: 0, brett: 0, esst: 0.05, kamin: 0.05, unter: 0.1, klavier: 0.2, spuele: 0.5, hschrank: 0.6, kuehl: 0.8, umzug: 0.8, regal: 0.9, schrank: 1.4, sofa: 1.9, sessel: 1.9, bett: 1.9, himmel: 1.9};
+    const m = Math.min(it.w, it.d) * 0.3, lieb = {insel: 0, desk: 0, couch: 0, nachtt: 0, kommode: 0, brett: 0, esst: 0.05, kamin: 0.05, unter: 0.1, klavier: 0.2, spuele: 0.5, hschrank: 0.6, kuehl: 0.8, umzug: 0.8, regal: 0.9, schrank: 1.4, sofa: 1.9, sessel: 1.9, bett: 1.9, himmel: 1.9};
     const eng = (x, y, z) => K.reduce((s, o) => s + (Math.abs(o.z - z) < 9 ? Math.max(0, 1 - Math.hypot(o.X - x, o.Y - y) / ((it.w + o.it.w) / 2)) * 5 : 0), 0), lamp = it.li ? ['nachtt', 'kommode', 'desk', 'couch'] : [];
     const schm = f => Math.max(0, Math.min(it.w, it.d) - Math.min(f.q[1] - f.q[0], f.q[3] - f.q[2]) - 14) * 0.05; // zu schmale Bretter
     E.F.forEach(f => { const o = E.L.find(k => k.i === f.k), id = o ? o.it.id : 'f'; for (let x = f.q[0] + m; x <= f.q[1] - m + 0.1; x += 7) for (let y = f.q[2] + m; y <= f.q[3] - m + 0.1; y += 7) C.push([x, y, f.z, (id === 'f' ? 0.12 : lieb[id] || 0) - (lamp.includes(id) ? 0.3 : 0) + schm(f)]); if (f.q[1] - f.q[0] < 2 * m || f.q[3] - f.q[2] < 2 * m) for (let v = 0; v <= 1; v += 0.12) C.push([f.q[1] - f.q[0] > f.q[3] - f.q[2] ? f.q[0] + m + v * (f.q[1] - f.q[0] - 2 * m) : (f.q[0] + f.q[1]) / 2, f.q[1] - f.q[0] > f.q[3] - f.q[2] ? (f.q[2] + f.q[3]) / 2 : f.q[2] + m + v * (f.q[3] - f.q[2] - 2 * m), f.z, (id === 'f' ? 0.12 : lieb[id] || 0) + schm(f)]); });

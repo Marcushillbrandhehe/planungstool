@@ -34,8 +34,7 @@ const inStat = () => ({n: Math.min(60, S.tasks.filter(x => x.done).length), open
 const inFla = o => o.it.t === 'g' || (o.it.t === 'w' && !o.it.dp); // flach auf der Wand gezeichnet, alles andere ist ein Körper
 function inDraw(o, q) {
   const it = o.it;
-  if (it.v) { vzPic(1); const s = 42 * VPT[vzTier(it.v)]; return gE(1, 0, s * 0.42, s * 0.14, 'url(#hg-ish)') + vzUse(it.v, 'x="' + gn(-s / 2) + '" y="' + gn(0.8 - s * 60 / 64) + '" width="' + gn(s) + '" height="' + gn(s) + '"'); }
-  return INDRAW[it.id](inCol(it, o.e ? o.e[3] : 0), Object.assign({r: o.r, on: inOn(o, q), se: q.se, k: q.k, w: o.ww, h: o.wh}, q.st));
+  return inStyled(it, o.e?.[3] || 0, o.e?.[7] || 0, Object.assign({r: o.r, on: inOn(o, q), se: q.se, k: q.k, w: o.ww, h: o.wh}, q.st));
 }
 function inTf(o) {
   if (!inFla(o)) return 'translate(' + gn(inSx(o)) + ' ' + gn(inSy(o)) + ')';
@@ -137,7 +136,7 @@ const inIc = {
   box: LI('<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/>'), sofa: LI('<path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0zM4 18v2M20 18v2M12 4v9"/>'),
   deko: LI('<path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1"/><circle cx="12" cy="8" r="2"/><path d="M12 10v12M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5ZM12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z"/>'), wand: LI('<rect width="16" height="6" x="2" y="2" rx="2"/><path d="M10 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect width="4" height="6" x="8" y="16" rx="1"/>')
 };
-const INTAB = [['moebel', 'Möbel', 'Möbel', inIc.sofa], ['deko', 'Deko', 'Deko und Teppiche', inIc.deko], ['licht', 'Licht', 'Lampen und Kerzen', inIc.lit], ['wand', 'Wände', 'Wände und Boden', inIc.wand], ['nacht', 'Nacht', 'Nachtschätze fürs Haus', GTAB.find(t => t[0] === 'nacht')[3]], ['vz', 'Vitrine', 'Deine Sammelstücke', '']];
+const INTAB = [['moebel', 'Möbel', 'Möbel', inIc.sofa], ['deko', 'Deko', 'Deko und Teppiche', inIc.deko], ['licht', 'Licht', 'Lampen und Kerzen', inIc.lit], ['wand', 'Wände', 'Wände und Boden', inIc.wand], ['nacht', 'Nacht', 'Nachtschätze fürs Haus', GTAB.find(t => t[0] === 'nacht')[3]], ['vz', 'Vitrine', 'Deine Freundschaftsmöbel', '']];
 const inTabs = () => INTAB.filter(t => t[0] !== 'vz' || vzOwn().length), inItems = t => INI.filter(it => it.g === t && (!it.gift || inOwn(it.id)));
 const inTab = () => (inTabs().some(t => t[0] === ui.it) ? ui.it : (ui.it = 'moebel'));
 function inPrev() {

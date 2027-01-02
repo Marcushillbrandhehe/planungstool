@@ -262,6 +262,8 @@ function bind() {
     else if (act === 'inneed') inNeed(b.dataset.it);
     else if (act === 'inpaint') inPaint(b.dataset.p, b.dataset.c);
     else if (act === 'inbuyp') inPaint(b.dataset.p, b.dataset.c, true);
+    else if (act === 'indesign') inDesignDialog();
+    else if (act === 'inchoose') inDesignChoose(+b.dataset.design);
     else if (act === 'incol') inTool(q => { q[3] = +b.dataset.c; }, '.indot[data-c="' + b.dataset.c + '"]');
     else if (act === 'inrot') { inRot(ui.ip); inFoc('[data-act=inrot]'); }
     else if (act === 'ingr') grZeig(b.dataset.d);
@@ -272,6 +274,7 @@ function bind() {
     else if (act === 'inlook') { const q = inPl(ui.in)[ui.ip]; if (q) vzOpen(+q[0].slice(1)); }
     else if (act === 'inaway') inAway(ui.ip);
     else if (act === 'inbulb') { if (S.hm.u[ui.in]) delete S.hm.u[ui.in]; else S.hm.u[ui.in] = 1; save(); render(); inFoc('.inbu'); }
+    else if (act === 'vzroom' && inOk()) { ui.it = 'vz'; inGo(); }
     else if (act === 'invz') inVz(+b.dataset.r);
     else if (act === 'hspart') hsGeh(b.dataset.p);
     else if (act === 'gstab') { ui.gs = ''; gsSetTab(b.dataset.t); render(); const tb = document.querySelector('.gstabs [data-t="' + ui.gt + '"]'); if (tb) tb.focus({preventScroll: true}); }
@@ -379,7 +382,7 @@ function bind() {
     else if (act === 'preset') { S.set.demo = b.dataset.t; save(); render(); toast('Demo-Uhr: ' + b.dataset.t); }
     else if (act === 'demo') { const v = document.getElementById('s-demo').value; if (v) { S.set.demo = v; save(); render(); toast('Demo-Uhr: ' + v); } }
     else if (act === 'demooff') { S.set.demo = null; save(); render(); toast('Echte Uhrzeit aktiv.'); }
-    else if (act === 'reset') dlg('<h2 id="dlg-h">Alles löschen?</h2><p>Aufgaben, Termine, Protokolle, Einstellungen, Taler, Nachttaler, Sammelstücke und dein Grundstück in diesem Browser werden entfernt. Sichere sie vorher mit „Daten kopieren“, wenn du sie behalten willst.' + (LV.on ? ' Live teilen wird ausgeschaltet und dein Grundstück bei Firebase gelöscht.' : '') + (LA.on ? ' Die API wird ausgeschaltet.' : '') + '</p><div class="dacts"><button type="button" class="btn pri" data-act="resetok">Ja, alles löschen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>');
+    else if (act === 'reset') dlg('<h2 id="dlg-h">Alles löschen?</h2><p>Aufgaben, Termine, Protokolle, Einstellungen, Taler, Nachttaler, Möbel und dein Grundstück in diesem Browser werden entfernt. Sichere sie vorher mit „Daten kopieren“, wenn du sie behalten willst.' + (LV.on ? ' Live teilen wird ausgeschaltet und dein Grundstück bei Firebase gelöscht.' : '') + (LA.on ? ' Die API wird ausgeschaltet.' : '') + '</p><div class="dacts"><button type="button" class="btn pri" data-act="resetok">Ja, alles löschen</button><button type="button" class="btn ghost" data-act="close">Abbrechen</button></div>');
     else if (act === 'resetok') { ui.vo = false; S = fresh(); tutErst(); setTimeout(() => { if (S.tut) tutAn(); }, 900); vzNews = []; FW.clear(); ui.in = ''; stClear(); ui.slk = null; ui.dk = ''; calV++; ui.calEd = ''; ui.calFresh = true; if (LV.on) liveStop(true); if (LA.on) apiStop(true); acForget(); save(); liveFollow(); closeDlg(); view = 'heute'; render(); toast('Alles gelöscht. PlayDo ist jetzt wieder leer.'); }
     else if (act === 'copy') {
       const json = JSON.stringify(S); document.getElementById('s-io').value = json;

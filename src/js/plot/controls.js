@@ -3,7 +3,7 @@ function gsCtl() {
   // Solange das Feuerwerk läuft, bleibt nur der Knopf fürs Vollbild
   if (fwMe()) return '<div class="gsctl fwctl">' + kgBtn() + fsBtn() + '</div>';
   const city = ui.fs || ui.arr ? '' : '<button type="button" class="nightbtn gs-city" data-act="c-go" title="Zur Stadt" aria-label="Zur Stadt ' + esc(S.st.n) + '">' + LI('<path d="M3 21V9h6V3h8v9h4v9H3ZM9 9v12m8-9v9M12 7h2m-2 4h2m-2 4h2"/>') + '<span>Zur Stadt</span></button>';
-  return '<div class="gsctl">' + seaSw() + nightBtn() + inBtnOut() + city + fsBtn() + fwBtn() + (vzOwn().length && !ui.fs ? '<button type="button" class="nightbtn vpbtn" data-act="arr" title="Sammelstücke beim Haus aufstellen">' + GEMI + '<span>Sammelstücke</span></button>' : '') + kgBtn() + '</div>';
+  return '<div class="gsctl">' + seaSw() + nightBtn() + inBtnOut() + city + fsBtn() + fwBtn() + (vzOwn().length && !ui.fs ? '<button type="button" class="nightbtn vpbtn" data-act="arr" title="Möbel als Miniaturen beim Haus zeigen">' + GEMI + '<span>Möbelstücke</span></button>' : '') + kgBtn() + '</div>';
 }
 // Kacheln: Bild, Name und Preis oder Stand
 function gsTile(it) {
@@ -42,5 +42,5 @@ function swatches(part) {
 // Umschalter: eigenes Grundstück, Vitrine, Nachbarn
 function hvSw() {
   const v = ['nb', 'vz', 'st'].includes(ui.hv) ? ui.hv : 'mine', nw = v !== 'vz' && S.vz.u.length > 0, fw = v !== 'nb' && S.nbs.some(nbWait);
-  return '<div class="rvswitch hvswitch" role="group" aria-label="Ansicht im Grundstück">' + [['mine', '<span class="hvm">Mein </span>Grundstück'], ['st', 'Stadt'], ['vz', 'Vitrine' + (nw ? '<span class="vh">, neues Sammelstück</span>' : '')], ['nb', 'Freunde' + '<span id="fr-badge" aria-live="polite" '+(friendCount()?'':'hidden')+'>'+friendCount()+'</span>' + (fw ? '<span class="vh">, Feuerwerk wartet</span>' : '')]].map(t => '<button type="button" data-act="hvtab" data-t="' + t[0] + '" aria-pressed="' + (v === t[0]) + '"' + ((nw && t[0] === 'vz') || (fw && t[0] === 'nb') ? ' class="due"' : '') + '>' + t[1] + '</button>').join('') + '</div>';
+  return '<div class="rvswitch hvswitch" role="group" aria-label="Ansicht im Grundstück">' + [['mine', '<span class="hvm">Mein </span>Grundstück'], ['st', 'Stadt'], ['vz', 'Vitrine' + (nw ? '<span class="vh">, neues Möbelstück</span>' : '')], ['nb', 'Freunde' + '<span id="fr-badge" aria-live="polite" '+(friendCount()?'':'hidden')+'>'+friendCount()+'</span>' + (fw ? '<span class="vh">, Feuerwerk wartet</span>' : '')]].map(t => '<button type="button" data-act="hvtab" data-t="' + t[0] + '" aria-pressed="' + (v === t[0]) + '"' + ((nw && t[0] === 'vz') || (fw && t[0] === 'nb') ? ' class="due"' : '') + '>' + t[1] + '</button>').join('') + '</div>';
 }

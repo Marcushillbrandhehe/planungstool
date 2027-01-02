@@ -32,7 +32,7 @@ function iLa(p, c, ex) {
   d += 'A' + gn(KR * p[n][1]) + ' ' + gn(KS * p[n][1]) + ' 0 0 1 ' + q(n, 1); for (let i = n - 1; i >= 0; i--) d += 'L' + q(i, 1);
   d += 'A' + gn(KR * p[0][1]) + ' ' + gn(KS * p[0][1]) + ' 0 0 1 ' + q(0, -1) + 'Z'; return gP(d, c, ex) + gP(d, 'url(#hg-ih)');
 }
-function iM(r) {
+function iM(r, design = 0) {
   const L = [], si = INSI[r & 3], add = (b, f) => { L.push({q: iBx(r, b), f}); return K; }; let sh = '';
   const poly = (...p) => 'M' + p.map(q => iRe(q[0], q[1], q[2])).join('L') + 'Z';
   // Bild auf einer Seite (Fußpunkt unten in der Mitte) oder auf der Oberseite (Mitte des Stücks)
@@ -43,15 +43,15 @@ function iM(r) {
     // Kasten mit Bildern f b l r auf den Seiten und t oben, fx leuchtet auch im Schatten
     box(b, c, o) { o = o || {}; return add(b, q => {
       const [a, e, g, h, z, y] = q, R = poly([e, h, z], [e, g, z], [e, g, y], [e, h, y]), W = [e - a, h - g], H = y - z; let s = gP(poly([a, h, z], [e, h, z], [e, g, z], [e, g, y], [a, g, y], [a, h, y]), c) + gP(R, shade(c, 0.82));
-      [0, 1].forEach(i => { if (o[si[i]]) s += side(q, i, o[si[i]](W[i], H)) + (i ? gP(R, '#1d1420', gO(0.15)) : ''); if (o.fx && si[i] === 'f') s += side(q, i, o.fx(W[i], H)); });
+      [0, 1].forEach(i => { if (design && W[i] > 22 && H > 14 && !o.ng && !o[si[i]]) s += side(q, i, inTrim(design, W[i], H)); if (o[si[i]]) s += side(q, i, o[si[i]](W[i], H)) + (i ? gP(R, '#1d1420', gO(0.15)) : ''); if (o.fx && si[i] === 'f') s += side(q, i, o.fx(W[i], H)); });
       if (H > 22 && !o.ng) s += gP(poly([a, h, z], [e, h, z], [e, g, z], [e, g, y], [e, h, y], [a, h, y]), 'url(#hg-id)', gO(0.55));
       return s + gP(poly([a, g, y], [e, g, y], [e, h, y], [a, h, y]), o.tc || mix(c, '#ffffff', 0.18)) + (o.t ? plan(y, o.t()) : '') + gL('M' + iRe(a, h, y) + 'L' + iRe(e, h, y) + 'L' + iRe(e, g, y), '#fff', 0.9, gO(0.42)); }); },
     // Kissen: ein Kasten mit runden Kanten, k Rundung in cm
-    soft(b, c, k, o) { o = o || {}; const n = b.map((v, i) => { const w = Math.min(k, (b[i | 1] - b[i & 6]) * 0.46); return i & 1 ? v - w : v + w; }); return add(b, () => {
+    soft(b, c, k, o) { o = o || {}; if (design) k *= design === 1 ? 1.18 : 0.6; const n = b.map((v, i) => { const w = Math.min(k, (b[i | 1] - b[i & 6]) * 0.46); return i & 1 ? v - w : v + w; }); return add(b, () => {
       const q = iBx(r, n), [a, e, g, h, z, y] = q, sw = gn(k * 1.6), f = (d, x) => gP(d, x, ' stroke="' + x + '" stroke-width="' + sw + '" stroke-linejoin="round"'), tc = o.tc || mix(c, '#ffffff', 0.17), W = [e - a, h - g], H = y - z, lo = poly([a, h, z], [e, h, z], [e, g, z], [e, g, y], [e, h, y], [a, h, y]);
       let s = f(poly([a, h, z], [e, h, z], [e, g, z], [e, g, y], [a, g, y], [a, h, y]), c) + f(poly([e, h, z], [e, g, z], [e, g, y], [e, h, y]), shade(c, 0.84));
       s += f(poly([a, h, z], [e, h, z], [e, h, y], [a, h, y]), c) + gP(lo, 'url(#hg-id)', ' stroke="url(#hg-id)" stroke-width="' + sw + '" stroke-linejoin="round"' + gO(0.5)) + f(poly([a, g, y], [e, g, y], [e, h, y], [a, h, y]), tc);
-      [0, 1].forEach(i => { if (o[si[i]]) s += side(q, i, o[si[i]](W[i], H)) + (i ? '' : ''); });
+      [0, 1].forEach(i => { if (design && W[i] > 22 && H > 14 && !o.ng && !o[si[i]]) s += side(q, i, inTrim(design, W[i], H)); if (o[si[i]]) s += side(q, i, o[si[i]](W[i], H)) + (i ? '' : ''); });
       return s + (o.t ? plan(y + Math.min(k, (b[5] - b[4]) * 0.46), o.t()) : '') + gL('M' + iRe(a, h, y) + 'L' + iRe(e, h, y) + 'L' + iRe(e, g, y), '#fff', gn(Math.max(1.4, k * 0.4)), gO(0.2)); }); },
     // Drehkörper bei x, y, tc Oberseite, i Farbe der Öffnung
     lat(x, y, p, c, o) { o = o || {}; const R = Math.max(...p.map(v => v[1])), e = p[p.length - 1]; return add([x - R, x + R, y - R, y + R, p[0][0], e[0]], () => at(x, y, iLa(p, c) + iEl(e[0], e[1], o.tc || mix(c, '#ffffff', 0.2)) + (o.i ? iEl(e[0] - (o.id || 0.6), e[1] * (o.ir || 0.82), o.i) : '') + (o.x || ''))); },
@@ -91,7 +91,6 @@ function iRm(r, x, y, w, h, c, s) {
 }
 // Rahmen des Stücks im Bild um seinen Fußpunkt [x, y, Breite, Höhe], bei Wandstücken schräg wie die Wand
 function inPb(it, r, ww, wh) {
-  if (it.v) return it.b;
   if (it.t === 'w' && !it.dp || it.t === 'g') { const w = (ww ? ww + 48 : it.w) / 2, h = (wh ? wh + 50 : it.h) / 2, o = wh ? 6 : 0; return [-IA * w, -IB * w - IC * (h - o), IA * w * 2, IB * w * 2 + IC * h * 2]; }
   const d = it.dp || it.d || it.w, t = (it.w + d) / 2, z0 = it.dp ? -it.h / 2 : it.t === 'c' ? -4 : 0; return [-IA * t, -IB * t - IC * (z0 + it.h), IA * t * 2, IB * t * 2 + IC * it.h];
 }
@@ -108,22 +107,25 @@ const iKue = (K, w, c, f, t, tc) => K.sh(-w / 2, w / 2, -30, 30).box([-w / 2 + 2
 const iFuss = (K, x, y, h, c) => [[-x, -y], [x, -y], [-x, y], [x, y]].forEach(p => K.box([p[0] - 2.5, p[0] + 2.5, p[1] - 2.5, p[1] + 2.5, 0, h], c || IWD, {ng: 1}));
 const INDRAW = {
   sofa(c, o) {
-    const K = iM(o.r); K.sh(-92, 92, -43, 42); iFuss(K, 82, 34, 8);
+    const K = iM(o.r, o.design); K.sh(-92, 92, -43, 42); iFuss(K, 82, 34, 8);
     K.soft([-88, 88, -26, 39, 8, 26], shade(c, 0.88), 3).soft([-90, 90, -43, -24, 8, 78], c, 6).soft([-92, -70, -24, 42, 8, 56], c, 7).soft([70, 92, -24, 42, 8, 56], c, 7);
     [0, 1, 2].forEach(i => { const x = -69 + i * 46; K.soft([x, x + 46, -14, 41, 26, 43], iHi(c), 4).soft([x + 1, x + 45, -24, -12, 42, 73], mix(c, '#ffffff', 0.1), 5); });
     return K.soft([-66, -42, -12, -4, 43, 67], mix(c, '#fff6e6', 0.74), 4).soft([43, 66, -12, -4, 43, 66], '#f0dfc0', 4).out();
   },
   sessel(c, o) {
-    const K = iM(o.r); K.sh(-43, 43, -42, 40); iFuss(K, 33, 32, 9);
+    const K = iM(o.r, o.design); K.sh(-43, 43, -42, 40); iFuss(K, 33, 32, 9);
     return K.soft([-30, 30, -24, 38, 9, 27], shade(c, 0.88), 3).soft([-34, 34, -42, -24, 9, 92], c, 7, {f: (W, H) => gL('M-11 ' + (22 - H) + 'L0 ' + (36 - H) + 'L11 ' + (22 - H), shade(c, 0.76), 1, gO(0.6)) + [[-11, 22], [11, 22], [0, 36]].map(p => gC(p[0], p[1] - H, 1.9, shade(c, 0.66))).join('')})
       .soft([-37, -26, -24, -6, 50, 87], shade(c, 0.94), 5).soft([26, 37, -24, -6, 50, 87], shade(c, 0.94), 5).soft([-43, -27, -23, 38, 9, 53], c, 6).soft([27, 43, -23, 38, 9, 53], c, 6).soft([-27, 27, -23, 40, 27, 43], iHi(c), 5).soft([-13, 13, -22, -13, 43, 67], '#f0dfc0', 5).out();
   },
   couch(c, o) {
-    const K = iM(0); K.rs(46); [[-30, -10], [30, -10], [-10, 32], [16, -34]].forEach(p => K.wire([[p[0] * 0.7, p[1] * 0.7, 32], [p[0], p[1], 0]], shade(c, 0.66), 4));
+    const K = iM(0, o.design); K.rs(46);
+    if (o.design === 2) K.cyl(0, 0, 0, 4, 33, '#eac482').lat(0, 0, [[4, 26], [18, 12], [33, 22]], c);
+    else if (o.design === 1) [-25, 0, 25].forEach(x => K.box([x - 3, x + 3, -26, 26, 0, 33], '#c08c5b'));
+    else [[-30, -10], [30, -10], [-10, 32], [16, -34]].forEach(p => K.wire([[p[0] * 0.7, p[1] * 0.7, 32], [p[0], p[1], 0]], shade(c, 0.66), 4));
     return K.lat(0, 0, [[33, 47], [38, 48]], shade(c, 0.86), {tc: iHi(c), x: gE(-10, -IC * 38 - 5, 22, 8, '#fff', gO(0.16)) + gL('M-37-37q37-10 74 0M-41-31q41-8 82 0M-39-24q39-7 78 0M-30-17q30-5 60 0', shade(c, 0.8), 0.8, gO(0.5))}).out();
   },
   kamin(c, o) {
-    const b = c === '#b9705a', st = shade(c, 0.84), br = b || c === '#d8bd92', w = b || c === '#7f8791' ? '#a9794c' : '#fbf7ee', K = iM(o.r); K.sh(-74, 74, -20, 20).box([-74, 74, -20, 20, 0, 7], shade(c, 0.8), {ng: 1});
+    const b = c === '#b9705a', st = shade(c, 0.84), br = b || c === '#d8bd92', w = b || c === '#7f8791' ? '#a9794c' : '#fbf7ee', K = iM(o.r, o.design); K.sh(-74, 74, -20, 20).box([-74, 74, -20, 20, 0, 7], shade(c, 0.8), {ng: 1});
     const f = (W, H) => (br ? iZi(W, H, c) : iTu(-57, -100, 18, 100, c) + iTu(39, -100, 18, 100, c) + gL('M-52-92V-8M-48-92V-8M-44-92V-8M44-92V-8M48-92V-8M52-92V-8', st, 1.3, gO(0.7)) + iTu(-32, -108, 64, 15, c) + gP('M0-106l4 5.5-4 5.5-4-5.5z', st)) + gP('M-39 0V-58A39 27 0 0 1 39-58V0Z', shade(c, 0.68)) + gP('M-34 0V-57A34 23 0 0 1 34-57V0Z', '#2a1c18') + gP('M-34 0L-24-12H34V0Z', '#46302a') + gP('M-34 0V-57A34 23 0 0 1-24-76V-12Z', '#1a100d');
     const fx = () => (o.on ? gE(2, -18, 33, 28, 'url(#hg-ifi)') : '') + '<g transform="translate(3 -6)">' + iC(-24, -7, 40, 9, '#7a5335', 4) + iC(-14, -13, 36, 8, '#8d6340', 4) + gE(-24, -2.5, 2.5, 4.5, '#c99c68') + gE(22, -9, 2.4, 4, '#c99c68') + '</g>' + (o.on ? '<g transform="translate(3 -9)">' + iFire(0.94) + '</g>' : '') + gL('M-31-1V-13M-20-1V-15M20-1V-15M31-1V-13M-34-10H34', '#4a4550', 2);
     const z = (W, H) => (br ? iZi(W, H, c) : ''); return K.box([-63, 63, -20, 13, 7, 121], c, {f, fx, l: z, r: z, b: z}).box([-67, 67, -20, 17, 118, 123], shade(w, 0.9), {ng: 1}).box([-73, 73, -20, 20, 123, 132], w, {ng: 1}).out();
@@ -140,80 +142,80 @@ const INDRAW = {
       }
       return s;
     }, z = (W, H) => gL('M' + -W * 0.2 + ' -6V' + (6 - H) + 'M' + W * 0.22 + ' -6V' + (6 - H), shade(c, 0.78), 0.9, gO(0.4));
-    return iM(o.r).sh(-48, 48, -15, 15).box([-48, 48, -15, 15, 0, 188], c, {f, l: z, r: z, b: (W, H) => gL('M-24-4V' + (4 - H) + 'M0-4V' + (4 - H) + 'M24-4V' + (4 - H), shade(c, 0.74), 1, gO(0.5))}).out();
+    return iM(o.r, o.design).sh(-48, 48, -15, 15).box([-48, 48, -15, 15, 0, 188], c, {f, l: z, r: z, b: (W, H) => gL('M-24-4V' + (4 - H) + 'M0-4V' + (4 - H) + 'M24-4V' + (4 - H), shade(c, 0.74), 1, gO(0.5))}).out();
   },
   desk(c, o) {
-    const K = iM(o.r); K.sh(-70, 70, -32, 30).box([-70, -64, -31, -25, 0, 72], shade(c, 0.9), {ng: 1}).box([-70, -64, 24, 30, 0, 72], shade(c, 0.9), {ng: 1}).box([-64, 26, -31, -28, 34, 72], shade(c, 0.84));
+    const K = iM(o.r, o.design); K.sh(-70, 70, -32, 30).box([-70, -64, -31, -25, 0, 72], shade(c, 0.9), {ng: 1}).box([-70, -64, 24, 30, 0, 72], shade(c, 0.9), {ng: 1}).box([-64, 26, -31, -28, 34, 72], shade(c, 0.84));
     return K.box([28, 68, -30, 30, 5, 72], shade(c, 0.96), {f: (W, H) => [0, 1, 2].map(i => iTu(-17, 3 - H + i * 21.4, 34, 19.4, c) + iK(0, 12.6 - H + i * 21.4)).join('')}).box([-72, 72, -34, 34, 72, 77], c, {t: () => iMa(144, 68, c), ng: 1}).out();
   },
   dreh(c, o) {
-    const K = iM(o.r); K.rs(24); for (let i = 0; i < 5; i++) { const a = i * 1.2566 + 0.5, x = Math.cos(a) * 22, y = Math.sin(a) * 22; K.wire([[0, 0, 11], [x, y, 5]], '#4a4e58', 3.6).pic([x - 2, x + 2, y - 2, y + 2, 0, 5], gC(0, -2.6, 3, '#2f323a')); }
+    const K = iM(o.r, o.design); K.rs(24); for (let i = 0; i < 5; i++) { const a = i * 1.2566 + 0.5, x = Math.cos(a) * 22, y = Math.sin(a) * 22; K.wire([[0, 0, 11], [x, y, 5]], '#4a4e58', 3.6).pic([x - 2, x + 2, y - 2, y + 2, 0, 5], gC(0, -2.6, 3, '#2f323a')); }
     K.cyl(0, 0, 10, 42, 2.8, '#8b919c').soft([-22, 22, -18, 24, 42, 51], c, 4).box([-3, 3, -25, -21, 42, 62], '#4a4e58', {ng: 1}).soft([-19, 19, -26, -19, 57, 98], c, 5, {f: (W, H) => gR(-W / 2 + 4, 4 - H, W - 8, H - 8, mix(c, '#ffffff', 0.13), ' rx="5"')});
     return [-1, 1].reduce((k, m) => k.wire([[m * 22, -10, 45], [m * 25, -10, 62]], '#4a4e58', 2.6).box([Math.min(m * 23, m * 28), Math.max(m * 23, m * 28), -14, 10, 62, 66], '#4a4e58', {ng: 1}), K).out();
   },
   stuhl(c, o) {
-    const K = iM(o.r), k = shade(c, 0.9); K.sh(-20, 20, -20, 20); [[-20, 16], [16, 16]].forEach(p => K.box([p[0], p[0] + 4, p[1], p[1] + 4, 0, 43], k, {ng: 1})); [[-20, -21], [16, -21]].forEach(p => K.box([p[0], p[0] + 4, p[1], p[1] + 4, 0, 90], k, {ng: 1}));
+    const K = iM(o.r, o.design), k = shade(c, 0.9); K.sh(-20, 20, -20, 20); [[-20, 16], [16, 16]].forEach(p => K.box([p[0], p[0] + 4, p[1], p[1] + 4, 0, 43], k, {ng: 1})); [[-20, -21], [16, -21]].forEach(p => K.box([p[0], p[0] + 4, p[1], p[1] + 4, 0, 90], k, {ng: 1}));
     K.box([-16, 16, 17, 19, 18, 21], k, {ng: 1}).box([-21, 21, -17, 21, 43, 47], c, {ng: 1, t: () => gR(-17, -13, 34, 30, '#fff', gO(0.12) + ' rx="6"')}); [-9, -1.4, 6].forEach(x => K.box([x, x + 3, -20.5, -18.5, 47, 78], shade(c, 0.84), {ng: 1}));
     return K.box([-16, 16, -21, -18, 77, 89], c, {ng: 1}).out();
   },
   esst(c, o) {
-    const K = iM(o.r), k = '#e8dcc2', z = '#c97f5e', ru = () => gR(-21, -15, 42, 15, k) + gL('M-21-4H21', z, 1.8) + gL('M-21-0.6H21', shade(k, 0.8), 1); K.sh(-74, 74, -39, 39); [[-76, -42], [69, -42], [-76, 35], [69, 35]].forEach(p => K.box([p[0], p[0] + 7, p[1], p[1] + 7, 0, 71], shade(c, 0.94), {ng: 1}));
+    const K = iM(o.r, o.design), k = '#e8dcc2', z = '#c97f5e', ru = () => gR(-21, -15, 42, 15, k) + gL('M-21-4H21', z, 1.8) + gL('M-21-0.6H21', shade(k, 0.8), 1); K.sh(-74, 74, -39, 39); [[-76, -42], [69, -42], [-76, 35], [69, 35]].forEach(p => K.box([p[0], p[0] + 7, p[1], p[1] + 7, 0, 71], shade(c, 0.94), {ng: 1}));
     return K.box([-69, 69, 37, 40, 62, 71], shade(c, 0.86), {ng: 1}).box([71, 74, -35, 35, 62, 71], shade(c, 0.86), {ng: 1}).box([-80, 80, -45, 45, 71, 76], c, {ng: 1, t: () => iMa(160, 90, c) + gR(-21, -45, 42, 90, k) + gL('M-15-45V45M15-45V45', z, 1.8) + gP('M0-24l9 12-9 12-9-12zM0 4l9 12-9 12-9-12z', z, gO(0.75))})
       .flat([-21, 21, 45, 45.4, 71, 76], '').out().replace(/$/, '') + (o.r & 1 ? iMx([IA, -IB, 0, IC, IA * 45, IB * 45 - IC * 76], '<g transform="translate(0 15)">' + ru() + '</g>') + '' : iMx([IA, IB, 0, IC, -IA * 45, IB * 45 - IC * 76], '<g transform="translate(0 15)">' + ru() + '</g>'));
   },
   herd(c, o) {
     const f = (W, H) => gR(-32, -H, 64, 13, '#e9ecee') + [-24, -14, 14, 24].map(x => gC(x, 6.5 - H, 3.4, '#4a4e58') + gL('M' + x + ' ' + (4 - H) + 'v2', '#fff', 1)).join('') + gR(-6, 4 - H, 12, 5, '#28303a', ' rx="1"') + iB(-27, 18 - H, 54, H - 24, mix(c, '#4a4e58', 0.12), 3) + iB(-20, 21 - H, 40, 3.6, '#aab1ba', 1.6);
     const fx = (W, H) => gR(-20, 30 - H, 40, 28, o.on ? '#f0a44c' : '#303740', ' rx="3" stroke="#e9ecee" stroke-width="2"') + (o.on ? gE(0, 46 - H, 17, 10, '#ffd98a', gO(0.8)) : gP('M-14 ' + (31 - H) + 'h9l-9 20z', '#fff', gO(0.14))) + gL('M-16 ' + (50 - H) + 'H16M-16 ' + (41 - H) + 'H16', o.on ? '#a9662a' : '#59616c', 1.2);
-    const K = iKue(iM(o.r), 64, c, null, () => [[-15, -13, 9], [15, -13, 11], [-15, 12, 11], [15, 12, 9]].map(p => gC(p[0], p[1], p[2], '#59616c') + gC(p[0], p[1], p[2] * 0.62, 'none', ' stroke="#7b838f" stroke-width="1.2"')).join(''), '#3a414b');
+    const K = iKue(iM(o.r, o.design), 64, c, null, () => [[-15, -13, 9], [15, -13, 11], [-15, 12, 11], [15, 12, 9]].map(p => gC(p[0], p[1], p[2], '#59616c') + gC(p[0], p[1], p[2] * 0.62, 'none', ' stroke="#7b838f" stroke-width="1.2"')).join(''), '#3a414b');
     K.box([-31, 31, 27.6, 28.4, 7, 85.6], c, {f, fx, ng: 1});
     return K.lat(15, -13, [[91, 12], [92, 13], [106, 13]], '#c5523f', {tc: '#d8705c', x: gE(0, -IC * 109, 2.6, 2, '#3a414b') + gL('M-13-73l-4 1M13-73l4 1', '#a9402f', 3.4)}).lat(-15, 12, [[91, 10], [95, 11.5]], '#8b919c', {i: '#6d7480', x: ''}).wire([[-26, 12, 95], [-42, 16, 97]], '#3a414b', 3).out();
   },
   spuele(c, o) {
     const f = (W, H) => [-43, 1.5].map(x => iTu(x, 4 - H, 41.5, H - 8, c) + gR(x + 5, 10 - H, 31.5, H - 20, 'none', ' rx="1" stroke="' + shade(c, 0.8) + '" stroke-width="1"')).join('') + iGrf(-6, 26 - H, 13) + iGrf(4, 26 - H, 13);
-    return iKue(iM(o.r), 92, c, f, () => gR(-37, -21, 48, 40, '#cfd6dd', ' rx="4"') + gR(-33, -15, 40, 30, '#8f9aa6', ' rx="4"') + gP('M-33 15V-11a4 4 0 0 1 4-4H7Q-25-9-26 15Z', '#76828f') + gC(-10, 2, 3, '#59616c')).wire([[-13, -20, 91], [-13, -20, 112], [-13, -17, 117], [-13, -11, 118], [-13, -7, 114], [-13, -7, 108]], '#b6bec7', 3.8).wire([[-3, -20, 91], [-3, -20, 98]], '#b6bec7', 3).wire([[-3, -20, 98], [2, -20, 99]], '#d4dae0', 2.6).out();
+    return iKue(iM(o.r, o.design), 92, c, f, () => gR(-37, -21, 48, 40, '#cfd6dd', ' rx="4"') + gR(-33, -15, 40, 30, '#8f9aa6', ' rx="4"') + gP('M-33 15V-11a4 4 0 0 1 4-4H7Q-25-9-26 15Z', '#76828f') + gC(-10, 2, 3, '#59616c')).wire([[-13, -20, 91], [-13, -20, 112], [-13, -17, 117], [-13, -11, 118], [-13, -7, 114], [-13, -7, 108]], '#b6bec7', 3.8).wire([[-3, -20, 91], [-3, -20, 98]], '#b6bec7', 3).wire([[-3, -20, 98], [2, -20, 99]], '#d4dae0', 2.6).out();
   },
-  unter(c, o) { return iKue(iM(o.r), 68, c, (W, H) => iTu(-31, 4 - H, 62, 17, c) + gR(-7, 11 - H, 14, 2.6, '#aab1ba', ' rx="1.2"') + [-31, 1].map(x => iTu(x, 24 - H, 30, H - 28, c) + gR(x + 5, 30 - H, 20, H - 40, 'none', ' rx="1" stroke="' + shade(c, 0.8) + '" stroke-width="1"')).join('') + iGrf(-6, 42 - H, 12) + iGrf(4, 42 - H, 12), () => iMa(68, 60, '#dcb984')).out(); },
+  unter(c, o) { return iKue(iM(o.r, o.design), 68, c, (W, H) => iTu(-31, 4 - H, 62, 17, c) + gR(-7, 11 - H, 14, 2.6, '#aab1ba', ' rx="1.2"') + [-31, 1].map(x => iTu(x, 24 - H, 30, H - 28, c) + gR(x + 5, 30 - H, 20, H - 40, 'none', ' rx="1" stroke="' + shade(c, 0.8) + '" stroke-width="1"')).join('') + iGrf(-6, 42 - H, 12) + iGrf(4, 42 - H, 12), () => iMa(68, 60, '#dcb984')).out(); },
   kuehl(c, o) {
     const f = (W, H) => gL('M' + (-W / 2 - 5) + ' ' + (45 - H) + 'H' + (W / 2 + 5), shade(c, 0.66), 1.8) + gL('M' + (-W / 2 - 5) + ' ' + (46.5 - H) + 'H' + (W / 2 + 5), '#fff', 0.8, gO(0.6)) + iB(-28, 52 - H, 5, 30, '#c7ced6', 2.4) + iB(-28, 22 - H, 5, 17, '#c7ced6', 2.4) + gR(-8, 5 - H, 20, 4, '#aab1ba', ' rx="2"') + '<g transform="rotate(-4 6 -86)">' + gR(-6, -96, 19, 21, '#fff7c9') + gL('M-3-90h12M-3-86h10M-3-82h12', '#8b919c', 1) + '</g>' + gC(3, -96, 2, '#c5523f') + '<g transform="rotate(5 18 -60)">' + gR(8, -70, 16, 18, '#ffffff') + gP('M10-55l4-7 3 4 2-3 3 6z', '#86a58a') + '</g>' + gC(17, -70, 2, '#3f6f8f') + gP('M-12-58c-3-4-8 0 0 6c8-6 3-10 0-6z', '#cf6b73');
-    const K = iM(o.r); K.sh(-34, 34, -31, 31); iFuss(K, 26, 24, 6, '#4a4e58'); return K.soft([-34, 34, -31, 31, 5, 164], c, 7, {f}).out();
+    const K = iM(o.r, o.design); K.sh(-34, 34, -31, 31); iFuss(K, 26, 24, 6, '#4a4e58'); return K.soft([-34, 34, -31, 31, 5, 164], c, 7, {f}).out();
   },
-  bett(c, o) { return iBed(iM(o.r), c, '#b98a58').out(); },
+  bett(c, o) { return iBed(iM(o.r, o.design), c, '#b98a58').out(); },
   nachtt(c, o) {
-    const K = iM(o.r); K.sh(-21, 21, -17, 17); iFuss(K, 17, 14, 12, shade(c, 0.76));
+    const K = iM(o.r, o.design); K.sh(-21, 21, -17, 17); iFuss(K, 17, 14, 12, shade(c, 0.76));
     return K.box([-21, 21, -18, 18, 12, 47], c, {f: (W, H) => iTu(-18, 3 - H, 36, 13, c) + iK(0, 9.5 - H) + gR(-18, 18 - H, 36, H - 21, shade(c, 0.52)) + iC(-13, -8.5, 24, 5, '#3f6f8f', 1) + iC(-11, -13, 20, 4.5, '#c97f5e', 1)}).box([-23, 23, -19, 19, 47, 52], c, {ng: 1}).out();
   },
   schrank(c, o) {
     const f = (W, H) => [-57, 1].map(x => iTu(x, 4 - H, 56, 146, c)).join('') + gR(-51, 11 - H, 44, 132, 'none', ' rx="1.5" stroke="' + shade(c, 0.78) + '" stroke-width="1.2"') + gR(-46, 16 - H, 34, 122, '#fff', gO(0.12)) + gR(7, 11 - H, 44, 132, shade(c, 0.76), ' rx="2"') + iTu(-57, 153 - H, 114, H - 157, c) + iK(-23, 168 - H, 2.4) + iK(23, 168 - H, 2.4) + iK(-5, 80 - H, 2.4) + iK(5, 80 - H, 2.4);
     const fx = (W, H) => gR(9.5, 13 - H, 39, 128, 'url(#hg-ims)', ' rx="1.5"') + gP('M14 ' + (141 - H) + 'L35 ' + (13 - H) + 'h8L22 ' + (141 - H) + 'Z', '#fff', gO(0.36));
-    const K = iM(o.r); K.sh(-60, 60, -28, 28); iFuss(K, 54, 24, 6, shade(c, 0.66)); return K.box([-60, 60, -28, 28, 6, 188], c, {f, fx, l: (W, H) => iTu(-W / 2 + 6, 8 - H, W - 12, H - 16, c), r: (W, H) => iTu(-W / 2 + 6, 8 - H, W - 12, H - 16, c)}).box([-62, 62, -29, 29, 188, 196], c, {ng: 1}).out();
+    const K = iM(o.r, o.design); K.sh(-60, 60, -28, 28); iFuss(K, 54, 24, 6, shade(c, 0.66)); return K.box([-60, 60, -28, 28, 6, 188], c, {f, fx, l: (W, H) => iTu(-W / 2 + 6, 8 - H, W - 12, H - 16, c), r: (W, H) => iTu(-W / 2 + 6, 8 - H, W - 12, H - 16, c)}).box([-62, 62, -29, 29, 188, 196], c, {ng: 1}).out();
   },
   kommode(c, o) {
-    const K = iM(o.r); K.sh(-52, 52, -22, 22); iFuss(K, 47, 19, 10, shade(c, 0.74));
+    const K = iM(o.r, o.design); K.sh(-52, 52, -22, 22); iFuss(K, 47, 19, 10, shade(c, 0.74));
     return K.box([-52, 52, -22, 22, 10, 77], c, {f: (W, H) => [0, 1, 2].map(i => iTu(-49, 3 - H + i * 21, 98, 19, c) + iK(-25, 12.5 - H + i * 21, 2.4) + iK(25, 12.5 - H + i * 21, 2.4)).join('')}).box([-54, 54, -23, 23, 77, 82], c, {ng: 1}).out();
   },
   klavier(c, o) {
-    const h = mix(c, '#ffffff', 0.16), l = mix(c, '#ffffff', 0.24), K = iM(o.r); K.sh(-66, 66, -29, 26);
+    const h = mix(c, '#ffffff', 0.16), l = mix(c, '#ffffff', 0.24), K = iM(o.r, o.design); K.sh(-66, 66, -29, 26);
     const f = (W, H) => gR(-58, 6 - H, 116, 40, 'none', ' rx="2" stroke="' + l + '" stroke-width="1.2"' + gO(0.7)) + gR(-56, -50, 112, 40, 'none', ' rx="2" stroke="' + l + '" stroke-width="1.2"' + gO(0.6)) + iB(-23, 14 - H, 46, 29, '#fffdf4', 1) + gL('M0 ' + (14.5 - H) + 'v28M-19 ' + (21 - H) + 'h15M-19 ' + (27 - H) + 'h15M-19 ' + (33 - H) + 'h15M4 ' + (21 - H) + 'h15M4 ' + (27 - H) + 'h15M4 ' + (33 - H) + 'h15', '#a9a294', 0.9) + [[-15, 24], [-8, 29], [8, 26], [15, 31]].map(p => gC(p[0], p[1] - H, 1.6, '#3b3a44') + gL('M' + (p[0] + 1.4) + ' ' + (p[1] - H) + 'v-7', '#3b3a44', 0.9)).join('') + gL('M-8-1v-4M0-1v-4M8-1v-4', '#d5a64a', 3);
     let w = '', b = ''; for (let i = 1; i < 22; i++) w += 'M' + gn(-58 + i * 5.3) + ' 3V25'; for (let i = 0; i < 21; i++) if (![2, 6].includes(i % 7)) b += 'M' + gn(-52.7 + i * 5.3) + ' 3V16';
     K.box([-66, 66, -29, 0, 0, 113], c, {f}).box([-68, 68, -29, 3, 113, 119], h, {ng: 1}).box([-60, -54, 18, 24, 0, 56], shade(c, 0.94), {ng: 1}).box([54, 60, 18, 24, 0, 56], shade(c, 0.94), {ng: 1});
     return K.box([-66, 66, 0, 28, 56, 63], c, {ng: 1, t: () => gR(-58, 2, 116, 23, '#fffdf6') + gL(w, '#c9c3b4', 0.8) + gL(b, '#26242c', 3, ' style="stroke-linecap:butt"')}).box([-66, -59, 0, 28, 63, 70], c, {ng: 1}).box([59, 66, 0, 28, 63, 70], c, {ng: 1}).out();
   },
   sitz(c, o) {
-    const d = 'M-37 4C-41-14-30-32-16-44C-8-52 6-52 13-44C24-36 40-16 38 4C36 20 16 26 0 26S-34 20-37 4Z', K = iM(0); K.rs(39); return K.pic([-41, 41, -41, 41, 0, 56], gP(d, c) + gP(d, 'url(#hg-iv)') + gP('M-27-2C-24-18-10-24 4-23C20-22 30-12 28-1C26 10 10 14-1 13C-14 12-29 8-27-2Z', iHi(c), gO(0.85)) + gP('M-24-1C-20-13-8-17 4-16C16-15 25-8 24 0C18 8 8 9 0 9S-20 6-24-1Z', shade(c, 0.9), gO(0.4)) + gL('M-14-43C-18-30-24-20-30-12M12-43C16-30 26-22 34-6M-31 10C-18 18 18 18 32 9', shade(c, 0.74), 1.4, gO(0.6)) + gP('M-5-49q5-5 11 0l-2.5 5h-6z', shade(c, 0.8)), 1, 1).out().replace('scale(1 1)', 'scale(' + (o.r & 1 ? -1 : 1) + ' 1)');
+    const d = 'M-37 4C-41-14-30-32-16-44C-8-52 6-52 13-44C24-36 40-16 38 4C36 20 16 26 0 26S-34 20-37 4Z', K = iM(0, o.design); K.rs(39); return K.pic([-41, 41, -41, 41, 0, 56], gP(d, c) + gP(d, 'url(#hg-iv)') + gP('M-27-2C-24-18-10-24 4-23C20-22 30-12 28-1C26 10 10 14-1 13C-14 12-29 8-27-2Z', iHi(c), gO(0.85)) + gP('M-24-1C-20-13-8-17 4-16C16-15 25-8 24 0C18 8 8 9 0 9S-20 6-24-1Z', shade(c, 0.9), gO(0.4)) + gL('M-14-43C-18-30-24-20-30-12M12-43C16-30 26-22 34-6M-31 10C-18 18 18 18 32 9', shade(c, 0.74), 1.4, gO(0.6)) + gP('M-5-49q5-5 11 0l-2.5 5h-6z', shade(c, 0.8)), 1, 1).out().replace('scale(1 1)', 'scale(' + (o.r & 1 ? -1 : 1) + ' 1)');
   },
   korb(c, o) {
-    const m = o.r & 1 ? -1 : 1, rim = '#c79a66', K = iM(0); let w = ''; for (let i = 0; i < 15; i++) { const a = (i + 0.5) / 15 * Math.PI, x = Math.cos(a), y = Math.sin(a); w += 'M' + gn(KR * 34 * x) + ' ' + gn(KS * 34 * y) + 'L' + gn(KR * 39 * x) + ' ' + gn(KS * 39 * y - IC * 18); }
+    const m = o.r & 1 ? -1 : 1, rim = '#c79a66', K = iM(0, o.design); let w = ''; for (let i = 0; i < 15; i++) { const a = (i + 0.5) / 15 * Math.PI, x = Math.cos(a), y = Math.sin(a); w += 'M' + gn(KR * 34 * x) + ' ' + gn(KS * 34 * y) + 'L' + gn(KR * 39 * x) + ' ' + gn(KS * 39 * y - IC * 18); }
     return K.rs(39).pic([-40, 40, -40, 40, 0, 34], iLa([[0, 33], [9, 37], [18, 39]], rim) + gL(w, '#8d6340', 1.1, gO(0.6)) + '<path d="M' + gn(-KR * 36) + ' ' + gn(-IC * 9 + 2) + 'A' + gn(KR * 37) + ' ' + gn(KS * 37) + ' 0 0 0 ' + gn(KR * 36) + ' ' + gn(-IC * 9 + 2) + '" fill="none" stroke="#8d6340" stroke-width="1.2" opacity=".6"/>' + iEl(18, 39, mix(rim, '#ffffff', 0.2)) + iEl(17.4, 35, '#8d6340') + iEl(13, 33, c) + iEl(14, 27, iHi(c), gO(0.7)) + (o.dog === false ? '' : '<g transform="translate(' + 1 * m + ' -4) scale(' + m * 1.04 + ' 1.04)">' + iDogNap() + '</g>'), 0, 1).out();
   },
   kratz(c, o) {
-    const K = iM(o.r), l = () => { let d = ''; for (let z = 10; z < 118; z += 5) d += 'M' + gn(-KR * 7) + ' ' + gn(-IC * z) + 'A' + gn(KR * 7) + ' ' + gn(KS * 7) + ' 0 0 0 ' + gn(KR * 7) + ' ' + gn(-IC * z); return gL(d, '#a98a5e', 1.3, gO(0.75)); };
+    const K = iM(o.r, o.design), l = () => { let d = ''; for (let z = 10; z < 118; z += 5) d += 'M' + gn(-KR * 7) + ' ' + gn(-IC * z) + 'A' + gn(KR * 7) + ' ' + gn(KS * 7) + ' 0 0 0 ' + gn(KR * 7) + ' ' + gn(-IC * z); return gL(d, '#a98a5e', 1.3, gO(0.75)); };
     K.sh(-32, 32, -22, 22).soft([-33, 33, -24, 24, 0, 7], shade(c, 0.92), 2).cyl(16, 0, 7, 118, 7, '#d8bd92', {x: l()}).soft([-31, 5, -21, 21, 7, 42], shade(c, 0.96), 4, {f: () => gC(0, -16, 11, '#3b2f2a') + gC(0, -16, 11, 'none', ' stroke="' + shade(c, 0.76) + '" stroke-width="2"')}).soft([-32, 6, -22, 22, 42, 47], iHi(c), 2);
     return K.soft([-8, 34, -20, 20, 118, 125], c, 3).wire([[-4, 17, 118], [-4, 17, 96]], '#c9b38a', 1.3).pic([-8, 0, 13, 21, 86, 97], gC(0, -5, 5, '#c97f5e') + gL('M-3-5q3 3 6-1', '#fff', 0.9, gO(0.6))).pic([-4, 30, -16, 16, 125, 156], o.cat === false ? '' : iCat(0, 1, 0.92, o.k === 'night'), 1).out();
   },
   teppich(c, o) {
     const li = mix(c, '#fff8ea', 0.78), W = 108, H = 75; let fr = '', d = '', e = ''; for (let i = -12; i <= 12; i++) fr += 'M' + -W + ' ' + i * 6 + 'h-7M' + W + ' ' + i * 6 + 'h7';
     for (let i = -4; i <= 4; i++) { const x = i * 22; d += 'M' + x + ' -40l10 40-10 40-10-40z'; e += 'M' + x + ' -18l4.500 18-4.5 18-4.5-18z'; }
-    return iM(o.r).flat([-115, 115, -75, 75, 0, 0.5], gR(-W + 2, -H + 3, W * 2 + 2, H * 2 + 2, '#1d1420', gO(0.16) + ' rx="2"') + gL(fr, li, 2) + gR(-W, -H, W * 2, H * 2, c) + gR(-W + 6, -H + 7, W * 2 - 12, H * 2 - 14, li) + gR(-W + 10, -H + 11, W * 2 - 20, H * 2 - 22, c) + gP(d, li) + gP(e, shade(c, 0.72)) + gL('M' + (-W + 16) + ' -53H' + (W - 16) + 'M' + (-W + 16) + ' 53H' + (W - 16), li, 2)).out();
+    return iM(o.r, o.design).flat([-115, 115, -75, 75, 0, 0.5], gR(-W + 2, -H + 3, W * 2 + 2, H * 2 + 2, '#1d1420', gO(0.16) + ' rx="2"') + gL(fr, li, 2) + gR(-W, -H, W * 2, H * 2, c) + gR(-W + 6, -H + 7, W * 2 - 12, H * 2 - 14, li) + gR(-W + 10, -H + 11, W * 2 - 20, H * 2 - 22, c) + gP(d, li) + gP(e, shade(c, 0.72)) + gL('M' + (-W + 16) + ' -53H' + (W - 16) + 'M' + (-W + 16) + ' 53H' + (W - 16), li, 2)).out();
   },
   rund(c) { const l = mix(c, '#fff8ea', 0.76), e = (r, f, ex) => iEl(0.5, r, f, ex); return gE(3, 2.5, KR * 88, KS * 88, '#1d1420', gO(0.16)) + e(88, l) + e(82, c) + e(66, l) + e(61, mix(c, '#fff8ea', 0.3)) + e(42, l) + e(37, c) + e(15, l) + e(85, 'none', ' stroke="' + shade(c, 0.86) + '" stroke-width="1.2" stroke-dasharray="2 4"' + gO(0.8)); },
   monst(c, o) {
@@ -231,7 +233,7 @@ const INDRAW = {
     return gE(1.5, 1, 14, 7, 'url(#hg-ish)') + iLa([[0, 6], [2, 9], [7, 12.5], [12, 13.4], [17, 12], [23, 7.4], [27, 6]], c) + gL('M-11.6-9.5q11.600 6.5 23.2 0', '#fff', 1.5, gO(0.6)) + iEl(27, 6, iHi(c)) + iEl(26.6, 4.6, shade(c, 0.5)) + '<g transform="translate(0 0)">' + s + '</g>';
   },
   buch(c, o) {
-    const K = iM(o.r), b = (q, k) => K.box(q, k, {ng: 1, f: (W, H) => gR(-W / 2 + 3, -H + 1.4, W - 3, H - 2.8, '#fbf7ee') + gL('M' + (-W / 2 + 4) + ' ' + -H / 2 + 'h' + (W - 5), '#d9d2c3', 0.8), r: (W, H) => gR(-W / 2 + 1, -H + 1.4, W - 2, H - 2.8, '#fbf7ee')}); K.sh(-18, 18, -13, 13);
+    const K = iM(o.r, o.design), b = (q, k) => K.box(q, k, {ng: 1, f: (W, H) => gR(-W / 2 + 3, -H + 1.4, W - 3, H - 2.8, '#fbf7ee') + gL('M' + (-W / 2 + 4) + ' ' + -H / 2 + 'h' + (W - 5), '#d9d2c3', 0.8), r: (W, H) => gR(-W / 2 + 1, -H + 1.4, W - 2, H - 2.8, '#fbf7ee')}); K.sh(-18, 18, -13, 13);
     b([-19, 18, -13, 13, 0, 7], '#3f6f8f'); b([-16, 19, -12, 12, 7, 13], '#c97f5e'); b([-18, 15, -12, 11, 13, 19], '#5e8a63');
     return K.pic([-6, 6, -6, 6, 19, 32], gC(0, -5.5, 5.8, '#d2453d') + gC(0, -5.5, 5.8, 'url(#hg-ih)') + gE(-2, -7.6, 1.7, 2.1, '#fff', gO(0.5)) + gL('M0-10.5q.500-2 2-2.5', '#6b4226', 1.2) + gP('M1-11q4-3 6-.5q-3 2.5-6 .5z', '#6fae6a'), 0, 1).out();
   },
@@ -239,7 +241,7 @@ const INDRAW = {
   tee(c, o) { return '<g transform="scale(' + (o.r & 1 ? -1.04 : 1.04) + ' 1.04)">' + gE(-1, 1, 24, 8, 'url(#hg-ish)') + gP('M-9-11L-21-19L-23-16.5L-11-4Z', c) + gE(-22, -17.8, 2.2, 1.6, shade(c, 0.6), ' transform="rotate(35 -22 -17.8)"') + gL('M7-15Q18-16 15-7T5-2', c, 3) + gE(-3, -6.5, 11.5, 9.8, c) + gE(-3, -6.5, 11.5, 9.8, 'url(#hg-ih)') + gE(-3, -13.6, 6.6, 3.5, shade(c, 0.8)) + gP('M-9.4-14Q-9-19-3-19.5Q3-19 3.4-14Q-3-10.5-9.4-14Z', iHi(c)) + gC(-3, -20.4, 1.9, shade(c, 0.8)) + gE(17, 1.6, 8, 4, '#e9e2d3') + gP('M12-6H23Q23 2 17.5 2T12-6Z', '#fbf7ee') + gE(17.5, -6, 5.5, 2.8, '#fffdf8') + gE(17.5, -5.8, 4.4, 2, '#b06a32') + '</g>'; },
   obst() { return gE(1.5, 1, 21, 10, 'url(#hg-ish)') + iLa([[0, 9], [3, 13], [8, 19], [12, 21]], '#e9e2d3') + gL('M-18-5q18 11 36 0', '#7f9ab8', 1.5) + iEl(12, 21, '#fffdf8') + iEl(11, 18.5, '#d5ccba') + gC(-8, -12, 6, '#d2453d') + gC(-9.5, -14, 1.6, '#fff', gO(0.45)) + gC(7, -13, 6, '#e8963a') + gC(5.6, -15, 1.4, '#fff', gO(0.4)) + gP('M-4-8C-7-14-4-18-1-22C2-18 5-14 3-8Z', '#b9c94f') + gL('M-1-22v-2.5', '#6b4226', 1.2) + gP('M-14-7C-8 1 8 1 15-10C12-5 4-3-2-4C-8-5-11-7-14-7Z', '#f4cf4a'); },
   platte(c, o) {
-    const K = iM(o.r); K.sh(-26, 26, -20, 20); K.box([-27, 27, -21, 21, 1, 12], c, {ng: 1, f: (W, H) => iMa(W, 1, c) + iK(18, -5.5, 1.9) + iK(12, -5.5, 1.4), t: () => gC(-5, 0, 18.5, '#26242c') + gC(-5, 0, 14, 'none', ' stroke="#5a5866" stroke-width=".9"') + gC(-5, 0, 10, 'none', ' stroke="#5a5866" stroke-width=".8"') + '<g class="in-pl">' + gC(-5, 0, 5.6, '#c97f5e') + gR(-6, -5, 2, 4, '#fff', gO(0.8)) + '</g>' + gC(-5, 0, 1, '#fffdf7') + gL('M21-14L20 4L9 11', '#c7ced6', 2.2) + gC(21, -14, 3, '#8b919c')});
+    const K = iM(o.r, o.design); K.sh(-26, 26, -20, 20); K.box([-27, 27, -21, 21, 1, 12], c, {ng: 1, f: (W, H) => iMa(W, 1, c) + iK(18, -5.5, 1.9) + iK(12, -5.5, 1.4), t: () => gC(-5, 0, 18.5, '#26242c') + gC(-5, 0, 14, 'none', ' stroke="#5a5866" stroke-width=".9"') + gC(-5, 0, 10, 'none', ' stroke="#5a5866" stroke-width=".8"') + '<g class="in-pl">' + gC(-5, 0, 5.6, '#c97f5e') + gR(-6, -5, 2, 4, '#fff', gO(0.8)) + '</g>' + gC(-5, 0, 1, '#fffdf7') + gL('M21-14L20 4L9 11', '#c7ced6', 2.2) + gC(21, -14, 3, '#8b919c')});
     return K.box([-27, 27, -22.5, -21, 12, 37], '#dfe8ee', {ng: 1}).out();
   },
   tanne(c, o) {
@@ -249,12 +251,12 @@ const INDRAW = {
     [[-34, -27], [-12, -16], [14, -18], [37, -29], [-24, -54], [4, -44], [27, -60], [-15, -80], [12, -82], [-6, -104], [9, -112]].forEach((p, i) => { const k = K[i % K.length]; s += gC(p[0], p[1], 4.4, k) + gC(p[0] - 1.3, p[1] - 1.4, 1.3, '#fff', gO(0.75)); });
     [[-42, -33], [-23, -20], [2, -26], [25, -24], [-33, -46], [-10, -52], [16, -62], [-24, -74], [2, -82], [20, -78], [-10, -92], [4, -124], [0, -102]].forEach((p, i) => { s += gC(p[0], p[1], o.on ? 2.1 : 1.6, o.on ? '#fff3bf' : '#f3dca5', o.on ? ' class="in-tw" style="animation-delay:-' + (i * 0.37).toFixed(2) + 's"' : ''); });
     s += gP(vStar(0, -148, 13, 5.6, 5), '#f2c14e') + gP(vStar(0, -148, 8, 3.4, 5), '#ffe69a');
-    const M = iM(o.r), bx = (b, k, l) => M.box(b, k, {ng: 1, f: W => gR(-2.5, -40, 5, 40, l), r: W => gR(-2.5, -40, 5, 40, l), l: W => gR(-2.5, -40, 5, 40, l), t: () => { const x = (b[0] + b[1]) / 2, y = (b[2] + b[3]) / 2; return gR(x - 2.5, b[2], 5, b[3] - b[2], l) + gR(b[0], y - 2.5, b[1] - b[0], 5, l) + gP('M' + x + ' ' + y + 'c-9-9-15-2 0 0c-9 9-2 15 0 0c9 9 15 2 0 0c9-9 2-15 0 0z', l); }});
+    const M = iM(o.r, o.design), bx = (b, k, l) => M.box(b, k, {ng: 1, f: W => gR(-2.5, -40, 5, 40, l), r: W => gR(-2.5, -40, 5, 40, l), l: W => gR(-2.5, -40, 5, 40, l), t: () => { const x = (b[0] + b[1]) / 2, y = (b[2] + b[3]) / 2; return gR(x - 2.5, b[2], 5, b[3] - b[2], l) + gR(b[0], y - 2.5, b[1] - b[0], 5, l) + gP('M' + x + ' ' + y + 'c-9-9-15-2 0 0c-9 9-2 15 0 0c9 9 15 2 0 0c9-9 2-15 0 0z', l); }});
     M.rs(50).cyl(0, 0, 0, 15, 14, '#a9402f', {tc: '#c5523f', i: '#5b3a22'}).pic([-20, 20, -20, 20, 15, 170], '<g transform="translate(0 15)">' + s + '</g>', 1, 0.92);
     bx([-44, -20, 24, 48, 0, 20], K[1] || c, K[0]); bx([20, 42, 26, 48, 0, 14], K[0], '#fff4dd'); return M.out();
   },
   umzug(c, o) {
-    c = '#c9a067'; const t = '#e3d3ae', K = iM(o.r), b = (q, k, f) => K.box(q, k, {ng: 1, f: f, t: () => gR((q[0] + q[1]) / 2 - 4, q[2], 8, q[3] - q[2], t, gO(0.85)) + gL('M' + q[0] + ' ' + (q[2] + q[3]) / 2 + 'H' + q[1], shade(k, 0.74), 1)});
+    c = '#c9a067'; const t = '#e3d3ae', K = iM(o.r, o.design), b = (q, k, f) => K.box(q, k, {ng: 1, f: f, t: () => gR((q[0] + q[1]) / 2 - 4, q[2], 8, q[3] - q[2], t, gO(0.85)) + gL('M' + q[0] + ' ' + (q[2] + q[3]) / 2 + 'H' + q[1], shade(k, 0.74), 1)});
     K.sh(-42, 42, -25, 24); b([-43, 5, -25, 19, 0, 36], c, (W, H) => gR(-4, -H, 8, 12, t, gO(0.85)) + gL('M-19-15h13M-19-9h9', '#7a5f38', 1.8)); b([7, 43, -20, 16, 0, 26], shade(c, 0.95), (W, H) => gR(-3.5, -H, 7, 9, t, gO(0.85)) + gP('M8-8c-3-3.5-7 0 0 5c7-5 3-8.5 0-5z', '#b4533a')); b([-37, -3, -18, 14, 36, 58], mix(c, '#ffffff', 0.08), (W, H) => gR(-3, -H, 6, 8, t, gO(0.85)));
     return K.out();
   },
@@ -289,8 +291,8 @@ const INDRAW = {
   uhr(c, o) { const m = o.min == null ? 610 : o.min, [a, b] = iVor(o.r, 4); let t = ''; for (let i = 0; i < 12; i++) { const w = i * Math.PI / 6, r = i % 3 ? 13.5 : 12; t += 'M' + gn(Math.sin(w) * r) + ' ' + gn(-Math.cos(w) * r) + 'L' + gn(Math.sin(w) * 15.5) + ' ' + gn(-Math.cos(w) * 15.5); } return gC(a * 1.6, 5, 21, '#1d1420', gO(0.15)) + gC(0, 0, 21, shade(c, 0.72)) + gC(a / 2, b / 2, 21, shade(c, 0.72)) + '<g transform="translate(' + gn(a) + ' ' + gn(b) + ')">' + gC(0, 0, 21, c) + gC(0, 0, 21, 'url(#hg-iv)') + gC(0, 0, 17.5, '#fffdf7') + gL(t, '#4a4550', 1.4) + '<g class="in-hh" transform="rotate(' + gn((m % 720) / 2) + ')">' + gL('M0 2V-8.5', '#33323c', 2.8) + '</g><g class="in-mm" transform="rotate(' + gn((m % 60) * 6) + ')">' + gL('M0 3V-13', '#33323c', 1.9) + '</g>' + gC(0, 0, 2, '#c5523f') + '</g>'; },
   spiegel(c, o) { const [a, b] = iVor(o.r, 3); return gE(a * 1.6, 5, 25, 37, '#1d1420', gO(0.15)) + gE(0, 0, 25, 37, shade(c, 0.7)) + gE(a / 2, b / 2, 25, 37, shade(c, 0.7)) + '<g transform="translate(' + gn(a) + ' ' + gn(b) + ')">' + gE(0, 0, 25, 37, c) + gE(0, 0, 25, 37, 'url(#hg-ih)') + gE(0, 0, 21.5, 33.5, 'url(#hg-ims)') + gP('M-14 20L6-31Q12-28 15-22L-5 32Q-10 28-14 20Z', '#fff', gO(0.4)) + '</g>'; },
   // Brett und Hängeschrank sind Körper mit Tiefe, sie werden wie Möbel gezeichnet. 0/0 ist die Mitte auf halber Tiefe
-  brett(c, o) { const K = iM(o.r); [-34, 34].forEach(x => K.wire([[x, -10, -9], [x, -10, 0], [x, 8, 0]], '#4a4550', 3)); return K.box([-48, 48, -12, 12, 0, 4], c, {ng: 1, t: () => iMa(96, 24, c)}).out(); },
-  hschrank(c, o) { return iM(o.r).box([-34, 34, -16, 15, -28, 25], c, {f: (W, H) => [-32, 1].map(x => iTu(x, 3 - H, 31, H - 6, c) + gR(x + 5, 8 - H, 21, H - 16, '#dfeaf0', ' rx="1" stroke="' + shade(c, 0.8) + '" stroke-width="1"') + gR(x + 5, -H / 2, 21, 1.8, iHi(c)) + iC(x + 8, -H / 2 - 10, 5, 10, '#c97f5e', 1) + iC(x + 16, -H / 2 - 7, 6, 7, '#7f9ab8', 1) + gE(x + 15, -9.5, 7, 2.2, '#fffdf7') + gE(x + 15, -12, 7, 2.2, '#f3efe6')).join('') + iGrf(-5, -24, 10) + iGrf(3, -24, 10)}).box([-35, 35, -16, 16, 25, 28], c, {ng: 1}).out(); },
+  brett(c, o) { const K = iM(o.r, o.design); [-34, 34].forEach(x => K.wire([[x, -10, -9], [x, -10, 0], [x, 8, 0]], '#4a4550', 3)); return K.box([-48, 48, -12, 12, 0, 4], c, {ng: 1, t: () => iMa(96, 24, c)}).out(); },
+  hschrank(c, o) { return iM(o.r, o.design).box([-34, 34, -16, 15, -28, 25], c, {f: (W, H) => [-32, 1].map(x => iTu(x, 3 - H, 31, H - 6, c) + gR(x + 5, 8 - H, 21, H - 16, '#dfeaf0', ' rx="1" stroke="' + shade(c, 0.8) + '" stroke-width="1"') + gR(x + 5, -H / 2, 21, 1.8, iHi(c)) + iC(x + 8, -H / 2 - 10, 5, 10, '#c97f5e', 1) + iC(x + 16, -H / 2 - 7, 6, 7, '#7f9ab8', 1) + gE(x + 15, -9.5, 7, 2.2, '#fffdf7') + gE(x + 15, -12, 7, 2.2, '#f3efe6')).join('') + iGrf(-5, -24, 10) + iGrf(3, -24, 10)}).box([-35, 35, -16, 16, 25, 28], c, {ng: 1}).out(); },
   pinn(c, o) { const n = Math.min(8, o.open == null ? 5 : o.open), P = [[-28, -15, -5], [-9, -17, 4], [11, -14, -3], [29, -16, 6], [-27, 9, 4], [-8, 8, -4], [11, 10, 5], [29, 8, -5]], K = ['#fff2a8', '#ffd3c7', '#cfe6d2', '#cfe0f3']; return iRm(o.r, -41, -30, 82, 60, '#a9794c', gR(-37, -26, 74, 52, '#d9b27c') + gL('M-30-20h.01M-20-10h.01M-4-22h.01M8-6h.01M22-20h.01M30 0h.01M-32 2h.01M-14 20h.01M2 0h.01M18 20h.01M32 18h.01M-24 14h.01', '#b98a55', 1.8) + P.slice(0, n).map((p, i) => '<g transform="translate(' + p[0] + ' ' + p[1] + ') rotate(' + p[2] + ')">' + gR(-7, -8, 15, 17, '#1d1420', gO(0.14)) + gR(-7.5, -9, 15, 17, K[i % 4]) + gL('M-4.5-2h9M-4.5 1.5h7M-4.5 5h8', '#7a7466', 1.1) + gC(0, -7.5, 2.1, ['#c5523f', '#3f6f8f', '#5e8a63'][i % 3]) + '</g>').join('')); },
   kal(c, o) { const d = pYmd(o.day || '2026-12-24'); return iRm(o.r, -16, -22, 32, 45, '#e9e2d3', gR(-16, -22, 32, 43, '#fffdf7') + gP('M-16-22H16V-8H-16Z', '#c5523f') + gP('M-16-22H16V-8H-16Z', 'url(#hg-iv)') + gC(-9, -22, 1.8, '#8b919c') + gC(9, -22, 1.8, '#8b919c') + '<text x="0" y="-11.5" font-size="8.6" font-weight="800" text-anchor="middle" fill="#fff" letter-spacing=".6">' + MONTHS[d.getMonth()].slice(0, 3).toUpperCase() + '</text><text x="0" y="12.5" font-size="21" font-weight="800" text-anchor="middle" fill="#33323c">' + d.getDate() + '</text>' + gL('M-11 17h22', '#d9d2c3', 1)); },
   urk(c, o) { const n = o.best == null ? 12 : o.best; return iRm(o.r, -31, -24, 62, 47, '#d5a64a', gR(-28, -21, 56, 41, '#fffaf0') + gR(-25, -18, 50, 35, 'none', ' stroke="#d5a64a" stroke-width=".9"') + '<text x="0" y="-9" font-size="6.8" font-weight="800" text-anchor="middle" fill="#8a6a2c" letter-spacing=".5">LERNSERIE</text><text x="0" y="6.5" font-size="16" font-weight="800" text-anchor="middle" fill="#33323c">' + n + '</text><text x="-5" y="13.5" font-size="6" font-weight="700" text-anchor="middle" fill="#7a7466">' + (n === 1 ? 'Tag' : 'Tage') + '</text>' + gP('M14 9l-3 13 5-3 5 3-3-13z', '#c5523f') + gP(vStar(16, 8, 7, 5.4, 10), '#e0b24a') + gC(16, 8, 3.6, '#f6dc94')); },
@@ -299,7 +301,7 @@ const INDRAW = {
   fee(c, o) { const p = [[0, 11], [3, 13], [20, 13], [26, 10]]; return gE(1.5, 1, 14, 7, 'url(#hg-ish)') + iLa(p, '#cfe3e6', gO(0.62)) + iEl(4, 12, '#6f9f78') + iEl(5, 9, '#86b38c', gO(0.7)) + gL('M-6-4q-1-6 1-9M-4-4q2-4 4-5M5-4q0-7 3-9', '#5e8a63', 1.3) + [[-5, -13, 0], [4, -9, 1.2], [1, -17, 2.1]].map(q => '<g class="in-fly" style="animation-delay:-' + q[2] + 's">' + (o.on ? gC(q[0], q[1], 7, 'url(#hg-igl)') : '') + gC(q[0], q[1], 1.9, o.on ? '#f6ffb5' : '#c9d38a') + '</g>').join('') + gL('M-9.5-16V-5', '#fff', 1.8, gO(0.7)) + iLa([[26, 10.5], [32, 10.5]], '#d5a64a') + iEl(32, 10.5, '#ecca7c'); },
   stern(c, o) { const p = [[4, 15], [10, 14], [16, 11], [20, 7], [22, 3]]; return gE(1.5, 1, 17, 8, 'url(#hg-ish)') + iLa([[0, 14], [5, 15]], '#4a4870') + iLa(p, '#6b689c') + iEl(22, 3, '#8a87bd') + [[-7, -9, 2.8], [2, -13, 3.2], [8, -7, 2.6], [-1, -5, 2]].map(q => gP(vStar(q[0], q[1], q[2], q[2] * 0.42, 5), o.on ? '#fff6c4' : '#a9a6cf')).join('') + (o.on ? gE(0, -16, 20, 14, 'url(#hg-imo)') : '') + gC(9, 3.5, 1.3, o.on ? '#9be8a8' : '#8a88b0'); },
   himmel(c, o) {
-    const w = '#a9794c', v = mix(c, '#ffffff', 0.42), K = iBed(iM(o.r), c, w, 1), P = [[-78, -104], [78, -104], [-78, 104], [78, 104]]; P.forEach(p => K.box([p[0] - 3, p[0] + 3, p[1] - 3, p[1] + 3, 0, 186], w, {ng: 1}));
+    const w = '#a9794c', v = mix(c, '#ffffff', 0.42), K = iBed(iM(o.r, o.design), c, w, 1), P = [[-78, -104], [78, -104], [-78, 104], [78, 104]]; P.forEach(p => K.box([p[0] - 3, p[0] + 3, p[1] - 3, p[1] + 3, 0, 186], w, {ng: 1}));
     P.forEach(p => { const sx = p[0] < 0 ? 1 : -1, sy = p[1] < 0 ? 1 : -1; K.soft([Math.min(p[0] + sx * 3, p[0] + sx * 18), Math.max(p[0] + sx * 3, p[0] + sx * 18), p[1] - 2.5, p[1] + 2.5, 24, 180], v, 2.4, {f: iFa(v), b: iFa(v), l: iFa(v), r: iFa(v)}).soft([p[0] - 2.5, p[0] + 2.5, Math.min(p[1] + sy * 3, p[1] + sy * 26), Math.max(p[1] + sy * 3, p[1] + sy * 26), 24, 180], v, 2.4, {f: iFa(v), b: iFa(v), l: iFa(v), r: iFa(v)}); });
     const be = (W, H) => { let d = 'M' + -W / 2 + ' ' + -H + 'h' + W + 'v' + (H - 6); const n = Math.round(W / 24); for (let i = 0; i < n; i++) d += 'q' + gn(-W / n / 2) + ' 9 ' + gn(-W / n) + ' 0'; d += 'Z'; let t = ''; for (let i = 0; i < n; i++) t += gP(vStar(-W / 2 + (i + 0.5) * W / n, -H / 2 + 1, 4, 1.7, 5), '#f2d487'); return gP(d, v) + gP(d, 'url(#hg-iv)') + t; };
     // Himmel als Rahmen mit Bogenrand, durchsichtig, damit das Bett darunter zu sehen ist

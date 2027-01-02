@@ -62,6 +62,7 @@ const inRand = r => iPo([0, INT, 0], ...inProf(r, 1).slice().reverse().map(p => 
 // c Farbauswahl aus INC, rm Zimmer, zu denen es passt, by gehört zu einem anderen Stück, cw so viel Platz braucht es wirklich
 const INP = 15; // eine neue Tapete oder ein neuer Boden
 const INC = {
+  midnight: [['Nachtblau', '#425080'], ['Pflaume', '#85557a'], ['Petrol', '#357879'], ['Kupfer', '#ad6744'], ['Lavendel', '#b5addb']],
   t: [['Salbei', '#86a58a'], ['Terrakotta', '#c97f5e'], ['Blau', '#6284ae'], ['Senf', '#dba94a'], ['Rosé', '#cf939d'], ['Grau', '#9297a1']],
   h: [['Eiche', '#c79e68'], ['Nussbaum', '#875c3d'], ['Weiß', '#f1ebe0'], ['Salbei', '#9ab39b'], ['Blau', '#7b98b6']],
   k: [['Salbei', '#a9bfa6'], ['Weiß', '#f2f0ea'], ['Blau', '#7f9ab8'], ['Creme', '#eedfc0'], ['Anthrazit', '#606873']],
@@ -83,6 +84,7 @@ const INI = [
   {g: 'moebel', t: 'b', id: 'dreh', by: ['desk', -16, 50, 2], n: 'Schreibtischstuhl', a: 'den Schreibtischstuhl', p: 40, c: 't', w: 52, d: 52, h: 98, ro: 4, st: 1, at: [210, 110, 2], rm: 'lern', tx: 'Rollt leise und stützt den Rücken.'},
   {g: 'moebel', t: 'b', id: 'stuhl', by: ['esst', 1, 1, 1], n: 'Holzstuhl', a: 'den Holzstuhl', p: 20, c: 'h', w: 42, d: 44, h: 90, ro: 4, st: 1, at: [300, 200, 1], rm: 'kueche lern', tx: 'Ein einfacher Stuhl, den es auch zu viert gibt.'},
   {g: 'moebel', t: 'b', id: 'esst', n: 'Esstisch', a: 'den Esstisch', p: 50, c: 'h', w: 160, d: 90, h: 76, ro: 2, tb: 1, top: [[-70, 70, -37, 37, 76]], at: [292, 262, 0], rm: 'kueche', tx: 'Groß genug für Freunde und Lerngruppe.'},
+  {g: 'moebel', t: 'b', id: 'insel', n: 'Kücheninsel', a: 'die Kücheninsel', p: 95, c: 'k', w: 176, d: 90, h: 92, ro: 4, top: [[-3, 80, -38, 38, 92]], at: [258, 206, 0], rm: 'kueche', tx: 'Ein Kochfeld und daneben viel Platz für deine Deko.'},
   {g: 'moebel', t: 'b', id: 'herd', n: 'Herd', a: 'den Herd', p: 60, c: 'k', w: 64, d: 60, h: 108, ro: 4, wa: 1, mod: 1, li: [[0, 30, 44, 54, 0]], at: [266, 30, 0], rm: 'kueche', tx: 'Im Topf köchelt schon etwas.'},
   {g: 'moebel', t: 'b', id: 'spuele', n: 'Spüle', a: 'die Spüle', p: 50, c: 'k', w: 92, d: 60, h: 91, ro: 4, wa: 1, mod: 1, top: [[16, 42, -22, 22, 91]], at: [188, 30, 0], rm: 'kueche', tx: 'Unterschrank mit Becken und Hahn. Rückt von selbst neben den Herd.'},
   {g: 'moebel', t: 'b', id: 'unter', n: 'Unterschrank', a: 'den Unterschrank', p: 35, c: 'k', w: 68, d: 60, h: 91, ro: 4, wa: 1, mod: 1, top: [[-29, 29, -23, 23, 91]], at: [108, 30, 0], rm: 'kueche', tx: 'Arbeitsfläche mit Schublade. Rückt an die anderen Küchenteile heran.'},
@@ -118,7 +120,7 @@ const INI = [
   {g: 'wand', t: 'w', id: 'galerie', n: 'Bilderwand', a: 'die Bilderwand', p: 30, c: 'h', w: 118, h: 86, at: [176, 148, 0], rm: 'wohn turm', tx: 'Fünf kleine Rahmen, schon ausgerichtet.'},
   {g: 'wand', t: 'w', id: 'uhr', n: 'Wanduhr', a: 'die Wanduhr', p: 25, c: 'm', w: 44, h: 44, at: [120, 168, 1], rm: 'kueche lern', tx: 'Zeigt die echte Uhrzeit.'},
   {g: 'wand', t: 'w', id: 'spiegel', n: 'Spiegel', a: 'den Spiegel', p: 25, c: 'm', w: 52, h: 76, at: [384, 146, 0], rm: 'schlaf', tx: 'Oval, mit schmalem Rahmen.'},
-  {g: 'wand', t: 'w', id: 'brett', n: 'Wandregal', a: 'das Wandregal', p: 15, c: 'h', w: 96, h: 14, dp: 24, top: [[-43, 43, -5, 7, 4]], at: [210, 132, 1], rm: 'kueche lern dach', tx: 'Ein Brett für Pflanzen, Bücher und Sammelstücke.'},
+  {g: 'wand', t: 'w', id: 'brett', n: 'Wandregal', a: 'das Wandregal', p: 15, c: 'h', w: 96, h: 14, dp: 24, top: [[-43, 43, -5, 7, 4]], at: [210, 132, 1], rm: 'kueche lern dach', tx: 'Ein Brett für Pflanzen, Bücher und Kerzen.'},
   {g: 'wand', t: 'w', id: 'hschrank', by: ['unter', 0, null], n: 'Hängeschrank', a: 'den Hängeschrank', p: 30, c: 'k', w: 68, h: 56, dp: 32, top: [[-29, 29, -8, 10, 28]], at: [108, 168, 0], rm: 'kueche', tx: 'Zwei Türen über der Arbeitsfläche.'},
   {g: 'wand', t: 'w', id: 'pinn', n: 'Pinnwand', a: 'die Pinnwand', p: 20, w: 84, h: 62, at: [90, 140, 0], rm: 'lern', tx: 'Für jede offene Aufgabe hängt ein Zettel daran, höchstens acht.'},
   {g: 'wand', t: 'w', id: 'kal', n: 'Abreißkalender', a: 'den Abreißkalender', p: 15, w: 34, h: 46, at: [300, 140, 1], rm: 'kueche lern', tx: 'Zeigt immer das heutige Datum.'},

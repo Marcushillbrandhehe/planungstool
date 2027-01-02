@@ -50,7 +50,7 @@ function normNb(o) {
 function nbCard(nb, i) {
   const own = {}; nb.own.forEach(k => { own[k] = 1; });
   const parts = SHOP.filter(it => own[it.id]).length, xparts = XSHOP.filter(it => own[it.id]).length, nparts = NSHOP.filter(it => own[it.id]).length, at = new Date(nb.at), list = nb.ch.map(e => ({d: e[0], t: e[1], n: e[2], c: e[3], m: e[4], b: e[5] || 0})), mix = chronMix(list, wmRows(nb.mv)), wn = wm7(nb.mv, nb.le || today());
-  const xt = [xparts ? xparts + ' vom Ausbau' : '', nparts ? nparts + (nparts === 1 ? ' Nachtschatz' : ' Nachtschätze') : '', nb.vn ? nb.vn + (nb.vn === 1 ? ' Sammelstück' : ' Sammelstücke') : ''].filter(Boolean);
+  const xt = [xparts ? xparts + ' vom Ausbau' : '', nparts ? nparts + (nparts === 1 ? ' Nachtschatz' : ' Nachtschätze') : '', nb.vn ? nb.vn + (nb.vn === 1 ? ' Möbelstück' : ' Möbelstücke') : ''].filter(Boolean);
   const stand = nb.at ? dLabel(ymd(at)) + ', ' + pad(at.getHours()) + ':' + pad(at.getMinutes()) : 'unbekannt';
   return '<article class="card nbcard" data-nbid="' + esc(nb.id) + '">' + nbPic(nb, i) + '<div class="nbbody">' +
     '<div class="plothead"><div><p class="kick">' + (nb.lid && live.st === 'ready' && live.nst[nb.lid] === 'live' ? '<span class="lvpill">Live</span>' : '') + 'Stand vom ' + stand + '</p><h3>' + esc(nb.n) + '</h3></div><div class="bals"><p class="bal">' + COIN + '<b>' + tsd(nb.earned) + '</b> Taler verdient</p>' + (nb.ne != null ? '<p class="bal nbal">' + MOON + '<b>' + tsd(nb.ne) + '</b> Nachttaler</p>' : '') + '</div></div>' +

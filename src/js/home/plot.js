@@ -5,7 +5,7 @@ function homeBadges() {
   friends.textContent = count || '';
   friends.parentElement.setAttribute('aria-label', count ? 'Freunde, offene Nachrichten und Anfragen: ' + count : 'Freunde');
   gem.hidden = !S.vz.u.length;
-  gem.parentElement.setAttribute('aria-label', gem.hidden ? 'Vitrine' : 'Vitrine, neue Sammelstücke');
+  gem.parentElement.setAttribute('aria-label', gem.hidden ? 'Vitrine' : 'Vitrine, neue Möbelstücke');
 }
 function homeProgress() {
   const built = SHOP.filter(item => owns(item.id)).length;
