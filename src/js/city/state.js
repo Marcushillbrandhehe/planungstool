@@ -140,7 +140,7 @@ function stMask(x, y, art) { // zu welchen Seiten geht es weiter?
 const stLang = m => { const n = m.filter(Boolean).length; return n === 0 ? [true, false, true, false] : n === 1 ? m.map((v, i) => v || m[(i + 2) % 4]) : m; }; // Enden laufen bis zum Rand des Feldes
 function stArme(x, y, m, h, e) { e = e == null ? 0.7 : e; const X = x * 100, Y = y * 100, a = 50 - h, b = 50 + h; let d = stRe(X + a, X + b, Y + a, Y + b); if (m[0]) d += stRe(X - e, X + b, Y + a, Y + b); if (m[2]) d += stRe(X + a, X + 100 + e, Y + a, Y + b); if (m[1]) d += stRe(X + a, X + b, Y - e, Y + b); if (m[3]) d += stRe(X + a, X + b, Y + a, Y + 100 + e); return d; }
 const STBIKE = '<g fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="-13" cy="7" r="9"/><circle cx="13" cy="7" r="9"/><path d="M-13 7L-5-8H7L13 7M-5-8L1 7H-13M1 7L7-8M5-13H11M-9-11H-2"/></g>';
-function stNetz(q) {
+function stNetz(q, skip) { // skip: Nummer des Hauses, das gerade versetzt wird, -1 keines. Ohne Angabe bleiben die Gehwege weg, für Kachelbilder
   const W = q.win, F = {ri: '', wa: '', gs: '', gf: '', as: '', af: '', wg: '', br: '', ra: ''}; let mk = '', lin = '', mf = '', zeb = '', bike = '';
   const li = (a, b, z) => 'M' + sP(a[0], a[1], z) + 'L' + sP(b[0], b[1], z);
   for (let y = 0; y < STN; y++) for (let x = 0; x < STN; x++) {
@@ -159,7 +159,7 @@ function stNetz(q) {
   function li2(p) { return 'M' + sP(p[0], p[1], 0) + 'L' + sP(p[0], p[1], 11); }
   const as = W ? '#7d8794' : '#7c8492', gh = W ? '#eef2f6' : '#d9d6cc', T = s => gsTint(s, q.k);
   const wa = F.ri ? T(gP(F.ri, W ? '#f1f5f8' : '#cbc3b2') + gP(F.wa, W ? '#8d9aa3' : '#8f8672') + '<clipPath id="hg-stk"><path d="' + F.wa + '"/></clipPath><g clip-path="url(#hg-stk)"><g transform="translate(0 5)">' + gP(F.wa, W ? '#9cc4d8' : '#5fabc9') + '</g><g transform="translate(0 6.4)">' + gP(F.wa, W ? '#b4d4e3' : '#74bbd4') + '</g></g>') : '';
-  const rd = T(gP(F.gs, gh) + gP(F.gf, gh) + (F.wg ? gP(F.wg, W ? '#d8d3c8' : '#dccda6') : '') + (F.br ? gP(F.br, '#a59c8a') : '') + gP(F.as, as) + gP(F.af, W ? '#b4695e' : '#bb5a4b') + gL(lin, '#f7f8fa', 1.1, gO(0.9)) + gL(mf, '#fbeeea', 0.9, gO(0.85)) + gP(zeb, '#f7f8fa', gO(0.92)) + glBild(q) + '<g opacity=".95">' + bike + '</g>' + (F.ra ? gL(F.ra, '#8a6a48', 1.1) : ''));
+  const rd = T((skip == null ? '' : boWege(q, skip)) + gP(F.gs, gh) + gP(F.gf, gh) + (F.wg ? gP(F.wg, W ? '#d8d3c8' : '#dccda6') : '') + (F.br ? gP(F.br, '#a59c8a') : '') + gP(F.as, as) + gP(F.af, W ? '#b4695e' : '#bb5a4b') + gL(lin, '#f7f8fa', 1.1, gO(0.9)) + gL(mf, '#fbeeea', 0.9, gO(0.85)) + gP(zeb, '#f7f8fa', gO(0.92)) + glBild(q) + '<g opacity=".95">' + bike + '</g>' + (F.ra ? gL(F.ra, '#8a6a48', 1.1) : ''));
   return [wa, rd];
 }
 const STBAUM = [[-60, 180, 1.1], [-150, 420, 1.2, 1], [-90, 660, 1], [-190, 900, 1.2], [-80, 1080, 1.1, 1], [160, -80, 1.1, 1], [400, -160, 1.2], [640, -70, 1], [860, -170, 1.2, 1], [1080, -80, 1.1], [1330, 180, 1.1], [1420, 420, 1.2, 1], [1300, 980, 1.1], [1390, 1120, 1.2, 1], [120, 1300, 1.1], [420, 1380, 1.2, 1], [700, 1290, 1], [940, 1390, 1.2], [1180, 1310, 1, 1], [-260, 200, 1.2], [200, -300, 1.2, 1], [700, -330, 1.1], [1250, -260, 1.2], [1600, 300, 1.2], [1620, 1050, 1.1, 1], [300, 1600, 1.2], [900, 1620, 1.2, 1], [-330, 620, 1.1, 1], [-300, 1150, 1.2], [-420, 380, 1.2], [420, -480, 1.2], [1820, 520, 1.2, 1], [560, 1820, 1.2]];

@@ -160,7 +160,12 @@ function tripPlace(o,p,pos,walk,ride=false,visible=true){
   const [x,y,front]=pos,[ax,ay]=portAnchor(),el=p.el;
   const shape=o.shapes.get(front);
   const target=ride?o.seats:shape?.parentNode||o.street;
-  if(el.parentNode!==target||p.front!==front){
+  // Am Bahnsteig gehört die Figur ins Bild des Bahnhofs, hinter den Zug
+  const steig=!ride&&shape&&bhSteig(shape,x+ax,y+ay);
+  if(steig){
+    if(el.parentNode!==steig)steig.prepend(el);
+    p.front='steig';
+  }else if(el.parentNode!==target||p.front!==front){
     if(shape)shape.after(el);else target.appendChild(el);
     p.front=front;
   }
