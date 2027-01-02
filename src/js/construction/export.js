@@ -50,4 +50,4 @@ function voStHof(K, P, s, h) {
   return s;
 }
 function voSpan(R, ox, oy, k) { const c = [...R.inn[0]].map(voZ); if (!c.length) return ['', '']; const x = c.map(p => p[0] * 100), y = c.map(p => p[1] * 100); return [[ox + Math.min(...x) * k, ox + (Math.max(...x) + 100) * k], [oy + Math.min(...y) * k, oy + (Math.max(...y) + 100) * k]]; }
-const voPinT = () => { const p = inOk() && voTuerP(); return p ? inPin().replace(/--x:[^;]*;--y:[^"]*"/, '--x:' + gn(p[0]) + ';--y:' + gn(p[1]) + '"') : ''; };
+const voPinT = () => { const p = inOk() && voTuerP(); return p ? inKnopf(gn(p[0]), gn(p[1]), '', '') : ''; };

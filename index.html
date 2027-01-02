@@ -3362,11 +3362,16 @@ html.gsfs .toast{left:16px;top:50%;bottom:auto;max-width:min(600px,calc(100vh - 
 .gscard.inn.fs .intool .intls{grid-auto-flow:row;grid-template-columns:1fr 1fr;margin:0}
 }
 /* Die gezeichnete Haustür bleibt selbst die Schaltfläche. */
-.gspin.indoor{width:calc(44*var(--u));height:calc(94*var(--u));min-width:44px;min-height:44px;margin:0;transform:translate(-50%,-50%)}
+.gspin.indoor{width:calc(var(--w,44)*var(--u));height:calc(var(--h,94)*var(--u));min-width:44px;min-height:44px;margin:0;transform:translate(-50%,-50%)}
 .gspin.indoor:not(.neu) i{display:none}
-.gspin.indoor:not(.neu)::after{content:"";position:absolute;inset:0;border-radius:calc(20*var(--u)) calc(20*var(--u)) 4px 4px;transition:box-shadow .15s}
-@media(hover:hover){.gspin.indoor:not(.neu):hover::after{box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 14px 4px rgba(255,255,255,.55)}}
-.gspin.indoor:focus-visible::after{box-shadow:0 0 0 3px #fff,0 0 0 6px #141a2e}
+.gspin.indoor .tuum{position:absolute;left:50%;top:50%;width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));transform:translate(-50%,-50%);overflow:visible;pointer-events:none;opacity:0;transition:opacity .15s;fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(255,255,255,.7))}
+.gspin.indoor > span{bottom:calc(100% + 7px)}
+.gspin.indoor .tuum path{vector-effect:non-scaling-stroke}
+@media(hover:hover){.gspin.indoor:hover .tuum{opacity:1}}
+.gspin.indoor:focus-visible .tuum{opacity:1;filter:drop-shadow(0 0 1px #141a2e) drop-shadow(0 0 2px #141a2e)}
+.gspin.indoor:not(.neu,:has(.tuum))::after{content:"";position:absolute;inset:0;border-radius:calc(20*var(--u)) calc(20*var(--u)) 4px 4px;transition:box-shadow .15s}
+@media(hover:hover){.gspin.indoor:not(.neu,:has(.tuum)):hover::after{box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 14px 4px rgba(255,255,255,.55)}}
+.gspin.indoor:not(:has(.tuum)):focus-visible::after{box-shadow:0 0 0 3px #fff,0 0 0 6px #141a2e}
 .fs .gspin.indoor:not(.fix){display:grid}
 .gsctl .ingo svg{width:17px;height:17px}
 .gsctl .ingo{color:var(--ink)}
@@ -8520,6 +8525,8 @@ function hsLicht(q) {
   return (q.o('roof') && hsGie(q) && G.gf ? hsRundL(q) : '') + hsSeit(q, sp ? gR(-13.4, 37, 26.8, 35.4, c, gO(0.92)) + gL('M0 37V72.4M-13.4 54.4H13.4', b, 2.2) : v) +
     G.vf.map((f, i) => { const k = f.kx || 1; return gE(f.x, f.y, 66 * k, 56 * (f.ky || 1), 'url(#hg-glow)', gO(n ? 0.62 : 0.34)) + hsAn(f, v + (q.win && !i && !o.git ? bog : '')) + (f.y > 236 ? gE(f.x - 3, 352, 62 * k, 12, 'url(#hg-glow)', gO(n ? 0.42 : 0.2)) : ''); }).join('') + (G.lwin ? G.lwin(q) : '');
 }
+// Außenkante jeder Haustür samt Rahmen, für die Umrandung beim Hingehen
+const HSTU = {bogen: 'M386 322V279a24 24 0 0 1 48 0V322Z', land: 'M386 322V254H434V322Z', doppel: 'M382 322V276a28 24 0 0 1 56 0V322Z', stall: 'M381 322V251H439V322Z', schiebe: 'M380 322V250H440V322Z', portal: 'M379 322V282C379 262 396 249 410 243C424 249 441 262 441 282V322Z', zucker: 'M382.800 322V278a27.200 27.200 0 0 1 54.400 0V322Z', modern: 'M381 322V251H439V322Z'};
 // Haustüren außer der ersten. g Türfarbe
 function hsTuer(q, g) {
   const k = shade(q.wall, 0.66), d = shade(g, 0.74), h = mix(g, '#ffffff', 0.22), fe = (x, y, w, z) => gR(x, y, w, z, 'none', ' rx="1" stroke="' + d + '" stroke-width="1.3"') + gL('M' + gn(x + 1.4) + ' ' + gn(y + z - 1.2) + 'h' + gn(w - 2.6), h, 0.8, gO(0.8)), kn = (x, y) => gC(x, y, 2.3, '#f0c04c') + gC(x - 0.6, y - 0.6, 0.8, '#fff', gO(0.9));
@@ -9681,7 +9688,7 @@ HF.mitte = {n: 'Giebel in der Mitte', geo: q => {
   // Dachkante und Fuß des Hauses für Stücke, die man aufstellt
   const hip = ['walm', 'schopf', 'pagode'].includes(q.rf), f0 = P(XL + (fl ? 0.3 : hip ? 3 : 0.2), fl ? -0.45 : T / 2, fl ? 6.72 : 7.52), f1 = P(XR - (hip ? 3 : 0.3), fl ? -0.45 : T / 2, fl ? 6.72 : 7.52), u0 = P(XL - 0.15, -0.2, 0), u1 = P(XR + 0.1, -0.2, 0), u2 = P(XL - 0.15, T, 0), ger = (a, e) => x => a[1] + (e[1] - a[1]) * (x - a[0]) / (e[0] - a[0]);
   const vpr = {a: f0[0], b: f1[0], y: f0[1], nei: x => ger(f0, f1)(x) - f0[1]}, fuss = x => (x < u0[0] && u0[0] - u2[0] > 4 ? ger(u2, u0)(Math.max(x, u2[0])) : ger(u0, u1)(x)) + 2;
-  return {b, vpr, fuss, mi: P(MHX, 0, 0)[0], ruhig: 1, vf, vo: [], sf: [], gf: [gv[0], gv[1], 1], ch: [k0[0] - 449 * kk, k0[1] - 65 * kk, kk], ga: [0, 0, 1], gaB: ga, lu: 0, pf: sa, vs: {m: sa, r: tr, t: [tr[0], tr[2]], v: [tr[0], tr[2]], y: P(3, MHB.y, 0)[1], yv: P(3, -2, 3.6)[1]}, xr: tu ? tb[0] + 14 : 0, sol: {}, tuT: [tb[0], 900, 0, 300], frei: () => [], lk: [b.x0 - 12, tu ? tb[0] + 14 : b.x1 + 8, P(XL, -0.5, 3.5)[1]], birnen: () => mhKette(M())[1], lei: P(1.6, 0, 0)[0], bu: [], ra: 0, la: [], laF: 1, tuB: [tb[0], 14, tb[2], tb[3]], tuP: pin.tower, kl: K.th ? 330 : 358, box: Bx, pin, zeig: te, licht: tl, kam: K, stadtG: () => mhStadt(q), kf: tu ? null : vf[1], kfB: tu ? null : v => { const w = m.G.vf[1]; return (x, y) => m.vorn(v)(w.x + (x - 23) * (w.kx || 1), w.y + (y - 264) * (w.ky || 1)); }, ver: {scope: 74 + 5 * q.gs.r, lamp: K.th ? 40 : 27, flowers: 26}};
+  return {b, vpr, fuss, mi: P(MHX, 0, 0)[0], ruhig: 1, vf, vo: [], sf: [], gf: [gv[0], gv[1], 1], ch: [k0[0] - 449 * kk, k0[1] - 65 * kk, kk], ga: [0, 0, 1], gaB: ga, lu: 0, pf: sa, vs: {m: sa, r: tr, t: [tr[0], tr[2]], v: [tr[0], tr[2]], y: P(3, MHB.y, 0)[1], yv: P(3, -2, 3.6)[1]}, xr: tu ? tb[0] + 14 : 0, sol: {}, tuT: [tb[0], 900, 0, 300], frei: () => [], lk: [b.x0 - 12, tu ? tb[0] + 14 : b.x1 + 8, P(XL, -0.5, 3.5)[1]], birnen: () => mhKette(M())[1], lei: P(1.6, 0, 0)[0], bu: [], ra: 0, la: [], laF: 1, tuB: [tb[0], 14, tb[2], tb[3]], tuP: pin.tower, kl: K.th ? 330 : 358, box: Bx, pin, zeig: te, licht: tl, kam: K, stadtG: () => mhStadt(q), tuerB: (x, y) => m.vorn(-0.03)(x, y + 3), kf: tu ? null : vf[1], kfB: tu ? null : v => { const w = m.G.vf[1]; return (x, y) => m.vorn(v)(w.x + (x - 23) * (w.kx || 1), w.y + (y - 264) * (w.ky || 1)); }, ver: {scope: 74 + 5 * q.gs.r, lamp: K.th ? 40 : 27, flowers: 26}};
 }};
 const mhBirnen = L => L.map((b, i) => gR(b[0] - 1.6, b[1] - 1.4, 3.2, 2.8, '#374151', ' rx=".6"') + gE(b[0], b[1] + 3.6, 2.7, 3.7, LBC[i % LBC.length], ' stroke="#fff" stroke-width=".5" stroke-opacity=".7"') + gE(b[0] - 0.8, b[1] + 2.4, 0.7, 1.1, '#fff', gO(0.8))).join('');
 // Ausschnitte und Muster heißen nach ihrem Inhalt. Beim Wechsel des Blicks greift das neue Bild so nie auf einen Ausschnitt des alten zurück
@@ -12619,7 +12626,15 @@ function inAfter(w, o) {
   if (a) { o.classList.add('ino-' + a); w.classList.add('inn-' + a); } if (a === 'next' && ui.inV) [o, w].forEach(e => { e.style.setProperty('--ax', gn(ui.inV[0])); e.style.setProperty('--ay', gn(ui.inV[1])); });
 }
 // --- Von außen: Knopf im Bild und Klick auf die Haustür. Bis zum ersten Besuch macht ein Zeichen an der Tür darauf aufmerksam
-const inPin = () => (inOk() ? '<button type="button" class="gspin indoor" data-act="ingo" style="--x:410;--y:300" aria-label="Ins Haus gehen"><i>' + inIc.door + '</i><span aria-hidden="true">Ins Haus gehen</span></button>' : '');
+// Der Umriss folgt dem Türrahmen: Form der Tür, Ort und Blick des Hauses
+let inTuK = '', inTuM = null;
+function inTuer() {
+  const P = S.plot, k = JSON.stringify([P.st, P.gr || 0, Object.keys(P.own).sort()]); if (k === inTuK) return inTuM;
+  const q = gsCtx(P, 'day', 'summer', {}), G = q.G, L = [], d = pvPfad(HSTU[q.ds] || HSTU.bogen, (x, y) => { const p = G.tuerB ? G.tuerB(x, y) : [x, y + hfDy(G, x)]; L.push(p); return p; }), X = L.map(p => p[0]), Y = L.map(p => p[1]), x = Math.min(...X), y = Math.min(...Y);
+  inTuK = k; return (inTuM = {d, x, y, w: Math.max(...X) - x, h: Math.max(...Y) - y});
+}
+const inKnopf = (x, y, st, um) => '<button type="button" class="gspin indoor" data-act="ingo" style="--x:' + x + ';--y:' + y + st + '" aria-label="Ins Haus gehen">' + um + '<i>' + inIc.door + '</i><span aria-hidden="true">Ins Haus gehen</span></button>';
+const inPin = () => { if (!inOk()) return ''; const t = inTuer(); return inKnopf(gn(t.x + t.w / 2), gn(t.y + t.h / 2), ';--w:' + gn(t.w) + ';--h:' + gn(t.h), '<svg class="tuum" viewBox="' + [t.x, t.y, t.w, t.h].map(gn).join(' ') + '" focusable="false"><path d="' + t.d + '"/></svg>'); };
 const inBtnOut = cls => (inOk() ? '<button type="button" class="' + (cls || 'nightbtn') + ' ingo" data-act="ingo" title="Ins Haus gehen" aria-label="Ins Haus gehen">' + inIc.door + '<span>Ins Haus</span></button>' : '');
 // --- Tiere im Haus (v54, 2026-12-24): Gehen Hunde oder Katze durch die Klappe, sieht man sie drinnen weiter, jedes in seinem Zimmer: die Hunde dort,
 // wo der Hundekorb steht, die Katze dort, wo der Kratzbaum steht, sonst im Wohnzimmer. Ist man in einem anderen Zimmer, kommen sie auch dorthin.
@@ -29838,7 +29853,7 @@ function voStHof(K, P, s, h) {
   return s;
 }
 function voSpan(R, ox, oy, k) { const c = [...R.inn[0]].map(voZ); if (!c.length) return ['', '']; const x = c.map(p => p[0] * 100), y = c.map(p => p[1] * 100); return [[ox + Math.min(...x) * k, ox + (Math.max(...x) + 100) * k], [oy + Math.min(...y) * k, oy + (Math.max(...y) + 100) * k]]; }
-const voPinT = () => { const p = inOk() && voTuerP(); return p ? inPin().replace(/--x:[^;]*;--y:[^"]*"/, '--x:' + gn(p[0]) + ';--y:' + gn(p[1]) + '"') : ''; };
+const voPinT = () => { const p = inOk() && voTuerP(); return p ? inKnopf(gn(p[0]), gn(p[1]), '', '') : ''; };
 function importJson(txt) {
   try {
     const o = JSON.parse(txt);

@@ -166,11 +166,16 @@
 .gscard.inn.fs .intool .intls{grid-auto-flow:row;grid-template-columns:1fr 1fr;margin:0}
 }
 /* Die gezeichnete Haustür bleibt selbst die Schaltfläche. */
-.gspin.indoor{width:calc(44*var(--u));height:calc(94*var(--u));min-width:44px;min-height:44px;margin:0;transform:translate(-50%,-50%)}
+.gspin.indoor{width:calc(var(--w,44)*var(--u));height:calc(var(--h,94)*var(--u));min-width:44px;min-height:44px;margin:0;transform:translate(-50%,-50%)}
 .gspin.indoor:not(.neu) i{display:none}
-.gspin.indoor:not(.neu)::after{content:"";position:absolute;inset:0;border-radius:calc(20*var(--u)) calc(20*var(--u)) 4px 4px;transition:box-shadow .15s}
-@media(hover:hover){.gspin.indoor:not(.neu):hover::after{box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 14px 4px rgba(255,255,255,.55)}}
-.gspin.indoor:focus-visible::after{box-shadow:0 0 0 3px #fff,0 0 0 6px #141a2e}
+.gspin.indoor .tuum{position:absolute;left:50%;top:50%;width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));transform:translate(-50%,-50%);overflow:visible;pointer-events:none;opacity:0;transition:opacity .15s;fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(255,255,255,.7))}
+.gspin.indoor > span{bottom:calc(100% + 7px)}
+.gspin.indoor .tuum path{vector-effect:non-scaling-stroke}
+@media(hover:hover){.gspin.indoor:hover .tuum{opacity:1}}
+.gspin.indoor:focus-visible .tuum{opacity:1;filter:drop-shadow(0 0 1px #141a2e) drop-shadow(0 0 2px #141a2e)}
+.gspin.indoor:not(.neu,:has(.tuum))::after{content:"";position:absolute;inset:0;border-radius:calc(20*var(--u)) calc(20*var(--u)) 4px 4px;transition:box-shadow .15s}
+@media(hover:hover){.gspin.indoor:not(.neu,:has(.tuum)):hover::after{box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 14px 4px rgba(255,255,255,.55)}}
+.gspin.indoor:not(:has(.tuum)):focus-visible::after{box-shadow:0 0 0 3px #fff,0 0 0 6px #141a2e}
 .fs .gspin.indoor:not(.fix){display:grid}
 .gsctl .ingo svg{width:17px;height:17px}
 .gsctl .ingo{color:var(--ink)}

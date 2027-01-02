@@ -44,6 +44,8 @@ function hsLicht(q) {
   return (q.o('roof') && hsGie(q) && G.gf ? hsRundL(q) : '') + hsSeit(q, sp ? gR(-13.4, 37, 26.8, 35.4, c, gO(0.92)) + gL('M0 37V72.4M-13.4 54.4H13.4', b, 2.2) : v) +
     G.vf.map((f, i) => { const k = f.kx || 1; return gE(f.x, f.y, 66 * k, 56 * (f.ky || 1), 'url(#hg-glow)', gO(n ? 0.62 : 0.34)) + hsAn(f, v + (q.win && !i && !o.git ? bog : '')) + (f.y > 236 ? gE(f.x - 3, 352, 62 * k, 12, 'url(#hg-glow)', gO(n ? 0.42 : 0.2)) : ''); }).join('') + (G.lwin ? G.lwin(q) : '');
 }
+// Außenkante jeder Haustür samt Rahmen, für die Umrandung beim Hingehen
+const HSTU = {bogen: 'M386 322V279a24 24 0 0 1 48 0V322Z', land: 'M386 322V254H434V322Z', doppel: 'M382 322V276a28 24 0 0 1 56 0V322Z', stall: 'M381 322V251H439V322Z', schiebe: 'M380 322V250H440V322Z', portal: 'M379 322V282C379 262 396 249 410 243C424 249 441 262 441 282V322Z', zucker: 'M382.800 322V278a27.200 27.200 0 0 1 54.400 0V322Z', modern: 'M381 322V251H439V322Z'};
 // Haustüren außer der ersten. g Türfarbe
 function hsTuer(q, g) {
   const k = shade(q.wall, 0.66), d = shade(g, 0.74), h = mix(g, '#ffffff', 0.22), fe = (x, y, w, z) => gR(x, y, w, z, 'none', ' rx="1" stroke="' + d + '" stroke-width="1.3"') + gL('M' + gn(x + 1.4) + ' ' + gn(y + z - 1.2) + 'h' + gn(w - 2.6), h, 0.8, gO(0.8)), kn = (x, y) => gC(x, y, 2.3, '#f0c04c') + gC(x - 0.6, y - 0.6, 0.8, '#fff', gO(0.9));
