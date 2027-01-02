@@ -72,14 +72,16 @@ function portionProgress(x) {
   const count=x.portions.filter(r=>r.finished).length;
   return `<button type="button" class="pt-progress" data-act="pt-edit" data-id="${esc(x.id)}"><span>${count} von ${x.portions.length} Tagen erledigt · ${dur(x.dur)} gesamt</span><strong>Aufteilung ändern ›</strong></button>`;
 }
+// Der Tag, an dem eine auf mehrere Tage verteilte Aufgabe endet. Früher fertig heißt früher am Ziel.
+const portionEnd=x=>x.portions?.length>1 ? x.done ? x.doneAt||'' : x.portions.at(-1).d : '';
 function portionDay(k) {
   const items=[];
   for (const x of S.tasks) {
     if (!x.portions || !okDay(x.dl)) continue;
-    const r=x.portions.find(row=>row.d===k);
+    const r=x.portions.find(row=>row.d===k) || (x.done && portionEnd(x)===k && x.portions.at(-1));
     if (!r || (x.done && !r.finished && x.doneAt!==k)) continue;
     const done=r.finished||x.done;
-    items.push(`<div class="pt-day"><div><strong>${esc(x.title)}</strong><small>${dur(r.m)} von ${dur(x.dur)} · Frist ${dLabel(x.dl)}${done?' · erledigt':''}</small></div>
+    items.push(`<div class="pt-day${portionEnd(x)===k?' pt-end':''}">${portionEnd(x)===k?calFinishIcon():''}<div><strong>${esc(x.title)}</strong><small>${dur(r.m)} von ${dur(x.dur)} · Frist ${dLabel(x.dl)}${portionEnd(x)===k?' · '+(x.done?'Ziel erreicht':'letzter Teil'):done?' · erledigt':''}</small></div>
       ${x.done?'':`<button type="button" class="link" data-act="pt-edit" data-id="${esc(x.id)}">Aufteilung</button>`}</div>`);
   }
   return items.join('');
