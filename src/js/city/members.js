@@ -87,6 +87,7 @@ function stSettle(peer) {
   }
   if(S.st.districts>=STGUESTS)throw Error('full');
   const road=stRd(stAt(old-1,y));
+  nzWuchs(S.st,old);
   S.st.districts++;S.st.z=old+2;
   S.st.p.push([id,old,y-2,0,0]);
   if(road==='s'||road==='f'){

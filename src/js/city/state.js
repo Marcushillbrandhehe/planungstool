@@ -27,16 +27,17 @@ function stLandDlg() {
 }
 function stLand() {
   if(cityShared())return citySend('land',STN);
-  const unlock=portExpansions()===1,p = stLandP(); closeDlg(); if (STN >= stLimit() || stBalance() < p) return; const vor = JSON.stringify(stBoard()), tor = stRd(stAt(STN - 1, STAUS)), was = 'Mehr Fläche, ' + (STN + 2) + ' mal ' + (STN + 2); stClear(); ui.sc = null; ui.sck = 0; stSim = [];
-  const t = {}; Object.entries(stBoard().t).forEach(([k, c]) => { const [x, y] = k.split(',').map(Number); t[(x + 1) + ',' + (y + 1)] = c; }); stBoard().t = t; stBoard().p.forEach(e => { e[1]++; e[2]++; }); stBoard().z = STN + 2; stMass();
-  if (tor === 's' || tor === 'f') { stBoard().t[(STN - 1) + ',' + STAUS] = 's'; stBoard().own.s = stOwn('s') + 1; } // die Landstraße schließt wieder an
+  const unlock=portExpansions()===1,p = stLandP(); closeDlg(); if (STN >= stLimit() || stBalance() < p) return; const vor = JSON.stringify(stBoard()), tor = stRd(stAt(STN - 1, STAUS)), gl = stGleis(stAt(STN - 1, stGlY())), was = 'Mehr Fläche, ' + (STN + 2) + ' mal ' + (STN + 2); stClear(); ui.sc = null; ui.sck = 0; stSim = [];
+  const t = {}; Object.entries(stBoard().t).forEach(([k, c]) => { const [x, y] = k.split(',').map(Number); t[(x + 1) + ',' + (y + 1)] = c; }); stBoard().t = t; nzSchub(stBoard(), 1); stBoard().p.forEach(e => { e[1]++; e[2]++; }); stBoard().z = STN + 2; stMass();
+  if (tor === 's' || tor === 'f') { stBoard().t[(STN - 1) + ',' + STAUS] = 's'; stBoard().own.s = stOwn('s') + 1; } // die Landstraße schließt wieder an, das Gleis auch
+  if (gl) { stBoard().t[(STN - 1) + ',' + stGlY()] = 'g'; stBoard().own.g = stOwn('g') + 1; }
   stBook(-p, was); ui.sxy = null; const nach = JSON.stringify(stBoard()); save(); if(unlock)portFocus();else {render();inFoc('[data-act=c-land]');}
   toast('Deine Stadt hat jetzt ' + STN + ' mal ' + STN + ' Felder.', 'Rückgängig', () => { if (JSON.stringify(stBoard()) !== nach) { toast('Inzwischen hat sich die Stadt verändert.'); return; } S.st = JSON.parse(vor); stMass(); stClear(); stSim = []; ui.sxy = null; stRefund(p, was); save(); render(); });
 }
 // --- Stand: S.st = {v 2, n Ortsname, t Wege je Feld ('x,y' zu s Straße, f Fahrradstraße, w Fußweg, k Kanal, ks kf kw Brücke über den Kanal),
-// p Bauwerke [Kennung, x, y, Drehung, Farbe, Ausbau], l Ausbau der Stücke im Bauhof, own gekaufte Stücke je Kennung, g Startgeschenk verteilt, z Felder je Seite, pop {v Populismus 0 bis 100, d Tag}, pa 1 Parlament eingeführt, nu was es dazu einmal zu melden gibt}. Was nicht auf der Karte steht, liegt im Bauhof.
+// p Bauwerke [Kennung, x, y, Drehung, Farbe, Ausbau], l Ausbau der Stücke im Bauhof, own gekaufte Stücke je Kennung, u, b und sw die Ebenen aus transit.js, g Startgeschenk verteilt, z Felder je Seite, pop {v Populismus 0 bis 100, d Tag}, pa 1 Parlament eingeführt, nu was es dazu einmal zu melden gibt}. Was nicht auf der Karte steht, liegt im Bauhof.
 // Das eigene Grundstück (hof) und die der Nachbarn (nb:Kennung) stehen auch in p, sie kosten nichts und lassen sich nur versetzen.
-const STNAME = 'PlayDorf', STWEG = ['s', 'f', 'w', 'k'], STCOD = ['s', 'f', 'w', 'k', 'ks', 'kf', 'kw']; let STMAX = 12, STTMAX = 288, STAUS = 7; // STAUS: hier kommt die Landstraße an
+const STNAME = 'PlayDorf', STWEG = ['s', 'f', 'w', 'k', 'g'], STCOD = ['s', 'f', 'w', 'k', 'ks', 'kf', 'kw', 'g', 'kg', 'gs', 'gf', 'gw']; let STMAX = 12, STTMAX = 288, STAUS = 7; // STAUS: hier kommt die Landstraße an
 // Größe der Karte: stBoard().z Felder je Seite (fehlt bei 12). Je Bauwerk sind so viele möglich, wie eine Seite Felder hat
 const stGr = z => { STN = z || STN0; STAUS = 7 + (STN - STN0) / 2; STMAX = STN; STTMAX = STN * STN * 2; };
 function stMass() { // Bildausschnitt: Rand um die Karte und Platz über hohen Türmen, immer im selben Seitenverhältnis
@@ -47,14 +48,14 @@ function stMass() { // Bildausschnitt: Rand um die Karte und Platz über hohen T
   STV = [820*k+right,530*k+top]; STO = [410*k,(530*k-H)/2+hoch+92+top];
 }
 const stMx = it => (STU[it.id] ? STU[it.id].t.length : 0); // so oft lässt es sich verbessern
-const stRd = c => (c && c !== 'k' ? c.slice(-1) : ''), stKa = c => !!c && c[0] === 'k', stAt = (x, y) => stBoard().t[x + ',' + y] || '';
+const stRd = c => (c && 'sfw'.includes(c.slice(-1)) ? c.slice(-1) : ''), stKa = c => !!c && c[0] === 'k', stAt = (x, y) => stBoard().t[x + ',' + y] || '';
 const stWh = (it, r) => (r & 1 ? [it.h, it.w] : [it.w, it.h]), stOwn = id => stBoard().own[id] || 0;
-const stCnt = id => (STWEG.includes(id) ? Object.values(stBoard().t).filter(c => c.includes(id)).length : stBoard().p.filter(e => e[0] === id).length), stFrei = id => stOwn(id) - stCnt(id);
+const stCnt = id => (STUB.includes(id) ? Object.values(stBoard().u || {}).filter(c => c === id).length : STBR.includes(id) ? (stBoard().b || []).reduce((n, b) => n + (b[0] === id ? b[4] : 0), 0) : STWEG.includes(id) ? Object.values(stBoard().t).filter(c => c.includes(id)).length : stBoard().p.filter(e => e[0] === id).length), stFrei = id => stOwn(id) - stCnt(id);
 const stNb = id => cityResidents().find(n => n.id === id), stName = o => String(o == null ? '' : o).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24);
 const stFelder = (it, x, y, r) => { const [w, h] = stWh(it, r), l = []; for (let i = 0; i < w; i++) for (let k = 0; k < h; k++) l.push((x + i) + ',' + (y + k)); return l; };
 const stDrin = (it, x, y, r) => { const [w, h] = stWh(it, r); return x >= 0 && y >= 0 && x + w <= STN && y + h <= STN; };
 function stOcc(p, skip) { const m = {}; p.forEach((e, i) => { if (i !== skip) stFelder(stIt(e[0]), e[1], e[2], e[3]).forEach(k => { m[k] = i + 1; }); }); return m; }
-function stPasst(it, x, y, r, t, occ) { return stDrin(it, x, y, r) && stFelder(it, x, y, r).every(k => !t[k] && !occ[k]); }
+function stPasst(it, x, y, r, t, occ) { return stDrin(it, x, y, r) && stFelder(it, x, y, r).every(k => !t[k] && !occ[k] && stObenFrei(it, k)); }
 // Freier Platz nah an cx, cy, am liebsten mit der Vorderseite an einem Weg
 function stPlatz(it, cx, cy, t, occ) {
   let b = null; const rd = (x, y) => !!stRd(t[x + ',' + y]) || (x === STN && y === STAUS);
@@ -70,7 +71,8 @@ function normSt(o,cityMembers=null) {
     if(n.port>=kit.requires&&Number.isInteger(h[part])&&h[part]>0&&h[part]<kit.levels.length)n[part]=h[part];
   }
   if (zz > STN0) n.z = Math.min(STNX + 2*n.districts, zz - zz % 2); stGr(n.z);
-  Object.entries(ob(h.own)).forEach(([k, v]) => { const z = Math.min(STWEG.includes(k) ? STTMAX : STMAX, Math.floor(+v || 0)); if (hop(STM, k) && z > 0) n.own[k] = z; }); n.own.rat = 1;
+  Object.entries(ob(h.own)).forEach(([k, v]) => { const z = Math.min(hop(STM, k) && STM[k].t ? STTMAX : STMAX, Math.floor(+v || 0)); if (hop(STM, k) && z > 0) n.own[k] = z; }); n.own.rat = 1;
+  stRoh++; try {
   const nim = (k, m) => { c[k] = (c[k] || 0) + 1; if (c[k] <= m) return true; c[k]--; return false; };
   Object.entries(ob(h.t)).forEach(([k, v]) => { const m = /^(\d{1,2}),(\d{1,2})$/.exec(k); if (!m || String(+m[1]) !== m[1] || String(+m[2]) !== m[2] || +m[1] >= STN || +m[2] >= STN || !STCOD.includes(v)) return; const w = [...v].filter(q => nim(q, n.own[q] || 0)).join(''); if (w) n.t[k] = w; });
   const ein = e => { const z = n.p.length; ein1(e); if (n.p.length === z && Array.isArray(e) && typeof e[0] === 'string' && hop(STM, e[0]) && !STM[e[0]].t && lz(e[5], e[0])) (lg[e[0]] = lg[e[0]] || []).push(lz(e[5], e[0])); };
@@ -79,6 +81,7 @@ function normSt(o,cityMembers=null) {
   if (!n.p.some(e => e[0] === 'hof')) { // Ohne eigenes Grundstück geht es nicht: nächster freier Platz, sonst wird einer freigeräumt
     const q = stPlatz(STHOF, 6, 6, n.t, occ); if (q) n.p.unshift(['hof', q.x, q.y, q.r, 0]); else { const F = stFelder(STHOF, 5, 5, 0); F.forEach(k => { delete n.t[k]; }); n.p = n.p.filter(e => !stFelder(stIt(e[0]), e[1], e[2], e[3]).some(k => F.includes(k))); n.p.unshift(['hof', 5, 5, 0, 0]); }
   }
+  normNetz(h, n, c); } finally { stRoh--; }
   Object.entries(ob(h.l)).forEach(([k, v]) => { if (hop(STM, k) && !STM[k].t && Array.isArray(v)) lg[k] = (lg[k] || []).concat(v.slice(0, STMAX).map(x => lz(x, k)).filter(Boolean)); });
   Object.keys(lg).forEach(k => { const l = lg[k].sort((a, b) => b - a).slice(0, Math.max(0, (n.own[k] || 0) - n.p.filter(e => e[0] === k).length)); if (l.length) (n.l = n.l || {})[k] = l; });
   if (Array.isArray(h.h)) n.h = [...new Set(h.h.filter(k => typeof k === 'string' && hop(ITEM, k)))];
@@ -115,7 +118,7 @@ function stGift() {
 // --- Wie groß ist der Ort? Einwohner und verschiedene Einrichtungen zählen zusammen
 const STRANG = [['Siedlung', 0, 0], ['Dorf', 9, 3], ['Gemeinde', 40, 6], ['Kleinstadt', 120, 10], ['Stadt', 300, 15], ['Großstadt', 600, 21]];
 function stStand() {
-  const e = stBoard().p.reduce((s, q) => s + stEw(stIt(q[0]), stLv(q)), 0), d = new Set(stBoard().p.map(q => q[0]).filter(id => STM[id] && STM[id].g !== 'wohnen')); STWEG.forEach(w => { if (w !== 's' && stCnt(w)) d.add(w); });
+  const e = stBoard().p.reduce((s, q) => s + stEw(stIt(q[0]), stLv(q)), 0), d = new Set(stBoard().p.map(q => q[0]).filter(id => STM[id] && STM[id].g !== 'wohnen')); [...STWEG, ...STBR].forEach(w => { if (w !== 's' && stCnt(w)) d.add(w); });
   const i = STRANG.reduce((a, r, k) => (e >= r[1] && d.size >= r[2] ? k : a), 0), nx = STRANG[i + 1]; let p = 1, t = '';
   if (nx) { const l = STRANG[i], f = (v, a, b) => Math.max(0, Math.min(1, (v - a) / Math.max(1, b - a))); p = (f(e, l[1], nx[1]) + f(d.size, l[2], nx[2])) / 2; const we = nx[1] - e, wd = nx[2] - d.size; t = 'Bis zur Stufe „' + nx[0] + '“ ' + (we + wd === 1 ? 'fehlt noch ' : 'fehlen noch ') + [we > 0 ? tsd(we) + (we === 1 ? ' Einwohner' : ' Einwohner') : '', wd > 0 ? wd + (wd === 1 ? ' neue Einrichtung' : ' verschiedene Einrichtungen') : ''].filter(Boolean).join(' und ') + '.'; }
   return {e, d: d.size, n: STRANG[i][0], i, nx, p, t};
@@ -131,7 +134,7 @@ const stPin = q => (ui.arr ? '<span class="gsort" aria-hidden="true">' + stSvg(q
 // --- Karte zeichnen: Wiese, Kanäle, Wege
 const STDI = [[-1, 0], [0, -1], [1, 0], [0, 1]];
 function stMask(x, y, art) { // zu welchen Seiten geht es weiter?
-  const c = stRd(stAt(x, y)), ok = (d) => { const a = x + d[0], b = y + d[1], q = stAt(a, b); if (art === 'k') return stKa(q); if (a === STN && b === STAUS && y === STAUS) return c !== ''; const r = stRd(q); return c === 'w' ? !!r : r === 's' || r === 'f'; };
+  const c = stRd(stAt(x, y)), A = brAt(x, y), ok = (d, i) => { const a = x + d[0], b = y + d[1], q = stAt(a, b), B = brAt(a, b); if (art === 'k') return stKa(q); if (A && A.a === (i & 1)) return false; if (B && (B.ra || B.a === (i & 1))) return B.a === (i & 1); if (a === STN && b === STAUS && y === STAUS) return c !== ''; const r = stRd(q); return c === 'w' ? !!r : r === 's' || r === 'f'; };
   return STDI.map(ok);
 }
 const stLang = m => { const n = m.filter(Boolean).length; return n === 0 ? [true, false, true, false] : n === 1 ? m.map((v, i) => v || m[(i + 2) % 4]) : m; }; // Enden laufen bis zum Rand des Feldes
@@ -156,7 +159,7 @@ function stNetz(q) {
   function li2(p) { return 'M' + sP(p[0], p[1], 0) + 'L' + sP(p[0], p[1], 11); }
   const as = W ? '#7d8794' : '#7c8492', gh = W ? '#eef2f6' : '#d9d6cc', T = s => gsTint(s, q.k);
   const wa = F.ri ? T(gP(F.ri, W ? '#f1f5f8' : '#cbc3b2') + gP(F.wa, W ? '#8d9aa3' : '#8f8672') + '<clipPath id="hg-stk"><path d="' + F.wa + '"/></clipPath><g clip-path="url(#hg-stk)"><g transform="translate(0 5)">' + gP(F.wa, W ? '#9cc4d8' : '#5fabc9') + '</g><g transform="translate(0 6.4)">' + gP(F.wa, W ? '#b4d4e3' : '#74bbd4') + '</g></g>') : '';
-  const rd = T(gP(F.gs, gh) + gP(F.gf, gh) + (F.wg ? gP(F.wg, W ? '#d8d3c8' : '#dccda6') : '') + (F.br ? gP(F.br, '#a59c8a') : '') + gP(F.as, as) + gP(F.af, W ? '#b4695e' : '#bb5a4b') + gL(lin, '#f7f8fa', 1.1, gO(0.9)) + gL(mf, '#fbeeea', 0.9, gO(0.85)) + gP(zeb, '#f7f8fa', gO(0.92)) + '<g opacity=".95">' + bike + '</g>' + (F.ra ? gL(F.ra, '#8a6a48', 1.1) : ''));
+  const rd = T(gP(F.gs, gh) + gP(F.gf, gh) + (F.wg ? gP(F.wg, W ? '#d8d3c8' : '#dccda6') : '') + (F.br ? gP(F.br, '#a59c8a') : '') + gP(F.as, as) + gP(F.af, W ? '#b4695e' : '#bb5a4b') + gL(lin, '#f7f8fa', 1.1, gO(0.9)) + gL(mf, '#fbeeea', 0.9, gO(0.85)) + gP(zeb, '#f7f8fa', gO(0.92)) + glBild(q) + '<g opacity=".95">' + bike + '</g>' + (F.ra ? gL(F.ra, '#8a6a48', 1.1) : ''));
   return [wa, rd];
 }
 const STBAUM = [[-60, 180, 1.1], [-150, 420, 1.2, 1], [-90, 660, 1], [-190, 900, 1.2], [-80, 1080, 1.1, 1], [160, -80, 1.1, 1], [400, -160, 1.2], [640, -70, 1], [860, -170, 1.2, 1], [1080, -80, 1.1], [1330, 180, 1.1], [1420, 420, 1.2, 1], [1300, 980, 1.1], [1390, 1120, 1.2, 1], [120, 1300, 1.1], [420, 1380, 1.2, 1], [700, 1290, 1], [940, 1390, 1.2], [1180, 1310, 1, 1], [-260, 200, 1.2], [200, -300, 1.2, 1], [700, -330, 1.1], [1250, -260, 1.2], [1600, 300, 1.2], [1620, 1050, 1.1, 1], [300, 1600, 1.2], [900, 1620, 1.2, 1], [-330, 620, 1.1, 1], [-300, 1150, 1.2], [-420, 380, 1.2], [420, -480, 1.2], [1820, 520, 1.2, 1], [560, 1820, 1.2]];

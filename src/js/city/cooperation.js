@@ -43,14 +43,19 @@ function cityReduce(data,owner,op){
       b.p.push([id,x,y,r,c,...(l?[l]:[])]);
       what=it.n+(free?' aufgestellt':' gebaut');
     }else if(kind==='road'){
-      cityRequire([...STWEG,'x'].includes(target)&&Array.isArray(x)&&x.length<=STN*2 &&
+      cityRequire((target==='x' || (Object.hasOwn(STM,target) && STM[target].t))&&Array.isArray(x)&&x.length<=STN*2 &&
         x.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isInteger(v)&&v>=0&&v<STN)));
       const plan=stPlan(target,x);
       cityRequire(plan.ch.length && !plan.weg && !plan.hart,'Die Strecke ist belegt oder die Stadtkasse reicht nicht aus.');
       pay(plan.preis);
       if(plan.kauf)b.own[target]=stOwn(target)+plan.kauf;
-      for(const [k,,v] of plan.ch){if(v)b.t[k]=v;else delete b.t[k];}
-      what=(target==='x'?'Wege entfernt':it.n+' gebaut')+' · '+stFeld(plan.ch.length);
+      stSchreib(plan.ch);
+      what=(target==='x'?'Wege entfernt':it.n+' gebaut')+' · '+stFeld(plan.n);
+    }else if(kind==='schwebe'){
+      cityRequire(!b.sw && swGeht(),'Dafür müssen zwei Stationen verbunden sein.');
+      pay(SWPREIS);
+      b.sw=1;
+      what='U-Bahn zur Schwebebahn ausgebaut';
     }else if(kind==='marina'){
       const upgrade=portDeal(target,x);
       cityRequire(upgrade,'Der Ausbau hat sich geändert. Öffne den Hafen erneut.');
@@ -112,6 +117,7 @@ function cityWelcome(data,owner,uids){
 }
 function cityGrow(b){
   const old=STN,y=STAUS,road=stRd(stAt(old-1,y));
+  nzWuchs(b,old);
   b.z=old+2;
   if(road==='s'||road==='f'){
     for(const k of [old+','+y,old+','+(y+1),(old+1)+','+(y+1)])b.t[k]='s';

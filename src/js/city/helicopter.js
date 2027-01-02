@@ -21,7 +21,7 @@ const heKr = o => (o.e[3] & 1 ? [o.e[1] * 100 + HEP[1], o.e[2] * 100 + HEP[0], 0
 function heZiel(o) {
   const occ = stOcc(stBoard().p), zu = (x, y) => !!occ[x + ',' + y], P = heKr(o), L = []; let sum = 0;
   for (let y = 0; y < STN; y++) for (let x = 0; x < STN; x++) {
-    const c = stAt(x, y), r = stRd(c), d = Math.hypot(x * 100 + 50 - P[0], y * 100 + 50 - P[1]); if (zu(x, y) || stKa(c) || d < 200 || (o.z && o.z.x === x && o.z.y === y)) continue;
+    const c = stAt(x, y), r = stRd(c), d = Math.hypot(x * 100 + 50 - P[0], y * 100 + 50 - P[1]); if (zu(x, y) || stKa(c) || stGleis(c) || brAt(x, y) || stU(x, y) === 'h' || d < 200 || (o.z && o.z.x === x && o.z.y === y)) continue;
     const v = zu(x + 1, y + 1) ? 0.05 : zu(x + 1, y) || zu(x, y + 1) ? 0.5 : zu(x + 2, y + 2) ? 0.7 : 1, g = v * v * (d < 1100 ? 3 : 1) * ({f: 5, w: 4, s: 0.5}[r] || 1); sum += g; L.push({x, y, r, g});
   }
   let n = Math.random() * sum; const f = L.find(q => (n -= q.g) <= 0) || L[L.length - 1]; if (!f) return null; const a = f.r === 's' ? 38 : f.r ? 22 : 0;

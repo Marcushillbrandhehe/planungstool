@@ -15,18 +15,25 @@ function stFahr(a, c, K) { // a Art. Vier Bilder, je Fahrtrichtung eins (wie STD
       gC(k[0], k[1], 1.7, '#eab98f') + (w > 0 ? gP('M' + gn(k[0] - 1.8) + ' ' + gn(k[1] - 0.2) + 'a1.9 1.9 0 0 1 3.7 0z', c) : gP('M' + gn(k[0] - 1.9) + ' ' + gn(k[1] + 0.7) + 'a1.95 1.95 0 1 1 3.8 0z', c)) + '</g>'; // von hinten sieht man vor allem den Helm
   });
 }
-const stGehtA = (a, x, y) => { if (x < 0 || y < 0 || x >= STN || y >= STN) return false; const c = stAt(x, y), r = stRd(c); return a === 'k' ? stKa(c) : a === 's' ? r === 's' : a === 'f' ? r === 'f' || r === 's' : r === 'w'; };
-const stWohin = (a, x, y) => STDI.map((d, i) => i).filter(i => stGehtA(a, x + STDI[i][0], y + STDI[i][1]));
+const stBodenA = (a, x, y) => { if (x < 0 || y < 0 || x >= STN || y >= STN) return false; const c = stAt(x, y), r = stRd(c); return a === 'k' ? stKa(c) : a === 's' ? r === 's' : a === 'f' ? r === 'f' || r === 's' : r === 'w'; };
+const stGehtA = (a, x, y) => { const B = a !== 'k' && brAt(x, y); return stBodenA(a, x, y) || !!(B && brDarf(B, a)); };
+// Geht es vom Feld in Richtung i weiter? Auf einer Brücke nur längs, darunter nur quer hindurch, auf die Rampen nur von ihrem Ende
+function stKante(a, x, y, i) {
+  const X = x + STDI[i][0], Y = y + STDI[i][1]; if (a === 'k') return stBodenA(a, X, Y); const q = i & 1, A = brAt(x, y), B = brAt(X, Y), auf = B && B.a === q && brDarf(B, a);
+  if (A && A.a === q) return brDarf(A, a) && (B && B.nr === A.nr ? true : B && (B.a === q || B.ra) ? !!auf : stBodenA(a, X, Y));
+  if (A && (A.ra || !stBodenA(a, x, y))) return false; return B && (B.a === q || B.ra) ? !!auf : stBodenA(a, X, Y);
+}
+const stWohin = (a, x, y, d) => { const A = d == null || a === 'k' ? null : brAt(x, y); return STDI.map((_, i) => i).filter(i => stKante(a, x, y, i) && (!A || (i & 1) === (d & 1))); }; // d: woher, auf und unter Brücken geht es nur geradeaus
 const STSP = {s: 0.62, f: 0.36, w: 0.13, k: 0.2}, STOFF = {s: 14, f: 20, w: 5, k: 0};
 function stBeleb() { // so viele, wie die Wege hergeben; wer noch auf seinem Weg ist, bleibt
-  const n = {s: 0, f: 0, w: 0, k: 0}, F = {s: [], f: [], w: [], k: []}; const roads=Object.entries(stBoard().t); roads.forEach(([k, c]) => { const [x, y] = k.split(',').map(Number), r = stRd(c); if (r) n[r]++; if (stKa(c)) n.k++; Object.keys(F).forEach(a => { if ((a !== 'f' || r === 'f' || roads.length > 6) && stGehtA(a, x, y) && stWohin(a, x, y).length) F[a].push([x, y]); }); });
+  const n = {s: 0, f: 0, w: 0, k: 0}, F = {s: [], f: [], w: [], k: []}; const roads=Object.entries(stBoard().t); (stBoard().b || []).forEach(b => { n[b[0] === 'c' ? 'f' : 's'] += b[4]; brKeys(b).forEach(k => { if (!stBoard().t[k]) roads.push([k, '']); }); }); roads.forEach(([k, c]) => { const [x, y] = k.split(',').map(Number), r = stRd(c); if (r) n[r]++; if (stKa(c)) n.k++; Object.keys(F).forEach(a => { if ((a !== 'f' || r === 'f' || !c || roads.length > 6) && stGehtA(a, x, y) && stWohin(a, x, y).length) F[a].push([x, y]); }); });
   const z = {s: Math.min(6, Math.ceil(n.s / 7)), f: Math.min(7, Math.ceil(n.f / 2.5) + (n.s > 5 ? 1 : 0)), w: Math.min(6, Math.ceil(n.w / 2.5)), k: n.k > 3 ? Math.min(3, Math.ceil(n.k / 9)) : 0};
-  stSim = stSim.filter(v => (!vkIst(v) || stGehtA(v.a, ...vkZ(v))) && stGehtA(v.a, v.x, v.y) && stWohin(v.a, v.x, v.y).length && z[v.a]-- > 0 && (stGehtA(v.a, v.x + STDI[v.d][0], v.y + STDI[v.d][1]) || (v.d = stWohin(v.a, v.x, v.y)[0], v.t = 0, true)));
+  stSim = stSim.filter(v => (!vkIst(v) || stGehtA(v.a, ...vkZ(v))) && stGehtA(v.a, v.x, v.y) && stWohin(v.a, v.x, v.y).length && z[v.a]-- > 0 && (stWohin(v.a, v.x, v.y).includes(v.d) || (v.d = stWohin(v.a, v.x, v.y)[0], v.t = 0, true)));
   Object.keys(z).forEach(a => { for (; z[a] > 0 && F[a].length; z[a]--) { if (a === 's' || a === 'f') { const v = vkNeu(a, F[a]); if (v) stSim.push(v); continue; } const p = F[a][Math.floor(Math.random() * F[a].length)], w = stWohin(a, ...p), d = w[Math.floor(Math.random() * w.length)]; stSim.push({a, x: p[0], y: p[1], d, o: d, t: Math.random() * 0.9, c: STCOL[Math.floor(Math.random() * STCOL.length)], v: STSP[a] * (0.85 + Math.random() * 0.3)}); } });
   vkPlan();
 }
 const stSpur = (a, d) => { const o = STOFF[a]; return [[0, -o], [o, 0], [0, o], [-o, 0]][d]; }; // Rechtsverkehr
-function stSetzF(v) { if (vkIst(v)) return vkSetz(v); const s = Math.min(1, v.t / 0.3), a = stSpur(v.a, v.o), b = stSpur(v.a, v.d), d = STDI[v.d], X = v.x * 100 + 50 + d[0] * v.t * 100 + a[0] + (b[0] - a[0]) * s, Y = v.y * 100 + 50 + d[1] * v.t * 100 + a[1] + (b[1] - a[1]) * s; if (!v.el) return; v.el.setAttribute('transform', 'translate(' + gn(stX(X, Y)) + ' ' + gn(stY(X, Y, v.a === 'k' ? -11 : 0)) + ')' + (v.a === 'f' && (v.d === 0 || v.d === 1) ? '' : '')); if (v.ax !== v.d) { v.ax = v.d; v.el.innerHTML = v.b[v.d]; } }
+function stSetzF(v) { if (vkIst(v)) return vkSetz(v); const s = Math.min(1, v.t / 0.3), a = stSpur(v.a, v.o), b = stSpur(v.a, v.d), d = STDI[v.d], X = v.x * 100 + 50 + d[0] * v.t * 100 + a[0] + (b[0] - a[0]) * s, Y = v.y * 100 + 50 + d[1] * v.t * 100 + a[1] + (b[1] - a[1]) * s; if (!v.el) return; v.tf = X + Y; brSetz(v, X, Y, v.a === 'k' ? -11 : 0); if (v.ax !== v.d) { v.ax = v.d; v.el.innerHTML = v.b[v.d]; } }
 // --- Verkehr (v52): Autos und Räder fahren hintereinander, warten an Kreuzungen und Autos überholen Räder mit Abstand auf der Gegenspur, wenn dort Platz ist
 // Je Fahrzeug: x, y, d, t Abschnitt von Feldmitte zu Feldmitte, o woher, n wohin danach, s Tempo, q Abstand von der Straßenmitte nach rechts,
 // fr freigegebenes Feld (Kreuzung, Kurve, Ende), ue Räder, die gerade überholt werden. Längen in Feldern
@@ -34,10 +41,10 @@ const VKL = {s: 0.15, f: 0.06}, VKH = 0.56, VKR = 0.4, VKB = 0.34, VKQ = -14; //
 let vkK = {}, vkSig = '';
 const vkIst = v => v.a === 's' || v.a === 'f', vkAb = (a, b) => VKL[a.a] + VKL[b.a] + 0.07, vkZ = v => [v.x + STDI[v.d][0], v.y + STDI[v.d][1]];
 function vkFeld(x, y) { // k Kreuzung oder Ende, g gerade durch
-  const k = x + ',' + y; if (vkK[k]) return vkK[k]; const f = stWohin('f', x, y), z = f.length !== 2 || (stGehtA('s', x, y) && stWohin('s', x, y).length < 2);
-  return (vkK[k] = {id: k, k: z, g: !z && (f[0] + 2) % 4 === f[1]});
+  const k = x + ',' + y; if (vkK[k]) return vkK[k]; const f = stWohin('f', x, y), bu = stGleis(stAt(x, y)) && !!stRd(stAt(x, y)), B = brAt(x, y); if (B && !B.ra) { const u = [0, 1].map(q => f.filter(i => (i & 1) === q).length), e = u.some(n => n === 1); return (vkK[k] = {id: k, k: e, g: !e}); } const z = bu || f.length !== 2 || (stGehtA('s', x, y) && stWohin('s', x, y).length < 2);
+  return (vkK[k] = {id: k, k: z, bu, g: !z && (f[0] + 2) % 4 === f[1]});
 }
-function vkWahl(v, nicht) { const [x, y] = vkZ(v), b = (v.d + 2) % 4, w = stWohin(v.a, x, y), l = w.filter(i => i !== b && i !== nicht); return l.length ? l[Math.floor(Math.random() * l.length)] : b; }
+function vkWahl(v, nicht) { const [x, y] = vkZ(v), b = (v.d + 2) % 4, w = stWohin(v.a, x, y, v.d), l = w.filter(i => i !== b && i !== nicht); return l.length ? l[Math.floor(Math.random() * l.length)] : b; }
 const vkLinie = (v, x, y) => { const d = STDI[v.d]; return (d[0] ? y === v.y : x === v.x) ? (x - v.x) * d[0] + (y - v.y) * d[1] : null; }; // Felder voraus auf derselben Geraden
 const vkVor = (v, u) => { const l = u.d === v.d ? vkLinie(v, u.x, u.y) : null; return l === null ? null : l + u.t - v.t; };
 const vkGegen = (v, u) => { const l = u.d === (v.d + 2) % 4 ? vkLinie(v, u.x, u.y) : null; return l === null ? null : l - u.t - v.t; };
@@ -49,15 +56,15 @@ function vkNeu(a, F) { // ein freier Platz auf einem Abschnitt, sonst keiner
   return null;
 }
 function vkPlan() { // nach jeder Änderung an den Wegen
-  const s = STN + JSON.stringify(stBoard().t); if (s === vkSig) return; vkSig = s; vkK = {};
-  stSim.filter(vkIst).forEach(v => { const [x, y] = vkZ(v), A = vkFeld(v.x, v.y), B = vkFeld(x, y); if (!stWohin(v.a, x, y).includes(v.n)) v.n = vkWahl(v); v.fr = v.t < VKR && !A.g ? A.id : v.t > VKH && !B.g ? B.id : ''; });
+  const s = STN + JSON.stringify([stBoard().t, stBoard().b]); if (s === vkSig) return; vkSig = s; vkK = {};
+  stSim.filter(vkIst).forEach(v => { const [x, y] = vkZ(v), A = vkFeld(v.x, v.y), B = vkFeld(x, y); if (!stWohin(v.a, x, y, v.d).includes(v.n)) v.n = vkWahl(v); v.fr = v.t < VKR && !A.g ? A.id : v.t > VKH && !B.g ? B.id : ''; });
 }
 function vkKreuzt(a, b, c, e) { // stören sich zwei Wege über ein Feld: a nach b und c nach e
   const r = (i, j) => (j - i + 4) % 4; if (a === c || r(a, b) === 2 || r(c, e) === 2 || b === e) return true;
   return r(a, c) === 2 ? r(a, b) === 3 || r(c, e) === 3 : !(r(a, b) === 1 && r(c, e) === 1);
 }
 function vkFrei(v, T) { // darf v über das nächste Feld?
-  const [x, y] = vkZ(v), B = vkFeld(x, y), z = [x + STDI[v.n][0], y + STDI[v.n][1]], C = vkFeld(...z);
+  const [x, y] = vkZ(v), B = vkFeld(x, y), z = [x + STDI[v.n][0], y + STDI[v.n][1]], C = vkFeld(...z); if (B.bu && zgZu.has(B.id)) return false;
   return !T.some(u => {
     if (u === v) return false; if (u.x === v.x && u.y === v.y && u.d === v.d && u.t > v.t) return true; if (u.ue && u.d === (v.n + 2) % 4) { const l = vkLinie(u, x, y); if (l !== null && l - u.t > 0 && l - u.t < 7) return true; } // von dort kommt jemand auf unserer Spur
     if (!B.k) return false; const da = u.x === x && u.y === y; if (u.fr === B.id && vkKreuzt(v.d, v.n, da ? u.o : u.d, da ? u.d : u.n)) return true;
@@ -87,7 +94,7 @@ function vkTakt(dt) {
       if (u === v || (v.ue && v.ue.includes(u) && v.q < 4) || (u.ue && u.q < 4 && !(v.ue && v.q < 4))) return; const p = u.x === v.x && u.y === v.y && u.d === v.d ? u.t - v.t : u.x === bx && u.y === by && u.d === v.n ? 1 - v.t + u.t : 0; if (p <= 0) return; const g = Math.max(0, vkKurz(v, p) - vkAb(v, u) - (v.n !== v.d && v.t > 0.5 || v.o !== v.d && v.t < 0.4 ? 0.07 : 0)); f = Math.min(f, u.s + g * 2.2); w = Math.min(w, g);
     });
     if (!B.g && v.fr !== B.id && v.t > VKH - 0.24) { // Haltelinie
-      if (v.t <= VKH + 0.001 && vkFrei(v, T)) { v.fr = B.id; v.w = 0; } else { const g = Math.max(0, VKH - v.t); f = Math.min(f, g * 2.6 + 0.02); w = Math.min(w, g); if ((v.w += dt) > 6) { v.w = 0; v.n = vkWahl(v, v.n); } }
+      if (v.t <= VKH + 0.001 && vkFrei(v, T)) { v.fr = B.id; v.w = 0; } else { const g = Math.max(0, VKH - v.t); f = Math.min(f, g * 2.6 + 0.02); w = Math.min(w, g); if (B.bu) v.w = 0; else if ((v.w += dt) > 6) { v.w = 0; v.n = vkWahl(v, v.n); } }
     }
     v.s = Math.max(0, v.s + Math.max(-3.2 * dt, Math.min(1.3 * dt, f - v.s))); const vor = Math.min(v.s * dt, w); if (vor < v.s * dt) v.s = vor / dt; v.t += vor;
     if (v.t >= 1) { v.x = bx; v.y = by; v.t -= 1; v.o = v.d; v.d = v.n; v.n = vkWahl(v); }
@@ -100,9 +107,12 @@ function vkOrt(v) { // Platz auf der Karte: gerade in der Spur, über Kreuzungen
   const k = j => { const m = [mx, my][j] * 100 + 50, p = m - A[j] * l + ra[j] * q, e = m + B[j] * l + rb[j] * q; if ((a + 2) % 4 === b) return i * i * i * p + 3 * i * i * u * (p + A[j] * 45) + 3 * i * u * u * (e + A[j] * 45) + u * u * u * e; return i * i * p + 2 * i * u * (m + (ra[j] + rb[j]) * q) + u * u * e; };
   return [k(0), k(1), (a + 2) % 4 === b && u > 0.32 && u < 0.68 ? (a + 3) % 4 : v.d];
 }
-function vkSetz(v) { const [X, Y, d] = vkOrt(v); v.tf = X + Y; v.X = X; v.Y = Y; if (!v.el) return; v.el.setAttribute('transform', 'translate(' + gn(stX(X, Y)) + ' ' + gn(stY(X, Y)) + ')'); if (v.ax !== d) { v.ax = d; v.el.innerHTML = v.b[d]; } }
+function vkSetz(v) { const [X, Y, d] = vkOrt(v); v.tf = X + Y; v.X = X; v.Y = Y; if (!v.el) return; brSetz(v, X, Y, 0); if (v.ax !== d) { v.ax = d; v.el.innerHTML = v.b[d]; } }
+function brSetz(v, X, Y, z) { // auf der Brücke gehört das Fahrzeug in deren Gruppe, sonst auf die Straße
+  const L = v.a === 'k' ? null : brLage(v, X, Y), g = L && nzGruppe('[data-br="' + L.nr + '"]'), p = g || (v.a === 'k' ? v.el.parentNode : stLay('st-tr')); if (p && v.el.parentNode !== p) p.appendChild(v.el); if (g) { v.el.tf = v.tf; const n = v.el.previousSibling; if (n && n.tf > v.tf + 1) g.insertBefore(v.el, n); } v.el.setAttribute('transform', 'translate(' + (L ? sP(...L.p) : gn(stX(X, Y)) + ' ' + gn(stY(X, Y, z))) + ')');
+}
 function vkTiefe(T) { // wer weiter vorn fährt, liegt im Bild vorn
-  const nah = (a, b) => Math.abs(a.X - b.X) + Math.abs(a.Y - b.Y) < 90 && b.tf - a.tf > 1, L = T.filter(v => v.el && v.el.parentNode).sort((a, b) => a.tf - b.tf);
+  const nah = (a, b) => Math.abs(a.X - b.X) + Math.abs(a.Y - b.Y) < 90 && b.tf - a.tf > 1, tr = stLay('st-tr'), L = T.concat(stZug.flatMap(z => z.W || [])).filter(v => v.el && v.el.parentNode === tr).sort((a, b) => a.tf - b.tf);
   if (!L.some((a, i) => L.slice(i + 1).some(b => nah(a, b) && b.el.compareDocumentPosition(a.el) & 4))) return;
   let z = L[0].el; L.forEach(v => { if (z.compareDocumentPosition(v.el) & 4) z = v.el; }); const m = document.createComment(''), g = z.parentNode; g.insertBefore(m, z.nextSibling); L.forEach(v => g.insertBefore(v.el, m)); m.remove();
 }
@@ -113,15 +123,15 @@ function stKick() {
   if(tr.dataset.motion===String(!gsCalm()))return stResume();
   tr.dataset.motion=String(!gsCalm());
   tr.replaceChildren();bo.replaceChildren();
-  stBeleb(); const K = stKit(stQ.q, 0), kk = stQ.q.k + stQ.q.se;
+  zgGr = {}; document.querySelectorAll('#gsstage .gsw:not(.gsold) :is(.ubg,.brg)').forEach(g => g.replaceChildren()); stBeleb(); const K = stKit(stQ.q, 0), kk = stQ.q.k + stQ.q.se;
   stSim.forEach(v => { if (v.kk !== kk) { v.kk = kk; v.b = stFahr(v.a, v.c, K).map(s => gsTint(s, stQ.q.k)); if (v.a === 's' && stQ.q.lit) v.b = v.b.map(s => s + gE(0, 0, 13, 7, 'url(#hg-stg)', gO(0.75))); } v.ax = -1; v.el = document.createElementNS('http://www.w3.org/2000/svg', 'g'); (v.a === 'k' ? bo : tr).appendChild(v.el); stSetzF(v); });
-  seeKick(); kiKick(); heKick(); lbKick(); tripKick(); visitKick(); stResume();
+  seeKick(); kiKick(); heKick(); lbKick(); tripKick(); visitKick(); zgKick(); stResume();
 }
 function stResume(){
   if (gsCalm() || !stLebt()) return; stLast = 0; stRaf = requestAnimationFrame(stLauf);
 }
-const stLebt = () => { const e = stSim.length ? stSim[0].el : (Object.values(seeL)[0] || Object.values(kiL)[0] || Object.values(heL)[0] || Object.values(lbL)[0] || {}).g; return !!cityVisits?.street.isConnected || !!portTrip?.boat.isConnected || (!!e && e.isConnected); };
+const stLebt = () => { const e = stSim.length ? stSim[0].el : (Object.values(seeL)[0] || Object.values(kiL)[0] || Object.values(heL)[0] || Object.values(lbL)[0] || {}).g; return stZug.some(z => z.el && z.el.some(g => g.isConnected)) || !!cityVisits?.street.isConnected || !!portTrip?.boat.isConnected || (!!e && e.isConnected); };
 function stLauf(t) {
   stRaf = 0; if (!stNow() || document.hidden || !stLebt()) return; stRaf = requestAnimationFrame(stLauf); if (stLast && t - stLast < 30) return; const dt = stLast ? Math.min(0.12, (t - stLast) / 1000) : 0; stLast = t;
-  vkTakt(dt); stSim.forEach(v => { if (vkIst(v)) return; v.t += v.v * dt; if (v.t >= 1) { v.x += STDI[v.d][0]; v.y += STDI[v.d][1]; v.t -= 1; const back = (v.d + 2) % 4, w = stWohin(v.a, v.x, v.y), l = w.filter(i => i !== back); v.o = v.d; v.d = l.length ? l[Math.floor(Math.random() * l.length)] : w.length ? back : v.d; if (!w.length) { v.x -= STDI[v.o][0]; v.y -= STDI[v.o][1]; v.d = (v.o + 2) % 4; } } stSetzF(v); }); seeTakt(dt); kiTakt(dt); heTakt(dt); lbTakt(dt); tripTick(dt); visitTick(dt);
+  vkTakt(dt); stSim.forEach(v => { if (vkIst(v)) return; if (v.a === 'w' && v.t > 0.4 && v.t < 0.5 && zgZu.has(vkZ(v).join())) return; v.t += v.v * dt; if (v.t >= 1) { v.x += STDI[v.d][0]; v.y += STDI[v.d][1]; v.t -= 1; const back = (v.d + 2) % 4, w = stWohin(v.a, v.x, v.y, v.d), l = w.filter(i => i !== back); v.o = v.d; v.d = l.length ? l[Math.floor(Math.random() * l.length)] : w.length ? back : v.d; if (!w.length) { v.x -= STDI[v.o][0]; v.y -= STDI[v.o][1]; v.d = (v.o + 2) % 4; } } stSetzF(v); }); seeTakt(dt); kiTakt(dt); heTakt(dt); lbTakt(dt); tripTick(dt); visitTick(dt); zgTakt(dt);
 }

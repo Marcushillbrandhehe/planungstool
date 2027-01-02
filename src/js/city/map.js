@@ -1,6 +1,6 @@
 // Bäume rund um die Karte: Auf einer größeren Karte rücken sie an den Rand, und es werden mehr
 function stBaum(M) {
-  if (M === 1200) return STBAUM.slice(); const f = v => (v > 1200 ? v - 1200 + M : v < 0 ? v : v * M / 1200), L = [], n = Math.max(1, Math.round(M / 1200)); STBAUM.forEach(([x, y, z, a], i) => { for (let k = 0; k < n; k++) { const d = k * M / n + k * 37 % 90, innen = v => v >= 0 && v <= 1200, X = innen(x) ? (f(x) / n + d) % M : f(x), Y = innen(y) ? (f(y) / n + d) % M : f(y); if (k && !innen(x) && !innen(y)) continue; if (X > M && Math.abs(Y - STAUS * 100 - 50) < 110) continue; L.push([X, Y, z, (i + k) % 2 ? a : a ? 0 : k % 2]); } }); return L;
+  if (M === 1200) return STBAUM.slice(); const f = v => (v > 1200 ? v - 1200 + M : v < 0 ? v : v * M / 1200), L = [], n = Math.max(1, Math.round(M / 1200)); STBAUM.forEach(([x, y, z, a], i) => { for (let k = 0; k < n; k++) { const d = k * M / n + k * 37 % 90, innen = v => v >= 0 && v <= 1200, X = innen(x) ? (f(x) / n + d) % M : f(x), Y = innen(y) ? (f(y) / n + d) % M : f(y); if (k && !innen(x) && !innen(y)) continue; if (X > M && (Math.abs(Y - STAUS * 100 - 50) < 110 || Math.abs(Y - stGlY() * 100 - 50) < 80)) continue; L.push([X, Y, z, (i + k) % 2 ? a : a ? 0 : k % 2]); } }); return L;
 }
 function stBoden(q) {
   const K = stKit(q, 0), M = STN * 100, g = q.c; let s = '', a = '', r = gRnd(31);
@@ -9,7 +9,7 @@ function stBoden(q) {
   s += gL(a, mix(g.g2, q.win ? '#8fa9bd' : '#3f7a3c', 0.45), 0.8, gO(0.7));
   s += gP(stRe(-10, M + 10, -10, M + 10), mix(g.g2, q.win ? '#9fb4c6' : '#4d7a3f', 0.3)) + gP(stRe(0, M, 0, M), g.gr); let ch = ''; for (let x = 0; x < STN; x++) for (let y = 0; y < STN; y++) if ((x + y) % 2) ch += stRe(x * 100, x * 100 + 100, y * 100, y * 100 + 100); s += gP(ch, mix(g.gr, '#ffffff', 0.12));
   // Landstraße, die von rechts unten in den Ort führt
-  const Y = STAUS * 100, as = q.win ? '#7d8794' : '#7c8492'; s += gP(stRe(M, M + 2000, Y + 14, Y + 86), q.win ? '#eef2f6' : '#d9d6cc') + gP(stRe(M, M + 2000, Y + 20, Y + 80), as); let l = ''; for (let x = M + 10; x < M + 1400; x += 50) l += 'M' + sP(x, Y + 50) + 'L' + sP(x + 22, Y + 50); s += gL(l, '#f7f8fa', 1.1, gO(0.9));
+  const Y = STAUS * 100, as = q.win ? '#7d8794' : '#7c8492'; s += gP(stRe(M, M + 2000, Y + 14, Y + 86), q.win ? '#eef2f6' : '#d9d6cc') + gP(stRe(M, M + 2000, Y + 20, Y + 80), as); let l = ''; for (let x = M + 10; x < M + 1400; x += 50) l += 'M' + sP(x, Y + 50) + 'L' + sP(x + 22, Y + 50); s += gL(l, '#f7f8fa', 1.1, gO(0.9)) + glAussen(q);
   s += stBaum(M).filter(([x,y])=>y>=0 || x<0).sort((u, v) => u[0] + u[1] - v[0] - v[1]).map(t => (t[3] ? K.fir : K.tree)(t[0], t[1], t[2] * 1.25)).join('');
   return gsTint(s, q.k);
 }
@@ -35,14 +35,17 @@ const stTf = (it, x, y, r) => { const [w, h] = stWh(it, r); return 'translate(' 
 const stTitel = id => (id === 'hof' ? 'Dein Grundstück' : /^nb:/.test(id) ? 'Grundstück von ' + ((stNb(id.slice(3)) || {}).n || '?') : STM[id].n);
 function stObj(q, skip) {
   const L = stBoard().p.map((e, i) => { const it = stIt(e[0]), f = stFuss(it, e[1], e[2], e[3]); return {i, e, it, q: [f[0] + 1, f[0] + f[2] - 1, f[1] + 1, f[1] + f[3] - 1, 0, stZ(e[0], stLv(e))]}; }).filter(o => o.i !== skip);
-  for (let y = 0; y < STN; y++) for (let x = 0; x < STN; x++) { const r = stRd(stAt(x, y)); if ((r !== 's' && r !== 'f') || (x + y) % 2) continue; const m = stLang(stMask(x, y, r)), p = m[0] && !m[1] ? [50, 12] : m[1] && !m[0] ? [12, 50] : [10, 10], a = x * 100 + p[0], b = y * 100 + p[1]; L.push({la: 1, i: -1, q: [a - 2, a + 2, b - 2, b + 2, 0, 38], x: a, y: b}); }
+  for (let y = 0; y < STN; y++) for (let x = 0; x < STN; x++) { const r = stRd(stAt(x, y)); if ((r !== 's' && r !== 'f') || (x + y) % 2 || stGleis(stAt(x, y)) || brAt(x, y) || stU(x, y) === 'h') continue; const m = stLang(stMask(x, y, r)), p = m[0] && !m[1] ? [50, 12] : m[1] && !m[0] ? [12, 50] : [10, 10], a = x * 100 + p[0], b = y * 100 + p[1]; L.push({la: 1, i: -1, q: [a - 2, a + 2, b - 2, b + 2, 0, 38], x: a, y: b}); }
   stDemo().forEach(p => L.push({de: p[2], i: -1, q: [p[0] - 14, p[0] + 14, p[1] - 8, p[1] + 8, 0, 30], x: p[0], y: p[1]}));
+  const oc = stOcc(stBoard().p); Object.entries(stBoard().u || {}).forEach(([k, v]) => { const i = oc[k]; if (v !== 'h' || (i && i - 1 !== skip)) return; const [x, y] = k.split(',').map(Number); L.push({uh: [x, y], i: -1, q: [x * 100 + 1, x * 100 + 99, y * 100 + 1, y * 100 + 99, 0, 92]}); });
+  (stBoard().b || []).forEach((b, nr) => L.push({br: b, nr, i: -1, q: [b[1] * 100 + 1, (b[1] + (b[3] ? 1 : b[4])) * 100 - 1, b[2] * 100 + 1, (b[2] + (b[3] ? b[4] : 1)) * 100 - 1, 0, 50]}));
+  Object.entries(stBoard().t).forEach(([k, c]) => { if (!stGleis(c) || !stRd(c)) return; const [x, y] = k.split(',').map(Number), ax = buAchse(x, y); [[24, 12, 62], [76, 38, 88]].forEach(([u, v, w], n) => { const a = ax ? [x * 100 + v, x * 100 + w, y * 100 + u - 2, y * 100 + u + 2] : [x * 100 + u - 2, x * 100 + u + 2, y * 100 + v, y * 100 + w]; L.push({bu: [x, y], hi: !n, i: -1, q: [...a, 0, 30]}); }); });
   return iSort(L);
 }
-function stObjT(L, q) { const K = stKit(q, 0); return L.map(o => (o.de ? gsTint(stMenge(K, o.x, o.y, o.de), q.k) : o.la ? gsTint(K.lamp(o.x, o.y, 14), q.k) : '<g class="sto" data-i="' + o.i + '" transform="' + stTf(o.it, o.e[1], o.e[2], o.e[3]) + '">' + stDraw(o.e[0], q, o.e[3], o.e[4], o.it.hof ? stP(o.e) : null, stLv(o.e)) + '</g>')); }
-const stEb = (T, eb) => { let s = '', c = ''; T.forEach(t => { if (/ class="(?:lbg|stang|klh|kileb)"/.test(t)) { s += (c ? eb(c) : '') + eb(t); c = ''; } else c += t; }); return s + (c ? eb(c) : ''); };
+function stObjT(L, q) { const K = stKit(q, 0); return L.map(o => (o.uh ? gsTint(uhBild(K, ...o.uh), q.k) : o.br ? gsTint(brBild(K, o.br, o.nr), q.k) : o.bu ? gsTint(buBild(K, ...o.bu, o.hi), q.k) : o.de ? gsTint(stMenge(K, o.x, o.y, o.de), q.k) : o.la ? gsTint(K.lamp(o.x, o.y, 14), q.k) : '<g class="sto" data-i="' + o.i + '" transform="' + stTf(o.it, o.e[1], o.e[2], o.e[3]) + '">' + ((o.e[0] === 'ubahn' && ubKarte(q, o.e)) || stDraw(o.e[0], q, o.e[3], o.e[4], o.it.hof ? stP(o.e) : null, stLv(o.e))) + '</g>')); }
+const stEb = (T, eb) => { let s = '', c = '', n = 0; T = T.reduce((a, t) => { const u = / class="(?:ubg|brg|bue)"/.test(t); if (u && a.u) a[a.length - 1] += t; else a.push(t); a.u = u; return a; }, []); T.forEach(t => { if (/ class="(?:lbg|stang|klh|kileb)"/.test(t) || (/ class="(?:ubg|brg|bue)"/.test(t) && n++ < 12)) { s += (c ? eb(c) : '') + eb(t); c = ''; } else c += t; }); return s + (c ? eb(c) : ''); };
 function stLabel(q) {
-  const z = stStand(), l = {}; stBoard().p.forEach(e => { if (!stIt(e[0]).hof) l[e[0]] = (l[e[0]] || 0) + 1; }); const g = Object.entries(l).map(([k, v]) => (v > 1 ? v + ' mal ' : '') + STM[k].n), w = STWEG.filter(stCnt).map(k => STM[k].n + ' ' + stCnt(k) + (stCnt(k) === 1 ? ' Feld' : ' Felder')), nb = stBoard().p.filter(e => /^nb:/.test(e[0])).map(e => stTitel(e[0]));
+  const z = stStand(), l = {}; stBoard().p.forEach(e => { if (!stIt(e[0]).hof) l[e[0]] = (l[e[0]] || 0) + 1; }); const g = Object.entries(l).map(([k, v]) => (v > 1 ? v + ' mal ' : '') + STM[k].n), w = [...STWEG, ...STBR, ...STUB].filter(stCnt).map(k => STM[k].n + ' ' + stCnt(k) + (stCnt(k) === 1 ? ' Feld' : ' Felder')), nb = stBoard().p.filter(e => /^nb:/.test(e[0])).map(e => stTitel(e[0]));
   return stBoard().n + ' von schräg oben, ' + SEAN[q.se] + (q.lit ? ' in der Nacht' : '') + ', ' + tsd(z.e) + ' Einwohner. Zufriedenheit ' + stMood().v + ' Prozent, Populismus ' + stPop() + ' Prozent. ' + listDe(['dein Grundstück', ...nb, ...g, ...w]) + '.';
 }
 // --- Auswahl. ui.sb: Weg, der gerade gelegt wird, oder x zum Wegräumen. ui.sp: gewähltes Bauwerk, ui.sq: gewähltes Wegfeld,
@@ -55,16 +58,16 @@ const stSag = t => { const e = document.getElementById('stlive'); if (e) e.textC
 const stOkG = g => !!g && stPasst(stIt(g.id), g.x, g.y, g.r, stBoard().t, stOcc(stBoard().p, g.i));
 function stStage() {
   const k = gsK(), se = gsSea(), q = stQ0(k, se), g = ui.sg, skip = g && g.i != null ? g.i : -1, plots = [stMein(), cityResidents().map(n => [n.id, n.own, n.wall, n.roof, n.vz, n.vp])];
-  const k1 = JSON.stringify(['st', k, se, stBoard().t, portLevel(), portRank("pier"), portRank("ferry"), portOpen(), STV, STO]), k2 = JSON.stringify(['so', k, se, stBoard().p, skip, plots, stBoard().t, stBoard().n, STV, STO, stPop()]), old = gsOld && gsOld.lk ? gsOld.lk.split('\n') : [], s1 = old[0] === k1, s2 = old[1] === k2; gsLk = k1 + '\n' + k2; ui.hu = null;
+  const k1 = JSON.stringify(['st', k, se, stBoard().t, stBoard().b, portLevel(), portRank("pier"), portRank("ferry"), portOpen(), STV, STO]), k2 = JSON.stringify(['so', k, se, stBoard().p, skip, plots, stBoard().t, stBoard().u, stBoard().b, stBoard().sw, stBoard().n, STV, STO, stPop()]), old = gsOld && gsOld.lk ? gsOld.lk.split('\n') : [], s1 = old[0] === k1, s2 = old[1] === k2; gsLk = k1 + '\n' + k2; ui.hu = null;
   const lay = (c, s, ex) => '<svg class="gs-l ' + c + '" ' + stVB() + ' ' + (ex || 'aria-hidden="true"') + '><g transform="translate(' + STO[0] + ' ' + STO[1] + ')">' + s + '</g></svg>', keep = c => '<i class="gs-keep" data-l="' + c + '"></i>', L = stObj(q, skip), nz = s1 ? null : stNetz(q); stQ = {q, L};
   const lb = stBoard().p.map((e, i) => ({e, i, it: stIt(e[0])})).filter(o => o.it.hof && o.i !== skip).map(o => { const [w, h] = stWh(o.it, o.e[3]), X = (o.e[1] + w / 2) * 100, Y = (o.e[2] + h / 2) * 100; return '<span class="stlb' + (o.it.nb ? '' : ' me') + '" style="--x:' + gn(STO[0] + stX(X, Y)) + ';--y:' + gn(STO[1] + stY(X, Y, 98)) + '">' + (o.it.nb ? esc((stNb(o.it.nb) || {}).n) : 'Zuhause') + '</span>'; }).join('');
-  return '<div class="gsw stw" style="--vw:' + gn(STV[0]) + ';--vh:' + gn(STV[1]) + ';transform:' + stTrf(stK()) + '" data-key="stadt' + k + se + '" data-k="' + k + '" data-se="' + se + '"><div class="gs-sky" style="background:' + gsTint(q.c.g2, k) + '"></div>' + (s1 ? keep('st-bd') : lay('st-bd', stDefs() + stBoden(q) + portLayer(q) + nz[0])) + lay('st-bo', '') + (s1 ? keep('st-rd') : lay('st-rd', nz[1])) + lay('st-tr', '') + lay('st-sl', stMark()) +
+  return '<div class="gsw stw' + (ui.sb === 'u' ? ' unter' : '') + '" style="--vw:' + gn(STV[0]) + ';--vh:' + gn(STV[1]) + ';transform:' + stTrf(stK()) + '" data-key="stadt' + k + se + '" data-k="' + k + '" data-se="' + se + '"><div class="gs-sky" style="background:' + gsTint(q.c.g2, k) + '"></div>' + (s1 ? keep('st-bd') : lay('st-bd', stDefs() + stBoden(q) + portLayer(q) + nz[0])) + lay('st-bo', '') + (s1 ? keep('st-rd') : lay('st-rd', nz[1])) + lay('st-tr', '') + lay('st-sl', stMark()) +
     (s2 ? keep('st-ob') : '<div class="gs-l st-ob" role="img" aria-label="' + esc(stLabel(q)) + '">' + stEb([...stObjT(L, q), '<g transform="translate(' + gn(stX(STN * 100 + 26, STAUS * 100 + 160) - 26) + ' ' + gn(stY(STN * 100 + 26, STAUS * 100 + 160) - 40) + ') scale(.37)">' + stSchild(k, q.win) + '</g>'], t => lay('st-oe', t)) + '</div>') + lay('st-pv', stGeist(q)) + lay('st-lu', '') + lay('st-airmail',stFlights(skip)) + stFwBild() + '<div class="stlbs" style="--ik:' + stIk() + '" aria-hidden="true">' + lb + '</div>' +
     erPins(skip) + paPin(skip) + '<div class="stpad' + (ui.sb || g ? ' tool' : '') + '" id="stpad" tabindex="0" role="application" aria-roledescription="Stadtkarte" aria-label="Karte von ' + esc(stBoard().n) + '. Mit den Pfeiltasten wählst du ein Feld, mit der Eingabetaste baust oder wählst du aus."></div><p class="vh" id="stlive" aria-live="polite"></p>' + stOkB() + '</div>';
 }
 // Fläche unter Auswahl und Vorschau, Raster beim Bauen, Feld der Tastatur
 function stMark() {
-  let s = ''; const g = ui.sg, rec = (x, y, w, h, c, o) => gP(stRe(x * 100 + 2, (x + w) * 100 - 2, y * 100 + 2, (y + h) * 100 - 2), c, ' fill-opacity="' + (o || 0.36) + '" stroke="' + c + '" stroke-width="2" stroke-linejoin="round"');
+  let s = uPlan() ? uLinien() : ''; const g = ui.sg, rec = (x, y, w, h, c, o) => gP(stRe(x * 100 + 2, (x + w) * 100 - 2, y * 100 + 2, (y + h) * 100 - 2), c, ' fill-opacity="' + (o || 0.36) + '" stroke="' + c + '" stroke-width="2" stroke-linejoin="round"');
   if (ui.sb || g) { let d = ''; for (let i = 0; i <= STN; i++) d += 'M' + sP(i * 100, 0) + 'L' + sP(i * 100, STN * 100) + 'M' + sP(0, i * 100) + 'L' + sP(STN * 100, i * 100); s += gL(d, '#ffffff', 0.7, gO(0.55)); }
   if (g) { const [w, h] = stWh(stIt(g.id), g.r); s += rec(g.x, g.y, w, h, stOkG(g) ? '#1c9a50' : '#d8372b', 0.45); }
   const e = stBoard().p[ui.sp]; if (e) { const [w, h] = stWh(stIt(e[0]), e[3]); s += rec(e[1], e[2], w, h, '#1c9a50', 0.6); }
@@ -78,31 +81,21 @@ const stOkB = () => { const g = ui.sg; if (!ui.fs || !g) return ''; const [w, h]
 function stNeu() { const o = document.querySelector('#gsstage .stok'); if (o) o.outerHTML = stOkB(); const a = stLay('st-sl'), b = stLay('st-pv'); if (a) a.innerHTML = stMark(); if (b) b.innerHTML = stGeist(stQ.q); } // nur die Vorschau neu
 // --- Linie für Wege: erst in die Richtung, in die es weiter ist, dann um die Ecke
 function stLinie(a, b) { const l = [], dx = Math.sign(b[0] - a[0]), dy = Math.sign(b[1] - a[1]), xf = Math.abs(b[0] - a[0]) >= Math.abs(b[1] - a[1]); let [x, y] = a; l.push([x, y]); const gx = () => { while (x !== b[0]) { x += dx; l.push([x, y]); } }, gy = () => { while (y !== b[1]) { y += dy; l.push([x, y]); } }; if (xf) { gx(); gy(); } else { gy(); gx(); } return l; }
-// Was ein Weg auf jedem Feld der Linie ändert: [Feld, vorher, nachher], nur so viele, wie Freundschaftstaler und Bauhof hergeben
-function stPlan(tool, l) {
-  const occ = stOcc(stBoard().p), out = [], it = STM[tool]; let vor = it ? stFrei(tool) : 0, geld = it ? Math.floor(stBalance() / it.p) : 0, kauf = 0, weg = 0, hart = 0; const seen = {}, cap = it ? STTMAX - stOwn(tool) : 0;
-  for (const [x, y] of l) {
-    const k = x + ',' + y, c = stBoard().t[k] || ''; if (seen[k]) continue; seen[k] = 1; if (occ[k]) { hart++; continue; } let n;
-    if (tool === 'x') { if (!c) continue; n = stRd(c) && stKa(c) ? 'k' : ''; } else { n = tool === 'k' ? (stKa(c) ? c : 'k' + c) : (stKa(c) ? 'k' : '') + tool; if (n === c) continue; if (vor > 0) vor--; else if (geld > 0 && kauf < cap) { geld--; kauf++; } else { weg++; continue; } }
-    out.push([k, c, n]);
-  }
-  return {ch: out, kauf, weg, hart, preis: it ? kauf * it.p : 0};
-}
 function stLinSvg(tool, l) { // Vorschau der Linie: grün gebaut, rot fehlt Geld oder Platz
-  const p = stPlan(tool, l), ok = {}; p.ch.forEach(c => { ok[c[0]] = 1; }); const col = tool === 'x' ? '#d97706' : '#1c9a50'; let a = '', b = '', c = ''; l.forEach(([x, y]) => { const r = stRe(x * 100 + 3, x * 100 + 97, y * 100 + 3, y * 100 + 97), k = x + ',' + y; if (ok[k]) a += r; else if (tool !== 'x' && stBoard().t[k] && !stOcc(stBoard().p)[k]) c += r; else b += r; });
+  const p = stPlan(tool, l), ok = p.f; l = [...l, ...Object.keys(ok).filter(k => !l.some(q => q.join() === k)).map(k => k.split(',').map(Number))]; const col = tool === 'x' ? '#d97706' : '#1c9a50'; let a = '', b = '', c = ''; l.forEach(([x, y]) => { const r = stRe(x * 100 + 3, x * 100 + 97, y * 100 + 3, y * 100 + 97), k = x + ',' + y; if (ok[k]) a += r; else if (tool !== 'x' && stBoard().t[k] && !stOcc(stBoard().p)[k]) c += r; else b += r; });
   return [gP(a, col, ' fill-opacity=".5" stroke="' + col + '" stroke-width="1.6"') + gP(c, '#ffffff', ' fill-opacity=".25"') + (tool === 'x' ? gP(b, '#ffffff', ' fill-opacity=".2"') : gP(b, '#d8372b', ' fill-opacity=".45"')), p];
 }
+const stBelegt = (t, p) => (STBR.includes(t) ? (p.lang ? 'Eine Brücke ist höchstens ' + BRMAX + ' Felder lang.' : 'Hier passt keine Brücke. Sie braucht an beiden Enden ein freies Feld oder eine Straße und darf über Straßen, Gleise und Kanäle nur quer führen, nicht über Häuser.') : t === 'h' ? 'Hier geht es nicht. Stützen brauchen ein Feld ohne Haus und ohne Brücke, die Rampe ein ganz freies Feld.' : t === 'u' ? 'Hier geht es nicht. Die Rampe daneben braucht ein ganz freies Feld.' : t === 'g' ? 'Hier geht es nicht. Gleise brauchen ein freies Feld und kreuzen Straßen nur gerade und quer.' : 'Hier steht schon etwas. Wege brauchen ein freies Feld, Gleise kreuzen sie nur gerade und quer.');
 const stFeld = n => n + (n === 1 ? ' Feld' : ' Felder');
 function stBauWeg(tool, l) {
   if(cityShared())return citySend('road',tool,l);
-  const p = stPlan(tool, l), it = STM[tool]; if (!p.ch.length) { if (p.weg) toast(stOwn(tool) >= STTMAX ? 'Mehr Felder passen nicht auf die Karte.' : 'Dir fehlen noch ' + tsd(it.p - stBalance()) + ' Freundschaftstaler für ein Feld.'); else if (p.hart) toast('Hier steht schon etwas. Wege brauchen ein freies Feld.'); stNeu(); return; }
-  p.ch.forEach(c => { if (c[2]) stBoard().t[c[0]] = c[2]; else delete stBoard().t[c[0]]; }); const w = it ? it.n + ', ' + stFeld(p.kauf) : '';
+  const p = stPlan(tool, l), it = STM[tool]; if (!p.ch.length) { if (p.weg) toast(stOwn(tool) >= STTMAX ? 'Mehr Felder passen nicht auf die Karte.' : 'Dir fehlen noch ' + tsd(it.p - stBalance()) + ' Freundschaftstaler für ein Feld.'); else if (p.kurz) toast('Zieh die Brücke mindestens drei Felder lang.'); else if (p.hart) toast(stBelegt(tool, p)); stNeu(); return; }
+  const fuhr = swGeht(); stSchreib(p.ch); const w = it ? it.n + ', ' + stFeld(p.kauf) : '';
   if (p.kauf) { stBoard().own[tool] = stOwn(tool) + p.kauf; stBook(-p.preis, w); }
   ui.fso = false; save(); render(); stFoc();
-  const neu = p.ch.filter(c => stKa(c[2]) && stRd(c[2]) && !(stKa(c[1]) && stRd(c[1]))).length, t = tool === 'x' ? stFeld(p.ch.length) + ' weggeräumt, alles liegt im Bauhof.' : it.n + ': ' + stFeld(p.ch.length) + ' gebaut' + (p.kauf ? ' für ' + tsd(p.preis) + ' Freundschaftstaler' : ' aus dem Bauhof') + '.' + (neu ? (neu === 1 ? ' Eine Brücke ist' : ' ' + neu + ' Brücken sind') + ' dabei.' : '') + (p.weg ? ' Für ' + (p.weg === 1 ? 'ein weiteres Feld' : p.weg + ' weitere') + ' reichen die Freundschaftstaler nicht.' : ''); stSag(t);
+  const neu = p.ch.filter(c => !c[3] && stKa(c[2]) && stRd(c[2]) && !(stKa(c[1]) && stRd(c[1]))).length, t = tool === 'x' ? stFeld(p.n) + ' weggeräumt, alles liegt im Bauhof.' : it.n + ': ' + stFeld(p.n) + ' gebaut' + (p.kauf ? ' für ' + tsd(p.preis) + ' Freundschaftstaler' : ' aus dem Bauhof') + '.' + (neu ? (neu === 1 ? ' Eine Brücke ist' : ' ' + neu + ' Brücken sind') + ' dabei.' : '') + (p.weg ? ' Für ' + (p.weg === 1 ? 'ein weiteres Feld' : p.weg + ' weitere') + ' reichen die Freundschaftstaler nicht.' : '') + (!fuhr && swGeht() ? ' Zwei Stationen sind verbunden, die ' + (stBoard().sw ? 'Schwebebahn' : 'U-Bahn') + ' fährt!' : ''); stSag(t);
   toast(t, 'Rückgängig', () => {
-    if (!p.ch.every(c => (stBoard().t[c[0]] || '') === c[2]) || (it && stOwn(tool) < p.kauf)) return; const occ = stOcc(stBoard().p); if (p.ch.some(c => c[1] && occ[c[0]])) return;
-    p.ch.forEach(c => { if (c[1]) stBoard().t[c[0]] = c[1]; else delete stBoard().t[c[0]]; }); if (p.kauf) { stBoard().own[tool] -= p.kauf; if (stBoard().own[tool] < 1) delete stBoard().own[tool]; stRefund(p.preis, w); } save(); render();
+    if ((it && stOwn(tool) < p.kauf) || !stZurueck(p.ch)) return; stSchreib(p.ch, true); if (p.kauf) { stBoard().own[tool] -= p.kauf; if (stBoard().own[tool] < 1) delete stBoard().own[tool]; stRefund(p.preis, w); } save(); render();
   });
 }
 // --- Bauwerke: Kachel antippen, Platz suchen, bauen
