@@ -195,6 +195,18 @@ test('Bei vollem Zimmer bleibt die Lesebank auf dem Grundstück', () => {
   assert.deepEqual(S.vz.p, [bench]);
 });
 
+test('Alle drei Fischgrätböden bleiben nach dem Kauf in mehreren Zimmern auswählbar', () => {
+  for (const id of ['honig', 'esche', 'rauch']) {
+    const f = {wohn: id, lern: id};
+    const b = {['f-' + id]: '2027-01-02'};
+    const {hm} = normHm({hm: {v: 2, f, b}});
+    assert.equal(hm.f.wohn, id);
+    assert.equal(hm.f.lern, id);
+    assert.equal(hm.b['f-' + id], b['f-' + id]);
+    assert.equal(normHm({hm: {v: 2, f}}).hm.f.wohn, INR.wohn.floor);
+  }
+});
+
 test('Nussbaum Gold bleibt nach dem Kauf erhalten, das Lernzimmer behält sein klassisches Parkett', () => {
   const input = {hm: {v: 2, f: {wohn: 'salon'}, b: {'f-salon': '2027-01-02'}}};
   const {hm} = normHm(input);

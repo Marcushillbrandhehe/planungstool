@@ -55,7 +55,19 @@ const INWALL = [
   ['streif', 'Streifen', '#f1e8d6', 'streif'], ['bluete', 'Blütenranken', '#edf0e2', 'bluete'], ['wald', 'Waldgrün mit Blättern', '#45685a', 'blatt'], ['ziegel', 'Backstein', '#b8705b', 'ziegel'], ['holz', 'Holzwand', '#c9a578', 'holz'], ['stein', 'Naturstein', '#c9c3b6', 'stein'],
   ['stern', 'Sternenhimmel', '#2f3570', 'stern', 1]
 ];
-const INFLOOR = [['eiche', 'Eichendielen', '#cfa36c', 'diele'], ['nuss', 'Nussbaumdielen', '#8a5e3f', 'diele'], ['hell', 'Helle Dielen', '#e3d5bd', 'diele'], ['fisch', 'Fischgrätparkett', '#c49359', 'fisch'], ['salon', 'Fischgrätparkett · Nussbaum Gold', '#ad714a', 'salon'], ['schach', 'Schachbrettfliesen', '#f1eee6', 'schach'], ['terra', 'Terrakottafliesen', '#cf8460', 'fliese'], ['flausch', 'Teppichboden', '#a9b8c9', 'flausch']];
+const INFLOOR = [
+  ['eiche', 'Eichendielen', '#cfa36c', 'diele'],
+  ['nuss', 'Nussbaumdielen', '#8a5e3f', 'diele'],
+  ['hell', 'Helle Dielen', '#e3d5bd', 'diele'],
+  ['fisch', 'Fischgrätparkett', '#c49359', 'fisch'],
+  ['salon', 'Fischgrätparkett · Nussbaum Gold', '#ad714a', 'parkett'],
+  ['honig', 'Fischgrät · Eiche hellbraun', '#dba672', 'parkett'],
+  ['esche', 'Französisches Fischgrät · Esche', '#e2d6c6', 'parkett'],
+  ['rauch', 'Doppelfischgrät · Räuchereiche', '#64402f', 'parkett'],
+  ['schach', 'Schachbrettfliesen', '#f1eee6', 'schach'],
+  ['terra', 'Terrakottafliesen', '#cf8460', 'fliese'],
+  ['flausch', 'Teppichboden', '#a9b8c9', 'flausch']
+];
 const inOf = (l, id) => l.find(c => c[0] === id) || l[0];
 // Verläufe, die sich alle Zeichnungen teilen: iv Licht von oben, ih Rundung von links nach rechts, ish Schatten am Boden
 function inDefs() {
@@ -83,34 +95,57 @@ function inPat(w, id) {
   }
   return P(40, 40, gL('M0 12h40M0 31h40', '#fff', 0.8, gO(0.16)));
 }
-// Fischgrät aus Nussbaum. Die Stäbe messen 90 × 18 cm. Über die Kante laufende
-// Stäbe werden auf der Gegenseite mit derselben Maserung fortgesetzt.
-function inNussParkett(pat, W, H) {
-  const tones = ['#b7784f', '#995c3c', '#c18858', '#a96a45', '#d09a69', '#995e41', '#b88059', '#a76a49', '#c28e63', '#ac704a'];
-  const u = 18, n = 5, size = 2 * n * u;
-  let tile = gR(0, 0, size, size, '#653c2d');
+// Fischgrät: u ist die Breite einer Reihe in cm, n die Stablänge in Reihen.
+// Bei französischer Verlegung treffen die schrägen Stirnseiten in einer Linie aufeinander.
+const INPARKETT = {
+  salon: {u: 18, n: 5, joint: '#653c2d', light: '#ffe4b2', grain: '#552a1d',
+    tones: ['#b7784f', '#995c3c', '#c18858', '#a96a45', '#d09a69', '#995e41', '#b88059', '#a76a49', '#c28e63', '#ac704a']},
+  honig: {u: 22.5, n: 4, joint: '#956239', light: '#ffebc4', grain: '#915126',
+    tones: ['#dba672', '#c58e5c', '#e3b783', '#d4a16d', '#dfae76', '#edbf8b', '#ce9663', '#d7a977']},
+  esche: {u: 18, n: 4, french: true, joint: '#ab9580', light: '#fffefa', grain: '#957f6c',
+    tones: ['#ebe0cd', '#d1bfa9', '#f4e8d5', '#e2d6c6', '#dacaaf', '#f5eadb', '#d8cbb9', '#ecdfc8']},
+  rauch: {u: 30, n: 3, pair: true, joint: '#271c1a', light: '#bc9878', grain: '#201210',
+    tones: ['#583a30', '#78513a', '#47302b', '#64402f', '#855e47', '#503630', '#704a3b', '#533d34', '#6e4a36', '#49342d', '#805742', '#664535']}
+};
+function inParkett(art, pat, W, H) {
+  const {u, n, joint, light, grain, tones, french, pair} = INPARKETT[art];
+  const size = 2 * n * u, count = pair ? 2 : 1, sx = n * u / 90, sy = u / count / 18;
+  let tile = gR(0, 0, size, size, joint);
+  // Ein Stab im Maß 90 × 18. Die Matrix legt Maserung und Kanten gemeinsam in den Raum.
+  function stab(i, upright) {
+    const tone = tones[upright ? (i * 3 + 5) % tones.length : i];
+    const variant = (i + Number(upright)) % 3;
+    return gR(0.45, 0.45, 89.1, 17.1, tone) +
+      gL('M1 17V1H89', light, 1, gO(0.54)) +
+      gL('M2 17H89V2', art === 'salon' ? '#4b2519' : joint, 0.9, gO(0.4)) +
+      gL(['M2 5Q17 7 37 5T88 4M2 14C35 16 24 6 54 11S76 14 88 12M28 14q9-5 20-2',
+        'M3 4C24 7 63 2 88 6M2 10Q19 9 44 12T88 11M56 8q18 3 28 0',
+        'M2 12Q30 15 50 10T88 8M2 6Q30 10 54 5M54 12q14-5 24-2'][variant], grain, 0.85, gO(0.29)) +
+      gL('M5 8Q28 10 37 8M52 14Q72 15 84 13', art === 'salon' ? '#ffe1a3' : light, 1, gO(0.28));
+  }
   for (let i = 0; i < 2 * n; i++) {
     for (const upright of [false, true]) {
-      const col = upright ? (i + n) % (2 * n) : i;
-      const row = upright ? (i + 1 + n) % (2 * n) : i;
-      const tone = tones[upright ? (i * 3 + 5) % tones.length : i];
-      const grain = (i + Number(upright)) % 3;
-      const board = gR(0.45, 0.45, 89.1, 17.1, tone) +
-        gL('M1 17V1H89', '#ffe4b2', 1, gO(0.54)) +
-        gL('M2 17H89V2', '#4b2519', 0.9, gO(0.4)) +
-        gL(['M2 5Q17 7 37 5T88 4M2 14C35 16 24 6 54 11S76 14 88 12M28 14q9-5 20-2',
-          'M3 4C24 7 63 2 88 6M2 10Q19 9 44 12T88 11M56 8q18 3 28 0',
-          'M2 12Q30 15 50 10T88 8M2 6Q30 10 54 5M54 12q14-5 24-2'][grain], '#552a1d', 0.85, gO(0.29)) +
-        gL('M5 8Q28 10 37 8M52 14Q72 15 84 13', '#ffe1a3', 1, gO(0.28));
-      const start = (upright ? row : col) * u, cross = (upright ? col : row) * u;
-      const place = a => iMx(upright ? [0, 1, 1, 0, cross, a] : [1, 0, 0, 1, a, cross], board);
-      tile += place(start);
-      if (start + n * u > size) tile += place(start - size);
+      const col = upright && !french ? (i + n) % (2 * n) : i;
+      const row = upright && !french ? (i + 1 + n) % (2 * n) : i;
+      const start = (upright ? row : col) * u, skew = french ? sy : 0;
+      for (let j = 0; j < count; j++) {
+        const cross = (upright ? col : row) * u + j * u / count;
+        const board = stab(i * count + j, upright);
+        const place = a => iMx(upright ? [0, sx, sy, skew, cross, a] : [sx, 0, skew, sy, a, cross], board);
+        tile += place(start);
+        // Überstehende Stäbe auf der Gegenseite mit derselben Maserung fortsetzen.
+        if (start + (n + (french ? 1 : 0)) * u > size) tile += place(start - size);
+      }
     }
   }
   // Fries und Einlegearbeiten folgen dem Raum auch nach einer Erweiterung.
   const frame = (d, w, c) => gR(d, d, W - 2 * d, H - 2 * d, 'none', ' stroke="' + c + '" stroke-width="' + w + '"');
-  let s = pat(size, tile) + frame(9, 18, '#583325') + frame(8, 13, '#875137') +
+  const floor = pat(size, tile);
+  if (art === 'honig') return floor + frame(6, 12, '#a16b40') + frame(5, 8, '#d09a65') + frame(10, 2, '#ffe2ac');
+  if (art === 'esche') return floor + frame(4, 8, '#beab97') + frame(3.5, 5, '#f4eadc');
+  if (art === 'rauch') return floor + frame(8, 16, '#322622') + frame(7, 10, '#583c32') +
+    frame(4, 1.3, '#d7a672') + frame(12, 1.6, '#d7a672');
+  let s = floor + frame(9, 18, '#583325') + frame(8, 13, '#875137') +
     frame(8, 9, '#79432d') + frame(3, 1.6, '#eab675') + frame(13, 2.2, '#ffd89a') + frame(16, 0.9, '#d6a165');
   for (const x of [13, W - 13]) for (const y of [13, H - 13]) {
     s += iMx([1, 0, 0, 1, x, y], gP('M0-12L12 0 0 12-12 0Z', '#552e22') +
@@ -127,7 +162,7 @@ function inFloor(f, id) {
     for (let y = 0; y < H; y += w) { let x = -r() * 120, k = Math.floor(r() * 4); while (x < W) { const n = Math.min(W, x + 90 + r() * 150), a = Math.max(0, x); by[k % 4] += box(a, y, n - a, w); if (n < W) ln += 'M' + gn(n) + ' ' + y + 'v' + w; x = n; k += 1 + Math.floor(r() * 2); } if (y) ln += 'M0 ' + y + 'H' + W; }
     return s + by.map((d, k) => gP(d, g[k])).join('') + gL(ln, shade(c, 0.62), 1.1, gO(0.62));
   }
-  if (f[3] === 'salon') return inNussParkett(pat, W, H);
+  if (f[3] === 'parkett') return inParkett(f[0], pat, W, H);
   if (f[3] === 'fisch') {
     const u = 15, g = [mix(c, '#ffffff', 0.2), c, mix(c, '#5b3a1e', 0.15), mix(c, '#5b3a1e', 0.06), mix(c, '#ffffff', 0.09)], ln = ' stroke="' + shade(c, 0.66) + '" stroke-width=".9"'; let p = '';
     for (let k = 0; k < 8; k++) for (const [dx, dy] of [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8], [8, 8], [-8, -8], [8, -8], [-8, 8]]) { const a = [k + dx, k + dy, 4, 1], b = [k + 4 + dx, k - 3 + dy, 1, 4]; [a, b].forEach((q, j) => { if (q[0] < 8 && q[0] + q[2] > 0 && q[1] < 8 && q[1] + q[3] > 0) p += gR(q[0] * u, q[1] * u, q[2] * u, q[3] * u, g[(k * 2 + j * 3 + (k * k) % 3) % 5], ln); }); }
