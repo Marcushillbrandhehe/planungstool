@@ -582,6 +582,7 @@ function taskDone(x, staged=false) {
   // Läuft der Timer dafür, endet zuerst die Einheit. Gefeiert wird nach dem Abhaken, dann gehört der Serienbonus schon dazu.
   const eu = S.timer && S.timer.id === x.id ? unitStop() : null;
   x.done = true; x.doneAt = today(); x.doneT = hm(nowMin()); x.doneTs = Date.now();
+  const hit = (x.portions && shareFinish(x, portionNext(x))) || eu?.hit;
   let msg = 'Erledigt. Das war deine Leistung.', sum = 0;
   const pay = !x.paid;
   if (pay) { const ot = onTime(x), n = reward(x); x.paid = n; earn(n, x.title); sum = n; msg = (ot ? 'Erledigt, Frist eingehalten.' : 'Erledigt.') + ' Das war deine Leistung: +' + n + ' Taler' + (x.dur ? ' für ' + dur(x.dur) + ' Aufgabenzeit' : '') + '.'; }
@@ -590,7 +591,7 @@ function taskDone(x, staged=false) {
   const bo = payBonus(); if (bo) { sum += bo.b; msg += ' Dazu ' + talK(bo.b) + ' Taler Serienbonus für Tag ' + bo.n + '.'; }
   const nx = x.rep && !(x.rep.next && S.tasks.some(t => t.id === x.rep.next)) ? spawnNext(x) : null;
   if (nx) msg += ' Wieder dran am ' + dLabel(nx.plan);
-  if (!lday(today())) { const bi = bonInfo(); msg = msg.replace(/([^.!?])$/, '$1.') + ' Für deine Lernserie fehlen heute noch ' + dur(Math.max(1, stkThr() - prodMins(S.days[today()]))) + ' mit dem Timer' + (bi.b && !bi.paid && !bi.off ? ', dann kommen ' + talK(bi.b) + ' Taler Serienbonus dazu.' : '.'); }
+  if (!lday(today())) { const bi = bonInfo(); msg = msg.replace(/([^.!?])$/, '$1.') + ' Für deine Lernserie fehlen heute noch ' + dur(Math.max(1, stkThr() - timerMins(S.days[today()]))) + ' mit dem Timer' + (bi.b && !bi.paid && !bi.off ? ', dann kommen ' + talK(bi.b) + ' Taler Serienbonus dazu.' : '.'); }
   if(staged) return;
   save(); render();
   if (eu && eu.sk && !celebrate(streak(), eu.b0, {c: sum, cb})) { stkFx = true; renderStk(); }
@@ -599,7 +600,7 @@ function taskDone(x, staged=false) {
     if (bo) msg+=' Davon '+talK(bo.b)+' Serienbonus.';
     msg+=lpRetryNote(study.u);
   }
-  if (eu && eu.hit) { toast(msg.replace(/([^.!?])$/, '$1.') + ' Dein Tagesziel ist geschafft.', 'Feuerwerk ansehen', fwGo); return; }
+  if (hit) { toast(msg.replace(/([^.!?])$/, '$1.') + ' Dein Tagesziel ist geschafft.', 'Feuerwerk ansehen', fwGo); return; }
   const unrated=a=>a.done && (a.kind==='test' ? !a.result : a.kind==='mock' && !a.weak);
   if (study && unrated(study.a)) {
     toast(msg, study.a.kind==='mock'?'Probeklausur auswerten':'Selbsttest bewerten',()=>{

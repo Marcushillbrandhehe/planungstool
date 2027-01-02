@@ -25,7 +25,7 @@ function bonusTask(d) {
 // Stand für heute: n Tag der Serie, b Betrag, paid schon gebucht, on Tag zählt, first erste Aufgabe erledigt, left fehlende Minuten, off Serie pausiert
 function bonInfo() {
   const t = today(), d = S.days[t], on = lday(t), n = streak() + (on ? 0 : 1);
-  return {n, b: bonOf(n), paid: (d && +d.sb) || 0, on, first: !!firstDone(), left: on ? 0 : Math.max(1, stkThr() - prodMins(d)), off: !on && calOffS(t)};
+  return {n, b: bonOf(n), paid: (d && +d.sb) || 0, on, first: !!firstDone(), left: on ? 0 : Math.max(1, stkThr() - timerMins(d)), off: !on && calOffS(t)};
 }
 function payBonus() {
   const t = today(), d = S.days[t]; if (!d || d.sb || !lday(t)) return null;

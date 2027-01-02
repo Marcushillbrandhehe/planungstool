@@ -94,7 +94,7 @@ function payBack() {
 const cbSay = c => (c.k === 'c' ? 'Comeback-Bonus: +' : 'Kleines Ziel geschafft, ' + CBN + ' Tage am Stück: +') + c.c + ' Taler.';
 const cbDots = n => '<span class="cbdots" aria-hidden="true">' + [...Array(CBN)].map((_, i) => '<i' + (i < n ? ' class="on"' : '') + '>' + (i < n ? FLAME : '') + '</i>').join('') + '</span>';
 function cbTxt(i) {
-  const thr = Math.max(1, stkThr() - prodMins(S.days[today()]));
+  const thr = Math.max(1, stkThr() - timerMins(S.days[today()]));
   return !i.n ? 'Ein verpasster Tag macht nichts kaputt. Lern heute ' + dur(thr) + ' mit dem Timer' + (i.pay ? ', dann gibt es ' + CBP + ' Taler Comeback-Bonus.' : ', dann läuft deine Serie wieder.') + ' Dein neues Ziel: ' + CBN + ' Tage am Stück' + (i.goal ? ', das bringt noch einmal ' + CBG + ' Taler.' : '.')
     : 'Tag ' + (i.n + 1) + ' von ' + CBN + ': Lern heute ' + dur(thr) + ' mit dem Timer.' + (i.goal ? ' Nach ' + CBN + ' Tagen gibt es ' + CBG + ' Taler.' : '');
 }

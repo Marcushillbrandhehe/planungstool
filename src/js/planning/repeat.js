@@ -57,4 +57,5 @@ function normTasks(o) {
     normalizePortions(x);
     normSteps(x);
   });
+  shareRestore(o);
 }

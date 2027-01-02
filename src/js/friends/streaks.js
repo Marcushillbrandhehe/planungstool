@@ -31,7 +31,7 @@ function stkWeek() {
   }).join('') + '</ol>';
 }
 function openStreak(focusSel) {
-  const t = today(), n = streak(), on = lday(t), thr = stkThr(), left = Math.max(0, thr - prodMins(S.days[t])), best = Math.max(n, bestStreak()), st = S.stk, ci = cbInfo(), neu = !n && ci.re;
+  const t = today(), n = streak(), on = lday(t), thr = stkThr(), left = Math.max(0, thr - timerMins(S.days[t])), best = Math.max(n, bestStreak()), st = S.stk, ci = cbInfo(), neu = !n && ci.re;
   const td = on ? 'Heute zählt schon. Morgen geht es weiter.' : calOffS(t) ? 'Heute hast du ganztägig ' + calQ(calOffE(t)) + ' eingetragen. Deine Serie pausiert und läuft morgen weiter.' : n ? 'Lern heute noch ' + dur(left) + ', dann wächst deine Serie auf ' + tage(n + 1) + '.' : neu ? 'Lern heute ' + dur(left) + ', dann startet deine Serie neu.' : 'Lern heute ' + dur(left) + ', dann startet deine Serie.';
   const shields = [0, 1].map(i => SHIELD.replace('class="shield"', 'class="shield' + (i < st.frz ? '' : ' off') + '"')).join('');
   dlg('<p class="kick">Lernserie</p><div class="stkhero' + (on ? ' on' : '') + '">' + FLAME + '<div><h2 id="dlg-h">' + (neu ? 'Bereit für den Neustart' : tage(n) + ' am Stück') + '</h2><p>' + esc(td) + '</p></div></div>' + stkWeek() + '<p class="celre"><button type="button" class="link" data-act="celre">' + (on && st.cel === t ? 'Feier noch einmal ansehen' : 'Animation ansehen') + '</button></p>' +
