@@ -500,7 +500,7 @@ function bind() {
     else if (e.key === 'End') n = addD(k, 6 - wd);
     else if (e.key === 'PageUp' || e.key === 'PageDown') n = addMon(k, (e.key === 'PageUp' ? -1 : 1) * (e.shiftKey ? 12 : 1));
     if (!n) return;
-    e.preventDefault(); calPick(n, 'grid');
+    e.preventDefault(); calPick(n, 'key');
   });
   // Eingabetaste in „Schritt hinzufügen“ und „Womit fängst du genau an?“
   document.addEventListener('keydown', e => { const f = e.target; if (e.key !== 'Enter' || e.isComposing || !(f instanceof Element) || !f.matches('.task .stepadd input')) return; e.preventDefault(); f.closest('.stepadd').querySelector('button').click(); });

@@ -13,39 +13,35 @@ function vKal() {
   if (cb) head = cb[2].s ? 'Gerade: ' + calQ(cb[2]) + ' bis ' + cb[2].e : 'Heute ganztägig: ' + calQ(cb[2]);
   else { const nx = calUpcoming(60, 1)[0]; if (nx) head = 'Nächster Termin: ' + calQ(nx[1]) + ', ' + dRel(nx[0]) + (nx[1].s ? ' um ' + nx[1].s : ', ganztägig'); }
   return '<h2 class="finding calh" id="cal-head" tabindex="-1">' + esc(head) + '</h2><p class="mute calsub">PlayDo plant deine Aufgaben um sichtbare Termine herum.</p>' + lpCalendar() + icsCard() +
-    '<div class="calgrid2"><div class="calcol"><section class="card calmon" id="cal-mon">' + calMonHtml() + '</section><section class="card calday" id="cal-day">' + calDayHtml() + '</section></div>' +
-    '<div class="calcol">' + calFormHtml(ed) + calNextHtml() + calInfoCard() + '</div></div>';
+    '<div class="calcol"><section class="card calmon" id="cal-mon">' + calMonHtml() + '</section><section class="card calday" id="cal-day">' + calDayHtml() + '</section>' +
+    calFormHtml(ed) + calNextHtml() + calInfoCard() + '</div>';
 }
 function calMonHtml() {
   const t = today(), m0 = ui.calM, d0 = pYmd(m0), mon = d0.getMonth(), start = addD(m0, -((d0.getDay() + 6) % 7)), sel = ui.calD;
   const tab = sel.slice(0, 7) === m0.slice(0, 7) ? sel : t.slice(0, 7) === m0.slice(0, 7) ? t : m0;
-  const learning=lpMonth();
   let rows = '';
   for (let r = 0; r < 6; r++) {
+    // Eine letzte Woche ganz im nächsten Monat braucht keinen Platz.
+    if (r > 3 && pYmd(addD(start, r * 7)).getMonth() !== mon) break;
     let tds = '';
     for (let c = 0; c < 7; c++) {
       const k = addD(start, r * 7 + c), d = pYmd(k), es = calOn(k), out = d.getMonth() !== mon, off = es.some(e => !e.s);
-      const study=lpMarker(learning.get(k));
-      const lab = DAYS[d.getDay()] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + (k === t ? ', heute' : '') + (es.length ? ', ' + (es.length === 1 ? '1 Termin' : es.length + ' Termine') + (off ? ', ganztägig blockiert' : '') : ', keine Termine') + (study?', '+study:'');
-      tds += '<td><button type="button" class="cmd' + (out ? ' out' : '') + (k === t ? ' today' : '') + (off ? ' off' : '') + '" data-act="calday" data-k="' + k + '" tabindex="' + (k === tab ? 0 : -1) + '" aria-pressed="' + (k === sel) + '"' + (k === t ? ' aria-current="date"' : '') + ' aria-label="' + esc(lab) + '"><span class="cn" aria-hidden="true">' + d.getDate() + '</span>' +
-        (study?'<span class="cme lp-marker" aria-hidden="true">'+study+'</span>':'') + es.slice(0, 2).map(e => '<span class="cme' + (e.s ? '' : ' all') + '"'+icsStyle(e)+' aria-hidden="true">' + (e.s ? '<b>' + e.s + '</b> ' : '') + esc(e.t) + '</span>').join('') + (es.length > 2 ? '<span class="cmore" aria-hidden="true">+' + (es.length - 2) + '</span>' : '') + '</button></td>';
+      const plan=calPlan(k);
+      const lab = DAYS[d.getDay()] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + (k === t ? ', heute' : '') + (off ? ', ganztägig blockiert' : '') + (calCellLabel(plan) || ', nichts geplant');
+      tds += '<td><button type="button" class="cmd' + (out ? ' out' : '') + (k === t ? ' today' : '') + (off ? ' off' : '') + (plan.exams.length ? ' goal' : '') + '" data-act="calday" data-k="' + k + '" tabindex="' + (k === tab ? 0 : -1) + '" aria-pressed="' + (k === sel) + '"' + (k === t ? ' aria-current="date"' : '') + ' aria-label="' + esc(lab) + '"><span class="cmt" aria-hidden="true"><span class="cn">' + d.getDate() + '</span>' + (plan.total ? '<span class="cmsum">' + calHours(plan.total) + '</span>' : '') + '</span>' +
+        '<span class="cmp" aria-hidden="true">' + calCell(plan) + '</span>' + '</button></td>';
     }
     rows += '<tr>' + tds + '</tr>';
   }
   const ths = [1, 2, 3, 4, 5, 6, 0].map(i => '<th scope="col"><abbr title="' + DAYS[i] + '">' + WD[i] + '</abbr></th>').join('');
   return '<div class="cmhead"><h2 id="cm-h">' + MONTHS[mon] + ' ' + d0.getFullYear() + '</h2><div class="cmnav"><button type="button" class="btn ghost cmb" data-act="calmon" data-n="-1" aria-label="Voriger Monat" title="Voriger Monat">' + CHL + '</button><button type="button" class="btn ghost" data-act="caltoday">Heute</button><button type="button" class="btn ghost cmb" data-act="calmon" data-n="1" aria-label="Nächster Monat" title="Nächster Monat">' + CHR + '</button></div></div>' +
+    '<p class="cmkey"><span class="cm-study">Lernen</span><span class="cm-task">Aufgabe</span><span class="cm-cal">Termin</span><span class="cm-exam">Klausur, dein Ziel</span></p>' +
     '<table class="cm" aria-labelledby="cm-h"><thead><tr>' + ths + '</tr></thead><tbody>' + rows + '</tbody></table>';
 }
 function calDayHtml() {
   const k = ui.calD, t = today(), es = calOn(k), off = es.some(e => !e.s), f = winBlk(k);
-  const list = es.length ? '<ul class="cdl">' + es.map(e => '<li class="crow' + (e.s ? '' : ' all') + '"'+icsStyle(e)+'><div class="cri"><b>' + esc(e.t) + '</b><span>' + calTime(e) + (e.r ? ', ' + esc(calRepTxt(e)) : '') + (e.source?' · '+esc(e.source.name)+(e.series?' · Serie':''):'') + '</span></div><div class="cra">' +
-      (e.source?'<button class="link" data-act="ics-edit" data-c="'+e.source.id+'">Kalender verwalten</button>':
-      '<button type="button" class="link" data-act="caledit" data-c="' + e.id + '">Bearbeiten<span class="vh"> ' + esc(e.t) + '</span></button>' +
-      (e.r ? '<button type="button" class="link" data-act="calskip" data-c="' + e.id + '" data-k="' + k + '">Nur diesmal absagen<span class="vh"> ' + esc(e.t) + '</span></button>' : '') +
-      '<button type="button" class="link" data-act="caldel" data-c="' + e.id + '">' + (e.r ? 'Serie löschen' : 'Löschen') + '<span class="vh"> ' + esc(e.t) + '</span></button>')+'</div></li>').join('') + '</ul>'
-    : '<p class="mute">Keine Termine an diesem Tag.</p>';
   const fr = off ? 'Der ganze Tag ist blockiert. Er zählt nicht als Arbeitstag bis zu einer Frist.' : !fixedBlocks() ? 'Außerhalb deiner Termine kannst du jederzeit Aufgaben planen und starten.' : f.lost ? 'In deinen Arbeitsfenstern bleiben ' + dur(f.free) + ' von ' + dur(f.all) + ' frei.' : 'Deine Arbeitsfenster sind frei, ' + dur(f.all) + ' insgesamt.';
-  return '<h2 id="cd-h" tabindex="-1">' + (k === t ? 'Heute, ' : k === addD(t, 1) ? 'Morgen, ' : '') + esc(dLong(k)) + '</h2>' + lpDay(k) + list + '<p class="small cdfree">' + fr + '</p>' +
+  return '<h2 id="cd-h" tabindex="-1">' + (k === t ? 'Heute, ' : k === addD(t, 1) ? 'Morgen, ' : '') + esc(dLong(k)) + '</h2>' + calAgenda(k) + lpDay(k) + '<p class="small cdfree">' + fr + '</p>' +
     (k>=t?'<p><button type="button" class="btn pri" data-act="grid-new" aria-haspopup="dialog">Aufgabe planen</button></p>':'')+
     '<p><button type="button" class="btn" data-act="calnew" data-k="' + k + '">Termin an diesem Tag eintragen</button></p>' + (k>t && k<=addD(t,730) ? lpBtn('new','Klausur für diesen Tag vorbereiten','link') : '');
 }
@@ -112,6 +108,7 @@ function calPick(k, how) {
   if (!ui.calEd && cd && ct && !ct.value.trim()) { cd.value = k; calFormSync(); }
   calRefresh(true);
   if (how === 'list') calShow(document.getElementById('cal-mon'));
+  if (how === 'grid') calShow(document.getElementById('cal-day'));
 }
 // Karte ins Bild holen. Ist sie höher als der Bildschirm, beginnt sie oben unter der Leiste.
 function calShow(el) { if (el) el.scrollIntoView({block: el.offsetHeight + 124 > innerHeight ? 'start' : 'nearest', behavior: rm()}); }
