@@ -48,4 +48,4 @@ let mem = null;
 let toastTimer = null;
 let lastKey = '';
 let dlNs = null;
-const ui = {dk: '', q: null, qt: '', qNew: '', qBack: '', tq: '', trAll: false, calD: '', calM: '', calEd: '', calFresh: false, dq: null, wq: null, whyBack: '', kpi: false, done: false, later: false, rv: 'aufg', lz: 'tag', focusOff: false, sleepLater: '', clog: false, chron: false, hv: 'mine', nbCode: '', nbIn: '', night: false};
+const ui = {dk: '', q: null, qt: '', qNew: '', qBack: '', tq: '', trAll: false, calD: '', calM: '', calEd: '', calFresh: false, dq: null, wq: null, whyBack: '', kpi: false, done: false, later: false, rv: 'aufg', dj: '', lz: 'tag', focusOff: false, sleepLater: '', clog: false, chron: false, hv: 'mine', nbCode: '', nbIn: '', night: false};

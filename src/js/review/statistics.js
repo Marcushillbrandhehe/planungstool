@@ -57,8 +57,9 @@ function vRueck() {
   const chart = rows.map((r, i) => '<div class="wkrow"><div class="wkday">' + dLabel(r.k) + '</div><div class="bars">' + bar(r.sd, 's', 'Startverzögerung', i) + bar(r.bd, 'b', 'Zubettgehen in der Nacht davor', i) + '</div></div>').join('');
   const maxN = counts.length ? counts[0].n : 1;
   const a1 = avg(sds), a2 = avg(bds);
-  const sw = '<div class="rvswitch" role="group" aria-label="Ansicht im Rückblick"><button type="button" data-act="rvtab" data-t="aufg" aria-pressed="' + (ui.rv === 'aufg') + '">Aufgaben</button><button type="button" data-act="rvtab" data-t="woche" aria-pressed="' + (ui.rv !== 'aufg') + '">Start und Schlaf</button></div>';
+  const sw = '<div class="rvswitch" role="group" aria-label="Ansicht im Rückblick"><button type="button" data-act="rvtab" data-t="aufg" aria-pressed="' + (ui.rv === 'aufg') + '">Aufgaben</button><button type="button" data-act="rvtab" data-t="buch" aria-pressed="' + (ui.rv === 'buch') + '">Arbeitstagebuch</button><button type="button" data-act="rvtab" data-t="woche" aria-pressed="' + (ui.rv === 'woche') + '">Start und Schlaf</button></div>';
   if (ui.rv === 'aufg') return sw + vAufgaben();
+  if (ui.rv === 'buch') return sw + vBuch();
   return sw + '<h2 class="finding" id="rv-woche">' + title + '</h2>' + wkTiles(rows, sds, punct, a1, a2) +
   '<div class="rgrid"><section class="chartbox"><h3>Start und Schlaf der letzten sieben Tage</h3>' +
   '<div class="lg"><span><i style="background:var(--sun)"></i>Start später als geplant</span><span><i style="background:var(--moon)"></i>Zubettgehen später als geplant (Nacht davor)</span></div>' + chart +

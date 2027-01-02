@@ -311,7 +311,7 @@ function bind() {
     else if (act === 'apicopy' || act === 'apineu') apiAct(act);
     else if (act === 'lvretry') location.reload();
     else if (act === 'lzg') { const nv = b.dataset.g === 'woche' ? 'woche' : 'tag', old = nv !== ui.lz ? [...document.querySelectorAll('.lzbox .vbar')].map(e => e.style.height) : []; ui.lz = nv; render(); lzGlide(old); const nb = document.querySelector('[data-act=lzg][aria-pressed=true]'); if (nb) nb.focus(); }
-    else if (act === 'rvtab') { const nv = b.dataset.t === 'aufg' ? 'aufg' : 'woche'; if (nv !== ui.rv) rvFx = 'all'; ui.rv = nv; render(); const h = document.getElementById('top').offsetHeight; if (window.scrollY > h) window.scrollTo(0, h); }
+    else if (act === 'rvtab') { const nv = ['aufg', 'buch'].includes(b.dataset.t) ? b.dataset.t : 'woche'; if (nv !== ui.rv) rvFx = 'all'; ui.rv = nv; render(); const h = document.getElementById('top').offsetHeight; if (window.scrollY > h) window.scrollTo(0, h); }
     else if (act === 'streak') openStreak();
     else if (act === 'celok') closeCel();
     else if (act === 'celstk') closeCel(true);
@@ -326,7 +326,7 @@ function bind() {
     else if (act === 'dynext') { setDay(addD(today(),1)); gridShow(); }
     else if (act === 'stopen') dqOpen('st','#dy-st','#dy-st');
     else if (act === 'propen') dqOpen('pr', '#dy-pr', '#dy-pr');
-    else if (act === 'dyopen') dqOpen('dy','#dy-day','#dy-day');
+    else if (act === 'djgo') { const n = +b.dataset.n; ui.dj = n ? addD(djDay(), n) : ''; render(); const f = g$(b.id); if (f) (f.disabled ? g$(b.id === 'dj-prev' ? 'dj-next' : 'dj-prev') : f).focus({preventScroll: true}); }
     else if (act === 'prstep') prStep(+b.dataset.n);
     else if (act === 'dktom') { setDay(calFreeDay(addD(today(),1))); gridShow(); }
     else if (act === 'qnew') { if (dkey()<today()) setDay(today()); ui.qBack = b.id === 'addt' ? '#addt' : '#qbtn'; quickOpen(); }
