@@ -97,6 +97,10 @@ button.gsort::before{content:"";position:absolute;left:50%;top:50%;width:max(100
 .gscard.fs .bals .bal b{font-size:15.5px;color:var(--ink)}
 .gscard.fs .bals .bal span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .gscard.fs .bals .coin,.gscard.fs .bals svg{width:18px;height:18px}
+/* Das i unter den Talern bleibt anklickbar, obwohl der Rahmen Klicks zum Bild durchlässt. Die Fläche zum Tippen ist größer als der Kreis */
+.gscard.fs .bals .info-dot{position:relative;pointer-events:auto;touch-action:manipulation}
+.gscard.fs .bals .info-dot::after{content:"";position:absolute;inset:-4px -9px -14px}
+.gscard.fs.so .bals .info-dot::after{inset:-5px -3px}
 .stok{position:absolute;z-index:3;left:calc(50cqw + (var(--x) - var(--vw)/2)*var(--u));top:calc(50cqh + (var(--y) - var(--vh)/2)*var(--u) + 8px);display:flex;gap:12px;transform:translateX(-50%)}
 .stok button{display:grid;place-items:center;width:46px;height:46px;padding:0;border:3px solid #fff;border-radius:50%;color:#fff;cursor:pointer;box-shadow:0 2px 7px rgba(20,26,46,.35)}
 .stok svg{width:22px;height:22px;stroke-width:3}
