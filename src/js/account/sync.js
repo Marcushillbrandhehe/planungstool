@@ -6,7 +6,10 @@ function acDisconnect() {
   cityExit();
   if(visiting?.key.startsWith('user:'))g$('visit').close();
   const s=AC.session;
-  if(s) { s.off.forEach(stop=>stop()); clearTimeout(s.work); }
+  if(s) {
+    s.off.forEach(stop=>stop()); clearTimeout(s.work);
+    vzFeierAus();
+  }
   clearTimeout(AC.timer);
   Object.assign(AC,{session:null,tokens:[],jobs:[],loaded:false,creating:false,apiError:'',lastState:'',conflict:'',status:''});
   paintInbox();

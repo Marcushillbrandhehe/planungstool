@@ -1257,6 +1257,59 @@ body.celon{overflow:hidden}
 @media(min-height:820px){.celfl{width:220px;height:220px}.celfl .flame{width:196px;height:196px}.celnum{font-size:96px;height:94px;line-height:94px}}
 @media(max-height:700px){.celfl{width:112px;height:112px}.celfl .flame{width:98px;height:98px}.celnum{font-size:60px;height:68px;line-height:68px}.celc h2{font-size:22px}.celc{gap:8px}.celhero{gap:2px}}
 @media(prefers-reduced-motion:reduce){.celfx,.celball{display:none}}
+
+/* Gemeinsame Serie: zwei Flammen treffen sich über der Freundschaftsmünze. */
+.cel.gemeinsam{--duo:#056758;--text:#103f3b;--pane:#ffffffba;--line:#0c816c35;--spark:#37d8ab;--tint:#d3fbeb;background:radial-gradient(ellipse at 50% 27%,#fcffef 0,#e5fff7 45%,#b4efdf 100%)}
+.cel.gemeinsam.nacht{--duo:#ffe39c;--text:#f2efff;--pane:#241d60b8;--line:#c8baff55;--spark:#a798ff;--tint:#4c3a95;background:radial-gradient(ellipse at 50% 26%,#4c349c,#24195d 60%,#110f32)}
+.gemeinsam .celc{gap:9px;color:var(--text);min-width:0;grid-template-columns:minmax(0,1fr)}
+.gemeinsam .celc .kick{color:var(--duo);font-weight:850;letter-spacing:.13em}
+.gemeinsam .celhero{gap:3px;max-width:100%}
+.gemeinsam .celfl{width:clamp(142px,25vh,220px);height:clamp(112px,20vh,176px)}
+.gemeinsam .glow{background:radial-gradient(closest-side,var(--spark),transparent)}
+.celduo{position:absolute;width:69%;height:90%;top:1%;transform-origin:50% 90%;animation:celduo 1.15s cubic-bezier(.36,.02,.15,1) both}
+.celduo.left{left:0;--dir:-1;--tilt:-12deg;transform:rotate(var(--tilt))}
+.celduo.right{right:0;--dir:1;--tilt:12deg;transform:rotate(var(--tilt))}
+.gemeinsam .celduo .flame{width:100%;height:100%;filter:drop-shadow(0 4px 4px #002a3820)}
+.celduo.right .flame{scale:-1 1}
+.gemeinsam:not(.nacht) .celduo .fa{fill:#049980}
+.gemeinsam:not(.nacht) .celduo .fi{fill:#36e5ac}
+.gemeinsam:not(.nacht) .celduo .fk{fill:#eeffad}
+.gemeinsam:not(.nacht) .celduo.right .fa{fill:#076f81}
+.gemeinsam:not(.nacht) .celduo.right .fi{fill:#21d3cb}
+.gemeinsam.nacht .celduo.right .fa{fill:#b680ff}
+.gemeinsam.nacht .celduo.right .fi{fill:#502692}
+.celsiegel{position:absolute;bottom:0;width:34%;filter:drop-shadow(0 5px 6px #062d3936);animation:celjoin .76s cubic-bezier(.2,.8,.25,1.3) 1s both}
+.gemeinsam .celsiegel .coin{width:100%;height:auto;display:block}
+.gemeinsam .celnum{color:var(--duo);font-size:clamp(58px,10vh,90px);line-height:1;height:1em}
+.gemeinsam #cel-h{overflow-wrap:anywhere;line-height:1.15;max-width:100%;color:var(--text)}
+.gemeinsam .celc #cel-p{display:grid;justify-items:center;gap:2px;color:var(--duo);font-weight:750;margin:4px 0;animation-delay:2.65s}
+.celbetrag span{display:flex;align-items:center;gap:8px;font-size:clamp(26px,4.2vh,36px);line-height:1.12;font-variant-numeric:tabular-nums}
+.celbetrag .coin{width:1em;height:1em;animation:celdot .55s ease 3.35s}
+.celgeschenke{width:min(330px,100%);list-style:none;padding:0 12px;margin:6px 0 0;background:var(--pane);border:1px solid var(--line);border-radius:18px;max-height:clamp(86px,23vh,212px);overflow:auto;animation:celup .38s ease 2.85s both}
+.celgeschenke li{display:flex;gap:12px;align-items:center;padding:8px 0;text-align:left;overflow-wrap:anywhere;font-size:16px;line-height:1.25}
+.celgeschenke li+li{border-top:1px solid var(--line)}
+.celgeschenke div{flex:1;min-width:0}
+.celgeschenke small{display:block;color:var(--duo);font-size:13px;font-weight:650;margin-bottom:3px}
+.celgeschenke .vzp{width:56px;flex:none;background:var(--tint);border-radius:13px;animation:celpop .55s cubic-bezier(.19,.8,.32,1.4) 3s both}
+.gemeinsam .celacts{width:min(330px,100%);margin-top:5px}
+.gemeinsam:not(.nacht) .celacts .btn.pri{background:#087868;border-color:#087868}
+.gemeinsam:not(.nacht) .celacts .btn.ghost{color:var(--duo);background:transparent;border-color:transparent}
+@keyframes celduo{0%{opacity:0;transform:translateX(calc(var(--dir)*80%)) rotate(var(--tilt)) scale(.38)}30%{opacity:1}78%{transform:translateX(calc(var(--dir)*-12%)) rotate(0)}100%{transform:rotate(var(--tilt))}}
+@keyframes celjoin{from{transform:scale(.04) rotateY(180deg);opacity:0}to{transform:none;opacity:1}}
+@media(max-height:620px){
+  .gemeinsam .celc{gap:5px}
+  .gemeinsam .celfl{width:118px;height:92px}
+  .gemeinsam .celnum{font-size:48px}
+  .gemeinsam .celgeschenke .vzp{width:42px}
+  .gemeinsam .celgeschenke{margin:0}
+}
+@media(max-height:480px) and (min-width:610px){
+  .gemeinsam .celc{width:min(690px,100%);grid-template-columns:minmax(180px,.85fr) minmax(0,1fr);column-gap:20px}
+  .gemeinsam .kick,.gemeinsam .celhero,.gemeinsam #cel-h{grid-column:1}
+  .gemeinsam .celbetrag{grid-area:1/2}
+  .gemeinsam .celgeschenke{grid-area:2/2;align-self:center}
+  .cel.gemeinsam .celacts{grid-area:3/2;margin:0;background:transparent;padding:0;position:static}
+}
 </style>
 <style>
 /* Plan und Wirklichkeit (v20) */
@@ -6192,7 +6245,10 @@ function acDisconnect() {
   cityExit();
   if(visiting?.key.startsWith('user:'))g$('visit').close();
   const s=AC.session;
-  if(s) { s.off.forEach(stop=>stop()); clearTimeout(s.work); }
+  if(s) {
+    s.off.forEach(stop=>stop()); clearTimeout(s.work);
+    vzFeierAus();
+  }
   clearTimeout(AC.timer);
   Object.assign(AC,{session:null,tokens:[],jobs:[],loaded:false,creating:false,apiError:'',lastState:'',conflict:'',status:''});
   paintInbox();
@@ -21010,7 +21066,8 @@ function vzRedraw() {
 function vzTell() {
   clearTimeout(vzTm); vzTm = 0;
   if (!vzNews.length || S.timer) return;
-  if (document.hidden || ['toast', 'cel', 'ov'].some(i => { const e = document.getElementById(i); return e && !e.hidden; })) { vzTm = setTimeout(vzTell, 1200); return; }
+  if (document.hidden || document.querySelector('dialog[open]') || ['toast', 'cel', 'ov'].some(i => { const e = document.getElementById(i); return e && !e.hidden; })) { vzTm = setTimeout(vzTell, 1200); return; }
+  if (vzFeierStart()) return;
   const l = vzNews, p = l[0]; vzNews = [];
   if (view === 'haus' && ui.hv === 'vz') { if (l.some(q => !q.s)) vzRedraw(); if (l.length > 1) return; } // dort stehen sie schon mit „Neu“ im Fach
   if (l.length > 1) { toast(l.length + ' neue Möbelstücke aus ' + (new Set(l.map(q => q.w)).size > 1 || new Set(l.map(q => vzNt(q.r))).size > 1 ? 'euren gemeinsamen Serien.' : (vzNt(p.r) ? 'deiner Nachtserie mit ' : 'deiner Serie mit ') + p.w + '.'), 'Ansehen', () => goVz(l.every(q => vzNt(q.r)))); document.getElementById('toast').dataset.vz = '1'; }
@@ -21021,9 +21078,32 @@ function vzCel(a) {
   const p = a[0]; if (!p) return '';
   return '<div class="celvz">' + vzPic(p.r) + '<div><b>' + (p.neu ? 'Neues Möbelstück: ' : 'Möbelstück: ') + vzName(p.r) + '</b><p class="celfr">' + (vzNt(p.r) ? NMOON : FLAME) + '<span>' + (vzNt(p.r) ? (p.n === 1 ? 'Erster gemeinsamer Abend' : p.n + ' gemeinsame Abende') : p.n === 1 ? 'Erster gemeinsamer Tag' : p.n + ' gemeinsame Tage') + ' mit ' + esc(p.w) + ' · +' + talK(p.bonus) + ' ' + stCurrency({night:vzNt(p.r)}) + '</span></p>' + (a.length > 1 ? '<span>Dazu ' + (a.length === 2 ? 'ein Stück mit ' + esc(a[1].w) : (a.length - 1) + ' weitere Stücke') + '</span>' : '') + '</div></div>';
 }
-const vzPlan = () => { if (vzNews.length && !vzTm) vzTm = setTimeout(vzTell, 700); };
-// die Stücke von heute für die Feier, das beste zuerst
-function vzTake(nt) { const t = today(), h = p => p.d === t && vzNt(p.r) === !!nt, a = vzNews.filter(h).sort((x, y) => y.n - x.n); vzNews = vzNews.filter(p => !h(p)); return a; }
+const vzPlan = () => { if (vzNews.length && !vzTm) vzTm = setTimeout(vzTell, 350); };
+// Die eigene Feier darf die Tagesprämien zeigen, verbraucht sie aber nicht.
+// Erst beim Start der gemeinsamen Feier wird die jeweilige Gruppe entnommen.
+function vzHeute(nt = false) {
+  const t = today();
+  return vzNews.filter(p => p.d === t && vzNt(p.r) === nt).sort((a, b) => b.n - a.n);
+}
+function vzFeierAus() {
+  clearTimeout(vzTm);
+  vzTm = 0;
+  vzNews = [];
+  if (g$('cel')?.classList.contains('gemeinsam')) {
+    celQ = null;
+    closeCel();
+  }
+}
+function vzFeierStart() {
+  if (!vzNews.length || S.timer || document.hidden || !g$('cel').hidden || !g$('ov').hidden || document.querySelector('dialog[open]')) return false;
+  const tag = vzHeute(), gruppe = tag.length ? tag : vzHeute(true);
+  if (!gruppe.length) return false;
+  vzNews = vzNews.filter(p => !gruppe.includes(p));
+  if (view === 'haus' && ui.hv === 'vz' && gruppe.some(p => !p.s)) vzRedraw();
+  celFreunde(gruppe);
+  vzPlan();
+  return true;
+}
 function goVz(nt) { closeDlg(); ui.vznt = !!nt; ui.vo = false; view = 'haus'; ui.gs = ''; ui.in = ''; ui.hv = 'vz'; ui.vzm = null; S.tab = view; save(); render(); const h = document.getElementById('top').offsetHeight; window.scrollTo(0, Math.min(window.scrollY, h)); }
 // Nur benötigte Modelle einfügen. Die vier Editionen teilen sich je ein Symbol.
 function vzEnsureDefs() {
@@ -23073,11 +23153,17 @@ function celRun(n, big, rec, nacht) {
   const hh = hero.offsetHeight, W0 = el.clientWidth, H0 = el.clientHeight, hs = Math.max(1, Math.min(2.3, W0 * 0.86 / fl.offsetWidth, H0 * 0.74 / hh));
   hero.style.setProperty('--hs', hs.toFixed(3)); hero.style.setProperty('--dy', Math.round(H0 * 0.47 - (cc.offsetTop + hero.offsetTop + hh / 2)) + 'px');
   const ball = document.createElement('i'); ball.className = 'celball'; ball.setAttribute('aria-hidden', 'true'); el.appendChild(ball);
-  const paths = ['fa', 'fi', 'fk'].map(k => [k, fl.querySelector('.' + k)]).filter(p => p[1]), R = Math.random, A = celA = {t0: performance.now(), t: 0, ball, raf: 0, sk: false};
-  const hot = nacht ? ['#ffffff', '#fde68a', '#c7d2fe', '#a5b4fc', '#818cf8'] : ['#fff3b0', '#fde047', '#fbbf24', '#fb923c', '#f97316'], bunt = nacht ? ['#fde68a', '#c7d2fe', '#a78bfa', '#818cf8', '#ffffff', '#fcd34d'] : ['#ea580c', '#f5b301', '#15803d', '#4338ca', '#db2777', '#0ea5e9'];
+  const gemeinsam = el.classList.contains('gemeinsam');
+  const paths = ['fa', 'fi', 'fk'].flatMap(k => [...fl.querySelectorAll('.' + k)].map((e, i) => [k, e, i * 0.37])), R = Math.random, A = celA = {t0: performance.now(), t: 0, ball, raf: 0, sk: false};
+  const hot = nacht ? ['#ffffff', '#fde68a', '#c7d2fe', '#a5b4fc', '#818cf8'] :
+    gemeinsam ? ['#ffffff', '#b8ffdc', '#54f1ca', '#23d3bf', '#ffc760'] : ['#fff3b0', '#fde047', '#fbbf24', '#fb923c', '#f97316'], bunt = nacht ? ['#fde68a', '#c7d2fe', '#a78bfa', '#818cf8', '#ffffff', '#fcd34d'] : ['#ea580c', '#f5b301', '#15803d', '#4338ca', '#db2777', '#0ea5e9'];
   // f: dunkler Grund, Glut, drei Farben der Fläche, Strahlen vorn und hinten, zweiter Ring, Blitz und seine Stärke
   const F = nacht ? {g: '#05040f', o: '129,140,248', v: ['#6a5fe0', '#3a339c', '#141038'], s: '199,210,254', sa: 0.26, h: '165,180,252', ha: 0.13, r: '253,230,138', b: '199,210,254', ba: 0.16, k: ['#ffffff', '#e0e7ff', '#fde68a', '#c7d2fe']}
     : {g: '#1d120d', o: '249,115,22', v: ['#ffc04a', '#f97a1c', '#c93a0e'], s: '255,236,170', sa: 0.42, h: '249,146,40', ha: 0.2, r: '255,224,130', b: '255,246,214', ba: 0.6, k: ['#ffffff', '#fff3b0', '#fde047', '#ffd36b']};
+  if (gemeinsam && !nacht) {
+    Object.assign(F, {g:'#031c21', o:'35,218,175', v:['#56edd0','#08a48c','#075565'],
+      s:'195,255,234', h:'31,164,141', ha:0.14, r:'255,227,144', b:'221,255,239', ba:0.38});
+  }
   const ster = nacht ? [...Array(46)].map(() => [Math.random(), Math.random() * 0.94, 0.7 + Math.random() * 1.5, Math.random() * 6.3, 0.8 + Math.random() * 1.8]) : [];
   const kraft = Math.min(1.5, 1 + n / 100); // je länger die Serie, desto mehr Funken
   let P = [], rings = [], last = 0, w = 0, h = 0, once = {}, acc = 0, from = null;
@@ -23102,7 +23188,7 @@ function celRun(n, big, rec, nacht) {
     const b = fl.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height * 0.56, diag = Math.hypot(w, h);
     // Flamme
     const p = t < CELT.ign ? 0.35 : 1 + 1.6 * Math.exp(-(t - CELT.ign) / 420);
-    for (const [k, e] of paths) e.setAttribute('d', celD(k, t / 1000, p));
+    for (const [k, e, phase] of paths) e.setAttribute('d', celD(k, t / 1000 + phase, p));
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
     // Hintergrund: dunkel, dann Orange, dann der helle Grund darunter
     const aus = ease((t - CELT.wipe) / 560);
@@ -23122,7 +23208,7 @@ function celRun(n, big, rec, nacht) {
     if (t < CELT.ign - 120) { acc += dt * 95; while (acc > 1) { acc--; const a = R() * 6.283, d = b.width * (0.8 + R() * 0.9); P.push({k: 'q', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, r: 1.5 + R() * 2.5, l: 0, m: 0.42, c: hot[(R() * 5) | 0], x0: x + Math.cos(a) * d, y0: y + Math.sin(a) * d}); } }
     if (t >= CELT.ign) mal('ign', () => { P = P.filter(e => e.k !== 'q'); burst(x, y, Math.round(110 * kraft), diag * 1.5, F.k); ring(x, y, diag * 0.55, 0.7, '255,255,255', 16); ring(x, y, diag * 0.38, 0.85, F.r, 10); celRuck([0, 45]); });
     if (t >= CELT.slam) mal('slam', () => { const u = el.querySelector('.celnum').getBoundingClientRect(), ux = u.left + u.width / 2, uy = u.top + u.height / 2; ring(ux, uy, b.width * 0.75, 0.5, '255,255,255', 9); burst(ux, uy, Math.round(36 * kraft), diag * 0.5, F.k.slice(0, 3)); });
-    if (t >= CELT.set + 250) mal('konf', () => { if (big || rec) { konf(0, 1, big ? 70 : 36); konf(w, -1, big ? 70 : 36); } });
+    if (t >= CELT.set + 250) mal('konf', () => { if (big || rec || gemeinsam) { konf(0, 1, big ? 70 : 36); konf(w, -1, big ? 70 : 36); } });
     if (big && t >= CELT.land + 150) mal('konf2', () => { konf(0, 1, 45); konf(w, -1, 45); });
     if (aus > 0.4) { acc += dt * (t < CELT.end ? 16 : 7); while (acc > 1) { acc--; P.push({k: 'e', x: x + (R() - 0.5) * b.width * 0.6, y: y + b.height * 0.12, vx: (R() - 0.5) * 26, vy: -45 - R() * 75, r: 1.6 + R() * 3, l: 0, m: 1.3 + R() * 1.3, c: hot[1 + ((R() * 4) | 0)], a: R() * 6}); } }
     // der Funke fliegt im Bogen zum heutigen Tag
@@ -23173,7 +23259,7 @@ function celebrate(n, b0, o) {
   if (!el || !n || (st.cel === t && !re)) return false;
   if (!re) { st.cel = t; save(); }
   const vs = re && o.vs, da = streak(); el.classList.remove('nacht'); celNt = false;
-  const bi = bonInfo(), vz = re ? o.vz : vzTake(); celFx = (o && o.c) || 0;
+  const bi = bonInfo(), vz = re ? o.vz : vzHeute(); celFx = (o && o.c) || 0;
   if (!re) ui.celR = {d: t, b0, cb: o && o.cb, vz};
   const thr = stkThr(), ms = MILES.includes(n), rec = n >= 3 && n > (b0 || 0);
   const fr = seriesFriends().map(nb => [nb, nbStk(nb)]).filter(p => p[1] && p[1].on && p[1].n > 0).sort((a, b) => b[1].n - a[1].n);
@@ -23185,18 +23271,54 @@ function celebrate(n, b0, o) {
   const cbl = cb ? '<p class="celbon">' + COIN + '+' + cb.c + ' Taler ' + (cb.k === 'c' ? 'Comeback-Bonus' : 'für dein kleines Ziel') + '</p>' : '';
   const bon = vs ? '' : cbl + (bi.paid ? '<p class="celbon">' + COIN + '+' + talK(bi.paid) + ' Taler Serienbonus</p>' : bi.b ? '<p class="celbon open">Erledige eine Aufgabe oder lerne mit dem Timer 20 Minuten an einer längeren Aufgabe. Dann kommen ' + talK(bi.b) + ' Taler Serienbonus dazu.</p>' : '');
   let frl = fr.length ? '<p class="celfr">' + FLAME + '<span>Gemeinsame Serie mit ' + esc(fr[0][0].n) + ': ' + tage(fr[0][1].n) + (fr.length > 1 ? ', dazu ' + (fr.length - 1) + ' weitere' : '') + '</span></p>' : '';
-  if (vz.length) frl = vzCel(vz);
+  if (re && vz.length) frl = vzCel(vz);
   const fa = faCel(vz.length > 0);
   celRet = document.activeElement;
-  const cc = document.getElementById('celc'); cc.className = 'celc' + (ms ? ' ms' : '') + (vz.length ? ' hasvz' : '') + (fa ? ' hasfa' : '');
+  const cc = document.getElementById('celc'); cc.className = 'celc' + (ms ? ' ms' : '') + (re && vz.length ? ' hasvz' : '') + (fa ? ' hasfa' : '');
   cc.innerHTML = '<p class="kick">' + (vs && !da ? 'Vorschau' : 'Lernserie') + '</p><div class="celhero"><div class="celfl" aria-hidden="true"><span class="glow"></span>' + celFlame() + '</div>' +
     '<div class="celnum" aria-hidden="true"><span class="o">' + (n - 1) + '</span><span class="n">' + n + '</span></div></div>' +
     '<h2 id="cel-h">' + head + '</h2>' + (badges ? '<p class="celbs">' + badges + '</p>' : '') + stkWeek() +
     '<p id="cel-p">' + esc(txt) + '</p>' + bon + frl + fa +
-    '<div class="celacts"><button type="button" class="btn pri" data-act="celok">Weiter</button><button type="button" class="btn ghost" data-act="celstk">Serie ansehen</button></div>';
+    '<div class="celacts"><button type="button" class="btn pri" data-act="celok">' + (!re && vz.length ? 'Weiter zur Freundesserie' : 'Weiter') + '</button><button type="button" class="btn ghost" data-act="celstk">Serie ansehen</button></div>';
   el.hidden = false; document.body.classList.add('celon'); celRun(n, ms, rec);
   const b = el.querySelector('[data-act=celok]'); if (b) b.focus({preventScroll: true});
   return true;
+}
+
+// Gemeinsame Serien nutzen denselben Zähler, Funkenflug und Bewegungsschutz
+// wie die eigene Serie. Die Beträge wurden bereits einmalig in vzLauf gebucht.
+function celFreunde(gruppe) {
+  const p = gruppe[0], nt = vzNt(p.r), n = p.n, mehrere = gruppe.length > 1;
+  const zahl = mehrere ? gruppe.length : n;
+  const el = g$('cel'), cc = g$('celc'), flamme = nt ? celFlameN() : celFlame();
+  const einheit = nt ? (n === 1 ? 'Abend' : 'Abende') : (n === 1 ? 'Tag' : 'Tage');
+  const titel = mehrere ? (nt ? 'gemeinsame Nachtserien' : 'Freundesserien') : einheit + ' mit ' + esc(p.w);
+  const summe = gruppe.reduce((sum, item) => sum + item.bonus, 0);
+  const geschenke = gruppe.map(item => '<li>' + vzPic(item.r) + '<div><small>' +
+    (mehrere ? esc(item.w) + ' · ' + (nt ? 'Abend ' : 'Tag ') + item.n : 'Im Inventar') +
+    '</small><strong>' + esc(vzName(item.r)) + '</strong></div>' +
+    (mehrere ? '<b>+' + tsd(item.bonus) + '</b>' : '') + '</li>').join('');
+  celRet = document.activeElement;
+  celNt = nt;
+  celFx = 0;
+  el.classList.toggle('nacht', nt);
+  el.classList.add('gemeinsam');
+  cc.className = 'celc';
+  cc.innerHTML = '<p class="kick">' + (mehrere ? 'Heute geschafft' : nt ? 'Gemeinsame Nachtserie' : 'Freundesserie') + '</p>' +
+    '<div class="celhero" aria-hidden="true"><div class="celfl"><span class="glow"></span>' +
+    '<span class="celduo left">' + flamme + '</span><span class="celduo right">' + flamme + '</span>' +
+    '<span class="celsiegel">' + stToken(nt) + '</span></div>' +
+    '<div class="celnum"><span class="o">' + (mehrere ? 0 : n - 1) + '</span><span class="n">' + zahl + '</span></div></div>' +
+    '<h2 id="cel-h"><span class="vh">' + zahl + ' </span>' + titel + '</h2>' +
+    '<p id="cel-p" class="celbetrag"><span>' + stToken(nt) + '<b>+' + tsd(summe) + '</b></span> ' + stCurrency({night:nt}) + '</p>' +
+    '<ul class="celgeschenke" aria-label="Gemeinsame Belohnungen">' + geschenke + '</ul>' +
+    '<div class="celacts"><button type="button" class="btn pri" data-act="celok">Weiter</button>' +
+    '<button type="button" class="btn ghost" data-act="celgift" data-alle="' + Number(mehrere) + '" data-r="' + p.r + '" data-neu="' + Number(p.neu) + '">' +
+    (mehrere ? 'Alle Geschenke ansehen' : 'Geschenk ansehen') + '</button></div>';
+  el.hidden = false;
+  document.body.classList.add('celon');
+  celRun(zahl, gruppe.some(item => MILES.includes(item.n)), false, nt);
+  cc.querySelector('[data-act=celok]').focus({preventScroll:true});
 }
 // --- Nachtserie (v68): Abende am Stück, an denen das Handy rechtzeitig weg war, also zwischen einer Stunde vor und zehn Minuten nach der Abschaltzeit.
 // Bezahlt wie der Serienbonus (bonOf), aber in Nachttalern und gleich beim Weglegen. Am Tag stehen np (1 rechtzeitig, 0 zu spät) und nb (gebuchter Nachtbonus).
@@ -23248,16 +23370,16 @@ let celNt = false;
 function nFeier(r, o) {
   const el = document.getElementById('cel'); if (!el || !r) return false;
   const n = r.n, ms = MILES.includes(n), rec = n >= 3 && n > r.b0, nx = MILES.find(m => m > n), mo = talK(bonOf(n + 1)) + ' Nachttaler extra', am = m => m + ' Abenden';
-  if (!(o && o.re)) { r.vz = vzTake(true); ui.nfR = {d: today(), r}; }
+  if (!(o && o.re)) { r.vz = vzHeute(true); ui.nfR = {d: today(), r}; }
   const vz = r.vz || [];
   celNt = true; celFx = (o && o.c) || 0; celRet = document.activeElement;
   const vs = o && o.vs, da = nStk();
   const txt = vs ? (nInfo().zu ? 'Heute war es zu spät. Leg das Handy morgen bis ' + hm(shutdown() + 10) + ' weg, dann startet deine Nachtserie' + (da ? ' neu' : '') + '.' : 'Leg das Handy heute zwischen ' + hm(shutdown() - 60) + ' und ' + hm(shutdown() + 10) + ' weg, dann ' + (da ? 'sind es ' + abende(n + 1) : 'startet deine Nachtserie') + '.') : n === 1 ? 'Dein Handy liegt rechtzeitig weg. Leg es morgen wieder bis ' + hm(shutdown() + 10) + ' weg, dann sind es 2 Abende und ' + mo + '.' : ms ? 'Meilenstein geschafft. ' + (nx ? 'Der nächste wartet bei ' + am(nx) + '. ' : 'Ein ganzes Jahr am Stück! ') + 'Schlaf gut.' : 'Dein Handy liegt rechtzeitig weg. Morgen sind es ' + abende(n + 1) + ' und ' + mo + '. Schlaf gut.';
   const bad = (ms ? '<span class="celb ms">Meilenstein</span>' : '') + (rec ? '<span class="celb rec">Neuer Rekord</span>' : '');
-  el.classList.add('nacht'); const cc = document.getElementById('celc'); cc.className = 'celc' + (ms ? ' ms' : '') + (vz.length ? ' hasvz' : '');
+  el.classList.add('nacht'); const cc = document.getElementById('celc'); cc.className = 'celc' + (ms ? ' ms' : '') + (o?.re && vz.length ? ' hasvz' : '');
   cc.innerHTML = '<p class="kick">' + (vs && !da ? 'Vorschau' : 'Nachtserie') + '</p><div class="celhero"><div class="celfl" aria-hidden="true"><span class="glow"></span>' + celFlameN() + '</div><div class="celnum" aria-hidden="true"><span class="o">' + (n - 1) + '</span><span class="n">' + n + '</span></div></div>' +
-    '<h2 id="cel-h">' + (vs && da === 1 ? '<span class="vh">1 </span>Abend geschafft!' : n === 1 ? 'Deine Nachtserie startet!' : '<span class="vh">' + n + ' </span>Abende am Stück!') + '</h2>' + (bad ? '<p class="celbs">' + bad + '</p>' : '') + nWeek() + '<p id="cel-p">' + esc(txt) + '</p>' + (r.b ? '<p class="celbon">' + MOON + '+' + talK(r.b) + ' Nachttaler Nachtbonus</p>' : '') + vzCel(vz) +
-    '<div class="celacts"><button type="button" class="btn pri" data-act="celok">Weiter</button><button type="button" class="btn ghost" data-act="celstk">Serie ansehen</button></div>';
+    '<h2 id="cel-h">' + (vs && da === 1 ? '<span class="vh">1 </span>Abend geschafft!' : n === 1 ? 'Deine Nachtserie startet!' : '<span class="vh">' + n + ' </span>Abende am Stück!') + '</h2>' + (bad ? '<p class="celbs">' + bad + '</p>' : '') + nWeek() + '<p id="cel-p">' + esc(txt) + '</p>' + (r.b ? '<p class="celbon">' + MOON + '+' + talK(r.b) + ' Nachttaler Nachtbonus</p>' : '') + (o?.re ? vzCel(vz) : '') +
+    '<div class="celacts"><button type="button" class="btn pri" data-act="celok">' + (!o?.re && vz.length ? 'Weiter zur Freundesserie' : 'Weiter') + '</button><button type="button" class="btn ghost" data-act="celstk">Serie ansehen</button></div>';
   el.hidden = false; document.body.classList.add('celon'); celRun(n, ms, rec, true);
   const b = el.querySelector('[data-act=celok]'); if (b) b.focus({preventScroll: true});
   return true;
@@ -23276,7 +23398,7 @@ function celZeig(nacht) {
 // wechselt die Feier, der Fokus geht am Ende trotzdem zum Knopf zurück
 function celWechsel(nacht) { const r = celRet, q = celQ; celQ = null; closeCel(); celZeig(nacht); celRet = r; celQ = q; }
 // Ziel des Funkens: heute, sonst der letzte geschaffte Tag der Woche
-const celZiel = el => el.querySelector('.stkweek .today.ok .dot') || [...el.querySelectorAll('.stkweek .ok .dot')].pop() || null;
+const celZiel = el => el.querySelector('.celbetrag .coin, .stkweek .today.ok .dot') || [...el.querySelectorAll('.stkweek .ok .dot')].pop() || null;
 // --- Gemeinsame Nachtserie mit Nachbarn (v70): Abende, an denen beide das Handy rechtzeitig weggelegt haben. Aufgebaut wie die Freundesserie,
 // aber ohne Serienschutz und ohne freie Tage. Geteilt wird nur ns: 1 rechtzeitig, 0 nicht, Stelle 0 ist heute. Keine Uhrzeiten.
 const nMe = k => (nOk(k) ? '1' : '0');
@@ -23309,14 +23431,15 @@ function nHow() {
     '<li><b>Das Handy darf liegen bleiben.</b> Legt dein Freund das Handy nach dir weg, liegt das Stück am nächsten Tag in deiner Vitrine.</li><li><b>Licht für dein Zimmer.</b> Am ersten Abend bekommt ihr eine Mondbank. Was am Abend ' + VZN + ' wartet, seht ihr erst dort.</li><li><b>Reißt die Nachtserie,</b> geht es wieder bei Abend 1 los. Deine Stücke bleiben, doppelte werden gezählt.</li>' +
     '<li><b>Ab Abend ' + (VZN + 1) + '</b> kommen alle Stücke noch einmal aus Gold, ab Abend ' + (2 * VZN + 1) + ' aus Kristall und ab Abend ' + (3 * VZN + 1) + ' aus Sternenlicht.</li><li><b>Stell sie im Haus auf.</b> Tippe deine Nachtmöbel im Zimmer an, um das Licht zu schalten oder das Design zu wechseln.</li></ul></section>';
 }
-function closeCel(open) {
+function closeCel(open, weiter = false) {
   const el = document.getElementById('cel'); if (!el || el.hidden) return;
-  celStop(); el.hidden = true; const nt = celNt; celNt = false; el.classList.remove('nacht'); document.getElementById('celc').innerHTML = ''; document.body.classList.remove('celon');
+  celStop(); el.hidden = true; const nt = celNt; celNt = false; el.classList.remove('nacht', 'gemeinsam'); document.getElementById('celc').innerHTML = ''; document.body.classList.remove('celon');
   stkFx = true; renderStk();
   if (celFx) { coinFx = {n: celFx, nt}; celFx = 0; renderCoins(); }
   const r = celRet; celRet = null;
   if (open) openStreak(nt ? '#nsh' : '');
   else { const f = r && r.isConnected && r !== document.body ? r : document.getElementById('stkchip'); if (f) f.focus({preventScroll: true}); }
+  if (weiter && vzFeierStart()) return;
   const q = celQ; celQ = null; if (q) toast(q[0], q[1], q[2]);
 }
 function gotoTask(id) {
@@ -31261,7 +31384,12 @@ function bind() {
     else if (act === 'lzg') { const nv = b.dataset.g === 'woche' ? 'woche' : 'tag', old = nv !== ui.lz ? [...document.querySelectorAll('.lzbox .vbar')].map(e => e.style.height) : []; ui.lz = nv; render(); lzGlide(old); const nb = document.querySelector('[data-act=lzg][aria-pressed=true]'); if (nb) nb.focus(); }
     else if (act === 'rvtab') { const nv = ['aufg', 'buch'].includes(b.dataset.t) ? b.dataset.t : 'woche'; if (nv !== ui.rv) rvFx = 'all'; ui.rv = nv; render(); const h = document.getElementById('top').offsetHeight; if (window.scrollY > h) window.scrollTo(0, h); }
     else if (act === 'streak') openStreak();
-    else if (act === 'celok') closeCel();
+    else if (act === 'celok') closeCel(false, true);
+    else if (act === 'celgift') {
+      const {r, neu, alle} = b.dataset;
+      closeCel();
+      if (alle === '1') goVz(vzNt(+r)); else vzOpen(+r, neu === '1');
+    }
     else if (act === 'celstk') closeCel(true);
     else if (act === 'celre') celZeig(false);
     else if (act === 'frzbuy') buyFreeze();

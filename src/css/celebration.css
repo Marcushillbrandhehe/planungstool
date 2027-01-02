@@ -68,3 +68,56 @@ body.celon{overflow:hidden}
 @media(min-height:820px){.celfl{width:220px;height:220px}.celfl .flame{width:196px;height:196px}.celnum{font-size:96px;height:94px;line-height:94px}}
 @media(max-height:700px){.celfl{width:112px;height:112px}.celfl .flame{width:98px;height:98px}.celnum{font-size:60px;height:68px;line-height:68px}.celc h2{font-size:22px}.celc{gap:8px}.celhero{gap:2px}}
 @media(prefers-reduced-motion:reduce){.celfx,.celball{display:none}}
+
+/* Gemeinsame Serie: zwei Flammen treffen sich über der Freundschaftsmünze. */
+.cel.gemeinsam{--duo:#056758;--text:#103f3b;--pane:#ffffffba;--line:#0c816c35;--spark:#37d8ab;--tint:#d3fbeb;background:radial-gradient(ellipse at 50% 27%,#fcffef 0,#e5fff7 45%,#b4efdf 100%)}
+.cel.gemeinsam.nacht{--duo:#ffe39c;--text:#f2efff;--pane:#241d60b8;--line:#c8baff55;--spark:#a798ff;--tint:#4c3a95;background:radial-gradient(ellipse at 50% 26%,#4c349c,#24195d 60%,#110f32)}
+.gemeinsam .celc{gap:9px;color:var(--text);min-width:0;grid-template-columns:minmax(0,1fr)}
+.gemeinsam .celc .kick{color:var(--duo);font-weight:850;letter-spacing:.13em}
+.gemeinsam .celhero{gap:3px;max-width:100%}
+.gemeinsam .celfl{width:clamp(142px,25vh,220px);height:clamp(112px,20vh,176px)}
+.gemeinsam .glow{background:radial-gradient(closest-side,var(--spark),transparent)}
+.celduo{position:absolute;width:69%;height:90%;top:1%;transform-origin:50% 90%;animation:celduo 1.15s cubic-bezier(.36,.02,.15,1) both}
+.celduo.left{left:0;--dir:-1;--tilt:-12deg;transform:rotate(var(--tilt))}
+.celduo.right{right:0;--dir:1;--tilt:12deg;transform:rotate(var(--tilt))}
+.gemeinsam .celduo .flame{width:100%;height:100%;filter:drop-shadow(0 4px 4px #002a3820)}
+.celduo.right .flame{scale:-1 1}
+.gemeinsam:not(.nacht) .celduo .fa{fill:#049980}
+.gemeinsam:not(.nacht) .celduo .fi{fill:#36e5ac}
+.gemeinsam:not(.nacht) .celduo .fk{fill:#eeffad}
+.gemeinsam:not(.nacht) .celduo.right .fa{fill:#076f81}
+.gemeinsam:not(.nacht) .celduo.right .fi{fill:#21d3cb}
+.gemeinsam.nacht .celduo.right .fa{fill:#b680ff}
+.gemeinsam.nacht .celduo.right .fi{fill:#502692}
+.celsiegel{position:absolute;bottom:0;width:34%;filter:drop-shadow(0 5px 6px #062d3936);animation:celjoin .76s cubic-bezier(.2,.8,.25,1.3) 1s both}
+.gemeinsam .celsiegel .coin{width:100%;height:auto;display:block}
+.gemeinsam .celnum{color:var(--duo);font-size:clamp(58px,10vh,90px);line-height:1;height:1em}
+.gemeinsam #cel-h{overflow-wrap:anywhere;line-height:1.15;max-width:100%;color:var(--text)}
+.gemeinsam .celc #cel-p{display:grid;justify-items:center;gap:2px;color:var(--duo);font-weight:750;margin:4px 0;animation-delay:2.65s}
+.celbetrag span{display:flex;align-items:center;gap:8px;font-size:clamp(26px,4.2vh,36px);line-height:1.12;font-variant-numeric:tabular-nums}
+.celbetrag .coin{width:1em;height:1em;animation:celdot .55s ease 3.35s}
+.celgeschenke{width:min(330px,100%);list-style:none;padding:0 12px;margin:6px 0 0;background:var(--pane);border:1px solid var(--line);border-radius:18px;max-height:clamp(86px,23vh,212px);overflow:auto;animation:celup .38s ease 2.85s both}
+.celgeschenke li{display:flex;gap:12px;align-items:center;padding:8px 0;text-align:left;overflow-wrap:anywhere;font-size:16px;line-height:1.25}
+.celgeschenke li+li{border-top:1px solid var(--line)}
+.celgeschenke div{flex:1;min-width:0}
+.celgeschenke small{display:block;color:var(--duo);font-size:13px;font-weight:650;margin-bottom:3px}
+.celgeschenke .vzp{width:56px;flex:none;background:var(--tint);border-radius:13px;animation:celpop .55s cubic-bezier(.19,.8,.32,1.4) 3s both}
+.gemeinsam .celacts{width:min(330px,100%);margin-top:5px}
+.gemeinsam:not(.nacht) .celacts .btn.pri{background:#087868;border-color:#087868}
+.gemeinsam:not(.nacht) .celacts .btn.ghost{color:var(--duo);background:transparent;border-color:transparent}
+@keyframes celduo{0%{opacity:0;transform:translateX(calc(var(--dir)*80%)) rotate(var(--tilt)) scale(.38)}30%{opacity:1}78%{transform:translateX(calc(var(--dir)*-12%)) rotate(0)}100%{transform:rotate(var(--tilt))}}
+@keyframes celjoin{from{transform:scale(.04) rotateY(180deg);opacity:0}to{transform:none;opacity:1}}
+@media(max-height:620px){
+  .gemeinsam .celc{gap:5px}
+  .gemeinsam .celfl{width:118px;height:92px}
+  .gemeinsam .celnum{font-size:48px}
+  .gemeinsam .celgeschenke .vzp{width:42px}
+  .gemeinsam .celgeschenke{margin:0}
+}
+@media(max-height:480px) and (min-width:610px){
+  .gemeinsam .celc{width:min(690px,100%);grid-template-columns:minmax(180px,.85fr) minmax(0,1fr);column-gap:20px}
+  .gemeinsam .kick,.gemeinsam .celhero,.gemeinsam #cel-h{grid-column:1}
+  .gemeinsam .celbetrag{grid-area:1/2}
+  .gemeinsam .celgeschenke{grid-area:2/2;align-self:center}
+  .cel.gemeinsam .celacts{grid-area:3/2;margin:0;background:transparent;padding:0;position:static}
+}

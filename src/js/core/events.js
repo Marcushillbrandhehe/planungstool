@@ -325,7 +325,12 @@ function bind() {
     else if (act === 'lzg') { const nv = b.dataset.g === 'woche' ? 'woche' : 'tag', old = nv !== ui.lz ? [...document.querySelectorAll('.lzbox .vbar')].map(e => e.style.height) : []; ui.lz = nv; render(); lzGlide(old); const nb = document.querySelector('[data-act=lzg][aria-pressed=true]'); if (nb) nb.focus(); }
     else if (act === 'rvtab') { const nv = ['aufg', 'buch'].includes(b.dataset.t) ? b.dataset.t : 'woche'; if (nv !== ui.rv) rvFx = 'all'; ui.rv = nv; render(); const h = document.getElementById('top').offsetHeight; if (window.scrollY > h) window.scrollTo(0, h); }
     else if (act === 'streak') openStreak();
-    else if (act === 'celok') closeCel();
+    else if (act === 'celok') closeCel(false, true);
+    else if (act === 'celgift') {
+      const {r, neu, alle} = b.dataset;
+      closeCel();
+      if (alle === '1') goVz(vzNt(+r)); else vzOpen(+r, neu === '1');
+    }
     else if (act === 'celstk') closeCel(true);
     else if (act === 'celre') celZeig(false);
     else if (act === 'frzbuy') buyFreeze();

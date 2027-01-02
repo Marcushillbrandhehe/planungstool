@@ -48,16 +48,16 @@ let celNt = false;
 function nFeier(r, o) {
   const el = document.getElementById('cel'); if (!el || !r) return false;
   const n = r.n, ms = MILES.includes(n), rec = n >= 3 && n > r.b0, nx = MILES.find(m => m > n), mo = talK(bonOf(n + 1)) + ' Nachttaler extra', am = m => m + ' Abenden';
-  if (!(o && o.re)) { r.vz = vzTake(true); ui.nfR = {d: today(), r}; }
+  if (!(o && o.re)) { r.vz = vzHeute(true); ui.nfR = {d: today(), r}; }
   const vz = r.vz || [];
   celNt = true; celFx = (o && o.c) || 0; celRet = document.activeElement;
   const vs = o && o.vs, da = nStk();
   const txt = vs ? (nInfo().zu ? 'Heute war es zu spät. Leg das Handy morgen bis ' + hm(shutdown() + 10) + ' weg, dann startet deine Nachtserie' + (da ? ' neu' : '') + '.' : 'Leg das Handy heute zwischen ' + hm(shutdown() - 60) + ' und ' + hm(shutdown() + 10) + ' weg, dann ' + (da ? 'sind es ' + abende(n + 1) : 'startet deine Nachtserie') + '.') : n === 1 ? 'Dein Handy liegt rechtzeitig weg. Leg es morgen wieder bis ' + hm(shutdown() + 10) + ' weg, dann sind es 2 Abende und ' + mo + '.' : ms ? 'Meilenstein geschafft. ' + (nx ? 'Der nächste wartet bei ' + am(nx) + '. ' : 'Ein ganzes Jahr am Stück! ') + 'Schlaf gut.' : 'Dein Handy liegt rechtzeitig weg. Morgen sind es ' + abende(n + 1) + ' und ' + mo + '. Schlaf gut.';
   const bad = (ms ? '<span class="celb ms">Meilenstein</span>' : '') + (rec ? '<span class="celb rec">Neuer Rekord</span>' : '');
-  el.classList.add('nacht'); const cc = document.getElementById('celc'); cc.className = 'celc' + (ms ? ' ms' : '') + (vz.length ? ' hasvz' : '');
+  el.classList.add('nacht'); const cc = document.getElementById('celc'); cc.className = 'celc' + (ms ? ' ms' : '') + (o?.re && vz.length ? ' hasvz' : '');
   cc.innerHTML = '<p class="kick">' + (vs && !da ? 'Vorschau' : 'Nachtserie') + '</p><div class="celhero"><div class="celfl" aria-hidden="true"><span class="glow"></span>' + celFlameN() + '</div><div class="celnum" aria-hidden="true"><span class="o">' + (n - 1) + '</span><span class="n">' + n + '</span></div></div>' +
-    '<h2 id="cel-h">' + (vs && da === 1 ? '<span class="vh">1 </span>Abend geschafft!' : n === 1 ? 'Deine Nachtserie startet!' : '<span class="vh">' + n + ' </span>Abende am Stück!') + '</h2>' + (bad ? '<p class="celbs">' + bad + '</p>' : '') + nWeek() + '<p id="cel-p">' + esc(txt) + '</p>' + (r.b ? '<p class="celbon">' + MOON + '+' + talK(r.b) + ' Nachttaler Nachtbonus</p>' : '') + vzCel(vz) +
-    '<div class="celacts"><button type="button" class="btn pri" data-act="celok">Weiter</button><button type="button" class="btn ghost" data-act="celstk">Serie ansehen</button></div>';
+    '<h2 id="cel-h">' + (vs && da === 1 ? '<span class="vh">1 </span>Abend geschafft!' : n === 1 ? 'Deine Nachtserie startet!' : '<span class="vh">' + n + ' </span>Abende am Stück!') + '</h2>' + (bad ? '<p class="celbs">' + bad + '</p>' : '') + nWeek() + '<p id="cel-p">' + esc(txt) + '</p>' + (r.b ? '<p class="celbon">' + MOON + '+' + talK(r.b) + ' Nachttaler Nachtbonus</p>' : '') + (o?.re ? vzCel(vz) : '') +
+    '<div class="celacts"><button type="button" class="btn pri" data-act="celok">' + (!o?.re && vz.length ? 'Weiter zur Freundesserie' : 'Weiter') + '</button><button type="button" class="btn ghost" data-act="celstk">Serie ansehen</button></div>';
   el.hidden = false; document.body.classList.add('celon'); celRun(n, ms, rec, true);
   const b = el.querySelector('[data-act=celok]'); if (b) b.focus({preventScroll: true});
   return true;
@@ -76,7 +76,7 @@ function celZeig(nacht) {
 // wechselt die Feier, der Fokus geht am Ende trotzdem zum Knopf zurück
 function celWechsel(nacht) { const r = celRet, q = celQ; celQ = null; closeCel(); celZeig(nacht); celRet = r; celQ = q; }
 // Ziel des Funkens: heute, sonst der letzte geschaffte Tag der Woche
-const celZiel = el => el.querySelector('.stkweek .today.ok .dot') || [...el.querySelectorAll('.stkweek .ok .dot')].pop() || null;
+const celZiel = el => el.querySelector('.celbetrag .coin, .stkweek .today.ok .dot') || [...el.querySelectorAll('.stkweek .ok .dot')].pop() || null;
 // --- Gemeinsame Nachtserie mit Nachbarn (v70): Abende, an denen beide das Handy rechtzeitig weggelegt haben. Aufgebaut wie die Freundesserie,
 // aber ohne Serienschutz und ohne freie Tage. Geteilt wird nur ns: 1 rechtzeitig, 0 nicht, Stelle 0 ist heute. Keine Uhrzeiten.
 const nMe = k => (nOk(k) ? '1' : '0');
@@ -109,14 +109,15 @@ function nHow() {
     '<li><b>Das Handy darf liegen bleiben.</b> Legt dein Freund das Handy nach dir weg, liegt das Stück am nächsten Tag in deiner Vitrine.</li><li><b>Licht für dein Zimmer.</b> Am ersten Abend bekommt ihr eine Mondbank. Was am Abend ' + VZN + ' wartet, seht ihr erst dort.</li><li><b>Reißt die Nachtserie,</b> geht es wieder bei Abend 1 los. Deine Stücke bleiben, doppelte werden gezählt.</li>' +
     '<li><b>Ab Abend ' + (VZN + 1) + '</b> kommen alle Stücke noch einmal aus Gold, ab Abend ' + (2 * VZN + 1) + ' aus Kristall und ab Abend ' + (3 * VZN + 1) + ' aus Sternenlicht.</li><li><b>Stell sie im Haus auf.</b> Tippe deine Nachtmöbel im Zimmer an, um das Licht zu schalten oder das Design zu wechseln.</li></ul></section>';
 }
-function closeCel(open) {
+function closeCel(open, weiter = false) {
   const el = document.getElementById('cel'); if (!el || el.hidden) return;
-  celStop(); el.hidden = true; const nt = celNt; celNt = false; el.classList.remove('nacht'); document.getElementById('celc').innerHTML = ''; document.body.classList.remove('celon');
+  celStop(); el.hidden = true; const nt = celNt; celNt = false; el.classList.remove('nacht', 'gemeinsam'); document.getElementById('celc').innerHTML = ''; document.body.classList.remove('celon');
   stkFx = true; renderStk();
   if (celFx) { coinFx = {n: celFx, nt}; celFx = 0; renderCoins(); }
   const r = celRet; celRet = null;
   if (open) openStreak(nt ? '#nsh' : '');
   else { const f = r && r.isConnected && r !== document.body ? r : document.getElementById('stkchip'); if (f) f.focus({preventScroll: true}); }
+  if (weiter && vzFeierStart()) return;
   const q = celQ; celQ = null; if (q) toast(q[0], q[1], q[2]);
 }
 function gotoTask(id) {

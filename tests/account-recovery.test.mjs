@@ -27,7 +27,7 @@ function device(cloud) {
       LA:{on:false}, LV:{on:false}, API:{off:[]}, normSet:same, g$:() => ({hidden:true}), toast:m => messages.push(m),
       setTimeout:(run, ms) => { if (!ms) run(); return 0; }, clearTimeout:idle, acPendingRemoval:() => false, acCleanup:idle, acTokenRender:idle, stGr:idle, S:null};
     for (const name of ('normDays normCoins normRep normNb normTasks normStk normScr normCal normStudy normVz normHm normVo normSt ' +
-      'normWm normFw normBrk tutNorm closeDlg cityExit paintInbox render apiCardUp friendBoot friendPublish').split(' ')) ctx[name] = idle;
+      'normWm normFw normBrk tutNorm closeDlg cityExit vzFeierAus paintInbox render apiCardUp friendBoot friendPublish').split(' ')) ctx[name] = idle;
     const page = runInNewContext(source + `
       accountPaint=()=>{};
       ({AC, acWhy, acSignOut, acUserChanged, acFlush, acConflictResolve,

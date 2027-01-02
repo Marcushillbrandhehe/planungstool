@@ -114,7 +114,8 @@ function vzRedraw() {
 function vzTell() {
   clearTimeout(vzTm); vzTm = 0;
   if (!vzNews.length || S.timer) return;
-  if (document.hidden || ['toast', 'cel', 'ov'].some(i => { const e = document.getElementById(i); return e && !e.hidden; })) { vzTm = setTimeout(vzTell, 1200); return; }
+  if (document.hidden || document.querySelector('dialog[open]') || ['toast', 'cel', 'ov'].some(i => { const e = document.getElementById(i); return e && !e.hidden; })) { vzTm = setTimeout(vzTell, 1200); return; }
+  if (vzFeierStart()) return;
   const l = vzNews, p = l[0]; vzNews = [];
   if (view === 'haus' && ui.hv === 'vz') { if (l.some(q => !q.s)) vzRedraw(); if (l.length > 1) return; } // dort stehen sie schon mit „Neu“ im Fach
   if (l.length > 1) { toast(l.length + ' neue Möbelstücke aus ' + (new Set(l.map(q => q.w)).size > 1 || new Set(l.map(q => vzNt(q.r))).size > 1 ? 'euren gemeinsamen Serien.' : (vzNt(p.r) ? 'deiner Nachtserie mit ' : 'deiner Serie mit ') + p.w + '.'), 'Ansehen', () => goVz(l.every(q => vzNt(q.r)))); document.getElementById('toast').dataset.vz = '1'; }
@@ -125,9 +126,32 @@ function vzCel(a) {
   const p = a[0]; if (!p) return '';
   return '<div class="celvz">' + vzPic(p.r) + '<div><b>' + (p.neu ? 'Neues Möbelstück: ' : 'Möbelstück: ') + vzName(p.r) + '</b><p class="celfr">' + (vzNt(p.r) ? NMOON : FLAME) + '<span>' + (vzNt(p.r) ? (p.n === 1 ? 'Erster gemeinsamer Abend' : p.n + ' gemeinsame Abende') : p.n === 1 ? 'Erster gemeinsamer Tag' : p.n + ' gemeinsame Tage') + ' mit ' + esc(p.w) + ' · +' + talK(p.bonus) + ' ' + stCurrency({night:vzNt(p.r)}) + '</span></p>' + (a.length > 1 ? '<span>Dazu ' + (a.length === 2 ? 'ein Stück mit ' + esc(a[1].w) : (a.length - 1) + ' weitere Stücke') + '</span>' : '') + '</div></div>';
 }
-const vzPlan = () => { if (vzNews.length && !vzTm) vzTm = setTimeout(vzTell, 700); };
-// die Stücke von heute für die Feier, das beste zuerst
-function vzTake(nt) { const t = today(), h = p => p.d === t && vzNt(p.r) === !!nt, a = vzNews.filter(h).sort((x, y) => y.n - x.n); vzNews = vzNews.filter(p => !h(p)); return a; }
+const vzPlan = () => { if (vzNews.length && !vzTm) vzTm = setTimeout(vzTell, 350); };
+// Die eigene Feier darf die Tagesprämien zeigen, verbraucht sie aber nicht.
+// Erst beim Start der gemeinsamen Feier wird die jeweilige Gruppe entnommen.
+function vzHeute(nt = false) {
+  const t = today();
+  return vzNews.filter(p => p.d === t && vzNt(p.r) === nt).sort((a, b) => b.n - a.n);
+}
+function vzFeierAus() {
+  clearTimeout(vzTm);
+  vzTm = 0;
+  vzNews = [];
+  if (g$('cel')?.classList.contains('gemeinsam')) {
+    celQ = null;
+    closeCel();
+  }
+}
+function vzFeierStart() {
+  if (!vzNews.length || S.timer || document.hidden || !g$('cel').hidden || !g$('ov').hidden || document.querySelector('dialog[open]')) return false;
+  const tag = vzHeute(), gruppe = tag.length ? tag : vzHeute(true);
+  if (!gruppe.length) return false;
+  vzNews = vzNews.filter(p => !gruppe.includes(p));
+  if (view === 'haus' && ui.hv === 'vz' && gruppe.some(p => !p.s)) vzRedraw();
+  celFreunde(gruppe);
+  vzPlan();
+  return true;
+}
 function goVz(nt) { closeDlg(); ui.vznt = !!nt; ui.vo = false; view = 'haus'; ui.gs = ''; ui.in = ''; ui.hv = 'vz'; ui.vzm = null; S.tab = view; save(); render(); const h = document.getElementById('top').offsetHeight; window.scrollTo(0, Math.min(window.scrollY, h)); }
 // Nur benötigte Modelle einfügen. Die vier Editionen teilen sich je ein Symbol.
 function vzEnsureDefs() {
