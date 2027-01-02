@@ -75,7 +75,7 @@ function inPaint(p, c, buy) {
   });
 }
 function inPick(i) { const s = ui.ip === i; inClear(); ui.ip = s ? -1 : i; render(); inFoc('.inp[data-i="' + i + '"]'); }
-function inOff() { const i = ui.ip, g = ui.ig; if (!(i >= 0) && !g) return; inClear(); render(); inFoc(i >= 0 ? '.inp[data-i="' + i + '"]' : /^[wf]-/.test(g) ? '.insw[data-p="' + g[0] + '"][data-c="' + g.slice(2) + '"]' : '.gstiles [data-it="' + g + '"]'); }
+function inOff() { const i = ui.ip, g = ui.ig, d = ui.igr; if (!(i >= 0) && !g && !d) return; inClear(); render(); inFoc(d ? '.inplus[data-d="' + d + '"]' : i >= 0 ? '.inp[data-i="' + i + '"]' : /^[wf]-/.test(g) ? '.insw[data-p="' + g[0] + '"][data-c="' + g.slice(2) + '"]' : '.gstiles [data-it="' + g + '"]'); }
 // Farbe und Licht am gewählten Stück
 function inTool(f, s) { const e = inNow() && inPl(ui.in)[ui.ip]; if (!e) return; f(e); save(); render(); inFoc(s); }
 // Stück i bekommt den Eintrag n, alles darauf wandert mit

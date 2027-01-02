@@ -3257,8 +3257,6 @@ html.gsfs .toast{left:16px;top:50%;bottom:auto;max-width:min(600px,calc(100vh - 
 .inrooms{display:flex;align-items:center;gap:8px;padding:8px max(12px,3vw);background:#fff}
 .inout,.inrl button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 13px;border:0;border-radius:999px;font-size:15px;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer}
 .inout{background:var(--ink);color:#fff}
-.roomplus{background:var(--pri);color:#fff}
-.roomplus:hover{background:var(--pri-hover)}
 .inout svg{width:17px;height:17px}
 .inrl{position:relative;display:flex;gap:3px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:999px;background:var(--panel)}
 .inrl::-webkit-scrollbar{display:none}
@@ -3327,8 +3325,6 @@ html.gsfs .toast{left:16px;top:50%;bottom:auto;max-width:min(600px,calc(100vh - 
 .inctl{right:8px}
 .inout{width:40px;padding:0}
 .inout span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.inout.roomplus{width:auto;min-width:40px;padding:6px 11px}
-.inout.roomplus span{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
 .gscard.inn .gsctl.inctl{right:8px;left:auto}
 .gscard.inn:not(.stc) .gsctl.inctl{max-width:226px}
 }
@@ -8908,9 +8904,9 @@ const hfDy = (G, x) => (G.dreh ? -G.dreh[0] * (x - G.dreh[1]) : 0), hfDr = (q, s
 GLIT.roof = q => (q.G.dachZ ? '' : bsLuken(q, true)) + (q.G.lroof ? q.G.lroof(q) : '');
 ['win', 'door'].forEach(id => { const g = GPART[id]; GPART[id] = q => hfRah(q, g(q)); });
 ['fund', 'walls', 'roof', 'win', 'tower', 'door', 'boxes', 'solar', 'chim', 'dormer', 'lights', 'moonfl'].forEach(id => { const g = GPART[id], l = GLIT[id]; GPART[id] = q => hfDr(q, g(q)); if (l) GLIT[id] = q => hfDr(q, l(q)); });
-// --- Das Haus wächst mit den Zimmern (rooms-grow.js): Ein Schritt nach links oder rechts rückt die Hausecke um 40 cm im Maßstab der Hausform hinaus, ein Schritt nach vorn oder hinten macht den Giebel tiefer.
+// --- Das Haus wächst mit den Zimmern (rooms-grow.js): Ein Schritt (GRS, ein Kauf bringt zwei) nach links oder rechts rückt die Hausecke um 40 cm im Maßstab der Hausform hinaus, ein Schritt nach vorn oder hinten macht den Giebel tiefer.
 // q.gs zählt die Schritte. Wo Fenster, Gaube und Turm dann stehen, rechnet die Hausform selbst aus (house-forms.js), Tür und Klappe bleiben immer an ihrem Platz
-function grCtx(q, P) { const g = (!P.eig && P.gr) || {}, z = d => Math.max(0, Math.min(3, Math.floor(+g[d] || 0))); q.gs = {l: z('l'), r: z('r'), t: z('v') + z('h')}; }
+function grCtx(q, P) { const g = (!P.eig && P.gr) || {}, z = d => Math.max(0, Math.min(GRM, Math.floor(+g[d] || 0))); q.gs = {l: z('l'), r: z('r'), t: z('v') + z('h')}; }
 // Rahmen und Pluszeichen der Teile am Haus folgen der Hausform, der Dachform und der Größe. Gerechnet wird nur, wenn sich daran etwas geändert hat
 const hfBoxA = {}; let hfBoxK = '';
 function hfBoxen() {
@@ -12238,7 +12234,7 @@ function inPaint(p, c, buy) {
   });
 }
 function inPick(i) { const s = ui.ip === i; inClear(); ui.ip = s ? -1 : i; render(); inFoc('.inp[data-i="' + i + '"]'); }
-function inOff() { const i = ui.ip, g = ui.ig; if (!(i >= 0) && !g) return; inClear(); render(); inFoc(i >= 0 ? '.inp[data-i="' + i + '"]' : /^[wf]-/.test(g) ? '.insw[data-p="' + g[0] + '"][data-c="' + g.slice(2) + '"]' : '.gstiles [data-it="' + g + '"]'); }
+function inOff() { const i = ui.ip, g = ui.ig, d = ui.igr; if (!(i >= 0) && !g && !d) return; inClear(); render(); inFoc(d ? '.inplus[data-d="' + d + '"]' : i >= 0 ? '.inp[data-i="' + i + '"]' : /^[wf]-/.test(g) ? '.insw[data-p="' + g[0] + '"][data-c="' + g.slice(2) + '"]' : '.gstiles [data-it="' + g + '"]'); }
 // Farbe und Licht am gewählten Stück
 function inTool(f, s) { const e = inNow() && inPl(ui.in)[ui.ip]; if (!e) return; f(e); save(); render(); inFoc(s); }
 // Stück i bekommt den Eintrag n, alles darauf wandert mit
@@ -12455,7 +12451,7 @@ function inSwatch(p) {
 // Wie gemütlich ein Zimmer ist, hängt davon ab, wie viele verschiedene Stücke darin stehen
 const INCOZY = [[0, 'Noch leer'], [1, 'Frisch eingezogen'], [4, 'Wohnlich'], [8, 'Gemütlich'], [12, 'Richtig gemütlich'], [16, 'Traumzimmer']];
 const inCozy = r => { const n = new Set(inPl(r.id).map(e => e[0])).size, i = INCOZY.reduce((a, c, k) => (n >= c[0] ? k : a), 0); return {n, t: INCOZY[i][1], nx: INCOZY[i + 1]}; };
-const inRooms = () => '<div class="inrooms" role="group" aria-label="Zimmer"><button type="button" class="inout" data-act="inout" aria-label="Nach draußen">' + inIc.out + '<span>Nach draußen</span></button><div class="inrl">' + INROOM.map(r => { const ok = inRoomOk(r); return '<button type="button" data-act="' + (ok ? 'inroom' : 'inlock') + '" data-r="' + r.id + '"' + (ok ? ' aria-pressed="' + (r.id === ui.in) + '"' : ' class="lk" aria-label="' + r.n + ', gesperrt. ' + needTxt(r.need) + '."') + '>' + (ok ? '' : LOCKI) + r.n + (ok ? TIPF : '') + '</button>'; }).join('') + '</div><button type="button" class="inout roomplus" data-act="vogo" title="Von oben bauen wie auf einem Plan" aria-label="Von oben bauen">' + voIc.oben + '<span>Von oben bauen</span></button></div>';
+const inRooms = () => '<div class="inrooms" role="group" aria-label="Zimmer"><button type="button" class="inout" data-act="inout" aria-label="Nach draußen">' + inIc.out + '<span>Nach draußen</span></button><div class="inrl">' + INROOM.map(r => { const ok = inRoomOk(r); return '<button type="button" data-act="' + (ok ? 'inroom' : 'inlock') + '" data-r="' + r.id + '"' + (ok ? ' aria-pressed="' + (r.id === ui.in) + '"' : ' class="lk" aria-label="' + r.n + ', gesperrt. ' + needTxt(r.need) + '."') + '>' + (ok ? '' : LOCKI) + r.n + (ok ? TIPF : '') + '</button>'; }).join('') + '</div></div>';
 const inPlanBtn = () => { const an = inWeit(), t = an ? 'Zurück ins Zimmer' : 'Ganzes Stockwerk zeigen'; return '<button type="button" class="nightbtn inzo" data-act="inplan" aria-pressed="' + an + '" title="' + t + '" aria-label="' + t + '">' + inIc.plan + '</button>'; };
 const inZoomBtn = () => { const nah = !!ui.iz && !inWeit(), t = nah ? 'Ganzes Zimmer zeigen' : 'Näher heran'; return '<button type="button" class="nightbtn inzo" data-act="inzoom" aria-pressed="' + nah + '" title="' + t + '" aria-label="' + t + '">' + (nah ? inIc.zout : inIc.zin) + '</button>'; };
 function vInnen() {
@@ -13006,13 +13002,14 @@ function tiRaus(q) {
 // Zeichen am Reiter eines Zimmers
 const TIPF = '<span class="vh ti-w"></span><i class="ti-pf" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16.2" rx="5.6" ry="4.7"/><ellipse cx="4.6" cy="11" rx="2.3" ry="3"/><ellipse cx="9.2" cy="6.4" rx="2.4" ry="3.2"/><ellipse cx="14.8" cy="6.4" rx="2.4" ry="3.2"/><ellipse cx="19.4" cy="11" rx="2.3" ry="3"/></svg></i>';
 
-// --- Räume vergrößern: Ein Plus an jeder Außenwand schiebt sie um GRS cm nach außen. Damit das Haus gerade bleibt, wächst immer eine ganze Reihe:
+// --- Räume vergrößern: Ein Plus an jeder Außenwand schiebt sie um GRK = GRJ * GRS cm nach außen. Damit das Haus gerade bleibt, wächst immer eine ganze Reihe:
 // v die vorderen Zimmer nach vorn, h die hinteren nach hinten, l die linken und r die rechten zur Seite, von der Straße aus gesehen. Oben wächst mit, was darüber liegt.
-// S.plot.gr zählt die Schritte. Draußen wird das Haus im selben Maßstab breiter und tiefer (house-grow.js), in der Stadt etwas größer
-const GRS = 40, GRP = [80, 120, 170], GRD = {v: 'nach vorn', h: 'nach hinten', l: 'nach links', r: 'nach rechts'};
+// S.plot.gr zählt Schritte von GRS cm, jeder Kauf bringt GRJ davon. Häuser aus der Zeit, als ein Kauf nur einen Schritt brachte, bleiben so, wie sie sind. Draußen wird das Haus im selben Maßstab breiter und tiefer (house-grow.js), in der Stadt etwas größer
+const GRS = 40, GRJ = 2, GRK = GRS * GRJ, GRP = [80, 120, 170], GRM = GRP.length * GRJ, GRD = {v: 'nach vorn', h: 'nach hinten', l: 'nach links', r: 'nach rechts'};
 let grO = null; // Stand, der gerade geprüft wird, noch bevor er gilt
 const grZ = d => { const g = ((grO || S).plot || {}).gr; return (g && g[d]) || 0; }, grKey = () => 'vhlr'.split('').map(grZ).join('');
-function grNorm(P) { const g = P.gr, n = {}; if (g && typeof g === 'object') 'vhlr'.split('').forEach(d => { const z = Math.max(0, Math.min(GRP.length, Math.floor(+g[d] || 0))); if (z) n[d] = z; }); if (Object.keys(n).length) P.gr = n; else delete P.gr; }
+function grNorm(P) { const g = P.gr, n = {}; if (g && typeof g === 'object') 'vhlr'.split('').forEach(d => { const z = Math.max(0, Math.min(GRM, Math.floor(+g[d] || 0))); if (z) n[d] = z; }); if (Object.keys(n).length) P.gr = n; else delete P.gr; }
+const grPr = d => GRP[Math.ceil(grZ(d) / GRJ)]; // Preis des nächsten Kaufs, leer, wenn die Wand ganz außen steht
 // Tiefe der vorderen und hinteren Zimmer, Breite der linken und rechten, Maße eines Zimmers
 const inRL = gx => 520 + GRS * grZ(gx ? 'h' : 'v'), inCT = gy => 440 + GRS * grZ(gy ? 'r' : 'l'), inMas = r => [inRL(INHP[r.id][0]), inCT(INHP[r.id][1])];
 // Etwas in den Maßen eines anderen Zimmers rechnen
@@ -13035,35 +13032,35 @@ function inMasAn(r) {
 const grSei = r => { const [x, y] = INHP[r.id]; return [[x ? 'h' : 'v', x ? 3 : 1], [y ? 'r' : 'l', y ? 2 : 0]]; };
 const grMit = d => INROOM.filter(r => inRoomOk(r) && grSei(r).some(s => s[0] === d)); // Zimmer, die mitwachsen
 function grOrt(r, k) { const w = r.w.filter(w => w.k === k); if (k > 1) return k === 2 ? [INL * 0.42, INT + 30, 0] : [INL + 30, INT * 0.42, 0]; const p = k ? INT * 0.5 : INL * 0.68; return k ? [-INWD / 2, p, inHt(r, 1, p) + 22] : [p, -INWD / 2, inHt(r, 0, p) + 22]; }
-const grPlus = r => (ui.ip >= 0 || ui.ig ? '' : grSei(r).map(([d, k]) => { if (grZ(d) >= GRP.length) return ''; const [X, Y, Z] = grOrt(r, k), t = r.n + ' ' + GRD[d] + ' vergrößern'; return '<button type="button" class="inplus' + (ui.igr === d ? ' on' : '') + '" data-act="ingr" data-d="' + d + '" aria-pressed="' + (ui.igr === d) + '" style="--x:' + gn(iX(X, Y)) + ';--y:' + gn(iY(X, Y, Z)) + '" aria-label="' + esc(t) + '" title="' + esc(t) + '">' + PLUSI + '</button>'; }).join(''));
+const grPlus = r => (ui.ip >= 0 || ui.ig ? '' : grSei(r).map(([d, k]) => { if (grPr(d) == null) return ''; const [X, Y, Z] = grOrt(r, k), t = r.n + ' ' + GRD[d] + ' vergrößern'; return '<button type="button" class="inplus' + (ui.igr === d ? ' on' : '') + '" data-act="ingr" data-d="' + d + '" aria-pressed="' + (ui.igr === d) + '" style="--x:' + gn(iX(X, Y)) + ';--y:' + gn(iY(X, Y, Z)) + '" aria-label="' + esc(t) + '" title="' + esc(t) + '">' + PLUSI + '</button>'; }).join(''));
 // Vorschau: der neue Streifen Boden und die Wand, wie sie danach steht
 function grBild(r) {
-  const s = ui.igr && grSei(r).find(s => s[0] === ui.igr); if (!s) return ''; const k = s[1], G = GRS, F = (p, o) => gP(iPo(...p), '#22a457', gO(o)), li = p => gL('M' + p.map(q => iP(...q)).join('L') + 'Z', '#ffffff', 2.4, ' stroke-dasharray="8 6"');
+  const s = ui.igr && grSei(r).find(s => s[0] === ui.igr); if (!s) return ''; const k = s[1], G = GRK, F = (p, o) => gP(iPo(...p), '#22a457', gO(o)), li = p => gL('M' + p.map(q => iP(...q)).join('L') + 'Z', '#ffffff', 2.4, ' stroke-dasharray="8 6"');
   if (k > 1) { const p = k === 2 ? [[0, INT, 0], [INL, INT, 0], [INL, INT + G, 0], [0, INT + G, 0]] : [[INL, 0, 0], [INL + G, 0, 0], [INL + G, INT, 0], [INL, INT, 0]]; return '<g class="grv" pointer-events="none">' + F(p, 0.5) + li(p) + '</g>'; }
   const P = inProf(r, k), w = (a, z) => (k ? [a, null, z] : [null, a, z]), Q = (o, a, z) => (k ? [o, a, z] : [a, o, z]), len = k ? INT : INL, n = [Q(-G, 0, 0), ...P.map(p => Q(-G, p[0], p[1])), Q(-G, len, 0)], ob = [...P.map(p => Q(0, p[0], p[1])), ...P.slice().reverse().map(p => Q(-G, p[0], p[1]))];
   return '<g class="grv" pointer-events="none">' + F(ob, 0.55) + li(ob) + F([Q(0, len, 0), Q(-G, len, 0), Q(-G, len, P[P.length - 1][1]), Q(0, len, P[P.length - 1][1])], 0.42) + '</g>';
 }
 function grKarte(r, box) {
-  const d = ui.igr, z = grZ(d), p = GRP[z], sh = p - S.coins, a = grMit(d).filter(n => n !== r).map(n => n.n), au = {v: 'nach vorn tiefer', h: 'nach hinten tiefer', l: 'nach links breiter', r: 'nach rechts breiter'}[d], nm = r.n + ' vergrößern';
-  const tx = sh > 0 ? gsLack(sh, false, true) : GRS + ' cm mehr Platz. ' + (a.length ? listDe(a) + (a.length > 1 ? ' wachsen' : ' wächst') + ' mit, und d' : 'D') + 'raußen wird das Haus ' + au + '.';
+  const d = ui.igr, p = grPr(d), sh = p - S.coins, a = grMit(d).filter(n => n !== r).map(n => n.n), au = {v: 'nach vorn tiefer', h: 'nach hinten tiefer', l: 'nach links breiter', r: 'nach rechts breiter'}[d], nm = r.n + ' vergrößern';
+  const tx = sh > 0 ? gsLack(sh, false, true) : GRK + ' cm mehr Platz. ' + (a.length ? listDe(a) + (a.length > 1 ? ' wachsen' : ' wächst') + ' mit, und d' : 'D') + 'raußen wird das Haus ' + au + '.';
   return box(nm, '<p>' + tx + '</p>', '<button type="button" class="btn pri gsgo" data-act="ingrb" data-d="' + d + '"' + (sh > 0 ? ' disabled' : '') + ' aria-label="' + esc(nm + ' für ' + p + ' Taler') + '"><span>Bauen</span><i>' + COIN + tsd(p) + '</i></button>', sh > 0 ? ' short' : '');
 }
 function grZeig(d) { if (!inNow() || !GRD[d]) return; const an = ui.igr !== d; inClear(); ui.igr = an ? d : ''; ui.fso = false; render(); inFoc(an ? '[data-act=ingrb]' : '.inplus[data-d=' + d + ']'); }
 // Nach vorn und nach links wächst das Zimmer an der Ecke, von der aus alles gemessen wird: Was an dieser Wand steht, geht mit ihr nach außen, der Rest bleibt, wo er ist.
 // Getrennt wird dort, wo am wenigsten auseinandergerissen wird
 function grRuck(r, d) {
-  const a = d === 'v' ? 1 : d === 'l' ? 2 : 0; if (!a) return; const l = inPl(r.id), E = inEnv(r), B = E.L.filter(o => ['b', 'r', 'c'].includes(o.it.t)), K = inSmall(E), len = inMas(r)[a - 1] - GRS, i = a === 1 ? 0 : 2;
+  const a = d === 'v' ? 1 : d === 'l' ? 2 : 0; if (!a) return; const l = inPl(r.id), E = inEnv(r), B = E.L.filter(o => ['b', 'r', 'c'].includes(o.it.t)), K = inSmall(E), len = inMas(r)[a - 1] - GRK, i = a === 1 ? 0 : 2;
   let s = len / 2, b = 1 / 0; for (let v = len * 0.3; v <= len * 0.72; v += 8) { const c = B.reduce((m, o) => m + (o.it.t === 'c' ? 0 : v > o.q[i] - 24 && v < o.q[i + 1] + 24 ? (o.it.t === 'r' ? 0.6 : 1) : 0), 0) + Math.abs(v - len / 2) / len; if (c < b) { b = c; s = v; } }
   const weg = new Set(B.filter(o => (o.q[i] + o.q[i + 1]) / 2 >= s).map(o => o.i)), kd = K.filter(o => (typeof o.k === 'number' && B.some(p => p.i === o.k) ? weg.has(o.k) : o.k == null && (a === 1 ? o.X : o.Y) >= s)).map(o => o.i);
-  [...weg, ...kd].forEach(j => { l[j][a] = inNum(l[j][a] + GRS); });
+  [...weg, ...kd].forEach(j => { l[j][a] = inNum(l[j][a] + GRK); });
 }
 function grKauf(d) {
-  const r = inNow(), z = grZ(d), p = GRP[z]; if (!r || !GRD[d] || p == null) return; if (S.coins < p) { toast('Dir fehlen noch ' + tsd(p - S.coins) + ' Taler.'); return; }
+  const r = inNow(), z = grZ(d), p = grPr(d); if (!r || !GRD[d] || p == null) return; if (S.coins < p) { toast('Dir fehlen noch ' + tsd(p - S.coins) + ' Taler.'); return; }
   const R = INROOM.filter(n => grSei(n).some(s => s[0] === d)), alt = JSON.stringify(R.map(n => inPl(n.id))), w = 'Räume ' + GRD[d] + ' vergrößert';
-  S.coins -= p; coinLog(-p, w); S.plot.gr = Object.assign({}, S.plot.gr, {[d]: z + 1}); R.forEach(n => { grRuck(n, d); tuFrei(n); inSettle(n); }); grTiere(d); const neu = JSON.stringify(R.map(n => inPl(n.id)));
+  S.coins -= p; coinLog(-p, w); S.plot.gr = Object.assign({}, S.plot.gr, {[d]: z + GRJ}); R.forEach(n => { grRuck(n, d); tuFrei(n); inSettle(n); }); grTiere(d); const neu = JSON.stringify(R.map(n => inPl(n.id)));
   inClear(); ui.inx = null; save(); render(); inFoc('.inplus[data-d=' + d + ']');
   const n = grMit(d).filter(n => n !== r).map(n => n.n); toast(r.n + (n.length ? ' und ' + listDe(n) + ' sind' : ' ist') + ' jetzt größer.', 'Rückgängig', () => {
-    if (grZ(d) !== z + 1 || JSON.stringify(R.map(n => inPl(n.id))) !== neu) { toast('Seitdem hat sich im Zimmer etwas geändert. Der Raum bleibt größer.'); return; }
+    if (grZ(d) !== z + GRJ || JSON.stringify(R.map(n => inPl(n.id))) !== neu) { toast('Seitdem hat sich im Zimmer etwas geändert. Der Raum bleibt größer.'); return; }
     JSON.parse(alt).forEach((l, i) => { S.hm.p[R[i].id] = l; }); S.plot.gr[d] = z; grNorm(S.plot); S.coins += p; inUnlog(-p, w); tiS = null; inClear(); ui.inx = null; save(); render();
   });
 }
@@ -27450,7 +27447,7 @@ function bind() {
     if (stNow() && stAny()) stOff();
     else if (voNow() && ui.vmn) voMnZu(true);
     else if (voNow() && (ui.vt || ui.vs >= 0 || ui.vz)) { voZu(); render(); }
-    else if (inNow() && (ui.ip >= 0 || ui.ig)) inOff();
+    else if (inNow() && (ui.ip >= 0 || ui.ig || ui.igr)) inOff();
     else if (ui.gs && view === 'haus') gsOff();
     else if (ui.fs && ui.fso) fsShop(false);
     else if (ui.fs) fsSet(false);
@@ -29136,7 +29133,8 @@ function voLicht(q, D, R, T, m) {
 }
 // --- Stand: Startgrundstück, Teile von vorn, Prüfen gespeicherter Werte
 const voOk = () => !!(S.vo && S.vo.v), voNow = () => !!(ui.vo && view === 'haus' && !['nb', 'vz', 'st'].includes(ui.hv) && !ui.arr && !ui.in && voOk());
-const voCnt = id => (voOk() ? S.vo.o.reduce((n, e) => n + (e[0] === id ? 1 : 0), 0) : 0), voLg = id => (voOk() && S.vo.l[id]) || 0;
+const VOZU = true; // Die Ansicht „Von oben bauen“ hat seit dem 2. Januar 2027 keinen Eingang mehr. S.vo bleibt gespeichert, zählt aber nirgends mit: Die Möbel daraus sind wieder frei, und überall steht das normale Haus
+const voCnt = id => (!VOZU && voOk() ? S.vo.o.reduce((n, e) => n + (e[0] === id ? 1 : 0), 0) : 0), voLg = id => (voOk() && S.vo.l[id]) || 0;
 const voGib = (id, n) => { S.vo.l[id] = Math.min(999, voLg(id) + (n || 1)); }, voPutz = () => (VOWF['p' + S.plot.wall] ? 'p' + S.plot.wall : 'pweiss');
 // Was vorn schon steht, kommt mit: beim ersten Mal steht es gleich da, später liegt es im Lager
 const VOMIT = {tree: ['apfel'], veg: ['hoch'], flowers: ['beet'], bench: ['gbank'], lamp: ['latern'], bird: ['vogelh'], gnome: ['zwerg'], arch: ['rbogen'], dog: ['hhuett'], fount: ['brunn'], ducks: ['enten'], walls: ['wand', 24], door: ['tuer'], win: ['fen', 4], fence: ['latte', 40], hedge: ['hecke', 10]};
@@ -29783,7 +29781,7 @@ function voAct(act, b) {
 // Gezeichnet wird mit derselben Szene, einmal schräg wie die Stadt (art s), einmal flach von vorn (art v). Daraus wird ein fertiges Foto,
 // damit Tausende kleiner Flächen die beiden Bilder nicht bremsen. S.vo.a: 2 eigenes Haus zeigen, 0 das bisherige (seit v81 der Normalfall)
 let voKein = false; // der Browser lässt keine fertigen Bilder zu, dann bleibt überall das bisherige Haus
-const voEig = () => !voKein && voOk() && S.vo.a === 2 && Object.keys(S.vo.w).length + Object.keys(S.vo.f).length + S.vo.o.length > 0;
+const voEig = () => !VOZU && !voKein && voOk() && S.vo.a === 2 && Object.keys(S.vo.w).length + Object.keys(S.vo.f).length + S.vo.o.length > 0;
 let voVs = '', voVn = 0; const voFo = {}, voFl0 = {}; // Fotos nach Schlüssel und das zuletzt fertige je Art
 function voVer() { const o = S.vo, s = JSON.stringify([o.b, o.w, o.f, o.o, o.r, S.plot.wall, S.plot.roof, hfRf(S.plot), owns('chim'), owns('dog')]); if (s !== voVs) { voVs = s; voVn++; } return voVn; }
 // Maße: j Blick wie IJ, s Maßstab, x0 y0 w h Ausschnitt in Einheiten der Szene, X Y wo der Nullpunkt im Bild liegt

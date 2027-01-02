@@ -526,7 +526,7 @@ function bind() {
     if (stNow() && stAny()) stOff();
     else if (voNow() && ui.vmn) voMnZu(true);
     else if (voNow() && (ui.vt || ui.vs >= 0 || ui.vz)) { voZu(); render(); }
-    else if (inNow() && (ui.ip >= 0 || ui.ig)) inOff();
+    else if (inNow() && (ui.ip >= 0 || ui.ig || ui.igr)) inOff();
     else if (ui.gs && view === 'haus') gsOff();
     else if (ui.fs && ui.fso) fsShop(false);
     else if (ui.fs) fsSet(false);

@@ -1,6 +1,6 @@
-// --- Das Haus wächst mit den Zimmern (rooms-grow.js): Ein Schritt nach links oder rechts rückt die Hausecke um 40 cm im Maßstab der Hausform hinaus, ein Schritt nach vorn oder hinten macht den Giebel tiefer.
+// --- Das Haus wächst mit den Zimmern (rooms-grow.js): Ein Schritt (GRS, ein Kauf bringt zwei) nach links oder rechts rückt die Hausecke um 40 cm im Maßstab der Hausform hinaus, ein Schritt nach vorn oder hinten macht den Giebel tiefer.
 // q.gs zählt die Schritte. Wo Fenster, Gaube und Turm dann stehen, rechnet die Hausform selbst aus (house-forms.js), Tür und Klappe bleiben immer an ihrem Platz
-function grCtx(q, P) { const g = (!P.eig && P.gr) || {}, z = d => Math.max(0, Math.min(3, Math.floor(+g[d] || 0))); q.gs = {l: z('l'), r: z('r'), t: z('v') + z('h')}; }
+function grCtx(q, P) { const g = (!P.eig && P.gr) || {}, z = d => Math.max(0, Math.min(GRM, Math.floor(+g[d] || 0))); q.gs = {l: z('l'), r: z('r'), t: z('v') + z('h')}; }
 // Rahmen und Pluszeichen der Teile am Haus folgen der Hausform, der Dachform und der Größe. Gerechnet wird nur, wenn sich daran etwas geändert hat
 const hfBoxA = {}; let hfBoxK = '';
 function hfBoxen() {
