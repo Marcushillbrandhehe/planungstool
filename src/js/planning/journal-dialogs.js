@@ -18,7 +18,7 @@ function stHtml(q) {
 }
 function prHtml(q) {
   const k = q.k, t = today(), d = S.days[k], pt = d ? +d.prod || 0 : 0, mins = prodMins(d), n = d ? d.units.length : 0, a7 = ago7(), cmp = a7.length >= 2 ? '<p class="qnote">Zum Vergleich: In den letzten sieben Tagen warst du im Schnitt ' + dur(avg(a7)) + ' pro Lerntag produktiv.</p>' : '';
-  const now = k === t && (pt || mins) ? '<p class="tqm"><b>' + dur(mins) + '</b><span>' + (pt ? 'von ' + dur(pt) + ' ' : '') + 'in ' + (n === 1 ? '1 Einheit' : n + ' Einheiten') + '</span></p>' : '';
+  const now = k === t && (pt || mins) ? '<p class="tqm"><b>' + dur(mins) + '</b><span>' + (pt ? 'von ' + dur(pt) + ' ' : '') + 'in ' + (n === 1 ? '1 Einheit' : n + ' Einheiten') + (shareMins(d) ? ' und ' + dur(shareMins(d)) + ' als Tagesanteil abgehakt' : '') + '</span></p>' : '';
   if (prFix(k, d)) return dqTop('Produktive Zeit', k, 'w-diary') + now + '<p class="qnote">Diese Zeit hast du ' + wmDay(d.prodBy) + ' festgelegt. Heute bleibt sie stehen, damit du am Abend siehst, ob dein Plan realistisch war.</p>' + cmp;
   return dqTop('Produktive Zeit', k, 'w-diary') + now + '<form id="prf" class="qform" novalidate><div class="prow"><button type="button" class="btn prb" data-act="prstep" data-n="-1" aria-label="30 Minuten weniger">−</button><output id="pr-o" for="pr-v"></output><button type="button" class="btn prb" data-act="prstep" data-n="1" aria-label="30 Minuten mehr">+</button></div>' +
     '<input type="range" id="pr-v" min="0" max="' + PRODS[PRODS.length - 1] + '" step="30" value="' + q.v + '"' + rgV(q.v, PRODS[PRODS.length - 1]) + ' aria-label="Geplante produktive Zeit"><p class="qhint" id="dq-hint" aria-live="polite"></p><p class="qacts"><button type="submit" class="btn pri">Festlegen</button></p></form>' +
@@ -52,7 +52,7 @@ function vBuch() {
     '<button type="button" class="dsb" id="dj-next" data-act="djgo" data-n="1" aria-label="Einen Tag weiter" title="Einen Tag weiter"' + (k >= t ? ' disabled' : '') + '>' + ar('M9 5l7 7-7 7') + '</button></div></div>' + dayAs(k, () => dyHtml(k)) + '</section>';
 }
 function dyHtml(k) {
-  const t = today(), old = k < t, d = S.days[k] || {}, us = dayUnits(k), mins = prodMins(d), pt = +d.prod || 0, hit = pt > 0 && mins >= pt, a7 = ago7();
+  const t = today(), old = k < t, d = S.days[k] || {}, us = dayUnits(k), sh = (d.shares || []).filter(s => s.m > 0), mins = prodMins(d), pt = +d.prod || 0, hit = pt > 0 && mins >= pt, a7 = ago7();
   const sec = (h, b) => '<div class="dysec"><p class="dyl">' + h + '</p>' + b + '</div>', li = (a, b, c) => '<li><span>' + a + '</span><b>' + b + '</b><small>' + c + '</small></li>', dot = p => '<i class="pdot" style="background:' + pcol(p) + '"></i>', sm = x => '<p class="mute small">' + x + '</p>';
   const si = d.first ? startInfo(d) : null, u0 = (d.units || [])[0];
   let h = '<div class="diary">';
@@ -62,7 +62,7 @@ function dyHtml(k) {
   } else if (!calOff(k) || si) h += sec('Start', si ? '<p class="big ' + si.stc + '">' + esc(si.st) + '</p>' + sm('Geplant um ' + planOf(k) + ', erste Einheit um ' + esc(d.first) + (u0 ? ', Dauer ' + dur(u0.min) : S.timer ? ', läuft noch' : '') + '. Puffer ' + S.set.buffer + ' Min.')
     : '<p class="big">' + (old ? 'nicht gestartet' : 'noch nicht gestartet') + '</p>' + sm('Geplant ' + (old ? 'war' : 'ist') + ' ' + planOf(k) + ' Uhr.'));
   h += sec('Produktive Zeit', '<p class="dyv"><b>' + dur(mins) + '</b>' + (pt ? ' von ' + dur(pt) : '') + (hit ? ' <span class="ok">geschafft</span>' : '') + '</p>' +
-    (pt ? '<div class="dybar' + (hit ? ' ok' : '') + '"><i style="width:' + Math.min(100, Math.round(mins / pt * 100)) + '%"></i></div>' : '') + (pt && d.prodBy && d.prodBy < k ? sm('Am Vortag geplant.') : '') + (us.length ? '<ul class="dyu">' + us.map(u => li(uTime(u), dot(uProj(u, k)) + esc(uName(u, k)), dur(Math.floor(u.m)))).join('') + '</ul>' : sm(old ? 'Keine Einheit an diesem Tag.' : 'Noch keine Einheit.')));
+    (pt ? '<div class="dybar' + (hit ? ' ok' : '') + '"><i style="width:' + Math.min(100, Math.round(mins / pt * 100)) + '%"></i></div>' : '') + (pt && d.prodBy && d.prodBy < k ? sm('Am Vortag geplant.') : '') + (us.length || sh.length ? '<ul class="dyu">' + us.map(u => li(uTime(u), dot(uProj(u, k)) + esc(uName(u, k)), dur(Math.floor(u.m)))).join('') + sh.map(s => li('abgehakt', dot(uProj(s, k)) + esc((uFind(s.id, k) || [s.n])[0] || 'Gelöschte Aufgabe'), dur(s.m))).join('') + '</ul>' : sm(old ? 'Keine Einheit an diesem Tag.' : 'Noch keine Einheit.')));
   if (old) {
     const xs = dayTasks(k); if (xs.length) h += sec('Geplante Aufgaben', '<ul class="dyu">' + xs.map(x => li(x.st === 1 ? CHECK + 'erledigt' : x.st === 2 ? 'verschoben' : 'offen geblieben', dot(x.proj) + esc(x.title), x.dur ? dur(x.dur) : 'ohne Dauer')).join('') + '</ul>');
     const e = scrE(k), sl = S.sleep[addD(k, 1)], ev = [], sd = rel(shutdown()), lb = calT(d.phone) ? rel(tMin(d.phone)) - sd : 0;

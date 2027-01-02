@@ -9,6 +9,7 @@ function normDays(o) {
     if (d.gz !== undefined && !calT(d.gz)) delete d.gz;
     if (d.fw !== undefined) { const v = Math.floor(+d.fw); if (v > 0 && v <= FWS) d.fw = v; else delete d.fw; }
     barNormalize(d);
+    shareNormalize(d);
     out[k] = d;
   }
   o.days = out;
@@ -42,7 +43,7 @@ const uName = (u, k) => { const f = uFind(u.id, k); return f ? f[0] : u.u && u.u
 const uProj = (u, k) => { const f = uFind(u.id, k); return f ? f[1] : ''; };
 const uTime = u => hm(u.a + tMin(S.set.wake)) + (u.run ? ', läuft' : ' bis ' + hm(u.z + tMin(S.set.wake)));
 // der erste Tag, an dem etwas eingetragen ist. Weiter zurück geht der Pfeil nicht.
-const dyAny = k => { const d = S.days[k]; return !!d && (!!d.first || !!d.phone || +d.prod > 0 || (d.units || []).length > 0 || !!(d.z && d.z.p.length)); };
+const dyAny = k => { const d = S.days[k]; return !!d && (!!d.first || !!d.phone || +d.prod > 0 || (d.units || []).length > 0 || shareMins(d) > 0 || !!(d.z && d.z.p.length)); };
 function dkMin() {
   let m = today();
   for (const k in S.days) if (k < m && okD(k) && dyAny(k)) m = k;

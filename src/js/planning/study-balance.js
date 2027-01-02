@@ -90,6 +90,7 @@ function lpReopenTask(x) {
     ref.a.done='';
   }
   x.done=false;
+  shareReopen(x);
 }
 
 // Das Raster berücksichtigt Arbeitsfenster, Kalender und die tatsächlich
@@ -105,6 +106,7 @@ function lpFrame(k) {
   for (const u of day?.units||[]) {
     if (u && u.min>0) measured.set(u.id,(measured.get(u.id)||0)+Number(u.min));
   }
+  for (const s of day?.shares||[]) measured.set(s.id,(measured.get(s.id)||0)+s.m);
   let spent=0;
   for (const [x,n] of bookings) {
     spent+=Math.max(n,measured.get(x.id)||0);
@@ -430,8 +432,8 @@ function lpSignature(t) {
   return JSON.stringify([t,calV,s.unit,s.unplanned,s.flexible,s.wins,s.wake,s.offAt,s.bed,s.demo,
     S.wm,S.winSkip,S.studyBudget,lpPlans().filter(p=>p.exam>t),
     S.tasks.filter(x=>!x.done||x.doneAt===t).map(x=>[x.id,x.title,x.plan,x.dl,x.at,x.win,x.dur,x.done,x.bor,x.portions,x.study,x.anki]),
-    Object.entries(S.days).filter(([k,d])=>k>=t&&(d.prod||d.bookings||d.pauses||d.units?.length))
-      .map(([k,d])=>[k,d.prod,d.bookings,d.pauses?.map(p=>[p.at,p.m]),d.units?.map(u=>[u.id,u.min])])]);
+    Object.entries(S.days).filter(([k,d])=>k>=t&&(d.prod||d.bookings||d.pauses||d.units?.length||d.shares))
+      .map(([k,d])=>[k,d.prod,d.bookings,d.pauses?.map(p=>[p.at,p.m]),d.units?.map(u=>[u.id,u.min]),d.shares?.map(s=>[s.id,s.m])])]);
 }
 function lpRefreshBalance() {
   const t=today();

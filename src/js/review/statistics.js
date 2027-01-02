@@ -217,15 +217,16 @@ function lzBox(us, first, end, sel) {
     for (let k = s0; k <= end; k = addD(k, 1)) ks.push(k);
     const pl = k => +((S.days[k] || {}).prod) || 0;
     cols = ks.map(k => {
-      const ds = us.filter(x => x.d === k), min = ds.reduce((a, x) => a + x.min, 0), plan = all ? pl(k) : 0;
-      return {k, min, n: ds.length, plan, cur: k === t, lab: pYmd(k).getDay() === 1 ? dShort(k) : '',
-        tip: [dLabel(k) + (k === t ? ', heute' : ''), min ? dur(min) : 'keine Lernzeit', min ? cnt(ds.length, 'Einheit', 'Einheiten') : '', plan ? 'Plan ' + dur(plan) + (min >= plan ? ', geschafft' : k < t ? ', nicht geschafft' : '') : ''].filter(Boolean)};
+      const ds = us.filter(x => x.d === k), min = ds.reduce((a, x) => a + x.min, 0), plan = all ? pl(k) : 0, sh = all ? shareMins(S.days[k]) : 0, ok = plan > 0 && min + sh >= plan;
+      return {k, min, n: ds.length, plan, sh, ok, cur: k === t, lab: pYmd(k).getDay() === 1 ? dShort(k) : '',
+        tip: [dLabel(k) + (k === t ? ', heute' : ''), min ? dur(min) : 'keine Lernzeit', min ? cnt(ds.length, 'Einheit', 'Einheiten') : '', sh ? 'dazu ' + dur(sh) + ' abgehakt' : '', plan ? 'Plan ' + dur(plan) + (ok ? ', geschafft' : k < t ? ', nicht geschafft' : '') : ''].filter(Boolean)};
     });
     const ld = cols.filter(c => c.min > 0), tot = ld.reduce((a, c) => a + c.min, 0);
     lead = 'An ' + ld.length + ' von ' + cnt(cols.length, 'Tag', 'Tagen') + ' gelernt' + (ld.length ? ', im Schnitt ' + dur(Math.round(tot / ld.length)) + ' pro Lerntag' : '') + '.';
-    const pd = cols.filter(c => c.plan > 0 && (c.k < t || c.min >= c.plan)), ph = pd.filter(c => c.min >= c.plan).length;
+    const pd = cols.filter(c => c.plan > 0 && (c.k < t || c.ok)), ph = pd.filter(c => c.ok).length;
     if (pd.length) lead += ' Deinen Plan aus dem Arbeitstagebuch hast du an ' + ph + ' von ' + cnt(pd.length, 'Tag', 'Tagen') + ' geschafft.';
     note = (end === t ? (cols.length === 28 ? 'Die letzten vier Wochen' : 'Seit ' + dLabel(cols[0].k)) : dLabel(cols[0].k) + ' bis ' + dLabel(end)) + '.' + (cols.some(c => c.cur) ? ' Die hellere Säule ist heute, der Tag läuft noch.' : '');
+    if (cols.some(c => c.sh)) note += ' Abgehakte Tagesanteile ohne Timer zählen für deinen Plan mit, aber nicht für die Lernzeit in den Säulen.';
     if (!all && ks.some(k => pl(k) > 0)) note += ' Deinen Plan aus dem Arbeitstagebuch zeigt „Alle Aufgaben“, weil er für alle Projekte zusammen gilt.';
     th = '<th>Tag</th><th class="num">Lernzeit</th><th class="num">Einheiten</th>' + (all ? '<th class="num">Plan</th>' : '');
     tb = cols.map(c => '<tr><td>' + dLabel(c.k) + '</td><td class="num">' + (c.min ? dur(c.min) : 'keine') + '</td><td class="num">' + c.n + '</td>' + (all ? '<td class="num">' + (c.plan ? dur(c.plan) : '') + '</td>' : '') + '</tr>').join('');

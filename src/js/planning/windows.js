@@ -155,4 +155,7 @@ function day(k) {
 }
 // Arbeitstagebuch: produktive Zeit wird am Vortag geplant (prod in Minuten, prodBy = Tag des Eintrags)
 const PRODS = [...Array(20)].map((_, i) => (i + 1) * 30);
-const prodMins = d => ((d && d.units) || []).reduce((a, u) => a + (u.min || 0), 0);
+// timerMins ist die gemessene Lernzeit, sie zählt für die Lernserie. Zur produktiven Zeit gehören auch abgehakte Tagesanteile (d.shares).
+const timerMins = d => ((d && d.units) || []).reduce((a, u) => a + (u.min || 0), 0);
+const shareMins = d => ((d && d.shares) || []).reduce((a, s) => a + s.m, 0);
+const prodMins = d => timerMins(d) + shareMins(d);

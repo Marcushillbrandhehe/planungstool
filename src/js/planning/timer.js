@@ -1,8 +1,8 @@
 // Die laufende Einheit ins Arbeitstagebuch schreiben. Gebucht, gezeichnet und gefeiert wird erst danach.
 function unitStop() {
   const min = Math.max(1, Math.round((Date.now() - S.timer.ts) / 60000));
-  const d = day(), before = prodMins(d), thr = stkThr(), b0 = before < thr ? bestStreak() : 0;
-  const q = S.timer, hit = d.prod > 0 && before < d.prod && before + min >= d.prod;
+  const d = day(), before = timerMins(d), prod = prodMins(d), thr = stkThr(), b0 = before < thr ? bestStreak() : 0;
+  const q = S.timer, hit = d.prod > 0 && prod < d.prod && prod + min >= d.prod;
   d.units.push({id: q.id, start: q.start, min}); S.timer = null;
   // Tagesziel geschafft: Beim nächsten Blick auf das Grundstück steigt das Feuerwerk auf
   if (hit) { d.gz = hm(nowMin()); delete d.fw; }

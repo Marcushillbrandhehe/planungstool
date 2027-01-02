@@ -11,7 +11,7 @@ function normStk(o) {
   o.stk = {frz: Math.max(0, Math.min(FRZMAX, Math.floor(+st.frz || 0))), fd: [...new Set((Array.isArray(st.fd) ? st.fd : []).filter(okD))].sort().slice(-120), chk: okD(st.chk) ? st.chk : '', spent: Math.max(0, Math.floor(+st.spent || 0)), cel: okD(st.cel) ? st.cel : '', fa: normFa(st.fa), cb: normCb(st.cb)};
 }
 const stkThr = () => Math.max(5, Math.min(20, +S.set.unit || 20));
-const lday = k => prodMins(S.days[k]) >= stkThr();
+const lday = k => timerMins(S.days[k]) >= stkThr();
 const frozen = k => S.stk.fd.includes(k);
 // Lerntage einer Serie, die am Tag k endet; Tage mit Serienschutz überbrücken, zählen aber nicht
 function runEnd(k) { let n = 0; for (let i = 0; i < 4000; i++) { if (lday(k)) n++; else if (!frozen(k) && !calOffS(k)) break; k = addD(k, -1); } return n; }

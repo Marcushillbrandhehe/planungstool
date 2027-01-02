@@ -86,6 +86,54 @@ function portionDay(k) {
   }
   return items.join('');
 }
+// Abgehakte Tagesanteile zählen zur produktiven Zeit des Tages, an dem sie geschafft wurden (S.days[k].shares).
+// m: Minuten, die der Timer noch nicht erfasst hat. d: geplanter Tag des Anteils. t: Timer-Minuten der Aufgabe beim Abhaken,
+// damit sie beim nächsten Anteil nicht noch einmal abgezogen werden. n: Name, falls die Aufgabe später gelöscht wird.
+function shareNormalize(d) {
+  if (d.shares===undefined) return;
+  const valid=n=>Number.isInteger(n) && n>=0;
+  const rows=(Array.isArray(d.shares)?d.shares:[]).filter(s=>s && typeof s.id==='string' && okDay(s.d) && valid(s.m) && s.m<=1440)
+    .map(s=>({id:s.id,d:s.d,m:s.m,t:valid(s.t)?s.t:0,n:String(s.n||'').slice(0,80)}));
+  if (rows.length) d.shares=rows; else delete d.shares;
+}
+function shareAdd(days,x,r,k) {
+  const d=days[k];
+  let measured=0, used=0;
+  for (const [day,v] of Object.entries(days)) {
+    if (day<=k) for (const u of v.units||[]) if (u.id===x.id) measured+=u.min||0;
+    for (const s of v.shares||[]) if (s.id===x.id) {
+      if (s.d===r.d) return;
+      used=Math.max(used,s.t);
+    }
+  }
+  (d.shares??=[]).push({id:x.id,d:r.d,m:Math.max(0,Math.round(r.m-Math.max(0,measured-used))),t:Math.max(used,Math.round(measured)),n:String(x.title||'').slice(0,80)});
+}
+// Anteile, die vor dieser Funktion abgehakt wurden, der Reihe nach nachtragen
+function shareRestore(o) {
+  for (const x of o.tasks||[]) {
+    if (!x?.portions) continue;
+    const rows=x.portions.filter(r=>r.finished).map(r=>[r,r.finished]);
+    if (x.done && okDay(x.doneAt) && portionNext(x)) rows.push([portionNext(x),x.doneAt]);
+    rows.sort((a,b)=>a[1].localeCompare(b[1]));
+    for (const [r,k] of rows) if (o.days?.[k]) shareAdd(o.days,x,r,k);
+  }
+}
+// Gibt zurück, ob der Anteil das Tagesziel voll gemacht hat
+function shareFinish(x,r) {
+  const d=day(), before=prodReached(d);
+  shareAdd(S.days,x,r,today());
+  if (before || !prodReached(d)) return false;
+  d.gz=hm(nowMin()); delete d.fw;
+  return true;
+}
+// Nach „Rückgängig“ oder „Wieder öffnen“: Zeit von Anteilen, die wieder offen sind, zurücknehmen
+function shareReopen(x) {
+  const open=new Set((x.portions||[]).filter(r=>!r.finished).map(r=>r.d));
+  for (const d of Object.values(S.days)) if (d.shares) {
+    d.shares=d.shares.filter(s=>s.id!==x.id || !open.has(s.d));
+    if (!d.shares.length) delete d.shares;
+  }
+}
 function portionFinish(x) {
   const r=portionNext(x);
   if (!r || x.portions.filter(p=>!p.finished).length<2) return taskDone(x);
@@ -99,12 +147,13 @@ function portionFinish(x) {
     if (!valid()) return;
     if (S.timer?.id===x.id) endUnit();
     r.finished=today();
+    const hit=shareFinish(x,r);
     portionClearBooking(x);
     x.plan=portionNext(x).d;
     save();render();
-    toast('Tagesanteil geschafft. Weiter am '+dLabel(x.plan),'Rückgängig',()=>{
+    toast('Tagesanteil geschafft.'+(hit?' Dein Tagesziel ist erreicht.':'')+' Weiter am '+dLabel(x.plan),'Rückgängig',()=>{
       if (!S.tasks.includes(x) || !x.portions.includes(r) || x.done || S.timer?.id===x.id) return;
-      r.finished=''; x.plan=r.d; portionClearBooking(x); save(); render();
+      r.finished=''; x.plan=r.d; shareReopen(x); portionClearBooking(x); save(); render();
     });
   };
 }

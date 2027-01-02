@@ -374,6 +374,7 @@ function studyDay(p,x) {
   const d={units:[]},noop=()=>{};
   const S={days:{[day(1)]:d},tasks:[x],studyPlans:p?[p]:[],coins:0,set:{unit:20},stk:{fd:[]}};
   const env={...ctx,S,VZ:[],VZM:[],day:()=>d,dkOpen:k=>S.tasks.filter(x=>!x.done && x.plan===k),calOffS:()=>false,hoOn:()=>false,
+    timerMins:d=>d?.units.reduce((s,u)=>s+u.min,0)||0,shareFinish:()=>false,shareReopen(){},
     prodMins:d=>d?.units.reduce((s,u)=>s+u.min,0)||0,okD:ctx.okDay,
     earn:n=>S.coins+=n,setTimeout:noop,toast:noop,render:noop,save:noop,celebrate:()=>true,
     payBack:noop,brkStart:noop,closeDlg:noop,document:{getElementById:()=>({value:'Kernfrage'}),querySelector:()=>null},

@@ -455,7 +455,7 @@ details.tv summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;a
       <article id="w-wenn"><h4>Wenn-dann-Pläne einprägen</h4><p>PlayDo schreibt deinen Plan als strengen Satz, zum Beispiel: Wenn es 09:45 Uhr ist, dann: Folien öffnen. Du gehst ihn einmal im Kopf durch, und im passenden Moment erscheint er noch einmal.</p><p>Eine Auswertung von 642 Tests findet kleine bis mittlere Effekte solcher Pläne. Sie waren größer, wenn der Plan im Wenn-dann-Format stand, wenn man ihn wiederholt hatte und wenn die Motivation hoch war. Ein Plan ersetzt also nicht, dass dir das Ziel wichtig ist.</p><p class="src">Sheeran et al. (2025); Gollwitzer und Sheeran (2025)</p></article>
       <article id="w-gefuehl"><h4>Freundlich mit dem Gefühl umgehen</h4><p>Aufschieben hat oft mit unangenehmen Gefühlen zu tun. Fühlst du dich überfordert oder unsicher, bekommst du deshalb keine Gegenfrage, sondern eine Übung für eine Minute: das Gefühl benennen, ruhig atmen, nur an den nächsten kleinen Schritt denken.</p><p>148 Studierende nahmen an einer Studie zu einem neunwöchigen Online-Training teil, in dem man lernt, mit Gefühlen umzugehen. Wer trainierte, schob danach deutlich weniger auf als die Vergleichsgruppe. Eine einzelne Minute wurde dort nicht geprüft, sie ist nur ein kleiner Auszug daraus.</p><p>In einer Befragung von 134 Erstsemestern schoben jene vor der nächsten Klausur weniger auf, die sich das Aufschieben vor der ersten verziehen hatten. Auch das ist ein Zusammenhang.</p><p class="src">Schuenemann et al. (2022); Eckert et al. (2016); Wohl et al. (2010)</p></article>
       <article id="w-pause"><h4>Pause nach jeder Einheit</h4><p>Nach jeder Einheit startet von selbst eine Pause: ein Viertel der gelernten Zeit, mindestens drei und höchstens fünfzehn Minuten. Du kannst sie jederzeit beenden oder unter Einstellungen abschalten. Längere Pausen, etwa für das Mittagessen, planst du im Tagesplan mit „Pause“ selbst ein. Aufgaben mit fester Uhrzeit rücken dafür nach hinten.</p><p>Die Forschung ist sich hier nicht einig. In einer Studie mit 87 Studierenden waren feste Pausen günstiger als selbst gewählte: Die Gruppen waren weniger müde und abgelenkt, dafür konzentrierter und motivierter. In einer neueren Studie mit 94 Studierenden wuchs die Müdigkeit mit festen Pausen schneller, und die Motivation sank schneller. Geschafft haben alle ähnlich viel. PlayDo schlägt die Pause deshalb nur vor, entscheiden kannst du.</p><p class="src">Biwer et al. (2023); Smits et al. (2025)</p></article>
-      <article id="w-ziel"><h4>Tagesziel, das andere sehen</h4><p>Dein Tagesziel ist die produktive Zeit, die du dir unter „Mein Tag“ vornimmst. Schaffst du es, steigt eine Minute lang ein Feuerwerk über deinem Haus auf. Wenn du dein Tagesziel per Code oder Live-ID teilst, sehen deine Freunde den Erfolg ebenfalls.</p><p>Eine Meta-Analyse über 138 Studien zeigt: Wer seinen Fortschritt regelmäßig prüft, erreicht seine Ziele eher. Der Effekt war größer, wenn das Ergebnis festgehalten oder für andere sichtbar wurde. Wenn dich das unter Druck setzt, schaltest du die Anzeige unter „Freunde“ aus.</p><p class="src">Harkin et al. (2016)</p></article>
+      <article id="w-ziel"><h4>Tagesziel, das andere sehen</h4><p>Dein Tagesziel ist die produktive Zeit, die du dir unter „Mein Tag“ vornimmst. Dazu zählen deine Zeit mit dem Timer und die Tagesanteile, die du bei einer auf mehrere Tage verteilten Aufgabe abhakst. Schaffst du es, steigt eine Minute lang ein Feuerwerk über deinem Haus auf. Wenn du dein Tagesziel per Code oder Live-ID teilst, sehen deine Freunde den Erfolg ebenfalls.</p><p>Eine Meta-Analyse über 138 Studien zeigt: Wer seinen Fortschritt regelmäßig prüft, erreicht seine Ziele eher. Der Effekt war größer, wenn das Ergebnis festgehalten oder für andere sichtbar wurde. Wenn dich das unter Druck setzt, schaltest du die Anzeige unter „Freunde“ aus.</p><p class="src">Harkin et al. (2016)</p></article>
       <article id="w-serienbonus"><h4>Warum der Serienbonus wächst</h4><p>Für die erste Aufgabe des Tages gibt es einen Bonus, der sich mit jedem Tag deiner Lernserie vervielfacht: von 10 Talern an Tag 1 auf 279 an Tag 7, danach jeden Tag mal 1,5. Ab 5.000 Talern kommen jeden Tag 500 dazu.</p><p>In sechs Studien mit zusammen 4.493 Teilnehmenden erledigten Menschen mehr Arbeit, wenn die Belohnung mit jeder Aufgabe am Stück stieg, als bei einer gleichbleibenden Belohnung, die insgesamt höher war. Untersucht wurden kurze, bezahlte Aufgaben und kein Lernen über Wochen.</p><p class="src">Mehr et al. (2025)</p></article>
     </div>
     <h3 class="ksub" id="w-lernplan" tabindex="-1">Für den Lernplan deiner Klausur</h3>
@@ -20690,7 +20690,7 @@ function bonusTask(d) {
 // Stand für heute: n Tag der Serie, b Betrag, paid schon gebucht, on Tag zählt, first erste Aufgabe erledigt, left fehlende Minuten, off Serie pausiert
 function bonInfo() {
   const t = today(), d = S.days[t], on = lday(t), n = streak() + (on ? 0 : 1);
-  return {n, b: bonOf(n), paid: (d && +d.sb) || 0, on, first: !!firstDone(), left: on ? 0 : Math.max(1, stkThr() - prodMins(d)), off: !on && calOffS(t)};
+  return {n, b: bonOf(n), paid: (d && +d.sb) || 0, on, first: !!firstDone(), left: on ? 0 : Math.max(1, stkThr() - timerMins(d)), off: !on && calOffS(t)};
 }
 function payBonus() {
   const t = today(), d = S.days[t]; if (!d || d.sb || !lday(t)) return null;
@@ -22183,6 +22183,54 @@ function portionDay(k) {
   }
   return items.join('');
 }
+// Abgehakte Tagesanteile zählen zur produktiven Zeit des Tages, an dem sie geschafft wurden (S.days[k].shares).
+// m: Minuten, die der Timer noch nicht erfasst hat. d: geplanter Tag des Anteils. t: Timer-Minuten der Aufgabe beim Abhaken,
+// damit sie beim nächsten Anteil nicht noch einmal abgezogen werden. n: Name, falls die Aufgabe später gelöscht wird.
+function shareNormalize(d) {
+  if (d.shares===undefined) return;
+  const valid=n=>Number.isInteger(n) && n>=0;
+  const rows=(Array.isArray(d.shares)?d.shares:[]).filter(s=>s && typeof s.id==='string' && okDay(s.d) && valid(s.m) && s.m<=1440)
+    .map(s=>({id:s.id,d:s.d,m:s.m,t:valid(s.t)?s.t:0,n:String(s.n||'').slice(0,80)}));
+  if (rows.length) d.shares=rows; else delete d.shares;
+}
+function shareAdd(days,x,r,k) {
+  const d=days[k];
+  let measured=0, used=0;
+  for (const [day,v] of Object.entries(days)) {
+    if (day<=k) for (const u of v.units||[]) if (u.id===x.id) measured+=u.min||0;
+    for (const s of v.shares||[]) if (s.id===x.id) {
+      if (s.d===r.d) return;
+      used=Math.max(used,s.t);
+    }
+  }
+  (d.shares??=[]).push({id:x.id,d:r.d,m:Math.max(0,Math.round(r.m-Math.max(0,measured-used))),t:Math.max(used,Math.round(measured)),n:String(x.title||'').slice(0,80)});
+}
+// Anteile, die vor dieser Funktion abgehakt wurden, der Reihe nach nachtragen
+function shareRestore(o) {
+  for (const x of o.tasks||[]) {
+    if (!x?.portions) continue;
+    const rows=x.portions.filter(r=>r.finished).map(r=>[r,r.finished]);
+    if (x.done && okDay(x.doneAt) && portionNext(x)) rows.push([portionNext(x),x.doneAt]);
+    rows.sort((a,b)=>a[1].localeCompare(b[1]));
+    for (const [r,k] of rows) if (o.days?.[k]) shareAdd(o.days,x,r,k);
+  }
+}
+// Gibt zurück, ob der Anteil das Tagesziel voll gemacht hat
+function shareFinish(x,r) {
+  const d=day(), before=prodReached(d);
+  shareAdd(S.days,x,r,today());
+  if (before || !prodReached(d)) return false;
+  d.gz=hm(nowMin()); delete d.fw;
+  return true;
+}
+// Nach „Rückgängig“ oder „Wieder öffnen“: Zeit von Anteilen, die wieder offen sind, zurücknehmen
+function shareReopen(x) {
+  const open=new Set((x.portions||[]).filter(r=>!r.finished).map(r=>r.d));
+  for (const d of Object.values(S.days)) if (d.shares) {
+    d.shares=d.shares.filter(s=>s.id!==x.id || !open.has(s.d));
+    if (!d.shares.length) delete d.shares;
+  }
+}
 function portionFinish(x) {
   const r=portionNext(x);
   if (!r || x.portions.filter(p=>!p.finished).length<2) return taskDone(x);
@@ -22196,12 +22244,13 @@ function portionFinish(x) {
     if (!valid()) return;
     if (S.timer?.id===x.id) endUnit();
     r.finished=today();
+    const hit=shareFinish(x,r);
     portionClearBooking(x);
     x.plan=portionNext(x).d;
     save();render();
-    toast('Tagesanteil geschafft. Weiter am '+dLabel(x.plan),'Rückgängig',()=>{
+    toast('Tagesanteil geschafft.'+(hit?' Dein Tagesziel ist erreicht.':'')+' Weiter am '+dLabel(x.plan),'Rückgängig',()=>{
       if (!S.tasks.includes(x) || !x.portions.includes(r) || x.done || S.timer?.id===x.id) return;
-      r.finished=''; x.plan=r.d; portionClearBooking(x); save(); render();
+      r.finished=''; x.plan=r.d; shareReopen(x); portionClearBooking(x); save(); render();
     });
   };
 }
@@ -22533,6 +22582,7 @@ function normTasks(o) {
     normalizePortions(x);
     normSteps(x);
   });
+  shareRestore(o);
 }
 // Lernserie wie bei Duolingo: Ein Tag zählt ab 20 Minuten Timer-Lernzeit (bei kürzerer Einheit ab einer Einheit).
 // Ein Serienschutz (20 Taler, höchstens zwei auf Vorrat) rettet einen Tag ohne Lernen, zählt aber nicht als Lerntag.
@@ -22547,7 +22597,7 @@ function normStk(o) {
   o.stk = {frz: Math.max(0, Math.min(FRZMAX, Math.floor(+st.frz || 0))), fd: [...new Set((Array.isArray(st.fd) ? st.fd : []).filter(okD))].sort().slice(-120), chk: okD(st.chk) ? st.chk : '', spent: Math.max(0, Math.floor(+st.spent || 0)), cel: okD(st.cel) ? st.cel : '', fa: normFa(st.fa), cb: normCb(st.cb)};
 }
 const stkThr = () => Math.max(5, Math.min(20, +S.set.unit || 20));
-const lday = k => prodMins(S.days[k]) >= stkThr();
+const lday = k => timerMins(S.days[k]) >= stkThr();
 const frozen = k => S.stk.fd.includes(k);
 // Lerntage einer Serie, die am Tag k endet; Tage mit Serienschutz überbrücken, zählen aber nicht
 function runEnd(k) { let n = 0; for (let i = 0; i < 4000; i++) { if (lday(k)) n++; else if (!frozen(k) && !calOffS(k)) break; k = addD(k, -1); } return n; }
@@ -22621,7 +22671,7 @@ function stkWeek() {
   }).join('') + '</ol>';
 }
 function openStreak(focusSel) {
-  const t = today(), n = streak(), on = lday(t), thr = stkThr(), left = Math.max(0, thr - prodMins(S.days[t])), best = Math.max(n, bestStreak()), st = S.stk, ci = cbInfo(), neu = !n && ci.re;
+  const t = today(), n = streak(), on = lday(t), thr = stkThr(), left = Math.max(0, thr - timerMins(S.days[t])), best = Math.max(n, bestStreak()), st = S.stk, ci = cbInfo(), neu = !n && ci.re;
   const td = on ? 'Heute zählt schon. Morgen geht es weiter.' : calOffS(t) ? 'Heute hast du ganztägig ' + calQ(calOffE(t)) + ' eingetragen. Deine Serie pausiert und läuft morgen weiter.' : n ? 'Lern heute noch ' + dur(left) + ', dann wächst deine Serie auf ' + tage(n + 1) + '.' : neu ? 'Lern heute ' + dur(left) + ', dann startet deine Serie neu.' : 'Lern heute ' + dur(left) + ', dann startet deine Serie.';
   const shields = [0, 1].map(i => SHIELD.replace('class="shield"', 'class="shield' + (i < st.frz ? '' : ' off') + '"')).join('');
   dlg('<p class="kick">Lernserie</p><div class="stkhero' + (on ? ' on' : '') + '">' + FLAME + '<div><h2 id="dlg-h">' + (neu ? 'Bereit für den Neustart' : tage(n) + ' am Stück') + '</h2><p>' + esc(td) + '</p></div></div>' + stkWeek() + '<p class="celre"><button type="button" class="link" data-act="celre">' + (on && st.cel === t ? 'Feier noch einmal ansehen' : 'Animation ansehen') + '</button></p>' +
@@ -22873,7 +22923,7 @@ function celebrate(n, b0, o) {
   const cb = o && o.cb, neu = n === 1 && !vs && cbInfo().re, goal = !!cb && cb.k === 'g';
   const head = neu ? 'Wieder dabei!' : vs && da === 1 ? '<span class="vh">1 </span>Tag geschafft!' : n === 1 ? 'Deine Lernserie startet!' : '<span class="vh">' + n + ' </span>Tage am Stück!';
   const nx = MILES.find(m => m > n);
-  const txt = vs ? (calOffS(t) ? 'Heute pausiert deine Serie, morgen geht es weiter.' : 'Lern heute ' + (da ? 'noch ' : '') + dur(Math.max(0, thr - prodMins(S.days[t]))) + (da ? ', dann sind es ' + tage(n + 1) + '.' : ', dann startet deine Lernserie.')) : neu ? 'Ein verpasster Tag macht nichts kaputt. Dein neues Ziel: ' + CBN + ' Tage am Stück' + (cbInfo().goal ? ', dafür gibt es ' + CBG + ' Taler.' : '.') : goal ? 'Dein kleines Ziel nach dem Neustart ist geschafft. ' + (nx ? 'Der nächste Meilenstein wartet bei ' + tage(nx) + '.' : '') : n === 1 ? 'Du hast heute ' + dur(prodMins(S.days[t])) + ' mit dem Timer gelernt. Lern morgen wieder, dann sind es 2 Tage, und du kannst ' + bonOf(2) + ' Taler Serienbonus bekommen.' : ms ? 'Meilenstein geschafft. ' + (nx ? 'Der nächste wartet bei ' + tage(nx) + '.' : 'Ein ganzes Jahr am Stück!') : 'Dein Lerntag zählt. Lern morgen wieder, dann sind es ' + tage(n + 1) + '.';
+  const txt = vs ? (calOffS(t) ? 'Heute pausiert deine Serie, morgen geht es weiter.' : 'Lern heute ' + (da ? 'noch ' : '') + dur(Math.max(0, thr - timerMins(S.days[t]))) + (da ? ', dann sind es ' + tage(n + 1) + '.' : ', dann startet deine Lernserie.')) : neu ? 'Ein verpasster Tag macht nichts kaputt. Dein neues Ziel: ' + CBN + ' Tage am Stück' + (cbInfo().goal ? ', dafür gibt es ' + CBG + ' Taler.' : '.') : goal ? 'Dein kleines Ziel nach dem Neustart ist geschafft. ' + (nx ? 'Der nächste Meilenstein wartet bei ' + tage(nx) + '.' : '') : n === 1 ? 'Du hast heute ' + dur(prodMins(S.days[t])) + ' mit dem Timer gelernt. Lern morgen wieder, dann sind es 2 Tage, und du kannst ' + bonOf(2) + ' Taler Serienbonus bekommen.' : ms ? 'Meilenstein geschafft. ' + (nx ? 'Der nächste wartet bei ' + tage(nx) + '.' : 'Ein ganzes Jahr am Stück!') : 'Dein Lerntag zählt. Lern morgen wieder, dann sind es ' + tage(n + 1) + '.';
   const badges = (ms ? '<span class="celb ms">Meilenstein</span>' : '') + (rec ? '<span class="celb rec">Neuer Rekord</span>' : '');
   const cbl = cb ? '<p class="celbon">' + COIN + '+' + cb.c + ' Taler ' + (cb.k === 'c' ? 'Comeback-Bonus' : 'für dein kleines Ziel') + '</p>' : '';
   const bon = vs ? '' : cbl + (bi.paid ? '<p class="celbon">' + COIN + '+' + talK(bi.paid) + ' Taler Serienbonus</p>' : bi.b ? '<p class="celbon open">Erledige eine Aufgabe oder lerne mit dem Timer 20 Minuten an einer längeren Aufgabe. Dann kommen ' + talK(bi.b) + ' Taler Serienbonus dazu.</p>' : '');
@@ -23197,7 +23247,10 @@ function day(k) {
 }
 // Arbeitstagebuch: produktive Zeit wird am Vortag geplant (prod in Minuten, prodBy = Tag des Eintrags)
 const PRODS = [...Array(20)].map((_, i) => (i + 1) * 30);
-const prodMins = d => ((d && d.units) || []).reduce((a, u) => a + (u.min || 0), 0);
+// timerMins ist die gemessene Lernzeit, sie zählt für die Lernserie. Zur produktiven Zeit gehören auch abgehakte Tagesanteile (d.shares).
+const timerMins = d => ((d && d.units) || []).reduce((a, u) => a + (u.min || 0), 0);
+const shareMins = d => ((d && d.shares) || []).reduce((a, s) => a + s.m, 0);
+const prodMins = d => timerMins(d) + shareMins(d);
 // Kalender (v23, 2026-12-21): wichtige Termine eintragen. In dieser Zeit plant das Tool keine Aufgaben, und Starten ist gesperrt.
 // Ganztägige Termine blockieren den ganzen Tag: Er zählt nicht als Arbeitstag bis zu einer Frist, und wer ihn vorher einträgt,
 // verliert an diesem Tag nicht seine Lernserie. Kalender werden nicht mit Freunden geteilt.
@@ -23899,6 +23952,7 @@ function normDays(o) {
     if (d.gz !== undefined && !calT(d.gz)) delete d.gz;
     if (d.fw !== undefined) { const v = Math.floor(+d.fw); if (v > 0 && v <= FWS) d.fw = v; else delete d.fw; }
     barNormalize(d);
+    shareNormalize(d);
     out[k] = d;
   }
   o.days = out;
@@ -23932,7 +23986,7 @@ const uName = (u, k) => { const f = uFind(u.id, k); return f ? f[0] : u.u && u.u
 const uProj = (u, k) => { const f = uFind(u.id, k); return f ? f[1] : ''; };
 const uTime = u => hm(u.a + tMin(S.set.wake)) + (u.run ? ', läuft' : ' bis ' + hm(u.z + tMin(S.set.wake)));
 // der erste Tag, an dem etwas eingetragen ist. Weiter zurück geht der Pfeil nicht.
-const dyAny = k => { const d = S.days[k]; return !!d && (!!d.first || !!d.phone || +d.prod > 0 || (d.units || []).length > 0 || !!(d.z && d.z.p.length)); };
+const dyAny = k => { const d = S.days[k]; return !!d && (!!d.first || !!d.phone || +d.prod > 0 || (d.units || []).length > 0 || shareMins(d) > 0 || !!(d.z && d.z.p.length)); };
 function dkMin() {
   let m = today();
   for (const k in S.days) if (k < m && okD(k) && dyAny(k)) m = k;
@@ -24000,7 +24054,7 @@ function stHtml(q) {
 }
 function prHtml(q) {
   const k = q.k, t = today(), d = S.days[k], pt = d ? +d.prod || 0 : 0, mins = prodMins(d), n = d ? d.units.length : 0, a7 = ago7(), cmp = a7.length >= 2 ? '<p class="qnote">Zum Vergleich: In den letzten sieben Tagen warst du im Schnitt ' + dur(avg(a7)) + ' pro Lerntag produktiv.</p>' : '';
-  const now = k === t && (pt || mins) ? '<p class="tqm"><b>' + dur(mins) + '</b><span>' + (pt ? 'von ' + dur(pt) + ' ' : '') + 'in ' + (n === 1 ? '1 Einheit' : n + ' Einheiten') + '</span></p>' : '';
+  const now = k === t && (pt || mins) ? '<p class="tqm"><b>' + dur(mins) + '</b><span>' + (pt ? 'von ' + dur(pt) + ' ' : '') + 'in ' + (n === 1 ? '1 Einheit' : n + ' Einheiten') + (shareMins(d) ? ' und ' + dur(shareMins(d)) + ' als Tagesanteil abgehakt' : '') + '</span></p>' : '';
   if (prFix(k, d)) return dqTop('Produktive Zeit', k, 'w-diary') + now + '<p class="qnote">Diese Zeit hast du ' + wmDay(d.prodBy) + ' festgelegt. Heute bleibt sie stehen, damit du am Abend siehst, ob dein Plan realistisch war.</p>' + cmp;
   return dqTop('Produktive Zeit', k, 'w-diary') + now + '<form id="prf" class="qform" novalidate><div class="prow"><button type="button" class="btn prb" data-act="prstep" data-n="-1" aria-label="30 Minuten weniger">−</button><output id="pr-o" for="pr-v"></output><button type="button" class="btn prb" data-act="prstep" data-n="1" aria-label="30 Minuten mehr">+</button></div>' +
     '<input type="range" id="pr-v" min="0" max="' + PRODS[PRODS.length - 1] + '" step="30" value="' + q.v + '"' + rgV(q.v, PRODS[PRODS.length - 1]) + ' aria-label="Geplante produktive Zeit"><p class="qhint" id="dq-hint" aria-live="polite"></p><p class="qacts"><button type="submit" class="btn pri">Festlegen</button></p></form>' +
@@ -24034,7 +24088,7 @@ function vBuch() {
     '<button type="button" class="dsb" id="dj-next" data-act="djgo" data-n="1" aria-label="Einen Tag weiter" title="Einen Tag weiter"' + (k >= t ? ' disabled' : '') + '>' + ar('M9 5l7 7-7 7') + '</button></div></div>' + dayAs(k, () => dyHtml(k)) + '</section>';
 }
 function dyHtml(k) {
-  const t = today(), old = k < t, d = S.days[k] || {}, us = dayUnits(k), mins = prodMins(d), pt = +d.prod || 0, hit = pt > 0 && mins >= pt, a7 = ago7();
+  const t = today(), old = k < t, d = S.days[k] || {}, us = dayUnits(k), sh = (d.shares || []).filter(s => s.m > 0), mins = prodMins(d), pt = +d.prod || 0, hit = pt > 0 && mins >= pt, a7 = ago7();
   const sec = (h, b) => '<div class="dysec"><p class="dyl">' + h + '</p>' + b + '</div>', li = (a, b, c) => '<li><span>' + a + '</span><b>' + b + '</b><small>' + c + '</small></li>', dot = p => '<i class="pdot" style="background:' + pcol(p) + '"></i>', sm = x => '<p class="mute small">' + x + '</p>';
   const si = d.first ? startInfo(d) : null, u0 = (d.units || [])[0];
   let h = '<div class="diary">';
@@ -24044,7 +24098,7 @@ function dyHtml(k) {
   } else if (!calOff(k) || si) h += sec('Start', si ? '<p class="big ' + si.stc + '">' + esc(si.st) + '</p>' + sm('Geplant um ' + planOf(k) + ', erste Einheit um ' + esc(d.first) + (u0 ? ', Dauer ' + dur(u0.min) : S.timer ? ', läuft noch' : '') + '. Puffer ' + S.set.buffer + ' Min.')
     : '<p class="big">' + (old ? 'nicht gestartet' : 'noch nicht gestartet') + '</p>' + sm('Geplant ' + (old ? 'war' : 'ist') + ' ' + planOf(k) + ' Uhr.'));
   h += sec('Produktive Zeit', '<p class="dyv"><b>' + dur(mins) + '</b>' + (pt ? ' von ' + dur(pt) : '') + (hit ? ' <span class="ok">geschafft</span>' : '') + '</p>' +
-    (pt ? '<div class="dybar' + (hit ? ' ok' : '') + '"><i style="width:' + Math.min(100, Math.round(mins / pt * 100)) + '%"></i></div>' : '') + (pt && d.prodBy && d.prodBy < k ? sm('Am Vortag geplant.') : '') + (us.length ? '<ul class="dyu">' + us.map(u => li(uTime(u), dot(uProj(u, k)) + esc(uName(u, k)), dur(Math.floor(u.m)))).join('') + '</ul>' : sm(old ? 'Keine Einheit an diesem Tag.' : 'Noch keine Einheit.')));
+    (pt ? '<div class="dybar' + (hit ? ' ok' : '') + '"><i style="width:' + Math.min(100, Math.round(mins / pt * 100)) + '%"></i></div>' : '') + (pt && d.prodBy && d.prodBy < k ? sm('Am Vortag geplant.') : '') + (us.length || sh.length ? '<ul class="dyu">' + us.map(u => li(uTime(u), dot(uProj(u, k)) + esc(uName(u, k)), dur(Math.floor(u.m)))).join('') + sh.map(s => li('abgehakt', dot(uProj(s, k)) + esc((uFind(s.id, k) || [s.n])[0] || 'Gelöschte Aufgabe'), dur(s.m))).join('') + '</ul>' : sm(old ? 'Keine Einheit an diesem Tag.' : 'Noch keine Einheit.')));
   if (old) {
     const xs = dayTasks(k); if (xs.length) h += sec('Geplante Aufgaben', '<ul class="dyu">' + xs.map(x => li(x.st === 1 ? CHECK + 'erledigt' : x.st === 2 ? 'verschoben' : 'offen geblieben', dot(x.proj) + esc(x.title), x.dur ? dur(x.dur) : 'ohne Dauer')).join('') + '</ul>');
     const e = scrE(k), sl = S.sleep[addD(k, 1)], ev = [], sd = rel(shutdown()), lb = calT(d.phone) ? rel(tMin(d.phone)) - sd : 0;
@@ -25514,7 +25568,7 @@ function payBack() {
 const cbSay = c => (c.k === 'c' ? 'Comeback-Bonus: +' : 'Kleines Ziel geschafft, ' + CBN + ' Tage am Stück: +') + c.c + ' Taler.';
 const cbDots = n => '<span class="cbdots" aria-hidden="true">' + [...Array(CBN)].map((_, i) => '<i' + (i < n ? ' class="on"' : '') + '>' + (i < n ? FLAME : '') + '</i>').join('') + '</span>';
 function cbTxt(i) {
-  const thr = Math.max(1, stkThr() - prodMins(S.days[today()]));
+  const thr = Math.max(1, stkThr() - timerMins(S.days[today()]));
   return !i.n ? 'Ein verpasster Tag macht nichts kaputt. Lern heute ' + dur(thr) + ' mit dem Timer' + (i.pay ? ', dann gibt es ' + CBP + ' Taler Comeback-Bonus.' : ', dann läuft deine Serie wieder.') + ' Dein neues Ziel: ' + CBN + ' Tage am Stück' + (i.goal ? ', das bringt noch einmal ' + CBG + ' Taler.' : '.')
     : 'Tag ' + (i.n + 1) + ' von ' + CBN + ': Lern heute ' + dur(thr) + ' mit dem Timer.' + (i.goal ? ' Nach ' + CBN + ' Tagen gibt es ' + CBG + ' Taler.' : '');
 }
@@ -27830,6 +27884,7 @@ function lpReopenTask(x) {
     ref.a.done='';
   }
   x.done=false;
+  shareReopen(x);
 }
 
 // Das Raster berücksichtigt Arbeitsfenster, Kalender und die tatsächlich
@@ -27845,6 +27900,7 @@ function lpFrame(k) {
   for (const u of day?.units||[]) {
     if (u && u.min>0) measured.set(u.id,(measured.get(u.id)||0)+Number(u.min));
   }
+  for (const s of day?.shares||[]) measured.set(s.id,(measured.get(s.id)||0)+s.m);
   let spent=0;
   for (const [x,n] of bookings) {
     spent+=Math.max(n,measured.get(x.id)||0);
@@ -28170,8 +28226,8 @@ function lpSignature(t) {
   return JSON.stringify([t,calV,s.unit,s.unplanned,s.flexible,s.wins,s.wake,s.offAt,s.bed,s.demo,
     S.wm,S.winSkip,S.studyBudget,lpPlans().filter(p=>p.exam>t),
     S.tasks.filter(x=>!x.done||x.doneAt===t).map(x=>[x.id,x.title,x.plan,x.dl,x.at,x.win,x.dur,x.done,x.bor,x.portions,x.study,x.anki]),
-    Object.entries(S.days).filter(([k,d])=>k>=t&&(d.prod||d.bookings||d.pauses||d.units?.length))
-      .map(([k,d])=>[k,d.prod,d.bookings,d.pauses?.map(p=>[p.at,p.m]),d.units?.map(u=>[u.id,u.min])])]);
+    Object.entries(S.days).filter(([k,d])=>k>=t&&(d.prod||d.bookings||d.pauses||d.units?.length||d.shares))
+      .map(([k,d])=>[k,d.prod,d.bookings,d.pauses?.map(p=>[p.at,p.m]),d.units?.map(u=>[u.id,u.min]),d.shares?.map(s=>[s.id,s.m])])]);
 }
 function lpRefreshBalance() {
   const t=today();
@@ -29919,15 +29975,16 @@ function lzBox(us, first, end, sel) {
     for (let k = s0; k <= end; k = addD(k, 1)) ks.push(k);
     const pl = k => +((S.days[k] || {}).prod) || 0;
     cols = ks.map(k => {
-      const ds = us.filter(x => x.d === k), min = ds.reduce((a, x) => a + x.min, 0), plan = all ? pl(k) : 0;
-      return {k, min, n: ds.length, plan, cur: k === t, lab: pYmd(k).getDay() === 1 ? dShort(k) : '',
-        tip: [dLabel(k) + (k === t ? ', heute' : ''), min ? dur(min) : 'keine Lernzeit', min ? cnt(ds.length, 'Einheit', 'Einheiten') : '', plan ? 'Plan ' + dur(plan) + (min >= plan ? ', geschafft' : k < t ? ', nicht geschafft' : '') : ''].filter(Boolean)};
+      const ds = us.filter(x => x.d === k), min = ds.reduce((a, x) => a + x.min, 0), plan = all ? pl(k) : 0, sh = all ? shareMins(S.days[k]) : 0, ok = plan > 0 && min + sh >= plan;
+      return {k, min, n: ds.length, plan, sh, ok, cur: k === t, lab: pYmd(k).getDay() === 1 ? dShort(k) : '',
+        tip: [dLabel(k) + (k === t ? ', heute' : ''), min ? dur(min) : 'keine Lernzeit', min ? cnt(ds.length, 'Einheit', 'Einheiten') : '', sh ? 'dazu ' + dur(sh) + ' abgehakt' : '', plan ? 'Plan ' + dur(plan) + (ok ? ', geschafft' : k < t ? ', nicht geschafft' : '') : ''].filter(Boolean)};
     });
     const ld = cols.filter(c => c.min > 0), tot = ld.reduce((a, c) => a + c.min, 0);
     lead = 'An ' + ld.length + ' von ' + cnt(cols.length, 'Tag', 'Tagen') + ' gelernt' + (ld.length ? ', im Schnitt ' + dur(Math.round(tot / ld.length)) + ' pro Lerntag' : '') + '.';
-    const pd = cols.filter(c => c.plan > 0 && (c.k < t || c.min >= c.plan)), ph = pd.filter(c => c.min >= c.plan).length;
+    const pd = cols.filter(c => c.plan > 0 && (c.k < t || c.ok)), ph = pd.filter(c => c.ok).length;
     if (pd.length) lead += ' Deinen Plan aus dem Arbeitstagebuch hast du an ' + ph + ' von ' + cnt(pd.length, 'Tag', 'Tagen') + ' geschafft.';
     note = (end === t ? (cols.length === 28 ? 'Die letzten vier Wochen' : 'Seit ' + dLabel(cols[0].k)) : dLabel(cols[0].k) + ' bis ' + dLabel(end)) + '.' + (cols.some(c => c.cur) ? ' Die hellere Säule ist heute, der Tag läuft noch.' : '');
+    if (cols.some(c => c.sh)) note += ' Abgehakte Tagesanteile ohne Timer zählen für deinen Plan mit, aber nicht für die Lernzeit in den Säulen.';
     if (!all && ks.some(k => pl(k) > 0)) note += ' Deinen Plan aus dem Arbeitstagebuch zeigt „Alle Aufgaben“, weil er für alle Projekte zusammen gilt.';
     th = '<th>Tag</th><th class="num">Lernzeit</th><th class="num">Einheiten</th>' + (all ? '<th class="num">Plan</th>' : '');
     tb = cols.map(c => '<tr><td>' + dLabel(c.k) + '</td><td class="num">' + (c.min ? dur(c.min) : 'keine') + '</td><td class="num">' + c.n + '</td>' + (all ? '<td class="num">' + (c.plan ? dur(c.plan) : '') + '</td>' : '') + '</tr>').join('');
@@ -30139,8 +30196,8 @@ function startUnit(id, o) {
 // Die laufende Einheit ins Arbeitstagebuch schreiben. Gebucht, gezeichnet und gefeiert wird erst danach.
 function unitStop() {
   const min = Math.max(1, Math.round((Date.now() - S.timer.ts) / 60000));
-  const d = day(), before = prodMins(d), thr = stkThr(), b0 = before < thr ? bestStreak() : 0;
-  const q = S.timer, hit = d.prod > 0 && before < d.prod && before + min >= d.prod;
+  const d = day(), before = timerMins(d), prod = prodMins(d), thr = stkThr(), b0 = before < thr ? bestStreak() : 0;
+  const q = S.timer, hit = d.prod > 0 && prod < d.prod && prod + min >= d.prod;
   d.units.push({id: q.id, start: q.start, min}); S.timer = null;
   // Tagesziel geschafft: Beim nächsten Blick auf das Grundstück steigt das Feuerwerk auf
   if (hit) { d.gz = hm(nowMin()); delete d.fw; }
@@ -31018,6 +31075,7 @@ function taskDone(x, staged=false) {
   // Läuft der Timer dafür, endet zuerst die Einheit. Gefeiert wird nach dem Abhaken, dann gehört der Serienbonus schon dazu.
   const eu = S.timer && S.timer.id === x.id ? unitStop() : null;
   x.done = true; x.doneAt = today(); x.doneT = hm(nowMin()); x.doneTs = Date.now();
+  const hit = (x.portions && shareFinish(x, portionNext(x))) || eu?.hit;
   let msg = 'Erledigt. Das war deine Leistung.', sum = 0;
   const pay = !x.paid;
   if (pay) { const ot = onTime(x), n = reward(x); x.paid = n; earn(n, x.title); sum = n; msg = (ot ? 'Erledigt, Frist eingehalten.' : 'Erledigt.') + ' Das war deine Leistung: +' + n + ' Taler' + (x.dur ? ' für ' + dur(x.dur) + ' Aufgabenzeit' : '') + '.'; }
@@ -31026,7 +31084,7 @@ function taskDone(x, staged=false) {
   const bo = payBonus(); if (bo) { sum += bo.b; msg += ' Dazu ' + talK(bo.b) + ' Taler Serienbonus für Tag ' + bo.n + '.'; }
   const nx = x.rep && !(x.rep.next && S.tasks.some(t => t.id === x.rep.next)) ? spawnNext(x) : null;
   if (nx) msg += ' Wieder dran am ' + dLabel(nx.plan);
-  if (!lday(today())) { const bi = bonInfo(); msg = msg.replace(/([^.!?])$/, '$1.') + ' Für deine Lernserie fehlen heute noch ' + dur(Math.max(1, stkThr() - prodMins(S.days[today()]))) + ' mit dem Timer' + (bi.b && !bi.paid && !bi.off ? ', dann kommen ' + talK(bi.b) + ' Taler Serienbonus dazu.' : '.'); }
+  if (!lday(today())) { const bi = bonInfo(); msg = msg.replace(/([^.!?])$/, '$1.') + ' Für deine Lernserie fehlen heute noch ' + dur(Math.max(1, stkThr() - timerMins(S.days[today()]))) + ' mit dem Timer' + (bi.b && !bi.paid && !bi.off ? ', dann kommen ' + talK(bi.b) + ' Taler Serienbonus dazu.' : '.'); }
   if(staged) return;
   save(); render();
   if (eu && eu.sk && !celebrate(streak(), eu.b0, {c: sum, cb})) { stkFx = true; renderStk(); }
@@ -31035,7 +31093,7 @@ function taskDone(x, staged=false) {
     if (bo) msg+=' Davon '+talK(bo.b)+' Serienbonus.';
     msg+=lpRetryNote(study.u);
   }
-  if (eu && eu.hit) { toast(msg.replace(/([^.!?])$/, '$1.') + ' Dein Tagesziel ist geschafft.', 'Feuerwerk ansehen', fwGo); return; }
+  if (hit) { toast(msg.replace(/([^.!?])$/, '$1.') + ' Dein Tagesziel ist geschafft.', 'Feuerwerk ansehen', fwGo); return; }
   const unrated=a=>a.done && (a.kind==='test' ? !a.result : a.kind==='mock' && !a.weak);
   if (study && unrated(study.a)) {
     toast(msg, study.a.kind==='mock'?'Probeklausur auswerten':'Selbsttest bewerten',()=>{
