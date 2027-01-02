@@ -2,7 +2,7 @@
 const iBulb = on => gL('M0-22V-52', '#4a4550', 1.6) + iLa([[70, 5], [72, 7]], '#e9e2d3') + iEl(72, 7, '#fbf7ee') + iC(-3.6, -23, 7.2, 8, '#33323c', 1.4) + (on ? gC(0, -7, 24, 'url(#hg-igl)') : '') + gC(0, -8, 7.4, on ? '#fff6cf' : '#e9e5da') + gL('M-3-9l1.5 3 1.5-3 1.5 3 1.5-3', on ? '#f0a44c' : '#a9a294', 0.9) + gC(-2.4, -11, 1.7, '#fff', gO(0.8));
 // --- Stand: S.hm = {v 2, r zuletzt besuchtes Zimmer, w und f Tapete und Boden je Zimmer, b gekaufte Tapeten und Böden, own Anzahl je Stück,
 // p je Zimmer die aufgestellten Stücke, u Zimmer mit ausgeschalteter Glühbirne, g Geschenk zum Einzug verteilt}. Alles bleibt auf dem Gerät.
-// Ein Stück ist [Kennung, x, y, Farbe, Drehung, Licht aus, Höhe, optionales Design]. Boden, Teppich und Decke: x, y der Mitte in cm, Drehung 0 bis 3; kleine Stücke dazu
+// Ein Stück ist [Kennung, x, y, Farbe, Drehung, Licht aus, Höhe, optionales Design, optionale Bauform]. Boden, Teppich und Decke: x, y der Mitte in cm, Drehung 0 bis 3; kleine Stücke dazu
 // die Höhe, auf der sie stehen. Wand: x Abstand von der Ecke, y Höhe der Mitte, Drehung 0 rechte und 1 linke Wand. Vorhänge: x Nummer des Fensters.
 const INMAX = 40, INCNT = 12, INHZ = 150; // Stücke je Zimmer, gleiche Stücke im Haus, Höhe der Hängelampe
 const inPl = r => S.hm.p[r] || (S.hm.p[r] = []), inOwn = id => S.hm.own[id] || 0;
@@ -16,7 +16,8 @@ const inIt = id => {
 // Ein gespeichertes Stück auf gültige Werte bringen
 function inEin(r, e) {
   const a = inBasis(r, e);
-  if (a && (e[7] === 1 || e[7] === 2)) { a[6] ??= 0; a[7] = e[7]; }
+  if (a && e[7] && inStyleValid(e[7])) { a[6] ??= 0; a[7] = e[7]; }
+  if (a && (e[8] === 1 || e[8] === 2) && inFormNames(inIt(a[0]))) { a[6] ??= 0; a[7] ??= 0; a[8] = e[8]; }
   return a;
 }
 function inBasis(r, e) {
@@ -29,6 +30,7 @@ function normHm(o) { grO = o; try { return normHm1(o); } finally { grO = null; }
 function normHm1(o) {
   const ob = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), hop = (q, k) => Object.prototype.hasOwnProperty.call(q, k), h = ob(o.hm), c = {};
   const n = {v: 2, roomRewards: 1, r: hop(INR, h.r) ? h.r : INROOM[0].id, w: {}, f: {}, b: {}, own: {}, p: {}, u: {}, g: h.g ? 1 : 0};
+  n.styles = IN_STYLES.map((_, i) => i).filter(i => IN_STYLES[i].price && Array.isArray(h.styles) && h.styles.includes(i));
   Object.entries(ob(h.b)).forEach(([k, d]) => { const m = /^([wf])-([a-z]+)$/.exec(k); if (m && (m[1] === 'w' ? INWALL : INFLOOR).some(q => q[0] === m[2])) n.b[k] = okD(d) ? d : ''; });
   Object.entries(ob(h.own)).forEach(([k, v]) => { const z = Math.min(INCNT, Math.floor(+v || 0)); if (hop(INM, k) && z > 0) n.own[k] = z; });
   INROOM.forEach(r => {
@@ -43,8 +45,19 @@ function normHm1(o) {
     // Beim Umstieg zuerst vorhandene Möbel einpassen, dann die früheren Miniaturen.
     // Wenn es zu eng ist, bleibt das Möbel in der Vitrine verfügbar.
     if (!h.roomRewards) l.sort((a, b) => Number(/^v\d+$/.test(a[0])) - Number(/^v\d+$/.test(b[0])));
-    n.p[r.id] = inRuck(r, h.v === 2 ? l.map(e => inEin(r, e)).filter(Boolean) : inAlt(r, l));
+    const pieces = h.v === 2 ? l.map(e => inEin(r, e)).filter(Boolean) : inAlt(r, l);
+    for (const e of pieces) if (e[7] && !inStyleOwned(n, e[7])) e[7] = 0;
+    n.p[r.id] = inRuck(r, pieces);
   });
+  // Nur die Ausführung der tatsächlich eingelagerten Exemplare speichern.
+  n.kept = {};
+  for (const [id, looks] of Object.entries(ob(h.kept))) {
+    const it = inIt(id);
+    if (!it?.v || !Array.isArray(looks)) continue;
+    const free = (o.vz?.g?.[it.v]?.[0] || 0) - Object.values(n.p).flat().filter(e => e[0] === id).length;
+    if (free > 0) n.kept[id] = looks.slice(-free).filter(Array.isArray).map(([color, off, style, form]) =>
+      [Number.isInteger(color) && color >= 0 && color < 10 ? color : 0, off ? 1 : 0, inStyleOwned(n, style) ? style : 0, form === 1 || form === 2 ? form : 0]);
+  }
   o.hm = n; return o;
 }
 // Große Stücke stehen nie ineinander, je Fenster hängt ein Paar Vorhänge. Was keinen Platz findet, kommt ins Lager
@@ -150,7 +163,7 @@ function inCut(r, i) {
   return {e, back: () => {
     const m = inPl(r.id), it = inIt(e[0]), E = inEnv(r); if (m.length >= INMAX) return -1; const x = e[1], y = e[2];
     if (it.t === 'b') { const q = inPlatz(it, e[4], x, y, E); if (!q) return -1; e[1] = inNum(q.x); e[2] = inNum(q.y); } else if (it.t === 'w') { const q = inPlatzW(it, e[4], x, y, E); if (!q) return -1; e[1] = inNum(q.x); e[2] = inNum(q.y); }
-    m.push(e); kd.forEach(k => { if (m.includes(k.e)) { k.e.splice(0, 8, ...k.s); k.e[1] += e[1] - x; k.e[2] += e[2] - y; } }); inSettle(r); return m.length - 1;
+    m.push(e); kd.forEach(k => { if (m.includes(k.e)) { k.e.splice(0, 9, ...k.s); k.e[1] += e[1] - x; k.e[2] += e[2] - y; } }); inSettle(r); return m.length - 1;
   }};
 }
 // --- Platz für ein neues Stück {x, y, r, z}: nah am bevorzugten, möglichst ohne etwas zu verdecken

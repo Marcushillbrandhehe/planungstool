@@ -62,6 +62,7 @@ const inRand = r => iPo([0, INT, 0], ...inProf(r, 1).slice().reverse().map(p => 
 // c Farbauswahl aus INC, rm Zimmer, zu denen es passt, by gehört zu einem anderen Stück, cw so viel Platz braucht es wirklich
 const INP = 15; // eine neue Tapete oder ein neuer Boden
 const INC = {
+  studio: [['Kaschmir', '#d2bd9f'], ['Nussbaum', '#885f47'], ['Porzellan', '#f1ede4'], ['Eukalyptus', '#77a598'], ['Schiefer', '#546a85']],
   midnight: [['Nachtblau', '#425080'], ['Pflaume', '#85557a'], ['Petrol', '#357879'], ['Kupfer', '#ad6744'], ['Lavendel', '#b5addb']],
   t: [['Salbei', '#86a58a'], ['Terrakotta', '#c97f5e'], ['Blau', '#6284ae'], ['Senf', '#dba94a'], ['Rosé', '#cf939d'], ['Grau', '#9297a1']],
   h: [['Eiche', '#c79e68'], ['Nussbaum', '#875c3d'], ['Weiß', '#f1ebe0'], ['Salbei', '#9ab39b'], ['Blau', '#7b98b6']],

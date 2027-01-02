@@ -263,7 +263,10 @@ function bind() {
     else if (act === 'inpaint') inPaint(b.dataset.p, b.dataset.c);
     else if (act === 'inbuyp') inPaint(b.dataset.p, b.dataset.c, true);
     else if (act === 'indesign') inDesignDialog();
+    else if (act === 'inform') inFormDialog();
+    else if (act === 'inchooseform') inFormChoose(+b.dataset.form);
     else if (act === 'inchoose') inDesignChoose(+b.dataset.design);
+    else if (act === 'inbuystyle') inDesignBuy(+b.dataset.design);
     else if (act === 'incol') inTool(q => { q[3] = +b.dataset.c; }, '.indot[data-c="' + b.dataset.c + '"]');
     else if (act === 'inrot') { inRot(ui.ip); inFoc('[data-act=inrot]'); }
     else if (act === 'ingr') grZeig(b.dataset.d);
@@ -274,7 +277,9 @@ function bind() {
     else if (act === 'inlook') { const q = inPl(ui.in)[ui.ip]; if (q) vzOpen(+q[0].slice(1)); }
     else if (act === 'inaway') inAway(ui.ip);
     else if (act === 'inbulb') { if (S.hm.u[ui.in]) delete S.hm.u[ui.in]; else S.hm.u[ui.in] = 1; save(); render(); inFoc('.inbu'); }
-    else if (act === 'vzroom' && inOk()) { ui.it = 'vz'; inGo(); }
+    else if (act === 'vzkeep') inKeepGift(+b.dataset.r);
+    else if (act === 'vzbag') inShowGifts();
+    else if (act === 'vzroom' && inOk()) { closeDlg(); ui.it = 'vz'; inGo(); }
     else if (act === 'invz') inVz(+b.dataset.r);
     else if (act === 'hspart') hsGeh(b.dataset.p);
     else if (act === 'gstab') { ui.gs = ''; gsSetTab(b.dataset.t); render(); const tb = document.querySelector('.gstabs [data-t="' + ui.gt + '"]'); if (tb) tb.focus({preventScroll: true}); }

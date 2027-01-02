@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
-const parts = ['interior/model', 'interior/rooms', 'interior/decor', 'collection/items', 'collection/rewards'];
+const parts = ['interior/model', 'interior/rooms', 'interior/styles', 'interior/forms', 'interior/decor', 'interior/inventory', 'collection/items', 'collection/rewards'];
 const code = parts.map(p => readFileSync(new URL('../src/js/' + p + '.js', import.meta.url), 'utf8')).join('\n');
-const {inIt, inEin, normHm, normVz, INR, vzRank} = runInNewContext(
-  code + '\n({inIt, inEin, normHm, normVz, INR, vzRank})',
+const {inIt, inEin, normHm, normVz, INR, vzRank, IN_STYLES, INI, inStyleOwned, inFormNames} = runInNewContext(
+  code + '\n({inIt, inEin, normHm, normVz, INR, vzRank, IN_STYLES, INI, inStyleOwned, inFormNames})',
   {okD: d => Boolean(d), grO: null, vpNum: x => Math.round(x * 2) / 2}
 );
 
@@ -77,4 +77,93 @@ test('Kücheninsel hat eine freie Arbeitsfläche, Design bleibt pro Exemplar una
       if (id === 'buch') assert.equal(e[6], it.h);
     }
   }
+});
+
+test('Alle Möbel und Serienmodelle bieten drei Bauformen unabhängig vom Stil an', () => {
+  const items = INI.filter(it => it.g === 'moebel' || it.id === 'himmel');
+  for (const night of [true, false]) for (let day = 1; day <= 120; day++) {
+    items.push(inIt('v' + vzRank(day, night)));
+  }
+  for (const it of items) {
+    assert.equal(new Set(inFormNames(it)).size, 2, it.id);
+    for (const form of [1, 2]) {
+      const e = inEin(INR.wohn, [it.id, 180, 160, 1, 0, 0, 0, 6, form]);
+      assert.deepEqual([...e.slice(3)], [1, 0, 0, 0, 6, form]);
+    }
+  }
+  assert.equal(inEin(INR.wohn, ['sofa', 10, 10, 1, 0, 0, 0, 1, 99])[8], undefined);
+});
+
+test('Die ersten drei Stile sind kostenlos, weitere kosten nur einmal Taler für das gesamte Haus', () => {
+  const S = {hm: {styles: []}, coins: 50, ncoins: 50}, log = [];
+  const unlock = runInNewContext(code + '\ninStyleUnlock', {
+    S, inPay: (n, night) => { S[night ? 'ncoins' : 'coins'] -= n; },
+    coinLog: (n, label) => log.push([n, label])
+  });
+  assert.equal(IN_STYLES.length, 9);
+  IN_STYLES.forEach(({price, name}, i) => {
+    const before = S.coins;
+    assert.equal(inStyleOwned(S.hm, i), i < 3);
+    assert.equal(unlock(i), i >= 3);
+    assert.equal(unlock(i), false);
+    assert.equal(inStyleOwned(S.hm, i), true);
+    assert.equal(S.coins, before - price);
+    if (price) assert.deepEqual(log.at(-1), [-price, 'Möbeldesign „' + name + '“']);
+  });
+  assert.equal(S.ncoins, 50);
+  assert.equal(log.length, 6);
+  assert.equal(unlock(99), false);
+});
+
+test('Zu wenig Guthaben verändert weder Besitz noch Talerstand', () => {
+  const S = {hm: {styles: []}, coins: 3, ncoins: 999};
+  const unlock = runInNewContext(code + '\ninStyleUnlock', {S});
+  assert.equal(unlock(3), false);
+  assert.deepEqual(S, {hm: {styles: []}, coins: 3, ncoins: 999});
+});
+
+test('Gekaufte Stile und die Bauform pro Möbel bleiben nach dem Laden erhalten', () => {
+  const saved = {hm: {v: 2, styles: [5, 5, 2, 55, '8'], own: {sofa: 2, insel: 1}, p: {
+    wohn: [['sofa', 210, 80, 2, 0, 0, 0, 5, 1], ['sofa', 210, 250, 1, 0, 0, 0, 2, 2]],
+    kueche: [['insel', 200, 190, 1, 0, 0, 0, 8, 2]]
+  }}};
+  const {hm} = normHm(saved);
+  assert.deepEqual([...hm.styles], [5]);
+  assert.deepEqual([...hm.p.wohn[0].slice(7)], [5, 1]);
+  assert.deepEqual([...hm.p.wohn[1].slice(7)], [2, 2]);
+  assert.deepEqual([...hm.p.kueche[0].slice(7)], [0, 2]);
+  const again = normHm(JSON.parse(JSON.stringify(saved))).hm;
+  assert.equal(JSON.stringify(again), JSON.stringify(hm));
+});
+
+test('Alle Zimmer zeigen ihre passenden Möbel zuerst und behalten das restliche Angebot', () => {
+  const {inRoomGroups} = runInNewContext(code + '\n({inRoomGroups})', {
+    inItems: t => INI.filter(it => it.g === t), INTAB: [['moebel', 'Möbel']]
+  });
+  const all = INI.filter(it => it.g === 'moebel').map(it => it.id).sort();
+  for (const [room, first] of Object.entries({wohn: 'sofa', lern: 'desk', kueche: 'insel', schlaf: 'bett', dach: 'sitz', turm: 'sessel'})) {
+    const groups = inRoomGroups(INR[room], 'moebel', [], []);
+    assert.equal(groups[0][1][0].id, first, room);
+    assert.deepEqual(Array.from(groups.flatMap(g => g[1]), it => it.id).sort(), Array.from(all));
+  }
+  const kitchen = inRoomGroups(INR.kueche, 'moebel', [inIt('v1'), inIt('v6')], []);
+  assert.ok(kitchen[0][1].some(it => it.id === 'v6'));
+  assert.ok(!kitchen[0][1].some(it => it.id === 'v1'));
+});
+
+test('Inventar zählt doppelte Geschenke und zieht ein ausgestelltes Exemplar genau einmal ab', () => {
+  const S = {vz: {g: {1: [2, '2026-01-01', 'Alex']}, s: 0}};
+  let available = 2;
+  const {inStoredGift, vzShown} = runInNewContext(code + '\n({inStoredGift, vzShown})', {
+    S, vpFree: () => available
+  });
+  assert.equal(vzShown(), 0);
+  assert.equal(inStoredGift(1), 2);
+  S.vz.s = 1;
+  assert.equal(vzShown(), 1);
+  assert.equal(inStoredGift(1), 1);
+  available--;
+  assert.equal(inStoredGift(1), 0);
+  S.vz.s = -1;
+  assert.equal(inStoredGift(1), 1);
 });

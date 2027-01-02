@@ -9,7 +9,7 @@ const FSHOP = '<svg viewBox="0 0 44 37" aria-hidden="true" focusable="false"><pa
 function fsZahl() {
   if (stNow()) { const n = STI.filter(i => stFrei(i.id) > 0).length; return [n, n ? ', im Bauhof wartet noch etwas' : '']; }
   if (ui.vo) { const n = Object.keys(S.vo.l).length; return [n, n ? ', im Lager wartet noch etwas' : '']; }
-  if (ui.in) { const n = INI.filter(i => inFree(i.id) > 0).length; return [n, n ? ', im Lager wartet noch etwas' : '']; }
+  if (ui.in) { const n = inInventoryCount(); return [n, n ? ', im Inventar wartet noch etwas' : '']; }
   const n = ALL.filter(i => avail(i) && i.p <= balOf(i)).length; return [n, n ? ', es reicht gerade für ' + (n === 1 ? 'ein Teil' : n + ' Teile') : ''];
 }
 function fsFeld() {

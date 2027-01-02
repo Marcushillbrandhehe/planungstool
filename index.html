@@ -3430,12 +3430,39 @@ html.gsfs .toast{left:16px;top:50%;bottom:auto;max-width:min(600px,calc(100vh - 
 .grv{animation:grv 1.4s ease-in-out infinite alternate}@keyframes grv{from{opacity:.65}to{opacity:1}}@media (prefers-reduced-motion:reduce){.grv{animation:none}}
 
 /* Die Vorschauen verwenden dieselbe Perspektive und Farbe wie das gewählte Möbel. */
-.in-styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,2vw,12px);margin:18px 0}
-.in-style{position:relative;display:grid;justify-items:center;gap:8px;align-content:end;border:1px solid #d5dfe6;background:#f7f9fc;color:#243146;border-radius:16px;padding:12px 3px;font-size:clamp(12px,3.4vw,16px);min-width:0}
-.in-style .gsth,.in-style .gsth svg{display:block;width:100%;height:clamp(78px,22vw,132px);max-width:100%}
+.in-design{display:grid;min-width:0;gap:10px}
+.in-design p,.in-design h2{margin:0}
+.in-design .mute{font-size:15px;line-height:1.35}
+.in-style-head,.in-wallet,.in-price,.in-buy-style{display:flex;align-items:center;gap:6px}
+.in-style-head{justify-content:space-between}
+.in-style-head .kick{overflow-wrap:anywhere}
+.in-wallet{padding:4px 10px;font-weight:750;border-radius:20px;background:#fff6db;color:#723d09;white-space:nowrap;font-variant-numeric:tabular-nums}
+.in-wallet .coin{width:20px;height:20px}
+.in-styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.9vw,10px);margin:4px 0}
+.in-style{display:grid;justify-items:center;gap:4px;align-content:end;border:1px solid #d5dfe6;background:#f8fafc;color:#243146;border-radius:15px;padding:5px 3px 8px;font-size:clamp(12px,3.3vw,16px);min-width:0;line-height:1.2}
+.in-design .gsth,.in-design .gsth svg{display:block;width:100%;height:100%;max-width:100%;margin:0;background:transparent}
+.in-style .gsth{height:clamp(52px,min(19vw,11vh),105px)}
 .in-style:hover,.in-style[aria-pressed=true]{background:#e8f7ee;border-color:#13805a}
 .in-style[aria-pressed=true]{box-shadow:inset 0 0 0 1px #13805a;color:#116548}
-.in-style>span:last-child{position:absolute;right:5px;top:5px;background:#11794e;color:white;border-radius:50%;font-weight:700;width:21px;line-height:21px}
+.in-price{gap:4px;justify-content:center;min-height:20px;font-size:13px;font-weight:650;color:#526078}
+.in-price.buy{border-radius:24px;padding:2px 9px;background:#fff0ca;color:#75430b}
+.in-price .coin{width:16px;height:16px}
+.in-style[aria-pressed=true] .in-price{color:#116548}
+.in-sample{display:grid;grid-template-columns:2.6fr 1fr;gap:9px;padding:12px;border-radius:18px;background:linear-gradient(145deg,#e6f1fa,#edf5ed)}
+.in-sample>.gsth{height:clamp(144px,30vh,270px);align-self:center}
+.in-sample>div{display:grid;gap:6px}
+.in-sample>div .gsth{height:clamp(44px,9vh,86px);background:#ffffffb8;border:1px solid #fff}
+.in-buy-style{gap:10px;flex-wrap:wrap}
+.in-buy-style .pri{flex:1}
+.in-short{font-weight:650;color:#a33c10}
+@media(max-width:420px),(max-height:730px){
+  .dlg:has(.in-design){padding:16px}
+  .in-design{gap:6px}
+  .in-style{padding:3px 2px 5px}
+  .in-design .mute,.in-design .btn{font-size:14px}
+  .in-design .btn{padding-inline:10px}
+}
+@media(max-height:670px){.in-style .gsth{height:clamp(40px,7vh,50px)}}
 .vz-places{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .vz-places .vpgo{display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:600px){
@@ -3443,6 +3470,33 @@ html.gsfs .toast{left:16px;top:50%;bottom:auto;max-width:min(600px,calc(100vh - 
   .vz-places .vpgo{padding-inline:6px;min-height:44px;font-size:14px}
   .vz-places .vpgo svg{flex-shrink:0;margin-right:5px}
 }
+.in-forms{display:grid;gap:8px;margin:6px 0}
+.in-form{display:grid;grid-template-columns:38% 1fr 24px;align-items:center;gap:12px;padding:8px 14px 8px 8px;border:1px solid #d5dfe6;border-radius:16px;background:#f8fafc;color:#243146;text-align:left;overflow-wrap:anywhere;line-height:1.25}
+.in-form .gsth{height:clamp(72px,15vh,146px)}
+.in-form:hover,.in-form[aria-pressed=true]{background:#e8f7ee;border-color:#13805a}
+.in-form[aria-pressed=true]{color:#116548;box-shadow:inset 0 0 0 1px #13805a}
+.in-form>span:last-child{border:1px solid #c4cfdf;border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
+.in-form[aria-pressed=true]>span:last-child{background:#13805a;color:#fff;border-color:#13805a;font-weight:800}
+.in-design .in-buy-style{justify-content:space-between}
+@media(max-width:420px){.in-form{gap:7px;padding-right:9px;font-size:15px}}
+#ov:not([hidden]):has(.in-design) ~ #toast{visibility:hidden}
+@media(max-width:480px){
+  .inn:not(.fs) .intls:has([data-act=inform]):has(:nth-child(6)){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+  .inn:not(.fs) .intls:has([data-act=inform]):has(:nth-child(6)) .intl{flex-direction:row;min-height:42px}
+  .inn:not(.fs) .intls:has([data-act=inform]):has(:nth-child(7)) [data-act=inaway]{grid-column:span 3}
+}
+
+.in-room-title{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:6px 0 2px;font-size:15px;line-height:1.35;color:#17634c}
+.in-room-title:not(:first-child){color:#566177;margin-top:12px}
+.night .in-room-title{color:#c7d2fe}
+.in-room-title::after{content:"";flex:1;height:1px;background:currentColor;opacity:.16}
+.in-gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px;overflow:auto;max-height:53vh;padding:3px}
+.in-gift{display:grid;grid-template-rows:96px 1fr auto;justify-items:center;gap:6px;padding:8px;border-radius:16px;border:1px solid #dfe6ee;color:#192339;background:linear-gradient(155deg,#eef8f7,white);font-size:14px;overflow-wrap:anywhere;line-height:1.25}
+.in-gift .vzp{height:96px;width:100%}
+.in-gift small{color:#17634c;font-size:13px;font-weight:650}
+.in-gift:hover{border-color:#168057}
+.vz-places .vpgo{flex:1 0 auto}
+@media(max-width:600px){.vz-places .vpgo:first-child:nth-last-child(3){grid-column:1/-1}}
 /* v36: zwei feste Plätze für Instagram und YouTube */
 .smday{display:grid;gap:4px;margin:0 0 12px}
 .smday select{width:100%}
@@ -11567,6 +11621,7 @@ const inRand = r => iPo([0, INT, 0], ...inProf(r, 1).slice().reverse().map(p => 
 // c Farbauswahl aus INC, rm Zimmer, zu denen es passt, by gehört zu einem anderen Stück, cw so viel Platz braucht es wirklich
 const INP = 15; // eine neue Tapete oder ein neuer Boden
 const INC = {
+  studio: [['Kaschmir', '#d2bd9f'], ['Nussbaum', '#885f47'], ['Porzellan', '#f1ede4'], ['Eukalyptus', '#77a598'], ['Schiefer', '#546a85']],
   midnight: [['Nachtblau', '#425080'], ['Pflaume', '#85557a'], ['Petrol', '#357879'], ['Kupfer', '#ad6744'], ['Lavendel', '#b5addb']],
   t: [['Salbei', '#86a58a'], ['Terrakotta', '#c97f5e'], ['Blau', '#6284ae'], ['Senf', '#dba94a'], ['Rosé', '#cf939d'], ['Grau', '#9297a1']],
   h: [['Eiche', '#c79e68'], ['Nussbaum', '#875c3d'], ['Weiß', '#f1ebe0'], ['Salbei', '#9ab39b'], ['Blau', '#7b98b6']],
@@ -11770,13 +11825,14 @@ function iM(r, design = 0) {
       const [a, e, g, h, z, y] = q, R = poly([e, h, z], [e, g, z], [e, g, y], [e, h, y]), W = [e - a, h - g], H = y - z; let s = gP(poly([a, h, z], [e, h, z], [e, g, z], [e, g, y], [a, g, y], [a, h, y]), c) + gP(R, shade(c, 0.82));
       [0, 1].forEach(i => { if (design && W[i] > 22 && H > 14 && !o.ng && !o[si[i]]) s += side(q, i, inTrim(design, W[i], H)); if (o[si[i]]) s += side(q, i, o[si[i]](W[i], H)) + (i ? gP(R, '#1d1420', gO(0.15)) : ''); if (o.fx && si[i] === 'f') s += side(q, i, o.fx(W[i], H)); });
       if (H > 22 && !o.ng) s += gP(poly([a, h, z], [e, h, z], [e, g, z], [e, g, y], [e, h, y], [a, h, y]), 'url(#hg-id)', gO(0.55));
-      return s + gP(poly([a, g, y], [e, g, y], [e, h, y], [a, h, y]), o.tc || mix(c, '#ffffff', 0.18)) + (o.t ? plan(y, o.t()) : '') + gL('M' + iRe(a, h, y) + 'L' + iRe(e, h, y) + 'L' + iRe(e, g, y), '#fff', 0.9, gO(0.42)); }); },
+      return s + gP(poly([a, g, y], [e, g, y], [e, h, y], [a, h, y]), o.tc || mix(c, '#ffffff', 0.18)) + (o.t ? plan(y, o.t()) : design >= 3 && !o.ng ? plan(y, inStyleTop(design, b, false)) : '') + gL('M' + iRe(a, h, y) + 'L' + iRe(e, h, y) + 'L' + iRe(e, g, y), '#fff', 0.9, gO(0.42)); }); },
     // Kissen: ein Kasten mit runden Kanten, k Rundung in cm
-    soft(b, c, k, o) { o = o || {}; if (design) k *= design === 1 ? 1.18 : 0.6; const n = b.map((v, i) => { const w = Math.min(k, (b[i | 1] - b[i & 6]) * 0.46); return i & 1 ? v - w : v + w; }); return add(b, () => {
+    soft(b, c, k, o) { o = o || {}; if (design) k *= IN_STYLES[design].round || (design === 1 ? 1.18 : 0.6); const n = b.map((v, i) => { const w = Math.min(k, (b[i | 1] - b[i & 6]) * 0.46); return i & 1 ? v - w : v + w; }); return add(b, () => {
       const q = iBx(r, n), [a, e, g, h, z, y] = q, sw = gn(k * 1.6), f = (d, x) => gP(d, x, ' stroke="' + x + '" stroke-width="' + sw + '" stroke-linejoin="round"'), tc = o.tc || mix(c, '#ffffff', 0.17), W = [e - a, h - g], H = y - z, lo = poly([a, h, z], [e, h, z], [e, g, z], [e, g, y], [e, h, y], [a, h, y]);
       let s = f(poly([a, h, z], [e, h, z], [e, g, z], [e, g, y], [a, g, y], [a, h, y]), c) + f(poly([e, h, z], [e, g, z], [e, g, y], [e, h, y]), shade(c, 0.84));
       s += f(poly([a, h, z], [e, h, z], [e, h, y], [a, h, y]), c) + gP(lo, 'url(#hg-id)', ' stroke="url(#hg-id)" stroke-width="' + sw + '" stroke-linejoin="round"' + gO(0.5)) + f(poly([a, g, y], [e, g, y], [e, h, y], [a, h, y]), tc);
-      [0, 1].forEach(i => { if (design && W[i] > 22 && H > 14 && !o.ng && !o[si[i]]) s += side(q, i, inTrim(design, W[i], H)); if (o[si[i]]) s += side(q, i, o[si[i]](W[i], H)) + (i ? '' : ''); });
+      [0, 1].forEach(i => { if (design && W[i] > 22 && H > 14 && !o.ng && !o[si[i]]) s += side(q, i, inTrim(design, W[i], H, true)); if (o[si[i]]) s += side(q, i, o[si[i]](W[i], H)); });
+      if (design >= 3) s += plan(y + Math.min(k, (b[5] - b[4]) * 0.46), inStyleTop(design, n, true));
       return s + (o.t ? plan(y + Math.min(k, (b[5] - b[4]) * 0.46), o.t()) : '') + gL('M' + iRe(a, h, y) + 'L' + iRe(e, h, y) + 'L' + iRe(e, g, y), '#fff', gn(Math.max(1.4, k * 0.4)), gO(0.2)); }); },
     // Drehkörper bei x, y, tc Oberseite, i Farbe der Öffnung
     lat(x, y, p, c, o) { o = o || {}; const R = Math.max(...p.map(v => v[1])), e = p[p.length - 1]; return add([x - R, x + R, y - R, y + R, p[0][0], e[0]], () => at(x, y, iLa(p, c) + iEl(e[0], e[1], o.tc || mix(c, '#ffffff', 0.2)) + (o.i ? iEl(e[0] - (o.id || 0.6), e[1] * (o.ir || 0.82), o.i) : '') + (o.x || ''))); },
@@ -11844,10 +11900,14 @@ const INDRAW = {
   },
   couch(c, o) {
     const K = iM(0, o.design); K.rs(46);
-    if (o.design === 2) K.cyl(0, 0, 0, 4, 33, '#eac482').lat(0, 0, [[4, 26], [18, 12], [33, 22]], c);
+    if ([3, 6, 7].includes(o.design)) {
+      K.cyl(0, 0, 0, 4, 30, c).lat(0, 0, [[4, 20], [9, 12], [20, 17], [30, 11], [33, 23]], IN_STYLES[o.design].accent);
+    } else if (o.design === 4 || o.design === 8) {
+      for (const a of [-25, 25]) K.wire([[a, -24, 33], [a, -24, 2], [a, 24, 2], [a, 24, 33]], IN_STYLES[o.design].ink, 3.6);
+    } else if (o.design === 2) K.cyl(0, 0, 0, 4, 33, '#eac482').lat(0, 0, [[4, 26], [18, 12], [33, 22]], c);
     else if (o.design === 1) [-25, 0, 25].forEach(x => K.box([x - 3, x + 3, -26, 26, 0, 33], '#c08c5b'));
     else [[-30, -10], [30, -10], [-10, 32], [16, -34]].forEach(p => K.wire([[p[0] * 0.7, p[1] * 0.7, 32], [p[0], p[1], 0]], shade(c, 0.66), 4));
-    return K.lat(0, 0, [[33, 47], [38, 48]], shade(c, 0.86), {tc: iHi(c), x: gE(-10, -IC * 38 - 5, 22, 8, '#fff', gO(0.16)) + gL('M-37-37q37-10 74 0M-41-31q41-8 82 0M-39-24q39-7 78 0M-30-17q30-5 60 0', shade(c, 0.8), 0.8, gO(0.5))}).out();
+    return K.lat(0, 0, [[33, 47], [38, 48]], shade(c, 0.86), {tc: iHi(c), x: o.design >= 3 ? iEl(38, 42, 'none', ' stroke="' + IN_STYLES[o.design].ink + '" stroke-width="2"') + inStyleBadge(o.design, 0, -IC * 38, 56, 27) : gE(-10, -IC * 38 - 5, 22, 8, '#fff', gO(0.16)) + gL('M-37-37q37-10 74 0M-41-31q41-8 82 0M-39-24q39-7 78 0M-30-17q30-5 60 0', shade(c, 0.8), 0.8, gO(0.5))}).out();
   },
   kamin(c, o) {
     const b = c === '#b9705a', st = shade(c, 0.84), br = b || c === '#d8bd92', w = b || c === '#7f8791' ? '#a9794c' : '#fbf7ee', K = iM(o.r, o.design); K.sh(-74, 74, -20, 20).box([-74, 74, -20, 20, 0, 7], shade(c, 0.8), {ng: 1});
@@ -11871,7 +11931,7 @@ const INDRAW = {
   },
   desk(c, o) {
     const K = iM(o.r, o.design); K.sh(-70, 70, -32, 30).box([-70, -64, -31, -25, 0, 72], shade(c, 0.9), {ng: 1}).box([-70, -64, 24, 30, 0, 72], shade(c, 0.9), {ng: 1}).box([-64, 26, -31, -28, 34, 72], shade(c, 0.84));
-    return K.box([28, 68, -30, 30, 5, 72], shade(c, 0.96), {f: (W, H) => [0, 1, 2].map(i => iTu(-17, 3 - H + i * 21.4, 34, 19.4, c) + iK(0, 12.6 - H + i * 21.4)).join('')}).box([-72, 72, -34, 34, 72, 77], c, {t: () => iMa(144, 68, c), ng: 1}).out();
+    return K.box([28, 68, -30, 30, 5, 72], shade(c, 0.96), {f: (W, H) => [0, 1, 2].map(i => iTu(-17, 3 - H + i * 21.4, 34, 19.4, c) + iK(0, 12.6 - H + i * 21.4)).join('')}).box([-72, 72, -34, 34, 72, 77], c, {t: () => o.design >= 3 ? inStyleBadge(o.design, 0, 0, 144, 68) : iMa(144, 68, c), ng: 1}).out();
   },
   dreh(c, o) {
     const K = iM(o.r, o.design); K.rs(24); for (let i = 0; i < 5; i++) { const a = i * 1.2566 + 0.5, x = Math.cos(a) * 22, y = Math.sin(a) * 22; K.wire([[0, 0, 11], [x, y, 5]], '#4a4e58', 3.6).pic([x - 2, x + 2, y - 2, y + 2, 0, 5], gC(0, -2.6, 3, '#2f323a')); }
@@ -11880,12 +11940,12 @@ const INDRAW = {
   },
   stuhl(c, o) {
     const K = iM(o.r, o.design), k = shade(c, 0.9); K.sh(-20, 20, -20, 20); [[-20, 16], [16, 16]].forEach(p => K.box([p[0], p[0] + 4, p[1], p[1] + 4, 0, 43], k, {ng: 1})); [[-20, -21], [16, -21]].forEach(p => K.box([p[0], p[0] + 4, p[1], p[1] + 4, 0, 90], k, {ng: 1}));
-    K.box([-16, 16, 17, 19, 18, 21], k, {ng: 1}).box([-21, 21, -17, 21, 43, 47], c, {ng: 1, t: () => gR(-17, -13, 34, 30, '#fff', gO(0.12) + ' rx="6"')}); [-9, -1.4, 6].forEach(x => K.box([x, x + 3, -20.5, -18.5, 47, 78], shade(c, 0.84), {ng: 1}));
+    K.box([-16, 16, 17, 19, 18, 21], k, {ng: 1}).box([-21, 21, -17, 21, 43, 47], c, {ng: 1, t: () => o.design >= 3 ? inStyleBadge(o.design, 0, 2, 38, 35) : gR(-17, -13, 34, 30, '#fff', gO(0.12) + ' rx="6"')}); [-9, -1.4, 6].forEach(x => K.box([x, x + 3, -20.5, -18.5, 47, 78], shade(c, 0.84), {ng: 1}));
     return K.box([-16, 16, -21, -18, 77, 89], c, {ng: 1}).out();
   },
   esst(c, o) {
     const K = iM(o.r, o.design), k = '#e8dcc2', z = '#c97f5e', ru = () => gR(-21, -15, 42, 15, k) + gL('M-21-4H21', z, 1.8) + gL('M-21-0.6H21', shade(k, 0.8), 1); K.sh(-74, 74, -39, 39); [[-76, -42], [69, -42], [-76, 35], [69, 35]].forEach(p => K.box([p[0], p[0] + 7, p[1], p[1] + 7, 0, 71], shade(c, 0.94), {ng: 1}));
-    return K.box([-69, 69, 37, 40, 62, 71], shade(c, 0.86), {ng: 1}).box([71, 74, -35, 35, 62, 71], shade(c, 0.86), {ng: 1}).box([-80, 80, -45, 45, 71, 76], c, {ng: 1, t: () => iMa(160, 90, c) + gR(-21, -45, 42, 90, k) + gL('M-15-45V45M15-45V45', z, 1.8) + gP('M0-24l9 12-9 12-9-12zM0 4l9 12-9 12-9-12z', z, gO(0.75))})
+    return K.box([-69, 69, 37, 40, 62, 71], shade(c, 0.86), {ng: 1}).box([71, 74, -35, 35, 62, 71], shade(c, 0.86), {ng: 1}).box([-80, 80, -45, 45, 71, 76], c, {ng: 1, t: () => iMa(160, 90, c) + gR(-21, -45, 42, 90, k) + (o.design >= 3 ? inStyleBadge(o.design, 0, 0, 42, 90) : gL('M-15-45V45M15-45V45', z, 1.8) + gP('M0-24l9 12-9 12-9-12zM0 4l9 12-9 12-9-12z', z, gO(0.75)))})
       .flat([-21, 21, 45, 45.4, 71, 76], '').out().replace(/$/, '') + (o.r & 1 ? iMx([IA, -IB, 0, IC, IA * 45, IB * 45 - IC * 76], '<g transform="translate(0 15)">' + ru() + '</g>') + '' : iMx([IA, IB, 0, IC, -IA * 45, IB * 45 - IC * 76], '<g transform="translate(0 15)">' + ru() + '</g>'));
   },
   herd(c, o) {
@@ -11910,7 +11970,7 @@ const INDRAW = {
     return K.box([-21, 21, -18, 18, 12, 47], c, {f: (W, H) => iTu(-18, 3 - H, 36, 13, c) + iK(0, 9.5 - H) + gR(-18, 18 - H, 36, H - 21, shade(c, 0.52)) + iC(-13, -8.5, 24, 5, '#3f6f8f', 1) + iC(-11, -13, 20, 4.5, '#c97f5e', 1)}).box([-23, 23, -19, 19, 47, 52], c, {ng: 1}).out();
   },
   schrank(c, o) {
-    const f = (W, H) => [-57, 1].map(x => iTu(x, 4 - H, 56, 146, c)).join('') + gR(-51, 11 - H, 44, 132, 'none', ' rx="1.5" stroke="' + shade(c, 0.78) + '" stroke-width="1.2"') + gR(-46, 16 - H, 34, 122, '#fff', gO(0.12)) + gR(7, 11 - H, 44, 132, shade(c, 0.76), ' rx="2"') + iTu(-57, 153 - H, 114, H - 157, c) + iK(-23, 168 - H, 2.4) + iK(23, 168 - H, 2.4) + iK(-5, 80 - H, 2.4) + iK(5, 80 - H, 2.4);
+    const f = (W, H) => [-57, 1].map(x => iTu(x, 4 - H, 56, 146, c)).join('') + gR(-51, 11 - H, 44, 132, 'none', ' rx="1.5" stroke="' + shade(c, 0.78) + '" stroke-width="1.2"') + gR(-46, 16 - H, 34, 122, '#fff', gO(0.12)) + inStyleBadge(o.design, -29, 77 - H, 40, 128) + gR(7, 11 - H, 44, 132, shade(c, 0.76), ' rx="2"') + iTu(-57, 153 - H, 114, H - 157, c) + iK(-23, 168 - H, 2.4) + iK(23, 168 - H, 2.4) + iK(-5, 80 - H, 2.4) + iK(5, 80 - H, 2.4);
     const fx = (W, H) => gR(9.5, 13 - H, 39, 128, 'url(#hg-ims)', ' rx="1.5"') + gP('M14 ' + (141 - H) + 'L35 ' + (13 - H) + 'h8L22 ' + (141 - H) + 'Z', '#fff', gO(0.36));
     const K = iM(o.r, o.design); K.sh(-60, 60, -28, 28); iFuss(K, 54, 24, 6, shade(c, 0.66)); return K.box([-60, 60, -28, 28, 6, 188], c, {f, fx, l: (W, H) => iTu(-W / 2 + 6, 8 - H, W - 12, H - 16, c), r: (W, H) => iTu(-W / 2 + 6, 8 - H, W - 12, H - 16, c)}).box([-62, 62, -29, 29, 188, 196], c, {ng: 1}).out();
   },
@@ -11926,11 +11986,11 @@ const INDRAW = {
     return K.box([-66, 66, 0, 28, 56, 63], c, {ng: 1, t: () => gR(-58, 2, 116, 23, '#fffdf6') + gL(w, '#c9c3b4', 0.8) + gL(b, '#26242c', 3, ' style="stroke-linecap:butt"')}).box([-66, -59, 0, 28, 63, 70], c, {ng: 1}).box([59, 66, 0, 28, 63, 70], c, {ng: 1}).out();
   },
   sitz(c, o) {
-    const d = 'M-37 4C-41-14-30-32-16-44C-8-52 6-52 13-44C24-36 40-16 38 4C36 20 16 26 0 26S-34 20-37 4Z', K = iM(0, o.design); K.rs(39); return K.pic([-41, 41, -41, 41, 0, 56], gP(d, c) + gP(d, 'url(#hg-iv)') + gP('M-27-2C-24-18-10-24 4-23C20-22 30-12 28-1C26 10 10 14-1 13C-14 12-29 8-27-2Z', iHi(c), gO(0.85)) + gP('M-24-1C-20-13-8-17 4-16C16-15 25-8 24 0C18 8 8 9 0 9S-20 6-24-1Z', shade(c, 0.9), gO(0.4)) + gL('M-14-43C-18-30-24-20-30-12M12-43C16-30 26-22 34-6M-31 10C-18 18 18 18 32 9', shade(c, 0.74), 1.4, gO(0.6)) + gP('M-5-49q5-5 11 0l-2.5 5h-6z', shade(c, 0.8)), 1, 1).out().replace('scale(1 1)', 'scale(' + (o.r & 1 ? -1 : 1) + ' 1)');
+    const d = 'M-37 4C-41-14-30-32-16-44C-8-52 6-52 13-44C24-36 40-16 38 4C36 20 16 26 0 26S-34 20-37 4Z', K = iM(0, o.design); K.rs(39); return K.pic([-41, 41, -41, 41, 0, 56], gP(d, c) + gP(d, 'url(#hg-iv)') + gP('M-27-2C-24-18-10-24 4-23C20-22 30-12 28-1C26 10 10 14-1 13C-14 12-29 8-27-2Z', iHi(c), gO(0.85)) + gP('M-24-1C-20-13-8-17 4-16C16-15 25-8 24 0C18 8 8 9 0 9S-20 6-24-1Z', shade(c, 0.9), gO(0.4)) + gL('M-14-43C-18-30-24-20-30-12M12-43C16-30 26-22 34-6M-31 10C-18 18 18 18 32 9', shade(c, 0.74), 1.4, gO(0.6)) + gP('M-5-49q5-5 11 0l-2.5 5h-6z', shade(c, 0.8)) + inStyleBadge(o.design, 0, -4, 44, 23), 1, 1).out().replace('scale(1 1)', 'scale(' + (o.r & 1 ? -1 : 1) + ' 1)');
   },
   korb(c, o) {
     const m = o.r & 1 ? -1 : 1, rim = '#c79a66', K = iM(0, o.design); let w = ''; for (let i = 0; i < 15; i++) { const a = (i + 0.5) / 15 * Math.PI, x = Math.cos(a), y = Math.sin(a); w += 'M' + gn(KR * 34 * x) + ' ' + gn(KS * 34 * y) + 'L' + gn(KR * 39 * x) + ' ' + gn(KS * 39 * y - IC * 18); }
-    return K.rs(39).pic([-40, 40, -40, 40, 0, 34], iLa([[0, 33], [9, 37], [18, 39]], rim) + gL(w, '#8d6340', 1.1, gO(0.6)) + '<path d="M' + gn(-KR * 36) + ' ' + gn(-IC * 9 + 2) + 'A' + gn(KR * 37) + ' ' + gn(KS * 37) + ' 0 0 0 ' + gn(KR * 36) + ' ' + gn(-IC * 9 + 2) + '" fill="none" stroke="#8d6340" stroke-width="1.2" opacity=".6"/>' + iEl(18, 39, mix(rim, '#ffffff', 0.2)) + iEl(17.4, 35, '#8d6340') + iEl(13, 33, c) + iEl(14, 27, iHi(c), gO(0.7)) + (o.dog === false ? '' : '<g transform="translate(' + 1 * m + ' -4) scale(' + m * 1.04 + ' 1.04)">' + iDogNap() + '</g>'), 0, 1).out();
+    return K.rs(39).pic([-40, 40, -40, 40, 0, 34], iLa([[0, 33], [9, 37], [18, 39]], rim) + gL(w, '#8d6340', 1.1, gO(0.6)) + '<path d="M' + gn(-KR * 36) + ' ' + gn(-IC * 9 + 2) + 'A' + gn(KR * 37) + ' ' + gn(KS * 37) + ' 0 0 0 ' + gn(KR * 36) + ' ' + gn(-IC * 9 + 2) + '" fill="none" stroke="#8d6340" stroke-width="1.2" opacity=".6"/>' + iEl(18, 39, mix(rim, '#ffffff', 0.2)) + iEl(17.4, 35, '#8d6340') + iEl(13, 33, c) + iEl(14, 27, iHi(c), gO(0.7)) + inStyleBadge(o.design, 0, -10, 44, 22) + (o.dog === false ? '' : '<g transform="translate(' + 1 * m + ' -4) scale(' + m * 1.04 + ' 1.04)">' + iDogNap() + '</g>'), 0, 1).out();
   },
   kratz(c, o) {
     const K = iM(o.r, o.design), l = () => { let d = ''; for (let z = 10; z < 118; z += 5) d += 'M' + gn(-KR * 7) + ' ' + gn(-IC * z) + 'A' + gn(KR * 7) + ' ' + gn(KS * 7) + ' 0 0 0 ' + gn(KR * 7) + ' ' + gn(-IC * z); return gL(d, '#a98a5e', 1.3, gO(0.75)); };
@@ -11940,7 +12000,7 @@ const INDRAW = {
   teppich(c, o) {
     const li = mix(c, '#fff8ea', 0.78), W = 108, H = 75; let fr = '', d = '', e = ''; for (let i = -12; i <= 12; i++) fr += 'M' + -W + ' ' + i * 6 + 'h-7M' + W + ' ' + i * 6 + 'h7';
     for (let i = -4; i <= 4; i++) { const x = i * 22; d += 'M' + x + ' -40l10 40-10 40-10-40z'; e += 'M' + x + ' -18l4.500 18-4.5 18-4.5-18z'; }
-    return iM(o.r, o.design).flat([-115, 115, -75, 75, 0, 0.5], gR(-W + 2, -H + 3, W * 2 + 2, H * 2 + 2, '#1d1420', gO(0.16) + ' rx="2"') + gL(fr, li, 2) + gR(-W, -H, W * 2, H * 2, c) + gR(-W + 6, -H + 7, W * 2 - 12, H * 2 - 14, li) + gR(-W + 10, -H + 11, W * 2 - 20, H * 2 - 22, c) + gP(d, li) + gP(e, shade(c, 0.72)) + gL('M' + (-W + 16) + ' -53H' + (W - 16) + 'M' + (-W + 16) + ' 53H' + (W - 16), li, 2)).out();
+    return iM(o.r, o.design).flat([-115, 115, -75, 75, 0, 0.5], gR(-W + 2, -H + 3, W * 2 + 2, H * 2 + 2, '#1d1420', gO(0.16) + ' rx="2"') + gL(fr, li, 2) + gR(-W, -H, W * 2, H * 2, c) + gR(-W + 6, -H + 7, W * 2 - 12, H * 2 - 14, li) + gR(-W + 10, -H + 11, W * 2 - 20, H * 2 - 22, c) + (o.design >= 3 ? inStyleBadge(o.design, 0, 0, W * 2 - 20, H * 2 - 22) : gP(d, li) + gP(e, shade(c, 0.72))) + gL('M' + (-W + 16) + ' -53H' + (W - 16) + 'M' + (-W + 16) + ' 53H' + (W - 16), li, 2)).out();
   },
   rund(c) { const l = mix(c, '#fff8ea', 0.76), e = (r, f, ex) => iEl(0.5, r, f, ex); return gE(3, 2.5, KR * 88, KS * 88, '#1d1420', gO(0.16)) + e(88, l) + e(82, c) + e(66, l) + e(61, mix(c, '#fff8ea', 0.3)) + e(42, l) + e(37, c) + e(15, l) + e(85, 'none', ' stroke="' + shade(c, 0.86) + '" stroke-width="1.2" stroke-dasharray="2 4"' + gO(0.8)); },
   monst(c, o) {
@@ -12034,10 +12094,502 @@ const INDRAW = {
     return K.out();
   }
 };
+// Die Position in dieser Liste ist die gespeicherte Designnummer am Möbel.
+// Neue Stile deshalb hinten anfügen. Der Kauf gilt für das ganze Haus.
+const IN_STYLES = [
+  {name: 'Klassisch', price: 0},
+  {name: 'Nordisch', price: 0},
+  {name: 'Art déco', price: 0},
+  {name: 'Landhaus', price: 4, dark: '#805e3b', mid: '#92a87b', pale: '#fff2d6', ink: '#fff7dd', accent: '#6e8958', round: 1.05,
+    text: 'Salbeigrün und warmes Holz mit Kassetten und Karostoff.'},
+  {name: 'Loft', price: 5, dark: '#202b38', mid: '#535963', pale: '#c88d5b', ink: '#202a32', accent: '#ecaa6c', round: 0.45,
+    text: 'Dunkler Stahl, kupferfarbene Nieten und sichtbare Streben.'},
+  {name: 'Küste', price: 6, dark: '#184576', mid: '#3896b7', pale: '#e9fcff', ink: '#f0faff', accent: '#154e81', round: 0.9,
+    text: 'Seeblau und Weiß mit Streifen und schmalen Planken.'},
+  {name: 'Retro', price: 7, dark: '#673431', mid: '#de7043', pale: '#ffcb65', ink: '#ffe2a1', accent: '#af3f2a', round: 1.3,
+    text: 'Runde Formen und Bögen in Orange, Honiggelb und Nussbraun.'},
+  {name: 'Blüte', price: 8, dark: '#814261', mid: '#e590ac', pale: '#fff0e8', ink: '#fff4ee', accent: '#aa3966', round: 1.2,
+    text: 'Rosé und Creme mit kleinen Blüten und geschwungenen Kanten.'},
+  {name: 'Neon', price: 9, dark: '#130e35', mid: '#443183', pale: '#897bdf', ink: '#60fff3', accent: '#ff71d0', round: 0.5,
+    text: 'Violette Flächen mit leuchtend türkisen Kanten und pinken Akzenten.'}
+];
+const inStyleValid = i => Number.isInteger(i) && i >= 0 && i < IN_STYLES.length;
+const inStyleOwned = (hm, i) => inStyleValid(i) && (!IN_STYLES[i].price || !!hm.styles?.includes(i));
+function inStyleUnlock(i) {
+  if (!inStyleValid(i) || inStyleOwned(S.hm, i)) return false;
+  const {name, price} = IN_STYLES[i];
+  if (!(S.coins >= price)) return false;
+  (S.hm.styles ??= []).push(i);
+  inPay(price, false);
+  coinLog(-price, 'Möbeldesign „' + name + '“', false);
+  return true;
+}
+
+// Grundfarbe und Helligkeitsunterschiede bleiben unter dem Material erkennbar.
+// Die Absetzungen der Beschläge und die Lichtquellen behalten ihre eigene Farbe.
+function inStylePaint(svg, design) {
+  const style = IN_STYLES[design], colors = new Map();
+  return svg.replace(/(fill|stroke)="(#[\da-f]{6})"/gi, (s, prop, hex) => {
+    if (hex === style.ink || hex === style.accent || hex === '#fff1aa' || hex === '#ffdf95' || hex === '#eac482') return s;
+    if (!colors.has(hex)) {
+      const [r, g, b] = hex.slice(1).match(/../g).map(v => parseInt(v, 16));
+      const l = (r + 2 * g + b) / 4;
+      if (style.price) {
+        const base = l < 148 ? mix(style.dark, style.mid, l / 148) : mix(style.mid, style.pale, (l - 148) / 107);
+        colors.set(hex, mix(hex, base, design === 8 ? 0.87 : 0.73));
+      } else {
+        const bright = design === 1;
+        const tint = bright ? (l < 104 ? '#b58252' : '#fff5dd') : (l > 208 ? '#ffd48c' : '#142339');
+        colors.set(hex, mix(hex, tint, bright ? 0.38 : 0.48));
+      }
+    }
+    return prop + '="' + colors.get(hex) + '"';
+  });
+}
+
+// Dekor in lokalen Koordinaten der Holz- oder Stofffläche, vor der Projektion.
+// Der Rand bleibt frei, damit der Besatz auch auf gerundeten Kissen sitzt.
+function inStylePanel(i, width, height, fabric) {
+  const {ink, accent} = IN_STYLES[i], w = width - 6, h = height - 6;
+  if (w < 13 || h < 8) return '';
+  const frame = (d, col, r = 0, stroke = 2) => gR(d, d, w - 2 * d, h - 2 * d, 'none',
+    ' rx="' + r + '" stroke="' + col + '" stroke-width="' + stroke + '"');
+  const band = (x, y, a, b, color, alpha) => gR(x, y, a, b, color, gO(alpha));
+  const corners = (r, color) => [4, w - 4].map(x => gC(x, 4, r, color) + gC(x, h - 4, r, color)).join('');
+  let s = '';
+  if (i === 3) {
+    if (fabric) {
+      for (let x = 2; x < w - 5; x += 14) s += band(x, 0, 5, h, ink, 0.42);
+      for (let y = 2; y < h - 5; y += 14) s += band(0, y, w, 5, ink, 0.42);
+    } else {
+      s = frame(1, ink, 2, 2.5);
+      if (w > 24 && h > 16) s += frame(5, accent, 1, 1.6);
+      if (w > 78) s += band(w / 2 - 1.5, 1, 3, h - 2, ink, 1);
+    }
+  } else if (i === 4) {
+    s = frame(1, ink, 0, 3);
+    if (fabric) {
+      for (let x = 7; x < w - 4; x += 12) s += gL('M' + x + ' 4V' + (h - 4), accent, 1.6, ' stroke-dasharray="3 3"');
+    } else if (h > 18) {
+      s += gL('M3 3L' + (w - 3) + ' ' + (h - 3) + 'M3 ' + (h - 3) + 'L' + (w - 3) + ' 3', ink, 3);
+    }
+    s += corners(1.7, accent);
+  } else if (i === 5) {
+    const n = Math.max(1, Math.round((fabric ? w : h) / 13));
+    for (let j = 0; j < n; j++) {
+      if (fabric) s += band((j + 0.22) * w / n, 0, w / n * 0.46, h, ink, 0.87);
+      else s += band(0, j * h / n, w, 2.1, ink, 0.84) + band(0, j * h / n + 2, w, 1, accent, 0.58);
+    }
+    s += frame(1, ink, 1);
+  } else if (i === 6) {
+    const count = Math.max(1, Math.floor(w / 26)), cell = w / count, r = Math.min(cell / 2 - 2, h * 0.44);
+    for (let j = 0; j < count; j++) {
+      const x = (j + 0.5) * cell;
+      if (fabric) {
+        s += gC(x, h / 2, r, j % 2 ? ink : accent) + gC(x, h / 2, r * 0.55, j % 2 ? accent : ink);
+      } else {
+        s += gR(x - r, 1, 2 * r, h - 2, j % 2 ? ink : accent, ' rx="' + r + '"' + gO(0.82)) +
+          gC(x, h - r, r * 0.52, j % 2 ? accent : ink);
+      }
+    }
+  } else if (i === 7) {
+    const cols = Math.max(1, Math.floor(w / 24)), rows = Math.max(1, Math.floor(h / 24));
+    const r = Math.min(7.5, w / cols / 3, h / rows / 3);
+    for (let a = 0; a < cols; a++) for (let b = 0; b < rows; b++) {
+      const x = (a + 0.5) * w / cols, y = (b + 0.5) * h / rows, swap = (a + b) % 2;
+      for (let p = 0; p < 5; p++) {
+        const t = p * 2 * Math.PI / 5;
+        s += gC(x + r * Math.sin(t) * 0.68, y - r * Math.cos(t) * 0.68, r * 0.48, swap ? accent : ink);
+      }
+      s += gC(x, y, r * 0.4, swap ? ink : accent);
+    }
+    if (!fabric) s += frame(1, ink, 7);
+  } else if (i === 8) {
+    const l = Math.min(8, h / 3, w / 4);
+    s = gL('M0 ' + l + 'L' + l + ' 0H' + w + 'V' + (h - l) + 'L' + (w - l) + ' ' + h + 'H0Z', ink, 2.3) +
+      gL('M' + w * 0.23 + ' ' + (h - 4) + 'h' + w * 0.32 + 'M' + w * 0.6 + ' ' + (h - 4) + 'h' + w * 0.08, accent, 2.3);
+  }
+  return '<g transform="translate(3 3)">' + s + '</g>';
+}
+function inStyleTop(i, b, fabric) {
+  const [x0, x1, y0, y1] = b, w = x1 - x0, h = y1 - y0;
+  if (i < 3 || w < 24 || h < 19) return '';
+  return '<g transform="translate(' + x0 + ' ' + y0 + ')">' + inStylePanel(i, w, h, fabric) + '</g>';
+}
+function inStyleBadge(i, x, y, w, h) {
+  return i >= 3 ? '<g transform="translate(' + (x - w / 2) + ' ' + (y - h / 2) + ')">' + inStylePanel(i, w, h, true) + '</g>' : '';
+}
+// Die Bauform ist unabhängig von Stil und Farbe. Die Varianten teilen sich
+// Stellfläche, Drehpunkte, Lichtquellen und Ablagen mit dem Original.
+const IN_FORMS = {
+  sofa: ['Holzrahmen', 'Modulsofa'], sessel: ['Loungesessel', 'Clubsessel'],
+  stuhl: ['Freischwinger', 'Polsterstuhl'], dreh: ['Lamellenlehne', 'Chefsessel'],
+  couch: ['Glastisch', 'Truhentisch'], esst: ['Kreuzgestell', 'Doppelsäule'],
+  desk: ['Bockgestell', 'Doppelcontainer'], insel: ['Offenes Regal', 'Frühstücksbar'],
+  kamin: ['Panoramakamin', 'Säulenkamin'], regal: ['Leiterregal', 'Fächerregal'],
+  herd: ['Offener Unterbau', 'Doppelofen'], spuele: ['Waschtisch', 'Landhausbecken'],
+  unter: ['Küchenregal', 'Breite Auszüge'], kuehl: ['Doppeltür', 'Gefrierschubladen'],
+  bett: ['Schwebebett', 'Stauraumbett'], himmel: ['Dachgestell', 'Baldachin'],
+  nachtt: ['Ablagetisch', 'Schubfächer'], schrank: ['Offene Garderobe', 'Drehtüren'],
+  kommode: ['Offenes Sideboard', 'Schubfächer'], klavier: ['Bühnenpiano', 'Konzertklavier'],
+  sitz: ['Runder Pouf', 'Sitzwürfel'], korb: ['Hundeliege', 'Hundesofa'],
+  kratz: ['Kletterstufen', 'Katzenturm'], brett: ['Schwebebord', 'Mit Fächern'],
+  hschrank: ['Offene Fächer', 'Klappfront'], stehl: ['Dreibein', 'Lichtsäule'],
+  tischl: ['Dreibein', 'Pilzleuchte'], haenge: ['Pendellampen', 'Laterne'],
+  teppich: ['Oval', 'Läufer'], rund: ['Blumenform', 'Achteck'],
+  bench: ['Holzrahmen', 'Polsterbank'], daybed: ['Offene Liege', 'Polsterliege'],
+  bed: ['Schwebebett', 'Stauraumbett'], shelf: ['Leiterregal', 'Fächerregal'],
+  cart: ['Drei Ebenen', 'Mit Auszügen'], bar: ['Kreuzgestell', 'Doppelsäule']
+};
+const inFormNames = it => IN_FORMS[it.model || it.id] ||
+  (it.v ? (['studio', 'garden', 'mirror'].includes(it.model) ? IN_FORMS.desk : IN_FORMS.kommode) : null);
+
+function inFormDialog() {
+  const e = inNow() && inPl(ui.in)[ui.ip];
+  if (!e) return;
+  const it = inIt(e[0]), forms = inFormNames(it);
+  if (!forms) return;
+  const cards = ['Original', ...forms].map((label, form) => {
+    const on = (e[8] || 0) === form;
+    return '<button type="button" class="in-form" data-act="inchooseform" data-form="' + form +
+      '" aria-pressed="' + on + '">' + inStylePreview(it, e[3], e[7] || 0, form) +
+      '<b>' + label + '</b><span aria-hidden="true">' + (on ? '✓' : '') + '</span></button>';
+  });
+  dlg('<div class="in-design"><p class="kick">' + esc(it.n) + '</p><h2 id="dlg-h">Bauform wählen</h2>' +
+    '<p class="mute">Kostenlos wechseln. Farbe und Design bleiben erhalten.</p><div class="in-forms">' +
+    cards.join('') + '</div><div class="in-buy-style"><button type="button" class="btn" data-act="indesign">Zum Design</button>' +
+    '<button type="button" class="btn" data-act="close">Schließen</button></div></div>');
+}
+function inFormChoose(form) {
+  const e = inNow() && inPl(ui.in)[ui.ip];
+  if (!e || !inFormNames(inIt(e[0])) || ![0, 1, 2].includes(form)) return;
+  closeDlg();
+  inTool(q => { q[6] ??= 0; q[7] ??= 0; q[8] = form; }, '[data-act=inform]');
+}
+
+// Rahmen mit einer offenen Seite, tatsächlich getrennten Fächern oder einzelnen Schubladen.
+function inFrame(K, x, y, w, d, z, h, c, rows, cols, open) {
+  const left = x - w / 2, right = x + w / 2, back = y - d / 2, front = y + d / 2;
+  const t = Math.min(4, w / 12, h / 8), cell = (w - t) / cols, step = (h - t) / rows;
+  if (!open) K.box([left, right, back, front - 3, z, z + h], shade(c, 0.78));
+  else {
+    K.box([left, right, back, back + 2, z, z + h], shade(c, 0.64));
+    // Die Trennwände zwischen die Böden setzen. Sich schneidende
+    // Bretter könnten in der isometrischen Ansicht ganze Fächer verdecken.
+    for (let j = 0; j <= rows; j++) {
+      const pz = z + j * step;
+      K.box([left, right, back + 2, front, pz, pz + t], iHi(c), {ng: 1});
+      if (j === rows) break;
+      for (let a = 0; a <= cols; a++) {
+        const px = left + a * cell;
+        K.box([px, px + t, back + 2, front, pz + t, pz + step], c);
+      }
+    }
+    return;
+  }
+  for (let j = 0; j < cols; j++) for (let a = 0; a < rows; a++) {
+    const px = left + t / 2 + j * cell, pz = z + t / 2 + a * step;
+    K.box([px, px + cell - 1, front - 3, front, pz, pz + step - 1], a % 2 ? c : iHi(c), {
+      f: (W, H) => W > 35 ? gR(-W / 5, -H * 0.65, W * 0.4, 3, '#735238', ' rx="1.5"') : iK(0, -H / 2, 2.4)
+    });
+  }
+}
+function inTableBase(K, x, y, z, c, open, desk) {
+  if (open) {
+    for (const a of [-x + 12, x - 12]) {
+      const s = y - 5;
+      for (const side of [-1, 1]) K.wire([[a + side * 2, side * s, 2], [a + side * 2, -side * (s - 4), z - 2]], '#584538', 5);
+      K.box([a - 5, a + 5, -s, s, z - 5, z], c);
+    }
+    K.box([-x + 10, x - 10, -3, 3, z * 0.45, z * 0.45 + 5], c);
+  } else if (desk) {
+    const width = Math.min(x * 0.52, 46);
+    for (const a of [-1, 1]) inFrame(K, a * (x - width / 2 - 3), 0, width, 2 * y - 6, 0, z, c, 3, 1, false);
+  } else for (const a of [-x / 2, x / 2]) {
+    const r = Math.min(x / 2 - 4, y - 3, 28);
+    K.cyl(a, 0, 0, 5, r, shade(c, 0.65)).lat(a, 0, [[5, r * 0.82], [z / 2, r * 0.39], [z, r * 0.78]], c);
+  }
+}
+function inSeatShape(K, x, y, z, h, c, open) {
+  const wood = '#975e39', edge = shade(c, 0.79), pillows = x > 64 ? 2 : 1;
+  if (open) {
+    for (const a of [-x + 6, x - 6]) {
+      for (const b of [-y + 6, y - 6]) K.wire([[a, b, 2], [a * 0.92, b * 0.8, z - 14]], wood, 5.2);
+      K.box([a - 3, a + 3, -y, -y + 6, z - 18, h], wood);
+    }
+    K.box([-x, x, -y, y, z - 19, z - 13], wood);
+    for (const k of [0.2, 0.56, 0.92]) {
+      const b = z + (h - z - 6) * k;
+      K.box([-x, x, -y, -y + 5, b, b + 6], wood);
+    }
+    K.soft([-x + 2, x - 2, -y + 6, y, z - 13, z], c, 5);
+    for (let j = 0; j < pillows; j++) {
+      const l = -x + 10 + (x * 2 - 20) / pillows * j;
+      K.soft([l, l + (x * 2 - 20) / pillows - 1, -y + 6, -y + 22, z, h - 4], j ? c : iHi(c), 6);
+    }
+  } else {
+    const a = x - 17, n = x > 64 ? 3 : 1;
+    K.box([-x + 6, x - 6, -y + 6, y - 6, 0, 8], '#563931');
+    K.soft([-x, x, -y, y, 7, z - 13], edge, 6);
+    for (const s of [-1, 1]) K.soft([s < 0 ? -x : a, s < 0 ? -a : x, -y, y, z - 13, h - 12], c, 7);
+    for (let j = 0; j < n; j++) {
+      const left = -a + 2 * a * j / n, right = left + 2 * a / n;
+      K.soft([left, right, -y + 21, y, z - 13, z], iHi(c), 5);
+      K.soft([left, right, -y, -y + 21, z - 13, h], c, 8);
+    }
+  }
+}
+function inBedShape(K, x, y, z, h, c, open, canopy) {
+  const head = canopy ? 92 : h, wood = '#94613c', linen = mix(c, '#ffffff', 0.65);
+  if (open) {
+    K.box([-x * 0.64, x * 0.64, -y + 15, y - 22, 0, z - 22], shade(c, 0.53))
+      .box([-x, x, -y, y, z - 22, z - 15], wood);
+    for (const a of [-x + 5, x - 5]) K.box([a - 3, a + 3, -y, -y + 6, 8, head], wood);
+    for (let b = z; b < head - 6; b += 11) K.box([-x, x, -y + 6, -y + 10, b, b + 7], wood);
+  } else {
+    inFrame(K, 0, 0, x * 2, y * 2, 0, z - 15, c, 1, 3, false);
+    for (let j = 0; j < 5; j++) {
+      const left = -x + x * 2 * j / 5;
+      K.soft([left, left + x * 2 / 5, -y, -y + 12, z - 15, head - Math.abs(2 - j) * 5], c, 6);
+    }
+  }
+  K.soft([-x + 1, x - 1, -y + 12, y - 1, z - 15, z - 5], '#fff5e3', 4)
+    .soft([-x + 1, x - 1, -y + 55, y, z - 5, z], c, 2);
+  for (const a of [-x / 2, x / 2]) K.soft([a - x * 0.42, a + x * 0.42, -y + 15, -y + 49, z - 5, z + 10], linen, 6);
+  if (canopy) {
+    const level = open ? h - 44 : h - 6;
+    for (const a of [-x + 3, x - 3]) for (const b of [-y + 3, y - 3]) K.cyl(a, b, 0, level, 3, wood);
+    for (const a of [-x + 3, x - 3]) K.wire([[a, -y + 3, level], [a, y - 3, level]], wood, 4);
+    if (open) {
+      for (const b of [-y + 3, y - 3]) K.wire([[-x + 3, b, level], [0, b, h], [x - 3, b, level]], wood, 4);
+      K.wire([[0, -y + 3, h], [0, y - 3, h]], wood, 4);
+    } else {
+      K.soft([-x, x, -y, y, level, h], linen, 2);
+      for (const a of [-x + 6, x - 6]) K.box([a - 6, a + 6, -y, y, level - 18, level], c);
+    }
+  }
+}
+function inShelfShape(K, x, y, h, c, open, n) {
+  const count = h > 165 ? 5 : 4, step = (h - 5) / count;
+  if (open) {
+    for (const a of [-x + 3, x - 3]) for (const b of [-1, 1]) {
+      K.wire([[a, (y - 2) * b, 0], [a, (y - 4) * b, h - 4]], '#654833', 4);
+    }
+    for (let j = 0; j <= count; j++) K.box([-x, x, -y, y, j * step, j * step + 5], c, {ng: 1});
+  } else inFrame(K, 0, 0, 2 * x, 2 * y, 0, h, c, count, 3, true);
+  let books = Math.min(60, n ?? 32);
+  for (let j = 0; j < count && books > 0; j++) {
+    const cols = open ? 1 : 3, cell = (x * 2 - 4) / cols, z = (h - 4) * j / count + 5;
+    for (let k = 0; k < cols && books > 0; k++) {
+      const start = -x + 7 + k * cell, max = Math.min(books, Math.floor((cell - 8) / 5));
+      let art = '';
+      for (let a = 0; a < max; a++) {
+        const height = step - 10 - (a * 3 + j) % 8;
+        art += gR(5 * a - max * 2.5, -height, 4.7, height, INBC[(a + j + k) % INBC.length]) +
+          gR(5 * a - max * 2.5, -height + 4, 4.7, 1.5, '#fff3d4');
+      }
+      if (max) K.box([start, start + max * 5, -y + 3, y - 3, z, z + step - 10], '#c89b68', {f: () => art});
+      books -= max;
+    }
+  }
+}
+function inFormFurniture(it, c, o) {
+  const {id, h} = it, x = it.w / 2, y = (it.d || it.dp || it.w) / 2, open = o.form === 1;
+  const K = iM(o.r, o.design), metal = '#425166', wood = '#98613e', shadeC = shade(c, 0.76);
+  const plate = z => K.box([-x, x, -y, y, z - 5, z], c);
+  if (id === 'stehl' || (id === 'sitz' && open)) K.rs(x * 0.9);
+  else if (it.t === 'b') K.sh(-x + 3, x - 3, -y + 3, y - 3);
+  switch (id) {
+    case 'sofa': case 'sessel':
+      inSeatShape(K, x, y, 43, h, c, open);
+      break;
+    case 'bett': case 'himmel':
+      inBedShape(K, x, y, 55, h, c, open, id === 'himmel');
+      break;
+    case 'stuhl': case 'dreh': {
+      const office = id === 'dreh';
+      if (office) {
+        K.cyl(0, 0, 5, 40, 4, metal);
+        for (const a of [-16, 16]) for (const b of [-16, 16]) {
+          K.cyl(a, b, 0, 5, 4, metal).wire([[0, 0, 11], [a, b, 5]], metal, 4);
+        }
+      } else if (open) {
+        for (const a of [-17, 17]) K.wire([[a, -18, 2], [a, 18, 2], [a, 18, 40], [a, -18, 40], [a, -18, 85]], metal, 3.2);
+      } else iFuss(K, 16, 17, 39, wood);
+      K.soft([-x, x, -y + 5, y, 38, 47], c, 4);
+      if (open) {
+        if (office) K.box([-3, 3, -y, -y + 5, 38, h - 5], metal);
+        for (let j = 0; j < 3; j++) K.box([-x, x, -y, -y + 5, h - 28 + j * 10, h - 21 + j * 10], c);
+      } else {
+        K.soft([-x, x, -y, -y + 10, 39, h], shadeC, 5);
+        for (const a of [-x + 3, x - 3]) K.soft([a - 3, a + 3, -y + 9, y - 4, 46, 64], c, 3);
+      }
+      break;
+    }
+    case 'couch':
+      if (open) {
+        K.box([-43, 43, -43, 43, 6, 9], wood);
+        iFuss(K, 40, 40, 35, metal);
+        K.box([-47, 47, -47, 47, 35, 38], '#77b9c9', {tc: '#c4e3e5', t: () => gL('M-42-10l20-31M-38-3l25-38', '#fff', 3, gO(0.65))});
+      } else {
+        inFrame(K, 0, 0, 90, 90, 0, 33, c, 1, 2, false);
+        plate(h);
+      }
+      break;
+    case 'esst': case 'desk':
+      inTableBase(K, x, y, h - 5, c, open, id === 'desk');
+      plate(h);
+      break;
+    case 'regal':
+      inShelfShape(K, x, y, h, c, open, o.n);
+      break;
+    case 'schrank':
+      if (open) {
+        inFrame(K, 0, 0, x * 2, y * 2, 0, h, c, 1, 1, true);
+        K.wire([[-x + 3, 0, h - 16], [x - 3, 0, h - 16]], metal, 3);
+        for (let a = -x + 17, j = 0; a < x - 10; a += 18, j++) {
+          K.wire([[a, 0, h - 16], [a, 0, h - 25], [a, 17, h - 32]], wood, 2);
+          K.soft([a - 6, a + 6, -16, 16, 65 + j % 3 * 12, h - 28], INBC[j], 4);
+        }
+        inFrame(K, 0, 0, 2 * x - 10, 2 * y - 4, 4, 45, c, 1, 2, false);
+      } else {
+        K.box([-x + 3, x - 3, -y, y - 5, 7, h - 7], shadeC);
+        for (const a of [-39, 0, 39]) K.box([a - 19, a + 19, y - 5, y, 8, h - 7], a ? c : iHi(c), {f: () => iGrf(-2, -95, 29)});
+        K.box([-x, x, -y, y, 0, 7], wood).box([-x, x, -y, y, h - 7, h], c);
+      }
+      break;
+    case 'nachtt': case 'kommode': case 'unter':
+      if (open) iFuss(K, x - 5, y - 5, 12, wood);
+      inFrame(K, 0, 0, x * 2 - 3, y * 2 - 3, open ? 12 : 0, h - (open ? 17 : 5), c, open ? 2 : 3, id === 'kommode' ? 2 : 1, open);
+      plate(h);
+      break;
+    case 'brett':
+      if (open) K.box([-x, x, -y, y, 1, 4], c);
+      else inFrame(K, 0, 0, 2 * x, 2 * y, -10, 14, c, 1, 3, true);
+      break;
+    case 'hschrank':
+      inFrame(K, 0, 0, 2 * x, 2 * y, -28, 56, c, open ? 2 : 1, open ? 2 : 1, open);
+      break;
+    case 'kuehl':
+      K.box([-x, x, -y, y - 6, open ? 3 : 62, h], shadeC);
+      if (open) {
+        for (const a of [-17, 17]) K.box([a - 16, a + 16, y - 6, y, 4, h], c, {f: () => iGrf(a < 0 ? 9 : -12, -112, 62)});
+      } else {
+        inFrame(K, 0, 0, 2 * x, 2 * y, 0, 62, c, 2, 1, false);
+        K.box([-x, x, y - 6, y, 62, h], c, {f: () => iGrf(-26, -76, 46) + gR(-16, -77, 20, 26, '#fff3d4') + gC(-6, -75, 3, '#cb6654')});
+      }
+      break;
+    case 'spuele': case 'herd': {
+      const sink = id === 'spuele';
+      if (open) {
+        iFuss(K, x - 4, y - 4, 62, metal);
+        K.box([-x, x, -y, y, 12, 16], c).box([-x, x, -y, y, 62, 86], c, {
+          f: sink ? undefined : () => [-20, -7, 7, 20].map(a => gC(a, -12, 4, metal) + gL('M' + a + '-15v3', '#fff', 1.2)).join('')
+        });
+      } else if (sink) {
+        inFrame(K, 0, 0, 2 * x, 2 * y, 0, 64, c, 1, 2, false);
+        K.box([-x, x, -y, y - 7, 64, 86], c);
+      }
+      else for (const z of [0, 43]) K.box([-x, x, -y, y, z, z + 42], c, {
+        f: () => gR(-25, -30, 50, 25, o.on ? '#9a5226' : '#263344', ' rx="3"') + gR(-23, -38, 46, 4, metal)});
+      if (sink) {
+        K.box([-x, x, -y, open ? y : y - 7, 86, 91], '#eae2d0', {t: () => gR(-38, -20, 49, 42, '#879caa', ' rx="6"') + gC(-14, 0, 3, metal)});
+        if (!open) K.soft([-39, 12, y - 7, y, 64, 91], '#fdf9ea', 3);
+        K.wire([[-12, -24, 91], [-12, -24, 117], [-12, -5, 117], [-12, -5, 109]], metal, 4);
+      } else {
+        K.box([-x, x, -y, y, 86, 91], metal, {t: () => [-15, 15].flatMap(a => [-14, 14].map(b => gC(a, b, 11, '#202936', ' stroke="#baced5" stroke-width="1.6"'))).join('')});
+        K.cyl(15, -13, 91, 105, 12, '#be5e38').cyl(15, -13, 105, 108, 4, metal);
+      }
+      break;
+    }
+    case 'kamin': {
+      const z = open ? 30 : 8, top = open ? 92 : 113;
+      K.box([-x, x, -y, y, 0, z], shadeC).box([-x + 7, x - 7, -y, -y + 6, z, top], '#352b2d');
+      for (const a of [-1, 1]) {
+        if (open) K.box([a * 65 - 4, a * 65 + 4, -y, y, z, top], metal);
+        else K.cyl(a * 54, 0, z, top, 16, c);
+      }
+      K.box([-x + 6, x - 6, -y, y, top, h - 7], c).box([-x, x, -y, y, h - 7, h], wood);
+      for (const a of [-23, 0, 23]) {
+        K.box([a - 11, a + 11, 0, 12, z, z + 6], wood);
+        if (o.on) K.pic([a - 11, a + 11, -9, 0, z + 5, top - 4], iFire(open ? 0.62 : 0.8));
+      }
+      break;
+    }
+    case 'klavier': {
+      if (open) {
+        inTableBase(K, x, y, 58, metal, true, true);
+        for (const a of [-60, 60]) K.box([a - 3, a + 3, -23, -18, 54, h - 5], metal);
+      } else {
+        K.box([-x, x, -y, -2, 0, h - 5], c);
+        for (const a of [-58, 58]) K.cyl(a, 16, 0, 59, 9, wood);
+        K.box([-21, 21, -2, 11, 0, 7], '#b28e49');
+      }
+      K.box([-x, x, -y, -4, h - 5, h], c).box([-x, x, -y, y, 58, 66], c, {t: () =>
+        gR(-61, -2, 122, 26, '#fffdf5') + Array.from({length: 21}, (_, j) =>
+          gR(-59 + j * 5.7, -2, 1, 26, '#9d9b99') + ([2, 6].includes(j % 7) ? '' : gR(-60 + j * 5.7, -2, 3, 14, '#21212d'))).join('')});
+      break;
+    }
+    case 'sitz':
+      if (open) K.lat(0, 0, [[0, 28], [7, 37], [30, 40], [43, 36]], c).cyl(0, 0, 43, 48, 34, iHi(c));
+      else K.soft([-35, 35, -35, 35, 1, 48], c, 7).soft([-35, 35, -35, 35, 46, 55], iHi(c), 4);
+      break;
+    case 'korb':
+      iFuss(K, 30, 28, 8, wood);
+      K.soft([-37, 37, -34, 34, 8, 17], c, 4);
+      if (!open) {
+        K.soft([-37, 37, -37, -26, 12, 36], c, 5);
+        for (const a of [-32, 32]) K.soft([a - 5, a + 5, -26, 34, 11, 29], c, 4);
+      }
+      if (o.dog !== false) K.pic([-24, 24, -23, 23, 16, 35], iDogNap(), true);
+      break;
+    case 'kratz':
+      K.box([-x, x, -y, y, 0, 5], c);
+      if (open) {
+        K.cyl(0, 0, 5, 120, 6, wood);
+        for (let j = 0; j < 3; j++) K.box([j % 2 ? -32 : -4, j % 2 ? 4 : 32, -20, 20, 31 + 32 * j, 37 + 32 * j], c);
+      } else {
+        inFrame(K, -6, 0, 49, 44, 5, 76, c, 2, 1, true);
+        K.cyl(11, 0, 81, 120, 8, wood);
+      }
+      K.soft([-8, 32, -19, 19, 120, 125], c, 2);
+      if (o.cat !== false) K.pic([-4, 30, -16, 16, 125, 156], iCat(0, 1, 0.92, o.k === 'night'), true);
+      break;
+    case 'stehl': case 'tischl': case 'haenge': {
+      const lamp = o.on ? '#fff0b9' : iHi(c), p = it.li[0][2], radius = x * 0.88;
+      if (id === 'haenge') {
+        for (const a of (open ? [-20, 0, 20] : [0])) {
+          const base = a ? 11 : 0;
+          K.wire([[0, 0, o.cord || 82], [a, 0, base + 19]], metal, 1.8);
+          if (open) K.cyl(a, 0, base, base + 19, 9, lamp);
+          else K.box([-21, 21, -21, 21, 0, 29], lamp).box([-22, 22, -22, 22, 28, 32], metal);
+        }
+      } else if (open) {
+        for (const [a, b] of [[-1, 0], [1, -0.5], [0.35, 1]]) K.wire([[a * radius, b * radius, 0], [0, 0, p]], wood, 3);
+        K.lat(0, 0, [[p - 9, radius], [h, radius * 0.65]], lamp);
+      } else if (id === 'stehl') {
+        K.cyl(0, 0, 0, 8, 18, metal).cyl(0, 0, 8, h - 5, 13, lamp).cyl(0, 0, h - 5, h, 14, metal);
+      } else K.cyl(0, 0, 0, 38, 6, c).lat(0, 0, [[38, 18], [45, 17], [54, 11], [58, 5]], lamp);
+      break;
+    }
+    case 'teppich': case 'rund': {
+      let art = '';
+      if (id === 'teppich') art = open ? gE(0, 0, x, y, c) + gE(0, 0, x - 9, y - 9, iHi(c)) :
+        gR(-x, -y * 0.52, x * 2, y * 1.04, c, ' rx="6"') + gL('M-100-30H100M-100 30H100', '#ffedca', 3);
+      else if (open) {
+        for (let j = 0; j < 8; j++) art += gC(53 * Math.cos(j * Math.PI / 4), 53 * Math.sin(j * Math.PI / 4), 35, c);
+        art += gC(0, 0, 46, iHi(c));
+      } else art = gP('M-36-85H36L85-36V36L36 85H-36L-85 36V-36Z', c, ' stroke="#fff1d1" stroke-width="4"');
+      K.flat([-x, x, -y, y, 0, 0.5], art);
+      break;
+    }
+  }
+  return K.out();
+}
 // Stil und Farbe sind unabhängig. Der Stil ändert das Material und die Verarbeitung,
 // aber nie den Grundriss oder die Höhe einer tragenden Fläche.
-const IN_STYLES = ['Klassisch', 'Nordisch', 'Art déco'];
-function inTrim(design, w, h) {
+function inTrim(design, w, h, fabric = false) {
+  if (design >= 3) return '<g transform="translate(' + (-w / 2) + ' ' + -h + ')">' + inStylePanel(design, w, h, fabric) + '</g>';
   if (design === 1) {
     let slats = '';
     for (let x = -w / 2 + 5; x < w / 2 - 2; x += 7) slats += 'M' + gn(x) + ' -2v' + gn(4 - h);
@@ -12049,61 +12601,89 @@ function inTrim(design, w, h) {
 }
 function inStyled(it, index, design, opts) {
   const o = {...opts, design}, color = inCol(it, index);
-  let svg = it.v ? inSeriesFurniture(it, color, o) : INDRAW[it.id](color, o);
-  if (design) {
-    // Auch frei gezeichnete Teile wie Leuchten und Teppiche erhalten das passende Material.
-    const bright = design === 1, colors = new Map();
-    svg = svg.replace(/(fill|stroke)="(#[\da-f]{6})"/gi, (s, prop, hex) => {
-      if (['#ffdf95', '#eac482', '#fff1aa'].includes(hex)) return s;
-      if (!colors.has(hex)) {
-        const [r, g, b] = hex.slice(1).match(/../g).map(v => parseInt(v, 16));
-        const l = (r + 2 * g + b) / 4;
-        const tint = bright ? (l < 104 ? '#b58252' : '#fff5dd') : (l > 208 ? '#ffd48c' : '#142339');
-        colors.set(hex, mix(hex, tint, bright ? 0.38 : 0.48));
-      }
-      return prop + '="' + colors.get(hex) + '"';
-    });
-  }
+  let svg = it.v ? inSeriesFurniture(it, color, o) : o.form && it.id !== 'insel' && inFormNames(it) ? inFormFurniture(it, color, o) : INDRAW[it.id](color, o);
+  if (design) svg = inStylePaint(svg, design);
   if (it.v && vzM(it.v)) {
     vzEnsureDefs();
     svg = '<g filter="url(#vz-m' + vzM(it.v) + ')">' + svg + '</g>';
   }
   return svg;
 }
+function inStylePreview(it, color, i, form) {
+  return inThumb(it, color, i, form).replace(/#gt-/g, '#preview-');
+}
+function inStyleHeader(label, heading) {
+  return inThDefs().replace(/gt-/g, 'preview-') +
+    '<div class="in-style-head"><p class="kick">' + esc(label) + '</p><span class="in-wallet">' + COIN + tsd(S.coins) +
+    '<span class="vh"> Taler</span></span></div><h2 id="dlg-h">' + esc(heading) + '</h2>';
+}
 function inDesignDialog() {
   const e = inNow() && inPl(ui.in)[ui.ip];
   if (!e) return;
   const it = inIt(e[0]);
-  const cards = IN_STYLES.map((name, i) => {
-    const active = i === (e[7] || 0);
+  const cards = IN_STYLES.map(({name, price}, i) => {
+    const active = i === (e[7] || 0), owned = inStyleOwned(S.hm, i);
+    const tag = active ? '✓ Aktiv' : owned ? (price ? 'Gekauft' : 'Gratis') :
+      COIN + price + '<span class="vh"> Taler, Vorschau öffnen</span>';
     return '<button type="button" class="in-style" data-act="inchoose" data-design="' + i +
-      '" aria-pressed="' + active + '">' + inThumb(it, e[3], i).replace(/#gt-/g, '#preview-') +
-      '<b>' + name + '</b>' + (active ? '<span aria-hidden="true">✓</span>' : '') + '</button>';
+      '" aria-pressed="' + active + '">' + inStylePreview(it, e[3], i, e[8]) + '<b>' + name +
+      '</b><span class="in-price' + (owned ? '' : ' buy') + '">' + tag + '</span></button>';
   });
-  dlg('<p class="kick">' + esc(it.n) + '</p><h2 id="dlg-h">Design wählen</h2>' +
-    '<p class="mute">Du kannst jederzeit kostenlos wechseln.</p>' + inThDefs().replace(/gt-/g, 'preview-') +
-    '<div class="in-styles">' + cards.join('') + '</div><div class="dacts"><button type="button" class="btn" data-act="close">Abbrechen</button></div>');
+  dlg('<div class="in-design">' + inStyleHeader(it.n, 'Design wählen') +
+    '<p class="mute">Einmal kaufen, im ganzen Haus nutzen.</p><div class="in-styles">' + cards.join('') +
+    '</div><div class="in-buy-style">' + (inFormNames(it) ? '<button type="button" class="btn" data-act="inform">Bauform wählen</button>' : '') +
+    '<button type="button" class="btn" data-act="close">Schließen</button></div></div>');
 }
-function inDesignChoose(design) {
-  if (!IN_STYLES[design]) return;
-  closeDlg();
-  inTool(e => { e[6] ??= 0; e[7] = design; }, '[data-act=indesign]');
+let inStyleOffer = null;
+function inDesignChoose(i) {
+  const e = inNow() && inPl(ui.in)[ui.ip];
+  if (!e || !inStyleValid(i)) return;
+  if (inStyleOwned(S.hm, i)) {
+    closeDlg();
+    inTool(q => { q[6] ??= 0; q[7] = i; }, '[data-act=indesign]');
+    return;
+  }
+  const it = inIt(e[0]), {name, price, text} = IN_STYLES[i], missing = price - S.coins;
+  inStyleOffer = {e, i};
+  const examples = ['sofa', 'bett', 'insel', 'kommode'].filter(id => id !== it.id).slice(0, 3);
+  dlg('<div class="in-design">' + inStyleHeader(it.n, name) +
+    '<p class="mute">' + text + '</p><div class="in-sample">' + inStylePreview(it, e[3], i, e[8]) +
+    '<div aria-hidden="true">' + examples.map(id => inStylePreview(INM[id], 0, i)).join('') + '</div></div>' +
+    '<p>Du schaltest „' + name + '“ für alle Möbel frei. Nur dieses Stück wechselt jetzt das Design.</p>' +
+    (missing > 0 ? '<p class="in-short" role="status">Dir fehlen noch ' + tsd(missing) + ' Taler.</p>' : '') +
+    '<div class="in-buy-style"><button type="button" class="btn" data-act="indesign">Zurück</button>' +
+    '<button type="button" class="btn pri" data-act="inbuystyle" data-design="' + i + '"' +
+    (missing > 0 ? ' disabled' : '') + '>Für ' + price + ' Taler kaufen</button></div></div>');
+}
+function inDesignBuy(i) {
+  const offer = inStyleOffer;
+  inStyleOffer = null;
+  if (!offer || offer.i !== i || !inNow() || offer.e !== inPl(ui.in)[ui.ip]) {
+    closeDlg();
+    return;
+  }
+  // Preis und Guthaben beim Bestätigen erneut prüfen. Erst zusammen mit dem Möbel speichern.
+  const bought = inStyleUnlock(i);
+  inDesignChoose(i);
+  if (bought) toast('„' + IN_STYLES[i].name + '“ ist jetzt für alle Möbel verfügbar.');
 }
 
 // Arbeitsinsel. Nur die freie Hälfte der Platte ist eine Abstellfläche.
 INDRAW.insel = (c, o) => {
-  const K = iM(o.r, o.design), metal = o.design === 1 ? '#775235' : '#d9ac68';
+  const K = iM(o.r, o.design), metal = IN_STYLES[o.design]?.ink || (o.design === 1 ? '#775235' : '#d9ac68');
   const front = (w, h) => {
     let s = '';
     for (const x of [-80, -26, 28]) {
       for (const [y, height] of [[-h + 2, 20], [-h + 24, h - 26]]) {
-        s += iTu(x, y, 52, height, c) + gR(x + 13, y + 5, 26, 3.2, metal, ' rx="1.5"');
+        s += iTu(x, y, 52, height, c);
+        if (height > 30 && o.design >= 3) s += '<g transform="translate(' + x + ' ' + (y + 10) + ')">' + inStylePanel(o.design, 52, height - 11, false) + '</g>';
+        s += [3, 6, 7].includes(o.design) ? gC(x + 26, y + 7, 3.6, metal) : gR(x + 13, y + 5, 26, 3.2, metal, ' rx="1.5"');
       }
     }
     return s;
   };
   const top = () => {
-    let s = o.design === 1 ? iMa(176, 90, '#c78d57') :
+    let s = o.design >= 3 ? inStyleTop(o.design, [-3, 85, -42, 42], false) : o.design === 1 ? iMa(176, 90, '#c78d57') :
       gL('M4-45l23 18 2 9 37 26 22 3 M29-18l-9 13 3 12 M-25 45l9-10 14-1 14-14 M64-45l24 14', '#908e96', 1.4, gO(0.4));
     s += gR(-79, -33, 70, 65, '#242938', ' rx="4"');
     for (const x of [-61, -28]) for (const y of [-17, 11]) {
@@ -12112,35 +12692,63 @@ INDRAW.insel = (c, o) => {
     }
     return s + gR(-55, 26, 22, 1.5, '#aabac7') + gC(-27, 27, 1.6, '#e57354');
   };
-  return K.sh(-82, 82, -38, 38).box([-76, 76, -33, 33, 0, 9], '#554945')
-    .box([-82, 82, -38, 38, 9, 86], c, {f: front, b: (w, h) => inTrim(o.design || 1, w, h)})
-    .box([-88, 88, -45, 45, 86, 92], o.design === 1 ? '#d2a16a' : o.design === 2 ? '#4b5964' : '#eee8db', {t: top}).out();
+  K.sh(-82, 82, -38, 38);
+  if (o.form === 1) {
+    inFrame(K, -44, 0, 76, 80, 0, 86, c, 3, 1, false);
+    inFrame(K, 38, 0, 88, 80, 0, 86, c, 2, 1, true);
+    for (let j = 0; j < 3; j++) K.cyl(36, 16, 5 + j * 4, 9 + j * 4, 16, '#efdfbb');
+  } else if (o.form === 2) {
+    // Freier Überhang und zwei Hocker unter der Arbeitsplatte.
+    inFrame(K, 0, -19, 162, 46, 0, 86, c, 2, 3, false);
+    for (const a of [-39, 39]) K.cyl(a, 25, 0, 4, 16, metal).cyl(a, 25, 4, 54, 4, metal)
+      .cyl(a, 25, 20, 22, 12, metal).cyl(a, 25, 54, 62, 18, shade(c, 0.77));
+  } else {
+    K.box([-76, 76, -33, 33, 0, 9], '#554945')
+      .box([-82, 82, -38, 38, 9, 86], c, {f: front, b: (w, h) => inTrim(o.design || 1, w, h)});
+  }
+  return K.box([-88, 88, -45, 45, 86, 92], o.design === 1 ? '#d2a16a' : o.design === 2 ? '#4b5964' : '#eee8db', {t: top}).out();
 };
-
 // Möbel aus gemeinsamen Serien. Dieselbe Geometrie in der Vitrine, im Shop und im Zimmer.
 function inSeriesFurniture(it, c, o) {
   const {model, wide, nt, w, d, z, h} = it, x = w / 2, y = d / 2, K = iM(o.r, o.design);
-  const wood = nt ? '#473c57' : '#9d6243', trim = nt ? '#e5b675' : '#754734', cream = nt ? '#d5d4ee' : '#ffebcd';
-  const face = mix(c, '#ffffff', 0.13), light = nt && o.on ? '#fff1aa' : trim, dark = '#223047';
+  const wood = nt ? '#403852' : '#9d6e50', trim = nt ? '#e5bc7b' : '#b3835e', cream = nt ? '#eee8ff' : '#ffedd4';
+  const face = mix(c, '#ffffff', 0.13), light = nt && o.on ? '#82fff0' : trim, dark = '#1c2a38';
+  const stone = nt ? '#62678d' : '#f1eadc', steel = nt ? '#242341' : '#344249';
   const pad = (b, color, radius = 4) => K.soft(b, color, radius);
-  const drawers = (w, h) => {
-    const cols = w > 146 ? 2 : 1, col = w / cols;
-    let art = '';
-    for (let i = 0; i < cols; i++) for (let j = 0; j < 3; j++) {
-      const left = col * i - w / 2, top = -h + j * h / 3;
-      art += iTu(left + 1, top + 1, col - 2, h / 3 - 2, c) +
-        gR(left + col / 2 - 11, top + 5, 22, 3.4, trim, ' rx="1.7"');
+  // Grifflose Fronten mit geriffelter Schiebetür und schmalen Schattenfugen.
+  const fascia = (W, H) => {
+    const a = -W / 2, split = W * (wide ? 0.38 : 0.44);
+    let s = gR(a, -H, W, H, steel);
+    for (let i = 1; i < split - 2; i += 4.5) {
+      s += gR(a + i, -H + 1, 3.8, H - 2, iHi(c), ' rx="1.5"') + gR(a + i, -H + 1, 1, H - 2, '#fff', gO(0.35));
     }
-    return art;
+    const end = W - split - 2, cols = wide ? 2 : 1;
+    for (let i = 0; i < cols; i++) {
+      const px = a + split + i * end / cols;
+      for (let j = 0; j < 2; j++) {
+        const top = -H + j * H / 2 + 1;
+        s += gR(px, top, end / cols - 1, H / 2 - 1.8, j ? c : face, ' rx="1.7"');
+        s += gR(px + 4, top + 1, end / cols - 9, 1.4, trim, ' rx=".7"');
+      }
+    }
+    return s;
   };
-  const slab = () => K.box([-x, x, -y, y, z - 6, z], nt ? face : '#d6a86f', {t: () => iMa(w, d, wood)});
+  const slab = () => {
+    const material = ['coffee', 'mirror', 'bar', 'garden', 'cart'].includes(model) ? stone : nt ? face : iHi(c);
+    K.box([-x + 2, x - 2, -y + 2, y - 2, z - 6, z - 4], steel, {ng: 1});
+    K.soft([-x, x, -y, y, z - 4, z], material, 1.8);
+  };
   const desk = () => {
-    iFuss(K, x - 7, y - 6, z - 6, wood);
-    if (wide) {
-      K.box([-x + 3, -x + 43, -y + 3, y - 3, 5, z - 6], c, {f: drawers});
-      if (model === 'mirror') K.box([x - 43, x - 3, -y + 3, y - 3, 5, z - 6], c, {f: drawers});
+    if (o.form) { inTableBase(K, x, y, z - 6, c, o.form === 1, true); slab(); return; }
+    for (const a of [-1, 1]) {
+      const p = a * (x - 9);
+      K.wire([[p, y - 4, 2], [p, -y + 5, 2], [p, -y + 5, z - 6], [p, y - 5, z - 6]], steel, 4.5);
+      K.wire([[p, -y + 5, z - 20], [p, y - 7, z - 6]], trim, 2.8);
     }
-    K.box([-x + 2, x - 2, -y + 3, y - 3, z - 16, z - 6], c);
+    K.box([-x + 8, x - 8, -y + 5, -y + 9, z - 25, z - 6], c);
+    const length = wide ? x * 0.81 : x * 0.62;
+    K.box([-x + 13, -x + 13 + length, -y + 10, y - 4, z - 23, z - 6], c, {f: (W, H) =>
+      gR(-W / 2 + 1, -H + 2, W - 2, H - 3, face, ' rx="2"') + gR(-8, -H + 4, 16, 2, steel, ' rx="1"')});
     slab();
   };
   const speaker = (cx, size) => {
@@ -12154,9 +12762,11 @@ function inSeriesFurniture(it, c, o) {
     K.box([cx - 14, cx + 14, cy - 7, cy + 7, z, z + 2], dark)
       .box([cx - 3, cx + 3, cy - 2, cy + 2, z + 2, z + 12], dark)
       .box([cx - width / 2, cx + width / 2, cy - 3, cy + 3, z + 10, z + height], dark, {f: (W, H) => {
-        const a = W / 2 - 3, b = H - 3;
+        const a = W / 2 - 1.7, b = H - 1.7;
         let art = gR(-a, -b, 2 * a, b - 3, nt ? '#514183' : '#81cddd');
-        art += gC(a * 0.42, -b * 0.68, b * 0.18, '#ffe4a0');
+        art += gC(a * 0.42, -b * 0.68, b * 0.26, '#fff0bd', gO(0.18)) +
+          gC(a * 0.42, -b * 0.68, b * 0.18, '#ffe4a0') +
+          gL('M' + (-a * 0.46) + ' ' + (-b * 0.75) + 'h' + a * 0.34, '#fff', 1.5, gO(0.6));
         art += gP('M' + -a + ' -3V' + -b * 0.53 + 'L' + -a * 0.62 + ' ' + -b * 0.77 + 'L0 ' + -b * 0.38 + 'L' + a + ' ' + -b * 0.63 + 'V-3Z', nt ? '#817bc5' : '#4e9e9a');
         art += gP('M' + -a + ' -3V' + -b * 0.39 + 'L0 ' + -b * 0.22 + 'L' + a + ' ' + -b * 0.48 + 'V-3Z', nt ? '#323669' : '#225761');
         return art + (work ? gR(-a + 3, -b + 3, a * 0.6, b - 10, '#fffefa', gO(0.82)) +
@@ -12164,24 +12774,47 @@ function inSeriesFurniture(it, c, o) {
       }});
   };
   K.sh(-x + 2, x - 2, -y + 2, y - 2);
-  if (['bed', 'bench', 'daybed'].includes(model)) {
+  const open = o.form === 1;
+  if (o.form && model === 'bed') {
+    inBedShape(K, x, y, z, h, c, open, false);
+  } else if (o.form && ['bench', 'daybed'].includes(model)) {
+    inSeatShape(K, x, y, z, h, c, open);
+  } else if (o.form && model === 'shelf') {
+    inShelfShape(K, x, y, h, c, open, o.n);
+  } else if (o.form && model === 'bar') {
+    inTableBase(K, x, y, z - 6, c, open, false);
+    slab();
+  } else if (['bed', 'bench', 'daybed'].includes(model)) {
     const bed = model === 'bed', count = wide ? 2 : 1;
-    iFuss(K, x - 9, y - 9, 14, wood);
-    K.box([-x, x, -y, y, 14, z - 16], wood);
-    pad([-x, x, -y, -y + 12, 14, h], shade(c, 0.84), 5);
-    pad([-x + 2, x - 2, -y + 12, y, z - 16, z], face, 6);
+    // Eingerückter Sockel, gepolsterte Inseln und versetzte Kissen.
+    K.box([-x + 14, x - 14, -y + 10, y - 11, 0, z - 22], steel);
+    pad([-x, x, -y, y, z - 22, z - 15], wood, 3);
     if (bed) {
-      pad([-x + 1, x - 1, -y + 62, y, z, z + 3], c, 2);
-      pad([-x, x, y - 52, y - 24, z + 3, z + 5], cream, 1);
-      const loops = Array.from({length: 7}, (_, i) => gL('M' + (-x + 4) + ' ' + (-y + 70 + 11 * i) + 'h' + (w - 8), shade(c, 0.78), 1.2, gO(0.5))).join('');
-      K.flat([-x, x, -y + 62, y - 54, z + 3, z + 3.2], loops);
+      const panels = wide ? 7 : 5;
+      for (let j = 0; j < panels; j++) {
+        const a = -x + w * j / panels, b = a + w / panels;
+        pad([a, b, -y, -y + 13, z - 16, h - (j === 0 || j === panels - 1 ? 9 : 0)], c, 5);
+      }
+      pad([-x + 1, x - 1, -y + 13, y, z - 15, z - 3], cream, 6);
+      pad([-x, x, -y + 55, y, z - 3, z], c, 1.5);
+      pad([-x, x, -y + 54, -y + 70, z, z + 4], iHi(c), 2);
+      pad([-x, x, y - 55, y - 22, z, z + 2], nt ? '#938ec2' : '#d49b73', 1);
+      for (let i = 0; i < count; i++) {
+        const left = -x + 10 + i * (w - 20) / count;
+        pad([left, left + (w - 20) / count - 2, -y + 16, -y + 50, z - 3, z + 13], cream, 7);
+      }
     } else {
-      pad([-x, -x + 14, -y + 12, y, z - 12, h - 9], c);
-      if (model === 'bench') pad([x - 14, x, -y + 12, y, z - 12, h - 9], c);
-    }
-    for (let i = 0; i < count; i++) {
-      const a = (w - 36) / count, left = -x + 18 + i * a;
-      pad([left, left + a - 2, -y + 13, -y + (bed ? 53 : 30), z, bed ? z + 14 : h - 6], i ? mix(cream, c, 0.48) : cream, 6);
+      const parts = wide ? 3 : 2;
+      for (let j = 0; j < parts; j++) {
+        const a = -x + w * j / parts, b = a + w / parts;
+        pad([a, b, -y + 2, y, z - 15, z], face, 6);
+        if (model === 'bench' || j === 0) pad([a, b, -y, -y + 17, z, h - 4 * (j % 2)], c, 8);
+      }
+      pad([-x, -x + 18, -y + 15, y - 4, z, h - 14], c, 8);
+      if (model === 'bench' && wide) pad([x - 18, x, -y + 15, y - 4, z, h - 14], c, 8);
+      pad([-x + 18, -x + 49, -y + 17, -y + 30, z, z + 28], cream, 6);
+      pad([-x + 45, -x + 66, -y + 19, -y + 30, z, z + 20], nt ? '#b7acf9' : '#d88c62', 5);
+      if (model === 'daybed') pad([x - 49, x - 14, -y + 5, y, z, z + 2], cream, 1);
     }
   } else if (['desk', 'mirror', 'studio', 'garden'].includes(model)) {
     desk();
@@ -12201,39 +12834,55 @@ function inSeriesFurniture(it, c, o) {
       }
     }
   } else if (model === 'bar') {
-    for (const a of [-x + 18, x - 18]) K.box([a - 5, a + 5, -y + 5, y - 5, 0, z - 6], c);
-    K.box([-x + 23, x - 23, -4, 4, 20, 28], wood);
+    for (const a of [-x * 0.53, x * 0.53]) {
+      K.box([a - 17, a + 17, -y + 7, y - 7, 0, 4], steel);
+      for (let j = -1; j <= 1; j++) K.box([a + j * 9 - 3, a + j * 9 + 3, -y + 10, y - 10, 4, z - 6], j ? c : trim);
+    }
     slab();
   } else if (model === 'cart') {
     for (const a of [-x + 6, x - 6]) for (const b of [-y + 5, y - 5]) {
       K.cyl(a, b, 0, 8, 5, dark).cyl(a, b, 8, z - 6, 2.4, trim);
     }
-    K.box([-x, x, -y, y, 11, 16], c).box([-x, x, -y, y, z - 10, z - 6], c);
+    if (open) K.box([-x, x, -y, y, 41, 46], c);
+    if (o.form === 2) inFrame(K, 0, 0, w - 17, d - 14, 16, z - 26, c, 2, 1, false);
+    K.soft([-x, x, -y, y, 11, 17], c, 2).box([-x + 1, x - 1, -y + 1, y - 1, z - 10, z - 6], steel);
+    K.wire([[-x + 5, y - 4, 17], [-x + 5, y - 4, 25], [x - 5, y - 4, 25], [x - 5, y - 4, 17]], trim, 2.8);
     slab();
     K.wire([[-x + 3, -y + 4, z], [-x + 3, -y + 4, h], [-x + 3, y - 4, h], [-x + 3, y - 4, z]], trim, 3);
     if (wide) K.wire([[-x + 3, -y + 4, h], [x - 3, -y + 4, h], [x - 3, -y + 4, z]], trim, 3);
   } else {
-    iFuss(K, x - 8, y - 7, 10, wood);
-    K.box([-x + 2, x - 2, -y + 2, y - 2, 10, z - 6], c, {f: drawers});
+    if (o.form) {
+      if (open) iFuss(K, x - 8, y - 7, 14, wood);
+      inFrame(K, 0, 0, w - 4, d - 4, open ? 14 : 0, z - (open ? 20 : 6), c, open ? 1 : 2, wide ? 3 : 2, open);
+    } else {
+      K.box([-x + 12, x - 12, -y + 8, y - 8, 0, 10], steel);
+      K.box([-x + 3, x - 3, -y + 3, y - 3, 10, z - 6], c, {f: fascia, r: (W, H) =>
+        gR(-W / 2 + 1, -H + 1, W - 2, H - 2, shade(c, 0.92), ' rx="3"')});
+    }
     slab();
     if (model === 'shelf') {
-      K.box([-x, x, -y, y, z, h], c, {f: (W, H) => {
+      K.box([-x + 3, x - 3, -y, y - 3, z, h - 4], shade(c, 0.8), {f: (W, H) => {
         const rows = wide ? 4 : 3, step = H / rows, n = Math.min(60, o.n || 0);
-        let s = gR(-x + 5, -H + 5, W - 10, H - 6, shade(c, 0.62));
+        let s = gR(-W / 2 + 4, -H + 2, W - 8, H - 3, steel);
         for (let j = 0; j < rows; j++) {
           const base = -step * j;
-          if (j) s += gR(-x, base, W, 4, face);
-          for (let i = 0; i < 2 + Math.floor(n / (rows * (wide ? 1 : 2))); i++) {
+          if (j) s += gR(-W / 2, base, W, 3.5, face);
+          const px = W * (j % 2 ? 0.2 : 0.31);
+          s += gR(px, base - step + 3, 3.5, step - 3, c) +
+            gR(-W / 2 + 5, base - step + 4, W - 10, 1.8, light);
+          if (j % 2 === 0) s += gC((W / 2 + px) / 2, base - 8, 7, trim);
+          for (let i = 0; i < Math.min(Math.floor(W * 0.6 / 8), 2 + Math.floor(n / (rows * (wide ? 1 : 2)))); i++) {
             const a = -x + 8 + i * 8, height = step - 10 - (i * 13 + j * 7) % 9;
             s += gR(a, base - height, 7, height, [cream, '#d47350', '#529892', '#e7ac4c', '#88a4c7'][(i + j) % 5]) + gR(a, base - 5, 7, 1.6, cream);
           }
         }
         return s;
       }});
+      K.soft([-x, x, -y, y, h - 4, h], face, 2);
     } else if (model === 'coffee') {
       const a = -x + 31;
-      K.box([a - 24, a + 24, -23, 18, z, z + 44], dark, {f: () =>
-        gR(-22, -42, 44, 13, '#d4d7d4') + gC(-13, -36, 4, trim) + gC(13, -36, 4, '#73be99') +
+      K.soft([a - 24, a + 24, -23, 18, z, z + 44], dark, 2, {f: () =>
+        gR(-21, -39, 42, 11, '#d4d7d4', ' rx="2"') + gR(-5, -36, 10, 5, '#377878') + gC(-13, -33, 3, trim) + gC(13, -33, 3, '#73be99') +
         gR(-4, -29, 8, 8, '#c2c2bf') + gL('M-3-24h-10', '#d2ad71', 3) + gR(-10, -16, 20, 13, cream, ' rx="4"') + gR(-22, -3, 44, 3, '#adadac')});
       if (wide) for (const b of [-13, 14]) K.cyl(a + 42, b, z, z + 13, 9, cream, {i: '#623b25'});
     } else if (model === 'screen') {
@@ -12254,13 +12903,13 @@ function inSeriesFurniture(it, c, o) {
           s += gL('M' + a + ' -8q-8-7 0-' + (12 + j % 3 * 7), '#1f7e6a', 5) +
             gE(a, b, 7, 4, j % 2 ? '#f28a64' : '#ffdd6e') + gP('M' + (a - 5) + ' ' + b + 'l-6-5v10Z', cream) + gC(a + 4, b, 1, dark);
         }
-        return s + gR(-W / 2, -H, W, 5, dark) + gL('M-32-14l26-48m-15 48l19-34', '#e6fbff', 5, gO(0.25));
+        return s + gR(-W / 2, -H, W, 5, dark) + gR(-W / 2 + 4, -H + 5, W - 8, 2, '#bafff8') + gL('M-32-14l26-48m-15 48l19-34', '#e6fbff', 5, gO(0.25));
       }});
     }
   }
   if (nt) {
     const edge = model === 'bed' || model === 'bench' || model === 'daybed' ? z - 16 : z - 6;
-    K.box([-x + 6, x - 6, y - 3, y, edge - 3, edge], light, {ng: 1});
+    K.box([-x + 6, x - 6, y - 3, y, edge - 3, edge], light, {ng: 1, tc: light});
   }
   return K.out();
 }
@@ -12268,7 +12917,7 @@ function inSeriesFurniture(it, c, o) {
 const iBulb = on => gL('M0-22V-52', '#4a4550', 1.6) + iLa([[70, 5], [72, 7]], '#e9e2d3') + iEl(72, 7, '#fbf7ee') + iC(-3.6, -23, 7.2, 8, '#33323c', 1.4) + (on ? gC(0, -7, 24, 'url(#hg-igl)') : '') + gC(0, -8, 7.4, on ? '#fff6cf' : '#e9e5da') + gL('M-3-9l1.5 3 1.5-3 1.5 3 1.5-3', on ? '#f0a44c' : '#a9a294', 0.9) + gC(-2.4, -11, 1.7, '#fff', gO(0.8));
 // --- Stand: S.hm = {v 2, r zuletzt besuchtes Zimmer, w und f Tapete und Boden je Zimmer, b gekaufte Tapeten und Böden, own Anzahl je Stück,
 // p je Zimmer die aufgestellten Stücke, u Zimmer mit ausgeschalteter Glühbirne, g Geschenk zum Einzug verteilt}. Alles bleibt auf dem Gerät.
-// Ein Stück ist [Kennung, x, y, Farbe, Drehung, Licht aus, Höhe, optionales Design]. Boden, Teppich und Decke: x, y der Mitte in cm, Drehung 0 bis 3; kleine Stücke dazu
+// Ein Stück ist [Kennung, x, y, Farbe, Drehung, Licht aus, Höhe, optionales Design, optionale Bauform]. Boden, Teppich und Decke: x, y der Mitte in cm, Drehung 0 bis 3; kleine Stücke dazu
 // die Höhe, auf der sie stehen. Wand: x Abstand von der Ecke, y Höhe der Mitte, Drehung 0 rechte und 1 linke Wand. Vorhänge: x Nummer des Fensters.
 const INMAX = 40, INCNT = 12, INHZ = 150; // Stücke je Zimmer, gleiche Stücke im Haus, Höhe der Hängelampe
 const inPl = r => S.hm.p[r] || (S.hm.p[r] = []), inOwn = id => S.hm.own[id] || 0;
@@ -12282,7 +12931,8 @@ const inIt = id => {
 // Ein gespeichertes Stück auf gültige Werte bringen
 function inEin(r, e) {
   const a = inBasis(r, e);
-  if (a && (e[7] === 1 || e[7] === 2)) { a[6] ??= 0; a[7] = e[7]; }
+  if (a && e[7] && inStyleValid(e[7])) { a[6] ??= 0; a[7] = e[7]; }
+  if (a && (e[8] === 1 || e[8] === 2) && inFormNames(inIt(a[0]))) { a[6] ??= 0; a[7] ??= 0; a[8] = e[8]; }
   return a;
 }
 function inBasis(r, e) {
@@ -12295,6 +12945,7 @@ function normHm(o) { grO = o; try { return normHm1(o); } finally { grO = null; }
 function normHm1(o) {
   const ob = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), hop = (q, k) => Object.prototype.hasOwnProperty.call(q, k), h = ob(o.hm), c = {};
   const n = {v: 2, roomRewards: 1, r: hop(INR, h.r) ? h.r : INROOM[0].id, w: {}, f: {}, b: {}, own: {}, p: {}, u: {}, g: h.g ? 1 : 0};
+  n.styles = IN_STYLES.map((_, i) => i).filter(i => IN_STYLES[i].price && Array.isArray(h.styles) && h.styles.includes(i));
   Object.entries(ob(h.b)).forEach(([k, d]) => { const m = /^([wf])-([a-z]+)$/.exec(k); if (m && (m[1] === 'w' ? INWALL : INFLOOR).some(q => q[0] === m[2])) n.b[k] = okD(d) ? d : ''; });
   Object.entries(ob(h.own)).forEach(([k, v]) => { const z = Math.min(INCNT, Math.floor(+v || 0)); if (hop(INM, k) && z > 0) n.own[k] = z; });
   INROOM.forEach(r => {
@@ -12309,8 +12960,19 @@ function normHm1(o) {
     // Beim Umstieg zuerst vorhandene Möbel einpassen, dann die früheren Miniaturen.
     // Wenn es zu eng ist, bleibt das Möbel in der Vitrine verfügbar.
     if (!h.roomRewards) l.sort((a, b) => Number(/^v\d+$/.test(a[0])) - Number(/^v\d+$/.test(b[0])));
-    n.p[r.id] = inRuck(r, h.v === 2 ? l.map(e => inEin(r, e)).filter(Boolean) : inAlt(r, l));
+    const pieces = h.v === 2 ? l.map(e => inEin(r, e)).filter(Boolean) : inAlt(r, l);
+    for (const e of pieces) if (e[7] && !inStyleOwned(n, e[7])) e[7] = 0;
+    n.p[r.id] = inRuck(r, pieces);
   });
+  // Nur die Ausführung der tatsächlich eingelagerten Exemplare speichern.
+  n.kept = {};
+  for (const [id, looks] of Object.entries(ob(h.kept))) {
+    const it = inIt(id);
+    if (!it?.v || !Array.isArray(looks)) continue;
+    const free = (o.vz?.g?.[it.v]?.[0] || 0) - Object.values(n.p).flat().filter(e => e[0] === id).length;
+    if (free > 0) n.kept[id] = looks.slice(-free).filter(Array.isArray).map(([color, off, style, form]) =>
+      [Number.isInteger(color) && color >= 0 && color < 10 ? color : 0, off ? 1 : 0, inStyleOwned(n, style) ? style : 0, form === 1 || form === 2 ? form : 0]);
+  }
   o.hm = n; return o;
 }
 // Große Stücke stehen nie ineinander, je Fenster hängt ein Paar Vorhänge. Was keinen Platz findet, kommt ins Lager
@@ -12416,7 +13078,7 @@ function inCut(r, i) {
   return {e, back: () => {
     const m = inPl(r.id), it = inIt(e[0]), E = inEnv(r); if (m.length >= INMAX) return -1; const x = e[1], y = e[2];
     if (it.t === 'b') { const q = inPlatz(it, e[4], x, y, E); if (!q) return -1; e[1] = inNum(q.x); e[2] = inNum(q.y); } else if (it.t === 'w') { const q = inPlatzW(it, e[4], x, y, E); if (!q) return -1; e[1] = inNum(q.x); e[2] = inNum(q.y); }
-    m.push(e); kd.forEach(k => { if (m.includes(k.e)) { k.e.splice(0, 8, ...k.s); k.e[1] += e[1] - x; k.e[2] += e[2] - y; } }); inSettle(r); return m.length - 1;
+    m.push(e); kd.forEach(k => { if (m.includes(k.e)) { k.e.splice(0, 9, ...k.s); k.e[1] += e[1] - x; k.e[2] += e[2] - y; } }); inSettle(r); return m.length - 1;
   }};
 }
 // --- Platz für ein neues Stück {x, y, r, z}: nah am bevorzugten, möglichst ohne etwas zu verdecken
@@ -12506,7 +13168,7 @@ const inStat = () => ({n: Math.min(60, S.tasks.filter(x => x.done).length), open
 const inFla = o => o.it.t === 'g' || (o.it.t === 'w' && !o.it.dp); // flach auf der Wand gezeichnet, alles andere ist ein Körper
 function inDraw(o, q) {
   const it = o.it;
-  return inStyled(it, o.e?.[3] || 0, o.e?.[7] || 0, Object.assign({r: o.r, on: inOn(o, q), se: q.se, k: q.k, w: o.ww, h: o.wh}, q.st));
+  return inStyled(it, o.e?.[3] || 0, o.e?.[7] || 0, Object.assign({form: o.e?.[8] || 0, r: o.r, on: inOn(o, q), se: q.se, k: q.k, w: o.ww, h: o.wh}, q.st));
 }
 function inTf(o) {
   if (!inFla(o)) return 'translate(' + gn(inSx(o)) + ' ' + gn(inSy(o)) + ')';
@@ -12608,8 +13270,8 @@ const inIc = {
   box: LI('<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/>'), sofa: LI('<path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0zM4 18v2M20 18v2M12 4v9"/>'),
   deko: LI('<path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1"/><circle cx="12" cy="8" r="2"/><path d="M12 10v12M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5ZM12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z"/>'), wand: LI('<rect width="16" height="6" x="2" y="2" rx="2"/><path d="M10 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect width="4" height="6" x="8" y="16" rx="1"/>')
 };
-const INTAB = [['moebel', 'Möbel', 'Möbel', inIc.sofa], ['deko', 'Deko', 'Deko und Teppiche', inIc.deko], ['licht', 'Licht', 'Lampen und Kerzen', inIc.lit], ['wand', 'Wände', 'Wände und Boden', inIc.wand], ['nacht', 'Nacht', 'Nachtschätze fürs Haus', GTAB.find(t => t[0] === 'nacht')[3]], ['vz', 'Vitrine', 'Deine Freundschaftsmöbel', '']];
-const inTabs = () => INTAB.filter(t => t[0] !== 'vz' || vzOwn().length), inItems = t => INI.filter(it => it.g === t && (!it.gift || inOwn(it.id)));
+const INTAB = [['moebel', 'Möbel', 'Möbel', inIc.sofa], ['vz', 'Inventar', 'Dein Inventar', inIc.box], ['deko', 'Deko', 'Deko und Teppiche', inIc.deko], ['licht', 'Licht', 'Lampen und Kerzen', inIc.lit], ['wand', 'Wände', 'Wände und Boden', inIc.wand], ['nacht', 'Nacht', 'Nachtschätze fürs Haus', GTAB.find(t => t[0] === 'nacht')[3]]];
+const inTabs = () => INTAB.filter(t => t[0] !== 'vz' || vzOwn().length || Object.keys(S.hm.own).length), inItems = t => INI.filter(it => it.g === t && (!it.gift || inOwn(it.id)));
 const inTab = () => (inTabs().some(t => t[0] === ui.it) ? ui.it : (ui.it = 'moebel'));
 function inPrev() {
   const v = ui.ig || '', it = v && inIt(v); if (it) return {it};
@@ -12627,10 +13289,11 @@ function inGo(id) {
   const was = view === 'haus' ? ui.in : '', gift = !S.hm.g; if (!was && !id && tiWo()) r = INR[tiWo()]; // wer einem Tier ins Haus folgt, landet in dessen Zimmer
   ui.inA = !was ? 'in' : 'next'; if (was) { const v = INR[was], [X, Y] = inNbAt(v, r); ui.inV = inEt(v, r) ? [IA * (X - Y), IB * (X + Y)] : [0, r.up ? -200 : 200]; } // so weit wandert der Blick
   ui.vo = false; view = 'haus'; ui.hv = 'mine'; ui.gs = ''; ui.arr = false; ui.in = r.id; ui.inx = null; inClear(); S.hm.r = r.id; S.tab = view;
+  if (was !== r.id) ui.fsl = null;
   if (gift) inGift();
   const tu = tuFrei(r); if (tu) setTimeout(() => toast(tu), 350);
   save(); render(); inFoc(was ? '.inrooms [data-r="' + r.id + '"]' : ui.fs ? '.inout' : '#inh');
-  if (!was) inTop();
+  if (!was || was !== r.id) inTop();
   if (gift) setTimeout(() => toast('Willkommen zu Hause! Die Topfpflanze ist dein Geschenk zum Einzug.'), 350);
 }
 function inGift() {
@@ -12642,14 +13305,18 @@ const inNeed = id => { ui.in = ''; inClear(); goHaus(); gsPick(id, 'box'); }; //
 // Das Bild nach oben holen, wenn es beim Hineingehen unter der Leiste oder weit unten liegt
 function inTop() {
   const c = document.getElementById('gscard'); if (!c || ui.fs) return;
-  const n = navTop(), t = c.getBoundingClientRect().top; if (t < n || t > innerHeight * 0.4) window.scrollBy({top: t - n - 60, behavior: 'auto'});
+  const n = navTop(), t = c.getBoundingClientRect().top; const sticky = getComputedStyle(c.querySelector('.gsstick')).position === 'sticky';
+  if (sticky || t < n || t > innerHeight * 0.4) window.scrollBy({top: t - n - 60, behavior: 'instant'});
 }
 // --- Aufstellen, kaufen, wegräumen
 const inVoll = it => (it.t === 'g' ? 'Alle Fenster in diesem Zimmer haben schon Vorhänge.' : 'Für ' + (it.a || it.n) + ' ist hier gerade kein Platz. Verschieb oder räum erst etwas weg.');
 function inAdd(id, at) { // at eine feste Stelle, sonst eine freie
   const l = inPl(ui.in), it = inIt(id); if (l.length >= INMAX) { toast('Mehr als ' + INMAX + ' Stücke passen nicht in ein Zimmer. Räum erst etwas weg.'); return -1; }
   const p = at || inSpot(it); if (!p) { toast(inVoll(it)); return -1; }
-  l.push(inEin(INR[ui.in], [id, p.x, p.y, 0, p.r || 0, 0, p.z || 0])); inSettle(INR[ui.in]); inClear(); ui.ip = l.length - 1; ui.inew = {i: ui.ip}; ui.fso = false; return ui.ip;
+  const look = it.v && S.hm.kept?.[id]?.pop();
+  l.push(inEin(INR[ui.in], [id, p.x, p.y, look?.[0] || 0, p.r || 0, look?.[1] || 0, p.z || 0, look?.[2], look?.[3]]));
+  if (it.v && S.vz.s === it.v && vpFree(it.v) <= 0) S.vz.s = -1;
+  inSettle(INR[ui.in]); inClear(); ui.ip = l.length - 1; ui.inew = {i: ui.ip}; ui.fso = false; return ui.ip;
 }
 const inTileFoc = id => { inFoc('.gstiles [data-it="' + id + '"]'); inSee(); };
 function inTile(id) { // Tipp auf eine Kachel
@@ -12665,7 +13332,7 @@ function inShow(id, more) { const it = inIt(id); inClear(); ui.ig = id; ui.igm =
 function inFetch(id) { // ein Stück aus einem anderen Zimmer holen
   const w = inWhere(id).find(r => r.id !== ui.in), it = inIt(id); if (!w || !inNow()) return;
   if (inPl(ui.in).length >= INMAX || !inSpot(it)) { inAdd(id); return; } // nennt den Grund
-  const c = inCut(w, inLast(w.id, id)), n = inPl(ui.in)[inAdd(id)]; n[3] = c.e[3]; n[5] = c.e[5]; if (c.e[7]) { n[6] ??= 0; n[7] = c.e[7]; } save(); render(); toast(it.n + (INPLU.includes(id) ? ' sind' : ' ist') + ' jetzt ' + INR[ui.in].a + '.');
+  const c = inCut(w, inLast(w.id, id)), n = inPl(ui.in)[inAdd(id)]; n[3] = c.e[3]; n[5] = c.e[5]; if (c.e[7] || c.e[8]) { n[6] ??= 0; n[7] = c.e[7]; if (c.e[8]) n[8] = c.e[8]; } save(); render(); toast(it.n + (INPLU.includes(id) ? ' sind' : ' ist') + ' jetzt ' + INR[ui.in].a + '.');
 }
 const inUnlog = (n, w) => { const i = S.coinLog.findIndex(e => e.n === n && e.w === w); if (i >= 0) S.coinLog.splice(i, 1); };
 const inPay = (n, nt) => { if (nt) S.ncoins -= n; else S.coins -= n; };
@@ -12703,7 +13370,7 @@ function inTool(f, s) { const e = inNow() && inPl(ui.in)[ui.ip]; if (!e) return;
 // Stück i bekommt den Eintrag n, alles darauf wandert mit
 function inSetz(i, n) {
   const r = inNow(), l = inPl(r.id), it = inIt(l[i][0]), o = it.t === 's' ? null : inObj(r, l[i], i, it), K = o ? inKids(r, i) : []; if (o) o.e = l[i].slice();
-  l[i].splice(0, 8, ...inEin(r, n)); if (K.length) inMit(K, l, o, inObj(r, l[i], i, it)); inSettle(r); inClear(); ui.ip = i; save(); render(); inFoc('.inp[data-i="' + i + '"]');
+  l[i].splice(0, 9, ...inEin(r, n)); if (K.length) inMit(K, l, o, inObj(r, l[i], i, it)); inSettle(r); inClear(); ui.ip = i; save(); render(); inFoc('.inp[data-i="' + i + '"]');
 }
 // Drehen: große Stücke suchen dabei den nächsten Platz, Wandstücke wechseln an die andere Wand
 const inDreh = it => (it.t === 'w' ? 2 : it.t === 'g' || it.t === 'c' ? 1 : it.ro || 1);
@@ -12715,15 +13382,20 @@ function inRot(i) {
   n[1] = q.x; n[2] = q.y; inSetz(i, n);
 }
 function inAway(i) { // ins Lager oder zurück in die Vitrine
-  const r = INR[ui.in], e = inPl(r.id)[i]; if (!e) return; const it = inIt(e[0]), c = inCut(r, i); inClear(); save(); render(); inFoc('.gstiles [data-it="' + e[0] + '"]') || inFoc(ui.fs ? '.inout' : '#gstabh');
-  toast(it.n + (it.v ? ' liegt wieder in der Vitrine.' : INPLU.includes(it.id) ? ' liegen jetzt im Lager.' : ' ist jetzt im Lager.'), 'Rückgängig', () => { if ((it.v ? vpFree(it.v) : inFree(e[0])) < 1) return; const n = c.back(); if (n < 0) { toast(inVoll(it)); return; } if (ui.in === r.id) { inClear(); ui.ip = n; } save(); render(); });
+  const r = INR[ui.in], e = inPl(r.id)[i]; if (!e) return; const it = inIt(e[0]), c = inCut(r, i);
+  const look = [e[3], e[5], e[7] || 0, e[8] || 0];
+  if (it.v) ((S.hm.kept ??= {})[it.id] ??= []).push(look);
+  inClear(); save(); render(); inFoc('.gstiles [data-it="' + e[0] + '"]') || inFoc(ui.fs ? '.inout' : '#gstabh');
+  toast(it.n + (it.v ? ' liegt wieder im Inventar.' : INPLU.includes(it.id) ? ' liegen jetzt im Lager.' : ' ist jetzt im Lager.'), 'Rückgängig', () => { if ((it.v ? inStoredGift(it.v) : inFree(e[0])) < 1) return; const n = c.back(); if (n < 0) { toast(inVoll(it)); return; }
+    if (it.v) { const saved = S.hm.kept[it.id], j = saved?.indexOf(look) ?? -1; if (j >= 0) saved.splice(j, 1); }
+    if (ui.in === r.id) { inClear(); ui.ip = n; } save(); render(); });
 }
 // In ein anderes Zimmer tragen, mit allem, was darauf steht
 function inMove(i, to) {
   const r = INR[ui.in], t = INR[to], l = inPl(r.id), e = l[i]; if (!t || !e || t === r) return;
   const it = inIt(e[0]), K = inKids(r, i), m = [i, ...K.map(o => o.i)].map(k => l[k]), d = inPl(t.id), q = d.length + m.length > INMAX ? null : inSpot(it, t);
   if (!q) { toast(it.t === 'g' ? 'Alle Fenster ' + t.a + ' haben schon Vorhänge.' : 'Dort ist kein Platz mehr. Räum erst etwas weg.'); render(); return; }
-  const o = inObj(r, e.slice(), i, it); e.splice(0, 8, ...inEin(t, [e[0], q.x, q.y, e[3], q.r || 0, e[5], q.z || 0, e[7]])); if (K.length) inMit(K, l, o, inObj(t, e, i, it));
+  const o = inObj(r, e.slice(), i, it); e.splice(0, 9, ...inEin(t, [e[0], q.x, q.y, e[3], q.r || 0, e[5], q.z || 0, e[7], e[8]])); if (K.length) inMit(K, l, o, inObj(t, e, i, it));
   S.hm.p[r.id] = l.filter(k => !m.includes(k)); d.push(...m); inSettle(r); inSettle(t); inClear(); save(); render(); inFoc('.inrooms [data-r="' + r.id + '"]');
   toast(it.n + (INPLU.includes(it.id) ? ' sind' : ' ist') + ' jetzt ' + t.a + '.', 'Hingehen', () => { inGo(t.id); ui.ip = inPl(t.id).indexOf(e); render(); });
 }
@@ -12763,12 +13435,12 @@ function inCard() {
     if (w.length && !ui.igm) return box(it.n, '<p>' + (INPLU.includes(it.id) ? 'Sind ' : 'Ist ') + listDe(w.map(k => k.a)) + '.</p>', '<button type="button" class="btn pri" data-act="infetch" data-it="' + it.id + '">Hierher holen</button><button type="button" class="btn" data-act="inmore" data-it="' + it.id + '">Neu kaufen</button>', ' two');
     return box(it.n, '<p>' + (sh > 0 ? gsLack(sh, it.night, it.p > 90) : it.tx) + '</p>', go('data-act="inbuy" data-it="' + it.id + '"', it.night, it.p, sh, it.n + ' für ' + tsd(it.p) + ' ' + curOf(it) + ' kaufen'), sh > 0 ? ' short' : '');
   }
-  if (!e) return '<div class="gsbuy none" id="gsbuy"><p>' + (l.length ? 'Tippe ein Möbelstück an, um sein Design zu ändern, es zu drehen oder wegzuräumen.' : 'Such dir unten etwas aus. Es stellt sich gleich ins Zimmer.') + '</p></div>';
+  if (!e) return '<div class="gsbuy none" id="gsbuy"><p>' + (l.length ? 'Tippe ein Möbelstück an, um Bauform, Design oder Farbe zu ändern.' : 'Such dir unten etwas aus. Es stellt sich gleich ins Zimmer.') + '</p></div>';
   const it = inIt(e[0]), cs = it.c && INC[it.c], b = (act, ic, t, ex) => '<button type="button" class="intl" data-act="' + act + '"' + (ex || '') + '>' + ic + '<span>' + t + '</span></button>', rs = INROOM.filter(inRoomOk), what = it.c === 'b' ? 'Motiv' : 'Farbe';
   return '<div class="gsbuy intool' + nw + '" id="gsbuy" role="group" aria-label="' + esc(it.n) + ' bearbeiten" tabindex="-1"><div class="gsbt"><h3>' + esc(it.n) + '</h3>' + (cs ? '<div class="indots" role="group" aria-label="' + what + '">' + cs.map((c, i) => '<button type="button" class="indot" data-act="incol" data-c="' + i + '" aria-pressed="' + ((cs[e[3]] ? e[3] : 0) === i) + '" title="' + c[0] + '" aria-label="' + what + ' ' + c[0] + '"><i style="background:' + c[1] + '"></i></button>').join('') + '</div>' : '') + '</div>' +
-    '<div class="intls">' + b('indesign', inIc.wand, 'Design') + (inDreh(it) > 1 ? (it.t === 'w' ? b('inrot', inIc.wall, 'Andere Wand') : b('inrot', inIc.rot, 'Drehen', ' title="Drehen, Taste R"')) : '') + (it.li ? b('inlit', inIc.lit, e[5] ? 'Licht an' : 'Licht aus') : '') + (it.v ? b('inlook', GEMI, 'Ansehen') : '') +
+    '<div class="intls">' + b('indesign', inIc.wand, 'Design') + (inFormNames(it) ? b('inform', inIc.sofa, 'Bauform') : '') + (inDreh(it) > 1 ? (it.t === 'w' ? b('inrot', inIc.wall, 'Andere Wand') : b('inrot', inIc.rot, 'Drehen', ' title="Drehen, Taste R"')) : '') + (it.li ? b('inlit', inIc.lit, e[5] ? 'Licht an' : 'Licht aus') : '') + (it.v ? b('inlook', GEMI, 'Ansehen') : '') +
     (rs.length > 1 ? '<label class="intl insel">' + inIc.door + '<span>Zimmer</span><select id="in-room" aria-label="' + esc(it.n) + ' in ein anderes Zimmer stellen">' + rs.map(k => '<option value="' + k.id + '"' + (k === r ? ' selected' : '') + '>' + k.n + '</option>').join('') + '</select></label>' : '') +
-    (it.p && inOwn(it.id) < INCNT ? b('inmore', PLUSI, 'Noch eins', ' data-it="' + it.id + '"') : '') + b('inaway', it.v ? BACKI : inIc.box, it.v ? 'Zurücklegen' : 'Wegräumen') + '</div>' + x + '</div>';
+    (it.p && inOwn(it.id) < INCNT ? b('inmore', PLUSI, 'Noch eins', ' data-it="' + it.id + '"') : '') + b('inaway', it.v ? BACKI : inIc.box, it.v ? 'Ins Inventar' : 'Wegräumen') + '</div>' + x + '</div>';
 }
 // das Stück, um das es gerade geht, auch die Vorschau
 const inFocus = () => inQ && (ui.ig ? inQ.L.find(k => k.gh) : inQ.L.find(k => k.i === ui.ip && !k.gh));
@@ -12873,6 +13545,80 @@ function inFokus(e) {
   const b = e.target; if (!inNow() || !(b instanceof Element) || !b.matches('.inp:focus-visible')) return; const o = inQ && inQ.L.find(q => q.i === +b.dataset.i && !q.gh), V = o && inVw(); if (!V) return;
   const g = inBox(o), f = (a, z, len) => (a < 0 ? a : z > len ? z - len : 0); inSchieb(inKt[0] - f(V.X(g[0]) - 24, V.X(g[2]) + 24, V.W0), inKt[1] - f(V.Y(g[1]) - 20, V.Y(g[3]) + 20, V.H0), true);
 }
+// Der Bestand wird ausschließlich aus verdienten und gekauften Exemplaren
+// abzüglich ihrer Plätze berechnet. Das Öffnen eines Geschenks erzeugt kein zweites Exemplar.
+const inStoredGift = r => Math.max(0, vpFree(r) - (S.vz.s === r ? 1 : 0));
+function inInventoryCount() {
+  const gifts = vzOwn().reduce((sum, r) => sum + inStoredGift(r), 0);
+  return INI.reduce((sum, it) => sum + Math.max(0, inFree(it.id)), gifts);
+}
+function inGiftInventory() {
+  return vzOwn().filter(r => inStoredGift(r) > 0)
+    .sort((a, b) => S.vz.g[b][1].localeCompare(S.vz.g[a][1]) || b - a);
+}
+function inKeepGift(r) {
+  if (!S.vz.g[r] || vpFree(r) < 1) return;
+  if (S.vz.s === r && vpFree(r) === 1) S.vz.s = -1;
+  S.vz.u = S.vz.u.filter(k => k !== r);
+  ui.vzBack = 0;
+  closeDlg();
+  save();
+  render();
+  toast(vzName(r) + ' liegt im Inventar.', 'Inventar öffnen', inShowGifts);
+  document.getElementById('toast').dataset.vz = 'inventory';
+}
+// Auch vor dem Hausbau können Geschenke angesehen und aufbewahrt werden.
+function inShowGifts() {
+  const note = document.getElementById('toast');
+  if (note.dataset.vz === 'inventory') note.hidden = true;
+  const ids = inGiftInventory();
+  const tiles = ids.map(r => '<button type="button" class="in-gift" data-act="vzopen" data-r="' + r + '">' +
+    vzPic(r) + '<b>' + esc(vzName(r)) + '</b><small>' + (inStoredGift(r) > 1 ? inStoredGift(r) + ' Stück' : vzNt(r) ? 'Nachtserie' : 'Lernserie') + '</small></button>').join('');
+  dlg('<div class="in-design"><p class="kick">Freundesserien</p><h2 id="dlg-h">Inventar</h2>' +
+    '<p class="mute">' + (ids.length ? 'Deine Geschenke bleiben hier, bis du sie aufstellst.' : 'Hier findest du alle Geschenke, die noch nicht aufgestellt sind.') + '</p>' +
+    (tiles ? '<div class="in-gifts">' + tiles + '</div>' : '') + '<div class="in-buy-style">' +
+    (inOk() ? '<button type="button" class="btn pri" data-act="vzroom">Im Haus einrichten</button>' : '') +
+    '<button type="button" class="btn" data-act="close">Schließen</button></div></div>');
+}
+
+// Reihenfolge der wichtigsten Möbel und passende Modelle aus Freundesserien je Zimmer.
+const IN_PICKS = {
+  wohn: 'sofa sessel couch regal kamin kommode klavier korb kratz',
+  lern: 'desk dreh regal stuhl sessel sitz',
+  kueche: 'insel herd spuele kuehl unter esst stuhl',
+  schlaf: 'bett nachtt schrank kommode',
+  dach: 'sitz bett nachtt kommode',
+  turm: 'sessel sofa klavier kamin'
+};
+const IN_GIFT_ROOMS = {
+  wohn: 'bench screen music aquarium shelf chest cart daybed',
+  lern: 'studio desk shelf bench chest',
+  kueche: 'coffee bar cart garden',
+  schlaf: 'bed mirror chest daybed bench',
+  dach: 'daybed bed garden music studio chest',
+  turm: 'bench shelf music aquarium daybed mirror'
+};
+function inRoomGroups(room, tab, gifts, stored) {
+  const main = (IN_PICKS[room.id] || '').split(' '), extra = (IN_GIFT_ROOMS[room.id] || '').split(' ');
+  const fits = it => it.v ? extra.includes(it.model) : (it.rm || '').split(' ').includes(room.id);
+  const rank = it => main.includes(it.id) ? main.indexOf(it.id) : main.length + (it.v ? extra.indexOf(it.model) : 0);
+  const inventory = tab === 'vz', list = inventory ? [...gifts, ...stored] : inItems(tab);
+  if (tab === 'moebel') list.push(...gifts.filter(fits));
+  const first = list.filter(fits).sort((a, b) => rank(a) - rank(b));
+  const rest = list.filter(it => !fits(it));
+  const groups = [];
+  if (first.length) groups.push([(room.id === 'kueche' ? 'Für die ' : 'Für das ') + room.n, first]);
+  if (rest.length) groups.push([!first.length ? '' : inventory ? 'Weitere Stücke im Inventar' : tab === 'moebel' ? 'Weitere Möbel' : 'Weitere Einrichtung', rest]);
+  if (inventory) {
+    const used = vzOwn().filter(r => !inStoredGift(r)).map(r => inIt('v' + r));
+    if (used.length) groups.push(['Bereits aufgestellte Geschenke', used]);
+  }
+  return groups;
+}
+function inGroupTiles(groups) {
+  return groups.map(([title, items]) => (title ? '<h4 class="in-room-title">' + esc(title) + '</h4>' : '') +
+    items.map(inKach).join('')).join('');
+}
 // Karte in eine freie Ecke oder neben das Stück setzen, ohne es zu verdecken. Auf schmalen Bildschirmen steht sie als Leiste unter dem Bild
 function inFit() {
   const st = document.getElementById('gsstage'), b = document.getElementById('gsbuy'); inPanTo(); const V = inVw(); if (!st || !b || !V || !inQ) return;
@@ -12897,18 +13643,19 @@ function inSee() {
 }
 // --- Kacheln und Seite
 const inTh = {}, INDYN = ['uhr', 'kal', 'urk', 'pinn', 'regal', 'vase', 'kratz']; // diese Bilder ändern sich mit Uhrzeit, Aufgaben oder Jahreszeit
-function inThumb(it, c, design = 0) {
-  const dy = INDYN.includes(it.id) || it.model === 'shelf', key = [it.id, c || 0, design].join('-'), b = it.t === 'g' ? [-90, -76, 180, 162] : it.t === 'w' && !it.dp ? [-it.w / 2, -it.h / 2, it.w, it.h + 3] : inPb(it, 0);
-  if (dy || !inTh[key]) inTh[key] = '<svg viewBox="' + [b[0] - 3, b[1] - 3, b[2] + 6, b[3] + 6].map(gn).join(' ') + '" focusable="false">' + inStyled(it, c || 0, design, Object.assign({r: 0, on: !!it.v || it.g === 'licht' || it.g === 'nacht' || it.id === 'kamin' || it.id === 'tanne', se: seasonOf(today()), k: 'day', cord: 48, w: 118, h: 108}, dy ? inStat() : {})).replace(/hg-/g, 'gt-').replace(/ class="[^"]*"/g, '') + '</svg>';
+function inThumb(it, c, design = 0, form = 0) {
+  const dy = INDYN.includes(it.id) || it.model === 'shelf', key = [it.id, c || 0, design, form].join('-'), b = it.t === 'g' ? [-90, -76, 180, 162] : it.t === 'w' && !it.dp ? [-it.w / 2, -it.h / 2, it.w, it.h + 3] : inPb(it, 0);
+  if (dy || !inTh[key]) inTh[key] = '<svg viewBox="' + [b[0] - 3, b[1] - 3, b[2] + 6, b[3] + 6].map(gn).join(' ') + '" focusable="false">' + inStyled(it, c || 0, design, Object.assign({form, r: 0, on: !!it.v || it.g === 'licht' || it.g === 'nacht' || it.id === 'kamin' || it.id === 'tanne', se: seasonOf(today()), k: 'day', cord: 48, w: 118, h: 108}, dy ? inStat() : {})).replace(/hg-/g, 'gt-').replace(/ class="[^"]*"/g, '') + '</svg>';
   return '<span class="gsth" aria-hidden="true">' + inTh[key] + '</span>';
 }
 const inThDefs = () => '<svg class="gsshare" width="0" height="0" aria-hidden="true" focusable="false">' + inDefs().replace(/hg-/g, 'gt-') + '</svg>';
 // Lange Namen dürfen auf den Kacheln getrennt werden
 const inShy = t => t.replace(/(Schreibtisch|Ballwurf|Kleider|Weihnachts|Umzugs|Hänge|Abreiß|Glühwürmchen|Sternen|Freundschafts)(?=[a-zäöü]{4})/g, '$1&shy;');
 function inKach(it) {
-  const id = it.id, n = it.v ? S.vz.g[it.v][0] : inOwn(id), fr = it.v ? vpFree(it.v) : inFree(id), w = inWhere(id), l = inPl(ui.in), h = inLast(ui.in, id), lock = !n && it.req && !owns(it.req), short = it.p > balOf(it), on = ui.ig === id || (ui.ip >= 0 && !!l[ui.ip] && l[ui.ip][0] === id);
-  const st = fr > 0 ? '<span class="gst can">' + (it.v ? 'aufstellen' : (fr > 1 ? fr + ' ' : '') + 'im Lager') + '</span>' : n ? '<span class="gst gow">' + (h >= 0 ? 'steht hier' : w.length ? w[0].n : 'draußen') + (n > 1 ? ' ×' + n : '') + '</span>' : lock ? '<span class="gst glk">' + LOCKI + 'erst ' + ITEM[it.req].n + '</span>' : '<span class="gst ' + (short ? 'short' : 'can') + '">' + (it.night ? MOON : COIN) + tsd(it.p) + '<span class="vh"> ' + curOf(it) + '</span></span>';
-  return '<button type="button" class="gstile ' + (n ? 'is-own' : lock ? 'is-lock' : short ? 'is-short' : 'is-can') + '" data-act="intile" data-it="' + id + '" aria-pressed="' + on + '">' + inThumb(it, h >= 0 ? l[h][3] : 0, h >= 0 ? l[h][7] : 0) + '<b>' + inShy(esc(it.n)) + '</b>' + st + '</button>';
+  const id = it.id, n = it.v ? S.vz.g[it.v][0] : inOwn(id), fr = it.v ? inStoredGift(it.v) : inFree(id), w = inWhere(id), l = inPl(ui.in), h = inLast(ui.in, id), lock = !n && it.req && !owns(it.req), short = it.p > balOf(it), on = ui.ig === id || (ui.ip >= 0 && !!l[ui.ip] && l[ui.ip][0] === id);
+  const placed = h >= 0 ? l[h] : null, saved = it.v && fr > 0 ? S.hm.kept?.[id]?.at(-1) : null;
+  const st = fr > 0 ? '<span class="gst can">' + (it.v ? (fr > 1 ? fr + ' verfügbar' : 'Geschenk') : (fr > 1 ? fr + ' ' : '') + 'im Lager') + '</span>' : n ? '<span class="gst gow">' + (h >= 0 ? 'steht hier' : w.length ? w[0].n : 'draußen') + (n > 1 ? ' ×' + n : '') + '</span>' : lock ? '<span class="gst glk">' + LOCKI + 'erst ' + ITEM[it.req].n + '</span>' : '<span class="gst ' + (short ? 'short' : 'can') + '">' + (it.night ? MOON : COIN) + tsd(it.p) + '<span class="vh"> ' + curOf(it) + '</span></span>';
+  return '<button type="button" class="gstile ' + (n ? 'is-own' : lock ? 'is-lock' : short ? 'is-short' : 'is-can') + '" data-act="intile" data-it="' + id + '" aria-pressed="' + on + '">' + inThumb(it, saved?.[0] ?? placed?.[3] ?? 0, saved?.[2] ?? placed?.[7], saved?.[3] ?? placed?.[8]) + '<b>' + inShy(esc(it.n)) + '</b>' + st + '</button>';
 }
 // Muster als kleine Bilder: Ausschnitt der Tapete oder ein Stück Boden
 const inSwPic = {};
@@ -12927,15 +13674,21 @@ const inRooms = () => '<div class="inrooms" role="group" aria-label="Zimmer"><bu
 const inPlanBtn = () => { const an = inWeit(), t = an ? 'Zurück ins Zimmer' : 'Ganzes Stockwerk zeigen'; return '<button type="button" class="nightbtn inzo" data-act="inplan" aria-pressed="' + an + '" title="' + t + '" aria-label="' + t + '">' + inIc.plan + '</button>'; };
 const inZoomBtn = () => { const nah = !!ui.iz && !inWeit(), t = nah ? 'Ganzes Zimmer zeigen' : 'Näher heran'; return '<button type="button" class="nightbtn inzo" data-act="inzoom" aria-pressed="' + nah + '" title="' + t + '" aria-label="' + t + '">' + (nah ? inIc.zout : inIc.zin) + '</button>'; };
 function vInnen() {
-  const r = inNow(), tab = inTab(), nt = tab === 'nacht', z = inCozy(r), rk = it => (it.rm && it.rm.split(' ').includes(r.id) ? 0 : 1), its = tab === 'vz' ? vzOwn().reverse().map(k => inIt('v' + k)) : inItems(tab).sort((a, b) => rk(a) - rk(b));
+  const r = inNow(), tab = inTab(), nt = tab === 'nacht', z = inCozy(r);
+  const st = INI.filter(it => inFree(it.id) > 0), gifts = inGiftInventory().map(k => inIt('v' + k));
+  const groups = inRoomGroups(r, tab, gifts, st);
   const tabs = '<div class="gstabs intabs" role="group" aria-label="Was möchtest du aufstellen?">' + inTabs().map(t => {
-    const v = t[0] === 'vz', l = v ? vzOwn() : inItems(t[0]), o = v ? l.filter(k => inWhere('v' + k).length).length : l.filter(it => inOwn(it.id)).length;
+    if (t[0] === 'vz') {
+      const count = inInventoryCount();
+      return '<button type="button" data-act="intab" data-t="vz" aria-pressed="' + (tab === 'vz') + '">' + t[3] + '<span>Inventar</span><i>' + count + '</i></button>';
+    }
+    const l = inItems(t[0]), o = l.filter(it => inOwn(it.id)).length;
     return '<button type="button" data-act="intab" data-t="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + (t[3] || GEMI) + '<span>' + t[1] + '</span><i>' + o + '<span class="vh"> von </span><span aria-hidden="true">/</span>' + l.length + '</i></button>';
   }).join('') + '</div>';
-  const st = INI.filter(it => inFree(it.id) > 0), hint = tab === 'vz' ? 'Hier stellst du die Möbel aus euren Freundesserien kostenlos auf. Tippe danach auf „Design“, um den Stil zu ändern.' : st.length ? 'Im Lager: ' + listDe(st.slice(0, 4).map(it => it.n)) + (st.length > 4 ? ' und mehr' : '') + '. Ein Tipp auf die Kachel stellt es wieder auf.' : nt ? 'Diese Stücke gibt es nur für Nachttaler, also fürs weggelegte Handy.' : tab === 'wand' ? 'Eine neue Tapete oder ein neuer Boden kostet einmalig ' + INP + ' Taler. Danach nutzt du beides in jedem Zimmer.' : tab === 'licht' ? 'Lampen leuchten ab dem Abend. Mit der Nachtansicht siehst du es schon jetzt.' : tab === 'moebel' ? 'Zieh ein Möbel an seinen Platz. Tippe es an, um das Design zu wechseln oder es zu drehen.' : 'Zieh ein Stück im Zimmer an seinen Platz. Kleine Dinge passen auch auf Möbel und Fensterbänke.';
+  const hint = tab === 'vz' ? 'Geschenke und weggeräumte Möbel bleiben hier, bis du sie antippst und im Zimmer aufstellst.' : st.length ? 'Im Lager: ' + listDe(st.slice(0, 4).map(it => it.n)) + (st.length > 4 ? ' und mehr' : '') + '. Ein Tipp auf die Kachel stellt es wieder auf.' : nt ? 'Diese Stücke gibt es nur für Nachttaler, also fürs weggelegte Handy.' : tab === 'wand' ? 'Eine neue Tapete oder ein neuer Boden kostet einmalig ' + INP + ' Taler. Danach nutzt du beides in jedem Zimmer.' : tab === 'licht' ? 'Lampen leuchten ab dem Abend. Mit der Nachtansicht siehst du es schon jetzt.' : tab === 'moebel' ? 'Zieh ein Möbel an seinen Platz. Tippe es an, um das Design zu wechseln oder es zu drehen.' : 'Zieh ein Stück im Zimmer an seinen Platz. Kleine Dinge passen auch auf Möbel und Fensterbänke.';
   const card = '<section class="card gscard plotcard inn' + (nt ? ' night' : '') + fsCl() + (ui.iz ? ' iz' : '') + '" id="gscard" aria-label="' + inDein(r) + '"><div class="gsstick">' + inRooms() + '<div class="scene gsstage" id="gsstage"><div class="gspan" id="gspan"><div class="gsroom">' + inStage() + '</div></div><div class="gsctl inctl">' + nightBtn() + inPlanBtn() + inZoomBtn() + kgBtn() + fsBtn() + '</div>' + (fwWait() ? '<div class="fwbar"><b>Draußen wartet dein Feuerwerk</b><button type="button" data-act="inout">Ansehen</button></div>' : '') + '</div>' + inCard() + '</div>' +
     fsFeld() + '<div class="gsshop"><div class="gshead">' + (ui.fs ? fsKopf() : '') + tabs + '<div class="bals"><p class="bal">' + COIN + '<b>' + tsd(S.coins) + '</b><span> Taler</span></p><p class="bal nbal">' + MOON + '<b>' + tsd(S.ncoins) + '</b><span> Nachttaler</span></p></div></div><h3 class="vh" id="gstabh" tabindex="-1">' + INTAB.find(t => t[0] === tab)[2] + '</h3>' +
-    '<div class="gsgrid"><div class="gstiles">' + its.map(inKach).join('') + '</div>' + (tab === 'wand' ? '<div class="paints">' + inSwatch('w') + inSwatch('f') + '</div>' : '') + '</div><p class="phint">' + hint + '</p></div>' + inThDefs() + '</section>';
+    '<div class="gsgrid"><div class="gstiles">' + (groups.length ? inGroupTiles(groups) : '<p class="in-room-title">Dein Inventar ist leer.</p>') + '</div>' + (tab === 'wand' ? '<div class="paints">' + inSwatch('w') + inSwatch('f') + '</div>' : '') + '</div><p class="phint">' + hint + '</p></div>' + inThDefs() + '</section>';
   return {top: '<div class="gsprog"><h2 id="inh" tabindex="-1">' + inDein(r) + '</h2><div class="pbar" role="progressbar" aria-label="Wie gemütlich ist es?" aria-valuemin="0" aria-valuemax="16" aria-valuenow="' + Math.min(16, z.n) + '"><i style="width:' + Math.min(100, Math.round(z.n / 16 * 100)) + '%"></i></div><p class="prow">' + z.t + (z.nx ? '. Noch ' + (z.nx[0] - z.n) + ' bis „' + z.nx[1] + '“' : '') + '</p></div>', card};
 }
 // --- Zeigen und Ziehen: Die Maus nimmt jedes Stück, der Finger nur das ausgewählte. Sonst verschiebt beides das Bild (camera.js)
@@ -12996,7 +13749,7 @@ function inLoop() {
 }
 // Eintrag für ein Stück, dessen Fußpunkt im Bild bei x, y liegen soll. r Drehung, fix: von Hand gedreht
 function inZiel(o, x, y, r, E, fix) {
-  const it = o.it, R = E.r, mk = (a, b, q, z) => inEin(R, [it.id, a, b, o.e[3], q, o.e[5], z, o.e[7]]);
+  const it = o.it, R = E.r, mk = (a, b, q, z) => inEin(R, [it.id, a, b, o.e[3], q, o.e[5], z, o.e[7], o.e[8]]);
   if (it.t === 'g') { const f = R.w.map((w, j) => ({j, d: Math.hypot((w.k ? iX(0, w.gp || w.p) : iX(w.gp || w.p, 0)) - x, iY(w.gp || w.p, 0, w.z + w.h / 2) - y)})).filter(f => !R.w[f.j].gn && !E.L.some(k => k.it.t === 'g' && k.j === f.j)).sort((a, b) => a.d - b.d)[0]; return f ? mk(f.j, 0, 0) : null; }
   if (it.t === 'w') {
     const h = (it.dp || 0) / 2, s = x - INO[0], k = Math.abs(s) < 10 ? r : s < 0 ? 1 : 0, p = Math.abs(s) / IA + h, z = (INO[1] + IB * (p + h) - y) / IC; let q = inPlatzW(it, k, p, z, E); if (q) return mk(q.x, q.y, k);
@@ -13044,7 +13797,7 @@ function inDrop(e) {
   // Auch eine schnelle letzte Bewegung vor dem nächsten Bild übernehmen.
   if(ind.moved)inFollow();
   const d = inStop(); if (d && d.pan) inSchwung(d); if (!d || d.pan) return; const l = inPl(inQ.r.id), t = l[d.i]; if (!d.n || !t || t[0] !== d.o.it.id) { render(); return; }
-  if (d.k.length) inMit(d.k, l, d.o, d.v); t.splice(0, 8, ...d.n); inSettle(inQ.r);
+  if (d.k.length) inMit(d.k, l, d.o, d.v); t.splice(0, 9, ...d.n); inSettle(inQ.r);
   ui.ip = d.i; ui.inew = d.fall > 2 ? {i: d.i, f: -d.fall} : null; save(); render(); inFoc('.inp[data-i="' + d.i + '"]');
 }
 // Mit der Tastatur: Pfeiltasten verschieben, mit Umschalt in kleinen Schritten, Bild auf und ab zur nächsten Ablage, R dreht, Entfernen räumt weg
@@ -19337,7 +20090,7 @@ const FSHOP = '<svg viewBox="0 0 44 37" aria-hidden="true" focusable="false"><pa
 function fsZahl() {
   if (stNow()) { const n = STI.filter(i => stFrei(i.id) > 0).length; return [n, n ? ', im Bauhof wartet noch etwas' : '']; }
   if (ui.vo) { const n = Object.keys(S.vo.l).length; return [n, n ? ', im Lager wartet noch etwas' : '']; }
-  if (ui.in) { const n = INI.filter(i => inFree(i.id) > 0).length; return [n, n ? ', im Lager wartet noch etwas' : '']; }
+  if (ui.in) { const n = inInventoryCount(); return [n, n ? ', im Inventar wartet noch etwas' : '']; }
   const n = ALL.filter(i => avail(i) && i.p <= balOf(i)).length; return [n, n ? ', es reicht gerade für ' + (n === 1 ? 'ein Teil' : n + ' Teile') : ''];
 }
 function fsFeld() {
@@ -19588,7 +20341,7 @@ function vzDefs() {
 // Modell, Name am Tag und am Abend, Breite, Tiefe, Plattenhöhe, Gesamthöhe, Beschreibung
 const VZ_ROOMS = [
   ['bench', 'Lesebank', 'Mondbank', 138, 64, 46, 86, 'Eine gepolsterte Bank mit Lesekissen und einer freien Sitzfläche.'],
-  ['chest', 'Flurkommode', 'Dämmerkommode', 102, 46, 84, 84, 'Drei Schubladen und eine Ablage für deine Lieblingsstücke.'],
+  ['chest', 'Flurkommode', 'Dämmerkommode', 102, 46, 84, 84, 'Eine geriffelte Schiebetür, grifflose Auszüge und eine Ablage für deine Lieblingsstücke.'],
   ['desk', 'Schreibpult', 'Nachtpult', 118, 62, 76, 76, 'Platz für Bücher und eine Schreibtischlampe.'],
   ['cart', 'Teewagen', 'Mitternachtswagen', 90, 50, 80, 90, 'Zwei Etagen auf Rollen und oben Platz für dein Teeservice.'],
   ['shelf', 'Leseregal', 'Mondregal', 98, 42, 48, 142, 'Je mehr Aufgaben du erledigst, desto mehr Bücher stehen im Regal.'],
@@ -19601,17 +20354,17 @@ const VZ_ROOMS = [
   ['studio', 'Studiotisch', 'Nachtstudio', 138, 74, 76, 128, 'Ein eigener Arbeitsplatz mit Monitor, Tastatur und freier Ablage.'],
   ['aquarium', 'Riffaquarium', 'Leuchtaquarium', 124, 54, 72, 148, 'Ein Aquarium mit Sandboden, Wasserpflanzen und einem kleinen Fischschwarm.'],
   ['music', 'Plattenbar', 'Jazzbar', 142, 60, 82, 110, 'Ein Plattenspieler zwischen zwei Lautsprechern.'],
-  ['bed', 'Gästebett', 'Traumbett', 120, 204, 54, 110, 'Ein vollwertiges Bett mit hohem Kopfteil und gesteppter Decke.'],
+  ['bed', 'Gästebett', 'Traumbett', 120, 204, 54, 110, 'Ein Polsterbett mit abgerundetem Kopfteil und einem farbigen Überwurf.'],
   ['bench', 'Lounge-Sofa', 'Aurora-Sofa', 206, 84, 46, 98, 'Ein breites Polstersofa mit zwei Armlehnen und großen Rückenkissen.'],
-  ['chest', 'Wohnsideboard', 'Samt-Sideboard', 180, 52, 74, 74, 'Ein langes Sideboard mit sechs Schubladen und Platz für Lampen.'],
-  ['desk', 'Zeichentisch', 'Ateliertisch', 182, 84, 78, 78, 'Eine extrabreite Arbeitsplatte mit seitlichem Schubladenblock.'],
+  ['chest', 'Wohnsideboard', 'Samt-Sideboard', 180, 52, 74, 74, 'Ein langes Sideboard mit vier Auszügen und Platz für Lampen.'],
+  ['desk', 'Zeichentisch', 'Ateliertisch', 182, 84, 78, 78, 'Eine extrabreite Arbeitsplatte mit einer schwebenden Schublade.'],
   ['cart', 'Servierwagen', 'Cocktailwagen', 122, 62, 90, 100, 'Ein breiter Wagen mit Griff, Reling und großer Abstellfläche.'],
   ['shelf', 'Hausbibliothek', 'Sternenbibliothek', 164, 44, 48, 204, 'Ein hohes Bücherregal, das sich mit deinen erledigten Aufgaben füllt.'],
   ['coffee', 'Cafétheke', 'Nachtcafé', 188, 78, 96, 140, 'Kaffeemaschine, zwei Tassen und eine freie Theke für deine Einrichtung.'],
   ['daybed', 'Recamiere', 'Lunarecamiere', 218, 112, 46, 86, 'Ein breites Tagesbett mit seitlicher Lehne und zwei Kissen.'],
-  ['bar', 'Familientafel', 'Festtafel', 226, 100, 78, 78, 'Ein langer Tisch mit zwei massiven Wangen. Die ganze Platte ist frei.'],
+  ['bar', 'Familientafel', 'Festtafel', 226, 100, 78, 78, 'Ein langer Tisch mit zwei Lamellengestellen. Die ganze Platte ist frei.'],
   ['screen', 'Heimkino', 'Polarlichtkino', 214, 64, 62, 172, 'Eine Kinoleinwand mit zwei Lautsprechern und einem Panorama.'],
-  ['mirror', 'Schminkkonsole', 'Operngarderobe', 168, 70, 82, 192, 'Zwei Schubladenblöcke und ein großer Spiegel mit Lichtrahmen.'],
+  ['mirror', 'Schminkkonsole', 'Operngarderobe', 168, 70, 82, 192, 'Eine schwebende Schublade und ein großer Spiegel mit Lichtrahmen.'],
   ['garden', 'Pflanzstation', 'Wintergarten', 190, 86, 84, 144, 'Eine breite Pflanzbank mit zwei Reihen Kräutern und einer Ablage.'],
   ['studio', 'Doppelmonitor-Tisch', 'Regiepult', 210, 88, 78, 138, 'Zwei Monitore, Tastatur und viel Platz neben dem Arbeitsplatz.'],
   ['aquarium', 'Panoramariff', 'Tiefseeriff', 204, 76, 76, 176, 'Ein wandbreites Korallenbecken auf einem Unterschrank.'],
@@ -19629,7 +20382,7 @@ function vzRoom([model, day, night, w, d, z, h, info], i, nt) {
   if (model === 'aquarium' || model === 'shelf') surface[4] = h;
   if (['bed', 'daybed', 'bench'].includes(model)) surface = [-x + 21, x - 21, -y + (model === 'bed' ? 56 : 31), y - 8, z];
   const wall = !['cart', 'bar'].includes(model);
-  const piece = {model, wide, nt, t: 'b', ro: 4, c: nt ? 'midnight' : ['bench', 'daybed', 'bed'].includes(model) ? 't' : 'h',
+  const piece = {model, wide, nt, t: 'b', ro: 4, c: nt ? 'midnight' : ['bench', 'daybed', 'bed'].includes(model) ? 't' : 'studio',
     w, d, z, h, top: [surface], at: [240, wall ? y : 230, 0], wa: wall};
   if (nt) piece.li = [[0, y, z - 6, Math.min(115, x + 24), 0]];
   return {n: nt ? night : day, piece, d: info + (nt ? ' Das indirekte Licht lässt sich abends einschalten.' : ''),
@@ -19702,8 +20455,8 @@ const vzI = r => (vzTag(r) - 1) % VZN, vzM = r => Math.floor((vzTag(r) - 1) / VZ
 const vzName = r => vzDef(r).n + (vzM(r) ? ' ' + VZM[vzM(r)][0] : '');
 const vzOk = r => Number.isInteger(r) && vzTag(r) >= 1 && vzTag(r) <= VZMAX;
 const vzOwn = () => Object.keys(S.vz.g).map(Number).sort((a, b) => a - b);
-// auf dem Sockel steht das gewählte Stück, sonst das beste, das gerade nicht beim Haus steht
-const vzBest = () => vzOwn().filter(r => vpFree(r) > 0).reduce((a, r) => (!a || vzTag(r) > vzTag(a) ? r : a), 0), vzShown = () => (S.vz.s < 0 ? 0 : S.vz.s && vpFree(S.vz.s) > 0 ? S.vz.s : vzBest());
+// Nur ausdrücklich ausgestellte Möbel erscheinen auf dem Sockel.
+const vzShown = () => S.vz.s > 0 && vpFree(S.vz.s) > 0 ? S.vz.s : 0;
 const vzRec = id => (Object.prototype.hasOwnProperty.call(S.vz.f, id) ? S.vz.f[id] : null);
 let vzNews = [], vzTm = 0;
 // aufgestellte Stücke prüfen, auch die aus fremden Codes
@@ -19944,6 +20697,7 @@ const vpNum = v => Math.round(v * 2) / 2;
 function vpSet(i, r, x, y, from) { // setzt ein Stück an seinen Platz, from: Stelle, an der es losgelassen wurde
   const q = vpRest(r, x, y, vpOwnF, vzShown() > 0), e = [r, vpNum(q.x), vpNum(q.y)];
   if (i < 0) { S.vz.p.push(e); i = S.vz.p.length - 1; } else S.vz.p[i] = e;
+  if (S.vz.s === r && vpFree(r) <= 0) S.vz.s = -1;
   ui.vp = i; vpFall = from && !gsCalm() ? {i, x: from[0] - q.x, y: from[1] - q.y} : null;
   if (vpFall && Math.abs(vpFall.x) + Math.abs(vpFall.y) < 2) vpFall = null;
   save(); render(); vpFoc(i); vpFall = null;
@@ -19969,7 +20723,7 @@ function vpTake(i) { // zurück in die Vitrine
   const e = S.vz.p[i]; if (!e) return;
   S.vz.p.splice(i, 1); ui.vp = -1; save(); render();
   const b = document.querySelector('.vptray [data-r="' + e[0] + '"]'); if (b) b.focus({preventScroll: true});
-  toast(vzName(e[0]) + ' liegt wieder in der Vitrine.', 'Rückgängig', () => { if (S.vz.p.length < VPMAX && vpFree(e[0]) > 0) { S.vz.p.splice(Math.min(i, S.vz.p.length), 0, e); ui.vp = ui.arr ? Math.min(i, S.vz.p.length - 1) : -1; save(); render(); } });
+  toast(vzName(e[0]) + ' liegt wieder im Inventar.', 'Rückgängig', () => { if (S.vz.p.length < VPMAX && vpFree(e[0]) > 0) { S.vz.p.splice(Math.min(i, S.vz.p.length), 0, e); ui.vp = ui.arr ? Math.min(i, S.vz.p.length - 1) : -1; save(); render(); } });
 }
 function vpClear() {
   const old = S.vz.p; if (!old.length) return; S.vz.p = []; ui.vp = -1; save(); render();
@@ -20083,7 +20837,8 @@ function vzOpen(r, neu, at) { // at: Platz in S.vz.p, wenn das Stück im Bild an
   const sp = [...Array(6 + t * 2)].map((_, k, a) => '<i style="--a:' + Math.round(k * 360 / a.length + (k % 2 ? 9 : -9)) + 'deg;--d:' + [104, 84, 122][k % 3] + 'px;--t:' + (k % 4) * 60 + 'ms"></i>').join('');
   const nt = vzNt(r); dlg('<p class="kick vzk" style="--tc:' + VZT[t][1] + '">' + (neu ? (nt ? 'Neues Nachtmöbel' : 'Neues Möbelstück') : VZT[t][0] + (m ? ' ' + VZM[m][0] : '')) + '</p><div class="vzbig' + (nt && !m ? ' nz' : '') + ' t' + t + (m ? ' m' + m : '') + (neu ? ' neu' : '') + '" style="--tc:' + VZT[t][1] + '">' + (own.length > 1 ? ar(own[i - 1], 'Voriges Stück', 'l', 'm15 18-6-6 6-6') + ar(own[i + 1], 'Nächstes Stück', 'r', 'm9 18 6-6-6-6') : '') + '<span class="vzst" aria-hidden="true"><b class="vzray"></b><b class="vzgl"></b>' + sp + vzPic(r) + '</span></div>' +
     '<h2 id="dlg-h">' + vzName(r) + '</h2><p>' + esc(vzDef(r).d) + '</p><p class="mute small">' + (neu ? VZT[t][0] + (m ? ' ' + VZM[m][0] : '') + '. ' : '') + (nt ? 'Gibt es am Abend ' + vzTag(r) + ' einer gemeinsamen Nachtserie. ' : 'Gibt es an Tag ' + r + ' einer gemeinsamen Serie. ') + (e[0] > 1 ? e[0] + '-mal gefunden, zuletzt' + am + esc(mit) + '.' : 'Gefunden' + am + esc(mit) + '.') + '</p>' +
-    '<div class="dacts">' + (inOk() && (fr || hw.length || vpCnt(r)) && !(inNow() && !fr && hw.some(k => k.id === ui.in)) ? '<button type="button" class="btn pri" data-act="invz" data-r="' + r + '">' + (fr ? 'Im Haus aufstellen' : hw.length ? 'Im Haus zeigen' : 'Von draußen ins Haus holen') + '</button>' : '') +
+    '<div class="dacts">' + (fr ? '<button type="button" class="btn pri" data-act="vzkeep" data-r="' + r + '">' + (sh && vpFree(r) === 1 ? 'Vom Sockel ins Inventar' : 'Ins Inventar') + '</button>' : '') +
+    (inOk() && (fr || hw.length || vpCnt(r)) && !(inNow() && !fr && hw.some(k => k.id === ui.in)) ? '<button type="button" class="btn" data-act="invz" data-r="' + r + '">' + (fr ? 'Im Haus aufstellen' : hw.length ? 'Im Haus zeigen' : 'Von draußen ins Haus holen') + '</button>' : '') +
     (fr || at != null || vpCnt(r) ? '<button type="button" class="btn" data-act="vpgo" data-r="' + r + '"' + (at != null ? ' data-i="' + at + '"' : '') + '>' + (at != null || !fr ? 'Im Bild verschieben' : 'Draußen als Miniatur zeigen') + '</button>' : '') +
     '<button type="button" class="btn" data-act="close">' + (neu ? 'Weiter' : 'Schließen') + '</button>' + '<button type="button" class="btn" data-act="vzshow" data-r="' + (sh ? '' : r) + '">' + (sh ? 'Vom Sockel nehmen' : 'Auf den Sockel stellen') + '</button>' + (view === 'haus' && ui.hv === 'vz' ? '' : '<button type="button" class="link" data-act="vzgo" data-nt="' + (nt ? 1 : 0) + '">Zur Vitrine</button>') + '</div>');
   document.getElementById('dlg').classList.add('vzdlg'); ui.vzBack = r;
@@ -20091,7 +20846,7 @@ function vzOpen(r, neu, at) { // at: Platz in S.vz.p, wenn das Stück im Bild an
 }
 function vzSock(r) { // auf den Sockel stellen, notfalls ein Stück vom Haus dorthin holen
   if (r && vpFree(r) < 1) { const i = S.vz.p.findIndex(e => e[0] === r); if (i < 0) inTakeV(r); else S.vz.p.splice(i, 1); }
-  S.vz.s = !r ? -1 : r === vzBest() ? 0 : r;
+  S.vz.s = r || -1;
 }
 function vzShow(r) {
   vzSock(r); save(); closeDlg(); render(); vzFocus(r || ui.vzBack);
@@ -20111,12 +20866,13 @@ function vVitrine() {
   const cnt = own.filter(r => vzM(r) === m).length, tabs = sets.length > 1 || m ? '<div class="rvswitch vzsets" role="group" aria-label="Ausgabe">' + [0, 1, 2, 3].filter(k => k === 0 || sets.includes(k)).map(k => '<button type="button" data-act="vzset" data-m="' + k + '" aria-pressed="' + (k === m) + '">' + (k ? VZM[k][1] : 'Erste Runde') + ' <i>' + own.filter(r => vzM(r) === k).length + '/' + VZN + '</i></button>').join('') + '</div>' : '';
   const art = '<div class="rvswitch vzart" role="group" aria-label="Welche Serie">' + [0, 1].map(k => '<button type="button" data-act="vznt" data-nt="' + k + '" aria-pressed="' + (!!k === nt) + '">' + (k ? NMOON + 'Nachtserie' : FLAME + 'Lernserie') + ' <i>' + new Set(all.filter(r => vzNt(r) === !!k).map(vzI)).size + '/' + VZN + '</i>' + (nw.some(r => vzNt(r) === !!k) && !!k !== nt ? '<span class="vzpt"><span class="vh">neue Stücke</span></span>' : '') + '</button>').join('') + '</div>';
   const cab = '<section class="vzcab m' + m + (nt ? ' nz' : '') + '" aria-label="' + (nt ? 'Nachtmöbel' : 'Möbelstücke') + (m ? ' ' + VZM[m][0] : '') + '">' + VZT.map((t, k) => '<div class="vzf" style="--tc:' + t[1] + '"><h3>' + t[0] + '</h3><ol class="vzs">' + [1, 2, 3, 4, 5, 6].map(i => cell((nt ? NZ0 : 0) + m * VZN + k * 6 + i)).join('') + '</ol></div>').join('') + '</section>';
-  const actions = own.length ? '<div class="vz-places">' +
+  const actions = all.length ? '<div class="vz-places">' +
+    '<button type="button" class="btn vpgo" data-act="vzbag">' + inIc.box + '<span>Inventar</span></button>' +
     (inOk() ? '<button type="button" class="btn pri vpgo" data-act="vzroom">' + inIc.sofa + '<span>Im Haus einrichten</span></button>' : '') +
     '<button type="button" class="btn vpgo" data-act="vpgo">' + GTAB[0][3] + '<span>Draußen zeigen</span></button></div>' : '';
   const lead = own.length ? '' : nt ? '<p class="vzlead">Noch ist die Nachtvitrine leer. ' + (seriesFriends().length ? 'Legt an einem Abend beide das Handy rechtzeitig weg, dann liegt hier euer erstes Möbelstück.' : 'Verbinde dich zuerst unter „Freunde“. Legt ihr am selben Abend beide das Handy rechtzeitig weg, liegt hier euer erstes Möbelstück.') + '</p>' : '<p class="vzlead">Noch ist alles leer. ' + (seriesFriends().length ? 'Lernt an einem Tag beide mindestens ' + stkThr() + ' Minuten mit dem Timer, dann liegt hier euer erstes Möbelstück.' : 'Verbinde dich zuerst unter „Freunde“. Lernt ihr am selben Tag, liegt hier euer erstes Möbelstück.') + '</p>';
   const fr = '<section class="card vzfr"><h2>' + (nt ? 'Eure gemeinsamen Nachtserien' : 'Eure gemeinsamen Serien') + '</h2>' + (nt ? nfrList() : frList()) + '</section>';
-  const how = nt ? nHow() : '<section class="card earn vzhow"><div class="earnh"><h2>So füllt sich die Vitrine</h2>' + whyBtn('w-streak', 'Warum gemeinsam?') + '</div><ul><li><b>Ein Möbelstück pro gemeinsamem Tag.</b> Es zählt, wenn du und dein Freund am selben Tag beide mindestens ' + stkThr() + ' Minuten mit dem Timer gelernt habt. Ihr bekommt beide zusätzlich den doppelten Serienbonus in Freundschaftstalern. An Tag 14 gibt es 7.000, danach jeden Tag 1.000 mehr.</li><li><b>Möbel für dein Haus.</b> Am ersten Tag bekommt ihr eine Lesebank. Was an Tag ' + VZN + ' wartet, seht ihr erst dort.</li><li><b>Reißt die Serie,</b> geht es wieder bei Tag 1 los. Deine Stücke bleiben, doppelte werden gezählt. Ein Serienschutz hält die Serie, bringt aber kein Stück.</li><li><b>Ab Tag ' + (VZN + 1) + '</b> kommen alle Stücke noch einmal aus Gold, ab Tag ' + (2 * VZN + 1) + ' aus Kristall und ab Tag ' + (3 * VZN + 1) + ' aus Sternenlicht.</li><li><b>Richte dein Haus ein.</b> Tippe ein Möbelstück an und wähle „Im Haus aufstellen“. Im Zimmer kannst du es drehen, verschieben und das Design wechseln. Draußen kannst du eine Miniatur für Freunde zeigen.</li></ul></section>';
+  const how = nt ? nHow() : '<section class="card earn vzhow"><div class="earnh"><h2>So füllt sich die Vitrine</h2>' + whyBtn('w-streak', 'Warum gemeinsam?') + '</div><ul><li><b>Ein Möbelstück pro gemeinsamem Tag.</b> Es zählt, wenn du und dein Freund am selben Tag beide mindestens ' + stkThr() + ' Minuten mit dem Timer gelernt habt. Ihr bekommt beide zusätzlich den doppelten Serienbonus in Freundschaftstalern. An Tag 14 gibt es 7.000, danach jeden Tag 1.000 mehr.</li><li><b>Möbel für dein Haus.</b> Am ersten Tag bekommt ihr eine Lesebank. Was an Tag ' + VZN + ' wartet, seht ihr erst dort.</li><li><b>Reißt die Serie,</b> geht es wieder bei Tag 1 los. Deine Stücke bleiben, doppelte werden gezählt. Ein Serienschutz hält die Serie, bringt aber kein Stück.</li><li><b>Ab Tag ' + (VZN + 1) + '</b> kommen alle Stücke noch einmal aus Gold, ab Tag ' + (2 * VZN + 1) + ' aus Kristall und ab Tag ' + (3 * VZN + 1) + ' aus Sternenlicht.</li><li><b>Richte dein Haus ein.</b> Geschenke liegen automatisch im Inventar. Mit „Im Haus aufstellen“ wählst du selbst den Zeitpunkt. Im Zimmer kannst du es drehen, verschieben und das Design wechseln. Draußen kannst du eine Miniatur für Freunde zeigen.</li></ul></section>';
   return {top: '<div class="gsprog"><h2>' + (nt ? 'Deine Nachtvitrine' : 'Deine Vitrine') + '</h2><div class="pbar" role="progressbar" aria-label="Gefundene Möbelstücke" aria-valuemin="0" aria-valuemax="' + VZN + '" aria-valuenow="' + cnt + '"><i style="width:' + Math.round(cnt / VZN * 100) + '%"></i></div><p class="prow">' + cnt + ' von ' + VZN + ' Stücken' + (m ? ' ' + VZM[m][0] : '') + '</p></div>', body: art + (tabs || own.length ? '<div class="vztop">' + tabs + actions + '</div>' : '') + lead + cab + '<div class="haus vzbelow"><div class="plotcol">' + fr + '</div><div class="shop">' + how + '</div></div>'};
 }
 // Chronik: erledigte Aufgaben mit Zeitpunkt, Talern und erfasster Lernzeit
@@ -28628,7 +29384,10 @@ function bind() {
     else if (act === 'inpaint') inPaint(b.dataset.p, b.dataset.c);
     else if (act === 'inbuyp') inPaint(b.dataset.p, b.dataset.c, true);
     else if (act === 'indesign') inDesignDialog();
+    else if (act === 'inform') inFormDialog();
+    else if (act === 'inchooseform') inFormChoose(+b.dataset.form);
     else if (act === 'inchoose') inDesignChoose(+b.dataset.design);
+    else if (act === 'inbuystyle') inDesignBuy(+b.dataset.design);
     else if (act === 'incol') inTool(q => { q[3] = +b.dataset.c; }, '.indot[data-c="' + b.dataset.c + '"]');
     else if (act === 'inrot') { inRot(ui.ip); inFoc('[data-act=inrot]'); }
     else if (act === 'ingr') grZeig(b.dataset.d);
@@ -28639,7 +29398,9 @@ function bind() {
     else if (act === 'inlook') { const q = inPl(ui.in)[ui.ip]; if (q) vzOpen(+q[0].slice(1)); }
     else if (act === 'inaway') inAway(ui.ip);
     else if (act === 'inbulb') { if (S.hm.u[ui.in]) delete S.hm.u[ui.in]; else S.hm.u[ui.in] = 1; save(); render(); inFoc('.inbu'); }
-    else if (act === 'vzroom' && inOk()) { ui.it = 'vz'; inGo(); }
+    else if (act === 'vzkeep') inKeepGift(+b.dataset.r);
+    else if (act === 'vzbag') inShowGifts();
+    else if (act === 'vzroom' && inOk()) { closeDlg(); ui.it = 'vz'; inGo(); }
     else if (act === 'invz') inVz(+b.dataset.r);
     else if (act === 'hspart') hsGeh(b.dataset.p);
     else if (act === 'gstab') { ui.gs = ''; gsSetTab(b.dataset.t); render(); const tb = document.querySelector('.gstabs [data-t="' + ui.gt + '"]'); if (tb) tb.focus({preventScroll: true}); }

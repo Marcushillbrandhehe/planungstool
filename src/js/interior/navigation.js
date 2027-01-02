@@ -5,10 +5,11 @@ function inGo(id) {
   const was = view === 'haus' ? ui.in : '', gift = !S.hm.g; if (!was && !id && tiWo()) r = INR[tiWo()]; // wer einem Tier ins Haus folgt, landet in dessen Zimmer
   ui.inA = !was ? 'in' : 'next'; if (was) { const v = INR[was], [X, Y] = inNbAt(v, r); ui.inV = inEt(v, r) ? [IA * (X - Y), IB * (X + Y)] : [0, r.up ? -200 : 200]; } // so weit wandert der Blick
   ui.vo = false; view = 'haus'; ui.hv = 'mine'; ui.gs = ''; ui.arr = false; ui.in = r.id; ui.inx = null; inClear(); S.hm.r = r.id; S.tab = view;
+  if (was !== r.id) ui.fsl = null;
   if (gift) inGift();
   const tu = tuFrei(r); if (tu) setTimeout(() => toast(tu), 350);
   save(); render(); inFoc(was ? '.inrooms [data-r="' + r.id + '"]' : ui.fs ? '.inout' : '#inh');
-  if (!was) inTop();
+  if (!was || was !== r.id) inTop();
   if (gift) setTimeout(() => toast('Willkommen zu Hause! Die Topfpflanze ist dein Geschenk zum Einzug.'), 350);
 }
 function inGift() {
@@ -20,14 +21,18 @@ const inNeed = id => { ui.in = ''; inClear(); goHaus(); gsPick(id, 'box'); }; //
 // Das Bild nach oben holen, wenn es beim Hineingehen unter der Leiste oder weit unten liegt
 function inTop() {
   const c = document.getElementById('gscard'); if (!c || ui.fs) return;
-  const n = navTop(), t = c.getBoundingClientRect().top; if (t < n || t > innerHeight * 0.4) window.scrollBy({top: t - n - 60, behavior: 'auto'});
+  const n = navTop(), t = c.getBoundingClientRect().top; const sticky = getComputedStyle(c.querySelector('.gsstick')).position === 'sticky';
+  if (sticky || t < n || t > innerHeight * 0.4) window.scrollBy({top: t - n - 60, behavior: 'instant'});
 }
 // --- Aufstellen, kaufen, wegräumen
 const inVoll = it => (it.t === 'g' ? 'Alle Fenster in diesem Zimmer haben schon Vorhänge.' : 'Für ' + (it.a || it.n) + ' ist hier gerade kein Platz. Verschieb oder räum erst etwas weg.');
 function inAdd(id, at) { // at eine feste Stelle, sonst eine freie
   const l = inPl(ui.in), it = inIt(id); if (l.length >= INMAX) { toast('Mehr als ' + INMAX + ' Stücke passen nicht in ein Zimmer. Räum erst etwas weg.'); return -1; }
   const p = at || inSpot(it); if (!p) { toast(inVoll(it)); return -1; }
-  l.push(inEin(INR[ui.in], [id, p.x, p.y, 0, p.r || 0, 0, p.z || 0])); inSettle(INR[ui.in]); inClear(); ui.ip = l.length - 1; ui.inew = {i: ui.ip}; ui.fso = false; return ui.ip;
+  const look = it.v && S.hm.kept?.[id]?.pop();
+  l.push(inEin(INR[ui.in], [id, p.x, p.y, look?.[0] || 0, p.r || 0, look?.[1] || 0, p.z || 0, look?.[2], look?.[3]]));
+  if (it.v && S.vz.s === it.v && vpFree(it.v) <= 0) S.vz.s = -1;
+  inSettle(INR[ui.in]); inClear(); ui.ip = l.length - 1; ui.inew = {i: ui.ip}; ui.fso = false; return ui.ip;
 }
 const inTileFoc = id => { inFoc('.gstiles [data-it="' + id + '"]'); inSee(); };
 function inTile(id) { // Tipp auf eine Kachel
@@ -43,7 +48,7 @@ function inShow(id, more) { const it = inIt(id); inClear(); ui.ig = id; ui.igm =
 function inFetch(id) { // ein Stück aus einem anderen Zimmer holen
   const w = inWhere(id).find(r => r.id !== ui.in), it = inIt(id); if (!w || !inNow()) return;
   if (inPl(ui.in).length >= INMAX || !inSpot(it)) { inAdd(id); return; } // nennt den Grund
-  const c = inCut(w, inLast(w.id, id)), n = inPl(ui.in)[inAdd(id)]; n[3] = c.e[3]; n[5] = c.e[5]; if (c.e[7]) { n[6] ??= 0; n[7] = c.e[7]; } save(); render(); toast(it.n + (INPLU.includes(id) ? ' sind' : ' ist') + ' jetzt ' + INR[ui.in].a + '.');
+  const c = inCut(w, inLast(w.id, id)), n = inPl(ui.in)[inAdd(id)]; n[3] = c.e[3]; n[5] = c.e[5]; if (c.e[7] || c.e[8]) { n[6] ??= 0; n[7] = c.e[7]; if (c.e[8]) n[8] = c.e[8]; } save(); render(); toast(it.n + (INPLU.includes(id) ? ' sind' : ' ist') + ' jetzt ' + INR[ui.in].a + '.');
 }
 const inUnlog = (n, w) => { const i = S.coinLog.findIndex(e => e.n === n && e.w === w); if (i >= 0) S.coinLog.splice(i, 1); };
 const inPay = (n, nt) => { if (nt) S.ncoins -= n; else S.coins -= n; };
@@ -81,7 +86,7 @@ function inTool(f, s) { const e = inNow() && inPl(ui.in)[ui.ip]; if (!e) return;
 // Stück i bekommt den Eintrag n, alles darauf wandert mit
 function inSetz(i, n) {
   const r = inNow(), l = inPl(r.id), it = inIt(l[i][0]), o = it.t === 's' ? null : inObj(r, l[i], i, it), K = o ? inKids(r, i) : []; if (o) o.e = l[i].slice();
-  l[i].splice(0, 8, ...inEin(r, n)); if (K.length) inMit(K, l, o, inObj(r, l[i], i, it)); inSettle(r); inClear(); ui.ip = i; save(); render(); inFoc('.inp[data-i="' + i + '"]');
+  l[i].splice(0, 9, ...inEin(r, n)); if (K.length) inMit(K, l, o, inObj(r, l[i], i, it)); inSettle(r); inClear(); ui.ip = i; save(); render(); inFoc('.inp[data-i="' + i + '"]');
 }
 // Drehen: große Stücke suchen dabei den nächsten Platz, Wandstücke wechseln an die andere Wand
 const inDreh = it => (it.t === 'w' ? 2 : it.t === 'g' || it.t === 'c' ? 1 : it.ro || 1);
@@ -93,15 +98,20 @@ function inRot(i) {
   n[1] = q.x; n[2] = q.y; inSetz(i, n);
 }
 function inAway(i) { // ins Lager oder zurück in die Vitrine
-  const r = INR[ui.in], e = inPl(r.id)[i]; if (!e) return; const it = inIt(e[0]), c = inCut(r, i); inClear(); save(); render(); inFoc('.gstiles [data-it="' + e[0] + '"]') || inFoc(ui.fs ? '.inout' : '#gstabh');
-  toast(it.n + (it.v ? ' liegt wieder in der Vitrine.' : INPLU.includes(it.id) ? ' liegen jetzt im Lager.' : ' ist jetzt im Lager.'), 'Rückgängig', () => { if ((it.v ? vpFree(it.v) : inFree(e[0])) < 1) return; const n = c.back(); if (n < 0) { toast(inVoll(it)); return; } if (ui.in === r.id) { inClear(); ui.ip = n; } save(); render(); });
+  const r = INR[ui.in], e = inPl(r.id)[i]; if (!e) return; const it = inIt(e[0]), c = inCut(r, i);
+  const look = [e[3], e[5], e[7] || 0, e[8] || 0];
+  if (it.v) ((S.hm.kept ??= {})[it.id] ??= []).push(look);
+  inClear(); save(); render(); inFoc('.gstiles [data-it="' + e[0] + '"]') || inFoc(ui.fs ? '.inout' : '#gstabh');
+  toast(it.n + (it.v ? ' liegt wieder im Inventar.' : INPLU.includes(it.id) ? ' liegen jetzt im Lager.' : ' ist jetzt im Lager.'), 'Rückgängig', () => { if ((it.v ? inStoredGift(it.v) : inFree(e[0])) < 1) return; const n = c.back(); if (n < 0) { toast(inVoll(it)); return; }
+    if (it.v) { const saved = S.hm.kept[it.id], j = saved?.indexOf(look) ?? -1; if (j >= 0) saved.splice(j, 1); }
+    if (ui.in === r.id) { inClear(); ui.ip = n; } save(); render(); });
 }
 // In ein anderes Zimmer tragen, mit allem, was darauf steht
 function inMove(i, to) {
   const r = INR[ui.in], t = INR[to], l = inPl(r.id), e = l[i]; if (!t || !e || t === r) return;
   const it = inIt(e[0]), K = inKids(r, i), m = [i, ...K.map(o => o.i)].map(k => l[k]), d = inPl(t.id), q = d.length + m.length > INMAX ? null : inSpot(it, t);
   if (!q) { toast(it.t === 'g' ? 'Alle Fenster ' + t.a + ' haben schon Vorhänge.' : 'Dort ist kein Platz mehr. Räum erst etwas weg.'); render(); return; }
-  const o = inObj(r, e.slice(), i, it); e.splice(0, 8, ...inEin(t, [e[0], q.x, q.y, e[3], q.r || 0, e[5], q.z || 0, e[7]])); if (K.length) inMit(K, l, o, inObj(t, e, i, it));
+  const o = inObj(r, e.slice(), i, it); e.splice(0, 9, ...inEin(t, [e[0], q.x, q.y, e[3], q.r || 0, e[5], q.z || 0, e[7], e[8]])); if (K.length) inMit(K, l, o, inObj(t, e, i, it));
   S.hm.p[r.id] = l.filter(k => !m.includes(k)); d.push(...m); inSettle(r); inSettle(t); inClear(); save(); render(); inFoc('.inrooms [data-r="' + r.id + '"]');
   toast(it.n + (INPLU.includes(it.id) ? ' sind' : ' ist') + ' jetzt ' + t.a + '.', 'Hingehen', () => { inGo(t.id); ui.ip = inPl(t.id).indexOf(e); render(); });
 }
@@ -141,12 +151,12 @@ function inCard() {
     if (w.length && !ui.igm) return box(it.n, '<p>' + (INPLU.includes(it.id) ? 'Sind ' : 'Ist ') + listDe(w.map(k => k.a)) + '.</p>', '<button type="button" class="btn pri" data-act="infetch" data-it="' + it.id + '">Hierher holen</button><button type="button" class="btn" data-act="inmore" data-it="' + it.id + '">Neu kaufen</button>', ' two');
     return box(it.n, '<p>' + (sh > 0 ? gsLack(sh, it.night, it.p > 90) : it.tx) + '</p>', go('data-act="inbuy" data-it="' + it.id + '"', it.night, it.p, sh, it.n + ' für ' + tsd(it.p) + ' ' + curOf(it) + ' kaufen'), sh > 0 ? ' short' : '');
   }
-  if (!e) return '<div class="gsbuy none" id="gsbuy"><p>' + (l.length ? 'Tippe ein Möbelstück an, um sein Design zu ändern, es zu drehen oder wegzuräumen.' : 'Such dir unten etwas aus. Es stellt sich gleich ins Zimmer.') + '</p></div>';
+  if (!e) return '<div class="gsbuy none" id="gsbuy"><p>' + (l.length ? 'Tippe ein Möbelstück an, um Bauform, Design oder Farbe zu ändern.' : 'Such dir unten etwas aus. Es stellt sich gleich ins Zimmer.') + '</p></div>';
   const it = inIt(e[0]), cs = it.c && INC[it.c], b = (act, ic, t, ex) => '<button type="button" class="intl" data-act="' + act + '"' + (ex || '') + '>' + ic + '<span>' + t + '</span></button>', rs = INROOM.filter(inRoomOk), what = it.c === 'b' ? 'Motiv' : 'Farbe';
   return '<div class="gsbuy intool' + nw + '" id="gsbuy" role="group" aria-label="' + esc(it.n) + ' bearbeiten" tabindex="-1"><div class="gsbt"><h3>' + esc(it.n) + '</h3>' + (cs ? '<div class="indots" role="group" aria-label="' + what + '">' + cs.map((c, i) => '<button type="button" class="indot" data-act="incol" data-c="' + i + '" aria-pressed="' + ((cs[e[3]] ? e[3] : 0) === i) + '" title="' + c[0] + '" aria-label="' + what + ' ' + c[0] + '"><i style="background:' + c[1] + '"></i></button>').join('') + '</div>' : '') + '</div>' +
-    '<div class="intls">' + b('indesign', inIc.wand, 'Design') + (inDreh(it) > 1 ? (it.t === 'w' ? b('inrot', inIc.wall, 'Andere Wand') : b('inrot', inIc.rot, 'Drehen', ' title="Drehen, Taste R"')) : '') + (it.li ? b('inlit', inIc.lit, e[5] ? 'Licht an' : 'Licht aus') : '') + (it.v ? b('inlook', GEMI, 'Ansehen') : '') +
+    '<div class="intls">' + b('indesign', inIc.wand, 'Design') + (inFormNames(it) ? b('inform', inIc.sofa, 'Bauform') : '') + (inDreh(it) > 1 ? (it.t === 'w' ? b('inrot', inIc.wall, 'Andere Wand') : b('inrot', inIc.rot, 'Drehen', ' title="Drehen, Taste R"')) : '') + (it.li ? b('inlit', inIc.lit, e[5] ? 'Licht an' : 'Licht aus') : '') + (it.v ? b('inlook', GEMI, 'Ansehen') : '') +
     (rs.length > 1 ? '<label class="intl insel">' + inIc.door + '<span>Zimmer</span><select id="in-room" aria-label="' + esc(it.n) + ' in ein anderes Zimmer stellen">' + rs.map(k => '<option value="' + k.id + '"' + (k === r ? ' selected' : '') + '>' + k.n + '</option>').join('') + '</select></label>' : '') +
-    (it.p && inOwn(it.id) < INCNT ? b('inmore', PLUSI, 'Noch eins', ' data-it="' + it.id + '"') : '') + b('inaway', it.v ? BACKI : inIc.box, it.v ? 'Zurücklegen' : 'Wegräumen') + '</div>' + x + '</div>';
+    (it.p && inOwn(it.id) < INCNT ? b('inmore', PLUSI, 'Noch eins', ' data-it="' + it.id + '"') : '') + b('inaway', it.v ? BACKI : inIc.box, it.v ? 'Ins Inventar' : 'Wegräumen') + '</div>' + x + '</div>';
 }
 // das Stück, um das es gerade geht, auch die Vorschau
 const inFocus = () => inQ && (ui.ig ? inQ.L.find(k => k.gh) : inQ.L.find(k => k.i === ui.ip && !k.gh));

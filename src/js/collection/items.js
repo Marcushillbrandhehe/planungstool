@@ -12,7 +12,7 @@ function vzDefs() {
 // Modell, Name am Tag und am Abend, Breite, Tiefe, Plattenhöhe, Gesamthöhe, Beschreibung
 const VZ_ROOMS = [
   ['bench', 'Lesebank', 'Mondbank', 138, 64, 46, 86, 'Eine gepolsterte Bank mit Lesekissen und einer freien Sitzfläche.'],
-  ['chest', 'Flurkommode', 'Dämmerkommode', 102, 46, 84, 84, 'Drei Schubladen und eine Ablage für deine Lieblingsstücke.'],
+  ['chest', 'Flurkommode', 'Dämmerkommode', 102, 46, 84, 84, 'Eine geriffelte Schiebetür, grifflose Auszüge und eine Ablage für deine Lieblingsstücke.'],
   ['desk', 'Schreibpult', 'Nachtpult', 118, 62, 76, 76, 'Platz für Bücher und eine Schreibtischlampe.'],
   ['cart', 'Teewagen', 'Mitternachtswagen', 90, 50, 80, 90, 'Zwei Etagen auf Rollen und oben Platz für dein Teeservice.'],
   ['shelf', 'Leseregal', 'Mondregal', 98, 42, 48, 142, 'Je mehr Aufgaben du erledigst, desto mehr Bücher stehen im Regal.'],
@@ -25,17 +25,17 @@ const VZ_ROOMS = [
   ['studio', 'Studiotisch', 'Nachtstudio', 138, 74, 76, 128, 'Ein eigener Arbeitsplatz mit Monitor, Tastatur und freier Ablage.'],
   ['aquarium', 'Riffaquarium', 'Leuchtaquarium', 124, 54, 72, 148, 'Ein Aquarium mit Sandboden, Wasserpflanzen und einem kleinen Fischschwarm.'],
   ['music', 'Plattenbar', 'Jazzbar', 142, 60, 82, 110, 'Ein Plattenspieler zwischen zwei Lautsprechern.'],
-  ['bed', 'Gästebett', 'Traumbett', 120, 204, 54, 110, 'Ein vollwertiges Bett mit hohem Kopfteil und gesteppter Decke.'],
+  ['bed', 'Gästebett', 'Traumbett', 120, 204, 54, 110, 'Ein Polsterbett mit abgerundetem Kopfteil und einem farbigen Überwurf.'],
   ['bench', 'Lounge-Sofa', 'Aurora-Sofa', 206, 84, 46, 98, 'Ein breites Polstersofa mit zwei Armlehnen und großen Rückenkissen.'],
-  ['chest', 'Wohnsideboard', 'Samt-Sideboard', 180, 52, 74, 74, 'Ein langes Sideboard mit sechs Schubladen und Platz für Lampen.'],
-  ['desk', 'Zeichentisch', 'Ateliertisch', 182, 84, 78, 78, 'Eine extrabreite Arbeitsplatte mit seitlichem Schubladenblock.'],
+  ['chest', 'Wohnsideboard', 'Samt-Sideboard', 180, 52, 74, 74, 'Ein langes Sideboard mit vier Auszügen und Platz für Lampen.'],
+  ['desk', 'Zeichentisch', 'Ateliertisch', 182, 84, 78, 78, 'Eine extrabreite Arbeitsplatte mit einer schwebenden Schublade.'],
   ['cart', 'Servierwagen', 'Cocktailwagen', 122, 62, 90, 100, 'Ein breiter Wagen mit Griff, Reling und großer Abstellfläche.'],
   ['shelf', 'Hausbibliothek', 'Sternenbibliothek', 164, 44, 48, 204, 'Ein hohes Bücherregal, das sich mit deinen erledigten Aufgaben füllt.'],
   ['coffee', 'Cafétheke', 'Nachtcafé', 188, 78, 96, 140, 'Kaffeemaschine, zwei Tassen und eine freie Theke für deine Einrichtung.'],
   ['daybed', 'Recamiere', 'Lunarecamiere', 218, 112, 46, 86, 'Ein breites Tagesbett mit seitlicher Lehne und zwei Kissen.'],
-  ['bar', 'Familientafel', 'Festtafel', 226, 100, 78, 78, 'Ein langer Tisch mit zwei massiven Wangen. Die ganze Platte ist frei.'],
+  ['bar', 'Familientafel', 'Festtafel', 226, 100, 78, 78, 'Ein langer Tisch mit zwei Lamellengestellen. Die ganze Platte ist frei.'],
   ['screen', 'Heimkino', 'Polarlichtkino', 214, 64, 62, 172, 'Eine Kinoleinwand mit zwei Lautsprechern und einem Panorama.'],
-  ['mirror', 'Schminkkonsole', 'Operngarderobe', 168, 70, 82, 192, 'Zwei Schubladenblöcke und ein großer Spiegel mit Lichtrahmen.'],
+  ['mirror', 'Schminkkonsole', 'Operngarderobe', 168, 70, 82, 192, 'Eine schwebende Schublade und ein großer Spiegel mit Lichtrahmen.'],
   ['garden', 'Pflanzstation', 'Wintergarten', 190, 86, 84, 144, 'Eine breite Pflanzbank mit zwei Reihen Kräutern und einer Ablage.'],
   ['studio', 'Doppelmonitor-Tisch', 'Regiepult', 210, 88, 78, 138, 'Zwei Monitore, Tastatur und viel Platz neben dem Arbeitsplatz.'],
   ['aquarium', 'Panoramariff', 'Tiefseeriff', 204, 76, 76, 176, 'Ein wandbreites Korallenbecken auf einem Unterschrank.'],
@@ -53,7 +53,7 @@ function vzRoom([model, day, night, w, d, z, h, info], i, nt) {
   if (model === 'aquarium' || model === 'shelf') surface[4] = h;
   if (['bed', 'daybed', 'bench'].includes(model)) surface = [-x + 21, x - 21, -y + (model === 'bed' ? 56 : 31), y - 8, z];
   const wall = !['cart', 'bar'].includes(model);
-  const piece = {model, wide, nt, t: 'b', ro: 4, c: nt ? 'midnight' : ['bench', 'daybed', 'bed'].includes(model) ? 't' : 'h',
+  const piece = {model, wide, nt, t: 'b', ro: 4, c: nt ? 'midnight' : ['bench', 'daybed', 'bed'].includes(model) ? 't' : 'studio',
     w, d, z, h, top: [surface], at: [240, wall ? y : 230, 0], wa: wall};
   if (nt) piece.li = [[0, y, z - 6, Math.min(115, x + 24), 0]];
   return {n: nt ? night : day, piece, d: info + (nt ? ' Das indirekte Licht lässt sich abends einschalten.' : ''),

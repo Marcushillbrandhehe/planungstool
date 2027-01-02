@@ -45,13 +45,14 @@ function iM(r, design = 0) {
       const [a, e, g, h, z, y] = q, R = poly([e, h, z], [e, g, z], [e, g, y], [e, h, y]), W = [e - a, h - g], H = y - z; let s = gP(poly([a, h, z], [e, h, z], [e, g, z], [e, g, y], [a, g, y], [a, h, y]), c) + gP(R, shade(c, 0.82));
       [0, 1].forEach(i => { if (design && W[i] > 22 && H > 14 && !o.ng && !o[si[i]]) s += side(q, i, inTrim(design, W[i], H)); if (o[si[i]]) s += side(q, i, o[si[i]](W[i], H)) + (i ? gP(R, '#1d1420', gO(0.15)) : ''); if (o.fx && si[i] === 'f') s += side(q, i, o.fx(W[i], H)); });
       if (H > 22 && !o.ng) s += gP(poly([a, h, z], [e, h, z], [e, g, z], [e, g, y], [e, h, y], [a, h, y]), 'url(#hg-id)', gO(0.55));
-      return s + gP(poly([a, g, y], [e, g, y], [e, h, y], [a, h, y]), o.tc || mix(c, '#ffffff', 0.18)) + (o.t ? plan(y, o.t()) : '') + gL('M' + iRe(a, h, y) + 'L' + iRe(e, h, y) + 'L' + iRe(e, g, y), '#fff', 0.9, gO(0.42)); }); },
+      return s + gP(poly([a, g, y], [e, g, y], [e, h, y], [a, h, y]), o.tc || mix(c, '#ffffff', 0.18)) + (o.t ? plan(y, o.t()) : design >= 3 && !o.ng ? plan(y, inStyleTop(design, b, false)) : '') + gL('M' + iRe(a, h, y) + 'L' + iRe(e, h, y) + 'L' + iRe(e, g, y), '#fff', 0.9, gO(0.42)); }); },
     // Kissen: ein Kasten mit runden Kanten, k Rundung in cm
-    soft(b, c, k, o) { o = o || {}; if (design) k *= design === 1 ? 1.18 : 0.6; const n = b.map((v, i) => { const w = Math.min(k, (b[i | 1] - b[i & 6]) * 0.46); return i & 1 ? v - w : v + w; }); return add(b, () => {
+    soft(b, c, k, o) { o = o || {}; if (design) k *= IN_STYLES[design].round || (design === 1 ? 1.18 : 0.6); const n = b.map((v, i) => { const w = Math.min(k, (b[i | 1] - b[i & 6]) * 0.46); return i & 1 ? v - w : v + w; }); return add(b, () => {
       const q = iBx(r, n), [a, e, g, h, z, y] = q, sw = gn(k * 1.6), f = (d, x) => gP(d, x, ' stroke="' + x + '" stroke-width="' + sw + '" stroke-linejoin="round"'), tc = o.tc || mix(c, '#ffffff', 0.17), W = [e - a, h - g], H = y - z, lo = poly([a, h, z], [e, h, z], [e, g, z], [e, g, y], [e, h, y], [a, h, y]);
       let s = f(poly([a, h, z], [e, h, z], [e, g, z], [e, g, y], [a, g, y], [a, h, y]), c) + f(poly([e, h, z], [e, g, z], [e, g, y], [e, h, y]), shade(c, 0.84));
       s += f(poly([a, h, z], [e, h, z], [e, h, y], [a, h, y]), c) + gP(lo, 'url(#hg-id)', ' stroke="url(#hg-id)" stroke-width="' + sw + '" stroke-linejoin="round"' + gO(0.5)) + f(poly([a, g, y], [e, g, y], [e, h, y], [a, h, y]), tc);
-      [0, 1].forEach(i => { if (design && W[i] > 22 && H > 14 && !o.ng && !o[si[i]]) s += side(q, i, inTrim(design, W[i], H)); if (o[si[i]]) s += side(q, i, o[si[i]](W[i], H)) + (i ? '' : ''); });
+      [0, 1].forEach(i => { if (design && W[i] > 22 && H > 14 && !o.ng && !o[si[i]]) s += side(q, i, inTrim(design, W[i], H, true)); if (o[si[i]]) s += side(q, i, o[si[i]](W[i], H)); });
+      if (design >= 3) s += plan(y + Math.min(k, (b[5] - b[4]) * 0.46), inStyleTop(design, n, true));
       return s + (o.t ? plan(y + Math.min(k, (b[5] - b[4]) * 0.46), o.t()) : '') + gL('M' + iRe(a, h, y) + 'L' + iRe(e, h, y) + 'L' + iRe(e, g, y), '#fff', gn(Math.max(1.4, k * 0.4)), gO(0.2)); }); },
     // Drehkörper bei x, y, tc Oberseite, i Farbe der Öffnung
     lat(x, y, p, c, o) { o = o || {}; const R = Math.max(...p.map(v => v[1])), e = p[p.length - 1]; return add([x - R, x + R, y - R, y + R, p[0][0], e[0]], () => at(x, y, iLa(p, c) + iEl(e[0], e[1], o.tc || mix(c, '#ffffff', 0.2)) + (o.i ? iEl(e[0] - (o.id || 0.6), e[1] * (o.ir || 0.82), o.i) : '') + (o.x || ''))); },
@@ -119,10 +120,14 @@ const INDRAW = {
   },
   couch(c, o) {
     const K = iM(0, o.design); K.rs(46);
-    if (o.design === 2) K.cyl(0, 0, 0, 4, 33, '#eac482').lat(0, 0, [[4, 26], [18, 12], [33, 22]], c);
+    if ([3, 6, 7].includes(o.design)) {
+      K.cyl(0, 0, 0, 4, 30, c).lat(0, 0, [[4, 20], [9, 12], [20, 17], [30, 11], [33, 23]], IN_STYLES[o.design].accent);
+    } else if (o.design === 4 || o.design === 8) {
+      for (const a of [-25, 25]) K.wire([[a, -24, 33], [a, -24, 2], [a, 24, 2], [a, 24, 33]], IN_STYLES[o.design].ink, 3.6);
+    } else if (o.design === 2) K.cyl(0, 0, 0, 4, 33, '#eac482').lat(0, 0, [[4, 26], [18, 12], [33, 22]], c);
     else if (o.design === 1) [-25, 0, 25].forEach(x => K.box([x - 3, x + 3, -26, 26, 0, 33], '#c08c5b'));
     else [[-30, -10], [30, -10], [-10, 32], [16, -34]].forEach(p => K.wire([[p[0] * 0.7, p[1] * 0.7, 32], [p[0], p[1], 0]], shade(c, 0.66), 4));
-    return K.lat(0, 0, [[33, 47], [38, 48]], shade(c, 0.86), {tc: iHi(c), x: gE(-10, -IC * 38 - 5, 22, 8, '#fff', gO(0.16)) + gL('M-37-37q37-10 74 0M-41-31q41-8 82 0M-39-24q39-7 78 0M-30-17q30-5 60 0', shade(c, 0.8), 0.8, gO(0.5))}).out();
+    return K.lat(0, 0, [[33, 47], [38, 48]], shade(c, 0.86), {tc: iHi(c), x: o.design >= 3 ? iEl(38, 42, 'none', ' stroke="' + IN_STYLES[o.design].ink + '" stroke-width="2"') + inStyleBadge(o.design, 0, -IC * 38, 56, 27) : gE(-10, -IC * 38 - 5, 22, 8, '#fff', gO(0.16)) + gL('M-37-37q37-10 74 0M-41-31q41-8 82 0M-39-24q39-7 78 0M-30-17q30-5 60 0', shade(c, 0.8), 0.8, gO(0.5))}).out();
   },
   kamin(c, o) {
     const b = c === '#b9705a', st = shade(c, 0.84), br = b || c === '#d8bd92', w = b || c === '#7f8791' ? '#a9794c' : '#fbf7ee', K = iM(o.r, o.design); K.sh(-74, 74, -20, 20).box([-74, 74, -20, 20, 0, 7], shade(c, 0.8), {ng: 1});
@@ -146,7 +151,7 @@ const INDRAW = {
   },
   desk(c, o) {
     const K = iM(o.r, o.design); K.sh(-70, 70, -32, 30).box([-70, -64, -31, -25, 0, 72], shade(c, 0.9), {ng: 1}).box([-70, -64, 24, 30, 0, 72], shade(c, 0.9), {ng: 1}).box([-64, 26, -31, -28, 34, 72], shade(c, 0.84));
-    return K.box([28, 68, -30, 30, 5, 72], shade(c, 0.96), {f: (W, H) => [0, 1, 2].map(i => iTu(-17, 3 - H + i * 21.4, 34, 19.4, c) + iK(0, 12.6 - H + i * 21.4)).join('')}).box([-72, 72, -34, 34, 72, 77], c, {t: () => iMa(144, 68, c), ng: 1}).out();
+    return K.box([28, 68, -30, 30, 5, 72], shade(c, 0.96), {f: (W, H) => [0, 1, 2].map(i => iTu(-17, 3 - H + i * 21.4, 34, 19.4, c) + iK(0, 12.6 - H + i * 21.4)).join('')}).box([-72, 72, -34, 34, 72, 77], c, {t: () => o.design >= 3 ? inStyleBadge(o.design, 0, 0, 144, 68) : iMa(144, 68, c), ng: 1}).out();
   },
   dreh(c, o) {
     const K = iM(o.r, o.design); K.rs(24); for (let i = 0; i < 5; i++) { const a = i * 1.2566 + 0.5, x = Math.cos(a) * 22, y = Math.sin(a) * 22; K.wire([[0, 0, 11], [x, y, 5]], '#4a4e58', 3.6).pic([x - 2, x + 2, y - 2, y + 2, 0, 5], gC(0, -2.6, 3, '#2f323a')); }
@@ -155,12 +160,12 @@ const INDRAW = {
   },
   stuhl(c, o) {
     const K = iM(o.r, o.design), k = shade(c, 0.9); K.sh(-20, 20, -20, 20); [[-20, 16], [16, 16]].forEach(p => K.box([p[0], p[0] + 4, p[1], p[1] + 4, 0, 43], k, {ng: 1})); [[-20, -21], [16, -21]].forEach(p => K.box([p[0], p[0] + 4, p[1], p[1] + 4, 0, 90], k, {ng: 1}));
-    K.box([-16, 16, 17, 19, 18, 21], k, {ng: 1}).box([-21, 21, -17, 21, 43, 47], c, {ng: 1, t: () => gR(-17, -13, 34, 30, '#fff', gO(0.12) + ' rx="6"')}); [-9, -1.4, 6].forEach(x => K.box([x, x + 3, -20.5, -18.5, 47, 78], shade(c, 0.84), {ng: 1}));
+    K.box([-16, 16, 17, 19, 18, 21], k, {ng: 1}).box([-21, 21, -17, 21, 43, 47], c, {ng: 1, t: () => o.design >= 3 ? inStyleBadge(o.design, 0, 2, 38, 35) : gR(-17, -13, 34, 30, '#fff', gO(0.12) + ' rx="6"')}); [-9, -1.4, 6].forEach(x => K.box([x, x + 3, -20.5, -18.5, 47, 78], shade(c, 0.84), {ng: 1}));
     return K.box([-16, 16, -21, -18, 77, 89], c, {ng: 1}).out();
   },
   esst(c, o) {
     const K = iM(o.r, o.design), k = '#e8dcc2', z = '#c97f5e', ru = () => gR(-21, -15, 42, 15, k) + gL('M-21-4H21', z, 1.8) + gL('M-21-0.6H21', shade(k, 0.8), 1); K.sh(-74, 74, -39, 39); [[-76, -42], [69, -42], [-76, 35], [69, 35]].forEach(p => K.box([p[0], p[0] + 7, p[1], p[1] + 7, 0, 71], shade(c, 0.94), {ng: 1}));
-    return K.box([-69, 69, 37, 40, 62, 71], shade(c, 0.86), {ng: 1}).box([71, 74, -35, 35, 62, 71], shade(c, 0.86), {ng: 1}).box([-80, 80, -45, 45, 71, 76], c, {ng: 1, t: () => iMa(160, 90, c) + gR(-21, -45, 42, 90, k) + gL('M-15-45V45M15-45V45', z, 1.8) + gP('M0-24l9 12-9 12-9-12zM0 4l9 12-9 12-9-12z', z, gO(0.75))})
+    return K.box([-69, 69, 37, 40, 62, 71], shade(c, 0.86), {ng: 1}).box([71, 74, -35, 35, 62, 71], shade(c, 0.86), {ng: 1}).box([-80, 80, -45, 45, 71, 76], c, {ng: 1, t: () => iMa(160, 90, c) + gR(-21, -45, 42, 90, k) + (o.design >= 3 ? inStyleBadge(o.design, 0, 0, 42, 90) : gL('M-15-45V45M15-45V45', z, 1.8) + gP('M0-24l9 12-9 12-9-12zM0 4l9 12-9 12-9-12z', z, gO(0.75)))})
       .flat([-21, 21, 45, 45.4, 71, 76], '').out().replace(/$/, '') + (o.r & 1 ? iMx([IA, -IB, 0, IC, IA * 45, IB * 45 - IC * 76], '<g transform="translate(0 15)">' + ru() + '</g>') + '' : iMx([IA, IB, 0, IC, -IA * 45, IB * 45 - IC * 76], '<g transform="translate(0 15)">' + ru() + '</g>'));
   },
   herd(c, o) {
@@ -185,7 +190,7 @@ const INDRAW = {
     return K.box([-21, 21, -18, 18, 12, 47], c, {f: (W, H) => iTu(-18, 3 - H, 36, 13, c) + iK(0, 9.5 - H) + gR(-18, 18 - H, 36, H - 21, shade(c, 0.52)) + iC(-13, -8.5, 24, 5, '#3f6f8f', 1) + iC(-11, -13, 20, 4.5, '#c97f5e', 1)}).box([-23, 23, -19, 19, 47, 52], c, {ng: 1}).out();
   },
   schrank(c, o) {
-    const f = (W, H) => [-57, 1].map(x => iTu(x, 4 - H, 56, 146, c)).join('') + gR(-51, 11 - H, 44, 132, 'none', ' rx="1.5" stroke="' + shade(c, 0.78) + '" stroke-width="1.2"') + gR(-46, 16 - H, 34, 122, '#fff', gO(0.12)) + gR(7, 11 - H, 44, 132, shade(c, 0.76), ' rx="2"') + iTu(-57, 153 - H, 114, H - 157, c) + iK(-23, 168 - H, 2.4) + iK(23, 168 - H, 2.4) + iK(-5, 80 - H, 2.4) + iK(5, 80 - H, 2.4);
+    const f = (W, H) => [-57, 1].map(x => iTu(x, 4 - H, 56, 146, c)).join('') + gR(-51, 11 - H, 44, 132, 'none', ' rx="1.5" stroke="' + shade(c, 0.78) + '" stroke-width="1.2"') + gR(-46, 16 - H, 34, 122, '#fff', gO(0.12)) + inStyleBadge(o.design, -29, 77 - H, 40, 128) + gR(7, 11 - H, 44, 132, shade(c, 0.76), ' rx="2"') + iTu(-57, 153 - H, 114, H - 157, c) + iK(-23, 168 - H, 2.4) + iK(23, 168 - H, 2.4) + iK(-5, 80 - H, 2.4) + iK(5, 80 - H, 2.4);
     const fx = (W, H) => gR(9.5, 13 - H, 39, 128, 'url(#hg-ims)', ' rx="1.5"') + gP('M14 ' + (141 - H) + 'L35 ' + (13 - H) + 'h8L22 ' + (141 - H) + 'Z', '#fff', gO(0.36));
     const K = iM(o.r, o.design); K.sh(-60, 60, -28, 28); iFuss(K, 54, 24, 6, shade(c, 0.66)); return K.box([-60, 60, -28, 28, 6, 188], c, {f, fx, l: (W, H) => iTu(-W / 2 + 6, 8 - H, W - 12, H - 16, c), r: (W, H) => iTu(-W / 2 + 6, 8 - H, W - 12, H - 16, c)}).box([-62, 62, -29, 29, 188, 196], c, {ng: 1}).out();
   },
@@ -201,11 +206,11 @@ const INDRAW = {
     return K.box([-66, 66, 0, 28, 56, 63], c, {ng: 1, t: () => gR(-58, 2, 116, 23, '#fffdf6') + gL(w, '#c9c3b4', 0.8) + gL(b, '#26242c', 3, ' style="stroke-linecap:butt"')}).box([-66, -59, 0, 28, 63, 70], c, {ng: 1}).box([59, 66, 0, 28, 63, 70], c, {ng: 1}).out();
   },
   sitz(c, o) {
-    const d = 'M-37 4C-41-14-30-32-16-44C-8-52 6-52 13-44C24-36 40-16 38 4C36 20 16 26 0 26S-34 20-37 4Z', K = iM(0, o.design); K.rs(39); return K.pic([-41, 41, -41, 41, 0, 56], gP(d, c) + gP(d, 'url(#hg-iv)') + gP('M-27-2C-24-18-10-24 4-23C20-22 30-12 28-1C26 10 10 14-1 13C-14 12-29 8-27-2Z', iHi(c), gO(0.85)) + gP('M-24-1C-20-13-8-17 4-16C16-15 25-8 24 0C18 8 8 9 0 9S-20 6-24-1Z', shade(c, 0.9), gO(0.4)) + gL('M-14-43C-18-30-24-20-30-12M12-43C16-30 26-22 34-6M-31 10C-18 18 18 18 32 9', shade(c, 0.74), 1.4, gO(0.6)) + gP('M-5-49q5-5 11 0l-2.5 5h-6z', shade(c, 0.8)), 1, 1).out().replace('scale(1 1)', 'scale(' + (o.r & 1 ? -1 : 1) + ' 1)');
+    const d = 'M-37 4C-41-14-30-32-16-44C-8-52 6-52 13-44C24-36 40-16 38 4C36 20 16 26 0 26S-34 20-37 4Z', K = iM(0, o.design); K.rs(39); return K.pic([-41, 41, -41, 41, 0, 56], gP(d, c) + gP(d, 'url(#hg-iv)') + gP('M-27-2C-24-18-10-24 4-23C20-22 30-12 28-1C26 10 10 14-1 13C-14 12-29 8-27-2Z', iHi(c), gO(0.85)) + gP('M-24-1C-20-13-8-17 4-16C16-15 25-8 24 0C18 8 8 9 0 9S-20 6-24-1Z', shade(c, 0.9), gO(0.4)) + gL('M-14-43C-18-30-24-20-30-12M12-43C16-30 26-22 34-6M-31 10C-18 18 18 18 32 9', shade(c, 0.74), 1.4, gO(0.6)) + gP('M-5-49q5-5 11 0l-2.5 5h-6z', shade(c, 0.8)) + inStyleBadge(o.design, 0, -4, 44, 23), 1, 1).out().replace('scale(1 1)', 'scale(' + (o.r & 1 ? -1 : 1) + ' 1)');
   },
   korb(c, o) {
     const m = o.r & 1 ? -1 : 1, rim = '#c79a66', K = iM(0, o.design); let w = ''; for (let i = 0; i < 15; i++) { const a = (i + 0.5) / 15 * Math.PI, x = Math.cos(a), y = Math.sin(a); w += 'M' + gn(KR * 34 * x) + ' ' + gn(KS * 34 * y) + 'L' + gn(KR * 39 * x) + ' ' + gn(KS * 39 * y - IC * 18); }
-    return K.rs(39).pic([-40, 40, -40, 40, 0, 34], iLa([[0, 33], [9, 37], [18, 39]], rim) + gL(w, '#8d6340', 1.1, gO(0.6)) + '<path d="M' + gn(-KR * 36) + ' ' + gn(-IC * 9 + 2) + 'A' + gn(KR * 37) + ' ' + gn(KS * 37) + ' 0 0 0 ' + gn(KR * 36) + ' ' + gn(-IC * 9 + 2) + '" fill="none" stroke="#8d6340" stroke-width="1.2" opacity=".6"/>' + iEl(18, 39, mix(rim, '#ffffff', 0.2)) + iEl(17.4, 35, '#8d6340') + iEl(13, 33, c) + iEl(14, 27, iHi(c), gO(0.7)) + (o.dog === false ? '' : '<g transform="translate(' + 1 * m + ' -4) scale(' + m * 1.04 + ' 1.04)">' + iDogNap() + '</g>'), 0, 1).out();
+    return K.rs(39).pic([-40, 40, -40, 40, 0, 34], iLa([[0, 33], [9, 37], [18, 39]], rim) + gL(w, '#8d6340', 1.1, gO(0.6)) + '<path d="M' + gn(-KR * 36) + ' ' + gn(-IC * 9 + 2) + 'A' + gn(KR * 37) + ' ' + gn(KS * 37) + ' 0 0 0 ' + gn(KR * 36) + ' ' + gn(-IC * 9 + 2) + '" fill="none" stroke="#8d6340" stroke-width="1.2" opacity=".6"/>' + iEl(18, 39, mix(rim, '#ffffff', 0.2)) + iEl(17.4, 35, '#8d6340') + iEl(13, 33, c) + iEl(14, 27, iHi(c), gO(0.7)) + inStyleBadge(o.design, 0, -10, 44, 22) + (o.dog === false ? '' : '<g transform="translate(' + 1 * m + ' -4) scale(' + m * 1.04 + ' 1.04)">' + iDogNap() + '</g>'), 0, 1).out();
   },
   kratz(c, o) {
     const K = iM(o.r, o.design), l = () => { let d = ''; for (let z = 10; z < 118; z += 5) d += 'M' + gn(-KR * 7) + ' ' + gn(-IC * z) + 'A' + gn(KR * 7) + ' ' + gn(KS * 7) + ' 0 0 0 ' + gn(KR * 7) + ' ' + gn(-IC * z); return gL(d, '#a98a5e', 1.3, gO(0.75)); };
@@ -215,7 +220,7 @@ const INDRAW = {
   teppich(c, o) {
     const li = mix(c, '#fff8ea', 0.78), W = 108, H = 75; let fr = '', d = '', e = ''; for (let i = -12; i <= 12; i++) fr += 'M' + -W + ' ' + i * 6 + 'h-7M' + W + ' ' + i * 6 + 'h7';
     for (let i = -4; i <= 4; i++) { const x = i * 22; d += 'M' + x + ' -40l10 40-10 40-10-40z'; e += 'M' + x + ' -18l4.500 18-4.5 18-4.5-18z'; }
-    return iM(o.r, o.design).flat([-115, 115, -75, 75, 0, 0.5], gR(-W + 2, -H + 3, W * 2 + 2, H * 2 + 2, '#1d1420', gO(0.16) + ' rx="2"') + gL(fr, li, 2) + gR(-W, -H, W * 2, H * 2, c) + gR(-W + 6, -H + 7, W * 2 - 12, H * 2 - 14, li) + gR(-W + 10, -H + 11, W * 2 - 20, H * 2 - 22, c) + gP(d, li) + gP(e, shade(c, 0.72)) + gL('M' + (-W + 16) + ' -53H' + (W - 16) + 'M' + (-W + 16) + ' 53H' + (W - 16), li, 2)).out();
+    return iM(o.r, o.design).flat([-115, 115, -75, 75, 0, 0.5], gR(-W + 2, -H + 3, W * 2 + 2, H * 2 + 2, '#1d1420', gO(0.16) + ' rx="2"') + gL(fr, li, 2) + gR(-W, -H, W * 2, H * 2, c) + gR(-W + 6, -H + 7, W * 2 - 12, H * 2 - 14, li) + gR(-W + 10, -H + 11, W * 2 - 20, H * 2 - 22, c) + (o.design >= 3 ? inStyleBadge(o.design, 0, 0, W * 2 - 20, H * 2 - 22) : gP(d, li) + gP(e, shade(c, 0.72))) + gL('M' + (-W + 16) + ' -53H' + (W - 16) + 'M' + (-W + 16) + ' 53H' + (W - 16), li, 2)).out();
   },
   rund(c) { const l = mix(c, '#fff8ea', 0.76), e = (r, f, ex) => iEl(0.5, r, f, ex); return gE(3, 2.5, KR * 88, KS * 88, '#1d1420', gO(0.16)) + e(88, l) + e(82, c) + e(66, l) + e(61, mix(c, '#fff8ea', 0.3)) + e(42, l) + e(37, c) + e(15, l) + e(85, 'none', ' stroke="' + shade(c, 0.86) + '" stroke-width="1.2" stroke-dasharray="2 4"' + gO(0.8)); },
   monst(c, o) {

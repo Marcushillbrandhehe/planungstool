@@ -59,8 +59,8 @@ const vzI = r => (vzTag(r) - 1) % VZN, vzM = r => Math.floor((vzTag(r) - 1) / VZ
 const vzName = r => vzDef(r).n + (vzM(r) ? ' ' + VZM[vzM(r)][0] : '');
 const vzOk = r => Number.isInteger(r) && vzTag(r) >= 1 && vzTag(r) <= VZMAX;
 const vzOwn = () => Object.keys(S.vz.g).map(Number).sort((a, b) => a - b);
-// auf dem Sockel steht das gewählte Stück, sonst das beste, das gerade nicht beim Haus steht
-const vzBest = () => vzOwn().filter(r => vpFree(r) > 0).reduce((a, r) => (!a || vzTag(r) > vzTag(a) ? r : a), 0), vzShown = () => (S.vz.s < 0 ? 0 : S.vz.s && vpFree(S.vz.s) > 0 ? S.vz.s : vzBest());
+// Nur ausdrücklich ausgestellte Möbel erscheinen auf dem Sockel.
+const vzShown = () => S.vz.s > 0 && vpFree(S.vz.s) > 0 ? S.vz.s : 0;
 const vzRec = id => (Object.prototype.hasOwnProperty.call(S.vz.f, id) ? S.vz.f[id] : null);
 let vzNews = [], vzTm = 0;
 // aufgestellte Stücke prüfen, auch die aus fremden Codes
