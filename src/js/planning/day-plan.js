@@ -14,11 +14,12 @@ function barNormalize(d) {
     if (!['done','some','open'].includes(d.goal.review)) delete d.goal.review;
     if (typeof d.goal.next!=='string') delete d.goal.next;
   }
+  pauseNormalize(d);
   if (d.bookings === undefined) return;
   const valid = (n,lo,hi) => Number.isInteger(n) && n >= lo && n <= hi;
   d.bookings = (Array.isArray(d.bookings) ? d.bookings : []).filter(b =>
     b && typeof b.id === 'string' && valid(b.dur,5,600) && valid(b.pad,0,120) &&
-    Array.isArray(b.parts) && valid(b.parts.length,1,2) &&
+    Array.isArray(b.parts) && valid(b.parts.length,1,PAUSEPARTS) &&
     b.parts.every(p => p && valid(p.w,0,FLEX_WIN) && calT(p.at) && valid(p.m,1,600)) &&
     b.parts.reduce((n,p) => n+p.m,0) <= b.dur);
   for (const b of d.bookings) {

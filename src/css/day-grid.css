@@ -198,3 +198,11 @@
 #day-sheet .dg-manage small{display:block;margin-top:8px;line-height:1.55}
 #day-sheet .dg-managing>:not(header,.dg-manage,footer,.bar-error){display:none}
 #day-sheet .dg-delete{background:#ae312c;border-color:#ae312c;color:white}
+
+#day-sheet .dg-effect{margin:0;padding:10px 12px;border-radius:12px;background:#fff4df;color:#6d400d;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+#day-sheet .dg-effect:empty{display:none}
+#day-sheet .dg-effect.dg-bad{background:#fff0e8;color:#9f3b1a}
+#day-sheet .dg-after button{text-align:left;overflow-wrap:anywhere}
+@media(max-width:420px){
+ #day-grid .dg-add button{font-size:14px;gap:5px}
+}

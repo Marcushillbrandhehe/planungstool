@@ -17,11 +17,11 @@ const gridParts = plan => plan.flatMap(p=>p.items.flatMap(it=>it.parts
 
 // Erst die bestehenden Zuweisungen berechnen. Danach die absolut gebuchten
 // Zeiten prüfen, ohne die Zuordnung oder die Reihenfolge der anderen zu ändern.
-function addFlexTasks(plan,xs,booked,calendar,mins) {
+function addFlexTasks(plan,xs,booked,calendar,mins,rests) {
   const tasks=xs.filter(x=>x.win===FLEX_WIN);
   if (!tasks.length) return plan;
   const w=flexWindow(), z=winEnd(w), items=[], taken=[];
-  const free=calFree(0,z,[...calendar,...gridParts(plan)].sort(gridSort));
+  const free=calFree(0,z,[...calendar,...rests,...gridParts(plan)].sort(gridSort));
   for (const x of tasks) {
     const b=booked.get(x) || {pad:0,parts:[{w:FLEX_WIN,at:x.at,m:portionDuration(x) || +S.set.unit || 20}]};
     if (!calT(b.parts[0].at)) continue;
@@ -44,7 +44,7 @@ function addFlexTasks(plan,xs,booked,calendar,mins) {
 function gridGaps(plan,pad=0,earliest=0,k=today(),until=workLimit()) {
   if (k<today()) return [];
   const start=k===today()?Math.max(earliest,barNow()+Math.max(0,Math.ceil(brkLeft()/60))):earliest;
-  const busy=calBlk(k).map(([a,z])=>[a,z+pad]).concat(gridParts(plan)).sort(gridSort);
+  const busy=calBlk(k).map(([a,z])=>[a,z+pad]).concat(pauseBlk(k),gridParts(plan)).sort(gridSort);
   const windows=fixedBlocks()?plan.filter(p=>!p.w.flex):[{a:0,z:until,w:flexWindow()}];
   const gaps=[];
   for (const p of [...windows].sort((a,b)=>a.a-b.a)) {
@@ -98,6 +98,9 @@ function gridRows(pl,goal,k) {
   for (const [a,z,e] of cal) {
     const meal=!e.source && /^(frühstück|mittagspause|mittagessen|mensa|pause|abendessen)\b/i.test(e.t);
     push(a,z,meal?'pause':'cal',e.t,(e.source?.name || calRepTxt(e)),meal?'free':'cal','cal','data-c="'+esc(e.id)+'"','lock',barColor(e.source?.color));
+  }
+  for (const [a,z,e] of pauseBlk(k)) {
+    push(a,z,'pause',e.t,(e.pause.t?'Pause · ':'')+dur(z-a),'free',past?'':'pause','data-id="'+esc(e.id)+'"',past?'':'edit');
   }
   for (const [a,z,it] of parts) {
     const x=it.x, p=windowAt(a,z), outside=!past && fixed && !p && !x.done;
@@ -175,7 +178,8 @@ function gridPaint(el,pl,goal,k) {
   const {html,available,blank,evening}=gridRows(pl,goal,k);
   const td=k===today(),past=k<today();
   const buttons=past?'<div class="dg-add"><button type="button" id="qbtn" data-act="dkgo" data-n="0">Zurück zu heute</button></div>': '<div class="dg-add"><button type="button" id="qbtn" data-act="grid-new">'+gridIcon('plus')+'Aufgabe</button>'+
-    '<button type="button" data-act="grid-event">'+gridIcon('cal')+'Termin</button></div>';
+    '<button type="button" data-act="grid-event">'+gridIcon('cal')+'Termin</button>'+
+    '<button type="button" data-act="grid-pause">'+gridIcon('free')+'Pause</button></div>';
   const summary=past?'Rückblick':evening?(barNow()>=rel(tMin(S.set.bed))?'Schlafenszeit':'Abschaltzeit'):blank?'Frei planbar':available?dur(available)+' planbar':'Keine Zeit mehr frei';
   const badge=evening?'<button type="button" data-act="grid-now">'+summary+gridIcon('forward')+'</button>':'<span>'+summary+'</span>';
   const content='<div class="dg-summary"><span>'+dLabel(k)+(td?' · Jetzt '+hm(nowMin()):'')+'</span>'+badge+'</div>'+
@@ -223,6 +227,7 @@ function gridAction(b) {
     g$('day-grid').querySelector('[role=switch]').focus({preventScroll:true});
   } else if (action==='grid-times') gridTimeSheet();
   else if (action==='grid-slot') gridTaskSheet(null,+b.dataset.a,+b.dataset.z);
+  else if (action==='grid-pause') pauseSheet(id);
   else if (action==='grid-new') gridTaskSheet(null);
   else if (action==='grid-task' && task) gridTaskSheet(task);
 }
@@ -273,6 +278,7 @@ function gridTaskSheet(original,a,z,{studyItem,quick}={}) {
     existing.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join('')+'</select></label>':'';
   const box=barSheet(scheduled?'Aufgabe verschieben':studyItem?'Lernzeit einplanen':fromSlot || original?'Aufgabe einplanen':'Neue Aufgabe',
     (k!==base?'<small>'+dLong(k)+'</small>':'')+(fromSlot?'<small>'+gridRange(a,z)+' Uhr · '+dur(z-a)+' frei</small>':'')+
+    (fromSlot && !original && !studyItem?'<button type="button" class="pt-toggle" data-pause>Stattdessen eine Pause einplanen</button>':'')+
     (manage?'<section class="dg-manage"></section>':'')+
     lpStudyPicker(lessons,studyItem)+options+'<small data-study hidden aria-live="polite"></small>'+
     '<label data-title>Was möchtest du tun?<input name="title" maxlength="180" autocomplete="off" placeholder="z. B. Einleitung schreiben"></label>'+
@@ -291,6 +297,8 @@ function gridTaskSheet(original,a,z,{studyItem,quick}={}) {
   const form=box.querySelector('form'), f=form.elements, error=box.querySelector('.bar-error');
   const picker=box.querySelector('.dg-slots'), note=box.querySelector('[data-note]');
   const sentence=box.querySelector('[data-plan]'), notes={first:'',trigger:''};
+  const rest=box.querySelector('[data-pause]');
+  if (rest) rest.onclick=()=>{box.close(); if (fresh()) pauseSheet(null,a);};
   if (quick) {
     const back=()=>{ if (state===S && selectedDay()===k) quickOpen(quick); };
     box.addEventListener('cancel',back);
@@ -314,7 +322,7 @@ function gridTaskSheet(original,a,z,{studyItem,quick}={}) {
       fixedBlocks()?'Keine passende Lücke. Ändere die Dauer oder die Zeitblöcke.':
       S.set.unplanned?'Keine passende Lücke. Wähle eine kürzere Dauer oder einen anderen Tag.':
       'Kein passender Vorschlag vor der Schlafenszeit. Du kannst den Beginn selbst wählen.';
-    note.textContent=(x&&!manage?'„'+x.title+'“ · ':'')+(x && barBooking(x,k)?.parts.length>1?'Die beiden Teile werden zu einem Block. ':'')+
+    note.textContent=(x&&!manage?'„'+x.title+'“ · ':'')+(x && barBooking(x,k)?.parts.length>1?'Die Teile werden zu einem Block. ':'')+
       hint+
       (!original&&!fromSlot?' Ohne Beginn bleibt die Aufgabe offen.':'');
   }
