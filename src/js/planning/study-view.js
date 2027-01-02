@@ -461,7 +461,7 @@ function lpAction(button) {
       const result=grading?document.querySelector('[name="lp-result"]:checked')?.value:'';
       if (grading && (!result||!g$('lp-checked').checked)) return lpError('Gleiche zuerst deine Antwort ab.');
       const task=!a.done && lpDayTask(p,a);
-      if (!lpFinish(p,u,a,today(),result,g$('lp-note')?.value)) return lpError('Prüfe den Lerntag und die Reihenfolge.');
+      if (!lpFinishStep(p,u,a,today(),result,g$('lp-note')?.value)) return lpError('Prüfe den Lerntag und die Reihenfolge.');
       if (a.kind==='learn') u.question=lpText(g$('lp-question').value,240);
       if (task && !task.done) { closeDlg(); return taskDone(task); }
       return lpSave(null,grading?'Selbsttest gespeichert.':a.kind==='test'?'Bearbeitet. Die Bewertung bleibt offen.':'Als bearbeitet gespeichert.');

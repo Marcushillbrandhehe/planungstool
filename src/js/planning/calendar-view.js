@@ -45,7 +45,14 @@ function calDayHtml() {
     (k>=t?'<p><button type="button" class="btn pri" data-act="grid-new" aria-haspopup="dialog">Aufgabe planen</button></p>':'')+
     '<p><button type="button" class="btn" data-act="calnew" data-k="' + k + '">Termin an diesem Tag eintragen</button></p>' + (k>t && k<=addD(t,730) ? lpBtn('new','Klausur für diesen Tag vorbereiten','link') : '');
 }
-const calUH = r => r === 'd' ? 'Trag hier den letzten Tag ein, zum Beispiel vom Urlaub. Leer heißt ohne Ende.' : 'Leer lassen, wenn die Serie kein Ende hat.';
+// Der gewählte Tag muss keiner der Serie sein, deshalb steht ihr wirklich letzter Termin darunter.
+function calUH(r, d, u) {
+  if (!okDay(u)) return r === 'd' ? 'Trag hier den letzten Tag ein, zum Beispiel vom Urlaub. Leer heißt ohne Ende.' : 'Leer lassen, wenn die Serie kein Ende hat.';
+  if (!okDay(d) || !r) return '';
+  if (u < d) return 'Der letzte Termin liegt vor dem ersten Tag.';
+  for (let k = u; k >= d; k = addD(k, -1)) if (calHits(r, d, k)) return 'Die Serie endet am ' + dLong(k) + ' ' + k.slice(0, 4) + '.';
+  return 'In diesem Zeitraum liegt kein Termin.';
+}
 const calRepName = (d, r) => calRep({d, r}) + ({wd: ', Montag bis Freitag', d: ', zum Beispiel Urlaub'}[r] || '');
 const calRepOpts = (d, sel) => CALREP.map(r => '<option value="' + r + '"' + (r === sel ? ' selected' : '') + '>' + calRepName(okDay(d) ? d : today(), r) + '</option>').join('');
 function calFormHtml(ed) {
@@ -59,7 +66,7 @@ function calFormHtml(ed) {
     '<div><label for="c-e">Bis</label><input type="time" id="c-e" value="' + esc(e.e) + '"' + (all ? ' disabled' : '') + '></div></div>' +
     '<label class="chk"><input type="checkbox" id="c-all"' + (all ? ' checked' : '') + '> Ganztägig, der ganze Tag ist blockiert</label>' +
     '<div class="crw"><div><label for="c-r">Wiederholen</label><select id="c-r"><option value="">nein</option>' + calRepOpts(e.d, e.r) + '</select></div>' +
-    '<div class="cuw"' + (e.r ? '' : ' hidden') + '><label for="c-u">Bis einschließlich</label><input type="date" id="c-u" value="' + esc(e.u || '') + '" aria-describedby="c-uh"><p class="small mute" id="c-uh">' + calUH(e.r) + '</p></div></div>' +
+    '<div class="cuw"' + (e.r ? '' : ' hidden') + '><label for="c-u">Letzter Termin <small>optional</small></label><input type="date" id="c-u" value="' + esc(e.u || '') + '" aria-describedby="c-uh"><p class="small mute" id="c-uh">' + calUH(e.r, e.d, e.u) + '</p></div></div>' +
     '<p class="cfacts"><button type="submit" class="btn pri">' + (ed ? 'Änderungen speichern' : 'Termin speichern') + '</button>' + (ed ? '<button type="button" class="btn ghost" data-act="calcancel">Abbrechen</button>' : '') + '</p>' +
     (ed ? '<p class="cferr" id="cf-err" role="alert"></p><p class="cfdel">' + (ed.r && calOn(ui.calD).includes(ed) ? '<button type="button" class="link" data-act="calskip" data-c="' + ed.id + '" data-k="' + ui.calD + '">Nur am ' + dLabel(ui.calD) + ' absagen</button>' : '') +
     '<button type="button" class="link" data-act="caldel" data-c="' + ed.id + '">' + (ed.r ? 'Serie löschen' : 'Termin löschen') + '</button></p>' : '') + '</form></section>';
@@ -94,7 +101,7 @@ function calFormSync() {
   const g = id => document.getElementById(id), all = g('c-all'), r = g('c-r'), d = g('c-d'); if (!all || !r || !d) return;
   g('c-s').disabled = all.checked; g('c-e').disabled = all.checked;
   const uw = document.querySelector('#calf .cuw'), uh = g('c-uh'); if (uw) uw.hidden = !r.value;
-  if (uh) uh.textContent = calUH(r.value);
+  if (uh) uh.textContent = calUH(r.value, d.value, g('c-u').value);
   if (okDay(d.value)) for (const o of r.options) if (o.value) o.textContent = calRepName(d.value, o.value);
   const dl = document.querySelector('label[for=c-d]'); if (dl) dl.textContent = r.value ? 'Erster Tag' : 'Tag';
 }
