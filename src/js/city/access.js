@@ -8,9 +8,9 @@ function cityMissing(){
   if(!AC.known)return 'wait';
   if(!acSigned())return 'login';
   if(!s)return 'stop';
+  if(s.ready && s.handle)return '';
   if(s.loadError || s.friendError)return 'net';
   if(!s.ready)return AC.apiError?'stop':'wait';
-  if(s.handle)return '';
   return s.friendsReady?'name':'wait';
 }
 const CITYWAIT='Deine Stadt wird geladen …';
@@ -40,7 +40,7 @@ function cityTell(why,args){
   if(why==='name')return toast('Für die gemeinsame Stadt brauchst du einen Benutzernamen.','Namen wählen',()=>{closeDlg();goHaus();ui.hv='nb';render();});
   if(why==='page')return toast('Die gemeinsame Stadt öffnet sich nur auf der veröffentlichten PlayDo-Seite.');
   if(why==='stop')return toast(AC.status || AC.apiError || 'Dein Konto ist gerade nicht verfügbar. Bitte lade PlayDo neu.');
-  toast('Dein Konto ist gerade nicht erreichbar. Prüfe deine Internetverbindung.','Erneut versuchen',()=>cityOpen(...args));
+  toast(acWhy(AC.failed),'Erneut versuchen',()=>cityOpen(...args));
 }
 // Zwei Geräte haben gleichzeitig gespeichert: Erst die Entscheidung, dann die Stadt.
 function citySyncAsk(args){

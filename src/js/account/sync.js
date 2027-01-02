@@ -36,11 +36,47 @@ function acNorm(raw) {
 }
 // Welcher Bereich gerade offen ist, zählt beim Vergleich nicht als Änderung.
 function acKern(o) { return JSON.stringify({...o,tab:''}); }
+// Merkt sich über das Neuladen hinweg, welchen Cloud-Stand dieses Gerät zuletzt hatte (base)
+// und ob danach noch Änderungen offen sind (open). Sonst gingen Änderungen aus einem Ausfall verloren.
+function acHash(t) {
+  let a=0xdeadbeef, b=0x41c6ce57;
+  for(let i=0;i<t.length;i++) {const c=t.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677);}
+  return t.length+'-'+(a>>>0).toString(36)+(b>>>0).toString(36);
+}
+function acSynced(uid) {
+  try {
+    const x=JSON.parse(localStorage.getItem(KEY+'-sync'));
+    return x?.uid===uid?x:null;
+  } catch {return null;}
+}
+function acMark(uid,raw,open) {
+  try {
+    // Ohne gespeicherten lokalen Stand darf der nächste Start nicht auf ihn vertrauen.
+    if(!AC.stored) {localStorage.removeItem(KEY+'-sync'); return;}
+    const base=raw?acHash(raw):acSynced(uid)?.base||'';
+    localStorage.setItem(KEY+'-sync',JSON.stringify({uid,base,open:open?1:0}));
+  } catch {}
+}
+// Stände aus älteren Fassungen haben noch keinen Vermerk. Erledigtes, das der Cloud fehlt, nicht still ersetzen.
+function acAhead(mine,raw) {
+  const done=new Set(JSON.parse(raw).tasks?.filter(t=>t?.done).map(t=>t.id));
+  return mine.tasks.some(t=>t?.done && !done.has(t.id));
+}
+function acMarkOpen() {
+  let uid='';
+  try {uid=AC.session?.uid||localStorage.getItem(KEY+'-owner')||'';} catch {}
+  const x=uid&&acSynced(uid);
+  if(!uid||AC.stored&&x?.open) return;
+  const s=AC.session;
+  if(s&&acKern(S)===acKern(JSON.parse(s.local))) return;
+  acMark(uid,'',true);
+}
 function acApplyState(raw) {
   const o=acNorm(raw);
   S=o; AC.lastState=raw;
   const local=JSON.stringify(o); AC.session.local=local;
-  try {localStorage.setItem(KEY,local);} catch(e){mem=o;}
+  try {localStorage.setItem(KEY,local); AC.stored=true;} catch(e){AC.stored=false; mem=o;}
+  acMark(AC.session.uid,raw,false);
 }
 function acReceive(s,raw) {
   if(!acCurrent(s)||!raw) return;
@@ -92,9 +128,10 @@ async function acHydrate() {
       tx.set(s.state,{state,v:1,updatedAt:F.serverTimestamp()}); return state;
     });
     if(!acCurrent(s)) return;
-    const local=JSON.stringify(S);
-    let guestSaved;
+    const local=JSON.stringify(S), mark=acSynced(uid);
+    let guestSaved, mine=false;
     try {
+      mine=localStorage.getItem(KEY+'-owner')===uid;
       guestSaved=acRememberLocal(uid,local,initial);
     } catch {
       // Bei gesperrtem oder vollem Speicher weder Gastdaten ersetzen noch die Cloud beschreiben.
@@ -103,11 +140,12 @@ async function acHydrate() {
       accountPaint(); acTokenRender(); toast(AC.status); return;
     }
     const before=acKern(JSON.parse(s.local));
-    if(s.dirty && local!==initial && acKern(S)!==before) {
+    const edited=s.dirty && acKern(S)!==before || mine && (mark?mark.open:acAhead(S,initial));
+    const known=mine && mark?.base===acHash(initial);
+    if(local!==initial && (edited || known) && acKern(S)!==acKern(acNorm(initial))) {
       // Hat sich die Cloud seit dem letzten Abgleich nicht geändert, gehen nur die lokalen Änderungen hoch.
-      if(initial!==s.base && acKern(acNorm(initial))!==before) AC.conflict=initial;
-      stGr(S.st.z);
-      AC.lastState=initial;
+      if(!known && initial!==s.base && acKern(acNorm(initial))!==before) AC.conflict=initial;
+      AC.lastState=s.local=initial; s.dirty=true; stGr(S.st.z);
     } else {
       acApplyState(initial); s.dirty=false;
     }
@@ -124,7 +162,7 @@ async function acHydrate() {
         return;
       }
       acReceive(s,snap.data()?.state);
-    },()=>acSyncFailed(s)));
+    },e=>acSyncFailed(s,e)));
     const unavailable=()=>{
       if(!acCurrent(s)) return;
       AC.apiError='Keine Verbindung zur API. Prüfe deine Internetverbindung.'; acTokenRender(); apiCardUp();
@@ -143,21 +181,23 @@ async function acHydrate() {
       AC.jobs=snap.docs; acTokenRender(); acSchedule(s);
     },unavailable));
     acCleanup(s); acTokenRender(); accountPaint();
-  } catch(e) { s.loadError=true; acSyncFailed(s); }
+  } catch(e) { s.loadError=true; acSyncFailed(s,e); }
 }
 // Nach einem Ausfall neu verbinden. Nicht gespeicherte Änderungen bleiben auf diesem Gerät
 // und werden nie still durch den Cloud-Stand ersetzt.
 function acReconnect() {
-  if(!AC.core) {AC.bootError=false; AC.status=''; acBoot(); return;}
+  if(!AC.core) {AC.bootError=false; AC.failed=null; AC.status=''; acBoot(); return;}
   const old=AC.session, base=AC.lastState;
   if(!old||AC.conflict||AC.removing) return;
+  AC.failed=null;
   acDisconnect(); acHydrate();
   const s=AC.session;
   if(s&&old.dirty) Object.assign(s,{dirty:true,local:old.local,base});
 }
-function acSyncFailed(s) {
+function acSyncFailed(s,e) {
   if(!acCurrent(s)) return;
-  AC.status='Konto nicht verbunden. Deine Änderungen bleiben auf diesem Gerät.';
+  AC.failed=e;
+  AC.status='Konto nicht verbunden. Deine Änderungen bleiben auf diesem Gerät. '+acWhy(e);
   AC.apiError=AC.status; accountPaint();acTokenRender();
 }
 async function acRefreshStand(s) {
@@ -195,7 +235,8 @@ async function acCleanup(s) {
 }
 function acTouch() {
   const s=AC.session;
-  if(!acCurrent(s)) return;
+  if(!acCurrent(s)) {if(AC.bootError) acMarkOpen(); return;}
+  acMarkOpen();
   s.dirty=true; clearTimeout(AC.timer);
   if(s.ready&&!AC.conflict) AC.timer=setTimeout(()=>acFlush(s),1200);
 }
@@ -242,7 +283,7 @@ async function acFlush(s,job=null,override='') {
   }
   clearTimeout(AC.timer);
   const local=JSON.stringify(S),base=override||AC.lastState;
-  if(!job&&!override&&local===s.local) {s.dirty=false; acSchedule(s);return true;}
+  if(!job&&!override&&local===s.local) {s.dirty=false; acMark(s.uid,'',false); acSchedule(s);return true;}
   const {F,db}=AC.core;
   const staged=job?acStage(job):{state:local};
   if(!job&&AC.tokens.length) {
@@ -289,6 +330,7 @@ async function acFlush(s,job=null,override='') {
     } else {
       AC.lastState=local; s.local=local; AC.conflict='';
       s.dirty=JSON.stringify(S)!==local;
+      acMark(s.uid,local,s.dirty);
     }
     if(staged.stand) s.published=staged.stand;
     friendPublish(s); AC.status='Synchronisiert.';

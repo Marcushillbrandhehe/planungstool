@@ -86,6 +86,7 @@ async function cityOpen(owner,seat,focusPeer){
   const self=owner===s.uid;
   if(!self && (!confirmedPeer(s,owner)||!seat))return;
   cityExit();closeDlg();
+  const from=view+ui.hv;
   const v=cityView={owner,session:s,seat,ref:cityRef(owner),version:0};
   if(self){
     if(s.dirty)await acFlush(s);
@@ -107,7 +108,8 @@ async function cityOpen(owner,seat,focusPeer){
     let data;
     try{data=cityDisplay(cityLoad(doc,owner),owner,s);}catch{return fail();}
     const first=!v.data;
-    if(!first&&!stNow()){cityExit();return;}
+    // Wer beim Laden schon woanders hingegangen ist, wird nicht in die Stadt zurückgeholt.
+    if(first?view+ui.hv!==from:!stNow()){cityExit();return;}
     const pos=ui.sxy, prev=v.data?.board;
     v.version=doc.version;v.data=data;
     cityReset();
