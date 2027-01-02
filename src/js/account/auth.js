@@ -7,7 +7,7 @@ const LIVEID = /^[A-Za-z0-9]{20,40}$/;
 const liveEmu = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]emu=1(&|$)/.test(location.search);
 const LIVE_GAP = (liveEmu && +(/[?&]gap=(\d+)/.exec(location.search) || [])[1] * 1000) || 30000;
 const live = {st: 'off', ready: null, k: null, fs: null, db: null, uid: '', timer: 0, lastKey: '', lastAt: 0, err: '', subs: {}, nst: {}};
-const AC = {user:null, busy:false, removing:'', timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:''};
+const AC = {user:null, busy:false, removing:'', timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:'', known:false, bootError:false};
 function acSigned() { return !!(AC.user && !AC.user.isAnonymous); }
 function acErr(e,google=false) {
   const c=e?.code || '';
@@ -48,7 +48,7 @@ async function acCore() {
 }
 function acBoot() {
   if (!liveHost()) { AC.status = 'Anmeldung ist auf der veröffentlichten PlayDo-Seite verfügbar. Diese lokale Datei kann Firebase nicht erreichen.'; accountPaint(); return; }
-  acCore().then(c=>c.au.onAuthStateChanged(acUserChanged)).catch(()=>{AC.status='Firebase konnte nicht geladen werden.';accountPaint();});
+  acCore().then(c=>c.au.onAuthStateChanged(acUserChanged)).catch(()=>{AC.bootError=true;AC.status='Firebase konnte nicht geladen werden.';accountPaint();});
 }
 function accountCard() {
   const msg = AC.status || (acSigned() ? 'Deine PlayDo-Daten werden privat mit deinem Konto synchronisiert.' : 'Melde dich an, damit deine Aufgaben, Einstellungen und dein Fortschritt mit deinem Konto verbunden sind.');

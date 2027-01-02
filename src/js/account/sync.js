@@ -19,19 +19,25 @@ function acUserChanged(user) {
     acDisconnect();
     if(document.querySelector('[data-acmode="profile"]')) closeDlg();
   }
-  AC.user=user;
+  AC.user=user; AC.known=true;
   if(next && acPendingRemoval(next)) {
     acHaltSync();
     AC.status=AC.apiError='Löschung unvollständig. Bitte im Profil erneut starten.';
   } else if(next && !AC.session) acHydrate();
   if(view==='haus'&&ui.hv==='nb')render(); accountPaint(); apiCardUp();
 }
-function acApplyState(raw) {
+function acNorm(raw) {
   const o=JSON.parse(raw);
   if(!o||!Array.isArray(o.tasks)||!o.days) throw Error('invalid-state');
   o.set=normSet(o.set); o.sleep=o.sleep||{};
   normDays(o); normCoins(o); normRep(o); normNb(o); normTasks(o); normStk(o); normScr(o); normCal(o); normStudy(o);
   normVz(o); normHm(o); normVo(o); normSt(o); normWm(o); normFw(o); normBrk(o); tutNorm(o);
+  return o;
+}
+// Welcher Bereich gerade offen ist, zählt beim Vergleich nicht als Änderung.
+function acKern(o) { return JSON.stringify({...o,tab:''}); }
+function acApplyState(raw) {
+  const o=acNorm(raw);
   S=o; AC.lastState=raw;
   const local=JSON.stringify(o); AC.session.local=local;
   try {localStorage.setItem(KEY,local);} catch(e){mem=o;}
@@ -40,7 +46,7 @@ function acReceive(s,raw) {
   if(!acCurrent(s)||!raw) return;
   if(raw===AC.lastState) return;
   if(s.writing) {s.incoming=raw; return;}
-  if(s.dirty && JSON.stringify(S)!==s.local && JSON.stringify(S)!==raw) {
+  if(s.dirty && acKern(S)!==acKern(JSON.parse(s.local)) && JSON.stringify(S)!==raw) {
     AC.conflict=raw; AC.status=''; accountPaint(); acTokenRender(); return;
   }
   s.dirty=false; AC.conflict=''; s.published='';
@@ -96,12 +102,17 @@ async function acHydrate() {
       AC.apiError=AC.status;
       accountPaint(); acTokenRender(); toast(AC.status); return;
     }
-    if(s.dirty && local!==initial && local!==s.local) {
-      AC.conflict=initial; AC.lastState=initial;
+    const before=acKern(JSON.parse(s.local));
+    if(s.dirty && local!==initial && acKern(S)!==before) {
+      // Hat sich die Cloud seit dem letzten Abgleich nicht geändert, gehen nur die lokalen Änderungen hoch.
+      if(initial!==s.base && acKern(acNorm(initial))!==before) AC.conflict=initial;
+      stGr(S.st.z);
+      AC.lastState=initial;
     } else {
       acApplyState(initial); s.dirty=false;
     }
     AC.status='Synchronisiert.'; s.ready=true; render();
+    if(s.dirty&&!AC.conflict) acTouch();
     if(guestSaved) toast('Dein Gaststand ist in diesem Browser gesichert. Du kannst ihn im Profil herunterladen.');
     friendBoot(s);
     s.off.push(F.onSnapshot(s.state,{includeMetadataChanges:true},snap=>{
@@ -132,7 +143,17 @@ async function acHydrate() {
       AC.jobs=snap.docs; acTokenRender(); acSchedule(s);
     },unavailable));
     acCleanup(s); acTokenRender(); accountPaint();
-  } catch(e) { acSyncFailed(s); }
+  } catch(e) { s.loadError=true; acSyncFailed(s); }
+}
+// Nach einem Ausfall neu verbinden. Nicht gespeicherte Änderungen bleiben auf diesem Gerät
+// und werden nie still durch den Cloud-Stand ersetzt.
+function acReconnect() {
+  if(!AC.core) {AC.bootError=false; AC.status=''; acBoot(); return;}
+  const old=AC.session, base=AC.lastState;
+  if(!old||AC.conflict||AC.removing) return;
+  acDisconnect(); acHydrate();
+  const s=AC.session;
+  if(s&&old.dirty) Object.assign(s,{dirty:true,local:old.local,base});
 }
 function acSyncFailed(s) {
   if(!acCurrent(s)) return;

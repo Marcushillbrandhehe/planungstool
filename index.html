@@ -5570,7 +5570,7 @@ const LIVEID = /^[A-Za-z0-9]{20,40}$/;
 const liveEmu = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]emu=1(&|$)/.test(location.search);
 const LIVE_GAP = (liveEmu && +(/[?&]gap=(\d+)/.exec(location.search) || [])[1] * 1000) || 30000;
 const live = {st: 'off', ready: null, k: null, fs: null, db: null, uid: '', timer: 0, lastKey: '', lastAt: 0, err: '', subs: {}, nst: {}};
-const AC = {user:null, busy:false, removing:'', timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:''};
+const AC = {user:null, busy:false, removing:'', timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:'', known:false, bootError:false};
 function acSigned() { return !!(AC.user && !AC.user.isAnonymous); }
 function acErr(e,google=false) {
   const c=e?.code || '';
@@ -5611,7 +5611,7 @@ async function acCore() {
 }
 function acBoot() {
   if (!liveHost()) { AC.status = 'Anmeldung ist auf der veröffentlichten PlayDo-Seite verfügbar. Diese lokale Datei kann Firebase nicht erreichen.'; accountPaint(); return; }
-  acCore().then(c=>c.au.onAuthStateChanged(acUserChanged)).catch(()=>{AC.status='Firebase konnte nicht geladen werden.';accountPaint();});
+  acCore().then(c=>c.au.onAuthStateChanged(acUserChanged)).catch(()=>{AC.bootError=true;AC.status='Firebase konnte nicht geladen werden.';accountPaint();});
 }
 function accountCard() {
   const msg = AC.status || (acSigned() ? 'Deine PlayDo-Daten werden privat mit deinem Konto synchronisiert.' : 'Melde dich an, damit deine Aufgaben, Einstellungen und dein Fortschritt mit deinem Konto verbunden sind.');
@@ -5865,19 +5865,25 @@ function acUserChanged(user) {
     acDisconnect();
     if(document.querySelector('[data-acmode="profile"]')) closeDlg();
   }
-  AC.user=user;
+  AC.user=user; AC.known=true;
   if(next && acPendingRemoval(next)) {
     acHaltSync();
     AC.status=AC.apiError='Löschung unvollständig. Bitte im Profil erneut starten.';
   } else if(next && !AC.session) acHydrate();
   if(view==='haus'&&ui.hv==='nb')render(); accountPaint(); apiCardUp();
 }
-function acApplyState(raw) {
+function acNorm(raw) {
   const o=JSON.parse(raw);
   if(!o||!Array.isArray(o.tasks)||!o.days) throw Error('invalid-state');
   o.set=normSet(o.set); o.sleep=o.sleep||{};
   normDays(o); normCoins(o); normRep(o); normNb(o); normTasks(o); normStk(o); normScr(o); normCal(o); normStudy(o);
   normVz(o); normHm(o); normVo(o); normSt(o); normWm(o); normFw(o); normBrk(o); tutNorm(o);
+  return o;
+}
+// Welcher Bereich gerade offen ist, zählt beim Vergleich nicht als Änderung.
+function acKern(o) { return JSON.stringify({...o,tab:''}); }
+function acApplyState(raw) {
+  const o=acNorm(raw);
   S=o; AC.lastState=raw;
   const local=JSON.stringify(o); AC.session.local=local;
   try {localStorage.setItem(KEY,local);} catch(e){mem=o;}
@@ -5886,7 +5892,7 @@ function acReceive(s,raw) {
   if(!acCurrent(s)||!raw) return;
   if(raw===AC.lastState) return;
   if(s.writing) {s.incoming=raw; return;}
-  if(s.dirty && JSON.stringify(S)!==s.local && JSON.stringify(S)!==raw) {
+  if(s.dirty && acKern(S)!==acKern(JSON.parse(s.local)) && JSON.stringify(S)!==raw) {
     AC.conflict=raw; AC.status=''; accountPaint(); acTokenRender(); return;
   }
   s.dirty=false; AC.conflict=''; s.published='';
@@ -5942,12 +5948,17 @@ async function acHydrate() {
       AC.apiError=AC.status;
       accountPaint(); acTokenRender(); toast(AC.status); return;
     }
-    if(s.dirty && local!==initial && local!==s.local) {
-      AC.conflict=initial; AC.lastState=initial;
+    const before=acKern(JSON.parse(s.local));
+    if(s.dirty && local!==initial && acKern(S)!==before) {
+      // Hat sich die Cloud seit dem letzten Abgleich nicht geändert, gehen nur die lokalen Änderungen hoch.
+      if(initial!==s.base && acKern(acNorm(initial))!==before) AC.conflict=initial;
+      stGr(S.st.z);
+      AC.lastState=initial;
     } else {
       acApplyState(initial); s.dirty=false;
     }
     AC.status='Synchronisiert.'; s.ready=true; render();
+    if(s.dirty&&!AC.conflict) acTouch();
     if(guestSaved) toast('Dein Gaststand ist in diesem Browser gesichert. Du kannst ihn im Profil herunterladen.');
     friendBoot(s);
     s.off.push(F.onSnapshot(s.state,{includeMetadataChanges:true},snap=>{
@@ -5978,7 +5989,17 @@ async function acHydrate() {
       AC.jobs=snap.docs; acTokenRender(); acSchedule(s);
     },unavailable));
     acCleanup(s); acTokenRender(); accountPaint();
-  } catch(e) { acSyncFailed(s); }
+  } catch(e) { s.loadError=true; acSyncFailed(s); }
+}
+// Nach einem Ausfall neu verbinden. Nicht gespeicherte Änderungen bleiben auf diesem Gerät
+// und werden nie still durch den Cloud-Stand ersetzt.
+function acReconnect() {
+  if(!AC.core) {AC.bootError=false; AC.status=''; acBoot(); return;}
+  const old=AC.session, base=AC.lastState;
+  if(!old||AC.conflict||AC.removing) return;
+  acDisconnect(); acHydrate();
+  const s=AC.session;
+  if(s&&old.dirty) Object.assign(s,{dirty:true,local:old.local,base});
 }
 function acSyncFailed(s) {
   if(!acCurrent(s)) return;
@@ -15858,6 +15879,75 @@ function cityBar(){
     '<button type="button" class="stnm" data-act="c-name" aria-label="'+name+', Ort umbenennen"><b>'+name+'</b>'+STPEN+'</button>';
   return title+(v?'<button class="inout city-history" data-act="c-history" aria-label="Bauchronik">'+LI('<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2"/>')+'<span>Bauchronik</span></button>':'');
 }
+// Die gemeinsame Stadt liegt im Konto. Hier steht, was zum Öffnen noch fehlt, und was dann hilft.
+// Leer heißt: Die Stadt kann geöffnet werden.
+function cityMissing(){
+  const s=AC.session;
+  if(!liveHost())return 'page';
+  if(AC.conflict)return 'conflict';
+  if(AC.bootError)return 'net';
+  if(!AC.known)return 'wait';
+  if(!acSigned())return 'login';
+  if(!s)return 'stop';
+  if(s.loadError || s.friendError)return 'net';
+  if(!s.ready)return AC.apiError?'stop':'wait';
+  if(s.handle)return '';
+  return s.friendsReady?'name':'wait';
+}
+const CITYWAIT='Deine Stadt wird geladen …';
+let cityTry=0,cityPick=null;
+// Wartet, bis das Konto geladen ist. Wer inzwischen woanders hingeht, wird nicht zurückgeholt.
+async function cityReady(args){
+  const no=++cityTry, open=()=>!document.getElementById('ov').hidden;
+  const from=view+ui.hv, hadDlg=open(), end=Date.now()+15000;
+  let tried=false,said=0;
+  for(;;){
+    if(no!==cityTry || view+ui.hv!==from || (open() && !hadDlg))return false;
+    const why=cityMissing();
+    if(!why){
+      const el=document.getElementById('toast');
+      if(el.textContent===CITYWAIT)el.hidden=true;
+      return true;
+    }
+    if(why==='net' && !tried){tried=true;acReconnect();}
+    else if(why!=='wait' || Date.now()>end){cityTell(why,args);return false;}
+    if(Date.now()-said>3000){said=Date.now();toast(CITYWAIT);}
+    await new Promise(r=>setTimeout(r,150));
+  }
+}
+function cityTell(why,args){
+  if(why==='conflict')return citySyncAsk(args);
+  if(why==='login')return toast('Deine Stadt liegt in deinem Konto. Melde dich an, um sie zu öffnen.','Anmelden',()=>acModal('login'));
+  if(why==='name')return toast('Für die gemeinsame Stadt brauchst du einen Benutzernamen.','Namen wählen',()=>{closeDlg();goHaus();ui.hv='nb';render();});
+  if(why==='page')return toast('Die gemeinsame Stadt öffnet sich nur auf der veröffentlichten PlayDo-Seite.');
+  if(why==='stop')return toast(AC.status || AC.apiError || 'Dein Konto ist gerade nicht verfügbar. Bitte lade PlayDo neu.');
+  toast('Dein Konto ist gerade nicht erreichbar. Prüfe deine Internetverbindung.','Erneut versuchen',()=>cityOpen(...args));
+}
+// Zwei Geräte haben gleichzeitig gespeichert: Erst die Entscheidung, dann die Stadt.
+function citySyncAsk(args){
+  const sum=o=>{
+    const all=Array.isArray(o?.tasks)?o.tasks:[], done=all.filter(x=>x?.done).length;
+    return done+(done===1?' erledigte Aufgabe, ':' erledigte Aufgaben, ')+(all.length-done)+' offen, '+tsd(Math.floor(+o?.coins||0))+' Taler';
+  };
+  let cloud={};
+  try{cloud=JSON.parse(AC.conflict);}catch{}
+  cityPick=args;
+  dlg('<p class="kick">Konto</p><h2 id="dlg-h">Welcher Stand soll gelten?</h2>'+
+    '<p>Dein Konto wurde auf zwei Geräten oder in zwei Fenstern gleichzeitig geändert. Wähle einen Stand, dann öffnet sich deine Stadt.</p>'+
+    '<p><b>Cloud:</b> '+sum(cloud)+'<br><b>Dieses Gerät:</b> '+sum(S)+'</p>'+
+    '<p class="small mute">Der andere Stand wird ersetzt. Gemeinsam gebaute Gebäude bleiben in beiden Fällen stehen.</p>'+
+    '<div class="dacts"><button class="btn" data-act="c-sync" data-pick="cloud">Cloud-Stand laden</button><button class="btn" data-act="c-sync" data-pick="device">Dieses Gerät behalten</button><button class="btn ghost" data-act="close">Später</button></div>');
+}
+async function citySyncPick(cloud){
+  const args=cityPick||[], s=AC.session;
+  closeDlg();
+  if(AC.conflict && acCurrent(s)){
+    if(cloud)acConflictResolve(true);
+    else if(!await acFlush(s,null,AC.conflict))
+      return toast('Dein Stand konnte nicht gespeichert werden. Bitte versuche es erneut.');
+  }
+  return cityOpen(...args);
+}
 // Ein Dokument je gegründeter Stadt. Mitglieder hängen ausschließlich ihre
 // eigenen Aktionen an. Der Gründer fasst diese beim nächsten Abgleich zusammen.
 const cityRef=owner=>AC.core.F.doc(AC.core.db,'cities',owner);
@@ -15939,8 +16029,10 @@ function cityReset(){
   stClear();stSim=[];ui.sc=null;ui.sxy=null;ui.snew=null;ui.sck=0;
 }
 async function cityOpen(owner,seat,focusPeer){
+  if(cityMissing() && !await cityReady([owner,seat,focusPeer]))return;
   const s=AC.session;
-  if(!acCurrent(s)||!s.ready||!s.handle||AC.conflict)return toast('Bitte melde dich an und synchronisiere dein Konto.');
+  if(!acCurrent(s))return;
+  owner=owner||s.uid;
   const self=owner===s.uid;
   if(!self && (!confirmedPeer(s,owner)||!seat))return;
   cityExit();closeDlg();
@@ -18713,6 +18805,7 @@ function stAct(act, b, e) {
   if(act==='c-upgrade-port')return portUpgrade(b.dataset.part,Number(b.dataset.level));
   if(act==='c-port-buy')return portBuy(Number(b.dataset.level));
   if(act==='c-history')return cityHistory();
+  if(act==='c-sync')return citySyncPick(b.dataset.pick==='cloud');
   if (act === 'c-taler-info') stTalerInfo(b.dataset.night==='1'); else if (act === 'c-wallet') cityHistory(); else if (act === 'c-go') stGo(); else if (act === 'c-out' || act === 'c-heim') stOut(); else if (act === 'c-name') stNameDlg(); else if (act === 'c-zoom') stZoom(); else if (act === 'c-off') stOff(); else if (act === 'c-build') stBuild(); else if (act === 'c-tile') ikTile(it); else if (act === 'c-more') stTile(it);
   else if (act === 'c-tab') { if (b.dataset.t !== ui.sk) ui.ntDay = false; ui.sk = b.dataset.t; stClear(); render(); inFoc('.intabs [data-t="' + ui.sk + '"]'); }
   else if (act === 'c-rot') { stRot(); inFoc('[data-act=c-rot]'); } else if (act === 'c-move') stMove(ui.sp); else if (act === 'c-away') stAway(ui.sp);
