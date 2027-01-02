@@ -198,8 +198,8 @@ test('Verschobene Klausur erlaubt weitere Selbsttests oder zeigt fehlende Zeit a
 });
 
 const balanceSource=readFileSync(new URL('../src/js/planning/study-balance.js',import.meta.url),'utf8');
-const {lpBudget,lpWork,lpDistribute,lpApplyBalance}=runInNewContext(source+'\n'+balanceSource+
-  '\n({lpBudget,lpWork,lpDistribute,lpApplyBalance})',{...ctx});
+const {lpBudget,lpWork,lpDistribute,lpApplyBalance,lpPlannedTime}=runInNewContext(source+'\n'+balanceSource+
+  '\n({lpBudget,lpWork,lpDistribute,lpApplyBalance,lpPlannedTime})',{...ctx});
 const frames=(n,cap=180)=>days(n).map(k=>({k,free:cap,bookings:new Map(),spent:0,goal:0}));
 function mix(plans,calendar,work=[],config={},mins={}) {
   const b=lpBudget(config);
@@ -379,6 +379,71 @@ function studyDay(p,x) {
   return {S,d,stop,...api};
 }
 const studyTask=(p,a,dur=45)=>({id:'job',title:'Statistik',dur,plan:day(1),done:false,study:{plan:p.id,item:a.id}});
+
+test('Geplante Stunden umfassen abgeschlossene Einheiten, Selbsttests und Übungen, keine leeren Puffer oder Archive',()=>{
+  const p=make(28,12,6,true), b=lpBudget({});
+  const time=()=>lpPlannedTime(p,b,[]);
+  assert.equal(time().planned,24*60);
+  assert.equal(time().missing,0);
+  const u=p.units[0];
+  u.items[0].done=day(1);
+  p.archived=[make(14,1,0).units[0]];
+  assert.equal(time().planned,24*60);
+  assert.equal(lpAdd(p,u,'review',day(2)),true);
+  assert.equal(time().planned,24*60+45);
+  u.items.at(-1).day='';
+  assert.equal(time().planned,24*60+30);
+  assert.equal(time().missing,15);
+});
+test('Eigene Zeiten wirken je Klausur, bei Änderungen bleiben feste Tage und die Vorschauquelle erhalten',()=>{
+  const p=make(14,1,1), other=make(16,1,1);
+  const v=p.units[0].items[0];
+  v.pinned=true;
+  const edited=lpRevise(p,p.title,p.exam,1,1,days(14),false,{lecture:75,tutorial:90});
+  assert.notEqual(p.units,edited.units);
+  assert.ok(edited.units[0].items[0].pinned);
+  assert.equal(edited.units[0].items[0].day,v.day);
+  const b=lpBudget({lecture:40,tutorial:50,test:10});
+  const time=(p,tasks=[])=>lpPlannedTime(p,b,tasks).planned;
+  assert.equal(time(p),130);
+  assert.equal(time(edited),205);
+  const booked=studyTask(edited,v,55);
+  assert.equal(time(edited,[booked,booked,studyTask(other,v,70)]),185);
+  const m=mix([edited,other],frames(16),[],b);
+  assert.equal(m.missing.length,0);
+  for (const plan of [edited,other]) {
+    assert.equal(m.days.reduce((n,d)=>n+(d.subjects.get(plan)||0),0),time(plan));
+  }
+  const store=JSON.parse(JSON.stringify({studyPlans:[edited]}));
+  normStudy(store);
+  const restored=store.studyPlans[0];
+  assert.equal(time(restored),205);
+  const larger=lpRevise(restored,p.title,p.exam,2,1,days(14),false);
+  assert.equal(time(larger),300);
+  const reset=lpRevise(edited,p.title,p.exam,1,1,days(14),false,{tutorial:90});
+  assert.equal(time(reset),170);
+  assert.equal(time(lpRevise(reset,p.title,p.exam,1,1,days(14),false,{})),130);
+});
+test('Tagesplanung übernimmt die Zeiten der Klausur und respektiert bereits gebuchte Aufgaben',()=>{
+  const p=make(14,1,1);
+  p.times={lecture:80,tutorial:100};
+  const u=p.units[0], a=u.items[0], x=studyTask(p,a,55);
+  const {S,lpStudyOptions,lpStudyChoices}=studyDay(p,x);
+  assert.equal(lpStudyChoices(day(1)).find(c=>c.a===a).minutes,55);
+  S.tasks=[];
+  assert.equal(lpStudyOptions(a.day).find(c=>c.a===a).minutes,80);
+  const tutorial=p.units[1].items[0];
+  assert.equal(lpStudyOptions(tutorial.day).find(c=>c.a===tutorial).minutes,100);
+  assert.equal(lpStudyChoices(day(1)).find(c=>c.a===tutorial).minutes,100);
+  assert.equal(lpStudyOptions(u.items[1].day).find(c=>c.a===u.items[1]).minutes,15);
+});
+test('Ungültige Minuten und fremde Felder aus gespeicherten Lernplänen werden verworfen',()=>{
+  const p=make(14,1,1);
+  const o={studyPlans:[{...p,times:{lecture:-1,tutorial:601,test:120,limit:999}}]};
+  normStudy(o);
+  assert.deepEqual(Object.keys(o.studyPlans[0].times),[]);
+  assert.equal(lpPlannedTime(o.studyPlans[0],lpBudget({}),[]).planned,165);
+});
 
 test('Gebuchter Lerntag bleibt bei Neuverteilung fest und zählt auch mit Timer nur einmal',()=>{
   const p=make(8,1,0), a=p.units[0].items[0],x=studyTask(p,a,55);

@@ -5,6 +5,15 @@ const lpGrades = {solo:'Ohne Hilfe richtig', help:'Mit Hilfe', wrong:'Falsch'};
 const lpValidDay = k => typeof k==='string' && okDay(k);
 const lpText = (s,n) => typeof s==='string' ? s.trim().slice(0,n) : '';
 const lpId = id => typeof id==='string' && /^[a-z0-9]{1,24}$/.test(id);
+// Leere Angaben übernehmen die Standardzeiten aus dem gemeinsamen Zeitbudget.
+function lpUnitTimes(values) {
+  const times={};
+  for (const key of ['lecture','tutorial']) {
+    const n=values?.[key];
+    if (Number.isInteger(n) && n>=5 && n<=600) times[key]=n;
+  }
+  return times;
+}
 function normStudy(o) {
   const plans = [];
   for (const p of Array.isArray(o.studyPlans) ? o.studyPlans : []) {
@@ -32,7 +41,7 @@ function normStudy(o) {
       target.push({code:u.code,name:lpText(u.name,70),question:lpText(u.question,240),items});
     }
     const reserve=Array.isArray(p.reserve) ? [...new Set(p.reserve.filter(k=>lpValidDay(k)&&k<p.exam))].sort() : [];
-    if (units.length) plans.push({id:p.id,title:lpText(p.title,70)||'Klausur',exam:p.exam,units,archived,reserve,buffer:!!p.buffer});
+    if (units.length) plans.push({id:p.id,title:lpText(p.title,70)||'Klausur',exam:p.exam,units,archived,reserve,buffer:!!p.buffer,times:lpUnitTimes(p.times)});
   }
   o.studyPlans=plans;
 }
@@ -91,7 +100,7 @@ function lpSlots(i,n,d) {
   const last=Math.max(first+2,d-tail+Math.floor(i*tail/n));
   return [first,Math.floor((first+last)/2),last];
 }
-function lpBuild(title,exam,v,t,free,buffer) {
+function lpBuild(title,exam,v,t,free,buffer,times) {
   const {days,reserve}=lpSplit(free,buffer && t>0);
   if (!days.length || !Number.isInteger(v) || !Number.isInteger(t) || v<0 || t<0 || v+t<1 || v+t>200) return null;
   let vi=0,ti=0;
@@ -101,23 +110,29 @@ function lpBuild(title,exam,v,t,free,buffer) {
     const items=lpSlots(i,n,days.length).map((idx,j)=>lpTask(j?'test':'learn',days[idx]));
     units.push({code,name:'',question:'',items});
   }
-  return {id:uid(),title:lpText(title,70)||'Klausur',exam,units,reserve,buffer:!!(buffer&&t)};
+  return {id:uid(),title:lpText(title,70)||'Klausur',exam,units,reserve,buffer:!!(buffer&&t),times:lpUnitTimes(times)};
 }
-// Nur Umfang, Prüfungstag und Puffer ändern die Verteilung. Auch beim
-// Verkleinern bleibt jede Einheit mit ihrer Kennung im Plan erhalten.
+// Änderungen an Umfang, Prüfungstag oder Puffer erzeugen eine neue Grundverteilung.
+// Auch beim Verkleinern bleibt jede Einheit mit ihrer Kennung im Plan erhalten.
 function lpCounts(p) {
   const t=p.units.filter(u=>u.code.startsWith('T')).length;
   return {v:p.units.length-t,t};
 }
-function lpRevise(p,title,exam,v,t,free,buffer) {
+function lpSameScope(p,exam,v,t,buffer) {
   const counts=lpCounts(p);
+  return exam===p.exam && v===counts.v && t===counts.t && buffer===p.buffer;
+}
+function lpRevise(p,title,exam,v,t,free,buffer,times=p.times) {
   title=lpText(title,70)||'Klausur';
   buffer=!!(buffer && t>0);
-  if (exam===p.exam && v===counts.v && t===counts.t && buffer===p.buffer) {
-    return {...p,title};
+  if (lpSameScope(p,exam,v,t,buffer)) {
+    const next=lpUnitTimes(times);
+    if (next.lecture===p.times?.lecture && next.tutorial===p.times?.tutorial) return {...p,title};
+    // Die Vorschau darf offene Aufgaben neu verteilen, aber keine manuellen Tage lösen.
+    return {...p,title,times:next,units:structuredClone(p.units)};
   }
   if (!lpValidDay(exam) || exam<=today() || exam>addD(today(),730)) return null;
-  const base=lpBuild(title,exam,v,t,free,buffer);
+  const base=lpBuild(title,exam,v,t,free,buffer,times);
   if (!base) return null;
   const previous=new Map([...p.units,...(p.archived||[])].map(u=>[u.code,u]));
   const units=base.units.map(fresh=>{

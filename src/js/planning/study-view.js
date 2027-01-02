@@ -11,13 +11,21 @@ function lpMetrics(p) {
   return `<div class="lp-metrics"><span><b>${s.done} von ${s.total}</b> Aufgaben erledigt</span>
     <span>${s.graded?`<b>${s.solo} von ${s.graded}</b> ${s.graded===1?'Einheit':'Einheiten'} zuletzt ohne Hilfe richtig${s.untested?' · '+s.untested+' ungeprüft':''}`:'Noch nicht geprüft'}</span></div>`;
 }
+const lpEctsHint = '<small class="lp-ects">6 ECTS entsprechen ca. 150–180 Stunden für das gesamte Modul, einschließlich Lehrveranstaltungen und Selbststudium.</small>';
+function lpTimeSummary(p,withHint=false) {
+  const {planned,missing}=lpPlannedTime(p);
+  return `<div class="lp-time"><div class="lp-hours">${gridIcon('clock')}<span>Lernzeit insgesamt</span><b>${dur(planned)}</b></div>
+    ${missing?`<small class="lp-caution">Zusätzlich ${dur(missing)} ohne Termin</small>`:''}
+    ${withHint?lpEctsHint:''}</div>`;
+}
 function lpCalendar() {
   return `<section class="lp-card lp-cal"><div class="lp-line"><div class="lp-brand">${lpBook()}<div>
     <h2>Lernpläne</h2><p>${lpPlans().length?'Deine Klausuren und Selbsttests':'Von der ersten Vorlesung bis zum letzten Selbsttest'}</p></div></div>
     ${lpBtn('new','Klausur vorbereiten','btn pri')}</div>
     ${lpSharedCard()}
+    ${lpPlans().length?lpEctsHint:''}
     ${lpPlans().map(p=>`<div class="lp-entry" data-plan="${p.id}">
-      ${lpBtn('plan',`<span>${esc(p.title)}</span><small>${lpYear(p.exam)} ›</small>`,'lp-open')}${lpMetrics(p)}
+      ${lpBtn('plan',`<span>${esc(p.title)}</span><small>${lpYear(p.exam)} ›</small>`,'lp-open')}${lpTimeSummary(p)}${lpMetrics(p)}
       ${lpBtn('settings','Lernplan bearbeiten','link lp-settings')}</div>`).join('')}</section>`;
 }
 function lpMonth() {
@@ -55,7 +63,7 @@ function lpReady(p,u,a,k) {
 function lpStudyOptions(k) {
   const b=lpBudget();
   return lpPlans().flatMap(p=>lpRows(p).filter(({u,a})=>lpReady(p,u,a,k))
-    .sort(lpOrder).map(({u,a})=>({p,u,a,minutes:lpMinutes(b,u,a),
+    .sort(lpOrder).map(({u,a})=>({p,u,a,minutes:lpMinutes(b,p,u,a),
       title:p.title+' · '+lpName(u)+' · '+lpPhase(u,a)})));
 }
 // Zuerst die Vorschläge für diesen Tag. Bereits übernommene Aufgaben
@@ -66,7 +74,7 @@ function lpStudyChoices(k) {
   const choices=lpStudyOptions(k), b=lpBudget();
   for (const x of dkOpen(k)) {
     const ref=lpTaskRef(x,plans);
-    if (ref && !ref.a.done) choices.push({...ref,x,title:x.title,minutes:x.dur||lpMinutes(b,ref.u,ref.a)});
+    if (ref && !ref.a.done) choices.push({...ref,x,title:x.title,minutes:x.dur||lpMinutes(b,ref.p,ref.u,ref.a)});
   }
   if (!lpAvailable(k)) return choices;
   const other=[];
@@ -74,7 +82,7 @@ function lpStudyChoices(k) {
     const a=u.items.find(item=>!item.done);
     if (!a || a.day===k || !lpFitsDay(p,u,a,k) || lpDayTask(p,a)) continue;
     if (k===today() && u.items.some(item=>item.done>=k)) continue;
-    other.push({p,u,a,from:a.day,minutes:lpMinutes(b,u,a),title:p.title+' · '+lpName(u)+' · '+lpPhase(u,a)});
+    other.push({p,u,a,from:a.day,minutes:lpMinutes(b,p,u,a),title:p.title+' · '+lpName(u)+' · '+lpPhase(u,a)});
   }
   return choices.concat(other.sort((l,r)=>l.from.localeCompare(r.from)));
 }
@@ -96,7 +104,7 @@ function lpStudyPicker(lessons,selected) {
 }
 function lpDailyRow(p,u,a,k) {
   if (a.done || a.day!==k || k<today() || k>=p.exam) return lpRow(u,a);
-  const x=lpDayTask(p,a), m=x?.dur||lpMinutes(lpBudget(),u,a);
+  const x=lpDayTask(p,a), m=x?.dur||lpMinutes(lpBudget(),p,u,a);
   const payout=x?.paid?'':' · +'+reward(x||{dur:m})+' Taler';
   const at=x && atOf(x,k);
   const label=x?(at?at+' Uhr · ':'')+'Aufgabe öffnen':'Lernzeit einplanen'+payout;
@@ -148,7 +156,9 @@ function lpForm(current=null) {
   const t=today(), max=addD(t,730), k=current?current.exam:ui.calD>t && ui.calD<=max ? ui.calD : '';
   const events=k&&!current?calOn(k):[], title=current?current.title:events.length===1 ? events[0].t : '';
   const counts=current?lpCounts(current):{v:'',t:''};
-  const action=current?'update':'create';
+  const action=current?'update':'create', budget=lpBudget();
+  const timeField=(key,label)=>`<label>${label}<input type="number" inputmode="numeric" min="5" max="600" id="lp-${key}"
+    value="${current?.times?.[key]??''}" placeholder="${budget[key]}" aria-describedby="lp-time-help"></label>`;
   lpDialog(current?'Bestehender Lernplan':'Neuer Lernplan',current?'Lernplan bearbeiten':'Klausur vorbereiten',`
     ${events.length>1?`<label>Termin am ${lpDate(k)} übernehmen<select id="lp-event">
       <option value="">Termin auswählen</option>${events.map(e=>`<option>${esc(e.t)}</option>`).join('')}</select></label>`:''}
@@ -156,6 +166,8 @@ function lpForm(current=null) {
     <label>Klausurtermin<input type="date" id="lp-exam" required min="${current&&k<=t?k:addD(t,1)}" max="${max}" value="${k}"></label>
     <div class="lp-pair"><label>Vorlesungen<input id="lp-v" inputmode="numeric" type="number" min="0" max="200" required value="${counts.v}" placeholder="12"></label>
       <label>Tutorien<input id="lp-t" inputmode="numeric" type="number" min="0" max="200" required value="${counts.t}" placeholder="6"></label></div>
+    <div class="lp-times"><div class="lp-pair">${timeField('lecture','Min. pro Vorlesung')}${timeField('tutorial','Min. pro Tutorium')}</div>
+      <small id="lp-time-help">Leer lassen, um die Standardzeiten aus deinem Zeitbudget zu verwenden.</small></div>
     <label class="lp-check" id="lp-buffer-box" hidden><input type="checkbox" id="lp-buffer" ${!current || !counts.t || current.buffer?'checked':''}>
       <span>Tutoriumspuffer freihalten<small>Jeder siebte freie Lerntag bleibt in diesem Plan für zusätzliche Übungen frei.</small></span></label>
     <div class="lp-panel" id="lp-preview" aria-live="polite"></div>
@@ -174,12 +186,12 @@ function lpForm(current=null) {
     g$('lp-error').textContent='';
     g$('lp-buffer-box').hidden=!(+g$('lp-t').value>0);
     submit.disabled=!p || !!(current && p.title===current.title && p.units===current.units);
-    const hint=!d?'Wähle einen Termin oder öffne den Plan an einem Klausurtag im Kalender.' :
+    const hint=!lpTimeInputsValid()?'Gib pro Einheit eine ganze Zahl zwischen 5 und 600 Minuten ein oder lass das Feld leer.':!d?'Wähle einen Termin oder öffne den Plan an einem Klausurtag im Kalender.' :
       d<=t||d>max?'Wähle für eine neue Verteilung einen Termin in den nächsten 730 Tagen ab morgen.' :
       !free.length?'Bis zur Klausur ist kein Lerntag mehr frei. Prüfe Termine und Arbeitsfenster.':
       'Gib beide Anzahlen ein, auch wenn eine 0 ist. Insgesamt sind 1 bis 200 Einheiten möglich.';
     const shared=p?lpProject(p,current,frames):'';
-    g$('lp-preview').innerHTML=!p?hint:(current?lpChanges(current,p):lpPreview(p,free.length))+shared;
+    g$('lp-preview').innerHTML=!p?hint:lpTimeSummary(p,true)+(current?lpChanges(current,p):lpPreview(p,free.length))+shared;
   };
   modal.addEventListener('input',e=>{
     if (e.target.id==='lp-event') g$('lp-title').value=e.target.value;
@@ -187,17 +199,23 @@ function lpForm(current=null) {
   });
   preview();
 }
+const lpTimeInputsValid=()=>['lp-lecture','lp-tutorial'].every(id=>g$(id).validity.valid);
 function lpDraft(free,current) {
   const read=id=>g$('lp-'+id), exam=read('exam').value;
-  if (['v','t','exam'].some(id=>!read(id).validity.valid) || !lpValidDay(exam)) return null;
+  if (!lpTimeInputsValid() || ['v','t','exam'].some(id=>!read(id).validity.valid) || !lpValidDay(exam)) return null;
   if (exam!==current?.exam && (exam<=today() || exam>addD(today(),730))) return null;
-  const args=[read('title').value,exam,+read('v').value,+read('t').value,free||lpDays(exam),read('buffer').checked];
+  const times={lecture:read('lecture').valueAsNumber,tutorial:read('tutorial').valueAsNumber};
+  const args=[read('title').value,exam,+read('v').value,+read('t').value,free||lpDays(exam),read('buffer').checked,times];
   return current?lpRevise(current,...args):lpBuild(...args);
 }
 function lpChanges(current,p) {
   if (current.units===p.units) return current.title===p.title?
     'Ändere die Angaben, um die neue Verteilung zu sehen. Abgeschlossene Aufgaben bleiben gespeichert.':
     'Nur der Name ändert sich. Alle Lerntage und dein Fortschritt bleiben erhalten.';
+  const {v,t}=lpCounts(p);
+  if (lpSameScope(current,p.exam,v,t,p.buffer)) {
+    return '<small>PlayDo passt offene Lerntage an. Festgelegte Tage und bereits im Tagesplan eingetragene Zeiten bleiben erhalten.</small>';
+  }
   const {first,peak}=lpLoad(p), stats=lpStats(p);
   const oldCodes=new Set(current.units.map(u=>u.code));
   const removed=p.archived.filter(u=>oldCodes.has(u.code)).map(u=>u.code);
@@ -253,7 +271,7 @@ function lpPlan(p,message='') {
   lpDialog('Klausur · '+lpYear(p.exam),p.title,`
     <div class="lp-line"><small>${counts.v} ${counts.v===1?'Vorlesung':'Vorlesungen'} · ${counts.t} ${counts.t===1?'Tutorium':'Tutorien'}</small>
       ${lpBtn('settings','Lernplan bearbeiten','link')}</div>
-    <div class="lp-panel">${message?`<b role="status">${esc(message)}</b>`:''}${lpMetrics(p)}<progress value="${s.done}" max="${s.total}" aria-label="Erledigte Aufgaben"></progress></div>
+    <div class="lp-panel">${message?`<b role="status">${esc(message)}</b>`:''}${lpTimeSummary(p,true)}${lpMetrics(p)}<progress value="${s.done}" max="${s.total}" aria-label="Erledigte Aufgaben"></progress></div>
     ${active&&next?`<div><h3>${next.a.day<t?'Nachholen':next.a.day===t?'Heute':'Als Nächstes · '+lpDate(next.a.day)}</h3>${lpRow(next.u,next.a)}</div>`:''}
     ${s.pending?`<details class="lp-box"><summary>Bewertung offen (${s.pending})</summary>${ungraded.map(({u,a})=>lpRow(u,a)).join('')}</details>`:''}
     ${active?`<div class="lp-line">${lpBtn('extra',free.length?'Puffer nutzen ('+free.length+')':'Übung hinzufügen','btn')}

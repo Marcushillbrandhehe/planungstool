@@ -70,7 +70,8 @@ function lpBudgetForm() {
   lpDialog('Alle Lernpläne','Zeitbudget',`<p>Wie viel Zeit hast du pro Tag für Arbeit, private Aufgaben und Lernen zusammen?</p>
     ${field('limit','Minuten pro Tag')}
     <small>Dein Tagesziel für produktive Zeit ersetzt diesen Wert am jeweiligen Tag. Termine und Arbeitsfenster begrenzen die verfügbare Zeit zusätzlich.</small>
-    <h3>Geschätzte Dauer in Minuten</h3>
+    <h3>Standarddauer in Minuten</h3>
+    <small>Eigene Zeiten für Vorlesungen und Tutorien im jeweiligen Lernplan haben Vorrang.</small>
     <div class="lp-pair">${field('lecture','Vorlesung') }${field('tutorial','Tutorium')}</div>${field('test','Kurzer Selbsttest')}
     <small>Für Aufgaben ohne Dauer rechnet PlayDo mit ${+S.set.unit||20} Min. Verschobene Lerntage und Zusatzübungen bleiben fest.</small>
     <div id="lp-budget-preview" class="lp-panel" aria-live="polite"></div>

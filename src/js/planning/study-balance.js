@@ -10,7 +10,26 @@ function lpBudget(values=S.studyBudget) {
   }
   return b;
 }
-const lpMinutes=(b,u,a)=>a.kind==='test'?b.test:u.code[0]==='T'?b.tutorial:b.lecture;
+function lpMinutes(b,p,u,a) {
+  if (a.kind==='test') return b.test;
+  const key=u.code[0]==='T'?'tutorial':'lecture';
+  return p.times?.[key]??b[key];
+}
+// Pro Lernaufgabe zählt eine Dauer. Eine Übernahme ins Tagesraster ersetzt
+// die Schätzung. Auch erledigte Aufgaben bleiben Teil des gesamten Plans.
+function lpPlannedTime(p,b=lpBudget(),tasks=S.tasks) {
+  const booked=new Map();
+  for (const x of tasks) {
+    if (x.study?.plan===p.id && !booked.has(x.study.item)) booked.set(x.study.item,x.dur);
+  }
+  let planned=0, missing=0;
+  for (const u of p.units) for (const a of u.items) {
+    const m=booked.get(a.id)||lpMinutes(b,p,u,a);
+    if (a.day || a.done) planned+=m;
+    else missing+=m;
+  }
+  return {planned,missing};
+}
 const lpLeft=d=>Math.max(0,d.limit-d.work-d.study);
 const lpActive=(plans,t)=>plans.filter(p=>p.exam>t).sort((a,b)=>a.exam.localeCompare(b.exam));
 
@@ -108,7 +127,7 @@ function lpWork(frames,tasks,mins,unit,b,plans=[]) {
   for (const [x,{p,u,a,k}] of linked) {
     const i=indexes.get(k), d=days[i], f=frames[i];
     const counted=Math.max(f.bookings.get(x)||0,f.measured?.[x.id]||0);
-    const n=Math.max(counted,x.dur||lpMinutes(b,u,a));
+    const n=Math.max(counted,x.dur||lpMinutes(b,p,u,a));
     d.work-=counted;
     d.study+=n;
     d.subjects.set(p,(d.subjects.get(p)||0)+n);
@@ -215,7 +234,7 @@ function lpDistribute(plans,work,b) {
         if (!fixed) continue;
         const d=byDay.get(fixed);
         if (d) {
-          const n=lpMinutes(b,u,a);
+          const n=lpMinutes(b,p,u,a);
           lpMakeRoom(d,n,d.k,days,exams);
           charge(p,d,n);
         }
@@ -233,7 +252,7 @@ function lpDistribute(plans,work,b) {
       chain.prior=fixedDay(a);
       continue;
     }
-    const minutes=lpMinutes(b,u,a), target=a.anchor||a.day||t;
+    const minutes=lpMinutes(b,p,u,a), target=a.anchor||a.day||t;
     let best=null,score=Infinity;
     if (!chain.blocked) {
       // Genug spätere Tage für die nächsten Tests zurückhalten, soweit
@@ -243,7 +262,7 @@ function lpDistribute(plans,work,b) {
       for (let h=j+1;h<pending.length;h++) {
         const next=pending[h];
         if (fixedDay(next)) { before=fixedDay(next); break; }
-        following.push(lpMinutes(b,u,next));
+        following.push(lpMinutes(b,p,u,next));
       }
       let right=pool.length-1;
       while (right>=0 && pool[right].k>=before) right--;

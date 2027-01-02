@@ -14,6 +14,13 @@
 .lp-open{font-size:18px}
 .lp-open small{color:var(--lp-leaf);font-weight:700;flex:none}
 .lp-open:hover span{text-decoration:underline;text-underline-offset:3px}
+.lp-time,.lp-times{display:grid;gap:6px;min-width:0}
+.lp-times .lp-pair{align-items:end}
+.lp-hours{display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap;font-size:15px;font-weight:650;color:var(--lp-leaf)}
+.lp-hours svg{width:18px;height:18px;flex:none}
+.lp-hours b{margin-left:auto;font-size:17px;font-variant-numeric:tabular-nums}
+.lp-card .lp-ects,.lp-modal .lp-ects{font-size:13px;line-height:1.45}
+.lp-panel .lp-time{padding-bottom:9px;border-bottom:1px solid #cce4d8;margin-bottom:2px}
 .lp-metrics{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:#40526a}
 .lp-metrics span{display:block}
 .lp-metrics b{color:var(--ink)}
