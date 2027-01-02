@@ -114,7 +114,7 @@ function inStage() {
   // Zimmer und Landschaft bleiben stehen, solange sich nur die Möbel ändern
   const L = inReih(A), lk = JSON.stringify(['in', r.id, INS.h, grKey(), k, se, wl, S.hm.f[r.id], owns('win'), inNbKey(r, q.st)]), same = !!gsOld && gsOld.lk === lk, keep = c => '<i class="gs-keep" data-l="' + c + '"></i>', lay = (c, s) => '<svg class="gs-l ' + c + '" ' + inVB() + ' aria-hidden="true">' + s + '</svg>';
   gsLk = lk; inQ = {r, q, L};
-  const land = same ? keep('in-vw') : inView(k, se), room = same ? keep('in-rm') : lay('in-rm', inDefs() + inShell(r, q)), vorn = same ? keep('in-vn') : lay('in-vn', inVorn(r, q)), bu = inBulb(L), on = k !== 'day' && !S.hm.u[r.id], bx = iX(INBU[0], INBU[1]), by = iY(...INBU);
+  const land = same ? keep('in-vw') : inView(k, se), room = same ? keep('in-rm') : lay('in-rm', inDefs() + inShell(r, q)), vorn = same ? keep('in-vn') : lay('in-vn', inVorn(r)), bu = inBulb(L), on = k !== 'day' && !S.hm.u[r.id], bx = iX(INBU[0], INBU[1]), by = iY(...INBU);
   [S.hm.w[r.id], S.hm.f[r.id]] = was;
   const st = L.filter(o => !o.gh && ['herd', 'tee'].includes(o.it.id)).map(o => { if (o.it.id === 'tee') return [inSx(o) + (o.r & 1 ? 24 : -24), inSy(o) - 18, 0.6]; const a = iWo(o.r, 15, -13); return [iX(o.X + a[0], o.Y + a[1]), iY(o.X + a[0], o.Y + a[1], 112), 1]; }); // Dampf über Topf und Kanne
   let gr = ''; for (let x = 40; x < INL; x += 40) gr += 'M' + x + ' 0V' + INT; for (let y = 40; y < INT; y += 40) gr += 'M0 ' + y + 'H' + INL; // Raster beim Verschieben

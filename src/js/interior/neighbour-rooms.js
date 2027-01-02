@@ -1,7 +1,7 @@
 // Grundriss: Unten liegen vier Zimmer im Viereck, vorn an der Straße Wohnzimmer und Schlafzimmer, dahinter Lernzimmer und Küche. Zwischen vorn und hinten
 // läuft ein Flur mit der Treppe. Oben liegt das Dachzimmer über dem Wohnzimmer und das Turmzimmer über dem Schlafzimmer. Von überall aus liegt so jedes Zimmer
 // an derselben Stelle. Die anderen sind blass und reines Bild. Zu sehen sind ihre Außenwände, innen sind die Wände wie in einem Plan unten abgeschnitten.
-const INNB = 0.6, INNV = 0.24, INWD = 12, INFL = 110, INLO = 13; // Deckkraft der anderen Zimmer und ihrer Möbel vor dem eigenen, Dicke der Wände, Breite des Flurs, Höhe der abgeschnittenen Wände in cm
+const INNB = 0.6, INNV = 0.24, INWD = 12, INFL = 110, INLO = 13; // Deckkraft der anderen Zimmer und der Treppe im Vordergrund, Dicke der Wände, Breite des Flurs, Höhe der abgeschnittenen Wände in cm
 const INHP = {wohn: [0, 0], lern: [1, 0], kueche: [1, 1], schlaf: [0, 1], dach: [0, 0], turm: [0, 1]}, inPX = gx => (gx ? inRL(0) + 2 * INWD + INFL : 0), inPY = gy => (gy ? inCT(0) + INWD : 0); // Platz im Raster: von vorn nach hinten, von links nach rechts
 const inEt = (a, b) => !a.up === !b.up, inNbNah = r => INROOM.filter(n => n !== r && inEt(n, r) && inRoomOk(n)); // die anderen Zimmer auf demselben Stockwerk
 const inNbAt = (r, n) => [inPX(INHP[n.id][0]) - inPX(INHP[r.id][0]), inPY(INHP[n.id][1]) - inPY(INHP[r.id][1])];
@@ -75,10 +75,19 @@ function inNachbarn(r, q) {
   const hr = N.map(n => inNbG(r, n, inNbId(inFuer(n, () => inShell(n, q, inAussen(n))), 'nb' + n.id + '-'))).join(''), mo = N.map(n => inNbG(r, n, inNbId(inNbMoebel(n, q), 'nm' + n.id + '-'))).join('');
   return sch + um + '<g' + gO(INNB) + '>' + (r.up ? '' : pl) + hr + inFlur(r) + inInnen(r) + mo + '</g>';
 }
-// Vor dem Zimmer: die Wände zu den Zimmern davor, unten abgeschnitten, mit Lücken als Tür, dazu ganz blass die Möbel, die von dort ins Bild ragen
-function inVorn(r, q) {
-  const [gx, gy] = INHP[r.id], T = inTu(r), V = inNbNah(r).filter(n => INHP[n.id][0] >= gx && INHP[n.id][1] >= gy), D = INWD, li = T.some(t => t.k === 2), re = !gx, id = 'hg-ivc-' + r.id; if (!li && !re) return '';
-  const s = '<defs><clipPath id="' + id + '"><path d="' + iPo([-D, INT, 0], ...inProf(r, 1).slice().reverse().map(p => [-D, p[0] || -D, p[1]]), ...inProf(r, 0).slice(1).map(p => [p[0], -D, p[1]]), [INL, -D, 0], [INL, INT, 0]) + '"/></clipPath></defs><g clip-path="url(#' + id + ')"' + gO(INNV) + '>' + (re && !gy && !r.up ? inTreppe(r, INL + D, 0) : '') + V.map(n => inNbG(r, n, inNbId(inNbMoebel(n, q), 'nv' + n.id + '-'))).join('') + '</g>';
+// Nachbarmöbel bleiben hinter dem aktuellen Zimmer (inNachbarn). Nur der
+// Treppenantritt und die niedrigen Wände gehören vor den eigenen Boden.
+function inVorn(r) {
+  const [gx, gy] = INHP[r.id], T = inTu(r), D = INWD, li = T.some(t => t.k === 2), re = !gx;
+  if (!li && !re) return '';
+  let s = '';
+  if (re && !gy && !r.up) {
+    const id = 'hg-ivc-' + r.id;
+    const umriss = iPo([-D, INT, 0], ...inProf(r, 1).slice().reverse().map(p => [-D, p[0] || -D, p[1]]),
+      ...inProf(r, 0).slice(1).map(p => [p[0], -D, p[1]]), [INL, -D, 0], [INL, INT, 0]);
+    s = '<defs><clipPath id="' + id + '"><path d="' + umriss + '"/></clipPath></defs>' +
+      '<g clip-path="url(#' + id + ')"' + gO(INNV) + '>' + inTreppe(r, INL + D, 0) + '</g>';
+  }
   const p = k => T.filter(t => t.k === k).map(t => t.p), u = -D;
   return s + (li ? inLueck(gx ? 0 : -D, INL, p(2), INT, false, u) : '') + (re ? inLueck(gy ? 0 : -D, INT + (li ? D : 0), p(3), INL, true, u) : '');
 }
