@@ -202,7 +202,6 @@ function gridAction(b) {
     }
     return;
   }
-  if (action==='grid-journal') return dqOpen('dy','#dy-day','#dy-day');
   if (action==='grid-task' && task && !b.closest('#day-grid') && dkey()!==today()) setDay(today());
   if (action==='grid-info') {
     ui.whyBack='#day-grid .dg-info';

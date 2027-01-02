@@ -1,14 +1,14 @@
-// Kleine Fenster des Arbeitstagebuchs. ui.dq = {t: st geplanter Start, pr produktive Zeit, dy der ganze Tag; k Tag, v Eingabe, a worauf die Spitze zeigt}
+// Kleine Fenster für Start und produktive Zeit. Frühere Tage stehen im Arbeitstagebuch im Rückblick. ui.dq = {t: st geplanter Start, pr produktive Zeit; k Tag, v Eingabe, a worauf die Spitze zeigt}
 const prFix = (k, d) => k === today() && !!d && d.prod > 0 && !!d.prodBy && d.prodBy < k;
 function dqOpen(t, a, back) {
   const k = dkey(), d = S.days[k];
-  if (k < today()) t = 'dy';
+  if (k < today()) { dyGo(k); return; }
   ui.dq = {t, k, a, v: t === 'st' ? planOf(k) : d ? +d.prod || 0 : 0}; ui.qBack = back || a;
-  popOpen(dqHtml()); if (t !== 'dy') dqHint();
+  popOpen(dqHtml()); dqHint();
   const f = document.querySelector('#dlg #st-t,#dlg #pr-v') || document.querySelector('#dlg button'); if (f) f.focus({preventScroll: true});
 }
 const dqTop = (h, k, why) => '<div class="qtop dqt"><h2 id="dlg-h">' + h + '</h2><span class="qday">' + dayWord(k) + '</span>' + (why ? whyBtn(why) : '') + qxBtn + '</div>';
-function dqHtml() { const q = ui.dq; return dayAs(q.k, () => (q.t === 'st' ? stHtml(q) : q.t === 'pr' ? prHtml(q) : dyHtml(q.k))); }
+function dqHtml() { const q = ui.dq; return dayAs(q.k, () => (q.t === 'st' ? stHtml(q) : prHtml(q))); }
 function stHtml(q) {
   const d = S.days[q.k], si = d && d.first ? startInfo(d) : null, u0 = d && d.units[0], buf = S.set.buffer;
   if (!stFree(q.k)) return dqTop('Geplanter Start', q.k, 'w-diary') + '<p class="tqm"><b>' + planOf(q.k) + ' Uhr</b></p>' +
@@ -41,18 +41,27 @@ function dqSubmit() {
   const q = ui.dq; if (!q) return; dqSync();
   if (q.t === 'st') { if (stBad(q.k, q.v)) { g$('st-t').focus(); return; } closeDlg(); stSet(q.k, q.v); } else { closeDlg(); prSet(q.k, q.v); }
 }
-// Der ganze Tag als Tagebuchseite
+// Das Arbeitstagebuch im Rückblick: ein Tag als Tagebuchseite, mit den Pfeilen zurück bis zum ersten Eintrag. ui.dj = gewählter Tag, leer für heute
+const djDay = () => { const t = today(), mn = dkMin(), k = ui.dj; return !k || k >= t ? t : k < mn ? mn : k; };
+function dyGo(k) { view = 'rueck'; S.tab = view; ui.rv = 'buch'; ui.dj = k; rvFx = 'all'; save(); render(); window.scrollTo(0, 0); const h = g$('dj-h'); if (h) h.focus({preventScroll: true}); }
+function vBuch() {
+  const t = today(), k = djDay(), ar = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>';
+  return '<section class="chartbox djbox"><div class="cbhead"><div class="djh"><h2 id="dj-h" tabindex="-1">Arbeitstagebuch</h2>' + whyBtn('w-diary') + '</div><div class="daysw" role="group" aria-label="Tag im Arbeitstagebuch">' +
+    '<button type="button" class="dsb" id="dj-prev" data-act="djgo" data-n="-1" aria-label="Einen Tag zurück" title="Einen Tag zurück"' + (k <= dkMin() ? ' disabled' : '') + '>' + ar('M15 5l-7 7 7 7') + '</button>' +
+    '<button type="button" class="dsl" id="dj-lab" data-act="djgo" data-n="0" title="Zurück zu heute"' + (k === t ? ' disabled' : '') + '>' + dayWord(k).replace(/^./, c => c.toUpperCase()) + '</button>' +
+    '<button type="button" class="dsb" id="dj-next" data-act="djgo" data-n="1" aria-label="Einen Tag weiter" title="Einen Tag weiter"' + (k >= t ? ' disabled' : '') + '>' + ar('M9 5l7 7-7 7') + '</button></div></div>' + dayAs(k, () => dyHtml(k)) + '</section>';
+}
 function dyHtml(k) {
-  const t = today(), old = k < t, fut = k > t, d = S.days[k] || {}, us = dayUnits(k), mins = prodMins(d), pt = +d.prod || 0, hit = pt > 0 && mins >= pt, a7 = ago7();
+  const t = today(), old = k < t, d = S.days[k] || {}, us = dayUnits(k), mins = prodMins(d), pt = +d.prod || 0, hit = pt > 0 && mins >= pt, a7 = ago7();
   const sec = (h, b) => '<div class="dysec"><p class="dyl">' + h + '</p>' + b + '</div>', li = (a, b, c) => '<li><span>' + a + '</span><b>' + b + '</b><small>' + c + '</small></li>', dot = p => '<i class="pdot" style="background:' + pcol(p) + '"></i>', sm = x => '<p class="mute small">' + x + '</p>';
   const si = d.first ? startInfo(d) : null, u0 = (d.units || [])[0];
-  let h = dqTop('Arbeitstagebuch', k, 'w-diary') + '<div class="diary">';
+  let h = '<div class="diary">';
   if (old && !dyAny(k) && !dayTasks(k).length) return h + '<p class="qnote">An diesem Tag ist nichts eingetragen.</p></div>';
   if (S.set.unplanned) {
     if (d.first) h += sec('Start',sm('Erste Einheit um ' + esc(d.first) + ' Uhr.'));
   } else if (!calOff(k) || si) h += sec('Start', si ? '<p class="big ' + si.stc + '">' + esc(si.st) + '</p>' + sm('Geplant um ' + planOf(k) + ', erste Einheit um ' + esc(d.first) + (u0 ? ', Dauer ' + dur(u0.min) : S.timer ? ', läuft noch' : '') + '. Puffer ' + S.set.buffer + ' Min.')
-    : '<p class="big">' + (old ? 'nicht gestartet' : fut ? 'geplant um ' + planOf(k) : 'noch nicht gestartet') + '</p>' + (fut ? '' : sm('Geplant ' + (old ? 'war' : 'ist') + ' ' + planOf(k) + ' Uhr.')));
-  h += sec('Produktive Zeit', fut ? '<p class="dyv"><b>' + (pt ? dur(pt) : 'noch nicht geplant') + '</b></p>' : '<p class="dyv"><b>' + dur(mins) + '</b>' + (pt ? ' von ' + dur(pt) : '') + (hit ? ' <span class="ok">geschafft</span>' : '') + '</p>' +
+    : '<p class="big">' + (old ? 'nicht gestartet' : 'noch nicht gestartet') + '</p>' + sm('Geplant ' + (old ? 'war' : 'ist') + ' ' + planOf(k) + ' Uhr.'));
+  h += sec('Produktive Zeit', '<p class="dyv"><b>' + dur(mins) + '</b>' + (pt ? ' von ' + dur(pt) : '') + (hit ? ' <span class="ok">geschafft</span>' : '') + '</p>' +
     (pt ? '<div class="dybar' + (hit ? ' ok' : '') + '"><i style="width:' + Math.min(100, Math.round(mins / pt * 100)) + '%"></i></div>' : '') + (pt && d.prodBy && d.prodBy < k ? sm('Am Vortag geplant.') : '') + (us.length ? '<ul class="dyu">' + us.map(u => li(uTime(u), dot(uProj(u, k)) + esc(uName(u, k)), dur(Math.floor(u.m)))).join('') + '</ul>' : sm(old ? 'Keine Einheit an diesem Tag.' : 'Noch keine Einheit.')));
   if (old) {
     const xs = dayTasks(k); if (xs.length) h += sec('Geplante Aufgaben', '<ul class="dyu">' + xs.map(x => li(x.st === 1 ? CHECK + 'erledigt' : x.st === 2 ? 'verschoben' : 'offen geblieben', dot(x.proj) + esc(x.title), x.dur ? dur(x.dur) : 'ohne Dauer')).join('') + '</ul>');
@@ -65,7 +74,7 @@ function dyHtml(k) {
     const mv = S.wm.filter(m => m.k === k); if (mv.length) h += sec('Verschobene Arbeitsfenster', '<ul class="dymv">' + mv.map(m => '<li><b>' + wmWho(m.n) + '</b><span>von ' + m.f + ' auf ' + m.t + '</span><small>verschoben ' + (m.d === k ? 'an diesem Tag' : wmDay(m.d)) + ' um ' + m.c + '</small></li>').join('') + '</ul>');
   } else {
     h += wmDiary(t);
-    if (!fut && a7.length >= 2) h += sec('Zum Vergleich', sm('In den letzten sieben Tagen warst du im Schnitt ' + dur(avg(a7)) + ' pro Lerntag produktiv.'));
+    if (a7.length >= 2) h += sec('Zum Vergleich', sm('In den letzten sieben Tagen warst du im Schnitt ' + dur(avg(a7)) + ' pro Lerntag produktiv.'));
   }
   return h + '</div>';
 }

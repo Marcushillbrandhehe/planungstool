@@ -128,7 +128,7 @@ function lockHtml(m, d) {
   let side = '';
   if (['morning', 'pause', 'free'].includes(m)) {
     if (prodReached(d) && !d.extraUsed) side = '<button type="button" class="btn" data-act="extra">' + s.extra + ' Min Zusatzzeit freischalten</button>';
-    else side = '<span class="hint">' + (d.extraUsed ? 'Zusatzzeit für heute schon genutzt.' : d.prod > 0 ? 'Zusatzzeit gibt es, sobald du die geplante Zeit von ' + dur(d.prod) + ' geschafft hast.' : 'Zusatzzeit gibt es, sobald du die im Arbeitstagebuch geplante Zeit geschafft hast.') + '</span>';
+    else side = '<span class="hint">' + (d.extraUsed ? 'Zusatzzeit für heute schon genutzt.' : d.prod > 0 ? 'Zusatzzeit gibt es, sobald du die geplante Zeit von ' + dur(d.prod) + ' geschafft hast.' : 'Zusatzzeit gibt es, sobald du eine produktive Zeit festgelegt und geschafft hast.') + '</span>';
   }
   return '<div class="lock"><p>' + txt + '</p>' + side + '</div>';
 }

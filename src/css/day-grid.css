@@ -25,7 +25,7 @@
 #day-grid .dg-summary span:last-child{color:#10613f}
 #day-grid .dg-summary button{display:inline-flex;align-items:center;gap:4px;color:#564099;font-weight:700;margin-block:-6px}
 #day-grid .dg-summary button svg{transform:rotate(90deg);height:15px;width:15px}
-#dstrip .dyh b,#dstrip .dyset{color:#284875}
+#dstrip .dyset{color:#284875}
 #dstrip .dyb + .dyb::before{background:#dce4ef}
 #dstrip .dytr.leer{box-shadow:inset 0 0 0 1.5px #bacce0;background:#fff}
 .dg-rows{display:grid;gap:5px;margin-top:12px}
@@ -56,7 +56,6 @@
  .dg-nav .daysw .dsl{min-width:70px}
  #dstrip .dybox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #dstrip .dyb{white-space:normal;flex-wrap:wrap;gap:4px;font-size:13px;padding:5px}
- #dstrip .dyb:last-child:nth-child(odd),#dstrip .dybox:not(:has(#dy-st:not([hidden]))) #dy-day{grid-column:1/-1}
 }
 @media(max-width:375px){
  .dg-nav h2{font-size:18px}

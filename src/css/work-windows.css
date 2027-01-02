@@ -101,7 +101,7 @@
 .dyb b{font-weight:700}
 .dyb + .dyb{position:relative}
 .dyb + .dyb::before{content:"";position:absolute;left:-2px;top:9px;bottom:9px;width:1px;background:#efd4a0}
-.dyh b{color:#8a4b00}
+.dyb[hidden] + .dyb::before{display:none}
 .dyb .late{color:var(--hot);font-weight:600}
 .dyb .ok{color:var(--ok);font-weight:600}
 .dyset{color:#8a4b00;font-weight:600;text-decoration:underline;text-decoration-color:#d9a65a;text-underline-offset:3px}
@@ -135,10 +135,15 @@
 .prv .lane .tb,.prv .tray .nw{cursor:pointer}
 .nw.done{--pc:var(--ok)!important;color:var(--mute)}
 .lane span.twin{cursor:default}
-/* kleine Fenster des Tagebuchs */
-.pop .diary{display:grid;gap:14px}
+/* Arbeitstagebuch im Rückblick */
+.diary{display:grid;gap:14px}
+.djbox{max-width:760px;background:#fff7e6;border-color:#f3d7a1}
+.djbox .cbhead{margin-bottom:16px}
+.djh{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
+.djh h2{margin:0;font-size:22px;outline:0}
+@media(max-width:520px){.rvswitch button{flex:1 1 auto;padding-inline:5px;font-size:14px}}
+@media(max-width:340px){.rvswitch button{padding-inline:2px;font-size:12.5px}}
 @media(max-width:480px){.dqt{flex-wrap:wrap;gap:0 10px}.dqt h2:not(.vh){flex:1 1 calc(100% - 56px)}.dqt .qday{order:3}.dqt .why{order:4}}
-.pop .diary .dyv b{font-size:24px}
 .big{font-size:18px;font-weight:700;margin:0}
 .dyu,.dye{list-style:none;margin:4px 0 0;padding:0;font-size:15px}
 .dyu li{display:grid;grid-template-columns:8.2em minmax(0,1fr) auto;align-items:baseline;gap:2px 10px;padding:6px 0;border-top:1px solid #f4e6c8}
