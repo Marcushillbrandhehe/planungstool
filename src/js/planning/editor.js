@@ -167,7 +167,7 @@ function taskHtml(x) {
   if (x.pp) m.push('<span>' + x.pp + '× verschoben</span>');
   const bt = (act, l, c, dis) => '<button type="button" class="btn' + (c ? ' ' + c : '') + '" data-act="' + act + '" data-id="' + x.id + '"' + (dis ? ' disabled' : '') + '>' + l + '</button>', lk = (act, l) => '<button type="button" class="link" data-act="' + act + '" data-id="' + x.id + '">' + l + '</button>';
   const study=lpTaskRef(x);
-  const studyLinks=study?lk('study-details',study.a.kind==='test'?'Selbsttest öffnen':'Lernaufgabe öffnen')+
+  const studyLinks=study?lk('study-details',study.a.kind==='test'?'Selbsttest öffnen':study.a.kind==='mock'?'Probeklausur öffnen':'Lernaufgabe öffnen')+
     (!S.timer && !x.done && dkOpen(k).includes(x)?lk('study-time','Zeit im Raster ändern'):''):'';
   const acts = x.done ? bt('undone', 'Wieder öffnen') : later ? bt('pull', 'Auf heute holen', 'pri') : (run ? bt('end', 'Einheit beenden', 'pri') : bt('start', taskUnit(x) + ' Min starten', 'pri', !!sw)) + bt('done', 'Erledigt') + bt('pp', 'Verschieben');
   const so = x.done ? null : stOpen(x);

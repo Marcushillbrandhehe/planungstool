@@ -1,17 +1,24 @@
 // Ein gemeinsames Minutenbudget für alle Klausuren. Zeitangaben sind
 // Schätzwerte, keine festen Kalenderbuchungen. Die Originalaufgaben bleiben
 // unverändert. Berechnung und Übernahme sind für die Vorschau getrennt.
-const lpDefaults={limit:180,lecture:45,tutorial:60,test:15};
+const lpDefaults={limit:180,lecture:45,tutorial:60,test:15,mock:90};
 function lpBudget(values=S.studyBudget) {
   const b={...lpDefaults};
   for (const key of Object.keys(b)) {
     const n=values?.[key];
     if (Number.isInteger(n) && n>=5 && n<=(key==='limit'?1440:600)) b[key]=n;
   }
+  // Montag zuerst. null übernimmt die Standardzeit, 0 ist ein lernfreier Tag.
+  b.week=Array.from({length:7},(_,i)=>{
+    const n=values?.week?.[i];
+    return n===0 || (Number.isInteger(n) && n>=5 && n<=1440) ? n : null;
+  });
   return b;
 }
+// Auch an einem lernfreien Tag bleibt Zeit für die übrigen Aufgaben.
+const lpLimit=(b,k)=>b.week?.[lpWeekday(k)]||b.limit;
 function lpMinutes(b,p,u,a) {
-  const key=a.kind==='test'?'test':u.code[0]==='T'?'tutorial':'lecture';
+  const key=a.kind==='test'||a.kind==='mock'?a.kind:u.code[0]==='T'?'tutorial':'lecture';
   return p.times?.[key]??b[key];
 }
 // Pro Lernaufgabe zählt eine Dauer. Eine Übernahme ins Tagesraster ersetzt
@@ -57,7 +64,7 @@ function lpShiftTask(x,k) {
 }
 function lpReopenTask(x) {
   const ref=lpTaskRef(x);
-  if (ref && !ref.a.result && !ref.u.items.slice(ref.u.items.indexOf(ref.a)+1).some(a=>a.done)) {
+  if (ref && !ref.a.result && !ref.a.weak && !ref.u.items.slice(ref.u.items.indexOf(ref.a)+1).some(a=>a.done)) {
     ref.a.done='';
   }
   x.done=false;
@@ -119,8 +126,8 @@ function lpWork(frames,tasks,mins,unit,b,plans=[]) {
       entries.push({x,n,booked:true});
       scheduled.set(x,(scheduled.get(x)||0)+n);
     }
-    const limit=Math.min(f.goal||b.limit,f.spent+f.free);
-    days.push({index:days.length,k:f.k,limit,work:f.spent,study:0,entries,subjects:new Map()});
+    const limit=Math.min(f.goal||lpLimit(b,f.k),f.spent+f.free);
+    days.push({index:days.length,k:f.k,limit,rest:lpRest(f.k,b.week),work:f.spent,study:0,entries,subjects:new Map()});
   }
   const indexes=new Map(days.map(d=>[d.k,d.index]));
   for (const [x,{p,u,a,k}] of linked) {
@@ -222,7 +229,8 @@ function lpDistribute(plans,work,b) {
   };
   for (const p of plans) {
     const buffer=new Set(p.reserve);
-    const pool=days.filter(d=>d.k<p.exam && !exams.has(d.k) && !buffer.has(d.k));
+    const open=days.filter(d=>d.k<p.exam && !exams.has(d.k) && !d.rest);
+    const pool=open.filter(d=>!buffer.has(d.k));
     p.units.forEach((u,index)=>{
       for (const a of u.items) {
         if (reserved.has(a)) {
@@ -239,9 +247,12 @@ function lpDistribute(plans,work,b) {
         }
       }
       const pending=u.items.filter(a=>!a.done);
-      const prior=u.items.findLast(a=>a.done)?.done || '';
-      const chain={prior,blocked:false};
-      pending.forEach((a,j)=>jobs.push({p,u,index,a,j,pending,chain,pool}));
+      const done=u.items.findLast(a=>a.done)?.done || '';
+      // Vor der Vorlesung oder dem Tutorium gibt es noch nichts zu erarbeiten.
+      const held=pending[0]?.kind==='learn'?lpHeld(p.exam,u):'';
+      const chain={prior:held>done?held:done,blocked:false};
+      // Der Puffer ist für zusätzliche Übungen da, also auch für Wiederholungen nach Fehlern.
+      pending.forEach((a,j)=>jobs.push({p,u,index,a,j,pending,chain,pool:a.retry?open:pool}));
     });
   }
   jobs.sort((x,y)=>x.p.exam.localeCompare(y.p.exam)||x.j-y.j||lpOrder(x,y)||x.index-y.index);
@@ -275,7 +286,7 @@ function lpDistribute(plans,work,b) {
         const d=pool[i];
         if (d.k<=chain.prior || lpLeft(d)<minutes) continue;
         const load=plans.length>1 || d.work ? (d.work+d.study)/d.limit : 0;
-        const cost=Math.abs(d.index-ideal)+5*load+(i>last?1000:0);
+        const cost=Math.abs(d.index-ideal)+(a.retry?1.5:5)*load+(i>last?1000:0);
         if (cost<score) { best=d; score=cost; }
       }
       if (!best) for (let i=0;i<=right;i++) {
@@ -300,6 +311,37 @@ function lpCompute(plans,settings=lpBudget(),frames) {
   const work=lpWork(lpFrames(active,frames),S.tasks,taskMins(),+S.set.unit||20,settings,active);
   return lpDistribute(active,work,settings);
 }
+// Auswege, wenn die Zeit nicht reicht: mehr Minuten pro Tag, Puffertage oder
+// beides. Gerechnet wird mit derselben Verteilung, die danach gespeichert wird.
+const lpExtraStep=15, lpExtraMax=180;
+function lpMoreTime(b,extra) {
+  const more=n=>Math.min(1440,n+extra);
+  return {...b,limit:more(b.limit),week:b.week.map(n=>n?more(n):n)};
+}
+function lpWaysOut(plans=lpPlans(),b=lpBudget(),cache=new Map()) {
+  const now=lpCompute(plans,b,cache);
+  if (!now?.missing.length) return null;
+  const until=now.missing.map(x=>x.p.exam).sort().at(-1), exams=new Set(now.plans.map(p=>p.exam));
+  const gap=(days,extra)=>lpCompute(plans.map(p=>p.reserve.some(k=>days.includes(k))?{...p,reserve:p.reserve.filter(k=>!days.includes(k))}:p),
+    lpMoreTime(b,extra),cache).missing.length;
+  // Zuerst die Puffertage nehmen, die am meisten bringen, bei Gleichstand die früheren.
+  const buffer=[...new Set(now.plans.filter(p=>p.exam<=until).flatMap(lpReserve))]
+    .filter(k=>now.byDay.has(k) && !now.byDay.get(k).rest && !exams.has(k))
+    .map(k=>({k,left:gap([k],0)})).sort((x,y)=>x.left-y.left||x.k.localeCompare(y.k)).map(x=>x.k);
+  const left=Math.min(gap(buffer,lpExtraMax),gap([],lpExtraMax),gap(buffer,0));
+  const ways=[];
+  if (left<now.missing.length) for (let n=0,cap=lpExtraMax+lpExtraStep;n<=buffer.length && cap;n++) {
+    const days=buffer.slice(0,n).sort();
+    if (gap(days,cap-lpExtraStep)>left) continue;
+    let extra=0;
+    while (extra<cap-lpExtraStep && gap(days,extra)>left) extra+=lpExtraStep;
+    ways.push({days,extra,kept:buffer.length-n,left});
+    cap=extra;
+  }
+  // Höchstens vier Wege zeigen, die beiden äußersten immer.
+  while (ways.length>4) ways.splice(ways.length>>1,1);
+  return {model:now,ways};
+}
 function lpApplyBalance(model) {
   let changed=false;
   for (const [a,k] of model.assignments) {
@@ -310,6 +352,32 @@ function lpApplyBalance(model) {
     changed=true;
   }
   return changed;
+}
+// Verpasste Lerntage nicht still verschieben. Der erste versäumte Tag bleibt stehen,
+// bis die Aufgabe erledigt oder der Hinweis gelesen ist.
+function lpNoteMoved(model,t) {
+  const noted=new Map((S.studyMoved||[]).map(m=>[m.item,m.from]));
+  for (const p of model.plans) for (const {a} of lpRows(p)) {
+    if (!a.done && a.day && a.day<t && !noted.has(a.id)) noted.set(a.id,a.day);
+  }
+  if (noted.size) S.studyMoved=[...noted].map(([item,from])=>({item,from}));
+}
+// Nur offene Aufgaben laufender Pläne, nach Klausur zusammengefasst.
+function lpMoved(plans=lpActive(lpPlans(),today())) {
+  const noted=new Map((S.studyMoved||[]).map(m=>[m.item,m.from]));
+  return plans.map(p=>({p,rows:lpRows(p).filter(({a})=>!a.done && noted.has(a.id)).map(r=>({...r,from:noted.get(r.a.id)}))}))
+    .filter(g=>g.rows.length);
+}
+// Reicht die Zeit bis zur Klausur? Puffer und lernfreie Tage zählen nicht mit.
+function lpOutlook(p,m) {
+  const buffer=new Set(lpReserve(p)), exams=new Set(m.plans.map(x=>x.exam));
+  const days=m.days.filter(d=>d.k<p.exam && !d.rest && !buffer.has(d.k) && !exams.has(d.k));
+  const room=days.reduce((n,d)=>n+d.limit,0), used=days.reduce((n,d)=>n+Math.min(d.limit,d.work+d.study),0);
+  const missing=m.missing.filter(x=>x.p===p).length;
+  const close=lpTopics(p).reduce((n,u)=>n+u.items.filter((a,i)=>i && !a.done && !a.retry && a.day &&
+    addD(u.items[i-1].done||u.items[i-1].day||p.exam,1)===a.day).length,0);
+  const load=room?Math.round(100*used/room):100;
+  return {level:missing?'short':load>=90?'tight':'fine',missing,close,load,days:days.length,buffer:buffer.size};
 }
 let lpLastBalance=null;
 function lpSignature(t) {
@@ -326,6 +394,7 @@ function lpRefreshBalance() {
   const key=lpSignature(t);
   if (lpLastBalance?.state===S && lpLastBalance.key===key) return;
   const model=lpCompute(lpPlans());
+  lpNoteMoved(model,t);
   const changed=lpApplyBalance(model);
   lpLastBalance={state:S,key:changed?lpSignature(t):key,model};
   if (changed) save();

@@ -1,6 +1,6 @@
 // Zeitplanung eines Tages für den Kalender: Klausuren, Termine, Aufgaben und
 // Lernzeiten mit Uhrzeit oder Dauer. Was keine Uhrzeit hat, bekommt auch keine.
-const calStudyName=(p,u)=>u.code+' '+p.title;
+const calStudyName=(p,u)=>(lpMock(u)?'Probeklausur':u.code)+' '+p.title;
 function calPlan(k) {
   const exams=[], all=[], timed=[], loose=[], seen=new Set(), t=today();
   for (const p of lpPlans()) if (p.exam===k) exams.push(p);

@@ -11,12 +11,14 @@ const ctx={
   uid:()=>String(++serial), structuredClone,
   today:()=>day(1), addD:(k,n)=>new Date(Date.parse(k)+n*86400000).toISOString().slice(0,10),
   okDay:k=>/^\d{4}-\d\d-\d\d$/.test(k),
-  calOff:k=>k===day(3), dayPlan:k=>k, gridGaps:k=>k===day(5)?[]:[{}], suggestionEnd:()=>900
+  S:{}, calOff:k=>k===day(3), dayPlan:k=>k, gridGaps:k=>k===day(5)?[]:[{}], suggestionEnd:()=>900
 };
 const {lpBuild,lpLoad,lpDays,lpSlots,lpLog,lpFinish,lpCanFinish,lpStats,lpMove,
-  lpPrompt,lpOrder,lpAdd,lpReserve,lpReplan,lpRevise,normStudy}=runInNewContext(source+
+  lpPrompt,lpOrder,lpAdd,lpReserve,lpReplan,lpRevise,normStudy,lpTermDays,lpHeld,lpMocks,lpTopics,
+  lpFinishMock,lpWeak,lpEarly,lpPullForward,lpPhase}=runInNewContext(source+
   '\n({lpBuild,lpLoad,lpDays,lpSlots,lpLog,lpFinish,lpCanFinish,lpStats,lpMove,'+
-  'lpPrompt,lpOrder,lpAdd,lpReserve,lpReplan,lpRevise,normStudy})',ctx);
+  'lpPrompt,lpOrder,lpAdd,lpReserve,lpReplan,lpRevise,normStudy,lpTermDays,lpHeld,lpMocks,lpTopics,'+
+  'lpFinishMock,lpWeak,lpEarly,lpPullForward,lpPhase})',ctx);
 const make=(n=28,v=12,t=6,buffer=false)=>lpBuild('Statistik',day(n+1),v,t,days(n),buffer);
 const dates=u=>Array.from(u.items,a=>a.day);
 
@@ -104,8 +106,12 @@ test('Vertiefung ist unbewertet, Zusatztest freiwillig und kein zweiter Kontakt 
   assert.equal(lpFinish(p,u,review,review.day,'solo'),false);
   assert.ok(lpFinish(p,u,review,review.day));
   assert.equal(lpLog(p)[0].solved,false);
-  lpFinish(p,u,last,last.day,'wrong');
-  assert.ok(lpAdd(p,u,'test',day(14)));
+  const retry=u.items.find(a=>a.retry);
+  assert.ok(retry.day>first.done && retry.day<=day(first.done.slice(-2)*1+4));
+  lpFinish(p,u,retry,retry.day,'solo');
+  assert.ok(lpFinish(p,u,last,last.day,'wrong'));
+  assert.equal(u.items.at(-1).retry,true);
+  assert.equal(u.items.at(-1).day,day(14));
   lpFinish(p,u,u.items.at(-1),day(14),'solo');
   assert.equal(lpLog(p)[0].solved,true);
 });
@@ -198,8 +204,8 @@ test('Verschobene Klausur erlaubt weitere Selbsttests oder zeigt fehlende Zeit a
 });
 
 const balanceSource=readFileSync(new URL('../src/js/planning/study-balance.js',import.meta.url),'utf8');
-const {lpBudget,lpWork,lpDistribute,lpApplyBalance,lpPlannedTime}=runInNewContext(source+'\n'+balanceSource+
-  '\n({lpBudget,lpWork,lpDistribute,lpApplyBalance,lpPlannedTime})',{...ctx});
+const {lpBudget,lpWork,lpDistribute,lpApplyBalance,lpPlannedTime,lpNoteMoved,lpMoved,lpOutlook,S:state}=runInNewContext(source+'\n'+balanceSource+
+  '\n({lpBudget,lpWork,lpDistribute,lpApplyBalance,lpPlannedTime,lpNoteMoved,lpMoved,lpOutlook,S})',{...ctx,S:{}});
 const frames=(n,cap=180)=>days(n).map(k=>({k,free:cap,bookings:new Map(),spent:0,goal:0}));
 function mix(plans,calendar,work=[],config={},mins={}) {
   const b=lpBudget(config);
@@ -361,7 +367,7 @@ test('Fest verteilte Stunden gehen vor Selbsttests und werden bei Timer und Buch
 
 // Zusammenspiel mit den echten Timer-, Aufgaben- und Serienfunktionen.
 // Pro Versuch ein eigener Speicher, keine Browser- oder Cloudzugriffe.
-const daySources=['planning/study-view','planning/history','planning/timer','core/events',
+const daySources=['planning/study-view','planning/study-coach','planning/history','planning/timer','core/events',
   'plot/shop','streaks/study','collection/rewards'].map(path=>
   readFileSync(new URL('../src/js/'+path+'.js',import.meta.url),'utf8'));
 function studyDay(p,x) {
@@ -370,9 +376,10 @@ function studyDay(p,x) {
   const env={...ctx,S,VZ:[],VZM:[],day:()=>d,dkOpen:k=>S.tasks.filter(x=>!x.done && x.plan===k),calOffS:()=>false,hoOn:()=>false,
     prodMins:d=>d?.units.reduce((s,u)=>s+u.min,0)||0,okD:ctx.okDay,
     earn:n=>S.coins+=n,setTimeout:noop,toast:noop,render:noop,save:noop,celebrate:()=>true,
-    payBack:noop,brkStart:noop,hm:()=> '12:00',nowMin:()=>720,dur:String};
+    payBack:noop,brkStart:noop,closeDlg:noop,document:{getElementById:()=>({value:'Kernfrage'}),querySelector:()=>null},
+    planTask:o=>{const x={id:'neu'+S.tasks.length,done:false,...o};S.tasks.push(x);return x;},hm:()=> '12:00',nowMin:()=>720,dur:String};
   const api=runInNewContext([source,balanceSource,milestoneSource,...daySources,
-    '({endUnit,taskDone,payBonus,lpReopenTask,lpStudyOptions,lpStudyChoices})'].join('\n'),env);
+    '({endUnit,taskDone,payBonus,lpReopenTask,lpStudyOptions,lpStudyChoices,lpAction})'].join('\n'),env);
   function stop(minutes) {
     S.timer={id:x.id,ts:Date.now()-minutes*60000,start:'10:00'};
     api.endUnit();
@@ -623,4 +630,239 @@ test('Keine Zusammenführung mit erledigten, fremden oder inzwischen verschobene
   delete y.study;
   assert.ok(mergePlannedTask(x,y,day(2)));
   assert.deepEqual(S.tasks[0].study,x.study);
+});
+
+test('Nach einem Fehler folgt bald ein Wiederholungstest, bis die Antwort allein gelingt',()=>{
+  const p=make(28,1,0), u=p.units[0], [learn,first,last]=u.items;
+  lpFinish(p,u,learn,day(1));
+  assert.ok(first.day<last.day);
+  assert.ok(lpFinish(p,u,first,first.day,'wrong','Vorzeichen'));
+  const start=+first.day.slice(-2), retry=u.items[2];
+  assert.equal(retry.retry,true);
+  assert.equal(retry.day,day(start+2));
+  assert.equal(u.items[3],last);
+  assert.equal(lpPhase(u,retry),'Wiederholungstest');
+  assert.equal(lpPhase(u,last),'Selbsttest 2');
+  assert.equal(lpLog(p)[0].next,retry.day);
+  lpFinish(p,u,retry,retry.day,'help','Ansatz');
+  assert.equal(u.items[3].day,day(start+6));
+  lpFinish(p,u,u.items[3],u.items[3].day,'solo');
+  assert.equal(u.items.length,5);
+  const o=JSON.parse(JSON.stringify({studyPlans:[p]})); normStudy(o);
+  assert.equal(o.studyPlans[0].units[0].items.filter(a=>a.retry).length,2);
+  // Auch nach dem letzten Selbsttest geht es weiter, aber nie am Klausurtag.
+  lpFinish(p,u,last,last.day,'wrong');
+  assert.ok(u.items.every(a=>a.day<p.exam));
+});
+test('Ein ohnehin naher Selbsttest wird nicht verdoppelt, am letzten Tag entsteht keine Wiederholung',()=>{
+  const p=make(3,1,0), u=p.units[0];
+  lpFinish(p,u,u.items[0],day(1));
+  lpFinish(p,u,u.items[1],day(2),'wrong');
+  assert.equal(u.items.length,3);
+  lpFinish(p,u,u.items[2],day(3),'wrong');
+  assert.equal(u.items.length,3);
+});
+test('Wiederholungen dürfen Puffertage nutzen und bleiben beim Neuverteilen nah am Fehler',()=>{
+  const p=make(14,0,1,true), u=p.units[0];
+  lpFinish(p,u,u.items[0],day(1));
+  assert.ok(lpMove(p,u,u.items[1],day(4)) && p.reserve.includes(day(7)));
+  u.items[1].day=day(5);
+  lpFinish(p,u,u.items[1],day(5),'wrong');
+  const retry=u.items.find(a=>a.retry);
+  assert.equal(retry.day,day(7));
+  lpApplyBalance(mix([p],frames(14)));
+  assert.equal(retry.day,day(7));
+  assert.ok(p.reserve.includes(retry.day));
+  const copy=lpReplan(p,days(14).slice(5)).units[0].items;
+  assert.ok(copy[2].retry && copy[2].day<=day(8) && copy[2].day>day(5));
+  assert.ok(copy[3].day>copy[2].day);
+});
+
+test('Vorlesungstermine im Wochenrhythmus, mit zweitem Wochentag und für Tutorien ohne eigene Angabe',()=>{
+  // Der 4. Januar 2027 ist ein Montag.
+  assert.deepEqual(Array.from(lpTermDays({start:day(4),every:1,day:null},3)),[4,11,18].map(day));
+  assert.deepEqual(Array.from(lpTermDays({start:day(4),every:2,day:3},4)),[4,7,18,21].map(day));
+  assert.deepEqual(Array.from(lpTermDays({start:day(7),every:1,day:0},4)),[7,11,14,18].map(day));
+  const p=lpBuild('Statistik',day(36),4,2,days(35),false,{},{terms:{v:{start:day(4),every:1}}});
+  assert.deepEqual(Array.from(p.units,u=>[u.code,u.from]),[['V1',day(4)],['V2',day(11)],['T1',day(11)],['V3',day(18)],['V4',day(25)],['T2',day(25)]]);
+  for (const u of p.units) assert.ok(u.items[0].day>u.from);
+});
+test('Mit Terminen liegt kein Erarbeiten vor der Vorlesung, auch nach Neuverteilung und Ausgleich',()=>{
+  for (const n of [2,9,20,45]) for (const [v,t] of [[1,0],[5,3],[14,7]]) for (const start of [1,6,40]) {
+    const p=lpBuild('X',day(n+1),v,t,days(n),false,{},{terms:{v:{start:day(start),every:1},t:{start:day(start+2),every:2}},mocks:2});
+    const check=q=>{
+      for (const u of lpTopics(q)) {
+        const ks=dates(u), set=ks.filter(Boolean);
+        assert.ok(set.every((k,j)=>k<q.exam && (!j||k>set[j-1])));
+        if (ks[0]) assert.ok(ks[0]>lpHeld(q.exam,u),`${n} ${u.code} ${ks[0]} ${u.from}`);
+      }
+    };
+    check(p);
+    const again=lpReplan(p,days(n)); check(again);
+    lpApplyBalance(mix([again],frames(n,600))); check(again);
+  }
+});
+test('Neuer Rhythmus verschiebt alle Termine, sonst bleibt ein einzeln verlegter Termin erhalten',()=>{
+  const terms={v:{start:day(4),every:1}};
+  const p=lpBuild('X',day(50),3,0,days(49),false,{},{terms});
+  p.units[1].from=day(14);
+  const longer=lpRevise(p,p.title,day(56),4,0,days(55),false);
+  assert.deepEqual(Array.from(longer.units,u=>u.from),[4,14,18,25].map(day));
+  const moved=lpRevise(p,p.title,p.exam,3,0,days(49),false,p.times,{terms:{v:{start:day(5),every:1}}});
+  assert.deepEqual(Array.from(moved.units,u=>u.from),[5,12,19].map(day));
+  assert.ok(!lpMove(moved,moved.units[2],moved.units[2].items[0],day(18)));
+  const none=lpRevise(p,p.title,p.exam,3,0,days(49),false,p.times,{terms:{}});
+  assert.ok(none.units.every(u=>!('from' in u)));
+  const o=JSON.parse(JSON.stringify({studyPlans:[{...p,terms:{v:{start:'x'},t:{start:day(4),every:9,day:8}}}]})); normStudy(o);
+  assert.deepEqual(JSON.parse(JSON.stringify(o.studyPlans[0].terms)),{t:{start:day(4),every:1,day:null}});
+});
+
+test('Probeklausuren liegen vor der Klausur, zählen nicht als Stoff und ändern sich ohne neue Verteilung',()=>{
+  const p=lpBuild('X',day(29),4,2,days(28),false,{},{mocks:2});
+  const mock=p.units.at(-1);
+  assert.deepEqual(dates(mock),[22,26].map(day));
+  assert.equal(lpTopics(p).length,6);
+  assert.equal(lpStats(p).untested,6);
+  assert.equal(lpPlannedTime(p,lpBudget({}),[]).planned,6*30+4*45+2*60+180);
+  const a=p.units[0].items[0];
+  assert.ok(lpMove(p,p.units[0],a,day(2)));
+  const fewer=lpRevise(p,p.title,p.exam,4,2,days(28),false,p.times,{mocks:1});
+  assert.equal(lpMocks(fewer),1);
+  assert.equal(fewer.units[0].items[0].day,day(2));
+  assert.ok(fewer.units[0].items[0].pinned);
+  assert.equal(lpMocks(lpRevise(p,p.title,p.exam,4,2,days(28),false,p.times,{mocks:0})),0);
+  lpFinishMock(p,mock,mock.items[0],day(22));
+  const kept=lpRevise(p,p.title,day(40),5,2,days(39).slice(22),false);
+  assert.equal(kept.units.find(u=>u.code==='P1').items[0].done,day(22));
+  assert.equal(lpMocks(kept),2);
+  const o=JSON.parse(JSON.stringify({studyPlans:[kept]})); normStudy(o);
+  assert.equal(lpMocks(o.studyPlans[0]),2);
+  for (let n=1;n<=12;n++) for (let m=1;m<=3;m++) {
+    const ks=dates(lpBuild('X',day(n+1),1,0,days(n),false,{},{mocks:m}).units.at(-1)).filter(Boolean);
+    assert.equal(ks.length,Math.min(n,m));
+    assert.ok(ks.every((k,j)=>k<day(n+1) && (!j||k>ks[j-1])));
+  }
+});
+test('Fehler aus der Probeklausur bringen die Einheit zurück, auch bei späterer Auswertung',()=>{
+  const p=lpBuild('X',day(29),2,0,days(28),false,{},{mocks:1});
+  const [one,two,mock]=p.units;
+  for (const u of [one,two]) for (const a of u.items) if (a.day<day(26)) lpFinish(p,u,a,a.day,a.kind==='test'?'solo':'');
+  const a=mock.items[0];
+  assert.equal(a.day,day(26));
+  assert.ok(lpFinishMock(p,mock,a,day(26)));
+  assert.equal(a.weak,undefined);
+  assert.ok(lpFinishMock(p,mock,a,day(26),64,['V2','V9']));
+  assert.deepEqual(Array.from(a.weak),['V2']);
+  assert.equal(a.score,64);
+  assert.ok(!lpFinishMock(p,mock,a,day(27),90,[]));
+  const [weak]=lpWeak(p);
+  assert.equal(weak.u,two);
+  assert.ok(weak.next.day<=day(28));
+  lpFinish(p,two,weak.next,weak.next.day,'solo');
+  assert.equal(lpWeak(p).length,0);
+});
+
+test('Zeitbudget je Wochentag, lernfreie Tage behalten Platz für Aufgaben',()=>{
+  const b=lpBudget({week:[null,60,null,null,null,300,0]});
+  assert.deepEqual(Array.from(b.week),[null,60,null,null,null,300,0]);
+  assert.deepEqual(Array.from(lpBudget({week:[3,-1,'x',2000]}).week),Array(7).fill(null));
+  // Der 3. Januar 2027 ist ein Sonntag, der 2. ein Samstag.
+  const job={id:'s',plan:day(3),dur:60};
+  const m=mix([make(9,8,0)],frames(9,600),[job],b);
+  assert.deepEqual(Array.from(m.days.slice(0,5),d=>d.limit),[180,300,180,180,60]);
+  assert.equal(m.days[2].study,0);
+  assert.equal(m.days[2].work,60);
+  assert.equal(m.issues.length,0);
+  const old=ctx.S.studyBudget;
+  ctx.S.studyBudget={week:[null,null,null,null,null,null,0]};
+  assert.ok(!Array.from(lpDays(day(12))).some(k=>[day(3),day(10)].includes(k)));
+  ctx.S.studyBudget=old;
+});
+
+test('Verpasste Lerntage werden mit dem ersten Termin gemerkt, mit Einschätzung bis zur Klausur',()=>{
+  const p=make(20,4,0), first=p.units[0].items[0];
+  first.day=day(-2);
+  const cal=frames(20), m=mix([p],cal);
+  lpNoteMoved(m,day(1)); lpApplyBalance(m);
+  assert.equal(first.day,day(1));
+  first.day=day(0);
+  lpNoteMoved(mix([p],cal),day(1));
+  assert.deepEqual(Array.from(lpMoved([p])[0].rows,r=>[r.a.id,r.from]),[[first.id,day(-2)]]);
+  assert.equal(lpOutlook(p,mix([p],cal)).level,'fine');
+  assert.equal(lpOutlook(p,mix([p],frames(20,20))).level,'short');
+  first.done=day(1);
+  assert.equal(lpMoved([p]).length,0);
+  const o={studyMoved:[{item:'ok1',from:day(1),x:1},{item:'<b>',from:day(1)},null,{item:'a',from:'nie'}]};
+  normStudy(o);
+  assert.deepEqual(JSON.parse(JSON.stringify(o.studyMoved)),[{item:'ok1',from:day(1)}]);
+});
+
+test('Eine spätere Einheit lässt sich heute erledigen, wenn die Schritte davor fertig sind',()=>{
+  const p=make(14,3,0), u=p.units[2], [learn,next]=u.items;
+  assert.ok(learn.day>day(1));
+  assert.ok(!lpEarly(p,u,next));
+  assert.ok(lpPullForward(p,u,learn));
+  assert.ok(lpFinish(p,u,learn,day(1)));
+  assert.ok(!lpEarly(p,u,next));
+  const held=lpBuild('X',day(30),2,0,days(29),false,{},{terms:{v:{start:day(8),every:1}}});
+  assert.ok(!lpEarly(held,held.units[0],held.units[0].items[0]));
+});
+test('Direkt im Lernplan abgehakt gibt es dieselben Taler wie im Tagesplan, nur einmal',()=>{
+  const p=make(8,1,0), a=p.units[0].items[0], {S,lpAction,lpReopenTask,taskDone}=studyDay(p,{id:'x',done:false,plan:day(5)});
+  const button={dataset:{act:'lp-finish'},closest:q=>q==='[data-plan]'?{dataset:{plan:p.id}}:q==='[data-item]'?{dataset:{item:a.id}}:null};
+  lpAction(button);
+  assert.equal(a.done,day(1));
+  assert.equal(S.coins,23);
+  const x=S.tasks.at(-1);
+  assert.equal(x.title,'Statistik · Vorlesung 1 · Erarbeiten');
+  assert.ok(x.done && x.study.item===a.id);
+  lpReopenTask(x);
+  assert.equal(a.done,'');
+  lpAction(button);
+  assert.equal(S.coins,23);
+  assert.equal(S.tasks.length,2);
+});
+
+const gapApi=(calendar)=>{
+  const env={...ctx,S:{tasks:[],set:{unit:20},days:{}},taskMins:()=>({})};
+  const api=runInNewContext(source+'\n'+balanceSource+'\n({lpWaysOut,lpCompute,lpBudget,lpMoreTime,lpRelease,lpKeep,lpReplan,lpRevise,normStudy})',env);
+  return {...api,cache:new Map(calendar.map(f=>[f.k,f]))};
+};
+const plain=x=>JSON.parse(JSON.stringify(x));
+test('Ein Engpass nennt Auswege, die wirklich reichen, und ändert selbst nichts',()=>{
+  const {lpWaysOut,lpCompute,lpBudget,lpMoreTime,cache}=gapApi(frames(15,600));
+  const p=make(15,20,12,true), before=JSON.stringify(p), b=lpBudget({});
+  assert.deepEqual(Array.from(p.reserve),[7,14].map(day));
+  const {model,ways}=lpWaysOut([p],b,cache);
+  assert.equal(model.missing.length,22);
+  assert.deepEqual(plain(ways),[{days:[],extra:30,kept:2,left:0},{days:[day(7)],extra:15,kept:1,left:0},{days:[day(7),day(14)],extra:0,kept:0,left:0}]);
+  assert.equal(JSON.stringify(p),before);
+  for (const {days:used,extra} of ways) {
+    const q={...p,reserve:p.reserve.filter(k=>!used.includes(k))};
+    assert.equal(lpCompute([q],lpMoreTime(b,extra),cache).missing.length,0);
+  }
+  assert.equal(lpWaysOut([make(28,4,2,true)],b,gapApi(frames(28,600)).cache),null);
+  // Mehr als der freie Platz im Raster lässt sich nicht verplanen.
+  const full=lpWaysOut([p],b,new Map(frames(15,100).map(f=>[f.k,f])));
+  assert.ok(full.ways.every(w=>w.extra===0 && w.left>0));
+  assert.deepEqual(Array.from(lpMoreTime(lpBudget({week:[60,0,null,null,null,null,null]}),30).week.slice(0,3)),[90,0,null]);
+});
+test('Freigegebene Puffertage bleiben beim Neuverteilen Lerntage, bis sie wieder freigehalten werden',()=>{
+  const {lpRelease,lpKeep,lpReplan,lpRevise,normStudy}=gapApi([]);
+  const p=make(15,20,12,true);
+  lpRelease(p,[day(7),day(9)]);
+  assert.deepEqual([plain(p.reserve),plain(p.freed)],[[day(14)],[day(7)]]);
+  const o=plain({studyPlans:[p]}); normStudy(o);
+  assert.deepEqual(plain(o.studyPlans[0].freed),[day(7)]);
+  const later=lpReplan(p,days(15).slice(2));
+  assert.deepEqual([plain(later.reserve),plain(later.freed)],[[day(14)],[day(7)]]);
+  const more=lpRevise(p,p.title,p.exam,21,12,days(15),true);
+  assert.deepEqual([plain(more.reserve),plain(more.freed)],[[day(14)],[day(7)]]);
+  assert.ok(more.units.flatMap(dates).every(k=>k!==day(14)));
+  const moved=lpRevise(p,p.title,day(20),20,12,days(19),true);
+  assert.deepEqual([plain(moved.reserve),moved.freed],[[day(7),day(14)],undefined]);
+  lpKeep(p);
+  assert.deepEqual([plain(p.reserve),p.freed],[[day(7),day(14)],undefined]);
+  const old=plain({studyPlans:[make(15,2,1,true)]}); normStudy(old);
+  assert.ok(!('freed' in old.studyPlans[0]));
 });

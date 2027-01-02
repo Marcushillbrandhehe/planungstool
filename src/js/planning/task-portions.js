@@ -181,7 +181,7 @@ function portionEditor(opts={}) {
           const gaps=gridGaps(dayPlan(r.d,x?.id),0,0,r.d,suggestionEnd());
           const other=S.tasks.reduce((s,v)=>s+(v===x || v.done || v.win!=null ? 0 :
             v.portions?.find(p=>p.d===r.d && !p.finished)?.m || (!v.portions && v.plan===r.d ? v.dur||S.set.unit : 0)),0);
-          limits.set(r.d,Math.max(0,Math.min(S.days[r.d]?.prod||lpBudget().limit,gaps.reduce((s,w)=>s+w.z-w.a,0))-other));
+          limits.set(r.d,Math.max(0,Math.min(S.days[r.d]?.prod||lpLimit(lpBudget(),r.d),gaps.reduce((s,w)=>s+w.z-w.a,0))-other));
         }
         const left=d?Math.max(0,d.limit-d.work+own):limits.get(r.d);
         if (r.m>left) reason='Über dem Zeitbudget · '+dur(left)+' verfügbar.';
