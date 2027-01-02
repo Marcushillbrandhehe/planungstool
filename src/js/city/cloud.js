@@ -86,13 +86,8 @@ async function cityOpen(owner,seat,focusPeer){
   const self=owner===s.uid;
   if(!self && (!confirmedPeer(s,owner)||!seat))return;
   cityExit();closeDlg();
-  const from=view+ui.hv;
+  const from=view+ui.hv, start=Date.now();
   const v=cityView={owner,session:s,seat,ref:cityRef(owner),version:0};
-  if(self){
-    if(s.dirty)await acFlush(s);
-    await cityPublish(s);
-  }
-  if(cityView!==v||!acCurrent(s))return;
   const fail=e=>{
     if(cityView!==v)return;
     const visible=!!v.data && stNow();
@@ -102,11 +97,18 @@ async function cityOpen(owner,seat,focusPeer){
       return toast('Die Stadt ist noch nicht freigegeben oder deine Mitgliedschaft ist beendet.');
     toast('Die Stadt konnte nicht geladen werden. '+acWhy(e||AC.failed),'Erneut versuchen',()=>queueMicrotask(()=>cityOpen(owner,seat,focusPeer)));
   };
-  // Einen Ausfall meldet Firebase an dieser Stelle nicht von selbst.
-  setTimeout(()=>{
-    if(cityView!==v||v.data)return;
-    if(view+ui.hv===from)fail(AC.failed||{code:'deadline-exceeded'});else cityExit();
-  },15000);
+  // Einen Ausfall meldet Firebase hier nicht von selbst. Der Klick soll trotzdem nicht ins Leere gehen.
+  const watch=setInterval(()=>{
+    if(cityView!==v||v.data)return clearInterval(watch);
+    if(view+ui.hv!==from)return cityExit();
+    if(Date.now()-start>(navigator.onLine===false?3000:20000))return fail(AC.failed||{code:'deadline-exceeded'});
+    if(document.getElementById('toast').hidden)toast(CITYWAIT);
+  },1000);
+  if(self){
+    if(s.dirty)await acFlush(s);
+    await cityPublish(s);
+  }
+  if(cityView!==v||!acCurrent(s))return;
   v.off=AC.core.F.onSnapshot(v.ref,{includeMetadataChanges:true},snap=>{
     if(cityView!==v||!acCurrent(s)||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
     const doc=snap.data();
@@ -121,6 +123,7 @@ async function cityOpen(owner,seat,focusPeer){
     v.version=doc.version;v.data=data;
     cityReset();
     if(first){
+      cityWaitOff();
       view=S.tab='haus';ui.hv='st';ui.vo=false;ui.arr=false;ui.in='';ui.gs='';ui.inA='st';
       stMass();ui.sz=true;ui.szk=stStartZoom();
       if(focusPeer){ui.sp=data.board.p.findIndex(e=>e[0]==='nb:user:'+focusPeer);ui.szf=1;}

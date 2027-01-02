@@ -379,10 +379,16 @@ async function acFlush(s,job=null,override='') {
     }
   }
 }
-// Der Abgleich ruht bis zur Entscheidung, also Bescheid geben.
-function acAsk() {
-  if(document.hidden) {document.addEventListener('visibilitychange',()=>{if(AC.conflict)acAsk();},{once:true}); return;}
-  toast('Dein Konto hat zwei verschiedene Stände. Bis du einen wählst, ruht der Abgleich.','Auswählen',()=>queueMicrotask(()=>citySyncAsk()));
+// Der Abgleich ruht bis zur Entscheidung, also Bescheid geben, sobald keine andere Meldung im Weg ist.
+// Eine andere Meldung kann den Hinweis verdrängen, deshalb kommt er nach zehn Minuten wieder.
+function acAsk(wait=0) {
+  clearTimeout(AC.ask);
+  AC.ask=setTimeout(()=>{
+    if(!AC.conflict) return;
+    if(document.hidden||!g$('toast').hidden||!g$('ov').hidden) return acAsk(1200);
+    toast('Dein Konto hat zwei verschiedene Stände. Bis du einen wählst, ruht der Abgleich.','Auswählen',()=>queueMicrotask(()=>citySyncAsk()));
+    acAsk(6e5);
+  },wait);
 }
 function acConflictResolve(useCloud) {
   if(!AC.conflict||!acCurrent(AC.session)) return;

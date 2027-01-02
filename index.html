@@ -5570,7 +5570,7 @@ const LIVEID = /^[A-Za-z0-9]{20,40}$/;
 const liveEmu = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]emu=1(&|$)/.test(location.search);
 const LIVE_GAP = (liveEmu && +(/[?&]gap=(\d+)/.exec(location.search) || [])[1] * 1000) || 30000;
 const live = {st: 'off', ready: null, k: null, fs: null, db: null, uid: '', timer: 0, lastKey: '', lastAt: 0, err: '', subs: {}, nst: {}};
-const AC = {user:null, busy:false, removing:'', timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:'', known:false, bootError:false, failed:null, stored:true, seen:null, last:null, first:''};
+const AC = {user:null, busy:false, removing:'', timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:'', known:false, bootError:false, failed:null, stored:true, seen:null, last:null, first:'', ask:0};
 function acSigned() { return !!(AC.user && !AC.user.isAnonymous); }
 function acErr(e,google=false) {
   const c=e?.code || '';
@@ -6237,10 +6237,16 @@ async function acFlush(s,job=null,override='') {
     }
   }
 }
-// Der Abgleich ruht bis zur Entscheidung, also Bescheid geben.
-function acAsk() {
-  if(document.hidden) {document.addEventListener('visibilitychange',()=>{if(AC.conflict)acAsk();},{once:true}); return;}
-  toast('Dein Konto hat zwei verschiedene Stände. Bis du einen wählst, ruht der Abgleich.','Auswählen',()=>queueMicrotask(()=>citySyncAsk()));
+// Der Abgleich ruht bis zur Entscheidung, also Bescheid geben, sobald keine andere Meldung im Weg ist.
+// Eine andere Meldung kann den Hinweis verdrängen, deshalb kommt er nach zehn Minuten wieder.
+function acAsk(wait=0) {
+  clearTimeout(AC.ask);
+  AC.ask=setTimeout(()=>{
+    if(!AC.conflict) return;
+    if(document.hidden||!g$('toast').hidden||!g$('ov').hidden) return acAsk(1200);
+    toast('Dein Konto hat zwei verschiedene Stände. Bis du einen wählst, ruht der Abgleich.','Auswählen',()=>queueMicrotask(()=>citySyncAsk()));
+    acAsk(6e5);
+  },wait);
 }
 function acConflictResolve(useCloud) {
   if(!AC.conflict||!acCurrent(AC.session)) return;
@@ -15982,6 +15988,7 @@ function cityMissing(){
   return s.friendsReady?'name':'wait';
 }
 const CITYWAIT='Deine Stadt wird geladen …';
+const cityWaitOff=()=>{const el=document.getElementById('toast');if(el.textContent===CITYWAIT)el.hidden=true;};
 let cityTry=0,cityPick=null;
 // Wartet, bis das Konto geladen ist. Wer inzwischen woanders hingeht, wird nicht zurückgeholt.
 async function cityReady(args){
@@ -15991,11 +15998,7 @@ async function cityReady(args){
   for(;;){
     if(no!==cityTry || view+ui.hv!==from || (open() && !hadDlg))return false;
     const why=cityMissing();
-    if(!why){
-      const el=document.getElementById('toast');
-      if(el.textContent===CITYWAIT)el.hidden=true;
-      return true;
-    }
+    if(!why){cityWaitOff();return true;}
     if(why==='net' && !tried){tried=true;acReconnect();}
     else if(why!=='wait' || Date.now()>end){
       // Hängt das Laden, beginnt der nächste Versuch von vorn.
@@ -16129,13 +16132,8 @@ async function cityOpen(owner,seat,focusPeer){
   const self=owner===s.uid;
   if(!self && (!confirmedPeer(s,owner)||!seat))return;
   cityExit();closeDlg();
-  const from=view+ui.hv;
+  const from=view+ui.hv, start=Date.now();
   const v=cityView={owner,session:s,seat,ref:cityRef(owner),version:0};
-  if(self){
-    if(s.dirty)await acFlush(s);
-    await cityPublish(s);
-  }
-  if(cityView!==v||!acCurrent(s))return;
   const fail=e=>{
     if(cityView!==v)return;
     const visible=!!v.data && stNow();
@@ -16145,11 +16143,18 @@ async function cityOpen(owner,seat,focusPeer){
       return toast('Die Stadt ist noch nicht freigegeben oder deine Mitgliedschaft ist beendet.');
     toast('Die Stadt konnte nicht geladen werden. '+acWhy(e||AC.failed),'Erneut versuchen',()=>queueMicrotask(()=>cityOpen(owner,seat,focusPeer)));
   };
-  // Einen Ausfall meldet Firebase an dieser Stelle nicht von selbst.
-  setTimeout(()=>{
-    if(cityView!==v||v.data)return;
-    if(view+ui.hv===from)fail(AC.failed||{code:'deadline-exceeded'});else cityExit();
-  },15000);
+  // Einen Ausfall meldet Firebase hier nicht von selbst. Der Klick soll trotzdem nicht ins Leere gehen.
+  const watch=setInterval(()=>{
+    if(cityView!==v||v.data)return clearInterval(watch);
+    if(view+ui.hv!==from)return cityExit();
+    if(Date.now()-start>(navigator.onLine===false?3000:20000))return fail(AC.failed||{code:'deadline-exceeded'});
+    if(document.getElementById('toast').hidden)toast(CITYWAIT);
+  },1000);
+  if(self){
+    if(s.dirty)await acFlush(s);
+    await cityPublish(s);
+  }
+  if(cityView!==v||!acCurrent(s))return;
   v.off=AC.core.F.onSnapshot(v.ref,{includeMetadataChanges:true},snap=>{
     if(cityView!==v||!acCurrent(s)||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
     const doc=snap.data();
@@ -16164,6 +16169,7 @@ async function cityOpen(owner,seat,focusPeer){
     v.version=doc.version;v.data=data;
     cityReset();
     if(first){
+      cityWaitOff();
       view=S.tab='haus';ui.hv='st';ui.vo=false;ui.arr=false;ui.in='';ui.gs='';ui.inA='st';
       stMass();ui.sz=true;ui.szk=stStartZoom();
       if(focusPeer){ui.sp=data.board.p.findIndex(e=>e[0]==='nb:user:'+focusPeer);ui.szf=1;}
