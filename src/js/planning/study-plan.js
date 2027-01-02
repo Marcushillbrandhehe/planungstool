@@ -6,9 +6,10 @@ const lpValidDay = k => typeof k==='string' && okDay(k);
 const lpText = (s,n) => typeof s==='string' ? s.trim().slice(0,n) : '';
 const lpId = id => typeof id==='string' && /^[a-z0-9]{1,24}$/.test(id);
 // Leere Angaben übernehmen die Standardzeiten aus dem gemeinsamen Zeitbudget.
+const lpTimeKeys=['lecture','tutorial','test'];
 function lpUnitTimes(values) {
   const times={};
-  for (const key of ['lecture','tutorial']) {
+  for (const key of lpTimeKeys) {
     const n=values?.[key];
     if (Number.isInteger(n) && n>=5 && n<=600) times[key]=n;
   }
@@ -127,7 +128,7 @@ function lpRevise(p,title,exam,v,t,free,buffer,times=p.times) {
   buffer=!!(buffer && t>0);
   if (lpSameScope(p,exam,v,t,buffer)) {
     const next=lpUnitTimes(times);
-    if (next.lecture===p.times?.lecture && next.tutorial===p.times?.tutorial) return {...p,title};
+    if (lpTimeKeys.every(key=>next[key]===p.times?.[key])) return {...p,title};
     // Die Vorschau darf offene Aufgaben neu verteilen, aber keine manuellen Tage lösen.
     return {...p,title,times:next,units:structuredClone(p.units)};
   }

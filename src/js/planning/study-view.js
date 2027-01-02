@@ -167,6 +167,7 @@ function lpForm(current=null) {
     <div class="lp-pair"><label>Vorlesungen<input id="lp-v" inputmode="numeric" type="number" min="0" max="200" required value="${counts.v}" placeholder="12"></label>
       <label>Tutorien<input id="lp-t" inputmode="numeric" type="number" min="0" max="200" required value="${counts.t}" placeholder="6"></label></div>
     <div class="lp-times"><div class="lp-pair">${timeField('lecture','Min. pro Vorlesung')}${timeField('tutorial','Min. pro Tutorium')}</div>
+      ${timeField('test','Min. pro Selbsttest')}
       <small id="lp-time-help">Leer lassen, um die Standardzeiten aus deinem Zeitbudget zu verwenden.</small></div>
     <label class="lp-check" id="lp-buffer-box" hidden><input type="checkbox" id="lp-buffer" ${!current || !counts.t || current.buffer?'checked':''}>
       <span>Tutoriumspuffer freihalten<small>Jeder siebte freie Lerntag bleibt in diesem Plan für zusätzliche Übungen frei.</small></span></label>
@@ -199,12 +200,12 @@ function lpForm(current=null) {
   });
   preview();
 }
-const lpTimeInputsValid=()=>['lp-lecture','lp-tutorial'].every(id=>g$(id).validity.valid);
+const lpTimeInputsValid=()=>lpTimeKeys.every(key=>g$('lp-'+key).validity.valid);
 function lpDraft(free,current) {
   const read=id=>g$('lp-'+id), exam=read('exam').value;
   if (!lpTimeInputsValid() || ['v','t','exam'].some(id=>!read(id).validity.valid) || !lpValidDay(exam)) return null;
   if (exam!==current?.exam && (exam<=today() || exam>addD(today(),730))) return null;
-  const times={lecture:read('lecture').valueAsNumber,tutorial:read('tutorial').valueAsNumber};
+  const times=Object.fromEntries(lpTimeKeys.map(key=>[key,read(key).valueAsNumber]));
   const args=[read('title').value,exam,+read('v').value,+read('t').value,free||lpDays(exam),read('buffer').checked,times];
   return current?lpRevise(current,...args):lpBuild(...args);
 }

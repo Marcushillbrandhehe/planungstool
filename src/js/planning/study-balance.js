@@ -11,8 +11,7 @@ function lpBudget(values=S.studyBudget) {
   return b;
 }
 function lpMinutes(b,p,u,a) {
-  if (a.kind==='test') return b.test;
-  const key=u.code[0]==='T'?'tutorial':'lecture';
+  const key=a.kind==='test'?'test':u.code[0]==='T'?'tutorial':'lecture';
   return p.times?.[key]??b[key];
 }
 // Pro Lernaufgabe zählt eine Dauer. Eine Übernahme ins Tagesraster ersetzt

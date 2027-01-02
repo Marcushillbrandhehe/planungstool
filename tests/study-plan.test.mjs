@@ -437,9 +437,37 @@ test('Tagesplanung übernimmt die Zeiten der Klausur und respektiert bereits geb
   assert.equal(lpStudyChoices(day(1)).find(c=>c.a===tutorial).minutes,100);
   assert.equal(lpStudyOptions(u.items[1].day).find(c=>c.a===u.items[1]).minutes,15);
 });
+test('Selbsttestdauer allein ändern, speichern und auf den Standard zurücksetzen',()=>{
+  const p=make(14,1,1), b=lpBudget({test:10});
+  const edited=lpRevise(p,p.title,p.exam,1,1,days(14),false,{test:25});
+  assert.notEqual(edited.units,p.units);
+  const store=JSON.parse(JSON.stringify({studyPlans:[edited]}));
+  normStudy(store);
+  const plan=store.studyPlans[0];
+  assert.equal(plan.times.test,25);
+  assert.equal(lpPlannedTime(p,b,[]).planned,145);
+  assert.equal(lpPlannedTime(plan,b,[]).planned,205);
+  const model=mix([plan],frames(14),[],b);
+  assert.equal(model.days.reduce((n,d)=>n+d.study,0),205);
+  const a=plan.units[0].items[1], task=studyTask(plan,a,35);
+  task.plan=a.day;
+  assert.equal(lpPlannedTime(plan,b,[task]).planned,215);
+  const {S,lpStudyOptions,lpStudyChoices}=studyDay(plan,task);
+  assert.equal(lpStudyChoices(a.day).find(c=>c.a===a).minutes,35);
+  S.tasks=[];
+  assert.equal(lpStudyOptions(a.day).find(c=>c.a===a).minutes,25);
+  const reset=lpRevise(plan,p.title,p.exam,1,1,days(14),false,{});
+  assert.equal(lpPlannedTime(reset,b,[]).planned,145);
+});
+test('Selbsttests aus Vorlesungen und Tutorien teilen die Klausurvorgabe, auch bei zusätzlichen Tests',()=>{
+  const p=lpBuild('Statistik',day(15),1,1,days(14),false,{lecture:75,tutorial:105,test:30});
+  assert.equal(lpPlannedTime(p,lpBudget({}),[]).planned,300);
+  assert.ok(lpAdd(p,p.units[0],'test',day(2)));
+  assert.equal(lpPlannedTime(p,lpBudget({}),[]).planned,330);
+});
 test('Ungültige Minuten und fremde Felder aus gespeicherten Lernplänen werden verworfen',()=>{
   const p=make(14,1,1);
-  const o={studyPlans:[{...p,times:{lecture:-1,tutorial:601,test:120,limit:999}}]};
+  const o={studyPlans:[{...p,times:{lecture:-1,tutorial:601,test:4,limit:999}}]};
   normStudy(o);
   assert.deepEqual(Object.keys(o.studyPlans[0].times),[]);
   assert.equal(lpPlannedTime(o.studyPlans[0],lpBudget({}),[]).planned,165);
