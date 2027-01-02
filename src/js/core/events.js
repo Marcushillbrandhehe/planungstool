@@ -215,8 +215,9 @@ function bind() {
     }
     else if (act === 'caltoday') { const t = today(); ui.calM = monFirst(t); ui.calD = t; calRefresh(true); }
     else if (act === 'calnew') { ui.calEd = ''; ui.calFresh = true; if (okDay(b.dataset.k)) ui.calD = b.dataset.k; render(); calFormFocus(); }
-    else if (act === 'caledit') { if (!S.cal.some(e => e.id === b.dataset.c)) return; ui.calEd = b.dataset.c; ui.calFresh = true; render(); calFormFocus(); }
-    else if (act === 'calcancel') { ui.calEd = ''; ui.calFresh = true; render(); const h = document.getElementById('cd-h'); if (h) h.focus(); }
+    else if (act === 'caledit') calOpen(b.dataset.c);
+    else if (act === 'calopen') calOpen(b.dataset.c, b.dataset.k);
+    else if (act === 'calcancel') calEditClose();
     else if (act === 'caldel') calDel(b.dataset.c);
     else if (act === 'calskip') calSkip(b.dataset.c, b.dataset.k);
     else if (act === 'whyall') {

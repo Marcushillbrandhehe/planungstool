@@ -47,11 +47,13 @@ function calGoal(p) {
 // Mit Einheit, damit eine Dauer nicht wie eine Uhrzeit aussieht.
 const calHours=m=>m<60?m+' Min':Math.floor(m/60)+(m%60?':'+pad(m%60):'')+' Std';
 // Passt nicht alles hinein, fasst das Feld den Rest zusammen. Der Tag darunter zeigt alles.
-function calCell(plan) {
+// Termine und Aufgaben öffnen sich direkt, der Rest des Feldes wählt den Tag.
+const calChipAct=(i,k)=>i.e?' data-act="calopen" data-c="'+esc(i.e.id)+'" data-k="'+k+'"':i.x?' data-act="tgo" data-id="'+esc(i.x.id)+'"':'';
+function calCell(plan,k) {
   const items=[...plan.all,...plan.timed,...plan.loose], max=plan.exams.length?3:5;
   const shown=items.length>max?items.slice(0,max-1):items;
   return plan.exams.map(p=>'<span class="cmgoal">'+calGoalIcon()+'<small>Klausur</small><strong>'+esc(p.title)+'</strong>'+
-      (calCountdown(p.exam)?'<em>'+calCountdown(p.exam)+'</em>':'')+'</span>').join('')+shown.map(i=>'<span class="cme cm-'+i.kind+(i.kind==='cal'&&!i.s?' all':'')+(i.done?' done':'')+'"'+(i.e?icsStyle(i.e):'')+'>'+
+      (calCountdown(p.exam)?'<em>'+calCountdown(p.exam)+'</em>':'')+'</span>').join('')+shown.map(i=>'<span class="cme cm-'+i.kind+(i.kind==='cal'&&!i.s?' all':'')+(i.done?' done':'')+'"'+(i.e?icsStyle(i.e):'')+calChipAct(i,k)+'>'+
       (i.s?'<b>'+i.s+'</b>':'')+'<span>'+esc(i.t)+'</span>'+(!i.s&&i.m?'<em>'+calHours(i.m)+'</em>':'')+'</span>').join('')+
     (items.length>shown.length?'<span class="cmore">+'+(items.length-shown.length)+'<i> weitere</i></span>':'')+
     (plan.buffer?'<span class="cmbuf">Puffer</span>':'');

@@ -1657,6 +1657,7 @@ body.celon{overflow:hidden}
 .cme.done span{text-decoration:line-through}
 .cmd.out .cme{opacity:.6}
 .cmore,.cmbuf{font-size:12px;font-weight:700;color:var(--mute);padding-left:3px;line-height:1.3}
+.cme[data-act]:hover{box-shadow:inset 0 0 0 1.5px var(--ct)}
 .cmkey{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0 8px;font-size:13px;color:var(--mute)}
 .cmkey span::before{content:'';display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:var(--ct)}
 /* Auf dem Handy bis an den Rand, Uhrzeit über dem Titel */
@@ -1721,6 +1722,15 @@ body.celon{overflow:hidden}
 .cagn{min-width:0;overflow-wrap:anywhere}
 .cagr{display:block;font-size:14px;color:var(--mute)}
 @media(max-width:420px){.cagi{grid-template-columns:auto minmax(0,1fr)}.cagn{grid-column:1/-1}}
+
+.cferr{margin:0;color:#a03915;font-weight:650}
+.cferr:empty{display:none}
+.cfdel{display:flex;flex-wrap:wrap;gap:0 20px;margin:0;padding-top:8px;border-top:1px solid var(--line)}
+.cfdel .link{min-height:40px}
+#cal-edit{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:20px;background:#fff;color:var(--ink);overflow:auto;overscroll-behavior:contain}
+#cal-edit::backdrop{background:rgba(20,30,50,.45)}
+#cal-edit .card{margin:0;border:0;box-shadow:none}
+#cal-edit .crw{grid-template-columns:minmax(0,1fr)}
 
 /* Kalenderdateien */
 .ics-card{margin-bottom:20px}
@@ -23011,7 +23021,21 @@ const prodMins = d => ((d && d.units) || []).reduce((a, u) => a + (u.min || 0), 
 // Ganztägige Termine blockieren den ganzen Tag: Er zählt nicht als Arbeitstag bis zu einer Frist, und wer ihn vorher einträgt,
 // verliert an diesem Tag nicht seine Lernserie. Kalender werden nicht mit Freunden geteilt.
 const CALMAX = 1000, calT = x => typeof x === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
-const CALREP = ['w', 'wd', 'd'];  // jede Woche, jeden Werktag, jeden Tag
+// jede Woche, alle zwei oder drei Wochen, monatlich am Datum oder am Wochentag, jeden Werktag, jeden Tag
+const CALREP = ['w', 'w2', 'w3', 'm', 'mw', 'wd', 'd'];
+// Der wievielte Wochentag im Monat. Der fünfte fehlt oft, deshalb gilt er als der letzte.
+const calNth = k => Math.ceil(+k.slice(8) / 7);
+// Liegt k im Abstand der Serie ab ihrem ersten Tag? Gibt es den 29. bis 31. in einem Monat nicht, zählt sein letzter Tag.
+function calHits(r, first, k) {
+  const a = pYmd(first), d = pYmd(k), last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  if (r === 'd') return true;
+  if (r === 'wd') return d.getDay() > 0 && d.getDay() < 6;
+  if (r === 'm') return d.getDate() === Math.min(a.getDate(), last);
+  if (a.getDay() !== d.getDay()) return false;
+  if (r === 'mw') return calNth(first) === 5 ? d.getDate() + 7 > last : calNth(k) === calNth(first);
+  const weeks = {w: 1, w2: 2, w3: 3}[r];
+  return !!weeks && Math.round((d - a) / 6048e5) % weeks === 0;
+}
 const okDay = v => okD(v) && ymd(pYmd(v)) === v;
 let calV = 0, calMemo = {v: -1, m: new Map()};
 function normCal(o) {
@@ -23037,12 +23061,11 @@ function normCal(o) {
 function calOn(k) {
   if (calMemo.v !== calV || calMemo.state!==S) calMemo = {v: calV, state:S, m: new Map(), imports:icsIndex()};
   let r = calMemo.m.get(k); if (r) return r;
-  const wd = pYmd(k).getDay();
   const on = e => {
     if (e.x && e.x.includes(k)) return false;
     if (!e.r) return e.d === k;
     if (k < e.d || (e.u && k > e.u)) return false;
-    return e.r === 'd' || (e.r === 'wd' ? wd > 0 && wd < 6 : pYmd(e.d).getDay() === wd);
+    return calHits(e.r, e.d, k);
   };
   r = icsAppend(k,((S && S.cal) || []).filter(on)).sort((a, b) => (a.s ? 1 : 0) - (b.s ? 1 : 0) || a.s.localeCompare(b.s) || a.e.localeCompare(b.e) || a.t.localeCompare(b.t, 'de'));
   calMemo.m.set(k, r);
@@ -23054,7 +23077,11 @@ const calOffE = k => calOn(k).find(e => !e.s) || null;
 const calOffS = k => calOn(k).some(e => !e.s && (!e.c || e.c <= k));
 const calTime = e => (e.s ? e.s + ' bis ' + e.e : 'ganztägig');
 const calQ = e => '„' + e.t + '“';
-const calRep = e => (e.r === 'w' ? 'jede Woche am ' + DAYS[pYmd(e.d).getDay()] : e.r === 'wd' ? 'jeden Werktag' : e.r === 'd' ? 'jeden Tag' : '');
+function calRep(e) {
+  const d = pYmd(e.d), day = DAYS[d.getDay()];
+  return {w: 'jede Woche am ' + day, w2: 'alle zwei Wochen am ' + day, w3: 'alle drei Wochen am ' + day, m: 'einmal im Monat am ' + d.getDate() + '.',
+    mw: 'einmal im Monat am ' + ['ersten', 'zweiten', 'dritten', 'vierten', 'letzten'][calNth(e.d) - 1] + ' ' + day, wd: 'jeden Werktag', d: 'jeden Tag'}[e.r] || '';
+}
 const calRepTxt = e => { const r = calRep(e); return r ? r + (e.u ? ' bis ' + dLabel(e.u) : '') : ''; };
 // Zeitblöcke des Tages k in Minuten ab dem Aufstehen: Termine des Tages ab der Aufstehzeit, dazu Termine nach Mitternacht vor dem Aufstehen
 function calRel(k) {
@@ -28245,11 +28272,13 @@ function calGoal(p) {
 // Mit Einheit, damit eine Dauer nicht wie eine Uhrzeit aussieht.
 const calHours=m=>m<60?m+' Min':Math.floor(m/60)+(m%60?':'+pad(m%60):'')+' Std';
 // Passt nicht alles hinein, fasst das Feld den Rest zusammen. Der Tag darunter zeigt alles.
-function calCell(plan) {
+// Termine und Aufgaben öffnen sich direkt, der Rest des Feldes wählt den Tag.
+const calChipAct=(i,k)=>i.e?' data-act="calopen" data-c="'+esc(i.e.id)+'" data-k="'+k+'"':i.x?' data-act="tgo" data-id="'+esc(i.x.id)+'"':'';
+function calCell(plan,k) {
   const items=[...plan.all,...plan.timed,...plan.loose], max=plan.exams.length?3:5;
   const shown=items.length>max?items.slice(0,max-1):items;
   return plan.exams.map(p=>'<span class="cmgoal">'+calGoalIcon()+'<small>Klausur</small><strong>'+esc(p.title)+'</strong>'+
-      (calCountdown(p.exam)?'<em>'+calCountdown(p.exam)+'</em>':'')+'</span>').join('')+shown.map(i=>'<span class="cme cm-'+i.kind+(i.kind==='cal'&&!i.s?' all':'')+(i.done?' done':'')+'"'+(i.e?icsStyle(i.e):'')+'>'+
+      (calCountdown(p.exam)?'<em>'+calCountdown(p.exam)+'</em>':'')+'</span>').join('')+shown.map(i=>'<span class="cme cm-'+i.kind+(i.kind==='cal'&&!i.s?' all':'')+(i.done?' done':'')+'"'+(i.e?icsStyle(i.e):'')+calChipAct(i,k)+'>'+
       (i.s?'<b>'+i.s+'</b>':'')+'<span>'+esc(i.t)+'</span>'+(!i.s&&i.m?'<em>'+calHours(i.m)+'</em>':'')+'</span>').join('')+
     (items.length>shown.length?'<span class="cmore">+'+(items.length-shown.length)+'<i> weitere</i></span>':'')+
     (plan.buffer?'<span class="cmbuf">Puffer</span>':'');
@@ -28297,7 +28326,7 @@ function vKal() {
   else { const nx = calUpcoming(60, 1)[0]; if (nx) head = 'Nächster Termin: ' + calQ(nx[1]) + ', ' + dRel(nx[0]) + (nx[1].s ? ' um ' + nx[1].s : ', ganztägig'); }
   return '<h2 class="finding calh" id="cal-head" tabindex="-1">' + esc(head) + '</h2><p class="mute calsub">PlayDo plant deine Aufgaben um sichtbare Termine herum.</p>' + lpCalendar() + icsCard() +
     '<div class="calcol"><section class="card calmon" id="cal-mon">' + calMonHtml() + '</section><section class="card calday" id="cal-day">' + calDayHtml() + '</section>' +
-    calFormHtml(ed) + calNextHtml() + calInfoCard() + '</div>';
+    (ed ? '' : calFormHtml(null)) + calNextHtml() + calInfoCard() + '</div>' + (ed ? '<dialog id="cal-edit" aria-labelledby="cf-h">' + calFormHtml(ed) + '</dialog>' : '');
 }
 function calMonHtml() {
   const t = today(), m0 = ui.calM, d0 = pYmd(m0), mon = d0.getMonth(), start = addD(m0, -((d0.getDay() + 6) % 7)), sel = ui.calD;
@@ -28312,7 +28341,7 @@ function calMonHtml() {
       const plan=calPlan(k);
       const lab = DAYS[d.getDay()] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + (k === t ? ', heute' : '') + (off ? ', ganztägig blockiert' : '') + (calCellLabel(plan) || ', nichts geplant');
       tds += '<td><button type="button" class="cmd' + (out ? ' out' : '') + (k === t ? ' today' : '') + (off ? ' off' : '') + (plan.exams.length ? ' goal' : '') + '" data-act="calday" data-k="' + k + '" tabindex="' + (k === tab ? 0 : -1) + '" aria-pressed="' + (k === sel) + '"' + (k === t ? ' aria-current="date"' : '') + ' aria-label="' + esc(lab) + '"><span class="cmt" aria-hidden="true"><span class="cn">' + d.getDate() + '</span>' + (plan.total ? '<span class="cmsum">' + calHours(plan.total) + '</span>' : '') + '</span>' +
-        '<span class="cmp" aria-hidden="true">' + calCell(plan) + '</span>' + '</button></td>';
+        '<span class="cmp" aria-hidden="true">' + calCell(plan, k) + '</span>' + '</button></td>';
     }
     rows += '<tr>' + tds + '</tr>';
   }
@@ -28329,8 +28358,10 @@ function calDayHtml() {
     '<p><button type="button" class="btn" data-act="calnew" data-k="' + k + '">Termin an diesem Tag eintragen</button></p>' + (k>t && k<=addD(t,730) ? lpBtn('new','Klausur für diesen Tag vorbereiten','link') : '');
 }
 const calUH = r => r === 'd' ? 'Trag hier den letzten Tag ein, zum Beispiel vom Urlaub. Leer heißt ohne Ende.' : 'Leer lassen, wenn die Serie kein Ende hat.';
+const calRepName = (d, r) => calRep({d, r}) + ({wd: ', Montag bis Freitag', d: ', zum Beispiel Urlaub'}[r] || '');
+const calRepOpts = (d, sel) => CALREP.map(r => '<option value="' + r + '"' + (r === sel ? ' selected' : '') + '>' + calRepName(okDay(d) ? d : today(), r) + '</option>').join('');
 function calFormHtml(ed) {
-  const e = ed || {t: '', d: ui.calD, s: '', e: '', r: '', u: ''}, all = !!ed && !ed.s, wd = DAYS[pYmd(okDay(e.d) ? e.d : today()).getDay()];
+  const e = ed || {t: '', d: ui.calD, s: '', e: '', r: '', u: ''}, all = !!ed && !ed.s;
   return '<section class="card calform" id="cal-form"><h2 id="cf-h" tabindex="-1">' + (ed ? 'Termin bearbeiten' : 'Neuer Termin') + '</h2>' +
     (ed && ed.r ? '<p class="small mute">Änderungen gelten für die ganze Serie.</p>' : '') +
     '<form id="calf" class="calf" novalidate>' +
@@ -28339,9 +28370,11 @@ function calFormHtml(ed) {
     '<div><label for="c-s">Von</label><input type="time" id="c-s" value="' + esc(e.s) + '"' + (all ? ' disabled' : '') + '></div>' +
     '<div><label for="c-e">Bis</label><input type="time" id="c-e" value="' + esc(e.e) + '"' + (all ? ' disabled' : '') + '></div></div>' +
     '<label class="chk"><input type="checkbox" id="c-all"' + (all ? ' checked' : '') + '> Ganztägig, der ganze Tag ist blockiert</label>' +
-    '<div class="crw"><div><label for="c-r">Wiederholen</label><select id="c-r"><option value="">nein</option><option value="w"' + (e.r === 'w' ? ' selected' : '') + '>jede Woche am ' + wd + '</option><option value="wd"' + (e.r === 'wd' ? ' selected' : '') + '>jeden Werktag, Montag bis Freitag</option><option value="d"' + (e.r === 'd' ? ' selected' : '') + '>jeden Tag, zum Beispiel Urlaub</option></select></div>' +
+    '<div class="crw"><div><label for="c-r">Wiederholen</label><select id="c-r"><option value="">nein</option>' + calRepOpts(e.d, e.r) + '</select></div>' +
     '<div class="cuw"' + (e.r ? '' : ' hidden') + '><label for="c-u">Bis einschließlich</label><input type="date" id="c-u" value="' + esc(e.u || '') + '" aria-describedby="c-uh"><p class="small mute" id="c-uh">' + calUH(e.r) + '</p></div></div>' +
-    '<p class="cfacts"><button type="submit" class="btn pri">' + (ed ? 'Änderungen speichern' : 'Termin speichern') + '</button>' + (ed ? '<button type="button" class="btn ghost" data-act="calcancel">Abbrechen</button>' : '') + '</p></form></section>';
+    '<p class="cfacts"><button type="submit" class="btn pri">' + (ed ? 'Änderungen speichern' : 'Termin speichern') + '</button>' + (ed ? '<button type="button" class="btn ghost" data-act="calcancel">Abbrechen</button>' : '') + '</p>' +
+    (ed ? '<p class="cferr" id="cf-err" role="alert"></p><p class="cfdel">' + (ed.r && calOn(ui.calD).includes(ed) ? '<button type="button" class="link" data-act="calskip" data-c="' + ed.id + '" data-k="' + ui.calD + '">Nur am ' + dLabel(ui.calD) + ' absagen</button>' : '') +
+    '<button type="button" class="link" data-act="caldel" data-c="' + ed.id + '">' + (ed.r ? 'Serie löschen' : 'Termin löschen') + '</button></p>' : '') + '</form></section>';
 }
 function calNextHtml() {
   const up = calUpcoming(28, 8), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -28374,7 +28407,7 @@ function calFormSync() {
   g('c-s').disabled = all.checked; g('c-e').disabled = all.checked;
   const uw = document.querySelector('#calf .cuw'), uh = g('c-uh'); if (uw) uw.hidden = !r.value;
   if (uh) uh.textContent = calUH(r.value);
-  const o = r.querySelector('option[value=w]'); if (o && okDay(d.value)) o.textContent = 'jede Woche am ' + DAYS[pYmd(d.value).getDay()];
+  if (okDay(d.value)) for (const o of r.options) if (o.value) o.textContent = calRepName(d.value, o.value);
   const dl = document.querySelector('label[for=c-d]'); if (dl) dl.textContent = r.value ? 'Erster Tag' : 'Tag';
 }
 function calRefresh(focus) {
@@ -28395,6 +28428,23 @@ function calPick(k, how) {
 }
 // Karte ins Bild holen. Ist sie höher als der Bildschirm, beginnt sie oben unter der Leiste.
 function calShow(el) { if (el) el.scrollIntoView({block: el.offsetHeight + 124 > innerHeight ? 'start' : 'nearest', behavior: rm()}); }
+// Bearbeiten liegt als Fenster über dem Kalender. Es wird bei jedem Neuzeichnen neu
+// geöffnet, calKeep und calRestore tragen die Eingaben hinüber.
+function calOpen(id, k) {
+  if (okDay(k)) { ui.calD = k; if (k.slice(0, 7) !== ui.calM.slice(0, 7)) ui.calM = monFirst(k); }
+  if (id.startsWith('ics-')) { calRefresh(false); return icsDetails(id); }
+  if (!S.cal.some(e => e.id === id)) return;
+  ui.calEd = id; ui.calFresh = true; render();
+}
+function calEditClose() { ui.calEd = ''; ui.calFresh = true; render(); calCellFocus(); }
+function calCellFocus() { const b = document.querySelector('#cal-mon .cmd[tabindex="0"]'); if (b) b.focus({preventScroll: true}); }
+function calEditShow() {
+  const box = document.getElementById('cal-edit'); if (!box || box.open) return;
+  box.addEventListener('cancel', e => { e.preventDefault(); calEditClose(); });
+  box.addEventListener('pointerdown', e => { if (e.target === box) calEditClose(); });
+  box.showModal();
+  document.getElementById('cf-h').focus({preventScroll: true});
+}
 function calFormFocus() {
   const f = document.getElementById('c-t'); if (!f) return;
   calShow(f.closest('.card'));
@@ -28415,7 +28465,7 @@ function calBad(t, d, all, st, en, u, ed) {
 }
 function calSubmit() {
   const g = id => document.getElementById(id), v = id => (g(id) ? g(id).value.trim() : '');
-  const bad = (msg, id) => { toast(msg); const f = g(id); if (f) f.focus(); };
+  const bad = (msg, id) => { const er = g('cf-err'); if (er) er.textContent = msg; else toast(msg); const f = g(id); if (f) f.focus(); };
   const t = v('c-t').replace(/\s+/g, ' ').slice(0, 80), d = v('c-d'), all = g('c-all').checked, r = CALREP.includes(v('c-r')) ? v('c-r') : '', u = r ? v('c-u') : '';
   const st = all ? '' : v('c-s').slice(0, 5), en = all ? '' : v('c-e').slice(0, 5);
   const ed = ui.calEd ? S.cal.find(x => x.id === ui.calEd) : null;
@@ -28424,7 +28474,10 @@ function calSubmit() {
   Object.assign(o, {t, d, s: st, e: en, r});
   if (r) { o.u = u; o.x = (o.x || []).filter(k => k >= d && (!u || k <= u)); } else { delete o.u; delete o.x; }
   if (!ed) S.cal.push(o);
-  calV++; ui.calEd = ''; ui.calD = r === 'wd' ? calWdFirst(d) : d; ui.calM = monFirst(ui.calD); ui.calFresh = true;
+  calV++; ui.calEd = '';
+  // Wer eine Serie an einem späteren Tag ändert, bleibt dort.
+  if (!ed || !calOn(ui.calD).includes(o)) ui.calD = r === 'wd' ? calWdFirst(d) : d;
+  ui.calM = monFirst(ui.calD); ui.calFresh = true;
   save(); render();
   const dot = x => (/[.!?]$/.test(x) ? x : x + '.');
   let msg = ed ? 'Termin geändert.' : 'Termin gespeichert.';
@@ -28436,7 +28489,7 @@ function calSubmit() {
     if (r) msg += dot(' Er wiederholt sich ' + calRepTxt(o));
   }
   toast(msg);
-  const h = g('cf-h'); if (h) h.focus({preventScroll: true});
+  if (ed) calCellFocus(); else { const h = g('cf-h'); if (h) h.focus({preventScroll: true}); }
 }
 // erster Werktag ab k (für Serien „jeden Werktag“)
 function calWdFirst(k) { for (let i = 0; i < 3; i++) { const w = pYmd(k).getDay(); if (w > 0 && w < 6) break; k = addD(k, 1); } return k; }
@@ -28451,6 +28504,7 @@ function calDel(id) {
 function calSkip(id, k) {
   const e = S.cal.find(x => x.id === id); if (!e || !e.r || !okDay(k)) return;
   e.x = [...new Set([...(e.x || []), k])].sort(); calV++;
+  if (ui.calEd === id) { ui.calEd = ''; ui.calFresh = true; }
   save(); render();
   const h = document.getElementById('cd-h'); if (h) h.focus({preventScroll: true});
   toast(calQ(e) + ' am ' + dLabel(k) + ' abgesagt. Die anderen Termine der Serie bleiben.', 'Rückgängig', () => { const f = S.cal.find(x => x.id === id); if (f && f.x) { f.x = f.x.filter(q => q !== k); calV++; save(); render(); } });
@@ -28992,7 +29046,7 @@ function render() {
   else if (view === 'schlaf') el.innerHTML = vSchlaf();
   else if (view === 'handy') el.innerHTML = vHandy();
   else if (view === 'rueck') { el.innerHTML = vRueck(); rvAfter(el); }
-  else if (view === 'kal') { const kp = calKeep(); el.innerHTML = vKal(); calRestore(kp); }
+  else if (view === 'kal') { const kp = calKeep(); el.innerHTML = vKal(); calEditShow(); calRestore(kp); }
   else if (view === 'haus') { gsKeep(); el.innerHTML = (ui.fs ? '' : '<button type="button" class="home-return" data-act="htoday"><span aria-hidden="true">←</span> Zurück zu Heute</button>') + vHaus(); gsAfter(); fwKick(); }
   else if (view === 'set') fillSet();
   if(view==='wissen')g$('earning-rules').innerHTML=earningRules();
@@ -29554,8 +29608,9 @@ function bind() {
     }
     else if (act === 'caltoday') { const t = today(); ui.calM = monFirst(t); ui.calD = t; calRefresh(true); }
     else if (act === 'calnew') { ui.calEd = ''; ui.calFresh = true; if (okDay(b.dataset.k)) ui.calD = b.dataset.k; render(); calFormFocus(); }
-    else if (act === 'caledit') { if (!S.cal.some(e => e.id === b.dataset.c)) return; ui.calEd = b.dataset.c; ui.calFresh = true; render(); calFormFocus(); }
-    else if (act === 'calcancel') { ui.calEd = ''; ui.calFresh = true; render(); const h = document.getElementById('cd-h'); if (h) h.focus(); }
+    else if (act === 'caledit') calOpen(b.dataset.c);
+    else if (act === 'calopen') calOpen(b.dataset.c, b.dataset.k);
+    else if (act === 'calcancel') calEditClose();
     else if (act === 'caldel') calDel(b.dataset.c);
     else if (act === 'calskip') calSkip(b.dataset.c, b.dataset.k);
     else if (act === 'whyall') {

@@ -14,7 +14,7 @@ function vKal() {
   else { const nx = calUpcoming(60, 1)[0]; if (nx) head = 'Nächster Termin: ' + calQ(nx[1]) + ', ' + dRel(nx[0]) + (nx[1].s ? ' um ' + nx[1].s : ', ganztägig'); }
   return '<h2 class="finding calh" id="cal-head" tabindex="-1">' + esc(head) + '</h2><p class="mute calsub">PlayDo plant deine Aufgaben um sichtbare Termine herum.</p>' + lpCalendar() + icsCard() +
     '<div class="calcol"><section class="card calmon" id="cal-mon">' + calMonHtml() + '</section><section class="card calday" id="cal-day">' + calDayHtml() + '</section>' +
-    calFormHtml(ed) + calNextHtml() + calInfoCard() + '</div>';
+    (ed ? '' : calFormHtml(null)) + calNextHtml() + calInfoCard() + '</div>' + (ed ? '<dialog id="cal-edit" aria-labelledby="cf-h">' + calFormHtml(ed) + '</dialog>' : '');
 }
 function calMonHtml() {
   const t = today(), m0 = ui.calM, d0 = pYmd(m0), mon = d0.getMonth(), start = addD(m0, -((d0.getDay() + 6) % 7)), sel = ui.calD;
@@ -29,7 +29,7 @@ function calMonHtml() {
       const plan=calPlan(k);
       const lab = DAYS[d.getDay()] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + (k === t ? ', heute' : '') + (off ? ', ganztägig blockiert' : '') + (calCellLabel(plan) || ', nichts geplant');
       tds += '<td><button type="button" class="cmd' + (out ? ' out' : '') + (k === t ? ' today' : '') + (off ? ' off' : '') + (plan.exams.length ? ' goal' : '') + '" data-act="calday" data-k="' + k + '" tabindex="' + (k === tab ? 0 : -1) + '" aria-pressed="' + (k === sel) + '"' + (k === t ? ' aria-current="date"' : '') + ' aria-label="' + esc(lab) + '"><span class="cmt" aria-hidden="true"><span class="cn">' + d.getDate() + '</span>' + (plan.total ? '<span class="cmsum">' + calHours(plan.total) + '</span>' : '') + '</span>' +
-        '<span class="cmp" aria-hidden="true">' + calCell(plan) + '</span>' + '</button></td>';
+        '<span class="cmp" aria-hidden="true">' + calCell(plan, k) + '</span>' + '</button></td>';
     }
     rows += '<tr>' + tds + '</tr>';
   }
@@ -46,8 +46,10 @@ function calDayHtml() {
     '<p><button type="button" class="btn" data-act="calnew" data-k="' + k + '">Termin an diesem Tag eintragen</button></p>' + (k>t && k<=addD(t,730) ? lpBtn('new','Klausur für diesen Tag vorbereiten','link') : '');
 }
 const calUH = r => r === 'd' ? 'Trag hier den letzten Tag ein, zum Beispiel vom Urlaub. Leer heißt ohne Ende.' : 'Leer lassen, wenn die Serie kein Ende hat.';
+const calRepName = (d, r) => calRep({d, r}) + ({wd: ', Montag bis Freitag', d: ', zum Beispiel Urlaub'}[r] || '');
+const calRepOpts = (d, sel) => CALREP.map(r => '<option value="' + r + '"' + (r === sel ? ' selected' : '') + '>' + calRepName(okDay(d) ? d : today(), r) + '</option>').join('');
 function calFormHtml(ed) {
-  const e = ed || {t: '', d: ui.calD, s: '', e: '', r: '', u: ''}, all = !!ed && !ed.s, wd = DAYS[pYmd(okDay(e.d) ? e.d : today()).getDay()];
+  const e = ed || {t: '', d: ui.calD, s: '', e: '', r: '', u: ''}, all = !!ed && !ed.s;
   return '<section class="card calform" id="cal-form"><h2 id="cf-h" tabindex="-1">' + (ed ? 'Termin bearbeiten' : 'Neuer Termin') + '</h2>' +
     (ed && ed.r ? '<p class="small mute">Änderungen gelten für die ganze Serie.</p>' : '') +
     '<form id="calf" class="calf" novalidate>' +
@@ -56,9 +58,11 @@ function calFormHtml(ed) {
     '<div><label for="c-s">Von</label><input type="time" id="c-s" value="' + esc(e.s) + '"' + (all ? ' disabled' : '') + '></div>' +
     '<div><label for="c-e">Bis</label><input type="time" id="c-e" value="' + esc(e.e) + '"' + (all ? ' disabled' : '') + '></div></div>' +
     '<label class="chk"><input type="checkbox" id="c-all"' + (all ? ' checked' : '') + '> Ganztägig, der ganze Tag ist blockiert</label>' +
-    '<div class="crw"><div><label for="c-r">Wiederholen</label><select id="c-r"><option value="">nein</option><option value="w"' + (e.r === 'w' ? ' selected' : '') + '>jede Woche am ' + wd + '</option><option value="wd"' + (e.r === 'wd' ? ' selected' : '') + '>jeden Werktag, Montag bis Freitag</option><option value="d"' + (e.r === 'd' ? ' selected' : '') + '>jeden Tag, zum Beispiel Urlaub</option></select></div>' +
+    '<div class="crw"><div><label for="c-r">Wiederholen</label><select id="c-r"><option value="">nein</option>' + calRepOpts(e.d, e.r) + '</select></div>' +
     '<div class="cuw"' + (e.r ? '' : ' hidden') + '><label for="c-u">Bis einschließlich</label><input type="date" id="c-u" value="' + esc(e.u || '') + '" aria-describedby="c-uh"><p class="small mute" id="c-uh">' + calUH(e.r) + '</p></div></div>' +
-    '<p class="cfacts"><button type="submit" class="btn pri">' + (ed ? 'Änderungen speichern' : 'Termin speichern') + '</button>' + (ed ? '<button type="button" class="btn ghost" data-act="calcancel">Abbrechen</button>' : '') + '</p></form></section>';
+    '<p class="cfacts"><button type="submit" class="btn pri">' + (ed ? 'Änderungen speichern' : 'Termin speichern') + '</button>' + (ed ? '<button type="button" class="btn ghost" data-act="calcancel">Abbrechen</button>' : '') + '</p>' +
+    (ed ? '<p class="cferr" id="cf-err" role="alert"></p><p class="cfdel">' + (ed.r && calOn(ui.calD).includes(ed) ? '<button type="button" class="link" data-act="calskip" data-c="' + ed.id + '" data-k="' + ui.calD + '">Nur am ' + dLabel(ui.calD) + ' absagen</button>' : '') +
+    '<button type="button" class="link" data-act="caldel" data-c="' + ed.id + '">' + (ed.r ? 'Serie löschen' : 'Termin löschen') + '</button></p>' : '') + '</form></section>';
 }
 function calNextHtml() {
   const up = calUpcoming(28, 8), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -91,7 +95,7 @@ function calFormSync() {
   g('c-s').disabled = all.checked; g('c-e').disabled = all.checked;
   const uw = document.querySelector('#calf .cuw'), uh = g('c-uh'); if (uw) uw.hidden = !r.value;
   if (uh) uh.textContent = calUH(r.value);
-  const o = r.querySelector('option[value=w]'); if (o && okDay(d.value)) o.textContent = 'jede Woche am ' + DAYS[pYmd(d.value).getDay()];
+  if (okDay(d.value)) for (const o of r.options) if (o.value) o.textContent = calRepName(d.value, o.value);
   const dl = document.querySelector('label[for=c-d]'); if (dl) dl.textContent = r.value ? 'Erster Tag' : 'Tag';
 }
 function calRefresh(focus) {
@@ -112,6 +116,23 @@ function calPick(k, how) {
 }
 // Karte ins Bild holen. Ist sie höher als der Bildschirm, beginnt sie oben unter der Leiste.
 function calShow(el) { if (el) el.scrollIntoView({block: el.offsetHeight + 124 > innerHeight ? 'start' : 'nearest', behavior: rm()}); }
+// Bearbeiten liegt als Fenster über dem Kalender. Es wird bei jedem Neuzeichnen neu
+// geöffnet, calKeep und calRestore tragen die Eingaben hinüber.
+function calOpen(id, k) {
+  if (okDay(k)) { ui.calD = k; if (k.slice(0, 7) !== ui.calM.slice(0, 7)) ui.calM = monFirst(k); }
+  if (id.startsWith('ics-')) { calRefresh(false); return icsDetails(id); }
+  if (!S.cal.some(e => e.id === id)) return;
+  ui.calEd = id; ui.calFresh = true; render();
+}
+function calEditClose() { ui.calEd = ''; ui.calFresh = true; render(); calCellFocus(); }
+function calCellFocus() { const b = document.querySelector('#cal-mon .cmd[tabindex="0"]'); if (b) b.focus({preventScroll: true}); }
+function calEditShow() {
+  const box = document.getElementById('cal-edit'); if (!box || box.open) return;
+  box.addEventListener('cancel', e => { e.preventDefault(); calEditClose(); });
+  box.addEventListener('pointerdown', e => { if (e.target === box) calEditClose(); });
+  box.showModal();
+  document.getElementById('cf-h').focus({preventScroll: true});
+}
 function calFormFocus() {
   const f = document.getElementById('c-t'); if (!f) return;
   calShow(f.closest('.card'));
@@ -132,7 +153,7 @@ function calBad(t, d, all, st, en, u, ed) {
 }
 function calSubmit() {
   const g = id => document.getElementById(id), v = id => (g(id) ? g(id).value.trim() : '');
-  const bad = (msg, id) => { toast(msg); const f = g(id); if (f) f.focus(); };
+  const bad = (msg, id) => { const er = g('cf-err'); if (er) er.textContent = msg; else toast(msg); const f = g(id); if (f) f.focus(); };
   const t = v('c-t').replace(/\s+/g, ' ').slice(0, 80), d = v('c-d'), all = g('c-all').checked, r = CALREP.includes(v('c-r')) ? v('c-r') : '', u = r ? v('c-u') : '';
   const st = all ? '' : v('c-s').slice(0, 5), en = all ? '' : v('c-e').slice(0, 5);
   const ed = ui.calEd ? S.cal.find(x => x.id === ui.calEd) : null;
@@ -141,7 +162,10 @@ function calSubmit() {
   Object.assign(o, {t, d, s: st, e: en, r});
   if (r) { o.u = u; o.x = (o.x || []).filter(k => k >= d && (!u || k <= u)); } else { delete o.u; delete o.x; }
   if (!ed) S.cal.push(o);
-  calV++; ui.calEd = ''; ui.calD = r === 'wd' ? calWdFirst(d) : d; ui.calM = monFirst(ui.calD); ui.calFresh = true;
+  calV++; ui.calEd = '';
+  // Wer eine Serie an einem späteren Tag ändert, bleibt dort.
+  if (!ed || !calOn(ui.calD).includes(o)) ui.calD = r === 'wd' ? calWdFirst(d) : d;
+  ui.calM = monFirst(ui.calD); ui.calFresh = true;
   save(); render();
   const dot = x => (/[.!?]$/.test(x) ? x : x + '.');
   let msg = ed ? 'Termin geändert.' : 'Termin gespeichert.';
@@ -153,7 +177,7 @@ function calSubmit() {
     if (r) msg += dot(' Er wiederholt sich ' + calRepTxt(o));
   }
   toast(msg);
-  const h = g('cf-h'); if (h) h.focus({preventScroll: true});
+  if (ed) calCellFocus(); else { const h = g('cf-h'); if (h) h.focus({preventScroll: true}); }
 }
 // erster Werktag ab k (für Serien „jeden Werktag“)
 function calWdFirst(k) { for (let i = 0; i < 3; i++) { const w = pYmd(k).getDay(); if (w > 0 && w < 6) break; k = addD(k, 1); } return k; }
@@ -168,6 +192,7 @@ function calDel(id) {
 function calSkip(id, k) {
   const e = S.cal.find(x => x.id === id); if (!e || !e.r || !okDay(k)) return;
   e.x = [...new Set([...(e.x || []), k])].sort(); calV++;
+  if (ui.calEd === id) { ui.calEd = ''; ui.calFresh = true; }
   save(); render();
   const h = document.getElementById('cd-h'); if (h) h.focus({preventScroll: true});
   toast(calQ(e) + ' am ' + dLabel(k) + ' abgesagt. Die anderen Termine der Serie bleiben.', 'Rückgängig', () => { const f = S.cal.find(x => x.id === id); if (f && f.x) { f.x = f.x.filter(q => q !== k); calV++; save(); render(); } });

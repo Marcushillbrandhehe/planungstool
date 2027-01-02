@@ -2,7 +2,21 @@
 // Ganztägige Termine blockieren den ganzen Tag: Er zählt nicht als Arbeitstag bis zu einer Frist, und wer ihn vorher einträgt,
 // verliert an diesem Tag nicht seine Lernserie. Kalender werden nicht mit Freunden geteilt.
 const CALMAX = 1000, calT = x => typeof x === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
-const CALREP = ['w', 'wd', 'd'];  // jede Woche, jeden Werktag, jeden Tag
+// jede Woche, alle zwei oder drei Wochen, monatlich am Datum oder am Wochentag, jeden Werktag, jeden Tag
+const CALREP = ['w', 'w2', 'w3', 'm', 'mw', 'wd', 'd'];
+// Der wievielte Wochentag im Monat. Der fünfte fehlt oft, deshalb gilt er als der letzte.
+const calNth = k => Math.ceil(+k.slice(8) / 7);
+// Liegt k im Abstand der Serie ab ihrem ersten Tag? Gibt es den 29. bis 31. in einem Monat nicht, zählt sein letzter Tag.
+function calHits(r, first, k) {
+  const a = pYmd(first), d = pYmd(k), last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  if (r === 'd') return true;
+  if (r === 'wd') return d.getDay() > 0 && d.getDay() < 6;
+  if (r === 'm') return d.getDate() === Math.min(a.getDate(), last);
+  if (a.getDay() !== d.getDay()) return false;
+  if (r === 'mw') return calNth(first) === 5 ? d.getDate() + 7 > last : calNth(k) === calNth(first);
+  const weeks = {w: 1, w2: 2, w3: 3}[r];
+  return !!weeks && Math.round((d - a) / 6048e5) % weeks === 0;
+}
 const okDay = v => okD(v) && ymd(pYmd(v)) === v;
 let calV = 0, calMemo = {v: -1, m: new Map()};
 function normCal(o) {
@@ -28,12 +42,11 @@ function normCal(o) {
 function calOn(k) {
   if (calMemo.v !== calV || calMemo.state!==S) calMemo = {v: calV, state:S, m: new Map(), imports:icsIndex()};
   let r = calMemo.m.get(k); if (r) return r;
-  const wd = pYmd(k).getDay();
   const on = e => {
     if (e.x && e.x.includes(k)) return false;
     if (!e.r) return e.d === k;
     if (k < e.d || (e.u && k > e.u)) return false;
-    return e.r === 'd' || (e.r === 'wd' ? wd > 0 && wd < 6 : pYmd(e.d).getDay() === wd);
+    return calHits(e.r, e.d, k);
   };
   r = icsAppend(k,((S && S.cal) || []).filter(on)).sort((a, b) => (a.s ? 1 : 0) - (b.s ? 1 : 0) || a.s.localeCompare(b.s) || a.e.localeCompare(b.e) || a.t.localeCompare(b.t, 'de'));
   calMemo.m.set(k, r);
@@ -45,7 +58,11 @@ const calOffE = k => calOn(k).find(e => !e.s) || null;
 const calOffS = k => calOn(k).some(e => !e.s && (!e.c || e.c <= k));
 const calTime = e => (e.s ? e.s + ' bis ' + e.e : 'ganztägig');
 const calQ = e => '„' + e.t + '“';
-const calRep = e => (e.r === 'w' ? 'jede Woche am ' + DAYS[pYmd(e.d).getDay()] : e.r === 'wd' ? 'jeden Werktag' : e.r === 'd' ? 'jeden Tag' : '');
+function calRep(e) {
+  const d = pYmd(e.d), day = DAYS[d.getDay()];
+  return {w: 'jede Woche am ' + day, w2: 'alle zwei Wochen am ' + day, w3: 'alle drei Wochen am ' + day, m: 'einmal im Monat am ' + d.getDate() + '.',
+    mw: 'einmal im Monat am ' + ['ersten', 'zweiten', 'dritten', 'vierten', 'letzten'][calNth(e.d) - 1] + ' ' + day, wd: 'jeden Werktag', d: 'jeden Tag'}[e.r] || '';
+}
 const calRepTxt = e => { const r = calRep(e); return r ? r + (e.u ? ' bis ' + dLabel(e.u) : '') : ''; };
 // Zeitblöcke des Tages k in Minuten ab dem Aufstehen: Termine des Tages ab der Aufstehzeit, dazu Termine nach Mitternacht vor dem Aufstehen
 function calRel(k) {

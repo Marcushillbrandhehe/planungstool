@@ -74,7 +74,7 @@ function render() {
   else if (view === 'schlaf') el.innerHTML = vSchlaf();
   else if (view === 'handy') el.innerHTML = vHandy();
   else if (view === 'rueck') { el.innerHTML = vRueck(); rvAfter(el); }
-  else if (view === 'kal') { const kp = calKeep(); el.innerHTML = vKal(); calRestore(kp); }
+  else if (view === 'kal') { const kp = calKeep(); el.innerHTML = vKal(); calEditShow(); calRestore(kp); }
   else if (view === 'haus') { gsKeep(); el.innerHTML = (ui.fs ? '' : '<button type="button" class="home-return" data-act="htoday"><span aria-hidden="true">←</span> Zurück zu Heute</button>') + vHaus(); gsAfter(); fwKick(); }
   else if (view === 'set') fillSet();
   if(view==='wissen')g$('earning-rules').innerHTML=earningRules();
