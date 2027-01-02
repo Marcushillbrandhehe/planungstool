@@ -26,12 +26,18 @@ function acUserChanged(user) {
   } else if(next && !AC.session) acHydrate();
   if(view==='haus'&&ui.hv==='nb')render(); accountPaint(); apiCardUp();
 }
-function acApplyState(raw) {
+function acNorm(raw) {
   const o=JSON.parse(raw);
   if(!o||!Array.isArray(o.tasks)||!o.days) throw Error('invalid-state');
   o.set=normSet(o.set); o.sleep=o.sleep||{};
   normDays(o); normCoins(o); normRep(o); normNb(o); normTasks(o); normStk(o); normScr(o); normCal(o); normStudy(o);
   normVz(o); normHm(o); normVo(o); normSt(o); normWm(o); normFw(o); normBrk(o); tutNorm(o);
+  return o;
+}
+// Welcher Bereich gerade offen ist, zählt beim Vergleich nicht als Änderung.
+function acKern(o) { return JSON.stringify({...o,tab:''}); }
+function acApplyState(raw) {
+  const o=acNorm(raw);
   S=o; AC.lastState=raw;
   const local=JSON.stringify(o); AC.session.local=local;
   try {localStorage.setItem(KEY,local);} catch(e){mem=o;}
@@ -40,7 +46,7 @@ function acReceive(s,raw) {
   if(!acCurrent(s)||!raw) return;
   if(raw===AC.lastState) return;
   if(s.writing) {s.incoming=raw; return;}
-  if(s.dirty && JSON.stringify(S)!==s.local && JSON.stringify(S)!==raw) {
+  if(s.dirty && acKern(S)!==acKern(JSON.parse(s.local)) && JSON.stringify(S)!==raw) {
     AC.conflict=raw; AC.status=''; accountPaint(); acTokenRender(); return;
   }
   s.dirty=false; AC.conflict=''; s.published='';
@@ -96,9 +102,11 @@ async function acHydrate() {
       AC.apiError=AC.status;
       accountPaint(); acTokenRender(); toast(AC.status); return;
     }
-    if(s.dirty && local!==initial && local!==s.local) {
+    const before=acKern(JSON.parse(s.local));
+    if(s.dirty && local!==initial && acKern(S)!==before) {
       // Hat sich die Cloud seit dem letzten Abgleich nicht geändert, gehen nur die lokalen Änderungen hoch.
-      if(initial!==s.base) AC.conflict=initial;
+      if(initial!==s.base && acKern(acNorm(initial))!==before) AC.conflict=initial;
+      stGr(S.st.z);
       AC.lastState=initial;
     } else {
       acApplyState(initial); s.dirty=false;
