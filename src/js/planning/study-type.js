@@ -40,6 +40,9 @@ function lpTypePrompt(p,u,a) {
 }
 const lpQuestionHint=p=>({mc:'z. B. Fragenkatalog, Fragen 12 bis 18',math:'z. B. Blatt 3, Aufgabe 2'})[p.type]||'z. B. Wann sind Stichproben gepaart?';
 
+// Begründung aus dem Bereich Wissen zum Aufklappen, damit Eingaben im Fenster erhalten bleiben.
+const lpWhy=(id,label='Warum?',data='')=>`<details class="whyx" ${data}><summary class="disc">${label}</summary>${whyInline(id)}</details>`;
+
 // Formular: Art der Klausur mit den passenden Zusatzangaben.
 function lpTypeFields(current) {
   return `<label>Art der Klausur<select id="lp-type"><option value="">Allgemein</option>
@@ -51,6 +54,7 @@ function lpTypeFields(current) {
       <label data-types="mixed">Punkte für Anwendungsaufgaben in Prozent<input type="number" inputmode="numeric" id="lp-share" min="10" max="90" step="1" required value="${current?.share??50}"></label>
       <label data-types="mc mixed">Anki pro Tag in Minuten <small>optional</small><input type="number" inputmode="numeric" id="lp-anki" min="5" max="120" value="${current?.anki??''}" placeholder="keine feste Zeit"></label>
       <small data-types="mixed">Die Anki-Zeit kommt zum Wissensteil dazu.</small>
+      ${[['mc','w-lp-mc'],['math','w-lp-mathe'],['mixed','w-lp-mix']].map(([v,id])=>lpWhy(id,'Warum so lernen?',`data-types="${v}"`)).join('')}
     </div>`;
 }
 // Beim ersten Wechsel auf MC 15 Minuten vorschlagen, eine eigene Angabe bleibt stehen.
@@ -94,6 +98,7 @@ function lpAnkiDialog(p) {
       <li>Bewerte ehrlich, damit eine falsche Karte bald wiederkommt.</li>
       <li>Lege Karten zu Unterschieden an, etwa „Woran erkenne ich A, woran B?“.</li></ul>
     ${open?lpBtn('anki-done','Für heute erledigt','btn pri')+lpBtn('anki-plan',x?'Tagesaufgabe öffnen':'In den Tagesplan','btn'):''}
+    ${lpWhy('w-lp-anki')}
     <small>Die Dauer änderst du unter „Lernplan bearbeiten“.</small>${lpBack()}</div>`,p);
 }
 function lpAnkiPlan(p) {
