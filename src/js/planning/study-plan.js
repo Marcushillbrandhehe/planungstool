@@ -78,8 +78,10 @@ function normStudy(o) {
       target.push(unit);
     }
     const reserve=Array.isArray(p.reserve) ? [...new Set(p.reserve.filter(k=>lpValidDay(k)&&k<p.exam))].sort() : [];
+    // Zum Lernen freigegebene Puffertage, damit sie sich wieder freihalten lassen.
+    const freed=Array.isArray(p.freed) ? [...new Set(p.freed.filter(k=>lpValidDay(k)&&k<p.exam&&!reserve.includes(k)))].sort() : [];
     if (units.some(u=>!lpMock(u))) plans.push({id:p.id,title:lpText(p.title,70)||'Klausur',exam:p.exam,units,archived,reserve,
-      buffer:!!p.buffer,times:lpUnitTimes(p.times),terms:lpTerms(p.terms)});
+      ...(freed.length?{freed}:{}),buffer:!!p.buffer,times:lpUnitTimes(p.times),terms:lpTerms(p.terms)});
   }
   o.studyPlans=plans;
   const moved=Array.isArray(o.studyMoved)?o.studyMoved.filter(m=>m && lpId(m.item) && lpValidDay(m.from)).slice(0,600):[];
@@ -134,6 +136,21 @@ function lpSplit(free,buffer) {
   const days=[], reserve=[];
   free.forEach((k,i)=> (buffer && (i+1)%7===0 ? reserve : days).push(k));
   return {days,reserve};
+}
+// Nach einer Freigabe bleiben genau die übrigen Puffertage frei, auch beim Neuverteilen.
+function lpHold(p,free) {
+  if (!p.freed?.length) return lpSplit(free,p.buffer);
+  return {days:free.filter(k=>!p.reserve.includes(k)),reserve:free.filter(k=>p.reserve.includes(k))};
+}
+function lpRelease(p,days) {
+  const used=p.reserve.filter(k=>days.includes(k));
+  if (!used.length) return;
+  p.reserve=p.reserve.filter(k=>!used.includes(k));
+  p.freed=[...new Set([...(p.freed||[]),...used])].sort();
+}
+function lpKeep(p) {
+  p.reserve=[...new Set([...p.reserve,...(p.freed||[])])].sort();
+  delete p.freed;
 }
 function lpSlots(i,n,d) {
   if (d<3) return d===2?[0,1]:d===1?[0]:[];
@@ -208,11 +225,13 @@ function lpRevise(p,title,exam,v,t,free,buffer,times=p.times,{terms=p.terms,mock
     if (mocks===lpMocks(p) && lpTimeKeys.every(key=>next[key]===p.times?.[key])) return {...p,title};
     // Die Vorschau darf offene Aufgaben neu verteilen, aber keine manuellen Tage lösen.
     const units=structuredClone(p.units);
-    return {...p,title,times:next,units:mocks===lpMocks(p)?units:lpMockUnit(units,mocks,lpSplit(free,buffer).days)};
+    return {...p,title,times:next,units:mocks===lpMocks(p)?units:lpMockUnit(units,mocks,lpHold(p,free).days)};
   }
   if (!lpValidDay(exam) || exam<=today() || exam>addD(today(),730)) return null;
   const base=lpBuild(title,exam,v,t,free,buffer,times,{terms});
   if (!base) return null;
+  // Ein anderer Umfang bringt freigegebene Puffertage nicht zurück, eine andere Frist schon.
+  if (p.freed?.length && base.buffer && p.buffer && exam===p.exam) { base.reserve=lpHold(p,free).reserve; base.freed=[...p.freed]; }
   const shifted=!lpSameTerms(p,terms), mock=p.units.filter(lpMock);
   const previous=new Map([...lpTopics(p),...(p.archived||[])].map(u=>[u.code,u]));
   const units=base.units.map(fresh=>{
@@ -225,7 +244,7 @@ function lpRevise(p,title,exam,v,t,free,buffer,times=p.times,{terms=p.terms,mock
     const count=old.items.filter(a=>!a.extra).length;
     return count<fresh.items.length ? {...old,items:old.items.concat(fresh.items.slice(count))} : old;
   });
-  return lpReplan({...base,id:p.id,units:lpMockUnit(units.concat(mock),mocks,lpSplit(free,buffer).days),archived:[...previous.values()]},free);
+  return lpReplan({...base,id:p.id,units:lpMockUnit(units.concat(mock),mocks,lpHold(base,free).days),archived:[...previous.values()]},free);
 }
 function lpLoad(p) {
   const load=new Map();
@@ -240,7 +259,7 @@ function lpReserve(p) {
 // Einheit bleiben erhalten. Nicht unterzubringende Kontakte bleiben sichtbar.
 function lpReplan(p,free) {
   const copy=structuredClone(p);
-  const {days,reserve}=lpSplit(free,p.buffer);
+  const {days,reserve}=lpHold(p,free);
   copy.reserve=reserve;
   const active=lpTopics(copy).filter(u=>u.items.some(a=>!a.done));
   for (const u of copy.units.filter(lpMock)) {

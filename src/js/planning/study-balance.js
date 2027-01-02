@@ -311,6 +311,37 @@ function lpCompute(plans,settings=lpBudget(),frames) {
   const work=lpWork(lpFrames(active,frames),S.tasks,taskMins(),+S.set.unit||20,settings,active);
   return lpDistribute(active,work,settings);
 }
+// Auswege, wenn die Zeit nicht reicht: mehr Minuten pro Tag, Puffertage oder
+// beides. Gerechnet wird mit derselben Verteilung, die danach gespeichert wird.
+const lpExtraStep=15, lpExtraMax=180;
+function lpMoreTime(b,extra) {
+  const more=n=>Math.min(1440,n+extra);
+  return {...b,limit:more(b.limit),week:b.week.map(n=>n?more(n):n)};
+}
+function lpWaysOut(plans=lpPlans(),b=lpBudget(),cache=new Map()) {
+  const now=lpCompute(plans,b,cache);
+  if (!now?.missing.length) return null;
+  const until=now.missing.map(x=>x.p.exam).sort().at(-1), exams=new Set(now.plans.map(p=>p.exam));
+  const gap=(days,extra)=>lpCompute(plans.map(p=>p.reserve.some(k=>days.includes(k))?{...p,reserve:p.reserve.filter(k=>!days.includes(k))}:p),
+    lpMoreTime(b,extra),cache).missing.length;
+  // Zuerst die Puffertage nehmen, die am meisten bringen, bei Gleichstand die früheren.
+  const buffer=[...new Set(now.plans.filter(p=>p.exam<=until).flatMap(lpReserve))]
+    .filter(k=>now.byDay.has(k) && !now.byDay.get(k).rest && !exams.has(k))
+    .map(k=>({k,left:gap([k],0)})).sort((x,y)=>x.left-y.left||x.k.localeCompare(y.k)).map(x=>x.k);
+  const left=Math.min(gap(buffer,lpExtraMax),gap([],lpExtraMax),gap(buffer,0));
+  const ways=[];
+  if (left<now.missing.length) for (let n=0,cap=lpExtraMax+lpExtraStep;n<=buffer.length && cap;n++) {
+    const days=buffer.slice(0,n).sort();
+    if (gap(days,cap-lpExtraStep)>left) continue;
+    let extra=0;
+    while (extra<cap-lpExtraStep && gap(days,extra)>left) extra+=lpExtraStep;
+    ways.push({days,extra,kept:buffer.length-n,left});
+    cap=extra;
+  }
+  // Höchstens vier Wege zeigen, die beiden äußersten immer.
+  while (ways.length>4) ways.splice(ways.length>>1,1);
+  return {model:now,ways};
+}
 function lpApplyBalance(model) {
   let changed=false;
   for (const [a,k] of model.assignments) {

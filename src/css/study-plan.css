@@ -148,3 +148,13 @@
 .lp-weak{display:grid;gap:4px}
 .lp-modal .lp-weak .lp-check{min-height:40px;font-weight:500}
 @media(max-width:440px){.lp-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Engpass vor der Klausur mit Wegen zur Auswahl */
+.lp-gap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;background:#fff3ea;border:1px solid #f2cfb5;border-radius:13px;padding:12px 14px}
+.lp-gap p,.lp-card .lp-gap p{margin:0;font-size:15px;line-height:1.4;color:#5d2a12;font-weight:500;flex:1 1 200px}
+.lp-gap b{display:block;color:#953d16}
+.lp-panel.lp-short{background:#fff3ea}
+.lp-short p{margin:0}
+.lp-way{display:grid;gap:3px;width:100%;text-align:start;padding:14px 16px;border:1.5px solid #b9dccb;border-radius:14px;background:white;color:var(--mute);font-size:14px;line-height:1.4;cursor:pointer}
+.lp-way b{font-size:16px;color:#116544;line-height:1.3}
+.lp-way:hover{background:var(--lp-soft);border-color:var(--lp-leaf)}

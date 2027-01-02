@@ -107,7 +107,7 @@ function lpDay(k,home=false) {
     const active=home && k===t && k<p.exam;
     // Im Kalender steht der Klausurtag schon als Ziel über dieser Liste.
     if (!rows.length && !reserve && (p.exam!==k || !home) && !active) return '';
-    const behind=active?p.units.filter(u=>u.items.some(a=>!a.done&&(!a.day || a.day<t))).length:0;
+    const behind=active?p.units.filter(u=>u.items.some(a=>!a.done&&a.day&&a.day<t)).length:0;
     // Ist für heute alles geschafft, darf die nächste mögliche Aufgabe schon heute dran sein.
     const ahead=active&&!rows.some(({a})=>!a.done)&&!reserve ? lpRows(p).filter(({a})=>!a.done&&a.day>k).sort((x,y)=>x.a.day.localeCompare(y.a.day)||lpOrder(x,y)) : [];
     const upcoming=ahead[0]?.a.day, early=ahead.find(({u,a})=>lpEarly(p,u,a));
@@ -274,7 +274,9 @@ function lpPlan(p,message='') {
     ${active?`<div class="lp-line">${lpBtn('extra',free.length?'Puffer nutzen ('+free.length+')':'Übung hinzufügen','btn')}
        ${rows.length||s.missing?lpBtn('replan','Offenes neu verteilen','link'):''}</div>`:''}
     ${active&&free.length?`<small>Puffer · ${free.slice(0,4).map(lpDate).join(' · ')}${free.length>4?' und '+(free.length-4)+' weitere':''}</small>`:''}
+    ${active&&p.freed?.some(k=>k>=t)?`<div class="lp-line"><small>Zum Lernen genutzter Puffer · ${p.freed.filter(k=>k>=t).map(lpDate).join(' · ')}</small>${lpBtn('keep','Wieder freihalten','link')}</div>`:''}
     ${late||s.missing?`<p class="lp-caution">${late} verpasst · ${s.missing} ohne Termin</p>`:''}
+    ${active&&s.missing&&lpCurrentBalance()?.missing.length?lpBtn('gap','Auswege ansehen'):''}
     ${active&&lpCurrentBalance()?lpBtn('overview','Gemeinsame Zeitaufteilung','link lp-settings'):''}
     <div class="lp-line"><h3>Einheiten und Selbsttests</h3>${log&&p.units.length>5?lpBtn('log','Zum Fehlerprotokoll','link'):''}</div><div class="lp-stack">${p.units.map(unit).join('')}</div>
     ${log}${lpArchive(p)}
@@ -381,12 +383,19 @@ function lpSave(p,msg) {
   if (p) lpPlan(p,msg);
   else if (msg) toast(msg);
 }
+// Nach dem Speichern direkt die Auswege zeigen, wenn nicht alles Platz hat.
+function lpSavePlan(p,msg) {
+  lpSave(p,msg);
+  if (lpCurrentBalance()?.missing.length && lpStats(p).missing) lpGapDialog(msg);
+}
 function lpAction(button) {
   const act=button.dataset.act.slice(3);
   if (act==='new') return lpForm();
   if (act==='overview') return lpOverview(button.dataset.k);
   if (act==='moved-ok') { delete S.studyMoved; save(); return render(); }
   if (act==='budget') return lpBudgetForm();
+  if (act==='gap') return lpGapDialog();
+  if (act==='way') return lpTakeWay(button.way);
   if (act==='budget-save') {
     const next=lpBudgetInput();
     if (!next) return lpError('Prüfe die Minutenangaben.');
@@ -408,12 +417,12 @@ function lpAction(button) {
       if (ui.calD===source.exam && source.exam!==p.exam) {
         ui.calD=p.exam; ui.calM=monFirst(p.exam);
       }
-      return lpSave(p,'Lernplan aktualisiert.');
+      return lpSavePlan(p,'Lernplan aktualisiert.');
     }
     lpProject(p,null);
     (S.studyPlans??=[]).push(p);
     ui.calD=lpLoad(p).first||today(); ui.calM=monFirst(ui.calD);
-    return lpSave(p,'Lernplan erstellt.');
+    return lpSavePlan(p,'Lernplan erstellt.');
   }
   const planId=button.closest('[data-plan]')?.dataset.plan;
   const p=lpPlans().find(x=>x.id===planId);
@@ -467,6 +476,7 @@ function lpAction(button) {
       if (task) { task.plan=a.day; portionClearBooking(task); }
       return lpSave(p,task?'Lerntag und Tagesaufgabe verschoben. Wähle eine neue Uhrzeit.':'Lerntag verschoben.');
     }
+    case 'keep': lpKeep(p); return lpSave(p,'Der Puffer bleibt wieder frei.');
     case 'replan': return lpReplanDialog(p);
     case 'apply': {
       const updated=lpReplan(p,lpDays(p.exam));

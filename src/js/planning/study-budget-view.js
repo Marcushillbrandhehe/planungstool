@@ -1,10 +1,11 @@
 // Übersicht der gemeinsamen Kapazität im Kalender und im Tagesraster.
-function lpWarnings(m) {
+function lpWarnings(m,ways=false) {
   const hints=[];
-  if (m.missing.length) hints.push(m.missing.length===1?'1 Lernaufgabe ohne Platz':m.missing.length+' Lernaufgaben ohne Platz');
+  // Mit Auswegen steht der Engpass in einem eigenen Feld.
+  if (m.missing.length && !ways) hints.push(m.missing.length===1?'1 Lernaufgabe ohne Platz':m.missing.length+' Lernaufgaben ohne Platz');
   if (m.issues.length) hints.push(m.issues.length===1?'1 Aufgabe prüfen':m.issues.length+' Aufgaben prüfen');
   if (m.over.length) hints.push(m.over.length===1?'1 übervoller Tag':m.over.length+' übervolle Tage');
-  return hints.length?`<p class="lp-caution">${hints.join(' · ')}</p>`:'';
+  return (ways?lpGapHint(m):'')+(hints.length?`<p class="lp-caution">${hints.join(' · ')}</p>`:'');
 }
 function lpScope(m) {
   const n=m.plans.length, f=m.deadlines.length;
@@ -14,7 +15,7 @@ function lpSharedCard() {
   const m=lpCurrentBalance();
   if (!m) return lpBtn('budget','Zeitbudget einstellen','link lp-settings');
   return `<div class="lp-shared"><div class="lp-line"><div><b>Gemeinsame Planung</b>
-    <p>${lpScope(m)}</p></div>${lpBtn('overview','Zeitaufteilung','btn')}</div>${lpWarnings(m)}
+    <p>${lpScope(m)}</p></div>${lpBtn('overview','Zeitaufteilung','btn')}</div>${lpWarnings(m,true)}
     <div class="lp-line"><small>Standardzeit pro Tag · ${dur(lpBudget().limit)}${lpWeekNote()}</small>
     ${lpBtn('budget','Zeitbudget ändern','link lp-settings')}</div></div>`;
 }
@@ -35,7 +36,7 @@ function lpDayBudget(k) {
   return `<div class="lp-shared"><div class="lp-line"><b>${d.rest?'Lernfreier Tag':'Zeitbudget'} · ${d.limit} Min.</b>
     ${lpBtn('overview','Aufteilung ansehen','link lp-settings',`data-k="${k}"`)}</div>
     ${lpMeter(d)}${suggestions.map(({x,n})=>`<p>${esc(x.title)} · ${n} Min. vorgemerkt · Frist ${lpDate(x.dl)}</p>`).join('')}
-    ${k===today()?lpWarnings(m):''}</div>`;
+    ${k===today()?lpWarnings(m,true):''}</div>`;
 }
 function lpDayDetail(d) {
   const tasks=d.entries.map(({x,n,booked,portion})=>`<li>${esc(x.title)} · ${n} Min.${booked?' im Raster':portion?' fest verteilt':' vorgemerkt'}${lpValidDay(x.dl)?' · Frist '+lpDate(x.dl):''}</li>`);
@@ -55,6 +56,7 @@ function lpOverview(k=today()) {
   lpDialog(lpScope(m),'Zeitaufteilung',`<p>PlayDo plant zuerst Zeit für deine Aufgaben ein. Klausuren mit früherem Termin haben bei den verbleibenden Lerntagen Vorrang.</p>
     <small>Trage Arbeit und Privates unter „Heute“ mit Dauer und Frist ein. Klausurtage bleiben bei der automatischen Lernplanung frei. Vorgemerkte Zeiten sind Vorschläge. Deine Originalaufgaben bleiben unverändert.</small>
     ${lpBtn('budget','Zeitbudget ändern','btn')}
+    ${lpGapHint(m)}
     ${lpWarnings(m)?`<details class="lp-box"><summary>${lpWarnings(m)}</summary><ul>${problems.join('')}${excess.join('')}${unplaced.join('')}</ul></details>`:''}
     <div class="lp-line">${lpBtn('overview','‹ Zurück','btn',start?`data-k="${m.days[Math.max(0,start-7)].k}"`:'disabled')}
       <b>${lpDate(days[0].k)}</b>${lpBtn('overview','Weiter ›','btn',m.days[start+7]?`data-k="${m.days[start+7].k}"`:'disabled')}</div>
@@ -115,5 +117,5 @@ function lpProject(p,source,cache) {
     else if (a.day!==k) moves++;
   }
   return `<small>${lpScope(m)} · ${lpBudget().limit} Min. Standardbudget pro Tag</small>
-    ${moves?`<small>${moves} ${moves===1?'Lernaufgabe eines anderen Plans wird':'Lernaufgaben anderer Pläne werden'} neu verteilt.</small>`:''}${lpWarnings(m)}`;
+    ${moves?`<small>${moves} ${moves===1?'Lernaufgabe eines anderen Plans wird':'Lernaufgaben anderer Pläne werden'} neu verteilt.</small>`:''}${lpWarnings(m)}${m.missing.length?'<small>Nach dem Speichern zeigt dir PlayDo Wege, wie alles Platz findet.</small>':''}`;
 }

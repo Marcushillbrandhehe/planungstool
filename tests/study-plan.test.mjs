@@ -822,3 +822,47 @@ test('Direkt im Lernplan abgehakt gibt es dieselben Taler wie im Tagesplan, nur 
   assert.equal(S.coins,23);
   assert.equal(S.tasks.length,2);
 });
+
+const gapApi=(calendar)=>{
+  const env={...ctx,S:{tasks:[],set:{unit:20},days:{}},taskMins:()=>({})};
+  const api=runInNewContext(source+'\n'+balanceSource+'\n({lpWaysOut,lpCompute,lpBudget,lpMoreTime,lpRelease,lpKeep,lpReplan,lpRevise,normStudy})',env);
+  return {...api,cache:new Map(calendar.map(f=>[f.k,f]))};
+};
+const plain=x=>JSON.parse(JSON.stringify(x));
+test('Ein Engpass nennt Auswege, die wirklich reichen, und ändert selbst nichts',()=>{
+  const {lpWaysOut,lpCompute,lpBudget,lpMoreTime,cache}=gapApi(frames(15,600));
+  const p=make(15,20,12,true), before=JSON.stringify(p), b=lpBudget({});
+  assert.deepEqual(Array.from(p.reserve),[7,14].map(day));
+  const {model,ways}=lpWaysOut([p],b,cache);
+  assert.equal(model.missing.length,22);
+  assert.deepEqual(plain(ways),[{days:[],extra:30,kept:2,left:0},{days:[day(7)],extra:15,kept:1,left:0},{days:[day(7),day(14)],extra:0,kept:0,left:0}]);
+  assert.equal(JSON.stringify(p),before);
+  for (const {days:used,extra} of ways) {
+    const q={...p,reserve:p.reserve.filter(k=>!used.includes(k))};
+    assert.equal(lpCompute([q],lpMoreTime(b,extra),cache).missing.length,0);
+  }
+  assert.equal(lpWaysOut([make(28,4,2,true)],b,gapApi(frames(28,600)).cache),null);
+  // Mehr als der freie Platz im Raster lässt sich nicht verplanen.
+  const full=lpWaysOut([p],b,new Map(frames(15,100).map(f=>[f.k,f])));
+  assert.ok(full.ways.every(w=>w.extra===0 && w.left>0));
+  assert.deepEqual(Array.from(lpMoreTime(lpBudget({week:[60,0,null,null,null,null,null]}),30).week.slice(0,3)),[90,0,null]);
+});
+test('Freigegebene Puffertage bleiben beim Neuverteilen Lerntage, bis sie wieder freigehalten werden',()=>{
+  const {lpRelease,lpKeep,lpReplan,lpRevise,normStudy}=gapApi([]);
+  const p=make(15,20,12,true);
+  lpRelease(p,[day(7),day(9)]);
+  assert.deepEqual([plain(p.reserve),plain(p.freed)],[[day(14)],[day(7)]]);
+  const o=plain({studyPlans:[p]}); normStudy(o);
+  assert.deepEqual(plain(o.studyPlans[0].freed),[day(7)]);
+  const later=lpReplan(p,days(15).slice(2));
+  assert.deepEqual([plain(later.reserve),plain(later.freed)],[[day(14)],[day(7)]]);
+  const more=lpRevise(p,p.title,p.exam,21,12,days(15),true);
+  assert.deepEqual([plain(more.reserve),plain(more.freed)],[[day(14)],[day(7)]]);
+  assert.ok(more.units.flatMap(dates).every(k=>k!==day(14)));
+  const moved=lpRevise(p,p.title,day(20),20,12,days(19),true);
+  assert.deepEqual([plain(moved.reserve),moved.freed],[[day(7),day(14)],undefined]);
+  lpKeep(p);
+  assert.deepEqual([plain(p.reserve),p.freed],[[day(7),day(14)],undefined]);
+  const old=plain({studyPlans:[make(15,2,1,true)]}); normStudy(old);
+  assert.ok(!('freed' in old.studyPlans[0]));
+});
