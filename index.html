@@ -5213,6 +5213,16 @@ html.gsfs:has(#ov:not([hidden]) .st-coin-info) :is(#toast,.friend-flash){visibil
 #day-grid .dg-reminder .dg-hours b{color:var(--dg-tone)}
 #day-grid .dg-reminder .dg-copy{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
 #day-grid .dg-reminder .dg-copy small{margin:0;color:var(--dg-tone)}
+
+#day-sheet .dg-manage{display:grid;min-width:0;gap:6px;padding:12px;border-radius:14px;background:#f1f5fc;overflow-wrap:anywhere}
+#day-sheet .dg-manage strong{font-size:16px}
+#day-sheet .dg-manage-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+#day-sheet .dg-manage .link{min-height:38px;font-size:14px;padding:0}
+#day-sheet .dg-manage [data-delete]{color:#ae312c}
+#day-sheet .dg-manage [data-confirm]{min-width:0}
+#day-sheet .dg-manage small{display:block;margin-top:8px;line-height:1.55}
+#day-sheet .dg-managing>:not(header,.dg-manage,footer,.bar-error){display:none}
+#day-sheet .dg-delete{background:#ae312c;border-color:#ae312c;color:white}
 /* Lernplan */
 .lp-card,.lp-modal{--lp-leaf:#116544;--lp-soft:#edf8f2;display:grid;gap:14px;color:var(--ink);text-align:left;overflow-wrap:anywhere;line-height:1.42}
 .lp-card{border:1px solid #cfe7d9;border-radius:18px;padding:18px;margin:12px 0;background:linear-gradient(112deg,#eefaf3,#fcfffd 82%)}
@@ -5321,6 +5331,17 @@ html.gsfs:has(#ov:not([hidden]) .st-coin-info) :is(#toast,.friend-flash){visibil
   .lp-daily{grid-template-columns:1fr;gap:0}
   .lp-place{margin:0 9px 9px}
 }
+
+/* Sichtbare Wahl zwischen Aufgabe und Lernzeit im freien Kalenderfeld. */
+#day-sheet .lp-mode{display:flex;gap:4px;background:#f0f3f8;border-radius:14px;padding:4px}
+#day-sheet .lp-mode button,.lp-quick{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border:0;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer}
+#day-sheet .lp-mode button{flex:1;background:none;color:var(--mute)}
+#day-sheet .lp-mode [aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 5px #19274020}
+#day-sheet .lp-mode [data-kind=study],.lp-quick{color:#116544}
+.lp-quick{background:#e8f7ed}
+#day-sheet .lp-mode svg,.lp-quick svg{width:19px;height:19px;flex:none}
+#day-sheet [data-lesson],#day-sheet form:has(.lp-mode)>*{min-width:0}
+#day-sheet .lp-picking>:not(header,.lp-mode,[data-lesson],footer,small:first-of-type){display:none}
 /* Mehrtägige Aufgaben */
 .pt-toggle,.pt-progress{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;border:1px solid #cde7d8;border-radius:13px;background:#edf8f2;padding:10px 12px;min-height:44px;text-align:left;cursor:pointer;color:#115e40;font-size:15px;font-weight:700;grid-column:1/-1}
 .pt-toggle::after{content:'›';font-size:22px;line-height:1}
@@ -5432,7 +5453,6 @@ function normSet(set) {
 let S = null;
 let view = 'heute';
 let mem = null;
-let undo = null;
 let toastTimer = null;
 let lastKey = '';
 let dlNs = null;
@@ -19813,6 +19833,150 @@ function portionEditor(opts={}) {
   };
   draw(); box.scrollTop=0; form.querySelector('h2').focus({preventScroll:true});
 }
+// „Zeit wählen“: Eine offene Dublette dem bestehenden Kalenderblock zuordnen.
+// Name, Startzeit, Dauer und alle Buchungen des Ziels bleiben maßgeblich.
+function mergeTargets(source,k) {
+  const targets=new Map();
+  for (const [a,z,it] of gridParts(dayPlan(k))) {
+    const x=it.x;
+    if (x===source || x.id===source.id || x.done || x.win==null) continue;
+    if (source.study && (x.study || x.portions) || source.rep && (x.rep || x.portions)) continue;
+    if (!targets.has(x)) targets.set(x,[]);
+    targets.get(x).push(gridRange(a,z));
+  }
+  return [...targets].map(([x,times])=>({x,time:times.join(' und ')}));
+}
+function mergedTask(source,target) {
+  const task=structuredClone(target);
+  for (const key of ['proj','dl','when','why','rw','rep','study']) {
+    if (!task[key] && source[key]) task[key]=structuredClone(source[key]);
+  }
+  if (source.ppLog?.length) task.ppLog=[...source.ppLog,...(task.ppLog||[])].sort((a,b)=>a.d.localeCompare(b.d));
+  for (const key of ['pp','sp','sb','paid']) {
+    if (source[key]>0) task[key]=(+task[key]||0)+Number(source[key]);
+  }
+  if (task.sp) task.sp=Math.min(STPMAX,task.sp);
+  const key=s=>s.t.trim().toLowerCase();
+  task.steps??=[];
+  for (const s of source.steps||[]) {
+    const existing=task.steps.find(t=>key(s)===key(t));
+    if (existing) {
+      if (s.done) existing.done=true;
+      if (s.p) existing.p=1;
+    } else {
+      const copy={...s};
+      if (task.then) delete copy.f;
+      if (task.steps.some(t=>t.id===copy.id)) copy.id=uid();
+      task.steps.push(copy);
+    }
+  }
+  if (!task.then && source.then) {
+    task.then=source.then;
+    thenSync(task);
+  }
+  return task;
+}
+
+function mergePlannedTask(source,target,k) {
+  if (S.timer || source.done || source.win!=null || source.portions || !dkOpen(k).includes(source)
+      || !mergeTargets(source,k).some(t=>t.x===target)) return null;
+  const task=mergedTask(source,target);
+  const state=S, index=S.tasks.indexOf(source), changes=[];
+  // Die Minuten selbst bleiben im Arbeitstagebuch. Nur die Zuordnung wechselt.
+  function redirect(obj,field,value) {
+    changes.push([obj,field,obj[field]]);
+    obj[field]=value;
+  }
+  for (const d of Object.values(S.days)) {
+    for (const u of d.units||[]) if (u.id===source.id) redirect(u,'id',task.id);
+    if (d.goal?.id===source.id) {
+      redirect(d.goal,'id',task.id);
+      if (d.goal.title===source.title) redirect(d.goal,'title',task.title);
+    }
+  }
+  for (const x of S.tasks) if (x.rep?.next===source.id) redirect(x.rep,'next',task.id);
+  if (S.brk?.id===source.id) redirect(S.brk,'id',task.id);
+  S.tasks[S.tasks.indexOf(target)]=task;
+  S.tasks.splice(index,1);
+  const snapshot=JSON.stringify(task);
+  return ()=>{
+    if (S!==state || S.timer || !S.tasks.includes(task) || S.tasks.some(x=>x.id===source.id)
+        || JSON.stringify(task)!==snapshot) return false;
+    S.tasks[S.tasks.indexOf(task)]=target;
+    S.tasks.splice(index,0,source);
+    for (const [obj,field,value] of changes) obj[field]=value;
+    return true;
+  };
+}
+
+function deleteTask(x) {
+  const state=S, index=S.tasks.indexOf(x);
+  if (index<0) return;
+  // Auch nach dem Löschen bleiben Name und Minuten im Arbeitstagebuch lesbar.
+  const units=Object.values(S.days).flatMap(d=>(d.units||[]).filter(u=>u.id===x.id).map(u=>[u,u.t]));
+  for (const [u] of units) u.t=String(x.title).slice(0,80);
+  S.tasks.splice(index,1); save(); render();
+  toast(x.rep && !x.done?'Aufgabe gelöscht. Damit endet auch die Wiederholung.':'Aufgabe gelöscht.', 'Rückgängig',()=>{
+    if (state!==S || S.tasks.some(t=>t.id===x.id)) return;
+    for (const [u,title] of units) { if (title===undefined) delete u.t; else u.t=title; }
+    S.tasks.splice(index,0,x); save(); render();
+  });
+}
+
+function gridManageTask(box,source,k,fresh) {
+  const panel=box.querySelector('.dg-manage'), form=box.querySelector('form');
+  const targets=mergeTargets(source,k);
+  panel.innerHTML=`<strong>${esc(source.title)}</strong><div class="dg-manage-actions">
+    ${targets.length?'<button type="button" class="link" data-merge>Zusammenführen</button>':''}
+    <button type="button" class="link" data-delete>Aufgabe löschen</button></div>
+    <div data-confirm hidden></div>`;
+  const detail=panel.querySelector('[data-confirm]'), actions=panel.querySelector('.dg-manage-actions');
+  const title=box.querySelector('h2'), back=box.querySelector('[data-cancel]'), submit=box.querySelector('[type=submit]');
+  const originalTitle=title.textContent, originalSubmit=submit.textContent;
+  let mode='';
+  function choose(action) {
+    mode=action;
+    const merge=action==='merge';
+    form.classList.toggle('dg-managing',!!action);
+    form.noValidate=!!action;
+    title.textContent=!action?originalTitle:merge?'Aufgaben zusammenführen':'Aufgabe löschen?';
+    back.textContent=action?'Zurück':'Abbrechen';
+    submit.textContent=!action?originalSubmit:merge?'Zusammenführen':'Löschen';
+    submit.classList.toggle('dg-delete',action==='delete');
+    actions.hidden=!!action;
+    detail.hidden=!action;
+    detail.innerHTML=!action?'':merge?`<label>Mit welcher Aufgabe am selben Tag?
+      <select name="targetTask"><option value="">Geplante Aufgabe wählen</option>
+      ${targets.map(({x,time},i)=>`<option value="${i}">${esc(x.title)} · ${time}</option>`).join('')}</select></label>
+      <small>Die geplante Aufgabe behält ihren Namen, ihre Uhrzeit und ihre Dauer. Erfasste Minuten und Schritte werden übernommen. Für die Aufgabe gibt es einmal Taler.</small>`:
+      `<small>Der Eintrag wird aus deinem Plan entfernt. Erfasste Minuten bleiben im Arbeitstagebuch.${source.rep?' Die Wiederholung endet.':''}${source.study?' Die Lerneinheit bleibt im Lernplan.':''}</small>`;
+    submit.disabled=merge;
+    if (merge) form.elements.targetTask.onchange=()=>{submit.disabled=form.elements.targetTask.value==='';};
+    box.scrollTop=0;
+    (merge?form.elements.targetTask:action?back:actions.querySelector('button')).focus({preventScroll:true});
+  }
+  panel.querySelector('[data-merge]')?.addEventListener('click',()=>choose('merge'));
+  panel.querySelector('[data-delete]').onclick=()=>choose('delete');
+  back.onclick=()=>mode?choose(''):box.close();
+  form.addEventListener('submit',event=>{
+    if (!mode) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (!fresh() || source.win!=null) return box.close();
+    if (mode==='delete') {box.close(); deleteTask(source); return;}
+    const choice=targets[form.elements.targetTask.value];
+    const restore=choice && mergePlannedTask(source,choice.x,k);
+    if (!restore) {
+      box.querySelector('.bar-error').textContent='Wähle eine noch eingeplante Aufgabe.';
+      return;
+    }
+    box.close(); save(); render();
+    toast('Mit „'+choice.x.title+'“ zusammengeführt.', 'Rückgängig',()=>{
+      if (restore()) {save(); render();}
+      else queueMicrotask(()=>toast('Die Aufgabe hat sich inzwischen geändert.'));
+    });
+  },true);
+}
 // Wiederkehrende Aufgaben
 const REPK = ['daily', 'workdays', 'weekly', 'biweekly', 'monthly'];
 const REPN = {daily: 'täglich', workdays: 'werktags', weekly: 'wöchentlich', biweekly: 'alle zwei Wochen', monthly: 'monatlich'};
@@ -21954,7 +22118,7 @@ function gridAction(b) {
     ui.qBack='#day-grid [data-act="grid-event"]';
     return quickOpen({k:'t'});
   }
-  if (action==='grid-task' && (task?.done || task?.study)) return taskOpen(id);
+  if (action==='grid-task' && (task?.done || (task?.study && task.win!=null))) return taskOpen(id);
   if (S.timer) return toast('Beende zuerst die laufende Einheit.');
   if (action==='grid-toggle') {
     if (S.set.unplanned) return timeGuide();
@@ -22002,18 +22166,19 @@ function gridTimeSheet() {
 
 // Eine vom Nutzer gewählte Zeit reservieren. Die Vorschau verändert weder
 // das Tagesziel noch die Aufgabenliste. Beim Speichern erneut prüfen.
-function gridTaskSheet(original,a,z,studyItem=null) {
-  const k=dkey(), base=today(), state=S, open=dkOpen(k), fromSlot=a!=null;
+function gridTaskSheet(original,a,z,{studyItem,quick}={}) {
+  const selectedDay=()=>view==='kal' && !original?ui.calD:dkey();
+  const k=selectedDay(), base=today(), state=S, open=dkOpen(k), fromSlot=a!=null;
   const scheduled=original?.win!=null;
-  const lessons=original?[]:lpStudyOptions(k);
-  const existing=!original && fromSlot?open:[];
-  const options=existing.length || lessons.length?'<label>Aufgabe<select name="task"><option value="">Neue Aufgabe</option>'+
-    (lessons.length?'<optgroup label="Aus dem Lernplan">'+lessons.map(({title,minutes,a},i)=>
-      '<option value="study-'+i+'"'+(a===studyItem?' selected':'')+'>'+esc(title)+' · '+dur(minutes)+'</option>').join('')+'</optgroup>':'')+
+  const manage=original && !scheduled && !fromSlot && !original.portions;
+  const lessons=original?[]:lpStudyChoices(k);
+  const existing=!original && fromSlot?open.filter(x=>!lessons.some(l=>l.x===x)):[];
+  const options=existing.length?'<label>Aufgabe<select name="task"><option value="">Neue Aufgabe</option>'+
     existing.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join('')+'</select></label>':'';
   const box=barSheet(scheduled?'Aufgabe verschieben':studyItem?'Lernzeit einplanen':fromSlot || original?'Aufgabe einplanen':'Neue Aufgabe',
-    (k!==base?'<small>'+dLong(k)+'</small>':'')+(fromSlot?'<small>'+gridRange(a,z)+' Uhr · '+dur(z-a)+' frei</small>':'')+options+
-    '<small data-study hidden aria-live="polite"></small>'+
+    (k!==base?'<small>'+dLong(k)+'</small>':'')+(fromSlot?'<small>'+gridRange(a,z)+' Uhr · '+dur(z-a)+' frei</small>':'')+
+    (manage?'<section class="dg-manage"></section>':'')+
+    lpStudyPicker(lessons,studyItem)+options+'<small data-study hidden aria-live="polite"></small>'+
     '<label data-title>Was möchtest du tun?<input name="title" maxlength="180" autocomplete="off" placeholder="z. B. Einleitung schreiben"></label>'+
     '<div class="bar-fields"><label>Beginn<input type="time" name="start"></label>'+
     '<label>Dauer in Min.<input type="number" inputmode="numeric" name="minutes" min="5" max="600" required></label></div>'+
@@ -22030,24 +22195,30 @@ function gridTaskSheet(original,a,z,studyItem=null) {
   const form=box.querySelector('form'), f=form.elements, error=box.querySelector('.bar-error');
   const picker=box.querySelector('.dg-slots'), note=box.querySelector('[data-note]');
   const sentence=box.querySelector('[data-plan]'), notes={first:'',trigger:''};
+  if (quick) {
+    const back=()=>{ if (state===S && selectedDay()===k) quickOpen(quick); };
+    box.addEventListener('cancel',back);
+    box.querySelector('[data-cancel]').addEventListener('click',back);
+  }
   const studyInfo=box.querySelector('[data-study]');
+  let studying=!!(lessons.length && (studyItem || quick));
   let x=null, lesson=null, spent=0, draft='', deadline='', pad=0;
   const gaps=until=>gridGaps(dayPlan(k,x?.id),pad,0,k,until);
-  const fresh=()=>state===S && base===today() && dkey()===k && k>=base && !S.timer && (!x || dkOpen(k).includes(x))
-    && (!lesson || (lpPlans().includes(lesson.p) && lesson.p.units.includes(lesson.u) && lesson.u.items.includes(lesson.a)
-      && lpReady(lesson.p,lesson.u,lesson.a,k)));
+  const fresh=()=>state===S && base===today() && selectedDay()===k && k>=base && !S.timer && (!x || dkOpen(k).includes(x))
+    && (!lesson || lpStudyChoices(k).some(l=>l.a===lesson.a && !l.x && l.from===lesson.from));
   function showGaps() {
     const m=+f.minutes.value;
     const free=gaps(suggestionEnd()).filter(g=>g.z-g.a>=m);
     studyInfo.hidden=!lesson;
-    studyInfo.textContent=lesson?qTl({dur:m,dl:f.deadline.value})+' beim Abhaken im Tagesplan oder Lernplan':'';
+    const move=lesson?.from?'Beim Einplanen verschiebst du die Lernzeit vom '+lpDate(lesson.from)+' auf '+dayWord(k)+'. ':'';
+    studyInfo.textContent=lesson?move+qTl({dur:m,dl:f.deadline.value})+' beim Abhaken im Tagesplan oder Lernplan':'';
     error.textContent='';
     picker.innerHTML=free.map(g=>'<button type="button" data-at="'+barTime(g.a)+'" aria-pressed="'+(barTime(g.a)===f.start.value)+'">'+gridRange(g.a,g.z)+'</button>').join('');
     const hint=free.length?'Tippe auf eine freie Zeit oder wähle den Beginn selbst.':
       fixedBlocks()?'Keine passende Lücke. Ändere die Dauer oder die Zeitblöcke.':
       S.set.unplanned?'Keine passende Lücke. Wähle eine kürzere Dauer oder einen anderen Tag.':
       'Kein passender Vorschlag vor der Schlafenszeit. Du kannst den Beginn selbst wählen.';
-    note.textContent=(x?'„'+x.title+'“ · ':'')+(x && barBooking(x,k)?.parts.length>1?'Die beiden Teile werden zu einem Block. ':'')+
+    note.textContent=(x&&!manage?'„'+x.title+'“ · ':'')+(x && barBooking(x,k)?.parts.length>1?'Die beiden Teile werden zu einem Block. ':'')+
       hint+
       (!original&&!fromSlot?' Ohne Beginn bleibt die Aufgabe offen.':'');
   }
@@ -22061,9 +22232,18 @@ function gridTaskSheet(original,a,z,studyItem=null) {
     if (then) sentence.scrollIntoView({block:'nearest'});
   }
   function selectTask() {
-    x=original || existing.find(t=>t.id===f.task?.value) || null;
-    lesson=lessons.find((_,i)=>f.task?.value==='study-'+i);
-    if (!original) box.querySelector('h2').textContent=lesson?'Lernzeit einplanen':fromSlot?'Aufgabe einplanen':'Neue Aufgabe';
+    for (const b of box.querySelectorAll('[data-kind]')) b.setAttribute('aria-pressed',String((b.dataset.kind==='study')===studying));
+    if (f.lesson) {
+      f.lesson.disabled=!studying;
+      f.lesson.closest('label').hidden=!studying;
+    }
+    if (f.task) f.task.closest('label').hidden=studying;
+    const choice=studying && f.lesson.value!==''?lessons[+f.lesson.value]:null;
+    x=original || (studying?choice?.x:existing.find(t=>t.id===f.task?.value)) || null;
+    lesson=x?null:choice;
+    if (!original) box.querySelector('h2').textContent=studying?'Lernzeit einplanen':fromSlot?'Aufgabe einplanen':'Neue Aufgabe';
+    form.classList.toggle('lp-picking',studying && !choice);
+    form.querySelector('[type=submit]').disabled=studying && !choice;
     const prior=x && barBooking(x,k);
     const goal=barGoal(k);
     pad=prior?.pad ?? (goal && barBooking(goal.x,k)?.pad) ?? 0;
@@ -22078,7 +22258,8 @@ function gridTaskSheet(original,a,z,studyItem=null) {
     f.minutes.value=lesson?lesson.minutes:x?Math.max(5,(portionDuration(x)||+S.set.unit)-spent):fromSlot?Math.min(60,z-a):+S.set.unit;
     f.start.required=!!original || fromSlot;
     f.start.value=fromSlot?barTime(a):x?atOf(x,k)||'':'';
-    if (lesson && !fromSlot) {
+    if (lesson && !fromSlot && quick?.at) f.start.value=quick.at;
+    else if (lesson && !fromSlot) {
       const first=gaps(suggestionEnd()).find(g=>g.z-g.a>=lesson.minutes);
       if (first) {
         const rounded=Math.ceil(first.a/5)*5;
@@ -22094,6 +22275,13 @@ function gridTaskSheet(original,a,z,studyItem=null) {
     portionEditor({x,host:box,start:k,title:f.title.value,dl:f.deadline.value,minutes:+f.minutes.value!==+S.set.unit?+f.minutes.value:0,
       then:f.first?.value,when:f.trigger?.value});
   };
+  for (const b of box.querySelectorAll('[data-kind]')) b.onclick=()=>{
+    if (studying===(b.dataset.kind==='study')) return;
+    studying=!studying;
+    selectTask();
+    if (studying) f.lesson.focus({preventScroll:true});
+  };
+  if (f.lesson) f.lesson.onchange=selectTask;
   if (f.task) f.task.onchange=selectTask;
   f.title.oninput=()=>{draft=f.title.value;};
   f.deadline.oninput=()=>{if (!x) deadline=f.deadline.value; if (lesson) showGaps();};
@@ -22107,6 +22295,7 @@ function gridTaskSheet(original,a,z,studyItem=null) {
     const b=e.target.closest('[data-at]'); if (!b) return;
     f.start.value=b.dataset.at; showGaps(); showPlan();
   };
+  if (manage) gridManageTask(box,original,k,fresh);
   if (original) {
     box.querySelector('[data-release]').hidden=!scheduled;
     box.querySelector('[data-more]').onclick=()=>{box.close(); if (fresh()) taskOpen(original.id);};
@@ -22121,6 +22310,7 @@ function gridTaskSheet(original,a,z,studyItem=null) {
     e.preventDefault();
     if (!fresh()) return box.close();
     const m=+f.minutes.value, start=f.start.value?rel(tMin(f.start.value)):null;
+    if (studying && !x && !lesson) return;
     const title=f.title.value.trim();
     if (!x && !title) {error.textContent='Gib der Aufgabe einen Namen.';f.title.focus();return;}
     const slot=start==null?null:gaps(workLimit()).find(g=>g.a<=start && start+m<=g.z);
@@ -22128,6 +22318,9 @@ function gridTaskSheet(original,a,z,studyItem=null) {
       showGaps(); error.textContent='Dieser Zeitraum ist nicht frei. Wähle eine passende Zeit.'; return;
     }
     const dl=okDay(f.deadline.value)?f.deadline.value:'';
+    if (lesson?.from!==undefined && !lpMove(lesson.p,lesson.u,lesson.a,k)) {
+      error.textContent='Die Lernzeit passt nicht mehr auf diesen Tag. Prüfe den Lernplan.'; return;
+    }
     const task=x || planTask({title,dur:m,plan:k,dl,proj:lesson?.p.title});
     if (lesson) task.study={plan:lesson.p.id,item:lesson.a.id};
     if (x) x.dl=dl;
@@ -24476,10 +24669,14 @@ function lpFinish(p,u,a,k,result='',note='') {
   a.note=result && result!=='solo'?lpText(note,400):'';
   return true;
 }
-function lpMove(p,u,a,k) {
-  if (!lpValidDay(k) || k<today() || k>=p.exam || a.done || !lpAvailable(k)) return false;
+function lpFitsDay(p,u,a,k) {
+  if (!lpValidDay(k) || k<today() || k>=p.exam || a.done) return false;
   const i=u.items.indexOf(a), prev=u.items[i-1], next=u.items[i+1];
-  if ((prev && (!(prev.done||prev.day) || (prev.done||prev.day)>=k)) || (next?.day && next.day<=k)) return false;
+  return i>=0 && (!prev || (!!(prev.done||prev.day) && (prev.done||prev.day)<k))
+    && (!next?.day || next.day>k);
+}
+function lpMove(p,u,a,k) {
+  if (!lpFitsDay(p,u,a,k) || !lpAvailable(k)) return false;
   a.day=k;
   a.pinned=true;
   delete a.anchor;
@@ -24882,6 +25079,42 @@ function lpStudyOptions(k) {
     .sort(lpOrder).map(({u,a})=>({p,u,a,minutes:lpMinutes(b,u,a),
       title:p.title+' · '+lpName(u)+' · '+lpPhase(u,a)})));
 }
+// Zuerst die Vorschläge für diesen Tag. Bereits übernommene Aufgaben
+// behalten ihre Identität. Eine andere Einheit erst beim Speichern verschieben.
+function lpStudyChoices(k) {
+  const plans=lpPlans().filter(p=>p.exam>k);
+  if (!plans.length || k<today()) return [];
+  const choices=lpStudyOptions(k), b=lpBudget();
+  for (const x of dkOpen(k)) {
+    const ref=lpTaskRef(x,plans);
+    if (ref && !ref.a.done) choices.push({...ref,x,title:x.title,minutes:x.dur||lpMinutes(b,ref.u,ref.a)});
+  }
+  if (!lpAvailable(k)) return choices;
+  const other=[];
+  for (const p of plans) for (const u of p.units) {
+    const a=u.items.find(item=>!item.done);
+    if (!a || a.day===k || !lpFitsDay(p,u,a,k) || lpDayTask(p,a)) continue;
+    if (k===today() && u.items.some(item=>item.done>=k)) continue;
+    other.push({p,u,a,from:a.day,minutes:lpMinutes(b,u,a),title:p.title+' · '+lpName(u)+' · '+lpPhase(u,a)});
+  }
+  return choices.concat(other.sort((l,r)=>l.from.localeCompare(r.from)));
+}
+function lpStudyPicker(lessons,selected) {
+  if (!lessons.length) return '';
+  const groups=[[],[],[]];
+  lessons.forEach(({title,minutes,a,x,from},i)=>{
+    const date=from!==undefined?lpDate(from)+' · ':'';
+    groups[x?1:from!==undefined?2:0].push(`<option value="${i}" ${a===selected?'selected':''}>${date}${esc(title)} · ${dur(minutes)}</option>`);
+  });
+  const labels=['Für diesen Tag vorgesehen','Schon im Tagesplan','Auf diesen Tag verschieben'];
+  return `<div class="lp-mode" role="group" aria-label="Was möchtest du einplanen?">
+    <button type="button" data-kind="task">${gridIcon('task')}Aufgabe</button>
+    <button type="button" data-kind="study">${lpBook()}Lernzeit</button></div>
+    <label data-lesson hidden>Lernzeit aus dem Lernplan<select name="lesson" disabled required>
+    ${!groups[0].length&&!selected?'<option value="">Lernzeit auswählen</option>':''}
+    ${groups.map((g,i)=>g.length?`<optgroup label="${labels[i]}">${g.join('')}</optgroup>`:'').join('')}
+    </select></label>`;
+}
 function lpDailyRow(p,u,a,k) {
   if (a.done || a.day!==k || k<today() || k>=p.exam) return lpRow(u,a);
   const x=lpDayTask(p,a), m=x?.dur||lpMinutes(lpBudget(),u,a);
@@ -24896,7 +25129,12 @@ function lpDay(k,home=false) {
   const t=today();
   return portionDay(k)+lpDayBudget(k)+[...lpPlans()].sort((a,b)=>a.exam.localeCompare(b.exam)).map(p=>{
     const rows=lpRows(p).filter(({a})=>lpDayKey(a)===k).sort(lpOrder);
-    const row=({u,a})=>home?lpDailyRow(p,u,a,k):lpRow(u,a);
+    const row=({u,a})=>{
+      if (home) return lpDailyRow(p,u,a,k);
+      const x=!a.done && lpDayTask(p,a);
+      const time=x && atOf(x,k);
+      return lpRow(u,a,false,x?' · '+(time?time+' Uhr':'Im Tagesplan'):'');
+    };
     const reserve=lpReserve(p).includes(k);
     const budget=lpCurrentBalance()?.byDay.get(k);
     const active=home && k===t && k<p.exam;
@@ -25193,7 +25431,7 @@ function lpAction(button) {
       return;
     case 'schedule':
       if (S.timer) return toast('Beende zuerst die laufende Einheit.');
-      if (lpReady(p,u,a,dkey())) return gridTaskSheet(null,null,null,a);
+      if (lpReady(p,u,a,dkey())) return gridTaskSheet(null,null,null,{studyItem:a});
       return render();
     case 'day-task': {
       const task=lpDayTask(p,a);
@@ -25407,7 +25645,9 @@ function calDayHtml() {
       '<button type="button" class="link" data-act="caldel" data-c="' + e.id + '">' + (e.r ? 'Serie löschen' : 'Löschen') + '<span class="vh"> ' + esc(e.t) + '</span></button>')+'</div></li>').join('') + '</ul>'
     : '<p class="mute">Keine Termine an diesem Tag.</p>';
   const fr = off ? 'Der ganze Tag ist blockiert. Er zählt nicht als Arbeitstag bis zu einer Frist.' : !fixedBlocks() ? 'Außerhalb deiner Termine kannst du jederzeit Aufgaben planen und starten.' : f.lost ? 'In deinen Arbeitsfenstern bleiben ' + dur(f.free) + ' von ' + dur(f.all) + ' frei.' : 'Deine Arbeitsfenster sind frei, ' + dur(f.all) + ' insgesamt.';
-  return '<h2 id="cd-h" tabindex="-1">' + (k === t ? 'Heute, ' : k === addD(t, 1) ? 'Morgen, ' : '') + esc(dLong(k)) + '</h2>' + lpDay(k) + list + '<p class="small cdfree">' + fr + '</p><p><button type="button" class="btn" data-act="calnew" data-k="' + k + '">Termin an diesem Tag eintragen</button></p>' + (k>t && k<=addD(t,730) ? lpBtn('new','Klausur für diesen Tag vorbereiten','link') : '');
+  return '<h2 id="cd-h" tabindex="-1">' + (k === t ? 'Heute, ' : k === addD(t, 1) ? 'Morgen, ' : '') + esc(dLong(k)) + '</h2>' + lpDay(k) + list + '<p class="small cdfree">' + fr + '</p>' +
+    (k>=t?'<p><button type="button" class="btn pri" data-act="grid-new" aria-haspopup="dialog">Aufgabe planen</button></p>':'')+
+    '<p><button type="button" class="btn" data-act="calnew" data-k="' + k + '">Termin an diesem Tag eintragen</button></p>' + (k>t && k<=addD(t,730) ? lpBtn('new','Klausur für diesen Tag vorbereiten','link') : '');
 }
 const calUH = r => r === 'd' ? 'Trag hier den letzten Tag ein, zum Beispiel vom Urlaub. Leer heißt ohne Ende.' : 'Leer lassen, wenn die Serie kein Ende hat.';
 function calFormHtml(ed) {
@@ -26184,7 +26424,8 @@ function quickHtml() {
         '<div class="q2"><div><label for="q-bor">Langeweile <output id="q-bo" for="q-bor">' + q.bor + '</output>/7</label><input type="range" id="q-bor" min="0" max="7" value="' + q.bor + '"' + rgV(q.bor, 7) + '></div><div><label for="q-rep">Wiederholen</label><select id="q-rep">' + repOpts(q.rep, k) + '</select></div></div>' : '');
   const lk = (act, t, x) => '<button type="button" class="link" data-act="' + act + '"' + (x || '') + '>' + t + '</button>', dc = ev ? ' data-c="' + ev.id + '"' : '';
   return '<div class="qtop">' + (ev ? '<h2 id="dlg-h">Termin</h2>' : '<h2 id="dlg-h" class="vh">Eintragen für ' + dRel(k) + '</h2><div class="rvswitch qsw" role="group" aria-label="Was möchtest du eintragen?">' + kb('a', 'Aufgabe') + kb('t', 'Termin') + '</div>') + '<span class="qday">' + qFor(k) + '</span>' + qxBtn + '</div>' +
-    '<form id="qf" class="qform" novalidate>' + f + (!cal?'<button type="button" class="pt-toggle" data-act="pt-new">Auf mehrere Tage verteilen</button>':'') + '<p class="qhint" id="q-hint" aria-live="polite"></p>' +
+    '<form id="qf" class="qform" novalidate>' +
+    (!cal && lpStudyChoices(k).length?'<button type="button" class="lp-quick" data-act="qstudy" aria-haspopup="dialog">'+lpBook()+'Lernzeit aus dem Lernplan</button>':'') + f + (!cal?'<button type="button" class="pt-toggle" data-act="pt-new">Auf mehrere Tage verteilen</button>':'') + '<p class="qhint" id="q-hint" aria-live="polite"></p>' +
     '<p class="qacts"><button type="submit" class="btn pri">' + (ev ? 'Speichern' : cal ? 'Termin speichern' : 'Aufgabe planen') + '</button>' + (ev ? '<button type="button" class="btn" data-act="caldel"' + dc + '>' + (ev.r ? 'Serie löschen' : 'Löschen') + '</button>' : cal ? lk('qmore', 'Ganztägig oder Serie') : q.more ? '' : lk('qmore', 'Mehr Angaben')) + '</p>' +
     (!cal && k === today() && !winsLeft() ? '<p class="qnote">Deine Arbeitsfenster sind für heute vorbei. <button type="button" class="link" data-act="qtom">Für ' + dRel(calFreeDay(addD(k, 1))) + ' planen</button></p>' : '') +
     (ev ? '<p class="qacts qlinks">' + (ev.r ? lk('calskip', 'Nur diesmal absagen', dc + ' data-k="' + q.d + '"') : '') + lk('calgo', 'Im Kalender bearbeiten', dc) + '</p>' : '') + '</form>';
@@ -26526,12 +26767,7 @@ function bind() {
       }
       const pn = planNew(x, pk); closeDlg(); save(); render(); if (!pn || !wrAsk(x, 'Gespeichert.')) toast('Gespeichert.');
     }
-    else if (act === 'del' && x) {
-      // im Zeitstrahl früherer Tage behalten ihre Einheiten den Namen
-      Object.values(S.days).forEach(q => (q.units || []).forEach(u => { if (u.id === x.id) u.t = String(x.title).slice(0, 80); }));
-      const i = S.tasks.indexOf(x); S.tasks.splice(i, 1); undo = {x, i}; save(); render();
-      toast(x.rep && !x.done ? 'Aufgabe gelöscht. Damit endet auch die Wiederholung.' : 'Aufgabe gelöscht.', 'Rückgängig', () => { if (undo) { S.tasks.splice(undo.i, 0, undo.x); undo = null; save(); render(); } });
-    }
+    else if (act === 'del' && x) deleteTask(x);
     else if (act === 'addstep' && x) stAddNow(x);
     else if (act === 'step' && x) stTick(x, b.dataset.sid, b.checked);
     else if (act === 'stdel' && x) stDel(x, b.dataset.sid);
@@ -26759,6 +26995,13 @@ function bind() {
     else if (act === 'wback') { const q = ui.wq; if (!q) return; closeDlg(); winMove(q.i, q.k, rel(tMin(S.set.wins[q.i].s))); const f = document.querySelector('#day-grid .dg-times'); if (f) f.focus({preventScroll: true}); }
     else if (act === 'wall') { const q = ui.wq; if (q) winAll(q.i, q.k); }
     else if (act === 'qkind') { if (!ui.q || ui.q.k === b.dataset.k) return; qRead(); ui.q.k = b.dataset.k; popOpen(quickHtml()); g$('q-t').focus({preventScroll: true}); }
+    else if (act==='qstudy' && ui.q) {
+      if (S.timer) return toast('Beende zuerst die laufende Einheit.');
+      qRead();
+      const quick=ui.q;
+      closeDlg();
+      gridTaskSheet(null,null,null,{quick});
+    }
     else if (act === 'qmore') quickMore();
     else if (act === 'qtom') quickTom();
     else if (act === 'calgo') { const ev = S.cal.find(k => k.id === b.dataset.c), k = dkey(); if (!ev) return; ui.calEd = ev.id; ui.calFresh = true; ui.calD = calOn(k).includes(ev) ? k : addD(k, 1); ui.calM = monFirst(ui.calD); view = 'kal'; S.tab = view; save(); render(); calFormFocus(); }

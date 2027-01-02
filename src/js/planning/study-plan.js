@@ -178,10 +178,14 @@ function lpFinish(p,u,a,k,result='',note='') {
   a.note=result && result!=='solo'?lpText(note,400):'';
   return true;
 }
-function lpMove(p,u,a,k) {
-  if (!lpValidDay(k) || k<today() || k>=p.exam || a.done || !lpAvailable(k)) return false;
+function lpFitsDay(p,u,a,k) {
+  if (!lpValidDay(k) || k<today() || k>=p.exam || a.done) return false;
   const i=u.items.indexOf(a), prev=u.items[i-1], next=u.items[i+1];
-  if ((prev && (!(prev.done||prev.day) || (prev.done||prev.day)>=k)) || (next?.day && next.day<=k)) return false;
+  return i>=0 && (!prev || (!!(prev.done||prev.day) && (prev.done||prev.day)<k))
+    && (!next?.day || next.day>k);
+}
+function lpMove(p,u,a,k) {
+  if (!lpFitsDay(p,u,a,k) || !lpAvailable(k)) return false;
   a.day=k;
   a.pinned=true;
   delete a.anchor;

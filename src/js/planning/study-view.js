@@ -58,6 +58,42 @@ function lpStudyOptions(k) {
     .sort(lpOrder).map(({u,a})=>({p,u,a,minutes:lpMinutes(b,u,a),
       title:p.title+' · '+lpName(u)+' · '+lpPhase(u,a)})));
 }
+// Zuerst die Vorschläge für diesen Tag. Bereits übernommene Aufgaben
+// behalten ihre Identität. Eine andere Einheit erst beim Speichern verschieben.
+function lpStudyChoices(k) {
+  const plans=lpPlans().filter(p=>p.exam>k);
+  if (!plans.length || k<today()) return [];
+  const choices=lpStudyOptions(k), b=lpBudget();
+  for (const x of dkOpen(k)) {
+    const ref=lpTaskRef(x,plans);
+    if (ref && !ref.a.done) choices.push({...ref,x,title:x.title,minutes:x.dur||lpMinutes(b,ref.u,ref.a)});
+  }
+  if (!lpAvailable(k)) return choices;
+  const other=[];
+  for (const p of plans) for (const u of p.units) {
+    const a=u.items.find(item=>!item.done);
+    if (!a || a.day===k || !lpFitsDay(p,u,a,k) || lpDayTask(p,a)) continue;
+    if (k===today() && u.items.some(item=>item.done>=k)) continue;
+    other.push({p,u,a,from:a.day,minutes:lpMinutes(b,u,a),title:p.title+' · '+lpName(u)+' · '+lpPhase(u,a)});
+  }
+  return choices.concat(other.sort((l,r)=>l.from.localeCompare(r.from)));
+}
+function lpStudyPicker(lessons,selected) {
+  if (!lessons.length) return '';
+  const groups=[[],[],[]];
+  lessons.forEach(({title,minutes,a,x,from},i)=>{
+    const date=from!==undefined?lpDate(from)+' · ':'';
+    groups[x?1:from!==undefined?2:0].push(`<option value="${i}" ${a===selected?'selected':''}>${date}${esc(title)} · ${dur(minutes)}</option>`);
+  });
+  const labels=['Für diesen Tag vorgesehen','Schon im Tagesplan','Auf diesen Tag verschieben'];
+  return `<div class="lp-mode" role="group" aria-label="Was möchtest du einplanen?">
+    <button type="button" data-kind="task">${gridIcon('task')}Aufgabe</button>
+    <button type="button" data-kind="study">${lpBook()}Lernzeit</button></div>
+    <label data-lesson hidden>Lernzeit aus dem Lernplan<select name="lesson" disabled required>
+    ${!groups[0].length&&!selected?'<option value="">Lernzeit auswählen</option>':''}
+    ${groups.map((g,i)=>g.length?`<optgroup label="${labels[i]}">${g.join('')}</optgroup>`:'').join('')}
+    </select></label>`;
+}
 function lpDailyRow(p,u,a,k) {
   if (a.done || a.day!==k || k<today() || k>=p.exam) return lpRow(u,a);
   const x=lpDayTask(p,a), m=x?.dur||lpMinutes(lpBudget(),u,a);
@@ -72,7 +108,12 @@ function lpDay(k,home=false) {
   const t=today();
   return portionDay(k)+lpDayBudget(k)+[...lpPlans()].sort((a,b)=>a.exam.localeCompare(b.exam)).map(p=>{
     const rows=lpRows(p).filter(({a})=>lpDayKey(a)===k).sort(lpOrder);
-    const row=({u,a})=>home?lpDailyRow(p,u,a,k):lpRow(u,a);
+    const row=({u,a})=>{
+      if (home) return lpDailyRow(p,u,a,k);
+      const x=!a.done && lpDayTask(p,a);
+      const time=x && atOf(x,k);
+      return lpRow(u,a,false,x?' · '+(time?time+' Uhr':'Im Tagesplan'):'');
+    };
     const reserve=lpReserve(p).includes(k);
     const budget=lpCurrentBalance()?.byDay.get(k);
     const active=home && k===t && k<p.exam;
@@ -369,7 +410,7 @@ function lpAction(button) {
       return;
     case 'schedule':
       if (S.timer) return toast('Beende zuerst die laufende Einheit.');
-      if (lpReady(p,u,a,dkey())) return gridTaskSheet(null,null,null,a);
+      if (lpReady(p,u,a,dkey())) return gridTaskSheet(null,null,null,{studyItem:a});
       return render();
     case 'day-task': {
       const task=lpDayTask(p,a);

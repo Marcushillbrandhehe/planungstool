@@ -188,3 +188,13 @@
 #day-grid .dg-reminder .dg-hours b{color:var(--dg-tone)}
 #day-grid .dg-reminder .dg-copy{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
 #day-grid .dg-reminder .dg-copy small{margin:0;color:var(--dg-tone)}
+
+#day-sheet .dg-manage{display:grid;min-width:0;gap:6px;padding:12px;border-radius:14px;background:#f1f5fc;overflow-wrap:anywhere}
+#day-sheet .dg-manage strong{font-size:16px}
+#day-sheet .dg-manage-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+#day-sheet .dg-manage .link{min-height:38px;font-size:14px;padding:0}
+#day-sheet .dg-manage [data-delete]{color:#ae312c}
+#day-sheet .dg-manage [data-confirm]{min-width:0}
+#day-sheet .dg-manage small{display:block;margin-top:8px;line-height:1.55}
+#day-sheet .dg-managing>:not(header,.dg-manage,footer,.bar-error){display:none}
+#day-sheet .dg-delete{background:#ae312c;border-color:#ae312c;color:white}

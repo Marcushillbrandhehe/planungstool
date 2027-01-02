@@ -45,7 +45,6 @@ function normSet(set) {
 let S = null;
 let view = 'heute';
 let mem = null;
-let undo = null;
 let toastTimer = null;
 let lastKey = '';
 let dlNs = null;

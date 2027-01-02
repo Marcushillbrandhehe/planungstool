@@ -106,3 +106,14 @@
   .lp-daily{grid-template-columns:1fr;gap:0}
   .lp-place{margin:0 9px 9px}
 }
+
+/* Sichtbare Wahl zwischen Aufgabe und Lernzeit im freien Kalenderfeld. */
+#day-sheet .lp-mode{display:flex;gap:4px;background:#f0f3f8;border-radius:14px;padding:4px}
+#day-sheet .lp-mode button,.lp-quick{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border:0;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer}
+#day-sheet .lp-mode button{flex:1;background:none;color:var(--mute)}
+#day-sheet .lp-mode [aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 5px #19274020}
+#day-sheet .lp-mode [data-kind=study],.lp-quick{color:#116544}
+.lp-quick{background:#e8f7ed}
+#day-sheet .lp-mode svg,.lp-quick svg{width:19px;height:19px;flex:none}
+#day-sheet [data-lesson],#day-sheet form:has(.lp-mode)>*{min-width:0}
+#day-sheet .lp-picking>:not(header,.lp-mode,[data-lesson],footer,small:first-of-type){display:none}

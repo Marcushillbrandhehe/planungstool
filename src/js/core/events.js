@@ -109,12 +109,7 @@ function bind() {
       }
       const pn = planNew(x, pk); closeDlg(); save(); render(); if (!pn || !wrAsk(x, 'Gespeichert.')) toast('Gespeichert.');
     }
-    else if (act === 'del' && x) {
-      // im Zeitstrahl früherer Tage behalten ihre Einheiten den Namen
-      Object.values(S.days).forEach(q => (q.units || []).forEach(u => { if (u.id === x.id) u.t = String(x.title).slice(0, 80); }));
-      const i = S.tasks.indexOf(x); S.tasks.splice(i, 1); undo = {x, i}; save(); render();
-      toast(x.rep && !x.done ? 'Aufgabe gelöscht. Damit endet auch die Wiederholung.' : 'Aufgabe gelöscht.', 'Rückgängig', () => { if (undo) { S.tasks.splice(undo.i, 0, undo.x); undo = null; save(); render(); } });
-    }
+    else if (act === 'del' && x) deleteTask(x);
     else if (act === 'addstep' && x) stAddNow(x);
     else if (act === 'step' && x) stTick(x, b.dataset.sid, b.checked);
     else if (act === 'stdel' && x) stDel(x, b.dataset.sid);
@@ -342,6 +337,13 @@ function bind() {
     else if (act === 'wback') { const q = ui.wq; if (!q) return; closeDlg(); winMove(q.i, q.k, rel(tMin(S.set.wins[q.i].s))); const f = document.querySelector('#day-grid .dg-times'); if (f) f.focus({preventScroll: true}); }
     else if (act === 'wall') { const q = ui.wq; if (q) winAll(q.i, q.k); }
     else if (act === 'qkind') { if (!ui.q || ui.q.k === b.dataset.k) return; qRead(); ui.q.k = b.dataset.k; popOpen(quickHtml()); g$('q-t').focus({preventScroll: true}); }
+    else if (act==='qstudy' && ui.q) {
+      if (S.timer) return toast('Beende zuerst die laufende Einheit.');
+      qRead();
+      const quick=ui.q;
+      closeDlg();
+      gridTaskSheet(null,null,null,{quick});
+    }
     else if (act === 'qmore') quickMore();
     else if (act === 'qtom') quickTom();
     else if (act === 'calgo') { const ev = S.cal.find(k => k.id === b.dataset.c), k = dkey(); if (!ev) return; ui.calEd = ev.id; ui.calFresh = true; ui.calD = calOn(k).includes(ev) ? k : addD(k, 1); ui.calM = monFirst(ui.calD); view = 'kal'; S.tab = view; save(); render(); calFormFocus(); }

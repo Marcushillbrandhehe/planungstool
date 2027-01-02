@@ -366,12 +366,12 @@ const daySources=['planning/study-view','planning/history','planning/timer','cor
 function studyDay(p,x) {
   const d={units:[]},noop=()=>{};
   const S={days:{[day(1)]:d},tasks:[x],studyPlans:p?[p]:[],coins:0,set:{unit:20},stk:{fd:[]}};
-  const env={...ctx,S,VZ:[],VZM:[],day:()=>d,calOffS:()=>false,hoOn:()=>false,
+  const env={...ctx,S,VZ:[],VZM:[],day:()=>d,dkOpen:k=>S.tasks.filter(x=>!x.done && x.plan===k),calOffS:()=>false,hoOn:()=>false,
     prodMins:d=>d?.units.reduce((s,u)=>s+u.min,0)||0,okD:ctx.okDay,
     earn:n=>S.coins+=n,toast:noop,render:noop,save:noop,celebrate:()=>true,
     payBack:noop,brkStart:noop,hm:()=> '12:00',nowMin:()=>720,dur:String};
   const api=runInNewContext([source,balanceSource,...daySources,
-    '({endUnit,taskDone,payBonus,lpReopenTask,lpStudyOptions})'].join('\n'),env);
+    '({endUnit,taskDone,payBonus,lpReopenTask,lpStudyOptions,lpStudyChoices})'].join('\n'),env);
   function stop(minutes) {
     S.timer={id:x.id,ts:Date.now()-minutes*60000,start:'10:00'};
     api.endUnit();
@@ -463,4 +463,70 @@ test('Selbsttest im Tagesplan lässt Bewertung offen, späteres Bewerten zahlt n
   assert.equal(lpLog(p)[0].issues[0].note,'Nenner');
   taskDone(x);
   assert.equal(S.coins,8);
+});
+
+test('Im Kalender sind eigene, bereits übernommene und verschiebbare Lernzeiten getrennt',()=>{
+  const p=make(12,2,0), a=p.units[0].items[0],x=studyTask(p,a);
+  const {S,lpStudyChoices}=studyDay(p,x);
+  const today=lpStudyChoices(day(1));
+  assert.equal(today.filter(c=>c.a===a).length,1);
+  assert.equal(today.find(c=>c.a===a).x,x);
+  assert.ok(today.some(c=>c.u===p.units[1] && c.from));
+  assert.equal(lpStudyChoices(day(3)).length,0);
+  assert.equal(lpStudyChoices(p.exam).length,0);
+  S.tasks=[];
+  const old=structuredClone(p);
+  assert.equal(lpStudyChoices(day(1))[0].from,undefined);
+  assert.equal(lpStudyChoices(day(2)).find(c=>c.a===a).from,day(1));
+  assert.deepEqual(structuredClone(p),old);
+});
+
+const mergeSource=readFileSync(new URL('../src/js/planning/task-merge.js',import.meta.url),'utf8');
+function duplicates() {
+  const x={id:'a',title:'Powerpoint SHK',dur:60,plan:day(2),proj:'SHK',dl:day(4),
+    steps:[{id:'p',t:'Aufbau',done:true,p:1},{id:'q',t:'Fazit',done:false}],sp:1,sb:10};
+  const y={id:'b',title:'Powerpoint',dur:90,plan:day(2),at:'14:00',win:5,
+    steps:[{id:'r',t:'Aufbau',done:false}]};
+  const d={units:[{id:'a',min:20},{id:'b',min:10}],goal:{id:'a',title:x.title}};
+  const S={days:{[day(1)]:d},tasks:[x,y],coins:10};
+  const api=runInNewContext(mergeSource+'\n({mergePlannedTask,mergeTargets})',{
+    S,structuredClone,STPMAX:5,dkOpen:()=>S.tasks.filter(t=>!t.done),
+    dayPlan:k=>k,gridParts:k=>k===y.plan?[[840,930,{x:y}]]:[],gridRange:()=> '14:00–15:30'
+  });
+  return {x,y,S,d,...api};
+}
+test('Zusammenführen erhält den gebuchten Block, Zeiten, Schritte, Tagesziel und vorhandene Taler',()=>{
+  const {x,y,S,d,mergePlannedTask}=duplicates(), before=structuredClone(S);
+  const undo=mergePlannedTask(x,y,day(2));
+  assert.equal(S.tasks.length,1);
+  const [task]=S.tasks;
+  assert.equal(task.title,'Powerpoint');
+  assert.equal(task.at,'14:00');
+  assert.equal(task.dur,90);
+  assert.equal(task.proj,'SHK');
+  assert.equal(task.dl,day(4));
+  assert.equal(task.steps.length,2);
+  assert.ok(task.steps[0].done && task.steps[0].p);
+  assert.equal(task.sb,10);
+  assert.equal(S.coins,10);
+  assert.equal(d.goal.id,'b');
+  assert.ok(d.units.every(u=>u.id==='b'));
+  assert.equal(d.units.reduce((n,u)=>n+u.min,0),30);
+  assert.equal(undo(),true);
+  assert.deepEqual(S,before);
+  assert.equal(undo(),false);
+});
+test('Keine Zusammenführung mit erledigten, fremden oder inzwischen verschobenen Einträgen',()=>{
+  const {x,y,S,mergePlannedTask}=duplicates();
+  assert.equal(mergePlannedTask(x,x,day(2)),null);
+  assert.equal(mergePlannedTask(x,y,day(4)),null);
+  y.done=true;
+  assert.equal(mergePlannedTask(x,y,day(2)),null);
+  y.done=false;
+  x.study={plan:'p',item:'a'};y.study={plan:'p',item:'b'};
+  assert.equal(mergePlannedTask(x,y,day(2)),null);
+  assert.equal(S.tasks.length,2);
+  delete y.study;
+  assert.ok(mergePlannedTask(x,y,day(2)));
+  assert.deepEqual(S.tasks[0].study,x.study);
 });
