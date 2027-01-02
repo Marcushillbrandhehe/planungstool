@@ -32,12 +32,15 @@
 .cmnav .btn{padding-inline:12px}
 .cmnav .cmb{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:0}
 .cmb svg{width:22px;height:22px}
-.cm{border-collapse:separate;border-spacing:4px;table-layout:fixed;margin:0 -4px;width:calc(100% + 8px)}
+/* Jede Woche ist ein Raster und so hoch wie ihr vollster Tag. Prozenthöhen in
+   Tabellenzellen rechnen die Browser verschieden, dort ragten volle Tage heraus. */
+.cm,.cm thead,.cm tbody{display:block;width:100%;margin:0}
+.cm tr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:4px}
+.cm td{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
 .cm th{background:none;border:0;padding:2px 0 4px;text-align:center;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
 .cm th abbr{text-decoration:none;cursor:default}
 .cm td{border:0;padding:0;vertical-align:top;white-space:normal}
-.cm td{height:1px}
-.cmd{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:5px;width:100%;height:100%;min-height:128px;margin:0;padding:6px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink);text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.cmd{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:5px;width:100%;height:auto;min-height:128px;margin:0;padding:6px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink);text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
 .cmd:hover{border-color:#aab3c3;background:var(--panel)}
 .cmd:focus-visible{outline:3px solid rgba(36,86,211,.5);outline-offset:1px}
 .cmd .cn{align-self:flex-start;display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 5px;border-radius:999px;font-size:14px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
@@ -89,7 +92,7 @@
 @media(max-width:640px){
 .calmon{padding:14px 3px;margin-inline:calc(-1*max(16px,4vw));border-radius:0;border-inline:0}
 .cmhead,.cmkey{padding-inline:12px}
-.cm{border-spacing:2px;margin:0;width:100%}
+.cm tr{gap:2px;margin-bottom:2px}
 .cmd{min-height:88px;gap:3px;padding:3px 2px;border-radius:8px}
 .cmd[aria-pressed=true]{padding:2px 1px}
 .cmt{flex-direction:column;gap:1px}

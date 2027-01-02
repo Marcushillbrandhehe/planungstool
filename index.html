@@ -1607,12 +1607,15 @@ body.celon{overflow:hidden}
 .cmnav .btn{padding-inline:12px}
 .cmnav .cmb{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:0}
 .cmb svg{width:22px;height:22px}
-.cm{border-collapse:separate;border-spacing:4px;table-layout:fixed;margin:0 -4px;width:calc(100% + 8px)}
+/* Jede Woche ist ein Raster und so hoch wie ihr vollster Tag. Prozenthöhen in
+   Tabellenzellen rechnen die Browser verschieden, dort ragten volle Tage heraus. */
+.cm,.cm thead,.cm tbody{display:block;width:100%;margin:0}
+.cm tr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:4px}
+.cm td{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
 .cm th{background:none;border:0;padding:2px 0 4px;text-align:center;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
 .cm th abbr{text-decoration:none;cursor:default}
 .cm td{border:0;padding:0;vertical-align:top;white-space:normal}
-.cm td{height:1px}
-.cmd{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:5px;width:100%;height:100%;min-height:128px;margin:0;padding:6px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink);text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.cmd{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:5px;width:100%;height:auto;min-height:128px;margin:0;padding:6px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink);text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
 .cmd:hover{border-color:#aab3c3;background:var(--panel)}
 .cmd:focus-visible{outline:3px solid rgba(36,86,211,.5);outline-offset:1px}
 .cmd .cn{align-self:flex-start;display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 5px;border-radius:999px;font-size:14px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
@@ -1664,7 +1667,7 @@ body.celon{overflow:hidden}
 @media(max-width:640px){
 .calmon{padding:14px 3px;margin-inline:calc(-1*max(16px,4vw));border-radius:0;border-inline:0}
 .cmhead,.cmkey{padding-inline:12px}
-.cm{border-spacing:2px;margin:0;width:100%}
+.cm tr{gap:2px;margin-bottom:2px}
 .cmd{min-height:88px;gap:3px;padding:3px 2px;border-radius:8px}
 .cmd[aria-pressed=true]{padding:2px 1px}
 .cmt{flex-direction:column;gap:1px}
@@ -28484,15 +28487,15 @@ function calMonHtml() {
       const k = addD(start, r * 7 + c), d = pYmd(k), es = calOn(k), out = d.getMonth() !== mon, off = es.some(e => !e.s);
       const plan=calPlan(k);
       const lab = DAYS[d.getDay()] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + (k === t ? ', heute' : '') + (off ? ', ganztägig blockiert' : '') + (calCellLabel(plan) || ', nichts geplant');
-      tds += '<td><button type="button" class="cmd' + (out ? ' out' : '') + (k === t ? ' today' : '') + (off ? ' off' : '') + (plan.exams.length ? ' goal' : '') + '" data-act="calday" data-k="' + k + '" tabindex="' + (k === tab ? 0 : -1) + '" aria-pressed="' + (k === sel) + '"' + (k === t ? ' aria-current="date"' : '') + ' aria-label="' + esc(lab) + '"><span class="cmt" aria-hidden="true"><span class="cn">' + d.getDate() + '</span>' + (plan.total ? '<span class="cmsum">' + calHours(plan.total) + '</span>' : '') + '</span>' +
+      tds += '<td role="cell"><button type="button" class="cmd' + (out ? ' out' : '') + (k === t ? ' today' : '') + (off ? ' off' : '') + (plan.exams.length ? ' goal' : '') + '" data-act="calday" data-k="' + k + '" tabindex="' + (k === tab ? 0 : -1) + '" aria-pressed="' + (k === sel) + '"' + (k === t ? ' aria-current="date"' : '') + ' aria-label="' + esc(lab) + '"><span class="cmt" aria-hidden="true"><span class="cn">' + d.getDate() + '</span>' + (plan.total ? '<span class="cmsum">' + calHours(plan.total) + '</span>' : '') + '</span>' +
         '<span class="cmp" aria-hidden="true">' + calCell(plan, k) + '</span>' + '</button></td>';
     }
-    rows += '<tr>' + tds + '</tr>';
+    rows += '<tr role="row">' + tds + '</tr>';
   }
-  const ths = [1, 2, 3, 4, 5, 6, 0].map(i => '<th scope="col"><abbr title="' + DAYS[i] + '">' + WD[i] + '</abbr></th>').join('');
+  const ths = [1, 2, 3, 4, 5, 6, 0].map(i => '<th role="columnheader" scope="col"><abbr title="' + DAYS[i] + '">' + WD[i] + '</abbr></th>').join('');
   return '<div class="cmhead"><h2 id="cm-h">' + MONTHS[mon] + ' ' + d0.getFullYear() + '</h2><div class="cmnav"><button type="button" class="btn ghost cmb" data-act="calmon" data-n="-1" aria-label="Voriger Monat" title="Voriger Monat">' + CHL + '</button><button type="button" class="btn ghost" data-act="caltoday">Heute</button><button type="button" class="btn ghost cmb" data-act="calmon" data-n="1" aria-label="Nächster Monat" title="Nächster Monat">' + CHR + '</button></div></div>' +
     '<p class="cmkey"><span class="cm-study">Lernen</span><span class="cm-task">Aufgabe</span><span class="cm-cal">Termin</span><span class="cm-exam">Klausur, dein Ziel</span></p>' +
-    '<table class="cm" aria-labelledby="cm-h"><thead><tr>' + ths + '</tr></thead><tbody>' + rows + '</tbody></table>';
+    '<table class="cm" role="table" aria-labelledby="cm-h"><thead role="rowgroup"><tr role="row">' + ths + '</tr></thead><tbody role="rowgroup">' + rows + '</tbody></table>';
 }
 function calDayHtml() {
   const k = ui.calD, t = today(), es = calOn(k), off = es.some(e => !e.s), f = winBlk(k);

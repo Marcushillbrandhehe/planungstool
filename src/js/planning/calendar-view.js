@@ -28,15 +28,15 @@ function calMonHtml() {
       const k = addD(start, r * 7 + c), d = pYmd(k), es = calOn(k), out = d.getMonth() !== mon, off = es.some(e => !e.s);
       const plan=calPlan(k);
       const lab = DAYS[d.getDay()] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + (k === t ? ', heute' : '') + (off ? ', ganztägig blockiert' : '') + (calCellLabel(plan) || ', nichts geplant');
-      tds += '<td><button type="button" class="cmd' + (out ? ' out' : '') + (k === t ? ' today' : '') + (off ? ' off' : '') + (plan.exams.length ? ' goal' : '') + '" data-act="calday" data-k="' + k + '" tabindex="' + (k === tab ? 0 : -1) + '" aria-pressed="' + (k === sel) + '"' + (k === t ? ' aria-current="date"' : '') + ' aria-label="' + esc(lab) + '"><span class="cmt" aria-hidden="true"><span class="cn">' + d.getDate() + '</span>' + (plan.total ? '<span class="cmsum">' + calHours(plan.total) + '</span>' : '') + '</span>' +
+      tds += '<td role="cell"><button type="button" class="cmd' + (out ? ' out' : '') + (k === t ? ' today' : '') + (off ? ' off' : '') + (plan.exams.length ? ' goal' : '') + '" data-act="calday" data-k="' + k + '" tabindex="' + (k === tab ? 0 : -1) + '" aria-pressed="' + (k === sel) + '"' + (k === t ? ' aria-current="date"' : '') + ' aria-label="' + esc(lab) + '"><span class="cmt" aria-hidden="true"><span class="cn">' + d.getDate() + '</span>' + (plan.total ? '<span class="cmsum">' + calHours(plan.total) + '</span>' : '') + '</span>' +
         '<span class="cmp" aria-hidden="true">' + calCell(plan, k) + '</span>' + '</button></td>';
     }
-    rows += '<tr>' + tds + '</tr>';
+    rows += '<tr role="row">' + tds + '</tr>';
   }
-  const ths = [1, 2, 3, 4, 5, 6, 0].map(i => '<th scope="col"><abbr title="' + DAYS[i] + '">' + WD[i] + '</abbr></th>').join('');
+  const ths = [1, 2, 3, 4, 5, 6, 0].map(i => '<th role="columnheader" scope="col"><abbr title="' + DAYS[i] + '">' + WD[i] + '</abbr></th>').join('');
   return '<div class="cmhead"><h2 id="cm-h">' + MONTHS[mon] + ' ' + d0.getFullYear() + '</h2><div class="cmnav"><button type="button" class="btn ghost cmb" data-act="calmon" data-n="-1" aria-label="Voriger Monat" title="Voriger Monat">' + CHL + '</button><button type="button" class="btn ghost" data-act="caltoday">Heute</button><button type="button" class="btn ghost cmb" data-act="calmon" data-n="1" aria-label="Nächster Monat" title="Nächster Monat">' + CHR + '</button></div></div>' +
     '<p class="cmkey"><span class="cm-study">Lernen</span><span class="cm-task">Aufgabe</span><span class="cm-cal">Termin</span><span class="cm-exam">Klausur, dein Ziel</span></p>' +
-    '<table class="cm" aria-labelledby="cm-h"><thead><tr>' + ths + '</tr></thead><tbody>' + rows + '</tbody></table>';
+    '<table class="cm" role="table" aria-labelledby="cm-h"><thead role="rowgroup"><tr role="row">' + ths + '</tr></thead><tbody role="rowgroup">' + rows + '</tbody></table>';
 }
 function calDayHtml() {
   const k = ui.calD, t = today(), es = calOn(k), off = es.some(e => !e.s), f = winBlk(k);
