@@ -19,9 +19,43 @@ function lpBudget(values=S.studyBudget) {
 const lpLimit=(b,k)=>b.week?.[lpWeekday(k)]||b.limit;
 function lpMinutes(b,p,u,a) {
   const key=a.kind==='test'||a.kind==='mock'?a.kind:u.code[0]==='T'?'tutorial':'lecture';
-  const n=p.times?.[key]??b[key];
+  const n=p.times?.[key]??lpFairTime(b,p,key);
   return a.focus && p.type==='mixed' && !a.retry && !a.extra ? lpFocusMinutes(p,u,a,n) : n;
 }
+// Laufen mehrere Klausuren mit ECTS gleichzeitig, folgt die Lernzeit den Punkten:
+// Die Summe der Standardzeiten bleibt gleich, doppelt so viele ECTS bekommen doppelt
+// so viel davon. Eigene Zeiten, Probeklausuren und Anki gelten unverändert.
+const lpFairMin=.6, lpFairMax=2, lpFairCache=new WeakMap();
+function lpUnitSum(b,p) {
+  let sum=0;
+  for (const u of lpTopics(p)) for (const a of u.items) {
+    if (a.extra || a.retry || a.kind==='review') continue;
+    const key=a.kind==='test'?'test':u.code[0]==='T'?'tutorial':'lecture';
+    sum+=p.times?.[key]??b[key];
+  }
+  return sum;
+}
+function lpFairShares(b,plans) {
+  const rated=lpActive(plans,today()).filter(p=>p.ects), shares=new Map();
+  if (rated.length<2) return shares;
+  const sums=rated.map(p=>lpUnitSum(b,p)), total=sums.reduce((n,x)=>n+x,0), points=rated.reduce((n,p)=>n+p.ects,0);
+  rated.forEach((p,i)=>shares.set(p,Math.min(lpFairMax,Math.max(lpFairMin,total*p.ects/points/sums[i]))));
+  return shares;
+}
+// Ein Entwurf ersetzt dabei den gespeicherten Plan mit derselben Kennung.
+function lpFair(b,p) {
+  if (!p.ects) return 1;
+  let shares=lpFairCache.get(b);
+  if (!shares?.has(p)) {
+    shares=new Map([...(shares||[]),[p,lpFairShares(b,[...lpPlans().filter(x=>x.id!==p.id),p]).get(p)??1]]);
+    lpFairCache.set(b,shares);
+  }
+  return shares.get(p);
+}
+const lpFairTime=(b,p,key)=>{
+  const f=key==='mock'?1:lpFair(b,p);
+  return f===1?b[key]:Math.max(5,Math.round(b[key]*f/5)*5);
+};
 // Gemischte Klausur: Die Testzeit einer Einheit folgt dem Punkteanteil der Anwendung.
 function lpFocusMinutes(p,u,a,n) {
   const tests=lpRegular(u), same=tests.filter(x=>x.focus===a.focus).length;
@@ -292,7 +326,7 @@ function lpDistribute(plans,work,b,dense=false) {
       pending.forEach((a,j)=>jobs.push({p,u,index,a,j,pending,chain,pool:a.retry?open:pool}));
     });
   }
-  jobs.sort((x,y)=>x.p.exam.localeCompare(y.p.exam)||x.j-y.j||lpOrder(x,y)||x.index-y.index);
+  jobs.sort((x,y)=>x.p.exam.localeCompare(y.p.exam)||x.j-y.j||lpOrder(x,y)||(y.p.ects||0)-(x.p.ects||0)||x.index-y.index);
   for (const job of jobs) {
     const {p,u,a,j,pending,chain,pool}=job;
     if (fixedDay(a)) {
@@ -347,6 +381,9 @@ function lpCompute(plans,settings=lpBudget(),frames) {
   const active=lpActive(plans,today());
   if (!active.length) return null;
   const calendar=lpFrames(active,frames), mins=taskMins();
+  // Die Anteile gelten für genau diese Pläne, in der Vorschau also samt Entwurf.
+  settings={...settings};
+  lpFairCache.set(settings,new Map(active.map(p=>[p,1]).concat([...lpFairShares(settings,active)])));
   const run=dense=>lpDistribute(active,lpWork(calendar,S.tasks,mins,+S.set.unit||20,settings,active),settings,dense);
   const wide=run(false);
   if (!wide.missing.length || !active.some(p=>p.spaced)) return wide;

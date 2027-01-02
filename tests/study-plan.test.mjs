@@ -1016,11 +1016,11 @@ test('Jedes „Warum?“ im Lernplan hat eine Karte, und jede Karte ihre Literat
   const code=['study-type','study-view','study-coach'].map(n=>readFileSync(new URL(`../src/js/planning/${n}.js`,import.meta.url),'utf8')).join('\n');
   const used=new Set(code.match(/w-lp-[a-z]+/g)), refs=page.slice(page.indexOf('id="refs-mehr"'));
   const cards=new Map([...page.matchAll(/<article id="(w-lp-[a-z]+)">.*?<p class="src">(.*?)<\/p>/g)].map(m=>[m[1],m[2]]));
-  assert.equal(cards.size,8);
+  assert.equal(cards.size,9);
   for (const id of used) assert.ok(cards.has(id),id);
   for (const [id,src] of cards) for (const part of src.split('; ')) {
     const [,name,year]=part.match(/^([^ ]+).*\((\d{4})\)$/);
-    assert.ok(new RegExp(`<p>${name}, [^(]*\\(${year}\\)`).test(refs),id+' '+part);
+    assert.ok(new RegExp(`<p>${name}[ ,][^(]*\\(${year}\\)`).test(refs),id+' '+part);
   }
 });
 
@@ -1055,4 +1055,50 @@ test('Gewählte Tage für Probeklausuren bleiben fest, die übrigen schlägt Pla
   assert.ok(mock(early).items[1].day>day(5) && mock(early).items[1].day<day(20) && !mock(early).items[1].pinned);
   // Mehr Probeklausuren als Tage: der Rest bleibt sichtbar ohne Termin.
   assert.equal(mock(build(5,[],3)).items.filter(a=>!a.day).length,2);
+});
+
+test('Gleichzeitige Klausuren teilen sich die Lernzeit nach ECTS',()=>{
+  const S={tasks:[],set:{unit:20},days:{},studyPlans:[]};
+  const api=runInNewContext([source,balanceSource,typeSource,`({lpBuild,lpRevise,lpReplan,lpMinutes,lpBudget,lpFairShares,lpPlannedTime,lpDistribute,lpWork,lpFairText,lpSameScope,normStudy})`].join('\n'),
+    {...ctx,calOff:()=>false,S,taskMins:()=>({}),esc:String});
+  const build=(title,ects,v=8,times={},n=28)=>api.lpBuild(title,day(n+1),v,4,days(n),false,times,{mocks:1,ects});
+  const b=()=>api.lpBudget({}), times=p=>p.units.slice(0,2).concat(p.units.find(u=>u.code==='T1'),p.units.at(-1)).map(u=>api.lpMinutes(b(),p,u,u.items[0]));
+  const big=build('Groß',12), small=build('Klein',6), none=build('Ohne');
+  // Allein oder neben Plänen ohne ECTS gelten die Standardzeiten.
+  S.studyPlans=[big,none];
+  assert.equal(times(big)[0],45);
+  S.studyPlans=[big,small,none];
+  const [x,y]=[big,small].map(p=>api.lpPlannedTime(p,b(),[]).planned-90);
+  assert.ok(Math.abs(x/y-2)<.15,x+' '+y);
+  const sum=api.lpPlannedTime(none,b(),[]).planned-90;
+  assert.ok(Math.abs(x+y-2*sum)/(2*sum)<.05);
+  assert.equal(times(none)[0],45);
+  assert.equal(times(big).at(-1),90);
+  assert.match(api.lpFairText(b(),big),/Vorlesung 60 statt 45 Min\./);
+  // Gleich viele ECTS bedeuten gleiche Lernzeit, auch bei verschieden vielen Einheiten.
+  const few=build('Wenige',6,6), many=build('Viele',6,12);
+  S.studyPlans=[few,many];
+  const [f,m]=[few,many].map(p=>api.lpPlannedTime(p,b(),[]).planned-90);
+  assert.ok(Math.abs(f/m-1)<.15,f+' '+m);
+  // Grenzen: höchstens doppelte, mindestens 60 Prozent der Standardzeit. Eigene Zeiten gelten.
+  const huge=build('Riesig',30), tiny=build('Winzig',1), own=build('Eigen',12,8,{lecture:50});
+  const shares=api.lpFairShares(b(),[huge,tiny]);
+  assert.ok(shares.get(huge)<=2 && shares.get(tiny)===.6);
+  S.studyPlans=[own,small];
+  assert.equal(times(own)[0],50);
+  // Ein Entwurf ersetzt den gespeicherten Plan, nach der Klausur gilt wieder die Standardzeit.
+  S.studyPlans=[big,small];
+  const draft=api.lpRevise(small,small.title,small.exam,8,4,days(28),false,small.times,{ects:12});
+  assert.notEqual(draft.units,small.units);
+  assert.deepEqual(JSON.parse(JSON.stringify(draft.units)),JSON.parse(JSON.stringify(small.units)));
+  assert.equal(times(draft)[0],45);
+  assert.ok(times(small)[0]<45);
+  S.studyPlans=[big,{...small,exam:day(1)}];
+  assert.equal(times(big)[0],45);
+  // Speichern, Neuverteilen und eine andere Anzahl behalten die ECTS, Unsinn fällt weg.
+  assert.equal(api.lpReplan(big,days(28)).ects,12);
+  assert.equal(api.lpRevise(big,'Neu',big.exam,9,4,days(28),false).ects,12);
+  assert.equal(api.lpRevise(big,'Neu',big.exam,8,4,days(28),false,big.times,{ects:0}).ects,undefined);
+  const o=JSON.parse(JSON.stringify({studyPlans:[{...big,ects:7.5},{...small,ects:-3},{...none,ects:'6'}]})); api.normStudy(o);
+  assert.deepEqual(Array.from(o.studyPlans,p=>p.ects),[7.5,undefined,undefined]);
 });

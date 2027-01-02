@@ -182,3 +182,7 @@
 .lp-modal .whyb p + p{margin-top:8px}
 .lp-mocks{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0;min-width:0;display:grid;gap:12px}
 .lp-mocks legend{font-weight:700;padding:0 4px}
+.lp-fair{display:grid;gap:10px;margin-top:10px}
+.lp-fair>div{display:grid;gap:4px}
+.lp-fair>div>i{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.lp-fair>div>i>i{display:block;height:100%;background:var(--pri);border-radius:99px}

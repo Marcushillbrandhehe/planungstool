@@ -53,9 +53,10 @@ function lpOverview(k=today()) {
   const problems=m.issues.map(({x,left,late,after})=>`<li>${esc(x.title)}${late?' · überfällig':after?' · nach der Frist geplant':''}${left?' · '+left+' Min. fehlen':''}</li>`);
   const unplaced=m.missing.map(({p,u,a,minutes})=>`<li>${esc(lpTitle(p,u,a))} (${minutes} Min.)</li>`);
   const excess=m.over.map(d=>`<li>${lpDate(d.k)} · ${d.work+d.study-d.limit} Min. über dem Budget</li>`);
-  lpDialog(lpScope(m),'Zeitaufteilung',`<p>PlayDo plant zuerst Zeit für deine Aufgaben ein. Klausuren mit früherem Termin haben bei den verbleibenden Lerntagen Vorrang.</p>
+  lpDialog(lpScope(m),'Zeitaufteilung',`<p>PlayDo plant zuerst Zeit für deine Aufgaben ein. Klausuren mit früherem Termin haben bei den verbleibenden Lerntagen Vorrang, am selben Tag die mit mehr ECTS.</p>
     <small>Trage Arbeit und Privates unter „Heute“ mit Dauer und Frist ein. Klausurtage bleiben bei der automatischen Lernplanung frei. Vorgemerkte Zeiten sind Vorschläge. Deine Originalaufgaben bleiben unverändert.</small>
     ${lpBtn('budget','Zeitbudget ändern','btn')}
+    ${lpFairView()}
     ${lpGapHint(m)}
     ${lpWarnings(m)?`<details class="lp-box"><summary>${lpWarnings(m)}</summary><ul>${problems.join('')}${excess.join('')}${unplaced.join('')}</ul></details>`:''}
     <div class="lp-line">${lpBtn('overview','‹ Zurück','btn',start?`data-k="${m.days[Math.max(0,start-7)].k}"`:'disabled')}
@@ -87,7 +88,7 @@ function lpBudgetForm() {
     <small>Leer gilt die Zeit von oben. Mit 0 bleibt der Tag lernfrei, deine übrigen Aufgaben behalten ihren Platz.</small>
     <small>Dein Tagesziel für produktive Zeit ersetzt diesen Wert am jeweiligen Tag. Termine und Arbeitsfenster begrenzen die verfügbare Zeit zusätzlich.</small>
     <h3>Standarddauer in Minuten</h3>
-    <small>Eigene Zeiten für Vorlesungen, Tutorien und Selbsttests im jeweiligen Lernplan haben Vorrang.</small>
+    <small>Eigene Zeiten für Vorlesungen, Tutorien und Selbsttests im jeweiligen Lernplan haben Vorrang. Bei mehreren Klausuren mit ECTS passt PlayDo die Dauer an.</small>
     <div class="lp-pair">${field('lecture','Vorlesung') }${field('tutorial','Tutorium')}</div><div class="lp-pair">${field('test','Kurzer Selbsttest')}${field('mock','Probeklausur')}</div>
     <small>Für Aufgaben ohne Dauer rechnet PlayDo mit ${+S.set.unit||20} Min. Verschobene Lerntage und Zusatzübungen bleiben fest.</small>
     <div id="lp-budget-preview" class="lp-panel" aria-live="polite"></div>
