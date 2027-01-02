@@ -5306,6 +5306,21 @@ html.gsfs:has(#ov:not([hidden]) .st-coin-info) :is(#toast,.friend-flash){visibil
 #lp-day .lp-shared,.calday .lp-shared{margin-top:14px;background:#f8fafc;text-align:left}
 .lp-box>summary .lp-caution{display:inline}
 @media(max-width:440px){.lp-shared{padding:10px}.lp-shared .btn{width:100%}.lp-modal>.lp-line{gap:8px}}
+
+/* Die Zeitwahl gehört zur Lernaufgabe, die gesamte Zeile öffnet die Inhalte. */
+.lp-daily{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.lp-daily .lp-row{border:0}
+.lp-place{margin:6px 8px 6px 0;padding:9px 12px;border:0;border-radius:10px;font-size:14px;font-weight:700;line-height:1.35;background:var(--lp-soft);color:var(--lp-leaf);cursor:pointer;min-height:40px}
+.lp-place:hover{background:#d6f1e4}
+.lp-daily button:focus-visible{outline-offset:-3px}
+#ov:not([hidden]):has(.lp-modal) ~ #toast{visibility:hidden}
+#day-sheet [data-study]{color:var(--pri);font-weight:700;overflow-wrap:anywhere}
+#day-sheet select[name="task"]{max-width:100%;min-width:0;width:100%}
+.lp-day{container-type:inline-size}
+@container (max-width:460px){
+  .lp-daily{grid-template-columns:1fr;gap:0}
+  .lp-place{margin:0 9px 9px}
+}
 /* Mehrtägige Aufgaben */
 .pt-toggle,.pt-progress{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;border:1px solid #cde7d8;border-radius:13px;background:#edf8f2;padding:10px 12px;min-height:44px;text-align:left;cursor:pointer;color:#115e40;font-size:15px;font-weight:700;grid-column:1/-1}
 .pt-toggle::after{content:'›';font-size:22px;line-height:1}
@@ -6076,7 +6091,7 @@ function grouped(list) {
   return '<div class="tlist">' + [...gs.entries()].map(([p, xs]) => '<div class="tgroup"><span class="pdot" style="background:' + pcol(p) + '"></span><span class="tgn">' + (p ? esc(p) : 'Ohne Projekt') + '</span><span class="n">' + xs.length + '</span></div>' + xs.map(x => card(x)).join('')).join('') + '</div>';
 }
 function whyBtn(w, label) { return '<button type="button" class="why" data-act="why" data-w="' + w + '">' + (label || 'Warum?') + '</button>'; }
-function earningRules(){ const sd=shutdown(); return '<ul><li><b>10 Taler</b> je 20 Minuten Aufgabenzeit, die du beim Planen festlegst (ohne Angabe 10), <b>5 mehr</b>, wenn du die Frist einhältst</li><li><b>Serienbonus</b> für die erste erledigte Aufgabe des Tages: ' + BONP + ' Taler extra an Tag 1 deiner <button type="button" class="link" data-act="streak">Lernserie</button>, an Tag 2 doppelt so viel, an Tag 7 schon ' + bonOf(7) + ' und danach jeden Tag 1,5-mal so viel wie am Tag davor. Ab ' + tsd(BONMAX) + ' Talern kommen jeden Tag ' + BONPL + ' dazu. Er kommt, sobald du auch ' + stkThr() + ' Minuten mit dem Timer gelernt hast.</li><li><b>' + STP + ' Taler</b> für jeden kleinen Schritt, den du abhakst, höchstens ' + STPMAX + '-mal je Aufgabe</li><li><b>' + CBP + ' Taler</b> Comeback-Bonus, wenn du nach einem verpassten Tag wieder lernst, und <b>' + CBG + ' Taler</b>, wenn du danach ' + CBN + ' Tage am Stück schaffst. Beides höchstens einmal in sieben Tagen.</li><li><b>10 Nachttaler</b> fürs weggelegte Handy ab ' + hm(sd - 60) + ', <b>15</b>, wenn es bis ' + hm(sd + 10) + ' weg ist. Einmal pro Abend, im Abendritual unter „Heute“. Damit kaufst du die <button type="button" class="link" data-act="tonight">Nachtschätze</button> und trägst Maulwurfshügel ab. Die gibt es, wenn das Handy nach der Abschaltzeit noch an war und du das unter „Handy“ prüfen lässt.</li><li><b>Nachtbonus</b> in Nachttalern, wenn das Handy mehrere Abende am Stück bis ' + hm(sd + 10) + ' weg ist: ' + BONP + ' am ersten Abend deiner <button type="button" class="link" data-act="nstreak">Nachtserie</button>, dann steigt er wie der Serienbonus.</li><li><b>Freundesserien</b> bringen pro gemeinsamem Tag ein Sammelstück und den doppelten Bonus der gleichen Serienstufe. An Tag 14 gibt es 7.000 Freundschaftstaler, danach täglich 1.000 mehr. Gemeinsame Nachtserien bringen genauso viele Freundschafts-Nachttaler. Beide Währungen gelten ausschließlich in der Stadt.</li><li><b>20 Taler</b> für jeden Tag unter deinem Social-Media-Plan, den du unter <button type="button" class="link" data-v="handy">Handy</button> einträgst. Darüber oder ohne Eintrag wühlt ein Wildschwein ein Loch in deinen Rasen.</li></ul>'; }
+function earningRules(){ const sd=shutdown(); return '<ul><li><b>10 Taler</b> je 20 Minuten Aufgabenzeit, die du beim Planen festlegst (ohne Angabe 10), <b>5 mehr</b>, wenn du die Frist einhältst</li><li><b>Serienbonus</b> für die erste erledigte Aufgabe des Tages: ' + BONP + ' Taler extra an Tag 1 deiner <button type="button" class="link" data-act="streak">Lernserie</button>, an Tag 2 doppelt so viel, an Tag 7 schon ' + bonOf(7) + ' und danach jeden Tag 1,5-mal so viel wie am Tag davor. Ab ' + tsd(BONMAX) + ' Talern kommen jeden Tag ' + BONPL + ' dazu. Er kommt, sobald du auch ' + stkThr() + ' Minuten mit dem Timer gelernt hast. Bei längeren Aufgaben bekommst du den Bonus schon beim Beenden der ersten 20 Minuten. Die Aufgabentaler kommen beim Abhaken dazu.</li><li><b>' + STP + ' Taler</b> für jeden kleinen Schritt, den du abhakst, höchstens ' + STPMAX + '-mal je Aufgabe</li><li><b>' + CBP + ' Taler</b> Comeback-Bonus, wenn du nach einem verpassten Tag wieder lernst, und <b>' + CBG + ' Taler</b>, wenn du danach ' + CBN + ' Tage am Stück schaffst. Beides höchstens einmal in sieben Tagen.</li><li><b>10 Nachttaler</b> fürs weggelegte Handy ab ' + hm(sd - 60) + ', <b>15</b>, wenn es bis ' + hm(sd + 10) + ' weg ist. Einmal pro Abend, im Abendritual unter „Heute“. Damit kaufst du die <button type="button" class="link" data-act="tonight">Nachtschätze</button> und trägst Maulwurfshügel ab. Die gibt es, wenn das Handy nach der Abschaltzeit noch an war und du das unter „Handy“ prüfen lässt.</li><li><b>Nachtbonus</b> in Nachttalern, wenn das Handy mehrere Abende am Stück bis ' + hm(sd + 10) + ' weg ist: ' + BONP + ' am ersten Abend deiner <button type="button" class="link" data-act="nstreak">Nachtserie</button>, dann steigt er wie der Serienbonus.</li><li><b>Freundesserien</b> bringen pro gemeinsamem Tag ein Sammelstück und den doppelten Bonus der gleichen Serienstufe. An Tag 14 gibt es 7.000 Freundschaftstaler, danach täglich 1.000 mehr. Gemeinsame Nachtserien bringen genauso viele Freundschafts-Nachttaler. Beide Währungen gelten ausschließlich in der Stadt.</li><li><b>20 Taler</b> für jeden Tag unter deinem Social-Media-Plan, den du unter <button type="button" class="link" data-v="handy">Handy</button> einträgst. Darüber oder ohne Eintrag wühlt ein Wildschwein ein Loch in deinen Rasen.</li></ul>'; }
 function whyBody(a) { if(a.id==='w-earn')return earningRules(); return [...a.querySelectorAll('p')].map(p => '<p' + (p.classList.contains('src') ? ' class="src"' : '') + '>' + p.innerHTML + '</p>').join(''); }
 function whyInline(id) { const a = document.getElementById(id); return a ? '<div class="whyb"><h3>' + esc(a.querySelector('h4').textContent) + '</h3>' + whyBody(a) + '</div>' : ''; }
 function openWhy(id) {
@@ -18160,7 +18175,7 @@ const NZ = [
   {n: 'Vollmond', d: 'Ein ganzer Monat früher Abende. Schlaft gut, ihr zwei.', s: () => gC(32, 32, 34, VG('ngm')) + gC(32, 32, 29, 'none', ' stroke="#fde68a" stroke-width="1" stroke-dasharray="1 4" opacity=".9"') + gC(32, 32, 21, VG('nmond')) + vCl('cnmo', gC(24, 24, 5, '#e3ad3c', gO(0.6)) + gC(25, 25, 4, '#f3cd68') + gC(40, 38, 6.500, '#e3ad3c', gO(0.6)) + gC(41, 39, 5.200, '#f3cd68') + gC(41, 21, 3, '#e3ad3c', gO(0.6)) + gC(27, 43, 3.200, '#e3ad3c', gO(0.6)) + gC(18, 35, 2.200, '#e3ad3c', gO(0.6)) + gC(34, 30, 1.700, '#e3ad3c', gO(0.6)) + gP('M50 12c8 14 5 34-14 42h20V12z', '#7c5a1c', gO(0.2))) + gL('M27.500 32.500q2.500 2 5 0M36.500 30.500q2.500 2 5 0', '#7c4a08', 1.500) + gL('M32 38q3 2.500 6 0', '#7c4a08', 1.300) + gP('M14 27c2-7 7-12 14-13-6 3-9 7-10.500 13z', '#fff', gO(0.8)) + vWo(16, 57, 0.85, VG('nwolk')) + vWo(49, 59, 0.8, VG('nwolk')) + vSp(8, 12, 5.500) + vSp(56, 14, 4.500, '#c4b5fd') + vSp(58, 38, 3) + vSp(6, 38, 3, '#fde68a') + vSp(32, 3, 3)}
 ];
 const VZM = [['', ''], ['aus Gold', 'Gold'], ['aus Kristall', 'Kristall'], ['aus Sternenlicht', 'Sternenlicht']];
-// Serienbonus: Die erste erledigte Aufgabe des Tages bringt an Tag 1 der Lernserie BONP Taler extra. Jeder weitere Tag vervielfacht den Betrag:
+// Serienbonus: Eine erledigte Aufgabe oder 20 erfasste Minuten einer längeren Aufgabe reichen. Jeder weitere Tag vervielfacht den Betrag:
 // Tag 2 mal 2, Tag 3 mal 1,9 und so weiter bis Tag 7 mal 1,5, danach immer mal 1,5. Gerechnet wird ungerundet, gebucht auf ganze Taler.
 // Gebucht wird einmal am Tag, sobald auch genug mit dem Timer gelernt ist und der Tag zählt. Bei BONMAX (Tag 15) endet das Vervielfachen, danach kommen jeden Tag BONPL Taler dazu.
 const BONP = 10, BONF = [2, 1.9, 1.8, 1.7, 1.6, 1.5], BONMAX = 5000, BONPL = 500;
@@ -18169,6 +18184,21 @@ const bonOf = n => { let b = n < 1 ? 0 : BONP; for (let i = 2; i <= n; i++) { b 
 // große Beträge kurz: 1.234.567 wird 1,2 Mio.
 const talK = n => { const [t, e] = n >= 1e9 ? [1e9, ' Mrd.'] : [1e6, ' Mio.']; return n < 1e6 ? tsd(n) : String(Math.floor(n / t * 10) / 10).replace('.', ',') + e; };
 const firstDone = () => { const t = today(); return S.tasks.filter(x => x.done && x.doneAt === t).sort((a, b) => (+a.doneTs || 0) - (+b.doneTs || 0))[0]; };
+// Bei längeren Aufgaben zählt bereits die erste volle 20-Minuten-Einheit.
+// Unterbrechungen bleiben über das Arbeitstagebuch und einen Neustart erhalten.
+function bonusTask(d) {
+  const done=firstDone();
+  if (done || !d?.units?.length) return done;
+  const minutes=new Map();
+  for (const unit of d.units) {
+    const m=(minutes.get(unit.id)||0)+unit.min;
+    minutes.set(unit.id,m);
+    if (m>=20) {
+      const x=S.tasks.find(task=>task.id===unit.id && task.dur>20);
+      if (x) return x;
+    }
+  }
+}
 // Stand für heute: n Tag der Serie, b Betrag, paid schon gebucht, on Tag zählt, first erste Aufgabe erledigt, left fehlende Minuten, off Serie pausiert
 function bonInfo() {
   const t = today(), d = S.days[t], on = lday(t), n = streak() + (on ? 0 : 1);
@@ -18176,19 +18206,23 @@ function bonInfo() {
 }
 function payBonus() {
   const t = today(), d = S.days[t]; if (!d || d.sb || !lday(t)) return null;
-  const n = streak(), b = bonOf(n), x = firstDone(); if (!b || !x) return null;
+  const n = streak(), b = bonOf(n), x = bonusTask(d); if (!b || !x) return null;
   d.sb = b; x.sb = (+x.sb || 0) + b; earn(b, 'Serienbonus Tag ' + n);
   return {n, b};
 }
-function bonNeed(i) { return i.on ? 'Dafür fehlt noch eine erledigte Aufgabe.' : i.first ? 'Dafür fehlen noch ' + dur(i.left) + ' mit dem Timer.' : 'Dafür brauchst du eine erledigte Aufgabe und noch ' + dur(i.left) + ' mit dem Timer.'; }
+function bonNeed(i) {
+  if (i.first) return 'Dafür fehlen noch ' + dur(i.left) + ' mit dem Timer.';
+  return (i.on?'':'Für die Serie fehlen noch '+dur(i.left)+' mit dem Timer. ') +
+    'Erledige eine Aufgabe oder arbeite mit dem Timer 20 Minuten an einer längeren Aufgabe.';
+}
 function bonChip() {
   const i = bonInfo(); if (i.paid || i.off || !i.b) return '';
-  return '<span class="chip bon" title="Für die erste erledigte Aufgabe an Tag ' + i.n + ' deiner Lernserie. ' + bonNeed(i) + '">' + FLAME + '+' + talK(i.b) + ' Serienbonus</span>';
+  return '<span class="chip bon" title="Für Tag ' + i.n + ' deiner Lernserie. ' + bonNeed(i) + '">' + FLAME + '+' + talK(i.b) + ' Serienbonus</span>';
 }
 function bonSec() {
   const i = bonInfo(), tl = v => '<b>' + talK(v) + ' Taler</b>', mg = tl(bonOf(i.n + 1)), mx = bonOf(i.n + 4);
   const now = i.paid ? 'Heute hast du ' + tl(i.paid) + ' bekommen. Morgen sind ' + mg + ' drin.' : i.off ? 'Heute pausiert deine Serie. Der Bonus geht danach an derselben Stelle weiter.' : i.b ? 'Heute sind ' + tl(i.b) + ' drin, morgen ' + (bonOf(i.n + 1) > i.b ? 'schon ' : 'wieder ') + mg + '. ' + bonNeed(i) : '';
-  return '<section class="stksec bonsec"><h3>Serienbonus</h3><p class="small">Deine erste erledigte Aufgabe des Tages bringt an Tag 1 deiner Serie ' + BONP + ' Taler extra. Danach vervielfacht sich der Bonus jeden Tag: erst mal 2, dann mal 1,9, 1,8, 1,7 und 1,6, ab Tag 7 immer mal 1,5. Sind ' + tsd(BONMAX) + ' Taler erreicht, kommen jeden Tag ' + BONPL + ' dazu.</p><ol class="bons">' +
+  return '<section class="stksec bonsec"><h3>Serienbonus</h3><p class="small">Sobald deine Serie weiterläuft, bekommst du den Bonus für die erste erledigte Aufgabe des Tages. Bei Aufgaben über 20 Minuten reicht es, nach 20 Minuten „Einheit beenden“ zu wählen. An Tag 1 gibt es ' + BONP + ' Taler extra. Danach vervielfacht sich der Bonus jeden Tag: erst mal 2, dann mal 1,9, 1,8, 1,7 und 1,6, ab Tag 7 immer mal 1,5. Sind ' + tsd(BONMAX) + ' Taler erreicht, kommen jeden Tag ' + BONPL + ' dazu.</p><ol class="bons">' +
     [0, 1, 2, 3, 4].map(k => { const n = i.n + k, h = !k && !i.off; return '<li class="' + (h ? 'bnow' : '') + (h && i.paid ? ' ok' : '') + '" style="--k:' + (bonOf(n) / mx * 5).toFixed(2) + '"><b>+' + talK(bonOf(n)) + '</b><i aria-hidden="true">' + (h && i.paid ? CHECK : '') + '</i><span>' + (h ? 'heute' : 'Tag ' + n) + '</span></li>'; }).join('') + '</ol><p class="small">' + now + '</p></section>';
 }
 
@@ -20178,10 +20212,10 @@ function celebrate(n, b0, o) {
   const cb = o && o.cb, neu = n === 1 && !vs && cbInfo().re, goal = !!cb && cb.k === 'g';
   const head = neu ? 'Wieder dabei!' : vs && da === 1 ? '<span class="vh">1 </span>Tag geschafft!' : n === 1 ? 'Deine Lernserie startet!' : '<span class="vh">' + n + ' </span>Tage am Stück!';
   const nx = MILES.find(m => m > n);
-  const txt = vs ? (calOffS(t) ? 'Heute pausiert deine Serie, morgen geht es weiter.' : 'Lern heute ' + (da ? 'noch ' : '') + dur(Math.max(0, thr - prodMins(S.days[t]))) + (da ? ', dann sind es ' + tage(n + 1) + '.' : ', dann startet deine Lernserie.')) : neu ? 'Ein verpasster Tag macht nichts kaputt. Dein neues Ziel: ' + CBN + ' Tage am Stück' + (cbInfo().goal ? ', dafür gibt es ' + CBG + ' Taler.' : '.') : goal ? 'Dein kleines Ziel nach dem Neustart ist geschafft. ' + (nx ? 'Der nächste Meilenstein wartet bei ' + tage(nx) + '.' : '') : n === 1 ? 'Du hast heute ' + dur(prodMins(S.days[t])) + ' mit dem Timer gelernt. Lern morgen wieder, dann sind es 2 Tage, und deine erste Aufgabe bringt ' + bonOf(2) + ' Taler extra.' : ms ? 'Meilenstein geschafft. ' + (nx ? 'Der nächste wartet bei ' + tage(nx) + '.' : 'Ein ganzes Jahr am Stück!') : 'Dein Lerntag zählt. Lern morgen wieder, dann sind es ' + tage(n + 1) + '.';
+  const txt = vs ? (calOffS(t) ? 'Heute pausiert deine Serie, morgen geht es weiter.' : 'Lern heute ' + (da ? 'noch ' : '') + dur(Math.max(0, thr - prodMins(S.days[t]))) + (da ? ', dann sind es ' + tage(n + 1) + '.' : ', dann startet deine Lernserie.')) : neu ? 'Ein verpasster Tag macht nichts kaputt. Dein neues Ziel: ' + CBN + ' Tage am Stück' + (cbInfo().goal ? ', dafür gibt es ' + CBG + ' Taler.' : '.') : goal ? 'Dein kleines Ziel nach dem Neustart ist geschafft. ' + (nx ? 'Der nächste Meilenstein wartet bei ' + tage(nx) + '.' : '') : n === 1 ? 'Du hast heute ' + dur(prodMins(S.days[t])) + ' mit dem Timer gelernt. Lern morgen wieder, dann sind es 2 Tage, und du kannst ' + bonOf(2) + ' Taler Serienbonus bekommen.' : ms ? 'Meilenstein geschafft. ' + (nx ? 'Der nächste wartet bei ' + tage(nx) + '.' : 'Ein ganzes Jahr am Stück!') : 'Dein Lerntag zählt. Lern morgen wieder, dann sind es ' + tage(n + 1) + '.';
   const badges = (ms ? '<span class="celb ms">Meilenstein</span>' : '') + (rec ? '<span class="celb rec">Neuer Rekord</span>' : '');
   const cbl = cb ? '<p class="celbon">' + COIN + '+' + cb.c + ' Taler ' + (cb.k === 'c' ? 'Comeback-Bonus' : 'für dein kleines Ziel') + '</p>' : '';
-  const bon = vs ? '' : cbl + (bi.paid ? '<p class="celbon">' + COIN + '+' + talK(bi.paid) + ' Taler Serienbonus</p>' : bi.b ? '<p class="celbon open">Erledige heute noch eine Aufgabe, dann kommen ' + talK(bi.b) + ' Taler Serienbonus dazu.</p>' : '');
+  const bon = vs ? '' : cbl + (bi.paid ? '<p class="celbon">' + COIN + '+' + talK(bi.paid) + ' Taler Serienbonus</p>' : bi.b ? '<p class="celbon open">Erledige eine Aufgabe oder lerne mit dem Timer 20 Minuten an einer längeren Aufgabe. Dann kommen ' + talK(bi.b) + ' Taler Serienbonus dazu.</p>' : '');
   let frl = fr.length ? '<p class="celfr">' + FLAME + '<span>Gemeinsame Serie mit ' + esc(fr[0][0].n) + ': ' + tage(fr[0][1].n) + (fr.length > 1 ? ', dazu ' + (fr.length - 1) + ' weitere' : '') + '</span></p>' : '';
   if (vz.length) frl = vzCel(vz);
   const fa = faCel(vz.length > 0);
@@ -21920,7 +21954,7 @@ function gridAction(b) {
     ui.qBack='#day-grid [data-act="grid-event"]';
     return quickOpen({k:'t'});
   }
-  if (action==='grid-task' && task?.done) return taskOpen(id);
+  if (action==='grid-task' && (task?.done || task?.study)) return taskOpen(id);
   if (S.timer) return toast('Beende zuerst die laufende Einheit.');
   if (action==='grid-toggle') {
     if (S.set.unplanned) return timeGuide();
@@ -21968,13 +22002,18 @@ function gridTimeSheet() {
 
 // Eine vom Nutzer gewählte Zeit reservieren. Die Vorschau verändert weder
 // das Tagesziel noch die Aufgabenliste. Beim Speichern erneut prüfen.
-function gridTaskSheet(original,a,z) {
+function gridTaskSheet(original,a,z,studyItem=null) {
   const k=dkey(), base=today(), state=S, open=dkOpen(k), fromSlot=a!=null;
   const scheduled=original?.win!=null;
-  const options=!original && fromSlot && open.length?'<label>Aufgabe<select name="task"><option value="">Neue Aufgabe</option>'+
-    open.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join('')+'</select></label>':'';
-  const box=barSheet(scheduled?'Aufgabe verschieben':fromSlot || original?'Aufgabe einplanen':'Neue Aufgabe',
+  const lessons=original?[]:lpStudyOptions(k);
+  const existing=!original && fromSlot?open:[];
+  const options=existing.length || lessons.length?'<label>Aufgabe<select name="task"><option value="">Neue Aufgabe</option>'+
+    (lessons.length?'<optgroup label="Aus dem Lernplan">'+lessons.map(({title,minutes,a},i)=>
+      '<option value="study-'+i+'"'+(a===studyItem?' selected':'')+'>'+esc(title)+' · '+dur(minutes)+'</option>').join('')+'</optgroup>':'')+
+    existing.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join('')+'</select></label>':'';
+  const box=barSheet(scheduled?'Aufgabe verschieben':studyItem?'Lernzeit einplanen':fromSlot || original?'Aufgabe einplanen':'Neue Aufgabe',
     (k!==base?'<small>'+dLong(k)+'</small>':'')+(fromSlot?'<small>'+gridRange(a,z)+' Uhr · '+dur(z-a)+' frei</small>':'')+options+
+    '<small data-study hidden aria-live="polite"></small>'+
     '<label data-title>Was möchtest du tun?<input name="title" maxlength="180" autocomplete="off" placeholder="z. B. Einleitung schreiben"></label>'+
     '<div class="bar-fields"><label>Beginn<input type="time" name="start"></label>'+
     '<label>Dauer in Min.<input type="number" inputmode="numeric" name="minutes" min="5" max="600" required></label></div>'+
@@ -21991,12 +22030,17 @@ function gridTaskSheet(original,a,z) {
   const form=box.querySelector('form'), f=form.elements, error=box.querySelector('.bar-error');
   const picker=box.querySelector('.dg-slots'), note=box.querySelector('[data-note]');
   const sentence=box.querySelector('[data-plan]'), notes={first:'',trigger:''};
-  let x=null, spent=0, draft='', deadline='', pad=0;
+  const studyInfo=box.querySelector('[data-study]');
+  let x=null, lesson=null, spent=0, draft='', deadline='', pad=0;
   const gaps=until=>gridGaps(dayPlan(k,x?.id),pad,0,k,until);
-  const fresh=()=>state===S && base===today() && dkey()===k && k>=base && !S.timer && (!x || dkOpen(k).includes(x));
+  const fresh=()=>state===S && base===today() && dkey()===k && k>=base && !S.timer && (!x || dkOpen(k).includes(x))
+    && (!lesson || (lpPlans().includes(lesson.p) && lesson.p.units.includes(lesson.u) && lesson.u.items.includes(lesson.a)
+      && lpReady(lesson.p,lesson.u,lesson.a,k)));
   function showGaps() {
     const m=+f.minutes.value;
     const free=gaps(suggestionEnd()).filter(g=>g.z-g.a>=m);
+    studyInfo.hidden=!lesson;
+    studyInfo.textContent=lesson?qTl({dur:m,dl:f.deadline.value})+' beim Abhaken im Tagesplan oder Lernplan':'';
     error.textContent='';
     picker.innerHTML=free.map(g=>'<button type="button" data-at="'+barTime(g.a)+'" aria-pressed="'+(barTime(g.a)===f.start.value)+'">'+gridRange(g.a,g.z)+'</button>').join('');
     const hint=free.length?'Tippe auf eine freie Zeit oder wähle den Beginn selbst.':
@@ -22017,21 +22061,30 @@ function gridTaskSheet(original,a,z) {
     if (then) sentence.scrollIntoView({block:'nearest'});
   }
   function selectTask() {
-    x=original || open.find(t=>t.id===f.task?.value) || null;
+    x=original || existing.find(t=>t.id===f.task?.value) || null;
+    lesson=lessons.find((_,i)=>f.task?.value==='study-'+i);
+    if (!original) box.querySelector('h2').textContent=lesson?'Lernzeit einplanen':fromSlot?'Aufgabe einplanen':'Neue Aufgabe';
     const prior=x && barBooking(x,k);
     const goal=barGoal(k);
     pad=prior?.pad ?? (goal && barBooking(goal.x,k)?.pad) ?? 0;
     spent=x?Math.round(dayMins(k)[x.id]||0):0;
-    f.title.closest('label').hidden=!!x;
-    f.title.required=!x;
-    f.title.value=x?'':draft;
+    f.title.closest('label').hidden=!!(x || lesson);
+    f.title.required=!x && !lesson;
+    f.title.value=x?'':lesson?lesson.title:draft;
     f.deadline.value=x?x.dl||'':deadline;
     f.deadline.readOnly=f.minutes.readOnly=!!x?.portions;
-    box.querySelector('[data-parts]').hidden=!!x?.rep;
+    box.querySelector('[data-parts]').hidden=!!(x?.rep || x?.study || lesson);
     box.querySelector('[data-parts]').textContent=x?.portions?'Aufteilung bearbeiten':'Auf mehrere Tage verteilen';
-    f.minutes.value=x?Math.max(5,(portionDuration(x)||+S.set.unit)-spent):fromSlot?Math.min(60,z-a):+S.set.unit;
+    f.minutes.value=lesson?lesson.minutes:x?Math.max(5,(portionDuration(x)||+S.set.unit)-spent):fromSlot?Math.min(60,z-a):+S.set.unit;
     f.start.required=!!original || fromSlot;
     f.start.value=fromSlot?barTime(a):x?atOf(x,k)||'':'';
+    if (lesson && !fromSlot) {
+      const first=gaps(suggestionEnd()).find(g=>g.z-g.a>=lesson.minutes);
+      if (first) {
+        const rounded=Math.ceil(first.a/5)*5;
+        f.start.value=barTime(rounded+lesson.minutes<=first.z?rounded:first.a);
+      }
+    }
     if (sentence) {f.first.value=x?thenOf(x):notes.first; f.trigger.value=x?x.when||'':notes.trigger;}
     showGaps(); showPlan();
     box.scrollTop=0;
@@ -22043,7 +22096,7 @@ function gridTaskSheet(original,a,z) {
   };
   if (f.task) f.task.onchange=selectTask;
   f.title.oninput=()=>{draft=f.title.value;};
-  f.deadline.oninput=()=>{if (!x) deadline=f.deadline.value;};
+  f.deadline.oninput=()=>{if (!x) deadline=f.deadline.value; if (lesson) showGaps();};
   f.minutes.oninput=showGaps;
   f.start.oninput=()=>{showGaps(); showPlan();};
   if (sentence) {
@@ -22075,7 +22128,8 @@ function gridTaskSheet(original,a,z) {
       showGaps(); error.textContent='Dieser Zeitraum ist nicht frei. Wähle eine passende Zeit.'; return;
     }
     const dl=okDay(f.deadline.value)?f.deadline.value:'';
-    const task=x || planTask({title,dur:m,plan:k,dl});
+    const task=x || planTask({title,dur:m,plan:k,dl,proj:lesson?.p.title});
+    if (lesson) task.study={plan:lesson.p.id,item:lesson.a.id};
     if (x) x.dl=dl;
     if (slot) {
       const d=day(k), at=atStd(barTime(start),slot.w);
@@ -22365,7 +22419,7 @@ function slNext() {
   const x = S.tasks.find(t => t.id === q.id), can = canStart() && !S.timer; if (!x) { closeDlg(); return; }
   if (q.v[1]) x.why = q.v[1];
   thenNew(x, q.v[2]); if (q.v[3]) x.rw = q.v[3]; else delete x.rw; x.sl = today();
-  if (x.plan > today() && can && portionPull(x)) x.plan=today();
+  if (x.plan > today() && can && portionPull(x) && lpShiftTask(x,today())) x.plan=today();
   save(); ui.sl = null; ui.slk = null; closeDlg();
   if (x.plan>today() && can) { render(); return; }
   if (can && startUnit(x.id, {m: SLM, rw: x.rw})) return;
@@ -22422,6 +22476,12 @@ function ppAns(id) {
 const BRKT = ['Steh auf und hol dir ein Glas Wasser.', 'Mach das Fenster auf und atme ein paar Mal tief durch.', 'Streck dich und schau in die Ferne.', 'Geh ein paar Schritte, am besten an die frische Luft.', 'Räum kurz deinen Schreibtisch frei.'];
 const brkLen = min => Math.max(3, Math.min(15, Math.round(min / 4)));
 const brkLeft = () => (S.brk ? S.brk.m * 60 - (Date.now() - S.brk.ts) / 1000 : 0);
+function taskUnit(x) {
+  const unit=+S.set.unit||20;
+  if (!x?.study || !x.dur) return unit;
+  const left=x.dur-(taskMins()[x.id]||0);
+  return left>0?Math.min(unit,left):unit;
+}
 const tmU = () => (S.timer && S.timer.m) || +S.set.unit || 20;
 // Länger geplante Aufgaben: Der Ring steht für alles, was von der geplanten Dauer noch offen ist. 0, wenn eine Einheit reicht.
 // Die fünf Minuten beim Loslegen bleiben klein, erst danach zählt die ganze Aufgabe.
@@ -22606,7 +22666,7 @@ function card(x, kind, slot) {
   h += portionProgress(x) + '<div class="acts">';
   if (later) h += '<button type="button" class="btn" data-act="pull">Auf heute holen</button>' + menu(mi('edit', 'Bearbeiten') + mi('del', 'Löschen', 'dang'));
   else {
-    h += '<button type="button" class="btn' + (slim ? '' : ' pri') + '" data-act="start"' + (S.timer?' disabled':!cs?' aria-haspopup="dialog"':'') + '>' + (run ? 'Läuft gerade' : slim || !hoOn() ? S.set.unit + ' Min starten' : cs || S.timer ? PLAYI + (hm && x.win!=null?'Jetzt starten':S.set.unit + ' Min starten') : (hm?'Startzeit prüfen':'Wann kann ich starten?')) + '</button>';
+    h += '<button type="button" class="btn' + (slim ? '' : ' pri') + '" data-act="start"' + (S.timer?' disabled':!cs?' aria-haspopup="dialog"':'') + '>' + (run ? 'Läuft gerade' : slim || !hoOn() ? taskUnit(x) + ' Min starten' : cs || S.timer ? PLAYI + (hm && x.win!=null?'Jetzt starten':taskUnit(x) + ' Min starten') : (hm?'Startzeit prüfen':'Wann kann ich starten?')) + '</button>';
     if (hm) {
       h+='<button type="button" class="btn dg-reschedule" data-act="grid-task" aria-haspopup="dialog" aria-label="Zeit für '+esc(x.title)+' ändern">'+gridIcon('move')+'<span>'+(slot?'Verschieben':'Einplanen')+'</span></button>';
       hd+='<div class="acts">'+mi('sl','Starthilfe','link')+mi('pp','Auf später verschieben','link')+mi('edit','Bearbeiten','link')+mi('del','Löschen','link dang')+'</div>';
@@ -24463,6 +24523,37 @@ const lpMinutes=(b,u,a)=>a.kind==='test'?b.test:u.code[0]==='T'?b.tutorial:b.lec
 const lpLeft=d=>Math.max(0,d.limit-d.work-d.study);
 const lpActive=(plans,t)=>plans.filter(p=>p.exam>t).sort((a,b)=>a.exam.localeCompare(b.exam));
 
+// Eine übernommene Lernzeit ist eine normale Aufgabe. Die beiden Kennungen
+// überstehen eine Neuverteilung und das Bearbeiten des Lernplans.
+function lpTaskRef(x,plans=lpPlans()) {
+  if (!x?.study) return null;
+  const p=plans.find(p=>p.id===x.study.plan);
+  if (!p) return null;
+  for (const u of p.units) {
+    const a=u.items.find(item=>item.id===x.study.item);
+    if (a) return {p,u,a};
+  }
+  return null;
+}
+function lpDayTask(p,a) {
+  return S.tasks.find(x=>x.study?.plan===p.id && x.study.item===a.id);
+}
+
+// Beim Verschieben aus der Aufgabenliste die gleiche Reihenfolge wie im
+// Lernplan einhalten. Erledigte Bewertungen bleiben beim Wiederöffnen erhalten.
+function lpShiftTask(x,k) {
+  const ref=lpTaskRef(x);
+  if (!ref || x.plan===k || ref.a.done || ref.p.exam<=today()) return true;
+  return lpMove(ref.p,ref.u,ref.a,k);
+}
+function lpReopenTask(x) {
+  const ref=lpTaskRef(x);
+  if (ref && !ref.a.result && !ref.u.items.slice(ref.u.items.indexOf(ref.a)+1).some(a=>a.done)) {
+    ref.a.done='';
+  }
+  x.done=false;
+}
+
 // Das Raster berücksichtigt Arbeitsfenster, Kalender und die tatsächlich
 // liegenden Aufgabenteile. Einen bereits gebuchten Teil niemals doppelt zählen.
 function lpFrame(k) {
@@ -24496,22 +24587,44 @@ function lpFrames(plans,cache=new Map()) {
   }
   return frames;
 }
-function lpWork(frames,tasks,mins,unit,b) {
+function lpWork(frames,tasks,mins,unit,b,plans=[]) {
   const days=[],scheduled=new Map(),issues=[],deadlines=[];
   const t=frames[0].k, end=frames.at(-1).k;
+  // Fest übernommene Lernzeiten werden einmal als Lernen gezählt. Der
+  // belegte Platz im Raster und gemessene Minuten sind in f.spent enthalten.
+  const linked=new Map(), reserved=new Map();
+  for (const x of tasks) {
+    if (!x.study) continue;
+    const ref=lpTaskRef(x,plans);
+    if (!ref || x.portions) continue;
+    const {p,u,a}=ref;
+    const k=a.done || (x.plan<t?t:x.plan);
+    if (!lpValidDay(k) || k<t || k>=p.exam || k>end || reserved.has(a)) continue;
+    linked.set(x,{p,u,a,k});
+    reserved.set(a,k);
+  }
   for (const f of frames) {
     const entries=[];
     for (const [x,n] of f.bookings) {
+      if (linked.get(x)?.k===f.k) continue;
       entries.push({x,n,booked:true});
       scheduled.set(x,(scheduled.get(x)||0)+n);
     }
     const limit=Math.min(f.goal||b.limit,f.spent+f.free);
     days.push({index:days.length,k:f.k,limit,work:f.spent,study:0,entries,subjects:new Map()});
   }
-  const jobs=tasks.filter(x=>!x.done).sort((a,b)=>(a.dl||'9999').localeCompare(b.dl||'9999') || String(a.plan).localeCompare(String(b.plan)));
+  const indexes=new Map(days.map(d=>[d.k,d.index]));
+  for (const [x,{p,u,a,k}] of linked) {
+    const i=indexes.get(k), d=days[i], f=frames[i];
+    const counted=Math.max(f.bookings.get(x)||0,f.measured?.[x.id]||0);
+    const n=Math.max(counted,x.dur||lpMinutes(b,u,a));
+    d.work-=counted;
+    d.study+=n;
+    d.subjects.set(p,(d.subjects.get(p)||0)+n);
+  }
+  const jobs=tasks.filter(x=>!x.done && !linked.has(x)).sort((a,b)=>(a.dl||'9999').localeCompare(b.dl||'9999') || String(a.plan).localeCompare(String(b.plan)));
   // Fest gewählte Tagesanteile haben Vorrang vor den flexiblen Vorschlägen.
   // Nur den noch nicht gebuchten oder gemessenen Rest pro Arbeitstag abziehen.
-  const indexes=new Map(days.map(d=>[d.k,d.index]));
   for (const x of jobs) {
     if (!x.portions) continue;
     const demand=new Map();
@@ -24553,7 +24666,7 @@ function lpWork(frames,tasks,mins,unit,b) {
     }
     if ((left>0 && until<=end) || late || after) issues.push({x,left:until<=end?left:0,late,after});
   }
-  return {days,deadlines,issues};
+  return {days,deadlines,issues,reserved};
 }
 
 // Ein später fälliger, zeitlich flexibler Auftrag soll den letzten Platz
@@ -24591,8 +24704,9 @@ function lpMakeRoom(d,minutes,exam,days,exams) {
 // Erarbeitungen und dann die folgenden Kontakte beider Fächer einplanen.
 // Die Ankertage bleiben stabil, wenn sich die Auslastung vorübergehend ändert.
 function lpDistribute(plans,work,b) {
-  const {days}=work, t=days[0].k, byDay=new Map(days.map(d=>[d.k,d]));
+  const {days,reserved}=work, t=days[0].k, byDay=new Map(days.map(d=>[d.k,d]));
   const exams=new Set(plans.map(p=>p.exam)), assignments=new Map(),missing=[],jobs=[];
+  const fixedDay=a=>reserved.get(a) || (a.pinned && a.day>=t ? a.day : '');
   const charge=(p,d,n)=>{
     d.study+=n;
     d.subjects.set(p,(d.subjects.get(p)||0)+n);
@@ -24602,7 +24716,11 @@ function lpDistribute(plans,work,b) {
     const pool=days.filter(d=>d.k<p.exam && !exams.has(d.k) && !buffer.has(d.k));
     p.units.forEach((u,index)=>{
       for (const a of u.items) {
-        const fixed=a.done || (a.pinned && a.day>=t ? a.day : '');
+        if (reserved.has(a)) {
+          if (!a.done) assignments.set(a,reserved.get(a));
+          continue;
+        }
+        const fixed=a.done || fixedDay(a);
         if (!fixed) continue;
         const d=byDay.get(fixed);
         if (d) {
@@ -24620,8 +24738,8 @@ function lpDistribute(plans,work,b) {
   jobs.sort((x,y)=>x.p.exam.localeCompare(y.p.exam)||x.j-y.j||lpOrder(x,y)||x.index-y.index);
   for (const job of jobs) {
     const {p,u,a,j,pending,chain,pool}=job;
-    if (a.pinned && a.day>=t) {
-      chain.prior=a.day;
+    if (fixedDay(a)) {
+      chain.prior=fixedDay(a);
       continue;
     }
     const minutes=lpMinutes(b,u,a), target=a.anchor||a.day||t;
@@ -24633,7 +24751,7 @@ function lpDistribute(plans,work,b) {
       let before=p.exam;
       for (let h=j+1;h<pending.length;h++) {
         const next=pending[h];
-        if (next.pinned && next.day>=t) { before=next.day; break; }
+        if (fixedDay(next)) { before=fixedDay(next); break; }
         following.push(lpMinutes(b,u,next));
       }
       let right=pool.length-1;
@@ -24670,7 +24788,7 @@ function lpDistribute(plans,work,b) {
 function lpCompute(plans,settings=lpBudget(),frames) {
   const active=lpActive(plans,today());
   if (!active.length) return null;
-  const work=lpWork(lpFrames(active,frames),S.tasks,taskMins(),+S.set.unit||20,settings);
+  const work=lpWork(lpFrames(active,frames),S.tasks,taskMins(),+S.set.unit||20,settings,active);
   return lpDistribute(active,work,settings);
 }
 function lpApplyBalance(model) {
@@ -24689,7 +24807,7 @@ function lpSignature(t) {
   const s=S.set;
   return JSON.stringify([t,calV,s.unit,s.unplanned,s.flexible,s.wins,s.wake,s.offAt,s.bed,s.demo,
     S.wm,S.winSkip,S.studyBudget,lpPlans().filter(p=>p.exam>t),
-    S.tasks.filter(x=>!x.done||x.doneAt===t).map(x=>[x.id,x.title,x.plan,x.dl,x.at,x.win,x.dur,x.done,x.bor,x.portions]),
+    S.tasks.filter(x=>!x.done||x.doneAt===t).map(x=>[x.id,x.title,x.plan,x.dl,x.at,x.win,x.dur,x.done,x.bor,x.portions,x.study]),
     Object.entries(S.days).filter(([k,d])=>k>=t&&(d.prod||d.bookings||d.units?.length))
       .map(([k,d])=>[k,d.prod,d.bookings,d.units?.map(u=>[u.id,u.min])])]);
 }
@@ -24704,8 +24822,8 @@ function lpRefreshBalance() {
   if (changed) save();
 }
 const lpCurrentBalance=()=>lpLastBalance?.state===S ? lpLastBalance.model : null;
-// Lernpläne in Monatsübersicht und Tagesraster. Die zugehörigen Aufgaben
-// beanspruchen keinen Kalenderblock und werden nicht als Termin dupliziert.
+// Lernpläne in Monatsübersicht und Tagesraster. Erst die bestätigte Übernahme
+// reserviert eine Uhrzeit für die Lernaufgabe.
 const lpBook = () => LI('<path d="M12 6C8 3 5 4 2 4v15c3-1 6-1 10 1 4-2 7-2 10-1V4c-3 0-6-1-10 2Zm0 0v14"/>');
 const lpDate = k => k ? dLabel(k) : 'Ohne Termin';
 const lpYear = k => lpDate(k)+' '+k.slice(0,4);
@@ -24746,18 +24864,39 @@ function lpMonth() {
 function lpMarker(x) {
   return x ? [x.exam?(x.exam===1?'Klausur':x.exam+' Klausuren'):'',x.work?x.work+'× Lernen':'',x.buffer?'Puffer':'',x.portions?x.portions+'× Aufgabe':''].filter(Boolean).join(' · ') : '';
 }
-function lpRow(u,a,showDate=false) {
+function lpRow(u,a,showDate=false,detail='') {
   const status=a.result ? lpGrades[a.result] : a.done ? a.kind==='test'?'Bewertung offen':'Erledigt' : lpPhase(u,a);
   const title=showDate ? lpDate(lpDayKey(a))+' · '+lpPhase(u,a) : lpName(u);
   return lpBtn('item',`<span class="lp-code${u.code.startsWith('T')?' tutorial':''}">${u.code}</span>
     <span>${esc(title)}${a.extra?' · Extra':''}${!showDate&&a.done?' · '+lpPhase(u,a):''}
-    ${a.done||!showDate?`<small>${status}</small>`:''}</span><span aria-hidden="true">${a.done?'✓':'›'}</span>`,
+    ${a.done||!showDate?`<small>${status}${detail}</small>`:''}</span><span aria-hidden="true">${a.done?'✓':'›'}</span>`,
     'lp-row'+(a.done?' finished':''),`data-item="${a.id}"`);
+}
+function lpReady(p,u,a,k) {
+  return !a.done && a.day===k && k>=today() && k<p.exam && !lpDayTask(p,a)
+    && (k>today() || lpCanFinish(p,u,a,k));
+}
+function lpStudyOptions(k) {
+  const b=lpBudget();
+  return lpPlans().flatMap(p=>lpRows(p).filter(({u,a})=>lpReady(p,u,a,k))
+    .sort(lpOrder).map(({u,a})=>({p,u,a,minutes:lpMinutes(b,u,a),
+      title:p.title+' · '+lpName(u)+' · '+lpPhase(u,a)})));
+}
+function lpDailyRow(p,u,a,k) {
+  if (a.done || a.day!==k || k<today() || k>=p.exam) return lpRow(u,a);
+  const x=lpDayTask(p,a), m=x?.dur||lpMinutes(lpBudget(),u,a);
+  const payout=x?.paid?'':' · +'+reward(x||{dur:m})+' Taler';
+  const at=x && atOf(x,k);
+  const label=x?(at?at+' Uhr · ':'')+'Aufgabe öffnen':'Lernzeit einplanen'+payout;
+  const enabled=x || lpReady(p,u,a,k);
+  return `<div class="lp-daily">${lpRow(u,a,false,' · '+dur(m)+(x?payout:''))}
+    ${enabled?lpBtn(x?'day-task':'schedule',label,'lp-place',`data-item="${a.id}"`):''}</div>`;
 }
 function lpDay(k,home=false) {
   const t=today();
   return portionDay(k)+lpDayBudget(k)+[...lpPlans()].sort((a,b)=>a.exam.localeCompare(b.exam)).map(p=>{
     const rows=lpRows(p).filter(({a})=>lpDayKey(a)===k).sort(lpOrder);
+    const row=({u,a})=>home?lpDailyRow(p,u,a,k):lpRow(u,a);
     const reserve=lpReserve(p).includes(k);
     const budget=lpCurrentBalance()?.byDay.get(k);
     const active=home && k===t && k<p.exam;
@@ -24769,8 +24908,8 @@ function lpDay(k,home=false) {
       ${home?lpMetrics(p):''}
       ${behind?lpBtn('replan','Verpasstes neu verteilen · '+behind+' '+(behind===1?'Einheit':'Einheiten'),'link'):''}
       ${upcoming?`<p>Nächste Lernaufgabe am ${lpDate(upcoming)}</p>`:''}
-      ${rows.slice(0,5).map(({u,a})=>lpRow(u,a)).join('')}
-      ${rows.length>5?`<details class="lp-box"><summary>Weitere Lernaufgaben (${rows.length-5})</summary>${rows.slice(5).map(({u,a})=>lpRow(u,a)).join('')}</details>`:''}
+      ${rows.slice(0,5).map(row).join('')}
+      ${rows.length>5?`<details class="lp-box"><summary>Weitere Lernaufgaben (${rows.length-5})</summary>${rows.slice(5).map(row).join('')}</details>`:''}
       ${reserve?`<div class="lp-line"><span>Tutoriumspuffer${budget&&!lpLeft(budget)?' · ausgebucht':''}</span>${k>=t?lpBtn('extra','Puffer nutzen','link',`data-k="${k}"`):''}</div>`:''}</section>`;
   }).join('');
 }
@@ -24937,6 +25076,7 @@ function lpItem(p,u,a) {
   const t=today(), test=a.kind==='test', active=t<p.exam;
   const can=lpCanFinish(p,u,a,t), grade=test && (can || (a.done&&!a.result));
   const move=active && !a.done;
+  const task=lpDayTask(p,a);
   const previous=move && !can && a.day<=t ? u.items.slice(0,u.items.indexOf(a)).find(x=>!x.done) : null;
   const action=can && !test ? (a.kind==='learn'?lpQuestion(u):'')+lpBtn('finish','Als bearbeitet speichern','btn pri') :
     grade ? lpBtn('compare',a.done?'Jetzt abgleichen':'Antwort gegeben · zum Abgleich','btn pri')+lpCheck(u,a)+
@@ -24946,6 +25086,7 @@ function lpItem(p,u,a) {
       !can?'Schließe zuerst die vorherige Aufgabe ab. Lerneinheiten desselben Themas liegen auf getrennten Tagen.':'';
   lpDialog(p.title+' · '+lpPhase(u,a),lpName(u),`<div class="lp-stack" data-item="${a.id}">
     ${info?`<b>${info}</b>`:''}
+    ${task&&!task.done?`<div class="lp-line lp-panel"><b>${dur(task.dur||S.set.unit)}${task.paid?'':' · +'+reward(task)+' Taler'}</b>${lpBtn('day-task','Tagesaufgabe öffnen','link')}</div>`:''}
     ${previous?lpBtn('item','Zuerst '+lpPhase(u,previous)+' öffnen','btn',`data-item="${previous.id}"`):''}
     ${a.kind!=='learn'&&u.question?`<p class="lp-question">${esc(u.question)}</p>`:''}
     ${!a.done || grade ? `<p>${lpPrompt(u,a)}</p>`:''}
@@ -24989,7 +25130,7 @@ function lpExtra(p,unit,k) {
 function lpReplanDialog(p) {
   const free=lpDays(p.exam), proposed=lpReplan(p,free), shared=lpProject(proposed,p);
   const stats=lpStats(proposed), {first,peak}=lpLoad(proposed);
-  lpDialog(p.title,'Offenes neu verteilen',`<p>Alle offenen Lernaufgaben dieses Plans werden ab heute neu verteilt, auch selbst verschobene Übungen. Deine abgeschlossenen Versuche bleiben erhalten.</p>
+  lpDialog(p.title,'Offenes neu verteilen',`<p>PlayDo verteilt offene Lernaufgaben ab heute neu, auch selbst verschobene Übungen. In den Tagesplan übernommene Aufgaben und abgeschlossene Versuche bleiben erhalten.</p>
     <div class="lp-panel">${first?`<b>Ab ${lpDate(first)} · maximal ${peak} pro Tag</b>`:'Kein weiterer freier Lerntag.'}
     ${stats.missing?`<p class="lp-caution">${stats.missing} Aufgaben bleiben ohne Termin.</p>`:''}${shared}</div>
     ${lpBtn('apply','Neu verteilen','btn pri',first?'':'disabled')}${lpBack()}`,p);
@@ -25050,6 +25191,16 @@ function lpAction(button) {
       g$('lp-log').querySelector('summary').focus();
       g$('lp-log').scrollIntoView({block:'start'});
       return;
+    case 'schedule':
+      if (S.timer) return toast('Beende zuerst die laufende Einheit.');
+      if (lpReady(p,u,a,dkey())) return gridTaskSheet(null,null,null,a);
+      return render();
+    case 'day-task': {
+      const task=lpDayTask(p,a);
+      if (!task) return render();
+      closeDlg();
+      return taskOpen(task.id);
+    }
     case 'item': return lpItem(p,u,a);
     case 'edit': return lpEdit(p,u);
     case 'edited':
@@ -25063,11 +25214,18 @@ function lpAction(button) {
       return lpSave(p,'Zusätzliche Übung eingeplant.');
     }
     case 'undo-extra':
-      if (a.extra&&!a.done) u.items.splice(u.items.indexOf(a),1);
+      if (a.extra&&!a.done) {
+        const task=lpDayTask(p,a);
+        if (task) delete task.study;
+        u.items.splice(u.items.indexOf(a),1);
+      }
       return lpSave(p);
-    case 'move':
+    case 'move': {
       if (!lpMove(p,u,a,g$('lp-move').value)) return lpError('Wähle einen freien Tag vor der Klausur. Halte die Reihenfolge ein und lasse zwischen zwei Versuchen mindestens eine Nacht.');
-      return lpSave(p,'Lerntag verschoben.');
+      const task=lpDayTask(p,a);
+      if (task) { task.plan=a.day; portionClearBooking(task); }
+      return lpSave(p,task?'Lerntag und Tagesaufgabe verschoben. Wähle eine neue Uhrzeit.':'Lerntag verschoben.');
+    }
     case 'replan': return lpReplanDialog(p);
     case 'apply': {
       const updated=lpReplan(p,lpDays(p.exam));
@@ -25085,13 +25243,16 @@ function lpAction(button) {
       const grading=a.kind==='test'&&act==='finish';
       const result=grading?document.querySelector('[name="lp-result"]:checked')?.value:'';
       if (grading && (!result||!g$('lp-checked').checked)) return lpError('Gleiche zuerst deine Antwort ab.');
+      const task=!a.done && lpDayTask(p,a);
       if (!lpFinish(p,u,a,today(),result,g$('lp-note')?.value)) return lpError('Prüfe den Lerntag und die Reihenfolge.');
       if (a.kind==='learn') u.question=lpText(g$('lp-question').value,240);
+      if (task && !task.done) { closeDlg(); return taskDone(task); }
       return lpSave(null,grading?'Selbsttest gespeichert.':a.kind==='test'?'Bearbeitet. Die Bewertung bleibt offen.':'Als bearbeitet gespeichert.');
     }
-    case 'remove': return lpDialog(p.title,'Lernplan entfernen?',`<p>Damit löschst du alle Lernaufgaben, Bewertungen und Notizen dieses Plans. Deine Kalendertermine bleiben erhalten.</p>
+    case 'remove': return lpDialog(p.title,'Lernplan entfernen?',`<p>Damit löschst du alle Lernaufgaben, Bewertungen und Notizen dieses Plans. Deine Kalendertermine und bereits übernommenen Tagesaufgaben bleiben erhalten.</p>
       ${lpBtn('delete','Lernplan löschen','btn lp-delete')}${lpBack()}`,p);
     case 'delete':
+      for (const task of S.tasks) if (task.study?.plan===p.id) delete task.study;
       S.studyPlans=lpPlans().filter(x=>x!==p);
       return lpSave(null,'Lernplan entfernt.');
   }
@@ -25947,6 +26108,8 @@ function startUnit(id, o) {
   if (!canStart()) { toast('Außerhalb deiner Arbeitsfenster ist Starten gesperrt.'); return false; }
   if (S.timer) { toast('Es läuft schon eine Einheit.'); return false; }
   const d = day(), t = hm(nowMin());
+  const unit=taskUnit(S.tasks.find(x=>x.id===id));
+  if (unit<S.set.unit && (!o?.m || o.m>unit)) o={...o,m:unit};
   if (!d.first) d.first = t;
   S.timer = Object.assign({id, ts: Date.now(), start: t}, o && o.m ? {m: o.m} : {}, o && o.rw ? {rw: o.rw} : {}); delete S.brk;
   ui.focusOff = false; ui.dk = '';
@@ -25975,6 +26138,13 @@ function endUnit() {
   if (r.sk && !cel) { stkFx = true; renderStk(); msg += n === 1 ? ' Deine Lernserie startet: 1 Tag.' : ' Lernserie: ' + n + ' Tage am Stück.' + (MILES.includes(n) ? ' Meilenstein geschafft!' : ''); }
   if (cb && !cel) msg += ' ' + cbSay(cb);
   if (bo && !cel) msg += ' Serienbonus für Tag ' + bo.n + ': +' + talK(bo.b) + ' Taler.';
+  const task=S.tasks.find(x=>x.id===r.id && x.study && !x.done);
+  if (task && !r.hit && task.dur && taskMins()[task.id]>=task.dur) {
+    // Die Bestätigung erst nach dem Schließen des Timer-Hinweises anzeigen.
+    return toast('Lernzeit erreicht. Hast du die Aufgabe abgeschlossen?', 'Abhaken',()=>queueMicrotask(()=>{
+      if (!task.done && S.tasks.includes(task) && !S.timer) taskDone(task);
+    }));
+  }
   if (r.hit) toast(msg, 'Feuerwerk ansehen', fwGo); else toast(msg);
 }
 // Eintragen im Tageskalender (v24): kleines Fenster unter dem Zeitstrahl, die Lücke darüber zeigt gleich eine Vorschau.
@@ -26147,13 +26317,16 @@ function taskHtml(x) {
   if (!x.done && !later) { const bi = bonInfo(); if (bi.b && !bi.paid && !bi.off) m.push('<span class="bonm">+' + talK(bi.b) + ' Serienbonus</span>'); }
   if (x.pp) m.push('<span>' + x.pp + '× verschoben</span>');
   const bt = (act, l, c, dis) => '<button type="button" class="btn' + (c ? ' ' + c : '') + '" data-act="' + act + '" data-id="' + x.id + '"' + (dis ? ' disabled' : '') + '>' + l + '</button>', lk = (act, l) => '<button type="button" class="link" data-act="' + act + '" data-id="' + x.id + '">' + l + '</button>';
-  const acts = x.done ? bt('undone', 'Wieder öffnen') : later ? bt('pull', 'Auf heute holen', 'pri') : (run ? bt('end', 'Einheit beenden', 'pri') : bt('start', S.set.unit + ' Min starten', 'pri', !!sw)) + bt('done', 'Erledigt') + bt('pp', 'Verschieben');
+  const study=lpTaskRef(x);
+  const studyLinks=study?lk('study-details',study.a.kind==='test'?'Selbsttest öffnen':'Lernaufgabe öffnen')+
+    (!S.timer && !x.done && dkOpen(k).includes(x)?lk('study-time','Zeit im Raster ändern'):''):'';
+  const acts = x.done ? bt('undone', 'Wieder öffnen') : later ? bt('pull', 'Auf heute holen', 'pri') : (run ? bt('end', 'Einheit beenden', 'pri') : bt('start', taskUnit(x) + ' Min starten', 'pri', !!sw)) + bt('done', 'Erledigt') + bt('pp', 'Verschieben');
   const so = x.done ? null : stOpen(x);
   const note = split && !x.done ? 'Diese Aufgabe hat zwei Teile. Änderungen an der Zeit planen sie wieder am Stück.' : it && it.at != null && !x.done && atNote(p, x.id, k) || (it && !x.done && (it.parts.length > vis.length || it.z > p.z) ? (vis.length ? 'Passt nicht mehr ganz ins Fenster.' : 'Passt nicht mehr ins Fenster.') : '');
   return '<div class="qtop"><h2 id="dlg-h">' + esc(x.title) + '</h2>' + qxBtn + '</div><div class="tqi" id="tq-m">' + (m.length ? '<p class="tqm">' + m.join('') + '</p>' : '') + (so ? '<p class="tqs"><b>' + (stN(x) ? 'Nächster Schritt:' : 'Erster Schritt:') + '</b> ' + esc(so.t) + '</p>' : '') + '</div>' +
     portionProgress(x) + '<div class="tqa">' + acts + '</div><div class="tqi" id="tq-n">' + (sw || note ? '<p class="qnote' + (note ? ' hotn' : '') + '">' + esc([note, sw].filter(Boolean).join(' ')) + '</p>' : '') + '</div>' +
     (x.done ? '' : '<div class="q3 tqf">' + (fixedBlocks() ? '<div class="qw"><label for="t-win">Arbeitsfenster</label><select id="t-win">' + qwOpts(x.win) + '</select></div>' : '') + '<div class="qa">' + atFld('t-at', atOf(x, k), 'tq-n') + '</div><div class="qd"><label for="t-dur">Dauer</label>' + (x.portions?'<input id="t-dur" readonly value="'+dur(portionDuration(x))+'">':durFld('t-dur', x.dur, true)) + '</div></div>') +
-    '<p class="qacts qlinks">' + (x.done ? '' : (run || S.timer ? '' : lk('sl', 'Hilfe zum Loslegen')) + lk('edit', 'Bearbeiten')) + lk('goto', 'In der Liste zeigen') + lk('del', 'Löschen') + '</p>';
+    '<p class="qacts qlinks">' + studyLinks + (x.done ? '' : (run || S.timer ? '' : lk('sl', 'Hilfe zum Loslegen')) + lk('edit', 'Bearbeiten')) + lk('goto', 'In der Liste zeigen') + lk('del', 'Löschen') + '</p>';
 }
 function taskOpen(id) {
   const x = S.tasks.find(t => t.id === id); if (!x) return;
@@ -26267,6 +26440,15 @@ function bind() {
     // Aktion im kleinen Fenster unter dem Zeitstrahl: erst schließen, dann ausführen
     const wb = ui.dq && act === 'why' ? ui.qBack : '', inEv = !!b.closest('#ev');
     if ((ui.tq || ui.q || ui.dq) && b.closest('#dlg') && ['why', 'start', 'end', 'done', 'undone', 'pull', 'pp', 'edit', 'del', 'goto', 'caldel', 'calskip', 'calgo', 'sl'].includes(act)) closeDlg();
+    if (act==='study-details' && x) {
+      const ref=lpTaskRef(x);
+      if (ref) { closeDlg(); lpItem(ref.p,ref.u,ref.a); }
+      return;
+    }
+    if (act==='study-time' && x && !S.timer) {
+      closeDlg();
+      return gridTaskSheet(x);
+    }
     if (act==='pt-new') {
       qRead();
       const q=ui.q;
@@ -26321,8 +26503,8 @@ function bind() {
     else if (act === 'end') endUnit();
     else if (act === 'pp') openPP(id);
     else if (act === 'done' && x) taskDone(x);
-    else if (act === 'undone' && x) { x.done = false; save(); render(); }
-    else if (act === 'pull' && x) { if (!portionPull(x)) return; x.plan = today(); save(); render(); toast('„' + x.title + '“ steht jetzt auf heute.'); }
+    else if (act === 'undone' && x) { lpReopenTask(x); save(); render(); }
+    else if (act === 'pull' && x) { if (!portionPull(x)) return; if (!lpShiftTask(x,today())) return toast('Prüfe den Lerntag und die Reihenfolge im Lernplan.'); x.plan = today(); save(); render(); toast('„' + x.title + '“ steht jetzt auf heute.'); }
     else if (act === 'edit') openEdit(id);
     else if (act === 'esave' && x) {
       const g = k => document.getElementById(k).value.trim(), at = g('e-at').slice(0, 5), ab = atHalf(g$('e-at')) || atBad(at, ui.ek), aw = calT(at) ? winFor(at, ui.ek) : null;
@@ -26418,6 +26600,7 @@ function bind() {
     else if (act === 'ppnow') { closeDlg(); if (canStart()) startUnit(id); else toast(startWhy()); }
     else if (act === 'ppok' && x) {
       const r = document.querySelector('#dlg input[name=rs]:checked'), date = document.getElementById('pp-date').value;
+      if (!lpShiftTask(x,date)) return toast('Wähle einen freien Lerntag vor der Klausur und lasse zwischen zwei Versuchen eine Nacht.');
       const pk = planKey(x); x.plan = date; delete x.sl; planSet(x, document.getElementById('pp-when').value, document.getElementById('pp-then').value);
       x.pp = (x.pp || 0) + 1; (x.ppLog = x.ppLog || []).push({d: today(), r: r ? r.value : 'grund'});
       planNew(x, pk); const pm = 'Verschoben auf ' + dLabel(date) + ' Der neue Plan steht.';
@@ -26794,6 +26977,13 @@ function bind() {
 }
 // eine Aufgabe als erledigt abhaken, über den Knopf und über die API
 function taskDone(x, staged=false) {
+  if (x.done) return;
+  const study=lpTaskRef(x);
+  if (study && !study.a.done && today()<study.p.exam && !lpFinish(study.p,study.u,study.a,today())) {
+    const message='Prüfe zuerst den Lerntag und die Reihenfolge im Lernplan.';
+    if (!staged) toast(message,'Lernplan öffnen',()=>lpPlan(study.p));
+    return message;
+  }
   // Läuft der Timer dafür, endet zuerst die Einheit. Gefeiert wird nach dem Abhaken, dann gehört der Serienbonus schon dazu.
   const eu = S.timer && S.timer.id === x.id ? unitStop() : null;
   x.done = true; x.doneAt = today(); x.doneT = hm(nowMin()); x.doneTs = Date.now();
@@ -26809,7 +26999,19 @@ function taskDone(x, staged=false) {
   if(staged) return;
   save(); render();
   if (eu && eu.sk && !celebrate(streak(), eu.b0, {c: sum, cb})) { stkFx = true; renderStk(); }
+  if (study) {
+    msg='Lernzeit erledigt.'+(sum?' +'+talK(sum)+' Taler.':'');
+    if (bo) msg+=' Davon '+talK(bo.b)+' Serienbonus.';
+  }
   if (eu && eu.hit) { toast(msg.replace(/([^.!?])$/, '$1.') + ' Dein Tagesziel ist geschafft.', 'Feuerwerk ansehen', fwGo); return; }
+  if (study?.a.kind==='test' && study.a.done && !study.a.result) {
+    toast(msg, 'Selbsttest bewerten',()=>{
+      const ref=lpTaskRef(x);
+      if (ref && ref.a.done && !ref.a.result) lpItem(ref.p,ref.u,ref.a);
+    });
+    return;
+  }
+  if (study) return toast(msg);
   const ci = pay && TSHOP.find(it => avail(it) && it.p <= S.coins); if (ci) toast(msg, 'Zum Grundstück', () => goHaus(ci.g)); else toast(msg);
 }
 // --- API (v47): Aufgaben von außen eintragen und abhaken, Aufgaben und Zeitstrahl abfragen. Nur auf Wunsch, von Anfang an aus.
@@ -26917,6 +27119,7 @@ function apiEdit(x,o){
     }
   }
   if(y.win!=null&&(!winAt(y.win,k) || y.win===FLEX_WIN&&!y.at)){delete y.win;delete y.at;}
+  if (!lpShiftTask(x,y.plan)) return fail('Prüfe den Lerntag und die Reihenfolge im Lernplan.');
   delete x.win;delete x.at;Object.assign(x,y);
   return {ok:true,id:x.id,text:'Aufgabe geändert.'};
 }
@@ -26942,9 +27145,9 @@ function apiDo(o, q, staged=false) {
     S.tasks.splice(S.tasks.indexOf(x),1);
     return {ok:true,id:x.id,text:'Aufgabe gelöscht.'};
   }
-  if (o.tu === 'erledigt') { if (x.done) return {ok: true, id: x.id, text: 'Die Aufgabe war schon erledigt.'}; taskDone(x, staged); return {ok: true, id: x.id, text: 'Die Aufgabe ist erledigt.'}; }
+  if (o.tu === 'erledigt') { if (x.done) return {ok: true, id: x.id, text: 'Die Aufgabe war schon erledigt.'}; const problem=taskDone(x, staged); if (problem) return {ok:false,text:problem}; return {ok: true, id: x.id, text: 'Die Aufgabe ist erledigt.'}; }
   if (!x.done) return {ok: true, id: x.id, text: 'Die Aufgabe war schon offen.'};
-  x.done = false; if(!staged) { save(); render(); toast('Über die API: „' + x.title + '“ ist wieder offen.'); }
+  lpReopenTask(x); if(!staged) { save(); render(); toast('Über die API: „' + x.title + '“ ist wieder offen.'); }
   return {ok: true, id: x.id, text: 'Die Aufgabe ist wieder offen.'};
 }
 // Beim Tippen, Ziehen und bei offenen Fenstern wartet der Auftrag, damit nichts unter den Händen neu gezeichnet wird

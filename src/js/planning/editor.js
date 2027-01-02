@@ -165,13 +165,16 @@ function taskHtml(x) {
   if (!x.done && !later) { const bi = bonInfo(); if (bi.b && !bi.paid && !bi.off) m.push('<span class="bonm">+' + talK(bi.b) + ' Serienbonus</span>'); }
   if (x.pp) m.push('<span>' + x.pp + '× verschoben</span>');
   const bt = (act, l, c, dis) => '<button type="button" class="btn' + (c ? ' ' + c : '') + '" data-act="' + act + '" data-id="' + x.id + '"' + (dis ? ' disabled' : '') + '>' + l + '</button>', lk = (act, l) => '<button type="button" class="link" data-act="' + act + '" data-id="' + x.id + '">' + l + '</button>';
-  const acts = x.done ? bt('undone', 'Wieder öffnen') : later ? bt('pull', 'Auf heute holen', 'pri') : (run ? bt('end', 'Einheit beenden', 'pri') : bt('start', S.set.unit + ' Min starten', 'pri', !!sw)) + bt('done', 'Erledigt') + bt('pp', 'Verschieben');
+  const study=lpTaskRef(x);
+  const studyLinks=study?lk('study-details',study.a.kind==='test'?'Selbsttest öffnen':'Lernaufgabe öffnen')+
+    (!S.timer && !x.done && dkOpen(k).includes(x)?lk('study-time','Zeit im Raster ändern'):''):'';
+  const acts = x.done ? bt('undone', 'Wieder öffnen') : later ? bt('pull', 'Auf heute holen', 'pri') : (run ? bt('end', 'Einheit beenden', 'pri') : bt('start', taskUnit(x) + ' Min starten', 'pri', !!sw)) + bt('done', 'Erledigt') + bt('pp', 'Verschieben');
   const so = x.done ? null : stOpen(x);
   const note = split && !x.done ? 'Diese Aufgabe hat zwei Teile. Änderungen an der Zeit planen sie wieder am Stück.' : it && it.at != null && !x.done && atNote(p, x.id, k) || (it && !x.done && (it.parts.length > vis.length || it.z > p.z) ? (vis.length ? 'Passt nicht mehr ganz ins Fenster.' : 'Passt nicht mehr ins Fenster.') : '');
   return '<div class="qtop"><h2 id="dlg-h">' + esc(x.title) + '</h2>' + qxBtn + '</div><div class="tqi" id="tq-m">' + (m.length ? '<p class="tqm">' + m.join('') + '</p>' : '') + (so ? '<p class="tqs"><b>' + (stN(x) ? 'Nächster Schritt:' : 'Erster Schritt:') + '</b> ' + esc(so.t) + '</p>' : '') + '</div>' +
     portionProgress(x) + '<div class="tqa">' + acts + '</div><div class="tqi" id="tq-n">' + (sw || note ? '<p class="qnote' + (note ? ' hotn' : '') + '">' + esc([note, sw].filter(Boolean).join(' ')) + '</p>' : '') + '</div>' +
     (x.done ? '' : '<div class="q3 tqf">' + (fixedBlocks() ? '<div class="qw"><label for="t-win">Arbeitsfenster</label><select id="t-win">' + qwOpts(x.win) + '</select></div>' : '') + '<div class="qa">' + atFld('t-at', atOf(x, k), 'tq-n') + '</div><div class="qd"><label for="t-dur">Dauer</label>' + (x.portions?'<input id="t-dur" readonly value="'+dur(portionDuration(x))+'">':durFld('t-dur', x.dur, true)) + '</div></div>') +
-    '<p class="qacts qlinks">' + (x.done ? '' : (run || S.timer ? '' : lk('sl', 'Hilfe zum Loslegen')) + lk('edit', 'Bearbeiten')) + lk('goto', 'In der Liste zeigen') + lk('del', 'Löschen') + '</p>';
+    '<p class="qacts qlinks">' + studyLinks + (x.done ? '' : (run || S.timer ? '' : lk('sl', 'Hilfe zum Loslegen')) + lk('edit', 'Bearbeiten')) + lk('goto', 'In der Liste zeigen') + lk('del', 'Löschen') + '</p>';
 }
 function taskOpen(id) {
   const x = S.tasks.find(t => t.id === id); if (!x) return;

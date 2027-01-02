@@ -203,7 +203,7 @@ const {lpBudget,lpWork,lpDistribute,lpApplyBalance}=runInNewContext(source+'\n'+
 const frames=(n,cap=180)=>days(n).map(k=>({k,free:cap,bookings:new Map(),spent:0,goal:0}));
 function mix(plans,calendar,work=[],config={},mins={}) {
   const b=lpBudget(config);
-  const input=lpWork(calendar,work,mins,20,b);
+  const input=lpWork(calendar,work,mins,20,b,plans);
   return lpDistribute([...plans].sort((a,b)=>a.exam.localeCompare(b.exam)),input,b);
 }
 test('Zwei Klausuren teilen ein Tagesbudget, frühere Prüfung hat Vorrang',()=>{
@@ -356,4 +356,111 @@ test('Fest verteilte Stunden gehen vor Selbsttests und werden bei Timer und Buch
   assert.equal(tight.days[0].work,90);
   assert.equal(tight.missing.length,1);
   assert.equal(tight.over.length,2);
+});
+
+// Zusammenspiel mit den echten Timer-, Aufgaben- und Serienfunktionen.
+// Pro Versuch ein eigener Speicher, keine Browser- oder Cloudzugriffe.
+const daySources=['planning/study-view','planning/history','planning/timer','core/events',
+  'plot/shop','streaks/study','collection/rewards'].map(path=>
+  readFileSync(new URL('../src/js/'+path+'.js',import.meta.url),'utf8'));
+function studyDay(p,x) {
+  const d={units:[]},noop=()=>{};
+  const S={days:{[day(1)]:d},tasks:[x],studyPlans:p?[p]:[],coins:0,set:{unit:20},stk:{fd:[]}};
+  const env={...ctx,S,VZ:[],VZM:[],day:()=>d,calOffS:()=>false,hoOn:()=>false,
+    prodMins:d=>d?.units.reduce((s,u)=>s+u.min,0)||0,okD:ctx.okDay,
+    earn:n=>S.coins+=n,toast:noop,render:noop,save:noop,celebrate:()=>true,
+    payBack:noop,brkStart:noop,hm:()=> '12:00',nowMin:()=>720,dur:String};
+  const api=runInNewContext([source,balanceSource,...daySources,
+    '({endUnit,taskDone,payBonus,lpReopenTask,lpStudyOptions})'].join('\n'),env);
+  function stop(minutes) {
+    S.timer={id:x.id,ts:Date.now()-minutes*60000,start:'10:00'};
+    api.endUnit();
+  }
+  return {S,d,stop,...api};
+}
+const studyTask=(p,a,dur=45)=>({id:'job',title:'Statistik',dur,plan:day(1),done:false,study:{plan:p.id,item:a.id}});
+
+test('Gebuchter Lerntag bleibt bei Neuverteilung fest und zählt auch mit Timer nur einmal',()=>{
+  const p=make(8,1,0), a=p.units[0].items[0],x=studyTask(p,a,55);
+  const cal=frames(8,55);
+  cal[0]={...cal[0],free:0,spent:55,bookings:new Map([[x,55]]),measured:{job:20}};
+  const revised=lpReplan(p,days(8).slice(1));
+  const balance=mix([revised],cal,[x],{limit:55},{job:20});
+  lpApplyBalance(balance);
+  assert.equal(revised.units[0].items[0].day,day(1));
+  assert.equal(balance.days[0].work,0);
+  assert.equal(balance.days[0].study,55);
+  assert.equal(balance.days[0].entries.length,0);
+  assert.equal(balance.over.length,0);
+  assert.equal(balance.missing.length,0);
+  assert.ok(revised.units[0].items[1].day>day(1));
+});
+test('Lernzeit ohne Uhrzeit, gebuchte Zeit und Messung über Plan verbrauchen jeweils nur ein Budget',()=>{
+  const p=make(7,1,0), a=p.units[0].items[0],x=studyTask(p,a);
+  for (const [booked,timed] of [[0,0],[0,20],[45,20],[45,60]]) {
+    const cal=frames(7);
+    cal[0]={...cal[0],spent:Math.max(booked,timed),bookings:new Map(booked?[[x,booked]]:[]),measured:{job:timed}};
+    const b=mix([p],cal,[x],{},{job:timed});
+    assert.equal(b.days[0].study,Math.max(45,timed));
+    assert.equal(b.days[0].work,0);
+  }
+});
+test('20 Minuten beenden gibt den Serienbonus, Abhaken später nur die Aufgabentaler',()=>{
+  const p=make(8,1,0),a=p.units[0].items[0],x=studyTask(p,a);
+  const {S,d,stop,taskDone,payBonus,lpStudyOptions,lpReopenTask}=studyDay(p,x);
+  assert.equal(lpStudyOptions(day(1)).length,0);
+  stop(20);
+  assert.equal(S.coins,10);
+  assert.equal(d.sb,10);
+  assert.equal(x.sb,10);
+  assert.equal(x.paid,undefined);
+  assert.equal(x.done,false);
+  assert.equal(a.done,'');
+  stop(25);
+  assert.equal(S.coins,10);
+  taskDone(x);
+  assert.equal(a.done,day(1));
+  assert.equal(x.paid,23);
+  assert.equal(S.coins,33);
+  lpReopenTask(x);
+  assert.equal(a.done,'');
+  taskDone(x);
+  assert.equal(payBonus(),null);
+  assert.equal(S.coins,33);
+});
+test('Normale lange Aufgabe erhält nach Unterbrechung den Bonus für den zweiten Serientag',()=>{
+  const x={id:'a',dur:60,done:false};
+  const {S,stop,taskDone}=studyDay(null,x);
+  S.days[day(0)]={units:[{id:'alt',min:20}]};
+  stop(19);
+  assert.equal(S.coins,0);
+  stop(1);
+  assert.equal(S.coins,20);
+  assert.equal(x.done,false);
+  stop(20);
+  taskDone(x);
+  assert.equal(S.coins,50);
+});
+test('Kurze Aufgabe erhält den bisherigen Bonus erst beim Abhaken',()=>{
+  const x={id:'a',dur:20,done:false};
+  const {S,stop,taskDone}=studyDay(null,x);
+  stop(20);
+  assert.equal(S.coins,0);
+  taskDone(x);
+  assert.equal(S.coins,20);
+});
+test('Selbsttest im Tagesplan lässt Bewertung offen, späteres Bewerten zahlt nicht erneut',()=>{
+  const p=make(8,1,0),u=p.units[0],a=u.items[1];
+  u.items[0].done=day(0); a.day=day(1);
+  const x=studyTask(p,a,15),{S,taskDone,lpStudyOptions}=studyDay(p,x);
+  S.tasks=[];
+  assert.equal(lpStudyOptions(day(1))[0].minutes,15);
+  S.tasks=[x];
+  taskDone(x);
+  assert.equal(lpStats(p).pending,1);
+  assert.equal(lpLog(p).length,0);
+  assert.equal(lpFinish(p,u,a,day(1),'wrong','Nenner'),true);
+  assert.equal(lpLog(p)[0].issues[0].note,'Nenner');
+  taskDone(x);
+  assert.equal(S.coins,8);
 });

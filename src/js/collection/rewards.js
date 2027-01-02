@@ -1,4 +1,4 @@
-// Serienbonus: Die erste erledigte Aufgabe des Tages bringt an Tag 1 der Lernserie BONP Taler extra. Jeder weitere Tag vervielfacht den Betrag:
+// Serienbonus: Eine erledigte Aufgabe oder 20 erfasste Minuten einer längeren Aufgabe reichen. Jeder weitere Tag vervielfacht den Betrag:
 // Tag 2 mal 2, Tag 3 mal 1,9 und so weiter bis Tag 7 mal 1,5, danach immer mal 1,5. Gerechnet wird ungerundet, gebucht auf ganze Taler.
 // Gebucht wird einmal am Tag, sobald auch genug mit dem Timer gelernt ist und der Tag zählt. Bei BONMAX (Tag 15) endet das Vervielfachen, danach kommen jeden Tag BONPL Taler dazu.
 const BONP = 10, BONF = [2, 1.9, 1.8, 1.7, 1.6, 1.5], BONMAX = 5000, BONPL = 500;
@@ -7,6 +7,21 @@ const bonOf = n => { let b = n < 1 ? 0 : BONP; for (let i = 2; i <= n; i++) { b 
 // große Beträge kurz: 1.234.567 wird 1,2 Mio.
 const talK = n => { const [t, e] = n >= 1e9 ? [1e9, ' Mrd.'] : [1e6, ' Mio.']; return n < 1e6 ? tsd(n) : String(Math.floor(n / t * 10) / 10).replace('.', ',') + e; };
 const firstDone = () => { const t = today(); return S.tasks.filter(x => x.done && x.doneAt === t).sort((a, b) => (+a.doneTs || 0) - (+b.doneTs || 0))[0]; };
+// Bei längeren Aufgaben zählt bereits die erste volle 20-Minuten-Einheit.
+// Unterbrechungen bleiben über das Arbeitstagebuch und einen Neustart erhalten.
+function bonusTask(d) {
+  const done=firstDone();
+  if (done || !d?.units?.length) return done;
+  const minutes=new Map();
+  for (const unit of d.units) {
+    const m=(minutes.get(unit.id)||0)+unit.min;
+    minutes.set(unit.id,m);
+    if (m>=20) {
+      const x=S.tasks.find(task=>task.id===unit.id && task.dur>20);
+      if (x) return x;
+    }
+  }
+}
 // Stand für heute: n Tag der Serie, b Betrag, paid schon gebucht, on Tag zählt, first erste Aufgabe erledigt, left fehlende Minuten, off Serie pausiert
 function bonInfo() {
   const t = today(), d = S.days[t], on = lday(t), n = streak() + (on ? 0 : 1);
@@ -14,19 +29,23 @@ function bonInfo() {
 }
 function payBonus() {
   const t = today(), d = S.days[t]; if (!d || d.sb || !lday(t)) return null;
-  const n = streak(), b = bonOf(n), x = firstDone(); if (!b || !x) return null;
+  const n = streak(), b = bonOf(n), x = bonusTask(d); if (!b || !x) return null;
   d.sb = b; x.sb = (+x.sb || 0) + b; earn(b, 'Serienbonus Tag ' + n);
   return {n, b};
 }
-function bonNeed(i) { return i.on ? 'Dafür fehlt noch eine erledigte Aufgabe.' : i.first ? 'Dafür fehlen noch ' + dur(i.left) + ' mit dem Timer.' : 'Dafür brauchst du eine erledigte Aufgabe und noch ' + dur(i.left) + ' mit dem Timer.'; }
+function bonNeed(i) {
+  if (i.first) return 'Dafür fehlen noch ' + dur(i.left) + ' mit dem Timer.';
+  return (i.on?'':'Für die Serie fehlen noch '+dur(i.left)+' mit dem Timer. ') +
+    'Erledige eine Aufgabe oder arbeite mit dem Timer 20 Minuten an einer längeren Aufgabe.';
+}
 function bonChip() {
   const i = bonInfo(); if (i.paid || i.off || !i.b) return '';
-  return '<span class="chip bon" title="Für die erste erledigte Aufgabe an Tag ' + i.n + ' deiner Lernserie. ' + bonNeed(i) + '">' + FLAME + '+' + talK(i.b) + ' Serienbonus</span>';
+  return '<span class="chip bon" title="Für Tag ' + i.n + ' deiner Lernserie. ' + bonNeed(i) + '">' + FLAME + '+' + talK(i.b) + ' Serienbonus</span>';
 }
 function bonSec() {
   const i = bonInfo(), tl = v => '<b>' + talK(v) + ' Taler</b>', mg = tl(bonOf(i.n + 1)), mx = bonOf(i.n + 4);
   const now = i.paid ? 'Heute hast du ' + tl(i.paid) + ' bekommen. Morgen sind ' + mg + ' drin.' : i.off ? 'Heute pausiert deine Serie. Der Bonus geht danach an derselben Stelle weiter.' : i.b ? 'Heute sind ' + tl(i.b) + ' drin, morgen ' + (bonOf(i.n + 1) > i.b ? 'schon ' : 'wieder ') + mg + '. ' + bonNeed(i) : '';
-  return '<section class="stksec bonsec"><h3>Serienbonus</h3><p class="small">Deine erste erledigte Aufgabe des Tages bringt an Tag 1 deiner Serie ' + BONP + ' Taler extra. Danach vervielfacht sich der Bonus jeden Tag: erst mal 2, dann mal 1,9, 1,8, 1,7 und 1,6, ab Tag 7 immer mal 1,5. Sind ' + tsd(BONMAX) + ' Taler erreicht, kommen jeden Tag ' + BONPL + ' dazu.</p><ol class="bons">' +
+  return '<section class="stksec bonsec"><h3>Serienbonus</h3><p class="small">Sobald deine Serie weiterläuft, bekommst du den Bonus für die erste erledigte Aufgabe des Tages. Bei Aufgaben über 20 Minuten reicht es, nach 20 Minuten „Einheit beenden“ zu wählen. An Tag 1 gibt es ' + BONP + ' Taler extra. Danach vervielfacht sich der Bonus jeden Tag: erst mal 2, dann mal 1,9, 1,8, 1,7 und 1,6, ab Tag 7 immer mal 1,5. Sind ' + tsd(BONMAX) + ' Taler erreicht, kommen jeden Tag ' + BONPL + ' dazu.</p><ol class="bons">' +
     [0, 1, 2, 3, 4].map(k => { const n = i.n + k, h = !k && !i.off; return '<li class="' + (h ? 'bnow' : '') + (h && i.paid ? ' ok' : '') + '" style="--k:' + (bonOf(n) / mx * 5).toFixed(2) + '"><b>+' + talK(bonOf(n)) + '</b><i aria-hidden="true">' + (h && i.paid ? CHECK : '') + '</i><span>' + (h ? 'heute' : 'Tag ' + n) + '</span></li>'; }).join('') + '</ol><p class="small">' + now + '</p></section>';
 }
 

@@ -23,6 +23,15 @@ function bind() {
     // Aktion im kleinen Fenster unter dem Zeitstrahl: erst schließen, dann ausführen
     const wb = ui.dq && act === 'why' ? ui.qBack : '', inEv = !!b.closest('#ev');
     if ((ui.tq || ui.q || ui.dq) && b.closest('#dlg') && ['why', 'start', 'end', 'done', 'undone', 'pull', 'pp', 'edit', 'del', 'goto', 'caldel', 'calskip', 'calgo', 'sl'].includes(act)) closeDlg();
+    if (act==='study-details' && x) {
+      const ref=lpTaskRef(x);
+      if (ref) { closeDlg(); lpItem(ref.p,ref.u,ref.a); }
+      return;
+    }
+    if (act==='study-time' && x && !S.timer) {
+      closeDlg();
+      return gridTaskSheet(x);
+    }
     if (act==='pt-new') {
       qRead();
       const q=ui.q;
@@ -77,8 +86,8 @@ function bind() {
     else if (act === 'end') endUnit();
     else if (act === 'pp') openPP(id);
     else if (act === 'done' && x) taskDone(x);
-    else if (act === 'undone' && x) { x.done = false; save(); render(); }
-    else if (act === 'pull' && x) { if (!portionPull(x)) return; x.plan = today(); save(); render(); toast('„' + x.title + '“ steht jetzt auf heute.'); }
+    else if (act === 'undone' && x) { lpReopenTask(x); save(); render(); }
+    else if (act === 'pull' && x) { if (!portionPull(x)) return; if (!lpShiftTask(x,today())) return toast('Prüfe den Lerntag und die Reihenfolge im Lernplan.'); x.plan = today(); save(); render(); toast('„' + x.title + '“ steht jetzt auf heute.'); }
     else if (act === 'edit') openEdit(id);
     else if (act === 'esave' && x) {
       const g = k => document.getElementById(k).value.trim(), at = g('e-at').slice(0, 5), ab = atHalf(g$('e-at')) || atBad(at, ui.ek), aw = calT(at) ? winFor(at, ui.ek) : null;
@@ -174,6 +183,7 @@ function bind() {
     else if (act === 'ppnow') { closeDlg(); if (canStart()) startUnit(id); else toast(startWhy()); }
     else if (act === 'ppok' && x) {
       const r = document.querySelector('#dlg input[name=rs]:checked'), date = document.getElementById('pp-date').value;
+      if (!lpShiftTask(x,date)) return toast('Wähle einen freien Lerntag vor der Klausur und lasse zwischen zwei Versuchen eine Nacht.');
       const pk = planKey(x); x.plan = date; delete x.sl; planSet(x, document.getElementById('pp-when').value, document.getElementById('pp-then').value);
       x.pp = (x.pp || 0) + 1; (x.ppLog = x.ppLog || []).push({d: today(), r: r ? r.value : 'grund'});
       planNew(x, pk); const pm = 'Verschoben auf ' + dLabel(date) + ' Der neue Plan steht.';
@@ -550,6 +560,13 @@ function bind() {
 }
 // eine Aufgabe als erledigt abhaken, über den Knopf und über die API
 function taskDone(x, staged=false) {
+  if (x.done) return;
+  const study=lpTaskRef(x);
+  if (study && !study.a.done && today()<study.p.exam && !lpFinish(study.p,study.u,study.a,today())) {
+    const message='Prüfe zuerst den Lerntag und die Reihenfolge im Lernplan.';
+    if (!staged) toast(message,'Lernplan öffnen',()=>lpPlan(study.p));
+    return message;
+  }
   // Läuft der Timer dafür, endet zuerst die Einheit. Gefeiert wird nach dem Abhaken, dann gehört der Serienbonus schon dazu.
   const eu = S.timer && S.timer.id === x.id ? unitStop() : null;
   x.done = true; x.doneAt = today(); x.doneT = hm(nowMin()); x.doneTs = Date.now();
@@ -565,6 +582,18 @@ function taskDone(x, staged=false) {
   if(staged) return;
   save(); render();
   if (eu && eu.sk && !celebrate(streak(), eu.b0, {c: sum, cb})) { stkFx = true; renderStk(); }
+  if (study) {
+    msg='Lernzeit erledigt.'+(sum?' +'+talK(sum)+' Taler.':'');
+    if (bo) msg+=' Davon '+talK(bo.b)+' Serienbonus.';
+  }
   if (eu && eu.hit) { toast(msg.replace(/([^.!?])$/, '$1.') + ' Dein Tagesziel ist geschafft.', 'Feuerwerk ansehen', fwGo); return; }
+  if (study?.a.kind==='test' && study.a.done && !study.a.result) {
+    toast(msg, 'Selbsttest bewerten',()=>{
+      const ref=lpTaskRef(x);
+      if (ref && ref.a.done && !ref.a.result) lpItem(ref.p,ref.u,ref.a);
+    });
+    return;
+  }
+  if (study) return toast(msg);
   const ci = pay && TSHOP.find(it => avail(it) && it.p <= S.coins); if (ci) toast(msg, 'Zum Grundstück', () => goHaus(ci.g)); else toast(msg);
 }

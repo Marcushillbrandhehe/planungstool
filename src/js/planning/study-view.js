@@ -1,5 +1,5 @@
-// Lernpläne in Monatsübersicht und Tagesraster. Die zugehörigen Aufgaben
-// beanspruchen keinen Kalenderblock und werden nicht als Termin dupliziert.
+// Lernpläne in Monatsübersicht und Tagesraster. Erst die bestätigte Übernahme
+// reserviert eine Uhrzeit für die Lernaufgabe.
 const lpBook = () => LI('<path d="M12 6C8 3 5 4 2 4v15c3-1 6-1 10 1 4-2 7-2 10-1V4c-3 0-6-1-10 2Zm0 0v14"/>');
 const lpDate = k => k ? dLabel(k) : 'Ohne Termin';
 const lpYear = k => lpDate(k)+' '+k.slice(0,4);
@@ -40,18 +40,39 @@ function lpMonth() {
 function lpMarker(x) {
   return x ? [x.exam?(x.exam===1?'Klausur':x.exam+' Klausuren'):'',x.work?x.work+'× Lernen':'',x.buffer?'Puffer':'',x.portions?x.portions+'× Aufgabe':''].filter(Boolean).join(' · ') : '';
 }
-function lpRow(u,a,showDate=false) {
+function lpRow(u,a,showDate=false,detail='') {
   const status=a.result ? lpGrades[a.result] : a.done ? a.kind==='test'?'Bewertung offen':'Erledigt' : lpPhase(u,a);
   const title=showDate ? lpDate(lpDayKey(a))+' · '+lpPhase(u,a) : lpName(u);
   return lpBtn('item',`<span class="lp-code${u.code.startsWith('T')?' tutorial':''}">${u.code}</span>
     <span>${esc(title)}${a.extra?' · Extra':''}${!showDate&&a.done?' · '+lpPhase(u,a):''}
-    ${a.done||!showDate?`<small>${status}</small>`:''}</span><span aria-hidden="true">${a.done?'✓':'›'}</span>`,
+    ${a.done||!showDate?`<small>${status}${detail}</small>`:''}</span><span aria-hidden="true">${a.done?'✓':'›'}</span>`,
     'lp-row'+(a.done?' finished':''),`data-item="${a.id}"`);
+}
+function lpReady(p,u,a,k) {
+  return !a.done && a.day===k && k>=today() && k<p.exam && !lpDayTask(p,a)
+    && (k>today() || lpCanFinish(p,u,a,k));
+}
+function lpStudyOptions(k) {
+  const b=lpBudget();
+  return lpPlans().flatMap(p=>lpRows(p).filter(({u,a})=>lpReady(p,u,a,k))
+    .sort(lpOrder).map(({u,a})=>({p,u,a,minutes:lpMinutes(b,u,a),
+      title:p.title+' · '+lpName(u)+' · '+lpPhase(u,a)})));
+}
+function lpDailyRow(p,u,a,k) {
+  if (a.done || a.day!==k || k<today() || k>=p.exam) return lpRow(u,a);
+  const x=lpDayTask(p,a), m=x?.dur||lpMinutes(lpBudget(),u,a);
+  const payout=x?.paid?'':' · +'+reward(x||{dur:m})+' Taler';
+  const at=x && atOf(x,k);
+  const label=x?(at?at+' Uhr · ':'')+'Aufgabe öffnen':'Lernzeit einplanen'+payout;
+  const enabled=x || lpReady(p,u,a,k);
+  return `<div class="lp-daily">${lpRow(u,a,false,' · '+dur(m)+(x?payout:''))}
+    ${enabled?lpBtn(x?'day-task':'schedule',label,'lp-place',`data-item="${a.id}"`):''}</div>`;
 }
 function lpDay(k,home=false) {
   const t=today();
   return portionDay(k)+lpDayBudget(k)+[...lpPlans()].sort((a,b)=>a.exam.localeCompare(b.exam)).map(p=>{
     const rows=lpRows(p).filter(({a})=>lpDayKey(a)===k).sort(lpOrder);
+    const row=({u,a})=>home?lpDailyRow(p,u,a,k):lpRow(u,a);
     const reserve=lpReserve(p).includes(k);
     const budget=lpCurrentBalance()?.byDay.get(k);
     const active=home && k===t && k<p.exam;
@@ -63,8 +84,8 @@ function lpDay(k,home=false) {
       ${home?lpMetrics(p):''}
       ${behind?lpBtn('replan','Verpasstes neu verteilen · '+behind+' '+(behind===1?'Einheit':'Einheiten'),'link'):''}
       ${upcoming?`<p>Nächste Lernaufgabe am ${lpDate(upcoming)}</p>`:''}
-      ${rows.slice(0,5).map(({u,a})=>lpRow(u,a)).join('')}
-      ${rows.length>5?`<details class="lp-box"><summary>Weitere Lernaufgaben (${rows.length-5})</summary>${rows.slice(5).map(({u,a})=>lpRow(u,a)).join('')}</details>`:''}
+      ${rows.slice(0,5).map(row).join('')}
+      ${rows.length>5?`<details class="lp-box"><summary>Weitere Lernaufgaben (${rows.length-5})</summary>${rows.slice(5).map(row).join('')}</details>`:''}
       ${reserve?`<div class="lp-line"><span>Tutoriumspuffer${budget&&!lpLeft(budget)?' · ausgebucht':''}</span>${k>=t?lpBtn('extra','Puffer nutzen','link',`data-k="${k}"`):''}</div>`:''}</section>`;
   }).join('');
 }
@@ -231,6 +252,7 @@ function lpItem(p,u,a) {
   const t=today(), test=a.kind==='test', active=t<p.exam;
   const can=lpCanFinish(p,u,a,t), grade=test && (can || (a.done&&!a.result));
   const move=active && !a.done;
+  const task=lpDayTask(p,a);
   const previous=move && !can && a.day<=t ? u.items.slice(0,u.items.indexOf(a)).find(x=>!x.done) : null;
   const action=can && !test ? (a.kind==='learn'?lpQuestion(u):'')+lpBtn('finish','Als bearbeitet speichern','btn pri') :
     grade ? lpBtn('compare',a.done?'Jetzt abgleichen':'Antwort gegeben · zum Abgleich','btn pri')+lpCheck(u,a)+
@@ -240,6 +262,7 @@ function lpItem(p,u,a) {
       !can?'Schließe zuerst die vorherige Aufgabe ab. Lerneinheiten desselben Themas liegen auf getrennten Tagen.':'';
   lpDialog(p.title+' · '+lpPhase(u,a),lpName(u),`<div class="lp-stack" data-item="${a.id}">
     ${info?`<b>${info}</b>`:''}
+    ${task&&!task.done?`<div class="lp-line lp-panel"><b>${dur(task.dur||S.set.unit)}${task.paid?'':' · +'+reward(task)+' Taler'}</b>${lpBtn('day-task','Tagesaufgabe öffnen','link')}</div>`:''}
     ${previous?lpBtn('item','Zuerst '+lpPhase(u,previous)+' öffnen','btn',`data-item="${previous.id}"`):''}
     ${a.kind!=='learn'&&u.question?`<p class="lp-question">${esc(u.question)}</p>`:''}
     ${!a.done || grade ? `<p>${lpPrompt(u,a)}</p>`:''}
@@ -283,7 +306,7 @@ function lpExtra(p,unit,k) {
 function lpReplanDialog(p) {
   const free=lpDays(p.exam), proposed=lpReplan(p,free), shared=lpProject(proposed,p);
   const stats=lpStats(proposed), {first,peak}=lpLoad(proposed);
-  lpDialog(p.title,'Offenes neu verteilen',`<p>Alle offenen Lernaufgaben dieses Plans werden ab heute neu verteilt, auch selbst verschobene Übungen. Deine abgeschlossenen Versuche bleiben erhalten.</p>
+  lpDialog(p.title,'Offenes neu verteilen',`<p>PlayDo verteilt offene Lernaufgaben ab heute neu, auch selbst verschobene Übungen. In den Tagesplan übernommene Aufgaben und abgeschlossene Versuche bleiben erhalten.</p>
     <div class="lp-panel">${first?`<b>Ab ${lpDate(first)} · maximal ${peak} pro Tag</b>`:'Kein weiterer freier Lerntag.'}
     ${stats.missing?`<p class="lp-caution">${stats.missing} Aufgaben bleiben ohne Termin.</p>`:''}${shared}</div>
     ${lpBtn('apply','Neu verteilen','btn pri',first?'':'disabled')}${lpBack()}`,p);
@@ -344,6 +367,16 @@ function lpAction(button) {
       g$('lp-log').querySelector('summary').focus();
       g$('lp-log').scrollIntoView({block:'start'});
       return;
+    case 'schedule':
+      if (S.timer) return toast('Beende zuerst die laufende Einheit.');
+      if (lpReady(p,u,a,dkey())) return gridTaskSheet(null,null,null,a);
+      return render();
+    case 'day-task': {
+      const task=lpDayTask(p,a);
+      if (!task) return render();
+      closeDlg();
+      return taskOpen(task.id);
+    }
     case 'item': return lpItem(p,u,a);
     case 'edit': return lpEdit(p,u);
     case 'edited':
@@ -357,11 +390,18 @@ function lpAction(button) {
       return lpSave(p,'Zusätzliche Übung eingeplant.');
     }
     case 'undo-extra':
-      if (a.extra&&!a.done) u.items.splice(u.items.indexOf(a),1);
+      if (a.extra&&!a.done) {
+        const task=lpDayTask(p,a);
+        if (task) delete task.study;
+        u.items.splice(u.items.indexOf(a),1);
+      }
       return lpSave(p);
-    case 'move':
+    case 'move': {
       if (!lpMove(p,u,a,g$('lp-move').value)) return lpError('Wähle einen freien Tag vor der Klausur. Halte die Reihenfolge ein und lasse zwischen zwei Versuchen mindestens eine Nacht.');
-      return lpSave(p,'Lerntag verschoben.');
+      const task=lpDayTask(p,a);
+      if (task) { task.plan=a.day; portionClearBooking(task); }
+      return lpSave(p,task?'Lerntag und Tagesaufgabe verschoben. Wähle eine neue Uhrzeit.':'Lerntag verschoben.');
+    }
     case 'replan': return lpReplanDialog(p);
     case 'apply': {
       const updated=lpReplan(p,lpDays(p.exam));
@@ -379,13 +419,16 @@ function lpAction(button) {
       const grading=a.kind==='test'&&act==='finish';
       const result=grading?document.querySelector('[name="lp-result"]:checked')?.value:'';
       if (grading && (!result||!g$('lp-checked').checked)) return lpError('Gleiche zuerst deine Antwort ab.');
+      const task=!a.done && lpDayTask(p,a);
       if (!lpFinish(p,u,a,today(),result,g$('lp-note')?.value)) return lpError('Prüfe den Lerntag und die Reihenfolge.');
       if (a.kind==='learn') u.question=lpText(g$('lp-question').value,240);
+      if (task && !task.done) { closeDlg(); return taskDone(task); }
       return lpSave(null,grading?'Selbsttest gespeichert.':a.kind==='test'?'Bearbeitet. Die Bewertung bleibt offen.':'Als bearbeitet gespeichert.');
     }
-    case 'remove': return lpDialog(p.title,'Lernplan entfernen?',`<p>Damit löschst du alle Lernaufgaben, Bewertungen und Notizen dieses Plans. Deine Kalendertermine bleiben erhalten.</p>
+    case 'remove': return lpDialog(p.title,'Lernplan entfernen?',`<p>Damit löschst du alle Lernaufgaben, Bewertungen und Notizen dieses Plans. Deine Kalendertermine und bereits übernommenen Tagesaufgaben bleiben erhalten.</p>
       ${lpBtn('delete','Lernplan löschen','btn lp-delete')}${lpBack()}`,p);
     case 'delete':
+      for (const task of S.tasks) if (task.study?.plan===p.id) delete task.study;
       S.studyPlans=lpPlans().filter(x=>x!==p);
       return lpSave(null,'Lernplan entfernt.');
   }

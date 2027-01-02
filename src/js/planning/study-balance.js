@@ -14,6 +14,37 @@ const lpMinutes=(b,u,a)=>a.kind==='test'?b.test:u.code[0]==='T'?b.tutorial:b.lec
 const lpLeft=d=>Math.max(0,d.limit-d.work-d.study);
 const lpActive=(plans,t)=>plans.filter(p=>p.exam>t).sort((a,b)=>a.exam.localeCompare(b.exam));
 
+// Eine übernommene Lernzeit ist eine normale Aufgabe. Die beiden Kennungen
+// überstehen eine Neuverteilung und das Bearbeiten des Lernplans.
+function lpTaskRef(x,plans=lpPlans()) {
+  if (!x?.study) return null;
+  const p=plans.find(p=>p.id===x.study.plan);
+  if (!p) return null;
+  for (const u of p.units) {
+    const a=u.items.find(item=>item.id===x.study.item);
+    if (a) return {p,u,a};
+  }
+  return null;
+}
+function lpDayTask(p,a) {
+  return S.tasks.find(x=>x.study?.plan===p.id && x.study.item===a.id);
+}
+
+// Beim Verschieben aus der Aufgabenliste die gleiche Reihenfolge wie im
+// Lernplan einhalten. Erledigte Bewertungen bleiben beim Wiederöffnen erhalten.
+function lpShiftTask(x,k) {
+  const ref=lpTaskRef(x);
+  if (!ref || x.plan===k || ref.a.done || ref.p.exam<=today()) return true;
+  return lpMove(ref.p,ref.u,ref.a,k);
+}
+function lpReopenTask(x) {
+  const ref=lpTaskRef(x);
+  if (ref && !ref.a.result && !ref.u.items.slice(ref.u.items.indexOf(ref.a)+1).some(a=>a.done)) {
+    ref.a.done='';
+  }
+  x.done=false;
+}
+
 // Das Raster berücksichtigt Arbeitsfenster, Kalender und die tatsächlich
 // liegenden Aufgabenteile. Einen bereits gebuchten Teil niemals doppelt zählen.
 function lpFrame(k) {
@@ -47,22 +78,44 @@ function lpFrames(plans,cache=new Map()) {
   }
   return frames;
 }
-function lpWork(frames,tasks,mins,unit,b) {
+function lpWork(frames,tasks,mins,unit,b,plans=[]) {
   const days=[],scheduled=new Map(),issues=[],deadlines=[];
   const t=frames[0].k, end=frames.at(-1).k;
+  // Fest übernommene Lernzeiten werden einmal als Lernen gezählt. Der
+  // belegte Platz im Raster und gemessene Minuten sind in f.spent enthalten.
+  const linked=new Map(), reserved=new Map();
+  for (const x of tasks) {
+    if (!x.study) continue;
+    const ref=lpTaskRef(x,plans);
+    if (!ref || x.portions) continue;
+    const {p,u,a}=ref;
+    const k=a.done || (x.plan<t?t:x.plan);
+    if (!lpValidDay(k) || k<t || k>=p.exam || k>end || reserved.has(a)) continue;
+    linked.set(x,{p,u,a,k});
+    reserved.set(a,k);
+  }
   for (const f of frames) {
     const entries=[];
     for (const [x,n] of f.bookings) {
+      if (linked.get(x)?.k===f.k) continue;
       entries.push({x,n,booked:true});
       scheduled.set(x,(scheduled.get(x)||0)+n);
     }
     const limit=Math.min(f.goal||b.limit,f.spent+f.free);
     days.push({index:days.length,k:f.k,limit,work:f.spent,study:0,entries,subjects:new Map()});
   }
-  const jobs=tasks.filter(x=>!x.done).sort((a,b)=>(a.dl||'9999').localeCompare(b.dl||'9999') || String(a.plan).localeCompare(String(b.plan)));
+  const indexes=new Map(days.map(d=>[d.k,d.index]));
+  for (const [x,{p,u,a,k}] of linked) {
+    const i=indexes.get(k), d=days[i], f=frames[i];
+    const counted=Math.max(f.bookings.get(x)||0,f.measured?.[x.id]||0);
+    const n=Math.max(counted,x.dur||lpMinutes(b,u,a));
+    d.work-=counted;
+    d.study+=n;
+    d.subjects.set(p,(d.subjects.get(p)||0)+n);
+  }
+  const jobs=tasks.filter(x=>!x.done && !linked.has(x)).sort((a,b)=>(a.dl||'9999').localeCompare(b.dl||'9999') || String(a.plan).localeCompare(String(b.plan)));
   // Fest gewählte Tagesanteile haben Vorrang vor den flexiblen Vorschlägen.
   // Nur den noch nicht gebuchten oder gemessenen Rest pro Arbeitstag abziehen.
-  const indexes=new Map(days.map(d=>[d.k,d.index]));
   for (const x of jobs) {
     if (!x.portions) continue;
     const demand=new Map();
@@ -104,7 +157,7 @@ function lpWork(frames,tasks,mins,unit,b) {
     }
     if ((left>0 && until<=end) || late || after) issues.push({x,left:until<=end?left:0,late,after});
   }
-  return {days,deadlines,issues};
+  return {days,deadlines,issues,reserved};
 }
 
 // Ein später fälliger, zeitlich flexibler Auftrag soll den letzten Platz
@@ -142,8 +195,9 @@ function lpMakeRoom(d,minutes,exam,days,exams) {
 // Erarbeitungen und dann die folgenden Kontakte beider Fächer einplanen.
 // Die Ankertage bleiben stabil, wenn sich die Auslastung vorübergehend ändert.
 function lpDistribute(plans,work,b) {
-  const {days}=work, t=days[0].k, byDay=new Map(days.map(d=>[d.k,d]));
+  const {days,reserved}=work, t=days[0].k, byDay=new Map(days.map(d=>[d.k,d]));
   const exams=new Set(plans.map(p=>p.exam)), assignments=new Map(),missing=[],jobs=[];
+  const fixedDay=a=>reserved.get(a) || (a.pinned && a.day>=t ? a.day : '');
   const charge=(p,d,n)=>{
     d.study+=n;
     d.subjects.set(p,(d.subjects.get(p)||0)+n);
@@ -153,7 +207,11 @@ function lpDistribute(plans,work,b) {
     const pool=days.filter(d=>d.k<p.exam && !exams.has(d.k) && !buffer.has(d.k));
     p.units.forEach((u,index)=>{
       for (const a of u.items) {
-        const fixed=a.done || (a.pinned && a.day>=t ? a.day : '');
+        if (reserved.has(a)) {
+          if (!a.done) assignments.set(a,reserved.get(a));
+          continue;
+        }
+        const fixed=a.done || fixedDay(a);
         if (!fixed) continue;
         const d=byDay.get(fixed);
         if (d) {
@@ -171,8 +229,8 @@ function lpDistribute(plans,work,b) {
   jobs.sort((x,y)=>x.p.exam.localeCompare(y.p.exam)||x.j-y.j||lpOrder(x,y)||x.index-y.index);
   for (const job of jobs) {
     const {p,u,a,j,pending,chain,pool}=job;
-    if (a.pinned && a.day>=t) {
-      chain.prior=a.day;
+    if (fixedDay(a)) {
+      chain.prior=fixedDay(a);
       continue;
     }
     const minutes=lpMinutes(b,u,a), target=a.anchor||a.day||t;
@@ -184,7 +242,7 @@ function lpDistribute(plans,work,b) {
       let before=p.exam;
       for (let h=j+1;h<pending.length;h++) {
         const next=pending[h];
-        if (next.pinned && next.day>=t) { before=next.day; break; }
+        if (fixedDay(next)) { before=fixedDay(next); break; }
         following.push(lpMinutes(b,u,next));
       }
       let right=pool.length-1;
@@ -221,7 +279,7 @@ function lpDistribute(plans,work,b) {
 function lpCompute(plans,settings=lpBudget(),frames) {
   const active=lpActive(plans,today());
   if (!active.length) return null;
-  const work=lpWork(lpFrames(active,frames),S.tasks,taskMins(),+S.set.unit||20,settings);
+  const work=lpWork(lpFrames(active,frames),S.tasks,taskMins(),+S.set.unit||20,settings,active);
   return lpDistribute(active,work,settings);
 }
 function lpApplyBalance(model) {
@@ -240,7 +298,7 @@ function lpSignature(t) {
   const s=S.set;
   return JSON.stringify([t,calV,s.unit,s.unplanned,s.flexible,s.wins,s.wake,s.offAt,s.bed,s.demo,
     S.wm,S.winSkip,S.studyBudget,lpPlans().filter(p=>p.exam>t),
-    S.tasks.filter(x=>!x.done||x.doneAt===t).map(x=>[x.id,x.title,x.plan,x.dl,x.at,x.win,x.dur,x.done,x.bor,x.portions]),
+    S.tasks.filter(x=>!x.done||x.doneAt===t).map(x=>[x.id,x.title,x.plan,x.dl,x.at,x.win,x.dur,x.done,x.bor,x.portions,x.study]),
     Object.entries(S.days).filter(([k,d])=>k>=t&&(d.prod||d.bookings||d.units?.length))
       .map(([k,d])=>[k,d.prod,d.bookings,d.units?.map(u=>[u.id,u.min])])]);
 }

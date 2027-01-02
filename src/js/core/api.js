@@ -103,6 +103,7 @@ function apiEdit(x,o){
     }
   }
   if(y.win!=null&&(!winAt(y.win,k) || y.win===FLEX_WIN&&!y.at)){delete y.win;delete y.at;}
+  if (!lpShiftTask(x,y.plan)) return fail('Prüfe den Lerntag und die Reihenfolge im Lernplan.');
   delete x.win;delete x.at;Object.assign(x,y);
   return {ok:true,id:x.id,text:'Aufgabe geändert.'};
 }
@@ -128,9 +129,9 @@ function apiDo(o, q, staged=false) {
     S.tasks.splice(S.tasks.indexOf(x),1);
     return {ok:true,id:x.id,text:'Aufgabe gelöscht.'};
   }
-  if (o.tu === 'erledigt') { if (x.done) return {ok: true, id: x.id, text: 'Die Aufgabe war schon erledigt.'}; taskDone(x, staged); return {ok: true, id: x.id, text: 'Die Aufgabe ist erledigt.'}; }
+  if (o.tu === 'erledigt') { if (x.done) return {ok: true, id: x.id, text: 'Die Aufgabe war schon erledigt.'}; const problem=taskDone(x, staged); if (problem) return {ok:false,text:problem}; return {ok: true, id: x.id, text: 'Die Aufgabe ist erledigt.'}; }
   if (!x.done) return {ok: true, id: x.id, text: 'Die Aufgabe war schon offen.'};
-  x.done = false; if(!staged) { save(); render(); toast('Über die API: „' + x.title + '“ ist wieder offen.'); }
+  lpReopenTask(x); if(!staged) { save(); render(); toast('Über die API: „' + x.title + '“ ist wieder offen.'); }
   return {ok: true, id: x.id, text: 'Die Aufgabe ist wieder offen.'};
 }
 // Beim Tippen, Ziehen und bei offenen Fenstern wartet der Auftrag, damit nichts unter den Händen neu gezeichnet wird

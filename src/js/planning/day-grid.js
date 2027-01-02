@@ -214,7 +214,7 @@ function gridAction(b) {
     ui.qBack='#day-grid [data-act="grid-event"]';
     return quickOpen({k:'t'});
   }
-  if (action==='grid-task' && task?.done) return taskOpen(id);
+  if (action==='grid-task' && (task?.done || task?.study)) return taskOpen(id);
   if (S.timer) return toast('Beende zuerst die laufende Einheit.');
   if (action==='grid-toggle') {
     if (S.set.unplanned) return timeGuide();
@@ -262,13 +262,18 @@ function gridTimeSheet() {
 
 // Eine vom Nutzer gewählte Zeit reservieren. Die Vorschau verändert weder
 // das Tagesziel noch die Aufgabenliste. Beim Speichern erneut prüfen.
-function gridTaskSheet(original,a,z) {
+function gridTaskSheet(original,a,z,studyItem=null) {
   const k=dkey(), base=today(), state=S, open=dkOpen(k), fromSlot=a!=null;
   const scheduled=original?.win!=null;
-  const options=!original && fromSlot && open.length?'<label>Aufgabe<select name="task"><option value="">Neue Aufgabe</option>'+
-    open.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join('')+'</select></label>':'';
-  const box=barSheet(scheduled?'Aufgabe verschieben':fromSlot || original?'Aufgabe einplanen':'Neue Aufgabe',
+  const lessons=original?[]:lpStudyOptions(k);
+  const existing=!original && fromSlot?open:[];
+  const options=existing.length || lessons.length?'<label>Aufgabe<select name="task"><option value="">Neue Aufgabe</option>'+
+    (lessons.length?'<optgroup label="Aus dem Lernplan">'+lessons.map(({title,minutes,a},i)=>
+      '<option value="study-'+i+'"'+(a===studyItem?' selected':'')+'>'+esc(title)+' · '+dur(minutes)+'</option>').join('')+'</optgroup>':'')+
+    existing.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join('')+'</select></label>':'';
+  const box=barSheet(scheduled?'Aufgabe verschieben':studyItem?'Lernzeit einplanen':fromSlot || original?'Aufgabe einplanen':'Neue Aufgabe',
     (k!==base?'<small>'+dLong(k)+'</small>':'')+(fromSlot?'<small>'+gridRange(a,z)+' Uhr · '+dur(z-a)+' frei</small>':'')+options+
+    '<small data-study hidden aria-live="polite"></small>'+
     '<label data-title>Was möchtest du tun?<input name="title" maxlength="180" autocomplete="off" placeholder="z. B. Einleitung schreiben"></label>'+
     '<div class="bar-fields"><label>Beginn<input type="time" name="start"></label>'+
     '<label>Dauer in Min.<input type="number" inputmode="numeric" name="minutes" min="5" max="600" required></label></div>'+
@@ -285,12 +290,17 @@ function gridTaskSheet(original,a,z) {
   const form=box.querySelector('form'), f=form.elements, error=box.querySelector('.bar-error');
   const picker=box.querySelector('.dg-slots'), note=box.querySelector('[data-note]');
   const sentence=box.querySelector('[data-plan]'), notes={first:'',trigger:''};
-  let x=null, spent=0, draft='', deadline='', pad=0;
+  const studyInfo=box.querySelector('[data-study]');
+  let x=null, lesson=null, spent=0, draft='', deadline='', pad=0;
   const gaps=until=>gridGaps(dayPlan(k,x?.id),pad,0,k,until);
-  const fresh=()=>state===S && base===today() && dkey()===k && k>=base && !S.timer && (!x || dkOpen(k).includes(x));
+  const fresh=()=>state===S && base===today() && dkey()===k && k>=base && !S.timer && (!x || dkOpen(k).includes(x))
+    && (!lesson || (lpPlans().includes(lesson.p) && lesson.p.units.includes(lesson.u) && lesson.u.items.includes(lesson.a)
+      && lpReady(lesson.p,lesson.u,lesson.a,k)));
   function showGaps() {
     const m=+f.minutes.value;
     const free=gaps(suggestionEnd()).filter(g=>g.z-g.a>=m);
+    studyInfo.hidden=!lesson;
+    studyInfo.textContent=lesson?qTl({dur:m,dl:f.deadline.value})+' beim Abhaken im Tagesplan oder Lernplan':'';
     error.textContent='';
     picker.innerHTML=free.map(g=>'<button type="button" data-at="'+barTime(g.a)+'" aria-pressed="'+(barTime(g.a)===f.start.value)+'">'+gridRange(g.a,g.z)+'</button>').join('');
     const hint=free.length?'Tippe auf eine freie Zeit oder wähle den Beginn selbst.':
@@ -311,21 +321,30 @@ function gridTaskSheet(original,a,z) {
     if (then) sentence.scrollIntoView({block:'nearest'});
   }
   function selectTask() {
-    x=original || open.find(t=>t.id===f.task?.value) || null;
+    x=original || existing.find(t=>t.id===f.task?.value) || null;
+    lesson=lessons.find((_,i)=>f.task?.value==='study-'+i);
+    if (!original) box.querySelector('h2').textContent=lesson?'Lernzeit einplanen':fromSlot?'Aufgabe einplanen':'Neue Aufgabe';
     const prior=x && barBooking(x,k);
     const goal=barGoal(k);
     pad=prior?.pad ?? (goal && barBooking(goal.x,k)?.pad) ?? 0;
     spent=x?Math.round(dayMins(k)[x.id]||0):0;
-    f.title.closest('label').hidden=!!x;
-    f.title.required=!x;
-    f.title.value=x?'':draft;
+    f.title.closest('label').hidden=!!(x || lesson);
+    f.title.required=!x && !lesson;
+    f.title.value=x?'':lesson?lesson.title:draft;
     f.deadline.value=x?x.dl||'':deadline;
     f.deadline.readOnly=f.minutes.readOnly=!!x?.portions;
-    box.querySelector('[data-parts]').hidden=!!x?.rep;
+    box.querySelector('[data-parts]').hidden=!!(x?.rep || x?.study || lesson);
     box.querySelector('[data-parts]').textContent=x?.portions?'Aufteilung bearbeiten':'Auf mehrere Tage verteilen';
-    f.minutes.value=x?Math.max(5,(portionDuration(x)||+S.set.unit)-spent):fromSlot?Math.min(60,z-a):+S.set.unit;
+    f.minutes.value=lesson?lesson.minutes:x?Math.max(5,(portionDuration(x)||+S.set.unit)-spent):fromSlot?Math.min(60,z-a):+S.set.unit;
     f.start.required=!!original || fromSlot;
     f.start.value=fromSlot?barTime(a):x?atOf(x,k)||'':'';
+    if (lesson && !fromSlot) {
+      const first=gaps(suggestionEnd()).find(g=>g.z-g.a>=lesson.minutes);
+      if (first) {
+        const rounded=Math.ceil(first.a/5)*5;
+        f.start.value=barTime(rounded+lesson.minutes<=first.z?rounded:first.a);
+      }
+    }
     if (sentence) {f.first.value=x?thenOf(x):notes.first; f.trigger.value=x?x.when||'':notes.trigger;}
     showGaps(); showPlan();
     box.scrollTop=0;
@@ -337,7 +356,7 @@ function gridTaskSheet(original,a,z) {
   };
   if (f.task) f.task.onchange=selectTask;
   f.title.oninput=()=>{draft=f.title.value;};
-  f.deadline.oninput=()=>{if (!x) deadline=f.deadline.value;};
+  f.deadline.oninput=()=>{if (!x) deadline=f.deadline.value; if (lesson) showGaps();};
   f.minutes.oninput=showGaps;
   f.start.oninput=()=>{showGaps(); showPlan();};
   if (sentence) {
@@ -369,7 +388,8 @@ function gridTaskSheet(original,a,z) {
       showGaps(); error.textContent='Dieser Zeitraum ist nicht frei. Wähle eine passende Zeit.'; return;
     }
     const dl=okDay(f.deadline.value)?f.deadline.value:'';
-    const task=x || planTask({title,dur:m,plan:k,dl});
+    const task=x || planTask({title,dur:m,plan:k,dl,proj:lesson?.p.title});
+    if (lesson) task.study={plan:lesson.p.id,item:lesson.a.id};
     if (x) x.dl=dl;
     if (slot) {
       const d=day(k), at=atStd(barTime(start),slot.w);

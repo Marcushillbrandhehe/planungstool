@@ -3,6 +3,12 @@
 const BRKT = ['Steh auf und hol dir ein Glas Wasser.', 'Mach das Fenster auf und atme ein paar Mal tief durch.', 'Streck dich und schau in die Ferne.', 'Geh ein paar Schritte, am besten an die frische Luft.', 'Räum kurz deinen Schreibtisch frei.'];
 const brkLen = min => Math.max(3, Math.min(15, Math.round(min / 4)));
 const brkLeft = () => (S.brk ? S.brk.m * 60 - (Date.now() - S.brk.ts) / 1000 : 0);
+function taskUnit(x) {
+  const unit=+S.set.unit||20;
+  if (!x?.study || !x.dur) return unit;
+  const left=x.dur-(taskMins()[x.id]||0);
+  return left>0?Math.min(unit,left):unit;
+}
 const tmU = () => (S.timer && S.timer.m) || +S.set.unit || 20;
 // Länger geplante Aufgaben: Der Ring steht für alles, was von der geplanten Dauer noch offen ist. 0, wenn eine Einheit reicht.
 // Die fünf Minuten beim Loslegen bleiben klein, erst danach zählt die ganze Aufgabe.
@@ -187,7 +193,7 @@ function card(x, kind, slot) {
   h += portionProgress(x) + '<div class="acts">';
   if (later) h += '<button type="button" class="btn" data-act="pull">Auf heute holen</button>' + menu(mi('edit', 'Bearbeiten') + mi('del', 'Löschen', 'dang'));
   else {
-    h += '<button type="button" class="btn' + (slim ? '' : ' pri') + '" data-act="start"' + (S.timer?' disabled':!cs?' aria-haspopup="dialog"':'') + '>' + (run ? 'Läuft gerade' : slim || !hoOn() ? S.set.unit + ' Min starten' : cs || S.timer ? PLAYI + (hm && x.win!=null?'Jetzt starten':S.set.unit + ' Min starten') : (hm?'Startzeit prüfen':'Wann kann ich starten?')) + '</button>';
+    h += '<button type="button" class="btn' + (slim ? '' : ' pri') + '" data-act="start"' + (S.timer?' disabled':!cs?' aria-haspopup="dialog"':'') + '>' + (run ? 'Läuft gerade' : slim || !hoOn() ? taskUnit(x) + ' Min starten' : cs || S.timer ? PLAYI + (hm && x.win!=null?'Jetzt starten':taskUnit(x) + ' Min starten') : (hm?'Startzeit prüfen':'Wann kann ich starten?')) + '</button>';
     if (hm) {
       h+='<button type="button" class="btn dg-reschedule" data-act="grid-task" aria-haspopup="dialog" aria-label="Zeit für '+esc(x.title)+' ändern">'+gridIcon('move')+'<span>'+(slot?'Verschieben':'Einplanen')+'</span></button>';
       hd+='<div class="acts">'+mi('sl','Starthilfe','link')+mi('pp','Auf später verschieben','link')+mi('edit','Bearbeiten','link')+mi('del','Löschen','link dang')+'</div>';

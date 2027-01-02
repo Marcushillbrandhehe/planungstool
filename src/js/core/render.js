@@ -111,6 +111,8 @@ function startUnit(id, o) {
   if (!canStart()) { toast('Außerhalb deiner Arbeitsfenster ist Starten gesperrt.'); return false; }
   if (S.timer) { toast('Es läuft schon eine Einheit.'); return false; }
   const d = day(), t = hm(nowMin());
+  const unit=taskUnit(S.tasks.find(x=>x.id===id));
+  if (unit<S.set.unit && (!o?.m || o.m>unit)) o={...o,m:unit};
   if (!d.first) d.first = t;
   S.timer = Object.assign({id, ts: Date.now(), start: t}, o && o.m ? {m: o.m} : {}, o && o.rw ? {rw: o.rw} : {}); delete S.brk;
   ui.focusOff = false; ui.dk = '';

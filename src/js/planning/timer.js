@@ -18,6 +18,13 @@ function endUnit() {
   if (r.sk && !cel) { stkFx = true; renderStk(); msg += n === 1 ? ' Deine Lernserie startet: 1 Tag.' : ' Lernserie: ' + n + ' Tage am Stück.' + (MILES.includes(n) ? ' Meilenstein geschafft!' : ''); }
   if (cb && !cel) msg += ' ' + cbSay(cb);
   if (bo && !cel) msg += ' Serienbonus für Tag ' + bo.n + ': +' + talK(bo.b) + ' Taler.';
+  const task=S.tasks.find(x=>x.id===r.id && x.study && !x.done);
+  if (task && !r.hit && task.dur && taskMins()[task.id]>=task.dur) {
+    // Die Bestätigung erst nach dem Schließen des Timer-Hinweises anzeigen.
+    return toast('Lernzeit erreicht. Hast du die Aufgabe abgeschlossen?', 'Abhaken',()=>queueMicrotask(()=>{
+      if (!task.done && S.tasks.includes(task) && !S.timer) taskDone(task);
+    }));
+  }
   if (r.hit) toast(msg, 'Feuerwerk ansehen', fwGo); else toast(msg);
 }
 // Eintragen im Tageskalender (v24): kleines Fenster unter dem Zeitstrahl, die Lücke darüber zeigt gleich eine Vorschau.
