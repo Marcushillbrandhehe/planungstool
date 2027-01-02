@@ -597,12 +597,14 @@ function taskDone(x, staged=false) {
   if (study) {
     msg='Lernzeit erledigt.'+(sum?' +'+talK(sum)+' Taler.':'');
     if (bo) msg+=' Davon '+talK(bo.b)+' Serienbonus.';
+    msg+=lpRetryNote(study.u);
   }
   if (eu && eu.hit) { toast(msg.replace(/([^.!?])$/, '$1.') + ' Dein Tagesziel ist geschafft.', 'Feuerwerk ansehen', fwGo); return; }
-  if (study?.a.kind==='test' && study.a.done && !study.a.result) {
-    toast(msg, 'Selbsttest bewerten',()=>{
+  const unrated=a=>a.done && (a.kind==='test' ? !a.result : a.kind==='mock' && !a.weak);
+  if (study && unrated(study.a)) {
+    toast(msg, study.a.kind==='mock'?'Probeklausur auswerten':'Selbsttest bewerten',()=>{
       const ref=lpTaskRef(x);
-      if (ref && ref.a.done && !ref.a.result) lpItem(ref.p,ref.u,ref.a);
+      if (ref && unrated(ref.a)) lpItem(ref.p,ref.u,ref.a);
     });
     return;
   }

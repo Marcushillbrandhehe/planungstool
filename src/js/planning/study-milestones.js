@@ -16,7 +16,7 @@ function lpMilestones(p) {
     return {kind,p,need,done:done.length,total:units.length,count:Math.min(done.length,need),reached,
       day:reached?done[need-1]:p.exam>t?plan[need-1]||'':''};
   };
-  const out=[], v=group('V'), tu=group('T'), all=p.units;
+  const out=[], v=group('V'), tu=group('T'), all=p.units.filter(u=>u.code[0]!=='P');
   if (v.length>1) out.push(mark('v',v,Math.ceil(v.length/2),1));
   if (tu.length>1) out.push(mark('t',tu,Math.ceil(tu.length/2),1));
   out.push(mark('o',all,all.length,1));
@@ -26,7 +26,7 @@ function lpMilestones(p) {
 // Bei einem bearbeiteten Lernschritt nur das feiern, was dadurch neu erreicht ist.
 function lpFinishStep(p,...args) {
   const before=new Set(lpMilestones(p).filter(m=>m.reached).map(m=>m.kind));
-  if (!lpFinish(p,...args)) return false;
+  if (!(args[1].kind==='mock'?lpFinishMock:lpFinish)(p,...args)) return false;
   msQueue.push(...lpMilestones(p).filter(m=>m.reached && !before.has(m.kind)));
   if (msQueue.length) setTimeout(msNext,500);
   return true;
