@@ -91,7 +91,68 @@ function lpFinal(p,full=false) {
   return `<div class="lp-final"><div class="lp-line"><b>Endspurt · noch ${lpCount(left,'Tag','Tage')}</b>
     <small>${weak.length?lpCount(weak.length,'Einheit sitzt','Einheiten sitzen')+' noch nicht':'Keine offene Lücke bekannt'}</small></div>
     ${rows.length?`<ul>${(full?rows:rows.slice(0,3)).join('')}</ul>${!full&&rows.length>3?`<small>und ${rows.length-3} weitere im Lernplan</small>`:''}`:''}
-    ${line}${!mock && left>1?lpBtn('settings','Probeklausur einplanen','link'):''}</div>`;
+    ${line}${!mock && left>1?lpBtn('mocks','Probeklausur einplanen','link'):''}</div>`;
+}
+// Im Formular: wie viele Probeklausuren und an welchen Tagen. Unberührte Felder zeigen
+// den Vorschlag von PlayDo, ein geänderter Tag bleibt fest.
+const lpMockMax=5;
+function lpMockFields(current) {
+  const done=current?.units.find(lpMock)?.items.filter(a=>a.done).length||0, n=current?lpMocks(current):1;
+  const names=['Keine','Eine','Zwei','Drei','Vier','Fünf'];
+  return `<fieldset class="lp-mocks" data-done="${done}"><legend>Probeklausuren</legend>
+    <label>Wie viele möchtest du schreiben?<select id="lp-mocks">${names.map((name,i)=>i<done?'':`<option value="${i}" ${i===n?'selected':''}>${name}</option>`).join('')}</select></label>
+    ${done?`<small>${done===1?'Eine ist':done+' sind'} schon geschrieben und ${done===1?'bleibt':'bleiben'} im Plan.</small>`:''}
+    <div id="lp-mock-days" class="lp-stack"></div>
+    <small id="lp-mock-help" hidden>PlayDo schlägt Tage vor. Änderst du einen, bleibt er fest. Leerst du das Feld, kommt der Vorschlag zurück.</small></fieldset>`;
+}
+const lpMockInputs=()=>[...document.querySelectorAll('#lp-mock-days input')];
+// Felder an die gewählte Anzahl und den Klausurtermin anpassen.
+function lpMockSync(current) {
+  const box=g$('lp-mock-days'), exam=g$('lp-exam').value, t=today(), done=+box.closest('fieldset').dataset.done;
+  const n=lpValidDay(exam) && exam>t ? Math.max(0,+g$('lp-mocks').value-done) : 0, picks=current?lpMockPicks(current):[];
+  while (box.children.length>n) box.lastElementChild.remove();
+  while (box.children.length<n) {
+    const i=box.children.length;
+    box.insertAdjacentHTML('beforeend',`<label><span></span><input type="date" required data-own="${picks[i]?1:''}" value="${picks[i]||''}"><small></small></label>`);
+  }
+  const last=current?.units.find(lpMock)?.items.findLast(a=>a.done)?.done||'';
+  lpMockInputs().forEach((el,i)=>{
+    el.previousElementSibling.textContent=n+done>1?`Tag der ${done+i+1}. Probeklausur`:'Tag der Probeklausur';
+    el.min=last>=t?addD(last,1):t; el.max=addD(exam,-1);
+  });
+  g$('lp-mock-help').hidden=!n;
+}
+const lpMockInput=()=>lpMockInputs().map(el=>el.dataset.own?el.value:'');
+// Was an den gewählten Tagen nicht geht. Schon gespeicherte Tage bleiben erlaubt.
+function lpMockIssue(current) {
+  const saved=current?lpMockPicks(current):[], seen=new Set();
+  for (const el of lpMockInputs()) {
+    if (el.validity.badInput) return 'Gib den Tag der Probeklausur vollständig ein.';
+    const k=el.dataset.own?el.value:'';
+    if (!k) continue;
+    if (k<el.min || k>el.max) return `Dieser Tag geht für die Probeklausur nicht. Möglich ist ${lpYear(el.min)} bis ${lpYear(el.max)}.`;
+    if (seen.has(k)) return 'Wähle für jede Probeklausur einen eigenen Tag.';
+    if (!saved.includes(k) && !lpAvailable(k)) return `Am ${lpYear(k)} ist keine freie Zeit. Wähle einen anderen Tag für die Probeklausur.`;
+    seen.add(k);
+  }
+  return '';
+}
+// Vorschläge eintragen und zeigen, wie weit der Stoff am jeweiligen Tag ist.
+function lpMockShow(p) {
+  const open=p?lpMockOpen(p).filter(a=>!a.pinned):[], topics=p?lpTopics(p):[];
+  for (const el of lpMockInputs()) {
+    // Ein gerade geleertes Feld nicht während der Eingabe füllen.
+    if (!el.dataset.own && (el.value || el!==document.activeElement)) el.value=open.shift()?.day||'';
+    const k=el.value, ready=topics.filter(u=>{ const d=u.items[0].done||u.items[0].day; return d && d<k; }).length;
+    el.nextElementSibling.textContent=!p||!k?'':ready===topics.length?'Bis dahin hast du alle Einheiten erarbeitet.':`Bis dahin hast du ${ready} von ${topics.length} Einheiten erarbeitet.`;
+  }
+}
+// Steht eine Probeklausur schon im Tagesplan, zieht die Tagesaufgabe mit um.
+function lpMockTasks(p) {
+  for (const a of lpMockOpen(p)) {
+    const task=a.pinned && lpDayTask(p,a);
+    if (task && !task.done && task.plan!==a.day) { task.plan=a.day; portionClearBooking(task); }
+  }
 }
 // Auswertung einer Probeklausur. Fehlerhafte Einheiten kommen nach zwei Tagen wieder dran.
 function lpMockCheck(p) {

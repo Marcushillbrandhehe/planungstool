@@ -180,3 +180,5 @@
 .lp-pattern p{margin:2px 0 0;line-height:1.4}
 @media(max-width:440px){.lp-weak2>div{grid-template-columns:auto auto 1fr}.lp-weak2>div>span{grid-column:1/-1}}
 .lp-modal .whyb p + p{margin-top:8px}
+.lp-mocks{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0;min-width:0;display:grid;gap:12px}
+.lp-mocks legend{font-weight:700;padding:0 4px}

@@ -152,7 +152,7 @@ function lpForm(current=null) {
     <div class="lp-pair"><label>Vorlesungen<input id="lp-v" inputmode="numeric" type="number" min="0" max="200" required value="${counts.v}" placeholder="12"></label>
       <label>Tutorien<input id="lp-t" inputmode="numeric" type="number" min="0" max="200" required value="${counts.t}" placeholder="6"></label></div>
     ${lpTermFields(current)}
-    <label>Probeklausuren<select id="lp-mocks">${[0,1,2,3].map(n=>`<option value="${n}" ${n===(current?lpMocks(current):1)?'selected':''}>${n===0?'keine':n===1?'eine, am drittletzten Lerntag':n+', die letzte am drittletzten Lerntag'}</option>`).join('')}</select></label>
+    ${lpMockFields(current)}
     <div class="lp-times"><div class="lp-pair">${timeField('lecture','Min. pro Vorlesung')}${timeField('tutorial','Min. pro Tutorium')}</div>
       <div class="lp-pair">${timeField('test','Min. pro Selbsttest')}${timeField('mock','Min. pro Probeklausur')}</div>
       <small id="lp-time-help">Leer lassen, um die Standardzeiten aus deinem Zeitbudget zu verwenden.</small></div>
@@ -170,32 +170,37 @@ function lpForm(current=null) {
   const preview=()=>{
     const d=g$('lp-exam').value;
     if (cached!==d) { cached=d; free=d>t&&d<=max?lpDays(d):[]; }
-    const p=lpDraft(free,current,frames);
+    lpMockSync(current);
+    const p=lpDraft(free,current,frames), issue=lpMockIssue(current);
     g$('lp-error').textContent='';
     g$('lp-buffer-box').hidden=!(+g$('lp-t').value>0);
     submit.disabled=!p || !!(current && p.title===current.title && p.units===current.units);
-    const hint=!lpTimeInputsValid()?'Gib pro Einheit eine ganze Zahl zwischen 5 und 600 Minuten ein oder lass das Feld leer.':!lpTypeValid()?'Gib für die Anwendung 10 bis 90 Prozent ein. Die Anki-Zeit liegt zwischen 5 und 120 Minuten oder bleibt leer.':!d?'Wähle einen Termin oder öffne den Plan an einem Klausurtag im Kalender.' :
+    const hint=issue?issue:!lpTimeInputsValid()?'Gib pro Einheit eine ganze Zahl zwischen 5 und 600 Minuten ein oder lass das Feld leer.':!lpTypeValid()?'Gib für die Anwendung 10 bis 90 Prozent ein. Die Anki-Zeit liegt zwischen 5 und 120 Minuten oder bleibt leer.':!d?'Wähle einen Termin oder öffne den Plan an einem Klausurtag im Kalender.' :
       d<=t||d>max?'Wähle für eine neue Verteilung einen Termin in den nächsten 730 Tagen ab morgen.' :
       !free.length?'Bis zur Klausur ist kein Lerntag mehr frei. Prüfe Termine und Arbeitsfenster.':
       'Gib beide Anzahlen ein, auch wenn eine 0 ist. Insgesamt sind 1 bis 200 Einheiten möglich.';
     const shared=p?lpProject(p,current,frames):'';
     g$('lp-preview').innerHTML=!p?hint:lpTimeSummary(p,true)+(current?lpChanges(current,p):lpPreview(p,free.length))+shared;
+    lpMockShow(p);
   };
   modal.addEventListener('input',e=>{
     if (e.target.id==='lp-event') g$('lp-title').value=e.target.value;
     if (e.target.id==='lp-type') lpTypeSync(true);
+    if (e.target.closest('#lp-mock-days')) e.target.dataset.own=e.target.value?1:'';
     preview();
   });
+  // Ein geleertes Feld bekommt beim Verlassen wieder den Vorschlag.
+  g$('lp-mock-days').addEventListener('focusout',e=>{ if (!e.target.dataset.own) setTimeout(()=>{ if (modal.isConnected) preview(); }); });
   lpTypeSync();
   preview();
 }
 const lpTimeInputsValid=()=>lpTimeKeys.every(key=>g$('lp-'+key).validity.valid);
 function lpDraft(free,current,frames) {
   const read=id=>g$('lp-'+id), exam=read('exam').value;
-  if (!lpTimeInputsValid() || !lpTypeValid() || ['v','t','exam'].some(id=>!read(id).validity.valid) || !lpValidDay(exam)) return null;
+  if (lpMockIssue(current) || !lpTimeInputsValid() || !lpTypeValid() || ['v','t','exam'].some(id=>!read(id).validity.valid) || !lpValidDay(exam)) return null;
   if (exam!==current?.exam && (exam<=today() || exam>addD(today(),730))) return null;
   const times=Object.fromEntries(lpTimeKeys.map(key=>[key,read(key).valueAsNumber]));
-  const days=free||lpDays(exam), opts={terms:lpTermInput(),mocks:+read('mocks').value,profile:lpTypeInput()};
+  const days=free||lpDays(exam), opts={terms:lpTermInput(),mocks:+read('mocks').value,mockDays:lpMockInput(),profile:lpTypeInput()};
   const make=tests=>{
     const args=[read('title').value,exam,+read('v').value,+read('t').value,days,read('buffer').checked,times,{...opts,tests}];
     return current?lpRevise(current,...args):lpBuild(...args);
@@ -236,7 +241,7 @@ function lpArchive(p) {
 }
 function lpMockHint(p) {
   const days=(p.units.find(lpMock)?.items||[]).filter(a=>!a.done&&a.day).map(a=>lpDate(a.day));
-  return days.length?`<p>${days.length===1?'Probeklausur':'Probeklausuren'} am ${days.join(' und am ')}</p>`:'';
+  return days.length?`<p>${days.length===1?'Probeklausur':'Probeklausuren'} am ${days.slice(0,-1).join(', ')}${days.length>1?' und ':''}${days.at(-1)}</p>`:'';
 }
 function lpPreview(p,n) {
   const {first,peak}=lpLoad(p),days=n-p.reserve.length,topics=lpTopics(p);
@@ -271,7 +276,7 @@ function lpPlan(p,message='') {
   const unit=u=>`<details class="lp-box" data-unit="${u.code}"><summary>${esc(lpMock(u)&&u.items.length>1?'Probeklausuren':lpName(u))} <small>${u.items.filter(a=>a.done).length}/${u.items.length}</small></summary>
     ${u.from?`<small>${u.from>t?'Termin am':'Termin war am'} ${lpDate(u.from)}</small>`:''}
     ${u.items.map(a=>lpRow(u,a,true)).join('')}
-    ${lpMock(u)?'':`<div class="lp-line">${lpBtn('edit','Einheit bearbeiten','link')}${active?lpBtn('extra','Übung hinzufügen','link'):''}</div>`}</details>`;
+    ${lpMock(u)?active?lpBtn('mocks','Anzahl und Tage ändern','link'):'':`<div class="lp-line">${lpBtn('edit','Einheit bearbeiten','link')}${active?lpBtn('extra','Übung hinzufügen','link'):''}</div>`}</details>`;
   lpDialog('Klausur · '+lpYear(p.exam),p.title,`
     <div class="lp-line"><small>${counts.v} ${counts.v===1?'Vorlesung':'Vorlesungen'} · ${counts.t} ${counts.t===1?'Tutorium':'Tutorien'}</small>
       ${lpBtn('settings','Lernplan bearbeiten','link')}</div>
@@ -288,6 +293,7 @@ function lpPlan(p,message='') {
     ${active&&s.missing&&lpCurrentBalance()?.missing.length?lpBtn('gap','Auswege ansehen'):''}
     ${active&&lpCurrentBalance()?lpBtn('overview','Gemeinsame Zeitaufteilung','link lp-settings'):''}
     <div class="lp-line"><h3>Einheiten und Selbsttests</h3>${log&&p.units.length>5?lpBtn('log','Zum Fehlerprotokoll','link'):''}</div>${lpWhy('w-lp-test','Warum Selbsttests?')}<div class="lp-stack">${p.units.map(unit).join('')}</div>
+    ${active&&!p.units.some(lpMock)?lpBtn('mocks','Probeklausur einplanen','link'):''}
     ${log}${lpArchive(p)}
     ${lpBtn('remove','Lernplan entfernen','btn ghost')}`,p);
 }
@@ -385,7 +391,7 @@ function lpReplanDialog(p) {
     return `${first?`<b>Ab ${lpDate(first)} · maximal ${peak} pro Tag</b>`:'Kein weiterer freier Lerntag.'}
     ${stats.missing?`<p class="lp-caution">${stats.missing} Aufgaben bleiben ohne Termin.</p>`:''}${shared}`;
   };
-  lpDialog(p.title,'Offenes neu verteilen',`<p>PlayDo verteilt offene Lernaufgaben ab heute neu, auch selbst verschobene Übungen. In den Tagesplan übernommene Aufgaben und abgeschlossene Versuche bleiben erhalten.</p>
+  lpDialog(p.title,'Offenes neu verteilen',`<p>PlayDo verteilt offene Lernaufgaben ab heute neu, auch selbst verschobene Übungen. In den Tagesplan übernommene Aufgaben und abgeschlossene Versuche bleiben erhalten.${lpMockPicks(p).some(Boolean)?' Dein gewählter Tag für eine Probeklausur bleibt ebenfalls.':''}</p>
     <p>Der erste Selbsttest folgt möglichst zwei bis vier Tage nach dem Erarbeiten, danach wachsen die Abstände.</p>
     ${lpWhy('w-lp-abstand','Warum diese Abstände?')}
     ${more?`<label class="lp-check"><input type="checkbox" id="lp-third" checked><span>Dritten Selbsttest ergänzen<small>Für ${lpCount(added,'Einheit','Einheiten')} ist bis zur Klausur genug Zeit.</small></span></label>`:''}
@@ -432,6 +438,7 @@ function lpAction(button) {
     if (lpPlans().some(x=>x!==source && x.title===p.title&&x.exam===p.exam)) return lpError('Diesen Lernplan gibt es bereits. Wähle einen anderen Namen.');
     if (source) {
       S.studyPlans[S.studyPlans.indexOf(source)]=p;
+      lpMockTasks(p);
       if (ui.calD===source.exam && source.exam!==p.exam) {
         ui.calD=p.exam; ui.calM=monFirst(p.exam);
       }
@@ -453,6 +460,10 @@ function lpAction(button) {
   switch (act) {
     case 'plan': return lpPlan(p);
     case 'settings': return lpForm(p);
+    case 'mocks':
+      lpForm(p);
+      g$('lp-mocks').focus({preventScroll:true});
+      return g$('lp-mocks').closest('fieldset').scrollIntoView({block:'start'});
     case 'log':
       g$('lp-log').open=true;
       g$('lp-log').querySelector('summary').focus();
