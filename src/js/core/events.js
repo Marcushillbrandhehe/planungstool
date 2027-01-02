@@ -570,22 +570,31 @@ function bind() {
   document.addEventListener('click', e => { if (dragEnd && e.detail) { dragEnd = false; e.stopPropagation(); e.preventDefault(); } }, true);
   document.getElementById('cel').addEventListener('click', e => { if (celIntro() && !e.target.closest('button')) celSkip(); else if (e.target.id === 'cel') closeCel(); });
 }
-// eine Aufgabe als erledigt abhaken, über den Knopf und über die API
-function taskDone(x, staged=false) {
+// Gemeinsamer Abschluss über Timer, Erledigt-Knopf oder API.
+function taskDone(x, staged=false, stopped=null) {
   if (x.done) return;
   const study=lpTaskRef(x);
   if (study && !study.a.done && today()<study.p.exam && !lpFinishStep(study.p,study.u,study.a,today())) {
     const message='Prüfe zuerst den Lerntag und die Reihenfolge im Lernplan.';
-    if (!staged) toast(message,'Lernplan öffnen',()=>lpPlan(study.p));
+    if (!staged && !stopped) toast(message,'Lernplan öffnen',()=>lpPlan(study.p));
     return message;
   }
   // Läuft der Timer dafür, endet zuerst die Einheit. Gefeiert wird nach dem Abhaken, dann gehört der Serienbonus schon dazu.
-  const eu = S.timer && S.timer.id === x.id ? unitStop() : null;
+  const eu = stopped || (S.timer && S.timer.id === x.id ? unitStop() : null);
   x.done = true; x.doneAt = today(); x.doneT = hm(nowMin()); x.doneTs = Date.now();
   const hit = (x.portions && shareFinish(x, portionNext(x))) || eu?.hit;
   let msg = 'Erledigt. Das war deine Leistung.', sum = 0;
   const pay = !x.paid;
-  if (pay) { const ot = onTime(x), n = reward(x); x.paid = n; earn(n, x.title); sum = n; msg = (ot ? 'Erledigt, Frist eingehalten.' : 'Erledigt.') + ' Das war deine Leistung: +' + n + ' Taler' + (x.dur ? ' für ' + dur(x.dur) + ' Aufgabenzeit' : '') + '.'; }
+  if (pay) {
+    const n=reward(x), prior=x.unitPaid||0;
+    x.paid=prior+n;
+    delete x.unitPaid;
+    if (n) earn(n,x.title);
+    sum=n;
+    msg=(stopped?'Geplante Zeit erreicht. Aufgabe erledigt.':'Aufgabe erledigt.')
+      +(n?' +'+n+' Taler.':'')+(prior?' Insgesamt '+x.paid+' Aufgabentaler.':'')
+      +(onTime(x)?' Frist eingehalten.':'');
+  }
   const cb = eu ? payBack() : null; if (cb) { sum += cb.c; msg += ' ' + cbSay(cb); }
   if (eu) brkStart(eu);
   const bo = payBonus(); if (bo) { sum += bo.b; msg += ' Dazu ' + talK(bo.b) + ' Taler Serienbonus für Tag ' + bo.n + '.'; }

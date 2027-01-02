@@ -6655,7 +6655,7 @@ function grouped(list) {
   return '<div class="tlist">' + [...gs.entries()].map(([p, xs]) => '<div class="tgroup"><span class="pdot" style="background:' + pcol(p) + '"></span><span class="tgn">' + (p ? esc(p) : 'Ohne Projekt') + '</span><span class="n">' + xs.length + '</span></div>' + xs.map(x => card(x)).join('')).join('') + '</div>';
 }
 function whyBtn(w, label) { return '<button type="button" class="why" data-act="why" data-w="' + w + '">' + (label || 'Warum?') + '</button>'; }
-function earningRules(){ const sd=shutdown(); return '<ul><li><b>10 Taler</b> je 20 Minuten Aufgabenzeit, die du beim Planen festlegst (ohne Angabe 10), <b>5 mehr</b>, wenn du die Frist einhältst</li><li><b>Serienbonus</b> für die erste erledigte Aufgabe des Tages: ' + BONP + ' Taler extra an Tag 1 deiner <button type="button" class="link" data-act="streak">Lernserie</button>, an Tag 2 doppelt so viel, an Tag 7 schon ' + bonOf(7) + ' und danach jeden Tag 1,5-mal so viel wie am Tag davor. Ab ' + tsd(BONMAX) + ' Talern kommen jeden Tag ' + BONPL + ' dazu. Er kommt, sobald du auch ' + stkThr() + ' Minuten mit dem Timer gelernt hast. Bei längeren Aufgaben bekommst du den Bonus schon beim Beenden der ersten 20 Minuten. Die Aufgabentaler kommen beim Abhaken dazu.</li><li><b>' + STP + ' Taler</b> für jeden kleinen Schritt, den du abhakst, höchstens ' + STPMAX + '-mal je Aufgabe</li><li><b>' + CBP + ' Taler</b> Comeback-Bonus, wenn du nach einem verpassten Tag wieder lernst, und <b>' + CBG + ' Taler</b>, wenn du danach ' + CBN + ' Tage am Stück schaffst. Beides höchstens einmal in sieben Tagen.</li><li><b>10 Nachttaler</b> fürs weggelegte Handy ab ' + hm(sd - 60) + ', <b>15</b>, wenn es bis ' + hm(sd + 10) + ' weg ist. Einmal pro Abend, im Abendritual unter „Heute“. Damit kaufst du die <button type="button" class="link" data-act="tonight">Nachtschätze</button> und trägst Maulwurfshügel ab. Die gibt es, wenn das Handy nach der Abschaltzeit noch an war und du das unter „Handy“ prüfen lässt.</li><li><b>Nachtbonus</b> in Nachttalern, wenn das Handy mehrere Abende am Stück bis ' + hm(sd + 10) + ' weg ist: ' + BONP + ' am ersten Abend deiner <button type="button" class="link" data-act="nstreak">Nachtserie</button>, dann steigt er wie der Serienbonus.</li><li><b>Freundesserien</b> bringen pro gemeinsamem Tag ein Möbelstück und den doppelten Bonus der gleichen Serienstufe. An Tag 14 gibt es 7.000 Freundschaftstaler, danach täglich 1.000 mehr. Gemeinsame Nachtserien bringen genauso viele Freundschafts-Nachttaler. Beide Währungen gelten ausschließlich in der Stadt.</li><li><b>20 Taler</b> für jeden Tag unter deinem Social-Media-Plan, den du unter <button type="button" class="link" data-v="handy">Handy</button> einträgst. Darüber oder ohne Eintrag wühlt ein Wildschwein ein Loch in deinen Rasen.</li></ul>'; }
+function earningRules(){ const sd=shutdown(); return '<ul><li><b>10 Taler</b> je 20 Minuten Aufgabenzeit, anteilig nach jeder beendeten Einheit. Sobald du die geplante Dauer erreicht hast, ist die Aufgabe automatisch erledigt. Beim manuellen Abhaken bekommst du den Rest. Ohne geplante Dauer gibt es 10 Taler beim Abhaken. Für einen fristgerechten Abschluss gibt es <b>5 Taler extra</b>.</li><li><b>Serienbonus</b> für die erste erledigte Aufgabe des Tages: ' + BONP + ' Taler extra an Tag 1 deiner <button type="button" class="link" data-act="streak">Lernserie</button>, an Tag 2 doppelt so viel, an Tag 7 schon ' + bonOf(7) + ' und danach jeden Tag 1,5-mal so viel wie am Tag davor. Ab ' + tsd(BONMAX) + ' Talern kommen jeden Tag ' + BONPL + ' dazu. Er kommt, sobald du auch ' + stkThr() + ' Minuten mit dem Timer gelernt hast. Bei längeren Aufgaben bekommst du den Bonus schon beim Beenden der ersten 20 Minuten.</li><li><b>' + STP + ' Taler</b> für jeden kleinen Schritt, den du abhakst, höchstens ' + STPMAX + '-mal je Aufgabe</li><li><b>' + CBP + ' Taler</b> Comeback-Bonus, wenn du nach einem verpassten Tag wieder lernst, und <b>' + CBG + ' Taler</b>, wenn du danach ' + CBN + ' Tage am Stück schaffst. Beides höchstens einmal in sieben Tagen.</li><li><b>10 Nachttaler</b> fürs weggelegte Handy ab ' + hm(sd - 60) + ', <b>15</b>, wenn es bis ' + hm(sd + 10) + ' weg ist. Einmal pro Abend, im Abendritual unter „Heute“. Damit kaufst du die <button type="button" class="link" data-act="tonight">Nachtschätze</button> und trägst Maulwurfshügel ab. Die gibt es, wenn das Handy nach der Abschaltzeit noch an war und du das unter „Handy“ prüfen lässt.</li><li><b>Nachtbonus</b> in Nachttalern, wenn das Handy mehrere Abende am Stück bis ' + hm(sd + 10) + ' weg ist: ' + BONP + ' am ersten Abend deiner <button type="button" class="link" data-act="nstreak">Nachtserie</button>, dann steigt er wie der Serienbonus.</li><li><b>Freundesserien</b> bringen pro gemeinsamem Tag ein Möbelstück und den doppelten Bonus der gleichen Serienstufe. An Tag 14 gibt es 7.000 Freundschaftstaler, danach täglich 1.000 mehr. Gemeinsame Nachtserien bringen genauso viele Freundschafts-Nachttaler. Beide Währungen gelten ausschließlich in der Stadt.</li><li><b>20 Taler</b> für jeden Tag unter deinem Social-Media-Plan, den du unter <button type="button" class="link" data-v="handy">Handy</button> einträgst. Darüber oder ohne Eintrag wühlt ein Wildschwein ein Loch in deinen Rasen.</li></ul>'; }
 function whyBody(a) { if(a.id==='w-earn')return earningRules(); return [...a.querySelectorAll('p')].map(p => '<p' + (p.classList.contains('src') ? ' class="src"' : '') + '>' + p.innerHTML + '</p>').join(''); }
 function whyInline(id) { const a = document.getElementById(id); return a ? '<div class="whyb"><h3>' + esc(a.querySelector('h4').textContent) + '</h3>' + whyBody(a) + '</div>' : ''; }
 function openWhy(id) {
@@ -6736,7 +6736,19 @@ const avail = it => !owns(it.id) && (!it.req || owns(it.req));
 const DURS = [20, 30, 40, 60, 80, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480];
 const onTime = x => !!(x.dl && today() <= x.dl);
 const baseReward = x => (x.dur ? Math.max(5, Math.round(x.dur / 2)) : 10);
-const reward = x => baseReward(x) + (onTime(x) ? 5 : 0);
+// unitPaid enthält Teilzahlungen bis zum Abschluss. paid bleibt der Endbetrag
+// für Chronik und Wiederöffnen. Der Fristbonus wird erst am Ende fällig.
+const reward = x => Math.max(0,baseReward(x)-(x.unitPaid||0)) + (onTime(x) ? 5 : 0);
+function payUnit(x,worked) {
+  if (!x?.dur || x.paid || x.done) return 0;
+  // Einmal über alle Einheiten abrunden, damit Aufteilen keine Taler erzeugt.
+  const due=Math.floor(baseReward(x)*Math.min(worked,x.dur)/x.dur);
+  const n=due-(x.unitPaid||0);
+  if (n<=0) return 0;
+  x.unitPaid=due;
+  earn(n,x.title+' · Einheit');
+  return n;
+}
 function durOpts(v, kurz) {
   v = +v || 0;
   const list = v && !DURS.includes(v) ? [...DURS, v].sort((a, b) => a - b) : DURS;
@@ -22211,7 +22223,7 @@ function shareAdd(days,x,r,k) {
       used=Math.max(used,s.t);
     }
   }
-  (d.shares??=[]).push({id:x.id,d:r.d,m:Math.max(0,Math.round(r.m-Math.max(0,measured-used))),t:Math.max(used,Math.round(measured)),n:String(x.title||'').slice(0,80)});
+  (d.shares??=[]).push({id:x.id,d:r.d,m:Math.max(0,Math.round(r.m-Math.max(0,measured-used))),t:Math.max(used,Math.min(used+r.m,Math.round(measured))),n:String(x.title||'').slice(0,80)});
 }
 // Anteile, die vor dieser Funktion abgehakt wurden, der Reihe nach nachtragen
 function shareRestore(o) {
@@ -22239,6 +22251,24 @@ function shareReopen(x) {
     if (!d.shares.length) delete d.shares;
   }
 }
+// Eine lange Einheit kann mehrere Tagesanteile abdecken. Den letzten
+// übernimmt taskDone wie beim manuellen Abschluss der gesamten Aufgabe.
+function portionAdvanceTimed(x,worked) {
+  let target=portionSum(x.portions.filter(r=>r.finished)), changed=false;
+  for (const r of x.portions) {
+    if (r.finished) continue;
+    target+=r.m;
+    if (target>=x.dur || target>worked) break;
+    r.finished=today();
+    shareFinish(x,r);
+    changed=true;
+  }
+  if (changed) {
+    portionClearBooking(x);
+    x.plan=portionNext(x).d;
+  }
+  return changed;
+}
 function portionFinish(x) {
   const r=portionNext(x);
   if (!r || x.portions.filter(p=>!p.finished).length<2) return taskDone(x);
@@ -22250,7 +22280,10 @@ function portionFinish(x) {
   box.querySelector('form').onsubmit=e=>{
     e.preventDefault(); box.close();
     if (!valid()) return;
-    if (S.timer?.id===x.id) endUnit();
+    if (S.timer?.id===x.id) {
+      endUnit();
+      if (!valid()) return;
+    }
     r.finished=today();
     const hit=shareFinish(x,r);
     portionClearBooking(x);
@@ -22406,8 +22439,12 @@ function mergedTask(source,target) {
     if (!task[key] && source[key]) task[key]=structuredClone(source[key]);
   }
   if (source.ppLog?.length) task.ppLog=[...source.ppLog,...(task.ppLog||[])].sort((a,b)=>a.d.localeCompare(b.d));
-  for (const key of ['pp','sp','sb','paid']) {
+  for (const key of ['pp','sp','sb','paid','unitPaid']) {
     if (source[key]>0) task[key]=(+task[key]||0)+Number(source[key]);
+  }
+  if (task.paid && task.unitPaid) {
+    task.paid=Math.max(0,task.paid)+task.unitPaid;
+    delete task.unitPaid;
   }
   if (task.sp) task.sp=Math.min(STPMAX,task.sp);
   const key=s=>s.t.trim().toLowerCase();
@@ -22587,6 +22624,7 @@ function normTasks(o) {
     if (x.win != null && !(Number.isInteger(x.win) && x.win >= 0 && (x.win < n || x.win===FLEX_WIN))) delete x.win;
     if (x.at !== undefined && (x.win == null || !calT(x.at))) delete x.at;
     if (x.win===FLEX_WIN && !x.at) delete x.win;
+    if (!Number.isSafeInteger(x.unitPaid) || x.unitPaid<=0 || x.paid) delete x.unitPaid;
     normalizePortions(x);
     normSteps(x);
   });
@@ -24807,7 +24845,7 @@ function gridTaskSheet(original,a,z,{studyItem,quick}={}) {
     const free=gaps(suggestionEnd()).filter(g=>g.z-g.a>=m);
     studyInfo.hidden=!lesson;
     const move=lesson?.from?'Beim Einplanen verschiebst du die Lernzeit vom '+lpDate(lesson.from)+' auf '+dayWord(k)+'. ':'';
-    studyInfo.textContent=lesson?move+qTl({dur:m,dl:f.deadline.value})+' beim Abhaken im Tagesplan oder Lernplan':'';
+    studyInfo.textContent=lesson?move+qTl({dur:m,dl:f.deadline.value})+' insgesamt. Jede beendete Einheit zählt anteilig.':'';
     error.textContent='';
     picker.innerHTML=free.map(g=>'<button type="button" data-at="'+barTime(g.a)+'" aria-pressed="'+(barTime(g.a)===f.start.value)+'">'+gridRange(g.a,g.z)+'</button>').join('');
     const hint=free.length?'Tippe auf eine freie Zeit oder wähle den Beginn selbst.':
@@ -25485,10 +25523,10 @@ function ppAns(id) {
 const BRKT = ['Steh auf und hol dir ein Glas Wasser.', 'Mach das Fenster auf und atme ein paar Mal tief durch.', 'Streck dich und schau in die Ferne.', 'Geh ein paar Schritte, am besten an die frische Luft.', 'Räum kurz deinen Schreibtisch frei.'];
 const brkLen = min => Math.max(3, Math.min(15, Math.round(min / 4)));
 const brkLeft = () => (S.brk ? S.brk.m * 60 - (Date.now() - S.brk.ts) / 1000 : 0);
-function taskUnit(x) {
+function taskUnit(x,measured) {
   const unit=+S.set.unit||20;
-  if (!x?.study || !x.dur) return unit;
-  const left=x.dur-(taskMins()[x.id]||0);
+  if (!x?.dur) return unit;
+  const left=taskTimeLeft(x,measured);
   return left>0?Math.min(unit,left):unit;
 }
 const tmU = () => (S.timer && S.timer.m) || +S.set.unit || 20;
@@ -25497,7 +25535,7 @@ const tmU = () => (S.timer && S.timer.m) || +S.set.unit || 20;
 function tmTotal(sec) {
   const t = S.timer, x = t && S.tasks.find(q => q.id === t.id), unit = +S.set.unit || 20;
   if (!x || !x.dur || (t.m && t.m < unit && sec < t.m * 60)) return 0;
-  const left = x.dur - (taskMins()[x.id] || 0);
+  const left = taskTimeLeft(x);
   return left > unit ? left : 0;
 }
 // Abschnitt der ersten Einheit im Ring, der Haken sitzt in seiner Mitte
@@ -25595,7 +25633,7 @@ function helfTick() { brkTick(); titSync(); }
 function timerHtml() {
   if (!S.timer) return '';
   const x = S.tasks.find(t => t.id === S.timer.id);
-  const kz = S.timer.m && S.timer.m < S.set.unit;
+  const kz = S.timer.m && S.timer.m < S.set.unit && (!x?.dur || taskTimeLeft(x)>S.timer.m);
   return '<div class="timer" id="timer" role="group" aria-label="Laufende Einheit" aria-live="off"><div class="tin"><div class="tring"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="trb" cx="50" cy="50" r="45"/><circle class="trf" cx="50" cy="50" r="45" pathLength="100"/><g class="trp" hidden><circle class="trs" cx="50" cy="50" r="45" pathLength="100"/><path class="tre" d="M-4 0H4"/><g class="trk"><g><circle r="8"/><path d="m-3.7 .2 2.6 2.7 4.9-5.5"/></g></g></g></svg><div class="tnum"><div class="clock">00:00</div><small class="tof" hidden></small></div></div>' +
     '<div class="tinfo"><p class="tkick"><i></i><span>Einheit läuft</span></p><p class="tt">' + esc(x ? x.title : 'Einheit') + '</p><p class="tmsg"></p></div>' +
     '<div class="tacts">' + (kz ? '<button type="button" class="btn pri" data-act="slon" hidden>Weiter bis ' + S.set.unit + ' Min</button>' : '') + '<button type="button" class="btn" data-act="end">Einheit beenden</button></div>' +
@@ -25645,7 +25683,7 @@ function card(x, kind, slot) {
     h += '<span class="chip' + (boring ? ' warm' : '') + '">Langeweile ' + x.bor + '/7</span>';
     if (x.pp) h += '<span class="chip hot">' + x.pp + '× verschoben</span>';
     if (x.rep) h += '<span class="chip rep" title="Wiederkehrende Aufgabe">' + REPI + repTxt(x.rep.k, x.rep.a) + '</span>';
-    if (!x.paid) h += '<span class="chip taler" title="' + (x.dur ? '10 Taler je 20 Minuten Aufgabenzeit' + (onTime(x) ? ', 5 mehr für die Frist' : '') : 'Taler für dein Grundstück') + '">' + COIN + '+' + reward(x) + ' Taler</span>';
+    if (!x.paid && reward(x)) h += '<span class="chip taler" title="' + (x.dur ? '10 Taler je 20 Minuten Aufgabenzeit' + (onTime(x) ? ', 5 mehr für die Frist' : '') : 'Taler für dein Grundstück') + '">' + COIN + (x.unitPaid?'noch ':'+') + reward(x) + ' Taler</span>';
     h += bonChip() + '</div>';
     if (x.dur && lm > 0) h += '<div class="tprog"><div class="dybar' + (lm >= x.dur ? ' ok' : '') + '" role="progressbar" aria-label="Aufgabenzeit" aria-valuemin="0" aria-valuemax="' + x.dur + '" aria-valuenow="' + Math.min(lm, x.dur) + '" aria-valuetext="' + dur(lm) + ' von ' + dur(x.dur) + '"><i style="width:' + Math.min(100, Math.round(lm / x.dur * 100)) + '%"></i></div><p class="small mute">' + dur(lm) + ' von ' + dur(x.dur) + ' gelernt' + (lm >= x.dur ? ', geplante Zeit erreicht' : '') + '</p></div>';
     else if (lm > 0) h += '<p class="small mute tprog">Bisher ' + dur(lm) + ' gelernt.</p>';
@@ -25675,7 +25713,7 @@ function card(x, kind, slot) {
   h += portionProgress(x) + '<div class="acts">';
   if (later) h += '<button type="button" class="btn" data-act="pull">Auf heute holen</button>' + menu(mi('edit', 'Bearbeiten') + mi('del', 'Löschen', 'dang'));
   else {
-    h += '<button type="button" class="btn' + (slim ? '' : ' pri') + '" data-act="start"' + (S.timer?' disabled':!cs?' aria-haspopup="dialog"':'') + '>' + (run ? 'Läuft gerade' : slim || !hoOn() ? taskUnit(x) + ' Min starten' : cs || S.timer ? PLAYI + (hm && x.win!=null?'Jetzt starten':taskUnit(x) + ' Min starten') : (hm?'Startzeit prüfen':'Wann kann ich starten?')) + '</button>';
+    h += '<button type="button" class="btn' + (slim ? '' : ' pri') + '" data-act="start"' + (S.timer?' disabled':!cs?' aria-haspopup="dialog"':'') + '>' + (run ? 'Läuft gerade' : slim || !hoOn() ? taskUnit(x,lm) + ' Min starten' : cs || S.timer ? PLAYI + (hm && x.win!=null?'Jetzt starten':taskUnit(x,lm) + ' Min starten') : (hm?'Startzeit prüfen':'Wann kann ich starten?')) + '</button>';
     if (hm) {
       h+='<button type="button" class="btn dg-reschedule" data-act="grid-task" aria-haspopup="dialog" aria-label="Zeit für '+esc(x.title)+' ändern">'+gridIcon('move')+'<span>'+(slot?'Verschieben':'Einplanen')+'</span></button>';
       hd+='<div class="acts">'+mi('sl','Starthilfe','link')+mi('pp','Auf später verschieben','link')+mi('edit','Bearbeiten','link')+mi('del','Löschen','link dang')+'</div>';
@@ -30377,23 +30415,43 @@ function unitStop() {
   if (hit) { d.gz = hm(nowMin()); delete d.fw; }
   return {min, b0, hit, sk: before < thr && before + min >= thr, id: q.id, kl: !!q.m, rw: q.rw || ''};
 }
+// Zu den Messungen kommen nur die beim Abhaken ergänzten Minuten früherer Tagesanteile.
+function taskWorked(x,measured=taskMins()[x.id]||0) {
+  if (x.portions) for (const d of Object.values(S.days)) {
+    for (const s of d.shares||[]) if (s.id===x.id) measured+=s.m;
+  }
+  return measured;
+}
+function taskTimeLeft(x,measured) {
+  const part=portionNext(x);
+  const target=part ? portionSum(x.portions.filter(r=>r.finished || r===part)) : x.dur;
+  return Math.max(0,target-taskWorked(x,measured));
+}
 function endUnit() {
   if (!S.timer) return;
   if (hoOn()) window.scrollTo(0,0);
-  const r = unitStop(), cb = payBack(), bo = payBonus(), br = brkStart(r); save(); render();
-  let msg = 'Einheit gespeichert: ' + r.min + ' Min.' + (br ? ' Jetzt ' + br + ' Minuten Pause.' : '') + (r.hit ? ' Dein Tagesziel ist geschafft.' : '');
+  const r=unitStop(), task=S.tasks.find(x=>x.id===r.id && !x.done);
+  const worked=task?.dur ? taskWorked(task) : 0;
+  const advanced=task?.portions && portionAdvanceTimed(task,worked);
+  let problem='';
+  if (task?.dur && worked>=task.dur) {
+    // Dieselbe Abschlusslogik wie beim Abhaken, mit der bereits erfassten Einheit.
+    problem=taskDone(task,false,r);
+    if (task.done) return;
+  }
+  const coins=payUnit(task,worked);
+  const cb = payBack(), bo = payBonus(), br = brkStart(r); save(); render();
+  let msg = r.min + ' Min. erfasst.' + (coins ? ' +' + coins + ' Taler.' : '');
+  if (advanced) msg+=' Tagesanteil erledigt. Weiter am '+dLabel(task.plan)+'.';
+  else if (task?.dur && worked<task.dur) msg+=' Noch '+dur(task.dur-worked)+' übrig.';
+  if (br) msg+=' Jetzt '+br+' Minuten Pause.';
+  if (r.hit) msg+=' Dein Tagesziel ist geschafft.';
   // der Tag zählt ab jetzt für die Lernserie: einmal am Tag feiern (2026-12-20)
-  const n = streak(), cel = r.sk && celebrate(n, r.b0, {c: (bo ? bo.b : 0) + (cb ? cb.c : 0), cb});
+  const n = streak(), cel = r.sk && celebrate(n, r.b0, {c: coins + (bo ? bo.b : 0) + (cb ? cb.c : 0), cb});
   if (r.sk && !cel) { stkFx = true; renderStk(); msg += n === 1 ? ' Deine Lernserie startet: 1 Tag.' : ' Lernserie: ' + n + ' Tage am Stück.' + (MILES.includes(n) ? ' Meilenstein geschafft!' : ''); }
   if (cb && !cel) msg += ' ' + cbSay(cb);
   if (bo && !cel) msg += ' Serienbonus für Tag ' + bo.n + ': +' + talK(bo.b) + ' Taler.';
-  const task=S.tasks.find(x=>x.id===r.id && x.study && !x.done);
-  if (task && !r.hit && task.dur && taskMins()[task.id]>=task.dur) {
-    // Die Bestätigung erst nach dem Schließen des Timer-Hinweises anzeigen.
-    return toast('Lernzeit erreicht. Hast du die Aufgabe abgeschlossen?', 'Abhaken',()=>queueMicrotask(()=>{
-      if (!task.done && S.tasks.includes(task) && !S.timer) taskDone(task);
-    }));
-  }
+  if (problem) return toast(msg+' '+problem,'Lernplan öffnen',()=>lpPlan(lpTaskRef(task).p));
   if (r.hit) toast(msg, 'Feuerwerk ansehen', fwGo); else toast(msg);
 }
 // Eintragen im Tageskalender (v24): kleines Fenster unter dem Zeitstrahl, die Lücke darüber zeigt gleich eine Vorschau.
@@ -30563,14 +30621,14 @@ function taskHtml(x) {
   if (pr) m.push('<span class="tqp" style="--pc:' + pcol(pr) + '">' + esc(pr) + '</span>');
   if (dl && !x.done) m.push('<span class="due ' + dl.cls + '">' + dl.cat + '</span>');
   if (lm > 0) m.push('<span>' + (x.dur ? dur(lm) + ' von ' + dur(x.dur) : dur(lm)) + ' gelernt</span>');
-  if (!x.paid && !x.done) m.push('<span>+' + reward(x) + ' Taler</span>');
+  if (!x.paid && !x.done && reward(x)) m.push('<span>' + (x.unitPaid?'Noch ':'+') + reward(x) + ' Taler</span>');
   if (!x.done && !later) { const bi = bonInfo(); if (bi.b && !bi.paid && !bi.off) m.push('<span class="bonm">+' + talK(bi.b) + ' Serienbonus</span>'); }
   if (x.pp) m.push('<span>' + x.pp + '× verschoben</span>');
   const bt = (act, l, c, dis) => '<button type="button" class="btn' + (c ? ' ' + c : '') + '" data-act="' + act + '" data-id="' + x.id + '"' + (dis ? ' disabled' : '') + '>' + l + '</button>', lk = (act, l) => '<button type="button" class="link" data-act="' + act + '" data-id="' + x.id + '">' + l + '</button>';
   const study=lpTaskRef(x);
   const studyLinks=study?lk('study-details',study.a.kind==='test'?'Selbsttest öffnen':study.a.kind==='mock'?'Probeklausur öffnen':'Lernaufgabe öffnen')+
     (!S.timer && !x.done && dkOpen(k).includes(x)?lk('study-time','Zeit im Raster ändern'):''):'';
-  const acts = x.done ? bt('undone', 'Wieder öffnen') : later ? bt('pull', 'Auf heute holen', 'pri') : (run ? bt('end', 'Einheit beenden', 'pri') : bt('start', taskUnit(x) + ' Min starten', 'pri', !!sw)) + bt('done', 'Erledigt') + bt('pp', 'Verschieben');
+  const acts = x.done ? bt('undone', 'Wieder öffnen') : later ? bt('pull', 'Auf heute holen', 'pri') : (run ? bt('end', 'Einheit beenden', 'pri') : bt('start', taskUnit(x,lm) + ' Min starten', 'pri', !!sw)) + bt('done', 'Erledigt') + bt('pp', 'Verschieben');
   const so = x.done ? null : stOpen(x);
   const note = split && !x.done ? 'Diese Aufgabe hat zwei Teile. Änderungen an der Zeit planen sie wieder am Stück.' : it && it.at != null && !x.done && atNote(p, x.id, k) || (it && !x.done && (it.parts.length > vis.length || it.z > p.z) ? (vis.length ? 'Passt nicht mehr ganz ins Fenster.' : 'Passt nicht mehr ins Fenster.') : '');
   return '<div class="qtop"><h2 id="dlg-h">' + esc(x.title) + '</h2>' + qxBtn + '</div><div class="tqi" id="tq-m">' + (m.length ? '<p class="tqm">' + m.join('') + '</p>' : '') + (so ? '<p class="tqs"><b>' + (stN(x) ? 'Nächster Schritt:' : 'Erster Schritt:') + '</b> ' + esc(so.t) + '</p>' : '') + '</div>' +
@@ -31237,22 +31295,31 @@ function bind() {
   document.addEventListener('click', e => { if (dragEnd && e.detail) { dragEnd = false; e.stopPropagation(); e.preventDefault(); } }, true);
   document.getElementById('cel').addEventListener('click', e => { if (celIntro() && !e.target.closest('button')) celSkip(); else if (e.target.id === 'cel') closeCel(); });
 }
-// eine Aufgabe als erledigt abhaken, über den Knopf und über die API
-function taskDone(x, staged=false) {
+// Gemeinsamer Abschluss über Timer, Erledigt-Knopf oder API.
+function taskDone(x, staged=false, stopped=null) {
   if (x.done) return;
   const study=lpTaskRef(x);
   if (study && !study.a.done && today()<study.p.exam && !lpFinishStep(study.p,study.u,study.a,today())) {
     const message='Prüfe zuerst den Lerntag und die Reihenfolge im Lernplan.';
-    if (!staged) toast(message,'Lernplan öffnen',()=>lpPlan(study.p));
+    if (!staged && !stopped) toast(message,'Lernplan öffnen',()=>lpPlan(study.p));
     return message;
   }
   // Läuft der Timer dafür, endet zuerst die Einheit. Gefeiert wird nach dem Abhaken, dann gehört der Serienbonus schon dazu.
-  const eu = S.timer && S.timer.id === x.id ? unitStop() : null;
+  const eu = stopped || (S.timer && S.timer.id === x.id ? unitStop() : null);
   x.done = true; x.doneAt = today(); x.doneT = hm(nowMin()); x.doneTs = Date.now();
   const hit = (x.portions && shareFinish(x, portionNext(x))) || eu?.hit;
   let msg = 'Erledigt. Das war deine Leistung.', sum = 0;
   const pay = !x.paid;
-  if (pay) { const ot = onTime(x), n = reward(x); x.paid = n; earn(n, x.title); sum = n; msg = (ot ? 'Erledigt, Frist eingehalten.' : 'Erledigt.') + ' Das war deine Leistung: +' + n + ' Taler' + (x.dur ? ' für ' + dur(x.dur) + ' Aufgabenzeit' : '') + '.'; }
+  if (pay) {
+    const n=reward(x), prior=x.unitPaid||0;
+    x.paid=prior+n;
+    delete x.unitPaid;
+    if (n) earn(n,x.title);
+    sum=n;
+    msg=(stopped?'Geplante Zeit erreicht. Aufgabe erledigt.':'Aufgabe erledigt.')
+      +(n?' +'+n+' Taler.':'')+(prior?' Insgesamt '+x.paid+' Aufgabentaler.':'')
+      +(onTime(x)?' Frist eingehalten.':'');
+  }
   const cb = eu ? payBack() : null; if (cb) { sum += cb.c; msg += ' ' + cbSay(cb); }
   if (eu) brkStart(eu);
   const bo = payBonus(); if (bo) { sum += bo.b; msg += ' Dazu ' + talK(bo.b) + ' Taler Serienbonus für Tag ' + bo.n + '.'; }

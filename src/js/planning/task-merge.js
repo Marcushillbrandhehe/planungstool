@@ -17,8 +17,12 @@ function mergedTask(source,target) {
     if (!task[key] && source[key]) task[key]=structuredClone(source[key]);
   }
   if (source.ppLog?.length) task.ppLog=[...source.ppLog,...(task.ppLog||[])].sort((a,b)=>a.d.localeCompare(b.d));
-  for (const key of ['pp','sp','sb','paid']) {
+  for (const key of ['pp','sp','sb','paid','unitPaid']) {
     if (source[key]>0) task[key]=(+task[key]||0)+Number(source[key]);
+  }
+  if (task.paid && task.unitPaid) {
+    task.paid=Math.max(0,task.paid)+task.unitPaid;
+    delete task.unitPaid;
   }
   if (task.sp) task.sp=Math.min(STPMAX,task.sp);
   const key=s=>s.t.trim().toLowerCase();

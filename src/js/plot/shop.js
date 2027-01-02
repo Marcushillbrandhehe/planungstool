@@ -72,7 +72,19 @@ const avail = it => !owns(it.id) && (!it.req || owns(it.req));
 const DURS = [20, 30, 40, 60, 80, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480];
 const onTime = x => !!(x.dl && today() <= x.dl);
 const baseReward = x => (x.dur ? Math.max(5, Math.round(x.dur / 2)) : 10);
-const reward = x => baseReward(x) + (onTime(x) ? 5 : 0);
+// unitPaid enthält Teilzahlungen bis zum Abschluss. paid bleibt der Endbetrag
+// für Chronik und Wiederöffnen. Der Fristbonus wird erst am Ende fällig.
+const reward = x => Math.max(0,baseReward(x)-(x.unitPaid||0)) + (onTime(x) ? 5 : 0);
+function payUnit(x,worked) {
+  if (!x?.dur || x.paid || x.done) return 0;
+  // Einmal über alle Einheiten abrunden, damit Aufteilen keine Taler erzeugt.
+  const due=Math.floor(baseReward(x)*Math.min(worked,x.dur)/x.dur);
+  const n=due-(x.unitPaid||0);
+  if (n<=0) return 0;
+  x.unitPaid=due;
+  earn(n,x.title+' · Einheit');
+  return n;
+}
 function durOpts(v, kurz) {
   v = +v || 0;
   const list = v && !DURS.includes(v) ? [...DURS, v].sort((a, b) => a - b) : DURS;

@@ -54,6 +54,7 @@ function normTasks(o) {
     if (x.win != null && !(Number.isInteger(x.win) && x.win >= 0 && (x.win < n || x.win===FLEX_WIN))) delete x.win;
     if (x.at !== undefined && (x.win == null || !calT(x.at))) delete x.at;
     if (x.win===FLEX_WIN && !x.at) delete x.win;
+    if (!Number.isSafeInteger(x.unitPaid) || x.unitPaid<=0 || x.paid) delete x.unitPaid;
     normalizePortions(x);
     normSteps(x);
   });

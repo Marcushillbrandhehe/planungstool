@@ -314,7 +314,7 @@ function gridTaskSheet(original,a,z,{studyItem,quick}={}) {
     const free=gaps(suggestionEnd()).filter(g=>g.z-g.a>=m);
     studyInfo.hidden=!lesson;
     const move=lesson?.from?'Beim Einplanen verschiebst du die Lernzeit vom '+lpDate(lesson.from)+' auf '+dayWord(k)+'. ':'';
-    studyInfo.textContent=lesson?move+qTl({dur:m,dl:f.deadline.value})+' beim Abhaken im Tagesplan oder Lernplan':'';
+    studyInfo.textContent=lesson?move+qTl({dur:m,dl:f.deadline.value})+' insgesamt. Jede beendete Einheit zählt anteilig.':'';
     error.textContent='';
     picker.innerHTML=free.map(g=>'<button type="button" data-at="'+barTime(g.a)+'" aria-pressed="'+(barTime(g.a)===f.start.value)+'">'+gridRange(g.a,g.z)+'</button>').join('');
     const hint=free.length?'Tippe auf eine freie Zeit oder wähle den Beginn selbst.':

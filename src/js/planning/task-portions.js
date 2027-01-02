@@ -106,7 +106,7 @@ function shareAdd(days,x,r,k) {
       used=Math.max(used,s.t);
     }
   }
-  (d.shares??=[]).push({id:x.id,d:r.d,m:Math.max(0,Math.round(r.m-Math.max(0,measured-used))),t:Math.max(used,Math.round(measured)),n:String(x.title||'').slice(0,80)});
+  (d.shares??=[]).push({id:x.id,d:r.d,m:Math.max(0,Math.round(r.m-Math.max(0,measured-used))),t:Math.max(used,Math.min(used+r.m,Math.round(measured))),n:String(x.title||'').slice(0,80)});
 }
 // Anteile, die vor dieser Funktion abgehakt wurden, der Reihe nach nachtragen
 function shareRestore(o) {
@@ -134,6 +134,24 @@ function shareReopen(x) {
     if (!d.shares.length) delete d.shares;
   }
 }
+// Eine lange Einheit kann mehrere Tagesanteile abdecken. Den letzten
+// übernimmt taskDone wie beim manuellen Abschluss der gesamten Aufgabe.
+function portionAdvanceTimed(x,worked) {
+  let target=portionSum(x.portions.filter(r=>r.finished)), changed=false;
+  for (const r of x.portions) {
+    if (r.finished) continue;
+    target+=r.m;
+    if (target>=x.dur || target>worked) break;
+    r.finished=today();
+    shareFinish(x,r);
+    changed=true;
+  }
+  if (changed) {
+    portionClearBooking(x);
+    x.plan=portionNext(x).d;
+  }
+  return changed;
+}
 function portionFinish(x) {
   const r=portionNext(x);
   if (!r || x.portions.filter(p=>!p.finished).length<2) return taskDone(x);
@@ -145,7 +163,10 @@ function portionFinish(x) {
   box.querySelector('form').onsubmit=e=>{
     e.preventDefault(); box.close();
     if (!valid()) return;
-    if (S.timer?.id===x.id) endUnit();
+    if (S.timer?.id===x.id) {
+      endUnit();
+      if (!valid()) return;
+    }
     r.finished=today();
     const hit=shareFinish(x,r);
     portionClearBooking(x);

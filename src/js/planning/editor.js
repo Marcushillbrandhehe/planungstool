@@ -162,14 +162,14 @@ function taskHtml(x) {
   if (pr) m.push('<span class="tqp" style="--pc:' + pcol(pr) + '">' + esc(pr) + '</span>');
   if (dl && !x.done) m.push('<span class="due ' + dl.cls + '">' + dl.cat + '</span>');
   if (lm > 0) m.push('<span>' + (x.dur ? dur(lm) + ' von ' + dur(x.dur) : dur(lm)) + ' gelernt</span>');
-  if (!x.paid && !x.done) m.push('<span>+' + reward(x) + ' Taler</span>');
+  if (!x.paid && !x.done && reward(x)) m.push('<span>' + (x.unitPaid?'Noch ':'+') + reward(x) + ' Taler</span>');
   if (!x.done && !later) { const bi = bonInfo(); if (bi.b && !bi.paid && !bi.off) m.push('<span class="bonm">+' + talK(bi.b) + ' Serienbonus</span>'); }
   if (x.pp) m.push('<span>' + x.pp + '× verschoben</span>');
   const bt = (act, l, c, dis) => '<button type="button" class="btn' + (c ? ' ' + c : '') + '" data-act="' + act + '" data-id="' + x.id + '"' + (dis ? ' disabled' : '') + '>' + l + '</button>', lk = (act, l) => '<button type="button" class="link" data-act="' + act + '" data-id="' + x.id + '">' + l + '</button>';
   const study=lpTaskRef(x);
   const studyLinks=study?lk('study-details',study.a.kind==='test'?'Selbsttest öffnen':study.a.kind==='mock'?'Probeklausur öffnen':'Lernaufgabe öffnen')+
     (!S.timer && !x.done && dkOpen(k).includes(x)?lk('study-time','Zeit im Raster ändern'):''):'';
-  const acts = x.done ? bt('undone', 'Wieder öffnen') : later ? bt('pull', 'Auf heute holen', 'pri') : (run ? bt('end', 'Einheit beenden', 'pri') : bt('start', taskUnit(x) + ' Min starten', 'pri', !!sw)) + bt('done', 'Erledigt') + bt('pp', 'Verschieben');
+  const acts = x.done ? bt('undone', 'Wieder öffnen') : later ? bt('pull', 'Auf heute holen', 'pri') : (run ? bt('end', 'Einheit beenden', 'pri') : bt('start', taskUnit(x,lm) + ' Min starten', 'pri', !!sw)) + bt('done', 'Erledigt') + bt('pp', 'Verschieben');
   const so = x.done ? null : stOpen(x);
   const note = split && !x.done ? 'Diese Aufgabe hat zwei Teile. Änderungen an der Zeit planen sie wieder am Stück.' : it && it.at != null && !x.done && atNote(p, x.id, k) || (it && !x.done && (it.parts.length > vis.length || it.z > p.z) ? (vis.length ? 'Passt nicht mehr ganz ins Fenster.' : 'Passt nicht mehr ins Fenster.') : '');
   return '<div class="qtop"><h2 id="dlg-h">' + esc(x.title) + '</h2>' + qxBtn + '</div><div class="tqi" id="tq-m">' + (m.length ? '<p class="tqm">' + m.join('') + '</p>' : '') + (so ? '<p class="tqs"><b>' + (stN(x) ? 'Nächster Schritt:' : 'Erster Schritt:') + '</b> ' + esc(so.t) + '</p>' : '') + '</div>' +

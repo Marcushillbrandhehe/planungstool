@@ -8,23 +8,43 @@ function unitStop() {
   if (hit) { d.gz = hm(nowMin()); delete d.fw; }
   return {min, b0, hit, sk: before < thr && before + min >= thr, id: q.id, kl: !!q.m, rw: q.rw || ''};
 }
+// Zu den Messungen kommen nur die beim Abhaken ergänzten Minuten früherer Tagesanteile.
+function taskWorked(x,measured=taskMins()[x.id]||0) {
+  if (x.portions) for (const d of Object.values(S.days)) {
+    for (const s of d.shares||[]) if (s.id===x.id) measured+=s.m;
+  }
+  return measured;
+}
+function taskTimeLeft(x,measured) {
+  const part=portionNext(x);
+  const target=part ? portionSum(x.portions.filter(r=>r.finished || r===part)) : x.dur;
+  return Math.max(0,target-taskWorked(x,measured));
+}
 function endUnit() {
   if (!S.timer) return;
   if (hoOn()) window.scrollTo(0,0);
-  const r = unitStop(), cb = payBack(), bo = payBonus(), br = brkStart(r); save(); render();
-  let msg = 'Einheit gespeichert: ' + r.min + ' Min.' + (br ? ' Jetzt ' + br + ' Minuten Pause.' : '') + (r.hit ? ' Dein Tagesziel ist geschafft.' : '');
+  const r=unitStop(), task=S.tasks.find(x=>x.id===r.id && !x.done);
+  const worked=task?.dur ? taskWorked(task) : 0;
+  const advanced=task?.portions && portionAdvanceTimed(task,worked);
+  let problem='';
+  if (task?.dur && worked>=task.dur) {
+    // Dieselbe Abschlusslogik wie beim Abhaken, mit der bereits erfassten Einheit.
+    problem=taskDone(task,false,r);
+    if (task.done) return;
+  }
+  const coins=payUnit(task,worked);
+  const cb = payBack(), bo = payBonus(), br = brkStart(r); save(); render();
+  let msg = r.min + ' Min. erfasst.' + (coins ? ' +' + coins + ' Taler.' : '');
+  if (advanced) msg+=' Tagesanteil erledigt. Weiter am '+dLabel(task.plan)+'.';
+  else if (task?.dur && worked<task.dur) msg+=' Noch '+dur(task.dur-worked)+' übrig.';
+  if (br) msg+=' Jetzt '+br+' Minuten Pause.';
+  if (r.hit) msg+=' Dein Tagesziel ist geschafft.';
   // der Tag zählt ab jetzt für die Lernserie: einmal am Tag feiern (2026-12-20)
-  const n = streak(), cel = r.sk && celebrate(n, r.b0, {c: (bo ? bo.b : 0) + (cb ? cb.c : 0), cb});
+  const n = streak(), cel = r.sk && celebrate(n, r.b0, {c: coins + (bo ? bo.b : 0) + (cb ? cb.c : 0), cb});
   if (r.sk && !cel) { stkFx = true; renderStk(); msg += n === 1 ? ' Deine Lernserie startet: 1 Tag.' : ' Lernserie: ' + n + ' Tage am Stück.' + (MILES.includes(n) ? ' Meilenstein geschafft!' : ''); }
   if (cb && !cel) msg += ' ' + cbSay(cb);
   if (bo && !cel) msg += ' Serienbonus für Tag ' + bo.n + ': +' + talK(bo.b) + ' Taler.';
-  const task=S.tasks.find(x=>x.id===r.id && x.study && !x.done);
-  if (task && !r.hit && task.dur && taskMins()[task.id]>=task.dur) {
-    // Die Bestätigung erst nach dem Schließen des Timer-Hinweises anzeigen.
-    return toast('Lernzeit erreicht. Hast du die Aufgabe abgeschlossen?', 'Abhaken',()=>queueMicrotask(()=>{
-      if (!task.done && S.tasks.includes(task) && !S.timer) taskDone(task);
-    }));
-  }
+  if (problem) return toast(msg+' '+problem,'Lernplan öffnen',()=>lpPlan(lpTaskRef(task).p));
   if (r.hit) toast(msg, 'Feuerwerk ansehen', fwGo); else toast(msg);
 }
 // Eintragen im Tageskalender (v24): kleines Fenster unter dem Zeitstrahl, die Lücke darüber zeigt gleich eine Vorschau.

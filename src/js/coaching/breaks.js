@@ -3,10 +3,10 @@
 const BRKT = ['Steh auf und hol dir ein Glas Wasser.', 'Mach das Fenster auf und atme ein paar Mal tief durch.', 'Streck dich und schau in die Ferne.', 'Geh ein paar Schritte, am besten an die frische Luft.', 'Räum kurz deinen Schreibtisch frei.'];
 const brkLen = min => Math.max(3, Math.min(15, Math.round(min / 4)));
 const brkLeft = () => (S.brk ? S.brk.m * 60 - (Date.now() - S.brk.ts) / 1000 : 0);
-function taskUnit(x) {
+function taskUnit(x,measured) {
   const unit=+S.set.unit||20;
-  if (!x?.study || !x.dur) return unit;
-  const left=x.dur-(taskMins()[x.id]||0);
+  if (!x?.dur) return unit;
+  const left=taskTimeLeft(x,measured);
   return left>0?Math.min(unit,left):unit;
 }
 const tmU = () => (S.timer && S.timer.m) || +S.set.unit || 20;
@@ -15,7 +15,7 @@ const tmU = () => (S.timer && S.timer.m) || +S.set.unit || 20;
 function tmTotal(sec) {
   const t = S.timer, x = t && S.tasks.find(q => q.id === t.id), unit = +S.set.unit || 20;
   if (!x || !x.dur || (t.m && t.m < unit && sec < t.m * 60)) return 0;
-  const left = x.dur - (taskMins()[x.id] || 0);
+  const left = taskTimeLeft(x);
   return left > unit ? left : 0;
 }
 // Abschnitt der ersten Einheit im Ring, der Haken sitzt in seiner Mitte
@@ -113,7 +113,7 @@ function helfTick() { brkTick(); titSync(); }
 function timerHtml() {
   if (!S.timer) return '';
   const x = S.tasks.find(t => t.id === S.timer.id);
-  const kz = S.timer.m && S.timer.m < S.set.unit;
+  const kz = S.timer.m && S.timer.m < S.set.unit && (!x?.dur || taskTimeLeft(x)>S.timer.m);
   return '<div class="timer" id="timer" role="group" aria-label="Laufende Einheit" aria-live="off"><div class="tin"><div class="tring"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="trb" cx="50" cy="50" r="45"/><circle class="trf" cx="50" cy="50" r="45" pathLength="100"/><g class="trp" hidden><circle class="trs" cx="50" cy="50" r="45" pathLength="100"/><path class="tre" d="M-4 0H4"/><g class="trk"><g><circle r="8"/><path d="m-3.7 .2 2.6 2.7 4.9-5.5"/></g></g></g></svg><div class="tnum"><div class="clock">00:00</div><small class="tof" hidden></small></div></div>' +
     '<div class="tinfo"><p class="tkick"><i></i><span>Einheit läuft</span></p><p class="tt">' + esc(x ? x.title : 'Einheit') + '</p><p class="tmsg"></p></div>' +
     '<div class="tacts">' + (kz ? '<button type="button" class="btn pri" data-act="slon" hidden>Weiter bis ' + S.set.unit + ' Min</button>' : '') + '<button type="button" class="btn" data-act="end">Einheit beenden</button></div>' +
@@ -163,7 +163,7 @@ function card(x, kind, slot) {
     h += '<span class="chip' + (boring ? ' warm' : '') + '">Langeweile ' + x.bor + '/7</span>';
     if (x.pp) h += '<span class="chip hot">' + x.pp + '× verschoben</span>';
     if (x.rep) h += '<span class="chip rep" title="Wiederkehrende Aufgabe">' + REPI + repTxt(x.rep.k, x.rep.a) + '</span>';
-    if (!x.paid) h += '<span class="chip taler" title="' + (x.dur ? '10 Taler je 20 Minuten Aufgabenzeit' + (onTime(x) ? ', 5 mehr für die Frist' : '') : 'Taler für dein Grundstück') + '">' + COIN + '+' + reward(x) + ' Taler</span>';
+    if (!x.paid && reward(x)) h += '<span class="chip taler" title="' + (x.dur ? '10 Taler je 20 Minuten Aufgabenzeit' + (onTime(x) ? ', 5 mehr für die Frist' : '') : 'Taler für dein Grundstück') + '">' + COIN + (x.unitPaid?'noch ':'+') + reward(x) + ' Taler</span>';
     h += bonChip() + '</div>';
     if (x.dur && lm > 0) h += '<div class="tprog"><div class="dybar' + (lm >= x.dur ? ' ok' : '') + '" role="progressbar" aria-label="Aufgabenzeit" aria-valuemin="0" aria-valuemax="' + x.dur + '" aria-valuenow="' + Math.min(lm, x.dur) + '" aria-valuetext="' + dur(lm) + ' von ' + dur(x.dur) + '"><i style="width:' + Math.min(100, Math.round(lm / x.dur * 100)) + '%"></i></div><p class="small mute">' + dur(lm) + ' von ' + dur(x.dur) + ' gelernt' + (lm >= x.dur ? ', geplante Zeit erreicht' : '') + '</p></div>';
     else if (lm > 0) h += '<p class="small mute tprog">Bisher ' + dur(lm) + ' gelernt.</p>';
@@ -193,7 +193,7 @@ function card(x, kind, slot) {
   h += portionProgress(x) + '<div class="acts">';
   if (later) h += '<button type="button" class="btn" data-act="pull">Auf heute holen</button>' + menu(mi('edit', 'Bearbeiten') + mi('del', 'Löschen', 'dang'));
   else {
-    h += '<button type="button" class="btn' + (slim ? '' : ' pri') + '" data-act="start"' + (S.timer?' disabled':!cs?' aria-haspopup="dialog"':'') + '>' + (run ? 'Läuft gerade' : slim || !hoOn() ? taskUnit(x) + ' Min starten' : cs || S.timer ? PLAYI + (hm && x.win!=null?'Jetzt starten':taskUnit(x) + ' Min starten') : (hm?'Startzeit prüfen':'Wann kann ich starten?')) + '</button>';
+    h += '<button type="button" class="btn' + (slim ? '' : ' pri') + '" data-act="start"' + (S.timer?' disabled':!cs?' aria-haspopup="dialog"':'') + '>' + (run ? 'Läuft gerade' : slim || !hoOn() ? taskUnit(x,lm) + ' Min starten' : cs || S.timer ? PLAYI + (hm && x.win!=null?'Jetzt starten':taskUnit(x,lm) + ' Min starten') : (hm?'Startzeit prüfen':'Wann kann ich starten?')) + '</button>';
     if (hm) {
       h+='<button type="button" class="btn dg-reschedule" data-act="grid-task" aria-haspopup="dialog" aria-label="Zeit für '+esc(x.title)+' ändern">'+gridIcon('move')+'<span>'+(slot?'Verschieben':'Einplanen')+'</span></button>';
       hd+='<div class="acts">'+mi('sl','Starthilfe','link')+mi('pp','Auf später verschieben','link')+mi('edit','Bearbeiten','link')+mi('del','Löschen','link dang')+'</div>';
