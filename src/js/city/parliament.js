@@ -137,7 +137,7 @@ function paDlg() {
     '<details class="paal"><summary>Alle sieben Stufen</summary><ol>' + alle + '</ol></details><div class="dacts">' + (voll ? '' : '<button type="button" class="btn pri" data-act="c-parlk"' + (paGeht() ? '' : ' disabled') + '>Für ' + tsd(p) + ' Freundschaftstaler verbessern</button>') + '<button type="button" class="btn ' + (voll ? 'pri' : 'ghost') + '" data-act="close">Zur Stadt</button></div>');
   document.getElementById('dlg').scrollTop = 0; document.getElementById('toast').hidden = true; // die Meldung läge über dem Knopf zum Verbessern
 }
-function paBau(id) { closeDlg(); ui.sk = STM[id].g; ui.ntDay = false; stClear(); stTile(id); stHer(); } // aus der Liste gleich zur Vorschau auf der Karte
+function paBau(id) { closeDlg(); ui.sk = STM[id].g; ui.ntDay = false; stClear(); render(); ikAuf(id); } // aus der Liste zur Infokarte, von dort weiter zum Aufstellen
 function stHer() { // Stadtbild und Karte darunter ins Blickfeld holen
   const c = document.getElementById('gscard'), b = document.getElementById('gsbuy'); if (!c || ui.fs) return; const r = c.getBoundingClientRect(), ob = Math.max(0, navEnd()) + 8, z = Math.max(b ? b.getBoundingClientRect().bottom : 0, r.top + 200);
   if (r.top < ob - 9 || z > innerHeight - navLow()) window.scrollBy({top: r.top - ob, behavior: rm()});

@@ -4864,6 +4864,73 @@ html.gsfs:has(#ov:not([hidden]) .st-coin-info) :is(#toast,.friend-flash){visibil
 .stbar .city-history svg{width:18px;height:18px}
 @media(max-width:850px){.stbar .city-history span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
 .st-ledger strong{overflow-wrap:anywhere}
+/* Infokarte zu einem Gebäude: Bild mit Vorführung, Erklärung, Stufen, Knopf unten immer im Blick */
+#dlg.ikdlg{position:relative;display:flex;flex-direction:column;gap:0;width:min(820px,100%);padding:0;overflow:hidden;container-type:inline-size}
+.ikdlg .ikx{position:absolute;z-index:3;top:10px;right:10px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:var(--ink);cursor:pointer;box-shadow:0 1px 4px rgba(20,26,46,.22)}
+.ikx svg{width:20px;height:20px}
+.iks{display:grid;gap:18px;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:16px}
+.ikk{display:grid;gap:16px}
+.ikb{position:relative;overflow:hidden;height:250px;background:radial-gradient(120% 80% at 50% 100%,var(--gr) 0 46%,transparent 47%),linear-gradient(#cfe9f7,#eaf6ee)}
+.ikb.nacht{background:radial-gradient(120% 80% at 50% 100%,var(--gr) 0 46%,transparent 47%),linear-gradient(#b9c4ea,#e6e6f6)}
+.ikb:has(.ikvf:not([hidden])){height:290px}
+.ikg{position:absolute;inset:14px 16px 10px;width:calc(100% - 32px);height:calc(100% - 24px);overflow:visible;filter:drop-shadow(0 5px 7px rgba(20,40,26,.18))}
+.ikb:has(.ikvf:not([hidden])) .ikg{height:calc(100% - 66px)}
+.ikv{position:absolute;left:12px;top:12px;padding:4px 11px;border-radius:999px;background:#eeb422;color:#3a2a00;font-size:13.5px;font-weight:700}
+.ikvf:not([hidden]){position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 14px 4px 8px;background:rgba(20,26,46,.8);color:#fff}
+.ikvf button{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer}
+.ikvf button svg{width:26px;height:26px}
+.ikvf p{font-size:14px;line-height:1.3}
+.ikt{display:grid;align-content:start;gap:9px;padding-inline:20px}
+.ikt h2{font-size:25px;line-height:1.15}
+.ikt .indots{margin:0}
+.ikneu{padding:8px 11px;border-radius:10px;background:#fff6da}
+.ikfroh{color:#157a3f;font-weight:600;font-size:14.5px}
+.ikw{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 0;padding:0}
+#dlg .ikw li{display:grid;flex:1 1 auto;gap:1px;margin:0;padding:7px 11px;border-radius:10px;background:var(--panel)}
+.ikw span{font-size:12.5px;color:var(--mute)}
+.ikw b{font-size:15px;line-height:1.25}
+.ikw i{font-style:normal;color:#157a3f}
+.ikl{display:grid;gap:8px;padding-inline:20px}
+.ikl h3{margin:0;font-size:17px}
+.ikl ol{list-style:none;display:grid;gap:7px;margin:0;padding:0}
+#dlg .ikl li{margin:0}
+.ikl li button{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:66px;padding:5px 12px 5px 6px;border:1.5px solid var(--line);border-radius:13px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ikl li button:hover{border-color:#b9c1cf}
+.ikl li button[aria-pressed=true]{border-color:var(--pri);background:#eef8f1}
+.ikl .gsth{display:grid;place-items:center;width:62px;height:56px;margin:0}
+.ikl .gsth svg{width:62px;height:56px}
+.ikn{display:grid;gap:1px;min-width:0;font-size:14.5px;line-height:1.3;overflow-wrap:anywhere}
+.ikn b{display:flex;align-items:center;gap:8px;font-size:15px}
+.ikn em{padding:1px 8px;border-radius:999px;background:var(--pri);color:#fff;font-size:12px;font-style:normal}
+.ikn small{font-size:13px;color:#157a3f}
+.ikp{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;max-width:104px;font-size:15px;font-weight:700}
+.ikp .coin,.ikp > svg{width:18px;height:18px}
+.ikp small{display:flex;align-items:center;gap:4px;flex-basis:100%;justify-content:flex-end;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}
+.ikp small svg{width:13px;height:13px}
+.da .ikp svg{color:var(--pri)}
+.ikz{display:flex;flex-wrap:wrap;gap:8px;padding-inline:20px}
+.ikz .intl{display:flex;flex:1 1 90px;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:6px 4px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.ikz .intl:hover{background:var(--panel)}
+.ikz .intl svg{width:20px;height:20px}
+.ikf{display:grid;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line);background:#fff}
+.ikf:empty{display:none}
+.ikf .btn{width:100%;min-height:50px;font-size:17px}
+.ikf .gsgo{display:flex;align-items:center;justify-content:center;gap:12px}
+.ikf .gsgo i{display:inline-flex;align-items:center;gap:5px;font-style:normal}
+.ikf .gsgo .coin,.ikf .gsgo svg{width:20px;height:20px}
+.iknote{font-size:14.5px;line-height:1.35;color:#3c4658}
+.iknote svg{width:16px;height:16px;margin-right:6px;vertical-align:-3px}
+.ikf .ststf{justify-content:center}
+@container (min-width:620px){
+  .ikk{grid-template-columns:minmax(0,11fr) minmax(0,10fr);gap:0}
+  .ikb,.ikb:has(.ikvf:not([hidden])){height:auto;min-height:300px}
+  .ikt{padding:20px 64px 4px 22px}
+  .ikf{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:center}
+}
+@media(max-height:480px){
+  #dlg.ikdlg .ikb{min-height:200px}
+}
+@media(orientation:portrait) and (pointer:coarse){html.gsfs #dlg.ikdlg .ikb{min-height:200px}}
 .home-expand,.home-dock,.home-build{display:none}
 .top.home{overflow-anchor:none}
 .top.home .hero{min-height:0;height:clamp(390px,52svh,510px);isolation:isolate}
@@ -13625,6 +13692,7 @@ const STI = [
   {g: 'wohnen', id: 'reihe', n: 'Reihenhäuser', a: 'die Reihenhäuser', p: 80, pl: 1, w: 2, h: 1, z: 74, e: 12, tx: 'Drei bunte Giebel nebeneinander.'},
   {g: 'wohnen', id: 'alt', n: 'Altbau', a: 'den Altbau', p: 100, w: 1, h: 1, z: 128, e: 24, c: 'h', tx: 'Hohe Decken, Stuck und Balkone.'},
   {g: 'wohnen', id: 'wg', n: 'Studentenwohnheim', a: 'das Studentenwohnheim', p: 140, w: 2, h: 1, z: 112, e: 60, c: 'm', tx: 'Viele Zimmer, eine große Küche und Räder vor der Tür.'},
+  {g: 'wohnen', id: 'baumhaus', n: 'Baumhaussiedlung', a: 'die Baumhaussiedlung', p: 60, w: 1, h: 1, z: 120, e: 7, tx: 'Wohnen zwischen den Ästen, mit Leiter statt Treppenhaus.'},
   {g: 'wohnen', id: 'hoch', n: 'Hochhaus', a: 'das Hochhaus', p: 180, w: 1, h: 1, z: 205, e: 90, c: 'm', tx: 'Von oben sieht man die ganze Stadt.'},
   {g: 'gruen', id: 'park', n: 'Park', a: 'den Park', p: 15, w: 1, h: 1, z: 58, ro: 4, tx: 'Vier verschiedene Ecken. Mehrere Felder wachsen zu einem großen Park zusammen.'},
   {g: 'gruen', id: 'wald', n: 'Wäldchen', a: 'das Wäldchen', p: 10, w: 1, h: 1, z: 66, ro: 4, tx: 'Bäume für gute Luft.'},
@@ -13636,6 +13704,9 @@ const STI = [
   {g: 'gruen', id: 'sport', n: 'Sportplatz', a: 'den Sportplatz', p: 90, w: 2, h: 2, z: 44, tx: 'Rasen, Laufbahn und zwei Tore.'},
   {g: 'gruen', id: 'schach', n: 'Schachgarten', a: 'den Schachgarten', p: 45, w: 2, h: 1, z: 48, tx: 'Zwei spielen, die anderen schauen zu. Wer verliert, macht Platz.'},
   {g: 'gruen', id: 'eis', n: 'Eisbahn und Freibad', a: 'die Eisbahn mit Freibad', p: 150, w: 3, h: 2, z: 52, tx: 'Im Sommer wird gebadet, sonst laufen hier alle Schlittschuh.'},
+  {g: 'gruen', id: 'zoo', n: 'Streichelzoo', a: 'den Streichelzoo', p: 70, w: 2, h: 1, z: 66, tx: 'Schafe und Ziegen freuen sich über jede Hand voll Futter.'},
+  {g: 'gruen', id: 'skate', n: 'Skatepark', a: 'den Skatepark', p: 75, w: 2, h: 1, z: 69, tx: 'Zwei Rampen, eine Stange und viel Schwung.'},
+  {g: 'gruen', id: 'kletter', n: 'Kletterturm', a: 'den Kletterturm', p: 65, w: 1, h: 1, z: 132, tx: 'Bunte Griffe bis ganz nach oben, unten sichert jemand.'},
   {g: 'stadt', id: 'rat', n: 'Parlament', a: 'das Parlament', p: 0, w: 2, h: 2, z: 128, tx: 'Hier wird die Stadt geplant.'},
   {g: 'stadt', id: 'buch', n: 'Bücherschrank', a: 'den Bücherschrank', p: 12, w: 1, h: 1, z: 58, tx: 'Nimm ein Buch, stell eins hinein.'},
   {g: 'stadt', id: 'kiosk', n: 'Kiosk', a: 'den Kiosk', p: 15, w: 1, h: 1, z: 48, tx: 'Zeitung, Eis und ein Schwatz.'},
@@ -13644,6 +13715,8 @@ const STI = [
   {g: 'stadt', id: 'dorfs', n: 'Dorfschule', a: 'die Dorfschule', p: 40, w: 1, h: 1, z: 90, tx: 'Ein Klassenzimmer, eine Glocke und viel Platz zum Spielen.'},
   {g: 'stadt', id: 'baeck', n: 'Bäckerei', a: 'die Bäckerei', p: 45, w: 1, h: 1, z: 66, tx: 'Es riecht nach frischen Brötchen.'},
   {g: 'stadt', id: 'cafe', n: 'Café', a: 'das Café', p: 50, w: 1, h: 1, z: 62, c: 'm', tx: 'Pause unter dem Sonnenschirm.'},
+  {g: 'stadt', id: 'eisd', n: 'Eisdiele', a: 'die Eisdiele', p: 45, w: 1, h: 1, z: 116, tx: 'Die Riesenwaffel auf dem Dach weist den Weg.'},
+  {g: 'stadt', id: 'apo', n: 'Apotheke', a: 'die Apotheke', p: 50, w: 1, h: 1, z: 78, tx: 'Guter Rat, Tee und Pflaster gleich um die Ecke.'},
   {g: 'stadt', id: 'markt', n: 'Wochenmarkt', a: 'den Wochenmarkt', p: 55, w: 1, h: 1, z: 42, tx: 'Obst, Blumen und Käse unter bunten Planen.'},
   {g: 'stadt', id: 'halt', n: 'Bushaltestelle', a: 'die Bushaltestelle', p: 25, w: 1, h: 1, z: 48, tx: 'Der nächste Bus kommt bestimmt.'},
   {g: 'stadt', id: 'radst', n: 'Fahrradparkhaus', a: 'das Fahrradparkhaus', p: 60, w: 1, h: 1, z: 62, tx: 'Trockene Plätze für viele Räder.'},
@@ -13651,6 +13724,10 @@ const STI = [
   {g: 'stadt', id: 'schule', n: 'Schule', a: 'die Schule', p: 110, w: 2, h: 1, z: 96, tx: 'Mit Uhr und Pausenhof.'},
   {g: 'stadt', id: 'bib', n: 'Bibliothek', a: 'die Bibliothek', p: 120, w: 2, h: 1, z: 92, tx: 'Viel Glas, viele Bücher und ruhige Plätze.'},
   {g: 'stadt', id: 'feuer', n: 'Feuerwehr', a: 'die Feuerwehr', p: 100, w: 1, h: 1, z: 104, tx: 'Zwei Tore und ein Turm.'},
+  {g: 'stadt', id: 'polizei', n: 'Polizeiwache', a: 'die Polizeiwache', p: 95, w: 1, h: 1, z: 73, tx: 'Immer jemand wach, damit alle anderen ruhig schlafen.'},
+  {g: 'stadt', id: 'musik', n: 'Musikschule', a: 'die Musikschule', p: 90, w: 1, h: 1, z: 93, tx: 'Aus jedem Fenster klingt ein anderes Instrument.'},
+  {g: 'stadt', id: 'theater', n: 'Theater', a: 'das Theater', p: 130, w: 2, h: 1, z: 111, tx: 'Der Vorhang geht auf, und die ganze Stadt schaut zu.'},
+  {g: 'stadt', id: 'museum', n: 'Museum', a: 'das Museum', p: 140, w: 2, h: 1, z: 86, tx: 'Vor den Säulen wartet ein Dinosaurier.'},
   {g: 'stadt', id: 'film', n: 'Kino', a: 'das Kino', p: 140, w: 2, h: 2, z: 176, tx: 'Popcorn, Leuchtschrift und jeden Tag ein anderer Film.'},
   {g: 'stadt', id: 'bahn', n: 'Bahnhof', a: 'den Bahnhof', p: 150, w: 2, h: 1, z: 84, tx: 'Der Zug steht schon bereit.'},
   {g: 'stadt', id: 'wind', n: 'Windrad', a: 'das Windrad', p: 90, w: 1, h: 1, z: 215, tx: 'Strom für die ganze Stadt.'},
@@ -13856,7 +13933,9 @@ function stBus(K, x, y, c, s) {
   const l = 16, w = 9; return K.gr(x - w - 2, x + w + 2, y - l - 2, y + l + 2, '#1d2a20', 0, gO(0.2)) + K.box(x - w, x + w, y - l, y + l, 3, 22, c, K.W ? STSN : mix(c, '#ffffff', 0.35)) + K.wL(x - w, x + w, y + l, 11, 20, 1, 1, 0.8, 0.9, 0) + K.wR(x + w, y - l, y + l, 12, 19, 3, 1, 0.8, 0.9, 0) + (s ? K.R(x + w + 0.2, y - l, y + l, 7, 9.4, s) : '') + [-9, 9].map(d => gE(stX(x + w, y + d), stY(x + w, y + d, 3), 1.6, 1.8, '#2f3644')).join('');
 }
 // Alle Bauwerke eines Zustands als Bild. Die Drehung 1 spiegelt das Bild, bei r 2 und 3 wechselt dazu die Bepflanzung
-const stZ = (id, l) => (id === 'rat' ? PAZ[l || 0] : id === 'hoch' && l ? 214 + 27 * l + (l > 9 ? 34 : l > 8 ? 26 : 0) : id === 'see' && l > 1 ? 160 : id === 'film' && l > 1 ? 196 : id === 'eis' && l ? 92 : stIt(id).z); // Höhe je Stufe
+const stZ = (id, l) => (id === 'rat' ? PAZ[l || 0] : id === 'hoch' && l ? 214 + 27 * l + (l > 9 ? 34 : l > 8 ? 26 : 0) : id === 'see' && l > 1 ? 160 : id === 'film' && l > 1 ? 196 : id === 'eis' && l ? 92 : l && STH[id] ? Math.max(stIt(id).z, STH[id][l] - 30) : stIt(id).z); // Höhe je Stufe
+// So viel Platz braucht ein Bild nach oben, damit nichts abgeschnitten wird: gemessen an der Zeichnung jeder Stufe
+const STH = {efh: [101, 101, 108, 135], reihe: [112, 112, 129, 143], alt: [169, 169, 179, 213], wg: [159, 160, 177, 199], baumhaus: [150, 149, 196], hoch: [255, 270, 297, 319, 346, 373, 400, 427, 454, 518, 562], park: [102, 102, 107], wald: [101, 101, 101], teich: [104, 104, 104], see: [117, 117, 174], spiel: [99, 99, 106], garten: [99, 99, 99], brunnen: [97, 97, 113], sport: [126, 126, 149], schach: [97, 97, 97], eis: [99, 99, 99], zoo: [96, 96, 116], skate: [99, 99, 161], kletter: [162, 162, 181], buch: [107, 107, 109], kiosk: [104, 104, 107], spritz: [111, 137, 144], praxis: [105, 105, 117], dorfs: [114, 114, 118], baeck: [105, 105, 121], cafe: [102, 111, 111, 175], eisd: [146, 166, 207], apo: [108, 108, 156], markt: [93, 105, 111, 172], halt: [99, 99, 99], radst: [105, 108, 150], laden: [96, 99, 122], schule: [112, 112, 122, 126], bib: [144, 144, 174, 174], feuer: [157, 157, 185, 185], polizei: [103, 121, 183], musik: [123, 123, 148], theater: [141, 141, 150], museum: [116, 116, 143], film: [145, 162, 227], bahn: [106, 106, 106, 200], wind: [274, 274, 274], klinik: [200, 200, 213, 213], uni: [149, 149, 156, 156], postamt: [121, 121, 143], florist: [101, 101, 111], teehaus: [116, 116, 116], basar: [99, 99, 126], bake: [176, 176, 176], jazz: [125, 129, 129], ballon: [208, 208, 208], licht: [113, 113, 113], kino: [120, 120, 143], stern: [129, 129, 129]}, stH = (id, l) => (STH[id] ? STH[id][l || 0] : stZ(id, l));
 let stDM = {}, stDN = 0;
 function stDraw(id, q, r, c, P, l) { // gleiche Bauwerke werden nur einmal gezeichnet
   if (P || stIt(id).hof || PR !== PRS) return stDraw1(id, q, r, c, P, l); const k = [id, q.k, q.se, r, c, l || 0].join(); if (!stDM[k]) { if (++stDN > 260) { stDM = {}; stDN = 1; } stDM[k] = stDraw1(id, q, r, c, P, l); } return stDM[k];
@@ -14588,7 +14667,7 @@ function kiTakt(dt) {
 // Eine Szene o gehört zu einem Bauwerk: A alle Leute und Dinge darin, F Abläufe ohne Person, l Ausbauten, K Zeichenkasten, r Zufall (im Standbild immer derselbe).
 // Punkte gelten auf dem Grundstück des Bauwerks, x nach rechts unten, y nach links unten, je Feld 100. Bei „Bewegung reduzieren“ steht das Standbild
 const LB = {}, LBHA = ['#4a3222', '#2b2320', '#8a5a2e', '#c99a4a', '#6b3f28', '#6a6a72'], LBHO = ['#3c4658', '#5a4a3a', '#2f4f6b', '#4a4f57'], LBHT = ['#eab98f', '#7a4c30', '#eab98f', '#c98f63'];
-const LBTE = {geh: 1.5, renn: 2.3, klatsch: 2, jubel: 1.5, nein: 0.8, rede: 0.6, srede: 0.6, brede: 0.5, strink: 0.22, wink: 1.4, swink: 1.4, glei: 0.7, pir: 1.3, schwimm: 0.9, treib: 0.35, seil: 1.1, wirf: 0.9}; // Bewegungen je Sekunde
+const LBTE = {geh: 1.5, renn: 2.3, klatsch: 2, jubel: 1.5, nein: 0.8, rede: 0.6, srede: 0.6, brede: 0.5, strink: 0.22, wink: 1.4, swink: 1.4, glei: 0.7, pir: 1.3, schwimm: 0.9, treib: 0.35, seil: 1.1, wirf: 0.9, klett: 0.9}; // Bewegungen je Sekunde
 const LBSA = ' fill-opacity=".22"', lbHub = n => { const w = Math.sin((n.f || 0) * 2 * Math.PI), v = Math.cos((n.f || 0) * 2 * Math.PI); return n.a === 'geh' ? -Math.abs(v) * 0.25 : n.a === 'renn' ? -Math.abs(v) * 0.6 : n.a === 'jubel' ? -Math.abs(w) * 1.8 : n.a === 'seil' ? -Math.max(0, w) * 2.2 : 0; }; // Schatten; so hoch hebt die Bewegung den Körper
 // Eine Figur, Füße bei 0 0. a Haltung, f Stelle in der Bewegung (0 bis 1), c Jacke, h Haut, r Haar, g Größe (Kinder 0.74), s -1 schaut nach links, b von hinten, m was sie dabeihat
 function lbFig(n, K) {
@@ -14616,6 +14695,7 @@ function lbFig(n, K) {
   else if (a === 'glei') { F = [[-0.7 + w * 1.1, w > 0 ? 0 : -0.3], [0.7 - w * 1.4, w > 0 ? -0.6 : 0]]; H = [[-1.9 + w * 0.5, -4], [1.9 + w * 0.5, -3.8]]; ne = 0.5; }
   else if (a === 'pir') { sc = 0.35 + 0.65 * Math.abs(v); H = [[-0.7, -9], [0.7, -9]]; F = [[0, 0], [0.9, -1.2]]; }
   else if (a === 'wirf') { H = [[-1.5, -3.4], [1.8 + v * 0.7, -6.4 - w * 1.6]]; }
+  else if (a === 'klett') { H = [[-1.6, -6.9 - w * 1.3], [1.6, -6.9 + w * 1.3]]; F = [[-1.3, -0.9 + w * 0.8], [1.3, -0.9 - w * 0.8]]; sch = false; }
   else if (a === 'fang') H = [[1.7, -6.4], [2.1, -5.6]];
   else if (a === 'sprung') { H = [[-0.8, -9], [0.8, -9]]; dreh = n.w || 0; sch = false; }
   if (a === 'schwimm' || a === 'treib') { // im Wasser sieht man Kopf und Arme
@@ -14630,6 +14710,7 @@ function lbFig(n, K) {
   if (hat('helm')) s += gP('M' + P(ko[0] - 1.6, ko[1] - 0.2) + 'a1.600 1.500 0 0 1 3.200 0z', c); else if (hat('doktor')) s += gP('M' + P(ko[0] - 2.2, ko[1] - 1.3) + 'l2.200-.9l2.200.9l-2.200.9z', '#20242c') + gL('M' + P(ko[0] + 1.6, ko[1] - 1.2) + 'v1.400', '#e0b23c', 0.4); else if (hat('koch')) s += gR(ko[0] - 1.2, ko[1] - 2.6, 2.4, 1.6, '#ffffff', ' rx=".7"'); else if (hat('kappe')) s += gP('M' + P(ko[0] - 1.5, ko[1] - 0.3) + 'a1.500 1.400 0 0 1 3 0l.9.3h-3.900z', '#d8372b');
   else if (K.W && !hat('frei')) s += gP('M' + P(ko[0] - 1.6, ko[1] - 0.1) + 'a1.600 1.600 0 0 1 3.200 0z', shade(c, 0.8)) + gC(ko[0], ko[1] - 1.8, 0.55, '#ffffff');
   s += arm(n.b ? 0 : 1); const [hx, hz] = H[1];
+  if (hat('eis')) s += gP('M' + P(hx - 0.9, hz - 1) + 'h1.800l-.9 2.200z', '#d9a066') + gC(hx, hz - 1.6, 1.1, '#f3a5bd');
   if (hat('tablett')) s += gE(hx, hz - 0.5, 2, 0.7, '#dfe4ea') + (hat('voll') ? gR(hx - 1.2, hz - 1.9, 1.1, 1.3, '#ffffff') + gR(hx + 0.2, hz - 1.9, 1.1, 1.3, '#ffffff') : ''); if (hat('tuete')) s += gR(H[0][0] - 0.8, H[0][1], 1.8, 2.2, '#c98f58') + gL('M' + P(H[0][0] - 0.2, H[0][1] + 0.2) + 'l.8-1.600', '#e3b36c', 0.9); if (hat('tasse')) s += gR(hx - 0.2, hz - 1.1, 1.1, 1.2, '#ffffff');
   if (hat('buch')) s += gP('M' + P(H[0][0] - 0.2, H[0][1] - 0.6) + 'l1.300.5l1.300-.7v1.300l-1.300.7l-1.300-.5z', '#fffdf4', ' stroke="#5b8fbf" stroke-width=".35"'); if (hat('zettel')) s += gR(hx, hz - 1.5, 1.4, 1.8, '#fffdf4');
   if (hat('laterne')) s += gL('M' + P(hx, hz) + 'l1.800-1.200v1.400', '#6b4a2e', 0.4) + (K.lit ? gE(hx + 1.8, hz + 1.4, 7, 6, 'url(#hg-stg)') : '') + gC(hx + 1.8, hz + 1.5, 1.2, ['rgb(255,150,90)', 'rgb(255,214,102)', 'rgb(130,225,160)', 'rgb(140,190,255)'][(n.r || 0) % 4]); if (hat('fahne')) s += gL('M' + P(hx, hz + 1) + 'v-5.500', '#8b95a5', 0.5) + gP('M' + P(hx, hz - 4.5) + 'l3.600.6v2.200l-3.600-.4z', c);
@@ -14646,6 +14727,7 @@ const LBI = {
 const lbBild = (t, K) => (LBI[t] ? '<g transform="scale(' + (K.r ? -1 : 1) + ' 1)">' + gP('M-3-10.600H3a2 2 0 0 1 2 2v3.600a2 2 0 0 1-2 2H1.300L0-1L-1.300-3H-3a2 2 0 0 1-2-2v-3.600a2 2 0 0 1 2-2Z', '#ffffff', ' stroke="rgba(20,26,46,.24)" stroke-width=".5"') + '<g transform="translate(0 -6.800)">' + LBI[t] + '</g></g>' : '<g transform="scale(' + (K.r ? -0.46 : 0.46) + ' .46)">' + heBlase(t, '#22304a').replace(' class="hl-b"', '') + '</g>');
 // --- Treffpunkte, der Ablauf. Jede Person folgt ihrem eigenen Ablauf (G): eine Zahl heißt so viele Sekunden warten, eine Liste von Punkten dorthin gehen,
 // eine Funktion warten, bis sie wahr ist. In lbL liegen die Szenen, die sich gerade bewegen
+const lbArt = id => LB[id] || VF[id]; // VF: Szenen, die es nur in der Vorführung der Infokarte gibt
 let lbL = {}, lbGr = 1; const lbFC = new Map();
 const lbHaar = (c, k) => (Math.max(0, STCOL.indexOf(c)) * 5 + Math.round(k || 0)) % 6; // Haarfarbe der kleinen Leute, passend zur Jacke
 const lbZ = (o, a, b) => a + o.r() * (b - a), lbW = (o, l) => l[Math.floor(o.r() * l.length)];
@@ -14668,15 +14750,15 @@ function lbTu(n, dt) { // ein Schritt im Ablauf von n
   }
 }
 function lbSchritt(o, dt) {
-  o.u += dt; const B = LB[o.id]; if (B.takt) B.takt(o, dt); o.F.forEach(f => lbTu(f, dt)); o.F = o.F.filter(f => f.G || f.w > 0);
+  o.u += dt; const B = lbArt(o.id); if (B.takt) B.takt(o, dt); o.F.forEach(f => lbTu(f, dt)); o.F = o.F.filter(f => f.G || f.w > 0);
   [...o.A].forEach(n => { if (n.G || n.L) lbTu(n, dt); if (n.mensch) n.f = (n.f + dt * (LBTE[n.a] || 0) * (n.tp || 1)) % 1; if (n.an) { if (o.u > n.bis || n.an.weg) n.weg = true; n.x = n.an.x; n.y = n.an.y; n.z = n.an.z; } if (n.bl != null) { n.bl += dt * (n.bz == null ? 1 : n.bz) * 1.8; if (n.bl >= 1) n.bl = null; else if (n.bl <= 0) n.weg = true; } });
   if (o.A.some(n => n.weg)) o.A = o.A.filter(n => { if (n.weg && n.el) n.el.remove(); return !n.weg; });
 }
 function lbNeu(id, l, q, r, live, fa) { // eine Szene, die schon eine Weile läuft
   const it = stIt(id), o = {id, l, q, K: stKit(q, r), r: live ? Math.random : gRnd(97531 + l * 641 + id.length * 77), A: [], F: [], B: it.w * 100, H: it.h * 100, nacht: q.k === 'night', u: 0, live, fa}; o.U = stKitU(o.K);
-  LB[id].neu(o, l); for (let t = LB[id].vor || 14; t > 0; t -= 0.1) lbSchritt(o, 0.1); return o;
+  lbArt(id).neu(o, l); for (let t = lbArt(id).vor || 14; t > 0; t -= 0.1) lbSchritt(o, 0.1); return o;
 }
-const lbS = (o, n) => (n.s2 != null ? n.s2 : n.t != null && n.s != null ? n.s : n.x + n.y) + (LB[o.id].vorn && (n.s || 0) < 4e3 && LB[o.id].vorn(n.an || n) ? 6e3 : 0); // Tiefe, größer liegt weiter vorn
+const lbS = (o, n) => (n.s2 != null ? n.s2 : n.t != null && n.s != null ? n.s : n.x + n.y) + (lbArt(o.id).vorn && (n.s || 0) < 4e3 && lbArt(o.id).vorn(n.an || n) ? 6e3 : 0); // Tiefe, größer liegt weiter vorn
 const lbSt = n => { const z = lbGr < 0.6 ? 4 : lbGr < 1 ? 6 : 8; return LBTE[n.a] ? Math.floor(n.f * z) / z : 0; };
 function lbT(o, n) { // Schlüssel und Zeichnung
   if (n.t != null) return [n.k || n.t, () => (n.an || n.hell ? n.t : gsTint(n.t, o.q.k))]; const f = lbSt(n), k = [n.a, f, n.c, n.h, n.r, n.b ? 1 : 0, n.g < 1 ? 1 : 0, n.m || '', n.ho || '', n.w2 || 0, o.q.k, o.K.W ? 1 : 0].join('|');
@@ -14708,7 +14790,7 @@ function lbTore(o) {
   if (!o.e) return [{p: [o.B * 0.36, o.H - 1]}, {p: [o.B - 1, o.H * 0.86]}]; if (o.T) return o.T; const e = o.e, [w, h] = stWh(stIt(e[0]), e[3]), L = []; for (let i = 0; i < w; i++) L.push([e[1] + i, e[2] - 1], [e[1] + i, e[2] + h]); for (let i = 0; i < h; i++) L.push([e[1] - 1, e[2] + i], [e[1] + w, e[2] + i]);
   const G = L.filter(f => stRd(stAt(f[0], f[1])) === 'w').map(f => ({f, p: seeO(e, f[0] * 100 + 50, f[1] * 100 + 50)})).filter(g => g.p[0] > o.B || g.p[1] > o.H); return (o.T = G.length ? G : [{p: [o.B * 0.36, o.H - 1]}, {p: [o.B - 1, o.H * 0.86]}]);
 }
-const lbRein = (o, p) => [...(p[0] >= o.B - 1 ? [[o.B - 5, Math.min(p[1], o.H - 5)], [o.B - 6, o.H - 6]] : [[Math.max(5, Math.min(o.B - 6, p[0])), o.H - 5]]), ...(LB[o.id].um ? LB[o.id].um(o) : [])]; // vom Tor auf den Platz vorn
+const lbRein = (o, p) => [...(p[0] >= o.B - 1 ? [[o.B - 5, Math.min(p[1], o.H - 5)], [o.B - 6, o.H - 6]] : [[Math.max(5, Math.min(o.B - 6, p[0])), o.H - 5]]), ...(lbArt(o.id).um ? lbArt(o.id).um(o) : [])]; // vom Tor auf den Platz vorn
 function lbKommt(o, x) { // jemand kommt dazu, am liebsten ein Passant vom Fußweg
   const g = lbW(o, lbTore(o)), n = lbM(o, Object.assign({x: g.p[0], y: g.p[1], bl: 0, bz: 1}, x)); n.tor = g; if (STCOL.includes(n.c)) { n.h = STCOL.indexOf(n.c) % 2 ? '#eab98f' : '#7a4c30'; n.r = lbHaar(n.c); } if (!o.e || !g.f || (x && x.g)) return n;
   const v = stSim.find(v => v.a === 'w' && !(v.ru > 0) && v.x === g.f[0] && v.y === g.f[1]); if (v) { const a = stSpur('w', v.o); [n.x, n.y] = seeO(o.e, v.x * 100 + 50 + a[0], v.y * 100 + 50 + a[1]); n.c = v.c === '#eceae4' ? '#4f8f86' : v.c; n.h = STCOL.indexOf(v.c) % 2 ? '#eab98f' : '#7a4c30'; n.r = lbHaar(v.c); n.bl = null; if (v.el) v.el.remove(); stSim = stSim.filter(u => u !== v); } return n;
@@ -15116,7 +15198,7 @@ const ERLOG = 60, ERTAGE = 30;
 const erLampe = '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' + gR(25, 44, 14, 10, '#8993a4', ' rx="3"') + gP('M32 8a18 18 0 0 1 10 33q-2 2-2 4H24q0-2-2-4A18 18 0 0 1 32 8Z', '#f2b632') + gP('M24 16q5-4 10-3-10 3-11 14-4-6 1-11Z', '#f9df9a') + gL('M27 30l5 5 5-5M32 35v9', '#fffdf6', 2.4) + '</svg>';
 const erOft = (o, id) => (o.f[id] ? o.f[id][1] : 0);
 function erPaar() { // [Klasse, Platz der Universität auf der Karte], beste zuerst
-  const L = id => stBoard().p.map((e, i) => [stLv(e), i]).filter(q => stBoard().p[q[1]][0] === id).sort((a, b) => b[0] - a[0]), s = L('schule'), u = L('uni'); return u.slice(0, s.length).map((q, i) => [q[0] + s[i][0], q[1]]);
+  const L = id => stBoard().p.map((e, i) => [stLv(e), i]).filter(q => stBoard().p[q[1]][0] === id).sort((a, b) => b[0] - a[0]), s = L('schule'), u = L('uni'); return u.slice(0, s.length).map((q, i) => [Math.min(4, q[0] + s[i][0]), q[1]]);
 }
 // Zuerst etwas Neues aus dieser Klasse, dann etwas Neues aus einer niedrigeren, danach ein weiteres Stück
 function erMach(o, d, k) {
@@ -15307,7 +15389,7 @@ function paDlg() {
     '<details class="paal"><summary>Alle sieben Stufen</summary><ol>' + alle + '</ol></details><div class="dacts">' + (voll ? '' : '<button type="button" class="btn pri" data-act="c-parlk"' + (paGeht() ? '' : ' disabled') + '>Für ' + tsd(p) + ' Freundschaftstaler verbessern</button>') + '<button type="button" class="btn ' + (voll ? 'pri' : 'ghost') + '" data-act="close">Zur Stadt</button></div>');
   document.getElementById('dlg').scrollTop = 0; document.getElementById('toast').hidden = true; // die Meldung läge über dem Knopf zum Verbessern
 }
-function paBau(id) { closeDlg(); ui.sk = STM[id].g; ui.ntDay = false; stClear(); stTile(id); stHer(); } // aus der Liste gleich zur Vorschau auf der Karte
+function paBau(id) { closeDlg(); ui.sk = STM[id].g; ui.ntDay = false; stClear(); render(); ikAuf(id); } // aus der Liste zur Infokarte, von dort weiter zum Aufstellen
 function stHer() { // Stadtbild und Karte darunter ins Blickfeld holen
   const c = document.getElementById('gscard'), b = document.getElementById('gsbuy'); if (!c || ui.fs) return; const r = c.getBoundingClientRect(), ob = Math.max(0, navEnd()) + 8, z = Math.max(b ? b.getBoundingClientRect().bottom : 0, r.top + 200);
   if (r.top < ob - 9 || z > innerHeight - navLow()) window.scrollBy({top: r.top - ob, behavior: rm()});
@@ -15326,6 +15408,239 @@ function paBesser() {
   toast('Dein Parlament hat jetzt Stufe ' + (l + 2) + ': ' + STU.rat.t[l] + '. ' + (N.length ? 'Neu im Shop: ' + (N.length > 4 ? listDe([...N.slice(0, 3).map(i => i.n), (N.length - 3) + ' weitere']) : paNam(N)) + '.' : 'Jetzt kannst du alles voll ausbauen.'), 'Rückgängig', () => {
     if (JSON.stringify(stBoard()) !== nach) { setTimeout(() => toast('Das geht nicht mehr, inzwischen hat sich die Stadt verändert.'), 0); return; } S.st = JSON.parse(vor); stClear(); stRefund(p, was); save(); render(); });
 }
+// --- Zehn weitere Gebäude. Jede Zeichnung bekommt die Zahl der Ausbauten l (0 bis 2) und zeichnet alles, was bis dahin dazugekommen ist.
+// Wo sich Leute treffen, steht die Szene dazu in LB, sie läuft auf der Karte und in der Vorführung der Infokarte.
+LBI.eis = gP('M-1.400 0L0 3L1.400 0Z', '#d9a066') + gC(-0.8, -0.7, 1.1, '#f3a5bd') + gC(0.8, -0.7, 1.1, '#fff4d8') + gC(0, -1.7, 1.1, '#8a5a34');
+LBI.maske = gP('M-2.400-1.800H2.400V0A2.400 2.400 0 0 1-2.400 0Z', '#e0b23c') + gC(-0.9, -0.6, 0.4, '#3a2a10') + gC(0.9, -0.6, 0.4, '#3a2a10') + gL('M-1 .7Q0 1.500 1 .7', '#3a2a10', 0.5);
+
+// Baumhäuser: Krone hinter und neben der Hütte, damit man sie gut sieht
+const bhLaub = K => ({spring: ['#5fa45c', '#7cbd6f', '#a3d694'], summer: ['#3f8a4a', '#5aa35a', '#7fc07a'], autumn: ['#c1662c', '#dc8a3a', '#f1b85a'], winter: ['#8aa0b1', '#dce7ef', '#ffffff']})[K.q.se];
+function bhHaus(K, x, y, z, c, d) {
+  const L = bhLaub(K), X = stX(x, y), Y = stY(x, y, z), k = (a, b, r, i) => gC(X + a, Y - b, r, L[i]);
+  let s = K.disc(x, y, 0, 24, '#1d2a20', gO(0.18)) + K.cyl(x, y, 6, 0, z, '#8a6242', '#8a6242', 4.5) + K.ln('#75502f', 1.6, [x, y, z * 0.5], [x + 15, y, z - 2]) + K.ln('#75502f', 1.6, [x, y, z * 0.5], [x, y + 15, z - 2]);
+  s += k(-10, 9, 8, 0) + k(10, 9, 8, 0) + k(0, 20, 9.5, 0) + k(-6, 17, 7.5, 1) + k(7, 18, 7, 1) + k(-1, 24, 6, 2);
+  s += K.box(x - 18, x + 18, y - 18, y + 18, z - 4, z, '#a9743f', K.W ? STSN : '#cda06a') + K.box(x - 13, x + 11, y - 15, y + 7, z, z + 24, c);
+  for (let i = 0; i < 4; i++) s += K.ln(shade(c, 0.8), 0.5, [x - 13, y + 7.2, z + 5 + i * 5], [x + 11, y + 7.2, z + 5 + i * 5]);
+  s += K.L(x - 11, x - 3, y + 7.4, z, z + 18, '#5b3a2a') + K.wL(x - 1, x + 10, y + 7.5, z + 7, z + 19, 1, 1, 0.8, 0.9) + K.wR(x + 11, y - 13, y + 5, z + 7, z + 19, 1, 1, 0.6, 0.9) + K.sat(x - 13, x + 11, y - 15, y + 7, z + 24, 13, d, c, 1, 4);
+  let g = 'M' + sP(x - 18, y + 18, z + 8) + 'L' + sP(x + 18, y + 18, z + 8) + 'L' + sP(x + 18, y - 18, z + 8); for (let i = -18; i <= 18; i += 9) g += 'M' + sP(x + i, y + 18, z) + 'L' + sP(x + i, y + 18, z + 8) + 'M' + sP(x + 18, y + i, z) + 'L' + sP(x + 18, y + i, z + 8);
+  return s + gL(g, '#8a5a34', 0.8) + k(-13, 3, 4.5, 1) + k(13, 4, 4.5, 0) + k(14, 7, 3, 2);
+}
+const bhLeiter = (K, x, y, z) => { let s = K.ln('#8a5a34', 1, [x - 4, y + 8, 0], [x - 4, y, z]) + K.ln('#8a5a34', 1, [x + 4, y + 8, 0], [x + 4, y, z]); for (let i = 1; i < 6; i++) s += K.ln('#8a5a34', 0.9, [x - 4, y + 8 - i * 8 / 6, z * i / 6], [x + 4, y + 8 - i * 8 / 6, z * i / 6]); return s; };
+function bhBruecke(K, a, b) { // Hängebrücke, in der Mitte hängt sie durch
+  const q = (t, d, z) => [a[0] + (b[0] - a[0]) * t + d, a[1] + (b[1] - a[1]) * t - d, a[2] + (b[2] - a[2]) * t - Math.sin(Math.PI * t) * 6 + z]; let s = ''; for (let i = 0; i < 9; i++) s += K.pg(i % 2 ? '#c08a52' : '#a9743f', q(i / 9, -4, 0), q((i + 0.8) / 9, -4, 0), q((i + 0.8) / 9, 4, 0), q(i / 9, 4, 0));
+  for (const d of [-4, 4]) { s += K.ln('#8a5a34', 0.8, ...[0, 0.25, 0.5, 0.75, 1].map(t => q(t, d, 10))); for (const t of [0.2, 0.4, 0.6, 0.8]) s += K.ln('#8a5a34', 0.5, q(t, d, 0), q(t, d, 10)); } return s;
+}
+function bhBild(K, U, l) {
+  let s = K.gr(4, 96, 4, 96, K.gras) + K.disc(52, 60, 0, 40, K.W ? '#e3e7ea' : '#dccdae') + K.bush(12, 46, 0.8, '#f3a5bd') + K.bush(46, 10, 0.8, '#ffd84d');
+  if (!l) return s + bhHaus(K, 46, 44, 44, '#d9a86a', '#a8503a') + bhLeiter(K, 40, 64, 42) + K.ln('#6b4a2e', 1.1, [66, 62, 42], [66, 62, 16]) + K.box(60, 72, 59, 65, 13, 15, '#c65a50') + K.man(74, 80, '#5b8fbf') + K.man(28, 84, '#e08b48', '#6b4630') + K.bush(86, 88, 0.9, '#ffffff');
+  if (l > 1) s += bhHaus(K, 34, 30, 78, '#e9dcc0', '#4f8f86') + bhBruecke(K, [26, 46, 78], [24, 54, 50]);
+  s += bhHaus(K, 74, 30, 44, '#b5cdaa', '#3f6f9a') + bhBruecke(K, [44, 62, 46], [60, 44, 44]) + bhHaus(K, 28, 68, 46, '#d9a86a', '#a8503a') + bhLeiter(K, 20, 87, 44);
+  s += K.man(56, 84, '#5b8fbf') + K.man(66, 76, '#e08b48', '#6b4630') + K.box(50, 66, 90, 96, 0, 5, '#7a5233', K.W ? '#ffffff' : '#6ea15c');
+  if (l < 2) return s + K.bush(90, 84, 0.9, '#ffffff') + K.lamp(40, 94, 11);
+  s += K.pg('#f2b84b', [92, 36, 44], [92, 46, 44], [93, 84, 2], [93, 74, 2]) + K.ln('#d08a2c', 1.3, [92, 46, 47], [93, 84, 5]) + K.ln('#d08a2c', 1.3, [92, 36, 47], [93, 74, 5]);
+  return s + U.li([[46, 86, 52], [68, 66, 48], [92, 46, 50]], 9) + U.li([[10, 86, 52], [6, 96, 20]], 3) + K.lamp(40, 94, 11) + K.bush(78, 90, 0.8, '#ffffff');
+}
+
+// Streichelzoo: Tiere schauen nach rechts, d -1 dreht sie um, p 0 oder 1 Beine im Schritt, 2 Kopf unten
+function zoTier(a, d, p, rei) {
+  const w = p === 1 ? 0.8 : 0, B = (x, h, c, v) => gL('M' + x + '-' + h + 'L' + gn(x + (v ? w : -w)) + ' 0', c, 0.9), ab = p === 2;
+  let s = gE(0, 0.2, a === 'pony' ? 6 : 4, 1.3, '#1d2a20', gO(0.18));
+  if (a === 'schaf') s += B(-2, 2.5, '#4a4038', 1) + B(-0.8, 2.5, '#4a4038') + B(1.4, 2.5, '#4a4038', 1) + B(2.4, 2.5, '#4a4038') + gE(0, -4, 3.9, 2.5, '#f7f2e6') + gC(-2.4, -5.3, 1.5, '#fffdf6') + gC(0, -6, 1.7, '#fffdf6') + gC(2.1, -5.3, 1.5, '#fffdf6') + (ab ? gE(4.3, -1.6, 1.1, 1.6, '#4a4038') : gE(4, -6, 1.5, 1.2, '#4a4038') + gC(4.5, -6.3, 0.3, '#ffffff') + gC(3.2, -7, 0.8, '#f7f2e6'));
+  else if (a === 'ziege') s += B(-2, 2.5, '#8f6a45', 1) + B(-1, 2.5, '#8f6a45') + B(1.5, 2.5, '#8f6a45', 1) + B(2.3, 2.5, '#8f6a45') + gE(0, -4, 3.3, 1.8, '#c99c6a') + gL('M-3.100-4.600l-.9-1.200', '#c99c6a', 0.8) + (ab ? gL('M2.600-4.400L4-2.100', '#c99c6a', 1.7) + gE(4.3, -1.6, 1, 1.3, '#dcb484') : gL('M2.400-4.600L3.500-6.600', '#c99c6a', 1.7) + gE(4.1, -7, 1.4, 0.95, '#dcb484') + gL('M3.500-7.800L2.300-9.300M4-7.900L3.200-9.600', '#6b5a48', 0.6) + gL('M4.300-6.100v1.100', '#f4efe4', 0.6) + gC(4.3, -7.2, 0.28, '#2b2118'));
+  else if (a === 'alpaka') s += B(-2, 3.5, '#c9b896', 1) + B(-0.9, 3.5, '#c9b896') + B(1.5, 3.5, '#c9b896', 1) + B(2.4, 3.5, '#c9b896') + gE(0, -5, 3.7, 2.4, '#efe3c8') + gC(-3, -5.8, 1.1, '#efe3c8') + gL('M2.400-5.500L3-10.500', '#efe3c8', 2.3) + gE(3.7, -11.3, 1.5, 1, '#e2d2b0') + gC(2.7, -12.2, 1.3, '#f8efd9') + gL('M2.400-12.800l-.2-1.300M3.100-13l.2-1.200', '#e2d2b0', 0.7) + gC(4, -11.5, 0.3, '#2b2118');
+  else s += B(-3.2, 4, '#7a4f2e', 1) + B(-2, 4, '#7a4f2e') + B(2, 4, '#7a4f2e', 1) + B(3.1, 4, '#7a4f2e') + gE(0, -5.8, 4.7, 2.5, '#9a683f') + gL('M-4.400-6.600q-1.700 1.200-1.200 4', '#f1dfbd', 1.3) + gL('M3.400-6.700L5.300-10', '#9a683f', 2.5) + gL('M2.700-7.700L4.300-11.100', '#f1dfbd', 1.3) + gE(6.3, -10.1, 1.9, 1.15, '#9a683f') + gL('M5-11.100l.1-1', '#9a683f', 0.8) + gC(6.3, -10.5, 0.3, '#2b2118') + gE(0, -8, 1.8, 0.8, '#c4392f') + (rei || '');
+  return d < 0 ? '<g transform="scale(-1 1)">' + s + '</g>' : s;
+}
+const ZOZ = (K, x0, x1, y) => { let s = ''; for (let x = x0; x <= x1 + 0.1; x += 12) s += K.ln('#a9743f', 1.1, [x, y, 0], [x, y, 13]); return s + K.ln('#c08a52', 0.9, [x0, y, 6], [x1, y, 6]) + K.ln('#c08a52', 0.9, [x0, y, 11], [x1, y, 11]); }, ZOS = (K, x, y0, y1) => { let s = ''; for (let y = y0; y <= y1 + 0.1; y += 12) s += K.ln('#a9743f', 1.1, [x, y, 0], [x, y, 13]); return s + K.ln('#c08a52', 0.9, [x, y0, 6], [x, y1, 6]) + K.ln('#c08a52', 0.9, [x, y0, 11], [x, y1, 11]); };
+function zoBild(K, U, l) {
+  const rot = '#b5523f', w = '#fffaf0', er = K.W ? '#e6e3dc' : '#d8c294'; let s = K.gr(4, 196, 4, 96, K.gras) + K.gr(4, 196, 84, 97, K.pf) + K.gr(8, 116, 42, 82, mix(K.gras, er, 0.45));
+  s += ZOZ(K, 8, 116, 12) + ZOS(K, 8, 12, 82);
+  if (l < 2) s += K.sh(16, 62, 14, 40) + K.box(16, 62, 14, 40, 0, 28, rot) + K.L(28, 46, 40.3, 0, 22, '#6b2c22') + K.ln(w, 1, [28, 40.5, 0], [28, 40.5, 22], [46, 40.5, 22], [46, 40.5, 0]) + K.wR(62, 16, 38, 8, 22, 1, 1, 0.5, 0.8) + K.sat(16, 62, 14, 40, 28, 17, '#6b7482', rot, 0, 4);
+  else s += K.sh(14, 90, 10, 42) + K.box(14, 90, 10, 42, 0, 40, rot) + K.L(36, 64, 42.3, 0, 30, '#6b2c22') + K.ln(w, 1.2, [36, 42.5, 0], [36, 42.5, 30], [64, 42.5, 30], [64, 42.5, 0]) + K.ln(w, 1, [36, 42.5, 0], [64, 42.5, 30]) + K.ln(w, 1, [64, 42.5, 0], [36, 42.5, 30]) + K.wL(16, 34, 42, 12, 30, 1, 1, 0.6, 0.8) + K.wL(68, 88, 42, 12, 30, 1, 1, 0.6, 0.8) + K.wR(90, 12, 40, 10, 30, 2, 1, 0.5, 0.8) + K.sat(14, 90, 10, 42, 40, 24, '#5b6472', rot, 0, 4) + U.sd(22, 82, 43, 38, 28, 60, 6) + K.cyl(104, 26, 11, 0, 56, '#dfe3e6') + K.dome(104, 26, 11, 56, 14, '#b9c3cc');
+  s += K.box(70, 80, 46, 52, 0, 7, '#8a5a34', '#e3c25f') + (l < 2 ? K.tree(88, 24, 0.9) + K.tree(104, 16, 0.7, 1) : '') + K.disc(102, 54, 0, 8, '#6b7482') + K.disc(102, 54, 1, 6.5, U.wa);
+  if (!l) s += K.tree(140, 26, 1) + K.tree(178, 30, 0.9, 1) + K.tree(186, 66, 0.8) + K.cyl(138, 62, 8, 0, 12, '#e3c25f', '#f0d98c') + K.cyl(152, 54, 8, 0, 12, '#e3c25f', '#f0d98c') + K.bank(166, 76) + K.bush(122, 40, 0.8, '#ffd84d');
+  else s += K.disc(156, 50, 0, 37, er) + K.disc(156, 50, 0, 22, K.gras) + K.tree(156, 46, 0.7) + K.bush(150, 54, 0.6, '#f3a5bd') + K.tree(188, 10, 0.8) + K.tree(126, 12, 0.7, 1);
+  return s + lbG(K, 'zoo') + U.fa(122, 86, 34, '#5fa278') + K.lamp(190, 92, 12) + (l > 1 ? U.li([[122, 90, 30], [156, 94, 34], [190, 92, 32]], 8, 1) : '');
+}
+LB.zoo = {vor: 16, vorn: n => !!n.gast, neu(o, l) {
+  const K = o.K, N = o.nacht, Z = o.ti = []; for (let x = 8; x < 116; x += 12) lbE(o, x + 6, 82, ZOZ(K, x, x + 12, 82)); for (let y = 42; y < 82; y += 13.3) lbE(o, 116, y + 6, ZOS(K, 116, y, y + 13.3));
+  const art = ['schaf', 'ziege', 'schaf', ...(l ? ['ziege'] : []), ...(l > 1 ? ['alpaka', 'alpaka'] : [])];
+  art.forEach((a, i) => { const n = lbD(o, 20 + i * 15, 52 + (i * 11) % 24, '', {a2: a, s: 1, u: 0, v: a === 'ziege' ? 15 : 10, ph: o.r()}); n.mi = o.r() < 0.5 ? -1 : 1; Z.push(n); if (!N) n.G = (function* () { for (;;) { n.fr = false; const p = [14 + o.r() * 94, 48 + o.r() * 29]; n.mi = p[0] - p[1] < n.x - n.y ? -1 : 1; n.lauf = true; yield [p]; n.lauf = false; yield 0.6; if (o.r() < 0.6) { n.fr = true; yield lbZ(o, 2, 5); n.fr = false; } yield lbZ(o, 0.5, 2.5); } })(); else n.fr = true; });
+  if (l) { const t = o.po = lbD(o, 156, 80, '', {s: 1}), k = {c: '#f2cf77', h: LBHT[1], r: 2, g: 0.74, a: 'shoch', f: 0, m: 'helm'}; t.w = o.r() * 6; t.rei = N ? '' : '<g transform="translate(-.6 -7.200) scale(.74)">' + lbFig(k, K).replace(/^<ellipse[^>]*>/, '') + '</g>'; if (!N) o.fu = lbM(o, {x: 156, y: 80, a: 'geh', c: '#4f8f86'}); }
+  if (N) return; const wo = [26, 56, 88]; wo.slice(0, l ? 3 : 2).forEach((x, i) => lbF(o, (function* () { yield i * 3.5; for (;;) { // eine Familie am Zaun: füttern und streicheln
+    const n = i % 2 ? lbKind(o, {x: 199, y: 90, bl: 0, bz: 1, gast: 1}) : lbKommt(o, {gast: 1}); n.ga = 'geh'; n.v = 20; let fertig = false; n.G = (function* () { yield [[Math.min(n.x, 194), 92], [x, 92], [x, 87]]; n.b = true; n.s = 1; n.a = 'halt'; const t = Z.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a)); t.L = null; t.w = 0; const alt = t.G; t.G = (function* () { t.fr = false; t.lauf = true; t.mi = x - 77 < t.x - t.y ? -1 : 1; yield [[x + 2, 77]]; t.lauf = false; t.mi = -1; yield () => fertig; t.fr = false; })(); yield () => !t.lauf; t.fr = true; yield 1.2; lbB(o, n, lbW(o, ['herz', 'lach', 'herz']), 2); yield lbZ(o, 3, 5); n.a = 'wink'; yield 1.2; fertig = true; yield 0.3; t.G = alt; n.b = false; yield* lbHeim(o, n); })(); yield () => n.weg; yield lbZ(o, 2, 6);
+  } })()));
+}, takt(o, dt) {
+  o.ti.forEach(n => { const p = n.fr ? 2 : n.lauf ? Math.floor((o.u * 5 + n.ph * 2) % 2) : 0; n.s2 = n.x + n.y; n.k = n.a2 + n.mi + p; n.t = zoTier(n.a2, n.mi, p); });
+  const t = o.po; if (t) { if (!o.nacht) t.w += dt * 0.42; const f = w => [156 + 30 * Math.cos(w), 50 + 30 * Math.sin(w)], [x, y] = f(t.w), q = f(t.w + 0.1), d = (q[0] - x) - (q[1] - y) < 0 ? -1 : 1, p = o.nacht ? 0 : Math.floor((o.u * 4) % 2); t.x = x; t.y = y; t.s2 = x + y; t.k = 'po' + d + p; t.t = zoTier('pony', d, p, t.rei); const g = o.fu; if (g) { const [a, b] = f(t.w + 0.52), z = f(t.w + 0.62); g.x = a; g.y = b; g.a = 'geh'; g.s = (z[0] - a) - (z[1] - b) < 0 ? -1 : 1; g.b = (z[0] - a) + (z[1] - b) < -1.5; } }
+}};
+
+// Skatepark: Höhe der Rampe an der Stelle x, links und rechts gleich
+const skH = (l, x) => { const R = l > 1 ? 44 : 32, h = l > 1 ? 46 : 30, d = Math.min(x - 12, 188 - x); return d >= R ? 0 : d <= 0 ? h : h * (1 - Math.sqrt(1 - (1 - d / R) ** 2)); };
+function skRampe(K, l, re, y0, y1) {
+  const R = l > 1 ? 44 : 32, c = '#c9a06a', f = '#dfe4e9', n = 7, X = i => (re ? 188 - R * i / n : 12 + R * i / n), h = skH(l, 12); let s = '', p = [[X(n), y1, 0]];
+  const st = []; for (let i = 0; i < n; i++) { const a = X(i), b = X(i + 1); st.push(K.pg(K.W ? mix(f, '#ffffff', 0.5) : shade(f, re ? 0.78 + i * 0.03 : 1 - (n - i) * 0.012), [a, y0, skH(l, a)], [b, y0, skH(l, b)], [b, y1, skH(l, b)], [a, y1, skH(l, a)])); } s += (re ? st.reverse() : st).join('');
+  for (let i = n; i >= 0; i--) p.push([X(i), y1, skH(l, X(i))]); const e = re ? 198 : 2; p.push([e, y1, h], [e, y1, 0]); s += K.gr(Math.min(e, X(0)), Math.max(e, X(0)), y0, y1, K.W ? STSN : '#c9a06a', h) + K.pg(shade(c, K.r ? 0.83 : 1), ...p) + (re ? K.R(198, y0, y1, 0, h, c) : '');
+  return s + K.ln('#8b95a5', 1.5, [X(0), y0, h + 0.6], [X(0), y1, h + 0.6]) + K.ln('#dfe7ec', 0.8, [e, y0, h + 11], [e, y1, h + 11]) + [y0, (y0 + y1) / 2, y1].map(y => K.ln('#dfe7ec', 0.8, [e, y, h], [e, y, h + 11])).join('');
+}
+function skBild(K, U, l) {
+  let s = K.gr(4, 196, 4, 96, K.W ? '#dde2e7' : '#b4bbc3') + K.gr(4, 196, 84, 97, K.pf);
+  if (l) { s += K.box(50, 152, 8, 13, 0, 30, '#e9edf0'); [['#e0483a', 60, 12], ['#f5b301', 76, 18], ['#3f9fd0', 94, 12], ['#7f6bb0', 112, 19], ['#39b36b', 132, 13]].forEach(([c, x, z], i) => { const X = stX(x, 13.4), Y = stY(x, 13.4, z); s += gE(X, Y, 5, 4.6, c, gO(0.92)) + gL('M' + gn(X - 3) + ' ' + gn(Y + 1) + 'q2-' + (4 + i % 2) + ' 3.200-.6t3-1', '#ffffff', 0.9); }); } else s += K.tree(70, 12, 0.8) + K.tree(132, 12, 0.9, 1) + K.bush(100, 12, 0.8, '#ffd84d');
+  if (l > 1) s += [30, 170].map(x => K.ln('#5b6472', 1.6, [x, 8, 0], [x, 8, 96]) + K.box(x - 9, x + 9, 5, 9, 92, 104, '#3c4658') + [x - 5, x, x + 5].map(a => gC(stX(a, 9.4), stY(a, 9.4, 98), 1.4, K.lit ? 'rgb(255,246,205)' : '#eef4f9')).join('') + (K.lit ? gE(stX(x, 9), stY(x, 9, 98), 20, 16, 'url(#hg-stg)') : '')).join('');
+  s += skRampe(K, l, 0, 22, 74) + K.ln('#8fa0b0', 0.5, [56, 48, 0], [144, 48, 0]); s += skRampe(K, l, 1, 22, 74);
+  if (l) s += K.disc(100, 48, 0, 25, '#9aa4ae') + K.disc(100, 48, -2.5, 20, '#7f8a95') + K.disc(100, 48, -4.5, 13, '#6d7782') + K.disc(100, 48, 0, 25, 'none', ' stroke="#eef2f5" stroke-width="1.1"');
+  else s += K.box(82, 118, 42, 54, 0, 7, '#c9a06a') + K.ln('#8b95a5', 1.3, [78, 64, 0], [78, 64, 9], [122, 64, 9], [122, 64, 0]);
+  return s + lbG(K, 'skate') + K.bank(70, 90) + (l ? K.bank(130, 90) : '') + K.lamp(18, 92, 12) + K.lamp(182, 92, 12) + (l > 1 ? U.fa(100, 88, 40, '#e0483a') : '');
+}
+const SKB = '<g>' + gL('M-3.200-.9L-2.300-.3H2.300L3.200-.9', '#c4392f', 0.9) + gC(-1.7, 0.3, 0.5, '#2f3644') + gC(1.7, 0.3, 0.5, '#2f3644') + '</g>';
+LB.skate = {vor: 10, neu(o, l) {
+  const Y = l ? [30, 68, ...(l > 1 ? [48] : [])] : [30, 68]; o.sk = Y.map((y, i) => { const n = lbM(o, {x: 100, y, a: 'halt', m: 'helm', c: ['#e08b48', '#5b8fbf', '#c65a50'][i], g: i === 1 ? 0.84 : 1}), b = lbD(o, 100, y, SKB, {}); return {n, b, t: o.r() * 6, y, v: l > 1 ? 1.25 : 1.1}; });
+  const P = (x, y, i) => { const n = lbM(o, {x, y, a: 'steh', b: true, m: i % 2 ? 'kappe' : ''}); n.G = (function* () { for (;;) { yield lbZ(o, 2, 5); n.a = lbW(o, ['klatsch', 'jubel', 'wink', 'klatsch']); if (o.r() < 0.5) lbB(o, n, lbW(o, ['stern', 'lach']), 1.6); yield 1.8; n.a = 'steh'; } })(); }; [[62, 84], [136, 85], ...(l ? [[76, 86], [150, 84]] : []), ...(l > 1 ? [[88, 84], [122, 86], [164, 87]] : [])].forEach((p, i) => P(p[0], p[1], i));
+}, takt(o, dt) {
+  const l = o.l, H = skH(l, 12); o.sk.forEach(s => { // hin und her wie ein Pendel, oben an der Kante ein kleiner Sprung
+    const A = l > 1 ? 94 : 88; s.t += dt * s.v; const c = Math.cos(s.t), q = Math.sin(s.t), x = 100 + A * c, r = Math.max(12, Math.min(188, x)), hoch = Math.max(0, Math.abs(c) - 0.93) / 0.07 * (l > 1 ? 24 : l ? 9 : 3); let z = skH(l, r) + hoch; if (l && Math.abs(s.y - 48) < 20 && Math.abs(r - 100) < 24) z -= 3;
+    else if (!l && s.y === 68 && Math.abs(r - 100) < 30) z += 15 * (1 - ((r - 100) / 30) ** 2); s.n.x = r; s.n.y = s.y; s.n.z = z + 2.5; s.n.s = -q < 0 ? -1 : 1; s.n.a = hoch > 7 ? 'jubel' : z > H * 0.3 ? 'knie' : 'halt'; s.b.x = r; s.b.y = s.y; s.b.z = z; s.b.s2 = r + s.y - 0.5;
+  });
+}};
+
+// Kletterturm: bunte Griffe, das Seil läuft oben über eine Rolle
+const klGr = (K, x0, x1, z0, z1, f) => { const r = gRnd(x0 * 7 + z1 * 13 + 5), c = ['#e0483a', '#f5b301', '#39b36b', '#3f7fd0', '#a45fc0', '#f08a3c']; let s = ''; for (let z = z0 + 5; z < z1 - 3; z += 8) for (let x = x0 + 4; x < x1 - 2; x += 9) { const p = f(x + r() * 5, z + r() * 4); s += gE(p[0], p[1], 0.95, 0.75, c[Math.floor(r() * 6)]); } return s; };
+function klBild(K, U, l) {
+  const w = '#eae4d8', L = (x0, x1, y, z0, z1) => klGr(K, x0, x1, z0, z1, (x, z) => [stX(x, y), stY(x, y, z)]), R = (x, y0, y1, z0, z1) => klGr(K, y0, y1, z0, z1, (y, z) => [stX(x, y), stY(x, y, z)]);
+  let s = K.gr(4, 96, 4, 96, K.pf) + K.gr(8, 92, 50, 82, '#4f8fc4') + K.gr(66, 92, 14, 82, '#4f8fc4') + K.tree(12, 12, 0.8) + K.sh(26, 66, 18, 50);
+  s += K.box(26, 66, 18, 50, 0, 100, w) + K.pg(shade('#f2b84b', K.r ? 0.83 : 1), [26, 50.2, 0], [42, 50.2, 0], [34, 50.2, 46], [26, 50.2, 60]) + K.pg(shade('#5fa278', K.r ? 0.83 : 1), [66, 50.2, 100], [66, 50.2, 52], [50, 50.2, 74], [46, 50.2, 100]) + L(26, 66, 50.4, 0, 98) + K.pg(shade('#c65a50', K.r ? 1 : 0.83), [66.2, 50, 30], [66.2, 32, 0], [66.2, 50, 0]) + R(66.4, 18, 50, 0, 98);
+  s += K.box(23, 69, 15, 56, 100, 106, '#5b6472') + (l > 1 ? '' : stHeb(106, U.fa(46, 30, 22, '#e0483a')));
+  if (l) s += K.box(70, 92, 20, 44, 0, 50, '#d9cfbd') + klGr(K, 70, 92, 0, 48, (x, z) => [stX(x, 44.3), stY(x, 44.3, z)]) + R(92.3, 20, 44, 0, 48) + K.box(70, 92, 20, 44, 50, 53, '#5fa278') + K.ln('#3c4658', 0.9, [68, 50, 100], [92, 46, 53]) + U.li([[68, 52, 98], [92, 46, 54]], 5, 1);
+  if (l > 1) s += K.pg('#2f3644', [28, 50.6, 4], [45, 50.6, 4], [45, 50.6, 98], [28, 50.6, 98]) + [32.5, 41].map(x => Array.from({length: 9}, (_, i) => gP('M' + sP(x - 1.5, 50.8, 9 + i * 10) + 'l1.800-1.200 .9 1.700z', '#ff5a4a')).join('')).join('') + K.box(30, 43, 50, 53, 88, 97, '#14181f') + K.L(32, 41, 53.3, 90, 95, K.lit ? 'rgb(255,110,90)' : '#ff6a52') + K.box(28, 64, 20, 46, 106, 126, '#e8f0f4') + K.wL(28, 64, 46, 107, 125, 4, 1, 0.88, 0.84, 0) + K.wR(64, 20, 46, 107, 125, 3, 1, 0.88, 0.84, 0) + K.box(25, 67, 17, 50, 126, 129, '#5fa278') + U.pv(30, 62, 22, 40, 129, 4);
+  return s + lbG(K, 'kletter') + K.lamp(10, 92, 11) + K.bush(90, 92, 0.8, '#ffd84d');
+}
+LB.kletter = {vor: 14, neu(o, l) {
+  const B = l ? [[36, 0], [56, 1]] : [[46, 0]]; o.se = B.map(([x, i]) => { const s = {x, t: lbD(o, x, 52, '', {roh: 1, s: x + 52})}; s.n = lbM(o, {x, y: 53, a: 'steh', b: true, c: ['#e08b48', '#5b8fbf'][i], m: 'helm gel', g: 0.95}); s.u = lbM(o, {x: x + 8, y: 72, a: 'halt', b: true, c: ['#5fa278', '#c65a50'][i]}); return s; });
+  o.se.forEach((s, i) => { const n = s.n; n.G = (function* () { yield i * 4 + 0.5; for (;;) { const top = 84 - (l > 1 && !i ? 4 : 0); n.a = 'klett'; n.kl = l > 1 && !i ? 17 : 8.5; while (n.z < top) { yield () => n.z >= n.zi; if (n.zi >= top) break; n.kl2 = n.kl; n.kl = 0; yield lbZ(o, 0.2, 0.8); n.kl = n.kl2; n.zi = Math.min(top, n.z + 12 + o.r() * 18); } n.kl = 0; n.a = 'jubel'; lbB(o, n, 'stern', 2); s.u.a = 'klatsch'; yield 2; s.u.a = 'halt'; n.a = 'halt'; n.kl = -26; n.zi = 0; yield () => n.z <= 0; n.kl = 0; n.a = 'steh'; n.b = false; n.s = -1; s.u.b = true; lbB(o, s.u, 'lach', 1.6); yield 1.8; n.b = true; yield lbZ(o, 1, 3); n.zi = 14; } })(); n.zi = 14; });
+  [[20, 88], [72, 88]].slice(0, l + 1).forEach(p => { const n = lbM(o, {x: p[0], y: p[1], b: true}); n.G = (function* () { for (;;) { yield lbZ(o, 3, 7); n.a = lbW(o, ['rede', 'wink', 'klatsch']); yield 2; n.a = 'steh'; } })(); });
+}, takt(o, dt) { o.se.forEach(s => { const n = s.n; if (n.kl) n.z = Math.max(0, Math.min(90, n.z + n.kl * dt)); const k = Math.round(n.z); if (s.z === k) return; s.z = k; const r = (x, y, z) => gn(stX(x, y) - stX(s.x, 52)) + ' ' + gn(stY(x, y, z) - stY(s.x, 52)); s.t.k = 'seil' + k; s.t.t = gL('M' + r(s.x, 53, k + 12) + 'L' + r(s.x, 52, 99) + 'L' + r(s.x + 7, 70, 12), '#f4efe4', 0.5); }); }};
+
+// Theater: Die Bühne steht vor dem Haus, der Vorhang hängt im Rahmen davor
+function thBild(K, U, l) {
+  const c = l > 1 ? '#f6efe0' : '#f1e4cc', r = '#a8323a', g = '#d9ae45'; let s = K.gr(4, 196, 4, 96, K.pf) + K.sh(24, 176, 10, 46) + K.box(24, 176, 10, 46, 0, 78, c);
+  s += K.L(24, 176, 46.2, 0, 5, '#c9b893') + K.R(176.2, 10, 46, 0, 5, '#c9b893') + K.wL(25, 47, 46, 10, 70, 1, 2, 0.6, 0.7) + K.wL(153, 175, 46, 10, 70, 1, 2, 0.6, 0.7) + K.wR(176, 12, 44, 10, 70, 2, 2, 0.5, 0.7) + K.L(24, 176, 46.4, 74, 78, l ? g : '#c9b893') + K.R(176.4, 10, 46, 74, 78, l ? g : '#c9b893');
+  if (l < 2) s += K.walm(24, 176, 10, 46, 78, 24, '#6b7482', 4, 0.8); else s += K.box(22, 178, 8, 48, 78, 82, c) + K.cyl(100, 28, 22, 82, 94, c) + [-0.5, 0.1, 0.7, 1.3, 1.9].map(a => K.ln('#c9b893', 1.2, [100 + 22 * Math.cos(a), 28 + 22 * Math.sin(a), 82], [100 + 22 * Math.cos(a), 28 + 22 * Math.sin(a), 94])).join('') + K.dome(100, 28, 23, 94, 32, g) + K.cone(100, 28, 4, 125, 14, '#f2cf77') + U.ge(26, 176, 14, 46, 82) + [38, 162].map(x => K.cyl(x, 34, 5, 82, 92, c) + K.dome(x, 34, 5.5, 92, 8, g)).join('');
+  s += K.box(52, 148, 46, 68, 0, 12, '#8a5a34', '#c98f58') + K.L(56, 144, 46.5, 12, 62, '#3a2030') + K.pg(mix(r, '#3a2030', 0.35), [66, 46.7, 12], [134, 46.7, 12], [126, 46.7, 54], [74, 46.7, 54]) + K.disc(100, 46.8, 40, 10, '#f2cf77', gO(0.35));
+  if (l) s += K.gr(90, 110, 69, 97, r) + [[30, 52], [170, 52]].map(p => K.box(p[0] - 9, p[0] + 9, 46, 54, 32, 36, c) + K.L(p[0] - 9, p[0] + 9, 54.2, 36, 42, g)).join('') + [34, 166].map(x => K.cyl(x, 62, 4, 0, 5, c) + K.fir(x, 62, 0.5)).join('');
+  return s + lbG(K, 'theater') + K.lamp(14, 90, 13) + K.lamp(186, 90, 13) + (l ? [[56, '#fff3c4'], [144, '#fff3c4']].map(([x]) => gP('M' + sP(x, 70, 76) + 'L' + sP(x < 100 ? 78 : 104, 58, 13) + 'L' + sP(x < 100 ? 100 : 126, 58, 13) + 'Z', '#fff3c4', gO(K.lit ? 0.28 : 0.13))).join('') : '') + (l > 1 ? stHeb(82, U.fa(30, 24, 24, r) + U.fa(162, 24, 24, r)) : '');
+}
+function thVor(K, w) { // der Vorhang, w 0 zu bis 1 offen
+  const r = '#b5343c', d = '#8f2630', h = 42 - w * 34; let s = ''; for (const q of [0, 1]) for (let i = 0; i < 6; i++) { const a = h / 6, x = q ? 142 - (i + 1) * a : 58 + i * a; s += K.L(x, x + a, 69, 13, 61, i % 2 ? d : r); } return s;
+}
+LB.theater = {vor: 15, vorn: n => !!n.pub, neu(o, l) {
+  const K = o.K, c = '#f6efe0', g = '#d9ae45', r = '#b5343c'; o.w = 1; o.vo = 1; o.vh = lbD(o, 0, 0, '', {roh: 1, s: 400});
+  lbE(o, 0, 0, K.box(50, 58, 66, 72, 12, 62, c) + K.box(142, 150, 66, 72, 12, 62, c) + K.box(48, 152, 46, 73, 62, 72, l ? r : c) + K.L(48, 152, 73.3, 62, 64, g) + gC(stX(94, 73.5), stY(94, 73.5, 68), 2.1, '#fffdf6') + gL('M' + gn(stX(94, 73.5) - 1) + ' ' + gn(stY(94, 73.5, 68) + 0.3) + 'q1 1.200 2 0', '#a8323a', 0.5) + gC(stX(106, 73.5), stY(106, 73.5, 68), 2.1, '#f2cf77') + gL('M' + gn(stX(106, 73.5) - 1) + ' ' + gn(stY(106, 73.5, 68) + 1) + 'q1-1.200 2 0', '#a8323a', 0.5), {s: 410});
+  const S = l > 1 ? [[44, 82], [58, 82], [72, 82], [122, 82], [136, 82], [150, 82], [52, 93], [66, 93], [128, 93], [142, 93]] : l ? [[48, 84], [64, 84], [80, 84], [120, 84], [136, 84], [152, 84]] : [[58, 84], [76, 84], [106, 84], [124, 84]];
+  S.forEach(p => lbE(o, 0, 0, K.box(p[0] - 5, p[0] + 5, p[1] - 3, p[1] + 3, 0, 6, l ? '#a8323a' : '#8a5a34'), {s: 500 + p[0] + p[1]})); const P = S.map((p, i) => lbM(o, {x: p[0], y: p[1], z: 4, a: 'sitz', b: true, s: i % 2 ? -1 : 1, s2: 500 + p[0] + p[1] + 1, pub: 1}));
+  const KO = [['#e0b23c', 'kappe'], ['#7f6bb0', 'talar'], ['#5fa278', '']], A = KO.slice(0, l ? 3 : 2).map((k, i) => lbM(o, {x: 84 + i * 16, y: 57, z: 12, c: k[0], m: k[1] + ' frei', v: 17}));
+  lbF(o, (function* () { for (;;) { // ein kurzes Stück: Auftritt, Gespräch, Applaus, Verbeugung, Vorhang
+    o.vo = 1; yield 1.6; for (let i = 0; i < 6; i++) { const a = A[i % A.length], b = A[(i + 1) % A.length]; a.a = 'rede'; lbAn(a, b); a.b = false; lbB(o, a, lbW(o, ['herz', 'maske', 'note', 'frage', 'idee', 'stern']), 2); yield 2.2; a.a = 'steh'; if (i % 2) { a.L = [[a.x, a.y, 12], [Math.max(70, Math.min(130, a.x + (o.r() < 0.5 ? -12 : 12))), 55 + o.r() * 6, 12]]; a.u = 0; } yield 0.7; }
+    A.forEach(a => { a.a = 'hilf'; a.b = false; a.s = 1; }); P.forEach(p => { p.a = 'sklatsch'; }); lbB(o, P[1], 'stern', 2.2); if (l) lbB(o, P[4], 'herz', 2.2); yield 1.6; A.forEach(a => { a.a = 'jubel'; }); yield 1.6; o.vo = 0; yield 2.4; P.forEach(p => { p.a = 'sitz'; }); A.forEach((a, i) => { a.x = 84 + i * 16; a.y = 57; a.a = 'steh'; }); lbB(o, P[2], 'lach', 2); yield 3;
+  } })());
+}, takt(o, dt) { o.w += Math.max(-dt * 0.8, Math.min(dt * 0.8, o.vo - o.w)); const k = Math.round(o.w * 30) / 30; if (k !== o.wk) { o.wk = k; o.vh.k = 'vh' + k; o.vh.t = thVor(o.K, k); } }};
+
+// Museum: Skelett aus hellen Knochen, im dritten Schritt gleitet darüber ein Flugsaurier
+function muDino(K, x, y) {
+  const X = stX(x, y), Y = stY(x, y, 8), b = (d, w) => gL(d, '#f7f1de', w); let s = K.box(x - 30, x + 30, y - 9, y + 9, 0, 8, '#b9a98a', '#d6c9ae');
+  return s + '<g transform="translate(' + gn(X) + ' ' + gn(Y) + ')' + (K.r ? ' scale(-1 1)' : '') + '">' + b('M-4-10L-5-5L-3.500 0M1-10L0-5L2 0', 1.5) + b('M-17-8Q-11-13-4-12T5-13Q9-15 9-22', 1.7) + [-3, -1, 1, 3, 5].map(i => b('M' + i + '-12.600q1.800 2.200.4 5', 0.9)).join('') + b('M6-12L9-9.500L8-8', 0.9) + gP('M7.500-25.500L14-25.200Q16-24.500 15.500-22.800L9.500-21Q6.500-22.500 7.500-25.500Z', '#f7f1de') + b('M10-20.500L14.500-21', 1.1) + gC(10, -24, 0.8, '#5b4a34') + '</g>';
+}
+function muBild(K, U, l) {
+  const st = '#efe6d2', d = '#5f8f86'; let s = K.gr(4, 196, 4, 96, K.pf) + K.gr(6, 60, 62, 84, K.gras) + K.sh(14, 142, 12, 50) + K.box(14, 142, 12, 50, 0, 56, st) + K.wL(18, 52, 50, 8, 50, 2, 1, 0.5, 0.86) + K.wL(106, 140, 50, 8, 50, 2, 1, 0.5, 0.86) + K.wR(142, 14, 48, 8, 50, 3, 1, 0.5, 0.86) + K.L(14, 142, 50.3, 52, 56, '#d8c9a8') + K.R(142.3, 12, 50, 52, 56, '#d8c9a8');
+  s += l > 1 ? K.box(16, 140, 14, 48, 56, 60, st) + K.cyl(78, 30, 21, 60, 72, st) + K.dome(78, 30, 22, 72, 30, K.lit ? '#ffe3a0' : '#a9d0e4') + K.cone(78, 30, 3, 101, 10, '#d9ae45') : K.walm(14, 142, 12, 50, 56, 20, d, 3, 0.7);
+  s += K.box(56, 102, 50, 62, 0, 5, '#d6c9ae') + K.L(70, 88, 50.5, 5, 40, '#5b3a2a') + [60, 71, 87, 98].map(x => K.cyl(x, 58, 3, 5, 48, '#fbf6ea')).join('') + K.box(55, 103, 48, 63, 48, 54, st) + K.pg(shade(st, K.r ? 0.83 : 1), [55, 63.3, 54], [103, 63.3, 54], [79, 63.3, 69]) + K.pg(K.W ? STSN : shade(d, 0.95), [103, 63, 54], [103, 48, 54], [79, 48, 69], [79, 63, 69]) + gC(stX(79, 63.5), stY(79, 63.5, 59), 1.7, '#d9ae45');
+  [[24, 46, '#c65a50'], [112, 134, '#3f7fb0']].forEach(([a, , c]) => { s += K.L(a + 6, a + 15, 51, 14, 46, c) + gC(stX(a + 10.5, 51.2), stY(a + 10.5, 51.2, 34), 1.5, '#fffaf0'); });
+  if (!l) s += K.tree(162, 24, 1) + K.tree(184, 44, 0.85, 1) + K.bank(160, 66) + K.bush(178, 74, 0.8, '#f3a5bd');
+  else { const g = K.lit ? 'rgb(255,226,150)' : '#cfe6f2', x = 168, y = 50; s += K.sh(148, 188, 30, 70) + K.pg(mix(g, '#7fa9c6', 0.25), [148, 70, 0], [188, 70, 0], [x, y, 52]) + K.pg(mix(g, '#4f7f9f', 0.45), [188, 70, 0], [188, 30, 0], [x, y, 52]); for (let i = 1; i < 5; i++) { const t = i / 5; s += K.ln('#ffffff', 0.6, [148 + 20 * t, 70 - 20 * t, 52 * t], [188 - 20 * t, 70 - 20 * t, 52 * t], [188 - 20 * t, 30 + 20 * t, 52 * t]) + K.ln('#ffffff', 0.5, [148 + 40 * t, 70, 0], [x, y, 52]) + K.ln('#ffffff', 0.5, [188, 70 - 40 * t, 0], [x, y, 52]); } s += K.L(162, 174, 70.3, 0, 15, '#3c4658') + K.tree(184, 12, 0.75) + K.tree(156, 12, 0.7, 1); }
+  s += muDino(K, 40, 74) + K.man(66, 82, '#5b8fbf') + K.man(74, 86, '#e08b48', '#6b4630') + K.man(104, 78, '#7f6bb0') + K.lamp(112, 90, 13);
+  if (l) s += K.man(150, 82, '#c65a50') + K.man(158, 86, '#4f8f86', '#7a4c30') + K.cyl(128, 78, 7, 0, 10, '#d6c9ae') + gP('M' + sP(128, 78, 10) + 'q-5-4-1-8q5-3 3-7q5 5 1 9q-1 3 0 6z', '#4f8f86');
+  if (l > 1) { const X = stX(40, 60), Y = stY(40, 60, 112); s += '<g transform="translate(' + gn(X) + ' ' + gn(Y) + ')"><g class="st-float">' + gP('M-16-5Q-8-9 0-1Q8-9 16-5Q9-4 4 2L0 5L-4 2Q-9-4-16-5Z', '#a8683f') + gP('M-1-1L-1-6L7-9L2-5L1-1Z', '#8a5230') + gL('M-16-5Q-8-7 0 0Q8-7 16-5', '#e0a873', 0.7) + '</g></g>' + U.pv(112, 138, 18, 34, 60, 3) + U.gd(18, 50, 16, 46, 60, [[24, 42], [44, 42]]) + U.li([[112, 90, 32], [150, 92, 34], [188, 90, 32]], 7, 1) + K.lamp(188, 90, 13); }
+  return s;
+}
+
+// Polizeiwache
+const poLicht = (K, x, y, z) => { const X = stX(x, y), Y = stY(x, y, z); return (K.lit ? gE(X, Y - 2, 15, 12, '#4f8fff', gO(0.28)) : '') + gR(X - 2.2, Y - 1, 4.4, 1.4, '#2f3644', ' rx=".4"') + '<g class="tk-pu">' + gP('M' + gn(X - 1.8) + ' ' + gn(Y - 1) + 'v-1.600a1.800 1.800 0 0 1 3.600 0v1.600z', K.lit ? 'rgb(120,180,255)' : '#2f7fe0') + '</g>'; };
+const poAuto = (K, x, y) => stCar(K, x, y, 0, '#f4f7fa') + K.L(x - 14, x + 14, y + 7.3, 4, 7, '#2f6fc0') + K.R(x + 14.3, y - 7, y + 7, 4, 7, '#2f6fc0') + gR(stX(x, y) - 2.4, stY(x, y, 16) - 1.3, 2.4, 1.3, '#2f7fe0') + gR(stX(x, y), stY(x, y, 16) - 1.3, 2.4, 1.3, '#7fb5ff');
+function poBild(K, U, l) {
+  const w = '#f3f5f8', b = '#2f5f9f', sch = (y, z) => kiV(K, 32, 68, y, z, gR(0, 0, 36, 10, b, ' rx="1"') + kiT('POLIZEI', 18, 7.9, 7.6, '#ffffff', 30)); let s = K.gr(4, 96, 4, 96, K.pf) + K.gr(8, 92, 70, 94, K.W ? '#dde2e7' : '#b9bfc6') + K.tree(10, 10, 0.8);
+  if (l < 2) {
+    const h = l ? 62 : 36; s += K.sh(18, 82, 18, 60) + K.box(18, 82, 18, 60, 0, h, w) + K.L(18, 82, 60.2, 0, 4, '#b9c3cc') + K.wL(20, 42, 60, 8, 26, 2, 1, 0.7, 0.9) + K.wL(58, 81, 60, 8, 26, 2, 1, 0.7, 0.9) + K.L(44, 56, 60.3, 0, 23, '#3c4658') + K.L(45.5, 54.5, 60.5, 2, 21, K.lit ? STLIT : '#a9cbe0') + K.wR(82, 20, 58, 8, 26, 3, 1, 0.6, 0.9) + K.L(18, 82, 60.4, 30, 36, b) + K.R(82.4, 18, 60, 30, 36, b);
+    if (l) s += K.wL(20, 81, 60, 41, 57, 5, 1, 0.7, 0.9) + K.wR(82, 20, 58, 41, 57, 3, 1, 0.6, 0.9); s += K.box(15, 85, 15, 63, h, h + 4, '#e3e8ee', K.W ? STSN : '#8b95a5') + sch(61, l ? 41 : 40) + poLicht(K, 76, 54, h + 4) + (l ? U.pv(24, 60, 22, 42, h + 4, 4) + K.ln('#6b7482', 1.1, [72, 24, h + 4], [72, 24, h + 34]) + K.ln('#6b7482', 0.8, [67, 24, h + 26], [77, 24, h + 26]) : K.box(28, 42, 26, 36, h + 4, h + 10, '#c5ced7'));
+  } else {
+    s += K.sh(12, 88, 14, 62) + K.box(12, 88, 14, 62, 0, 50, w) + K.wL(14, 42, 62, 5, 46, 3, 2, 0.84, 0.84) + K.wL(58, 87, 62, 5, 46, 3, 2, 0.84, 0.84) + K.L(44, 56, 62.3, 0, 24, '#3c4658') + K.L(45.5, 54.5, 62.5, 2, 22, K.lit ? STLIT : '#a9cbe0') + K.wR(88, 16, 60, 5, 46, 3, 2, 0.7, 0.84) + K.box(38, 62, 62, 74, 25, 28, b) + U.gd(14, 86, 16, 60, 50, [[18, 56], [82, 56]]) + U.ge(13, 87, 16, 61, 50);
+    s += K.box(20, 46, 20, 46, 50, 92, b) + K.wL(22, 44, 46, 54, 88, 1, 3, 0.7, 0.6, 0) + K.wR(46, 22, 44, 54, 88, 1, 3, 0.7, 0.6, 0) + U.gl(14, 52, 14, 52, 92, 110, 4, 4, 1) + K.box(12, 54, 12, 54, 110, 114, w, K.W ? STSN : '#5b6472') + poLicht(K, 46, 46, 114) + K.ln('#6b7482', 1.1, [26, 26, 114], [26, 26, 138]) + K.disc(26, 26, 128, 6, '#c5ced7') + U.pv(56, 82, 22, 40, 50, 3) + sch(63, 48);
+  }
+  s += poAuto(K, 30, 82) + K.man(58, 78, '#2f4f86') + K.bush(92, 64, 0.8, '#ffffff'); if (l) s += poAuto(K, 72, 84) + K.man(50, 90, '#2f4f86', '#6b4630'); return s + K.lamp(8, 92, 12) + (l > 1 ? stGrab(K, 92, 78, '#2f6fc0') + U.fa(8, 66, 48, b) : '');
+}
+
+// Apotheke
+function apKreuz(K, x, y, z, r) { const X = stX(x, y), Y = stY(x, y, z), a = r * 0.36; return (K.lit ? gE(X, Y, r * 3, r * 2.6, '#39d07a', gO(0.25)) : '') + gP('M' + gn(X - a) + ' ' + gn(Y - r) + 'h' + gn(2 * a) + 'v' + gn(r - a) + 'h' + gn(r - a) + 'v' + gn(2 * a) + 'h' + gn(a - r) + 'v' + gn(r - a) + 'h' + gn(-2 * a) + 'v' + gn(a - r) + 'h' + gn(a - r) + 'v' + gn(-2 * a) + 'h' + gn(r - a) + 'Z', K.lit ? 'rgb(90,235,150)' : '#1f9a55', ' stroke="#ffffff" stroke-width=".8"'); }
+function apBild(K, U, l) {
+  const w = l > 1 ? '#fbfaf6' : '#f2ead6', g = '#2f8a5c'; let s = K.gr(4, 96, 4, 96, K.pf) + K.tree(12, 12, 0.8) + K.sh(22, 80, 20, 62);
+  const laden = (x0, x1, y) => K.L(x0, x1, y + 0.2, 0, 28, g) + K.L(x0 + 3, x0 + 22, y + 0.4, 5, 25, K.lit ? STLIT : '#dff0e6') + stReihe(K, x0 + 4, x0 + 21, y + 0.6, 7, 6, 6, 1) + stReihe(K, x0 + 4, x0 + 21, y + 0.6, 16, 6, 6, 3) + K.L(x0 + 25, x0 + 35, y + 0.4, 0, 24, '#1f5f40') + K.L(x0 + 26.5, x0 + 33.5, y + 0.6, 7, 22, K.lit ? STLIT : '#bfe0ee') + K.L(x0 + 38, x1 - 3, y + 0.4, 5, 25, K.lit ? STLIT : '#dff0e6') + stReihe(K, x0 + 39, x1 - 4, y + 0.6, 7, 9, 4, 2);
+  if (l < 2) s += K.box(22, 80, 20, 62, 0, 54, w) + laden(22, 80, 62) + K.R(80.2, 20, 62, 0, 28, g) + K.wR(80.3, 24, 58, 6, 25, 2, 1, 0.66, 0.9, 0) + K.wL(24, 79, 62, 33, 50, 3, 1, 0.5, 0.9) + K.wR(80, 22, 60, 33, 50, 2, 1, 0.5, 0.9) + K.walm(22, 80, 20, 62, 54, 22, '#a8503a', 4, 0.4) + stMark5(K, 22, 47, 62.5, 32, 9, '#3fa070');
+  else s += K.box(18, 84, 16, 62, 0, 84, w) + laden(20, 82, 62) + K.R(84.2, 16, 62, 0, 28, g) + K.wR(84.3, 20, 58, 6, 25, 2, 1, 0.7, 0.9, 0) + K.wL(20, 83, 62, 32, 80, 4, 2, 0.74, 0.76) + K.wR(84, 18, 60, 32, 80, 3, 2, 0.66, 0.76) + U.ra(19, 30, 62.6, 30, 84) + K.gr(18, 84, 16, 62, '#cfe0d2', 84) + U.gl(24, 64, 20, 50, 84, 104, 5, 4, 1) + K.sat(24, 64, 20, 50, 104, 10, '#cfe6f2', '#dcecf4', 0, 1) + stHeb(84, K.bush(72, 54, 0.7, '#c99ae0') + K.bush(40, 56, 0.6, '#f3a5bd')) + U.ge(20, 83, 18, 61, 84);
+  s += K.ln('#6b7482', 1, [80, 62, l > 1 ? 50 : 42], [90, 68, l > 1 ? 50 : 42]) + (l > 1 ? '<g class="tk-pu">' + apKreuz(K, 91, 69, 50, 5.5) + '</g>' : apKreuz(K, 90, 68, 42, 4.6));
+  s += K.man(40, 76, '#ffffff') + K.man(48, 80, '#7f6bb0', '#6b4630') + K.lamp(90, 92, 12); if (!l) return s + K.bush(14, 78, 0.9, '#f3a5bd') + K.bank(22, 90);
+  return s + [[10, 72, ['#c99ae0', '#a98fd0']], [10, 86, ['#8fcf6c', '#ffd84d']]].map(([x, y, c]) => K.box(x - 4, x + 20, y - 4, y + 5, 0, 5, '#8a5a34', K.W ? '#ffffff' : '#6b8f4a') + (K.W ? '' : [0, 4, 8, 12, 16].map((i, k) => K.ln('#4f8a4a', 0.8, [x + i, y, 5], [x + i, y, 11]) + gC(stX(x + i, y), stY(x + i, y, 12), 1.1, c[k % 2])).join(''))).join('') + K.bank(66, 90) + (l > 1 ? stGrab(K, 62, 82, '#2f8a5c') : '');
+}
+
+// Musikschule: unten eine Klaviatur über die ganze Front, aus den Fenstern steigen Noten
+const muNote = (x, y, z, c, v) => '<g transform="translate(' + gn(stX(x, y)) + ' ' + gn(stY(x, y, z)) + ')"><g class="st-note" style="animation-delay:-' + v + 's">' + gE(-1.1, 0, 1.5, 1.1, c) + gE(3.1, -0.9, 1.5, 1.1, c) + gL('M.2-.1V-6.400L4.400-7.300V-1', c, 0.8) + '</g></g>';
+const muTast = (K, x0, x1, y, z0, z1, n) => { const w = (x1 - x0) / n; return K.L(x0, x1, y, z0, z1, '#fffdf6') + Array.from({length: n - 1}, (_, i) => K.ln('#8b95a5', 0.35, [x0 + (i + 1) * w, y + 0.1, z0], [x0 + (i + 1) * w, y + 0.1, z1]) + (i % 7 !== 2 && i % 7 !== 6 ? K.L(x0 + (i + 0.68) * w, x0 + (i + 1.32) * w, y + 0.2, z0 + (z1 - z0) * 0.42, z1, '#242a36') : '')).join(''); };
+function mkBild(K, U, l) {
+  const c = '#e6a95c', d = '#7a3f5c'; let s = K.gr(4, 96, 4, 96, K.pf) + K.tree(12, 12, 0.85) + K.tree(90, 12, 0.7, 1);
+  if (l < 2) s += K.sh(20, 80, 20, 60) + K.box(20, 80, 20, 60, 0, 56, c) + muTast(K, 20, 80, 60.3, 26, 36, 17) + K.wL(22, 42, 60, 5, 23, 1, 1, 0.74, 0.9) + K.wL(58, 78, 60, 5, 23, 1, 1, 0.74, 0.9) + K.L(44, 56, 60.3, 0, 22, d) + K.wL(22, 78, 60, 39, 54, 4, 1, 0.56, 0.86) + K.wR(80, 22, 58, 5, 23, 2, 1, 0.56, 0.9) + K.wR(80, 22, 58, 37, 54, 2, 1, 0.56, 0.86) + K.sat(20, 80, 20, 60, 56, 24, d, c, 0, 5) + (l ? U.sd(26, 54, 62, 52.8, 47, 69, 4) : '');
+  else s += K.sh(14, 86, 14, 62) + K.box(14, 86, 14, 62, 0, 66, '#fbf3e4') + U.gl(15, 85, 58, 63, 0, 30, 8, 1, 1) + muTast(K, 14, 86, 63.4, 32, 46, 20) + K.R(86.3, 14, 62, 32, 46, '#242a36') + K.wL(16, 84, 62, 49, 63, 6, 1, 0.66, 0.86) + K.wR(86, 16, 60, 5, 28, 3, 1, 0.7, 0.9) + K.wR(86, 16, 60, 49, 63, 3, 1, 0.66, 0.86) + K.L(44, 57, 63.6, 0, 25, d) + K.cyl(50, 38, 25, 66, 76, '#f0dfc2') + K.dome(50, 38, 26, 76, 30, d) + K.cone(50, 38, 3, 105, 10, '#d9ae45') + U.pv(70, 84, 18, 34, 66, 2);
+  const X = stX(l > 1 ? 80 : 72, 60), Y = stY(l > 1 ? 80 : 72, 60, l > 1 ? 72 : 50); if (l > 1) s += '<g transform="translate(' + gn(X) + ' ' + gn(Y) + ') scale(' + (K.r ? -1 : 1) + ' 1)">' + gL('M2-4Q5-8 2.500-11Q0-8 1-3L2 5Q2 8-.5 7', '#d9ae45', 1.3) + gL('M-1.500-2Q-4 2 0 3.500T4 0T0-1.500', '#d9ae45', 1.2) + '</g>';
+  s += K.man(36, 82, '#5b8fbf') + K.ln('#a9642e', 1.8, [38, 84, 9], [44, 84, 15]) + K.man(62, 78, '#c65a50', '#6b4630') + muNote(32, 60, 50, d, 0.4) + muNote(62, 60, 54, '#3f6fa0', 1.7);
+  if (!l) return s + K.bush(86, 84, 0.9, '#ffd84d') + K.bush(12, 80, 0.8, '#f3a5bd') + K.lamp(90, 92, 12);
+  s += K.disc(24, 84, 0, 15, '#1d2a20', gO(0.14)) + K.cyl(24, 84, 14, 0, 5, '#c98f58', '#e0b27c') + [[12, 80], [32, 76], [18, 95], [36, 90]].map(p => K.ln('#fffaf0', 1.2, [...p, 5], [...p, 30])).join('') + stHeb(5, K.man(22, 84, '#7f6bb0') + K.man(28, 86, '#5fa278', '#7a4c30')) + K.cone(24, 84, 18, 30, 13, d) + muNote(24, 90, 42, '#e0b23c', 1);
+  return s + K.lamp(90, 92, 12) + K.bank(66, 92) + (l > 1 ? K.man(74, 84, '#2f3644') + K.man(82, 80, '#2f3644', '#eab98f') + muNote(50, 62, 80, '#d9ae45', 2.2) + U.li([[42, 90, 28], [66, 96, 26], [90, 92, 32]], 6) : K.bush(86, 82, 0.8, '#ffd84d'));
+}
+
+// Eisdiele mit Riesenwaffel
+const eiWaffel = (K, x, y, z, n) => { const X = stX(x, y), Y = stY(x, y, z), f = ['#f3a5bd', '#fff1cf', '#8a5a34', '#a9dcc0']; return '<g transform="translate(' + gn(X) + ' ' + gn(Y) + ')">' + gP('M-7.500-14Q0-10.500 7.500-14L0 4Z', '#d9a066') + gL('M-5-9.500L2.500-1.500M-7-14L4.500-5M5-9.500L-2.500-1.500M7-14L-4.500-5', '#b87d42', 0.6) + (n > 2 ? gC(0, -30, 6, f[3]) + gC(-1.800, -31.800, 1.800, '#ffffff', gO(0.45)) : '') + (n > 1 ? gC(0, -24.500, 6.600, f[2]) : '') + gC(-4.400, -17, 6.200, f[0]) + gC(4.400, -17, 6.200, f[1]) + gC(-6, -19, 1.800, '#ffffff', gO(0.45)) + gC(0, n > 2 ? -36.500 : n > 1 ? -31.500 : -23.800, 1.700, '#d8372b') + '</g>'; };
+function eiBild(K, U, l) {
+  const c = '#bfe3d4', r = '#e8879c', w = '#fffaf0'; let s = K.gr(4, 96, 4, 96, K.pf) + K.sh(20, 78, 12, 50) + K.tree(8, 14, 0.75); const h = l > 1 ? 66 : 38;
+  s += K.box(20, 78, 12, 50, 0, h, c) + K.L(20, 78, 50.2, 0, 6, r) + K.R(78.2, 12, 50, 0, 6, r) + K.L(26, 56, 50.3, 10, 28, K.lit ? STLIT : '#3f5a5f') + K.L(28, 54, 50.5, 11, 15, w) + [0, 1, 2, 3, 4].map(i => gC(stX(31 + i * 5, 50.6), stY(31 + i * 5, 50.6, 15.5), 1.2, ['#f3a5bd', '#fff1cf', '#8a5a34', '#a9dcc0', '#f2b84b'][i])).join('') + K.man(44, 51, '#ffffff') + K.L(25, 57, 50.8, 6, 12, w) + K.L(61, 73, 50.3, 0, 26, r) + K.L(63, 71, 50.5, 9, 23, K.lit ? STLIT : '#dff0e6') + K.wR(78, 14, 48, 9, 28, 2, 1, 0.66, 0.9) + K.box(17, 81, 9, 53, h, h + 4, w, K.W ? STSN : '#f6dfe3');
+  if (l > 1) s += K.wL(22, 76, 50, 42, 62, 4, 1, 0.76, 0.86) + K.wR(78, 14, 48, 42, 62, 3, 1, 0.7, 0.86) + U.ge(18, 80, 11, 52, h + 4) + U.sc(70, 22, h + 4, r) + stHeb(h + 4, K.man(64, 40, '#5b8fbf') + K.man(72, 44, '#e08b48', '#6b4630') + K.bush(26, 46, 0.6, '#f3a5bd'));
+  s += stMark5(K, 20, 78, 50.5, 33, 11, r); return s + eiWaffel(K, 42, 28, h + 4, l + 1) + lbG(K, 'eisd') + K.lamp(94, 62, 12) + (l ? U.li([[20, 62, 27], [50, 66, 28], [94, 62, 30]], 8, 1) : K.bush(90, 20, 0.8, '#f3a5bd'));
+}
+LB.eisd = {vor: 20, neu(o, l) {
+  const c = o.K.W ? '#f4f8fb' : '#e8879c'; if (l) lbGastro(o, l > 1 ? [[24, 86], [78, 82]] : [[78, 82]], [66, 54], {schirm: [c, mix(c, '#ffffff', 0.4)]}); o.q2 = []; const platz = i => [40 - i * 1, 60 + i * 10];
+  lbF(o, (function* () { yield 0.5; for (;;) { if (o.q2.length < 3) { const n = o.r() < 0.4 ? lbKind(o, {x: 99, y: 90, bl: 0, bz: 1, ga: 'geh', v: 22}) : lbKommt(o); o.q2.push(n); n.G = (function* () { // anstellen, aufrücken, bestellen, schlecken
+    let i = o.q2.indexOf(n); yield [[Math.min(n.x, 94), 92], [52, 92], platz(i)]; for (;;) { n.b = true; const j = o.q2.indexOf(n); if (j < i) { i = j; yield [platz(i)]; continue; } if (!i) break; yield () => o.q2.indexOf(n) < i; }
+    n.b = true; n.a = 'rede'; lbB(o, n, 'eis', 1.8); yield 2.2; n.a = 'halt'; yield 0.8; n.b = false; n.m = (n.m || '') + ' eis'; n.ga = 'trag'; o.q2.shift(); yield [[56, 62], [60, 78]]; n.a = 'trag'; n.s = 1; lbB(o, n, lbW(o, ['lach', 'herz']), 1.8); yield 2; n.ga = 'geh'; yield* lbHeim(o, n); })(); } yield lbZ(o, 2.5, 6); } })());
+}};
+
+[['baumhaus', bhBild, ['Zweites Baumhaus mit Hängebrücke', 'Drittes Baumhaus, Rutsche und Lichterketten']], ['zoo', zoBild, ['Ponyreiten auf der Runde', 'Große Scheune und Alpakas']], ['skate', skBild, ['Mulde und bunte Graffitiwand', 'Hohe Halfpipe mit Flutlicht und Publikum']],
+  ['kletter', klBild, ['Zweites Seil und ein Felsblock', 'Speedwand mit Uhr und Hütte ganz oben']], ['theater', thBild, ['Roter Teppich, Logen und Scheinwerfer', 'Opernhaus mit goldener Kuppel']], ['museum', muBild, ['Gläserne Pyramide mit neuer Ausstellung', 'Glaskuppel und ein Flugsaurier über dem Eingang']],
+  ['polizei', poBild, ['Zweites Stockwerk, Funkmast und Streifenwagen', 'Moderne Leitstelle mit Turm']], ['apo', apBild, ['Kräutergarten und Bank', 'Gesundheitshaus mit Gewächshaus auf dem Dach']], ['musik', mkBild, ['Musikpavillon im Hof', 'Konzertsaal mit Kuppel']], ['eisd', eiBild, ['Tische im Freien und neue Sorten', 'Dachterrasse und Riesenwaffel mit vier Kugeln']]
+].forEach(([id, f, t]) => { STD[id] = K => f(K, stKitU(K), 0); STU[id] = {t, d: (K, U, c, r, l) => f(K, U, l)}; });
+Object.assign(STREI, {zoo: 90, skate: 80, kletter: 75, theater: 150, museum: 160, polizei: 130, apo: 80, musik: 95, eisd: 45});
+[['apo', 0], ['polizei', 1], ['musik', 2], ['eisd', 3], ['zoo', 4], ['skate', 4], ['kletter', 4], ['theater', 5], ['museum', 5]].forEach(([id, b]) => STBER[b][1].push(id));
+Object.assign(PAF, {baumhaus: 2, apo: 2, eisd: 2, zoo: 2, polizei: 3, skate: 3, kletter: 3, musik: 4, theater: 5, museum: 5});
+// --- Vierte Stufe: Zwölf Gebäude bekommen nach der dritten Stufe noch etwas Besonderes, das oben oder vorn dazukommt. b ist das Bild der dritten Stufe
+const ST4 = {
+  efh: ['Turmzimmer mit Ausblick und E-Auto', (K, U, b) => b + U.gl(58, 84, 18, 44, 59, 86, 2, 2, 1, '#fbfaf6') + K.walm(58, 84, 18, 44, 86, 16, '#5b6472', 4) + K.ln('#8b95a5', 0.9, [71, 31, 101], [71, 31, 113]) + K.ln('#d9ae45', 1, [66, 31, 109], [76, 31, 109]) + U.eauto(88, 80, '#5fa278')],
+  reihe: ['Gewächshäuser auf den Dächern und Lichterketten', (K, U, b) => b + [0, 1, 2].map(i => { const x = 12 + i * 58.7; return U.gl(x + 14, x + 45, 22, 42, 74, 90, 4, 3, 1) + K.sat(x + 14, x + 45, 22, 42, 90, 10, '#cfe6f2', '#dcecf4', 0, 1) + K.bush(x + 41, 80, 0.7, '#c99ae0'); }).join('') + U.li([[14, 76, 62], [70, 72, 64], [129, 76, 62], [187, 76, 62]], 9)],
+  alt: ['Kupferkuppel mit Dachterrasse', (K, U, b) => b + K.cyl(52, 40, 21, 127, 139, mix('#f6efe0', '#ffffff', 0.3)) + [-0.6, 0, 0.6, 1.2, 1.8, 2.3].map(a => K.ln('#d8b255', 1, [52 + 21 * Math.cos(a), 40 + 21 * Math.sin(a), 127], [52 + 21 * Math.cos(a), 40 + 21 * Math.sin(a), 139])).join('') + K.dome(52, 40, 22, 139, 27, '#5fa895') + K.cyl(52, 40, 4, 165, 172, '#f6efe0') + K.cone(52, 40, 5, 172, 15, '#d8b255') + (K.lit ? gE(stX(52, 40), stY(52, 40, 150), 20, 17, 'url(#hg-stg)', gO(0.5)) : '') + U.ge(23, 82, 17, 63, 127)],
+  wg: ['Lernloft über den Dächern und Basketballkorb', (K, U, b, c) => b + K.box(14, 76, 20, 66, 104, 110, c) + U.gl(16, 74, 22, 64, 110, 140, 5, 3, 1, '#fbfaf6') + K.box(13, 77, 19, 67, 140, 145, c) + U.gd(16, 74, 22, 64, 145, [[22, 56], [66, 56]]) + U.pv(28, 66, 26, 42, 145, 4) + stHeb(104, K.ln('#6b7482', 1.3, [90, 30, 0], [90, 30, 22]) + K.L(84, 96, 31, 18, 28, '#fffdf6') + K.disc(90, 35, 18, 3, 'none', ' stroke="#e0662c" stroke-width=".9"') + K.man(98, 48, '#e08b48') + gC(stX(94, 44), stY(94, 44, 16), 1.4, '#e0822c'))],
+  cafe: ['Riesige Kaffeetasse auf dem Dach', (K, U, b, c) => { const X = stX(48, 28), Y = stY(48, 28, 46), d = K.r ? -1 : 1; return b + K.disc(48, 28, 45, 25, '#ffffff') + K.disc(48, 28, 46, 19, '#e3e8ee') + gL('M' + gn(X + 10 * d) + ' ' + gn(Y - 14) + 'q' + 9 * d + '-1 ' + 7 * d + ' 5t' + -9 * d + ' 5', '#ffffff', 2.4) + K.cyl(48, 28, 13, 47, 82, '#ffffff', '#ffffff', 20) + K.cyl(48, 28, 17.6, 66, 73, c, c, 18.6) + K.disc(48, 28, 82, 20, '#ffffff') + K.disc(48, 28, 81.5, 17, '#7a4a2c') + gL('M' + gn(X - 2.6) + ' ' + gn(Y - 13) + 'q2.600-1.800 5.200 0', '#f1dcc0', 1) + [[-3, 0], [1, 0.9], [4, 1.8]].map(([x, v]) => '<g class="st-note" style="animation-delay:-' + v + 's">' + gL('M' + gn(X + x) + ' ' + gn(Y - 16) + 'q2-2.500 0-5t0-5', '#ffffff', 1.2, gO(0.85)) + '</g>').join(''); }],
+  markt: ['Uhrturm mit Wetterhahn', (K, U, b) => { const e = '#4c6b5f', g = K.lit ? 'rgb(255,226,150)' : '#cfe6f2', X = stX(50, 62.4), Y = stY(50, 62.4, 91); return b + K.box(38, 62, 38, 62, 58, 80, '#f4efe4') + K.wL(39, 61, 62, 64, 78, 3, 1, 0.8, 0.9, 0) + K.wR(62, 39, 61, 64, 78, 3, 1, 0.8, 0.9, 0) + K.box(36, 64, 36, 64, 80, 102, '#f4efe4') + [[36, 64], [64, 64], [64, 36]].map(p => K.ln(e, 1.6, [...p, 80], [...p, 102])).join('') + gC(X, Y, 3.5, '#fffdf6', ' stroke="' + e + '" stroke-width=".9"') + gL('M' + gn(X) + ' ' + gn(Y - 2.3) + 'V' + gn(Y) + 'l1.600.8', '#3c4658', 0.7) + K.R(64.3, 43, 57, 85, 97, g) + K.walm(36, 64, 36, 64, 102, 24, e, 5) + K.ln('#6b7482', 0.9, [50, 50, 125], [50, 50, 140]) + '<g transform="translate(' + gn(stX(50, 50)) + ' ' + gn(stY(50, 50, 140)) + ')">' + gP('M-4-.5Q-1.500 1 .5-.6L1-3.400L3-2.200L2.200-1.400Q2 1.600-.6 1.700Q-3.500 1.600-4-.5Z', '#e0b23c') + '</g>' + K.box(8, 20, 84, 94, 0, 8, '#8a5a34', '#e58a3a') + K.box(80, 92, 82, 92, 0, 8, '#8a5a34', '#c4504f'); }],
+  schule: ['Sternwarte und Forscherlabor auf dem Dach', (K, U, b) => b + K.cyl(158, 32, 20, 62, 78, '#fbfaf6') + K.ln('#5b8fbf', 1.3, [145, 47, 70], [170, 47, 70]) + K.dome(158, 32, 20, 78, 25, '#8fb0c8') + K.pg('#26314f', [154, 50, 80], [162, 50, 80], [161, 38, 101], [156, 38, 101]) + K.ln('#e0b23c', 2.4, [158, 44, 90], [158, 62, 104]) + K.ln('#fffdf6', 2.6, [158, 58, 100.5], [158, 63, 105]) + U.gl(18, 62, 42, 62, 62, 80, 5, 2, 1) + K.sat(18, 62, 42, 62, 80, 9, '#cfe6f2', '#dcecf4', 0, 1) + [26, 36, 46, 54].map((x, i) => gC(stX(x, 62.5), stY(x, 62.5, 67), 1.2, ['#5fa278', '#f2496b', '#5fa278', '#ffd23f'][i])).join('')],
+  bib: ['Turm aus Büchern mit Leselicht', (K, U, b) => { const B = [['#c65a50', 0, 0], ['#4f8fc4', 3, 1], ['#e0a24a', -2, 2], ['#5fa278', 2, 0], ['#7f6bb0', -1, 3], ['#c65a50', 2, 1]]; let s = ''; B.forEach(([c, d, e], i) => { const z = 54 + i * 12, x0 = 134 + d, x1 = 172 + d, y0 = 24 + e, y1 = 54 + e; s += K.box(x0, x1, y0, y1, z, z + 11, '#fffaf0', c) + K.L(x0, x1, y1 + 0.3, z, z + 11, c) + K.ln('#f2e0b8', 0.9, [x0 + 5, y1 + 0.5, z + 1], [x0 + 5, y1 + 0.5, z + 10]) + K.ln('#f2e0b8', 0.9, [x1 - 5, y1 + 0.5, z + 1], [x1 - 5, y1 + 0.5, z + 10]) + [3, 5.5, 8].map(h => K.ln('#d8ccb0', 0.4, [x1 + 0.2, y0, z + h], [x1 + 0.2, y1, z + h])).join('') + K.R(x1 + 0.3, y0, y1, z, z + 1.4, c) + K.R(x1 + 0.3, y0, y1, z + 9.8, z + 11, c); }); return b + s + U.ge(138, 170, 28, 54, 125) + K.ln('#4c5566', 1.1, [142, 34, 126], [142, 34, 148], [152, 42, 154]) + K.cone(153, 43, 6, 148, 9, '#e0b23c') + (K.lit ? gE(stX(153, 43), stY(153, 43, 142), 15, 12, 'url(#hg-stg)') : '') + stHeb(125, K.man(158, 46, '#5b8fbf')); }],
+  uni: ['Forschungsturm mit Aussichtsplattform', (K, U, b) => b + K.box(147, 185, 131, 165, 87, 91, U.holz) + U.gl(149, 183, 133, 163, 91, 139, 4, 4, 3, '#fbfaf6') + [107, 123].map(z => K.L(148, 184, 163.6, z, z + 2, U.holz) + K.R(183.6, 132, 164, z, z + 2, U.holz)).join('') + K.cyl(166, 148, 29, 139, 144, '#fbfaf6') + U.gl(154, 178, 136, 160, 144, 158, 3, 3, 1) + K.cyl(166, 148, 19, 158, 162, '#5b8fbf') + K.dome(166, 148, 13, 162, 13, '#d9ae45') + K.ln('#6b7482', 1, [166, 148, 175], [166, 148, 198]) + gC(stX(166, 148), stY(166, 148, 199), 1.4, K.lit ? 'rgb(255,110,90)' : '#d8453a') + (() => { const X = stX(166, 148), Y = stY(166, 148, 153); return '<g class="tk-pu">' + gL('M' + gn(X - 13) + ' ' + gn(Y + 1) + 'A13 5.500 0 0 0 ' + gn(X + 13) + ' ' + gn(Y + 1), '#7fd0e8', 1.4) + '</g>'; })()],
+  klinik: ['Kinderstation mit Regenbogen und Notfalldrohne', (K, U, b) => { const F = ['#e0483a', '#f2a13c', '#f5d33c', '#5fbf6a', '#4f8fd0', '#8f6bc0']; let s = b + U.gl(122, 174, 96, 160, 58, 84, 5, 6, 1, '#fbfaf6') + K.box(119, 177, 93, 163, 84, 88, '#fbfaf6') + F.map((c, i) => K.L(122 + i * 8.7, 130.7 + i * 8.7, 160.4, 58, 63, c)).join('') + U.gd(122, 174, 96, 160, 88, [[128, 152], [168, 152], [168, 102]]); F.forEach((c, i) => { let d = ''; for (let k = 0; k <= 12; k++) { const a = Math.PI * k / 12; d += (k ? 'L' : 'M') + sP(147 - (22 - i * 2.6) * Math.cos(a), 128, 88 + (36 - i * 4.2) * Math.sin(a)); } s += gL(d, c, 1.5); }); const X = stX(150, 176), Y = stY(150, 176, 104); return s + stHeb(88, K.man(140, 140, '#f2cf77') + K.man(152, 144, '#c65a50')) + '<g transform="translate(' + gn(X) + ' ' + gn(Y) + ')"><g class="tk-sw">' + gL('M-7-2 7-2', '#6b7482', 1.1) + gE(-7, -3, 4, 1, '#b9c3cc', gO(0.8)) + gE(7, -3, 4, 1, '#b9c3cc', gO(0.8)) + gR(-3.2, -3.4, 6.4, 3.6, '#ffffff', ' rx="1.200" stroke="#8b95a5" stroke-width=".4"') + gR(-2.4, 0.6, 4.8, 4, '#d8453a', ' rx=".6"') + gL('M0 1.400v2.400M-1.200 2.600h2.400', '#ffffff', 0.9) + '</g></g>'; }],
+  feuer: ['Drehleiter mit Rettungskorb', (K, U, b) => { const a = [77, 78, 27], e = [44, 52, 112], q = (t, d) => [a[0] + (e[0] - a[0]) * t + d, a[1] + (e[1] - a[1]) * t, a[2] + (e[2] - a[2]) * t]; let s = K.cyl(77, 78, 5, 22, 28, '#8f2630') + K.ln('#f4f6f8', 1.4, q(0, -3), q(1, -3)) + K.ln('#f4f6f8', 1.4, q(0, 3), q(1, 3)); for (let i = 1; i < 13; i++) s += K.ln('#c5ced7', 0.8, q(i / 13, -3), q(i / 13, 3)); return b + s + K.box(36, 50, 46, 58, 108, 118, '#d8372b', '#8f2630') + stHeb(114, K.man(43, 52, '#2f3644', '#f2cf77')) + K.L(36, 50, 58.3, 108, 118, '#d8372b') + K.L(36, 50, 58.5, 112, 114, '#fffdf6') + K.R(50.3, 46, 58, 108, 118, '#d8372b') + K.R(50.5, 46, 58, 112, 114, '#fffdf6'); }],
+  bahn: ['Aussichtsturm und neue Anzeigetafel', (K, U, b) => b + K.box(20, 46, 16, 42, 46, 108, '#fbfaf6') + K.wL(22, 44, 42, 50, 104, 3, 4, 0.74, 0.7) + K.wR(46, 18, 40, 50, 104, 3, 4, 0.74, 0.7) + U.gl(14, 52, 10, 48, 108, 126, 5, 5, 1) + K.box(12, 54, 8, 50, 126, 130, '#5b7486') + K.walm(20, 46, 16, 42, 130, 16, '#5b7486', 3) + K.ln('#8b95a5', 1, [33, 29, 145], [33, 29, 160]) + K.box(148, 184, 56, 60, 30, 46, '#26314f') + [33, 38, 42].map((z, i) => K.L(151, 168 + i * 4, 60.3, z, z + 2, 'rgb(255,204,92)') + K.L(176, 181, 60.3, z, z + 2, 'rgb(160,230,170)')).join('')]
+};
+Object.entries(ST4).forEach(([id, [t, f]]) => { const u = STU[id], d = u.d; u.t.push(t); u.d = (K, U, c, r, l, b) => (l > 2 ? f(K, U, d(K, U, c, r, 2, b), c) : d(K, U, c, r, l, b)); });
 // Die private Stadt bleibt vom gerade geöffneten Stadtplan getrennt.
 // Berechnungen laufen synchron auf einer Kopie, auch beim Transaktions-Retry.
 let cityCalc=null,cityView=null;
@@ -16082,7 +16397,7 @@ function stPlatz(it, cx, cy, t, occ) {
 }
 function normSt(o,cityMembers=null) {
   normFriendMoney(o);
-  const ob = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), hop = (q, k) => Object.prototype.hasOwnProperty.call(q, k), h = paWandel(o, ob(o.st)), n = {v: 2, n: stName(typeof h.n === 'string' ? h.n : '') || STNAME, t: {}, p: [], own: {}, g: h.g ? 1 : 0, pa: 1}, c = {}, occ = {}, lg = {}, alt = h.v !== 2, lz = (v, id) => { v = Math.max(0, Math.floor(+v || 0)); return id === 'hoch' ? Math.min(10, alt ? Math.min(2, v) * 2 : v) : Math.min(id === 'rat' ? PAN - 1 : 2, v); }, zz = Math.floor(+h.z || 0); // bis v39 hatte das Hochhaus nur zwei Ausbauten
+  const ob = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), hop = (q, k) => Object.prototype.hasOwnProperty.call(q, k), h = paWandel(o, ob(o.st)), n = {v: 2, n: stName(typeof h.n === 'string' ? h.n : '') || STNAME, t: {}, p: [], own: {}, g: h.g ? 1 : 0, pa: 1}, c = {}, occ = {}, lg = {}, alt = h.v !== 2, lz = (v, id) => { v = Math.max(0, Math.floor(+v || 0)); return id === 'hoch' ? Math.min(10, alt ? Math.min(2, v) * 2 : v) : Math.min(id === 'rat' ? PAN - 1 : stMx({id}), v); }, zz = Math.floor(+h.z || 0); // bis v39 hatte das Hochhaus nur zwei Ausbauten
   stReadLinks(h,n);
   if(Number.isInteger(h.port)&&h.port>=1&&h.port<=3)n.port=h.port;
   for(const [part,kit] of Object.entries(PORT_KIT)){
@@ -16106,8 +16421,8 @@ function normSt(o,cityMembers=null) {
   const nu = ob(h.nu), nz = v => Math.max(0, Math.min(99999, Math.floor(+v || 0))); if (h.nu) n.nu = {k: nz(nu.k), a: nz(nu.a), z: nz(nu.z), r: nu.r ? 1 : 0};
   o.st = n; return o;
 }
-// --- Verbessern: jedes Bauwerk hat drei Stufen, das Hochhaus zehn Ausbauten. Was im Bauhof liegt, behält seine Stufe (stBoard().l), die höchste kommt zuerst wieder heraus
-const stLv = e => (e && e[5]) || 0, stLag = id => (stBoard().l && stBoard().l[id]) || [], stUpP = (it, l) => (it.id === 'rat' ? PAP[l] : it.id === 'hoch' ? 60 + 15 * l : Math.max(10, Math.round(it.p * (l ? 1 : 0.6) / 5) * 5)), stEw = (it, l) => Math.round((it.e || 0) * (1 + l / (it.id === 'hoch' ? 3 : 2)));
+// --- Verbessern: jedes Bauwerk hat drei Stufen, manche vier (fourth-stage.js), das Hochhaus zehn Ausbauten. Was im Bauhof liegt, behält seine Stufe (stBoard().l), die höchste kommt zuerst wieder heraus
+const stLv = e => (e && e[5]) || 0, stLag = id => (stBoard().l && stBoard().l[id]) || [], stUpP = (it, l) => (it.id === 'rat' ? PAP[l] : it.id === 'hoch' ? 60 + 15 * l : Math.max(10, Math.round(it.p * (l > 1 ? 1.5 : l ? 1 : 0.6) / 5) * 5)), stEw = (it, l) => Math.round((it.e || 0) * (1 + l / (it.id === 'hoch' ? 3 : 2)));
 const stLn = (it, l) => (it.id === 'hoch' ? 'Ausbau ' + l : 'Stufe ' + (l + 1)); // l Ausbauten: so heißt das
 function stLagRein(id, l) { if (!l) return; stBoard().l = stBoard().l || {}; stBoard().l[id] = [...stLag(id), l].sort((a, b) => b - a); }
 function stLagRaus(id, l) { const q = stLag(id).slice(), i = l == null ? 0 : q.indexOf(l); if (i < 0 || !q.length) return 0; const [v] = q.splice(i, 1); if (q.length) stBoard().l[id] = q; else { delete stBoard().l[id]; if (!Object.keys(stBoard().l).length) delete stBoard().l; } return v; }
@@ -17017,6 +17332,7 @@ const VISIT_PLACES={
   markt:'shop',laden:'shop',basar:'shop',florist:'flowers',postamt:'mail',
   jazz:'dance',licht:'hike',stern:'photo',rad:'photo',ballon:'photo',bake:'photo',
   bahn:'ticket',halt:'ticket',radst:'run',rat:'mail',praxis:'care',klinik:'care',
+  zoo:'ducks',skate:'photo',kletter:'photo',eisd:'snack',apo:'care',polizei:'photo',musik:'dance',theater:'photo',museum:'read',
   feuer:'photo',spritz:'photo',wind:'photo'
 };
 function visitSite(e,i){
@@ -17412,9 +17728,9 @@ function stNameDlg() { dlg('<p class="kick">Ortsschild</p><h2 id="dlg-h">Wie hei
 function stNameOk() { const f = document.getElementById('st-n'), n = stName(f && f.value); if (!n) { toast('Trag einen Namen ein.'); if (f) f.focus(); return; } if(cityShared())return citySend('name',n); stBoard().n = n; closeDlg(); save(); render(); inFoc('[data-act=c-name]'); toast('Dein Ort heißt jetzt ' + n + '.'); }
 // --- Karte zur Auswahl, unten im Bild oder als Leiste darunter
 let stCardL = '';
-const stStern = (it, l) => (it.id === 'hoch' ? '<p class="ststf zehn"><span aria-hidden="true">' + [...Array(10)].map((_, i) => '<i' + (i < l ? ' class="on"' : '') + '></i>').join('') + '</span>Ausbau ' + l + ' von 10</p>' : it.id === 'rat' ? '<p class="ststf zehn"><span aria-hidden="true">' + Array.from({length: PAN}, (_, i) => '<i' + (i <= l ? ' class="on"' : '') + '></i>').join('') + '</span>Stufe ' + (l + 1) + ' von ' + PAN + '</p>' : '<p class="ststf"><span aria-hidden="true">' + [0, 1, 2].map(i => '<svg viewBox="0 0 24 24"' + (i <= l ? ' class="on"' : '') + ' focusable="false"><path d="m12 2.6 2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9Z"/></svg>').join('') + '</span>Stufe ' + (l + 1) + ' von 3</p>');
+const stStern = (it, l) => (it.id === 'hoch' ? '<p class="ststf zehn"><span aria-hidden="true">' + [...Array(10)].map((_, i) => '<i' + (i < l ? ' class="on"' : '') + '></i>').join('') + '</span>Ausbau ' + l + ' von 10</p>' : it.id === 'rat' ? '<p class="ststf zehn"><span aria-hidden="true">' + Array.from({length: PAN}, (_, i) => '<i' + (i <= l ? ' class="on"' : '') + '></i>').join('') + '</span>Stufe ' + (l + 1) + ' von ' + PAN + '</p>' : '<p class="ststf"><span aria-hidden="true">' + Array.from({length: stMx(it) + 1}, (_, i) => '<svg viewBox="0 0 24 24"' + (i <= l ? ' class="on"' : '') + ' focusable="false"><path d="m12 2.6 2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9Z"/></svg>').join('') + '</span>Stufe ' + (l + 1) + ' von ' + (stMx(it) + 1) + '</p>');
 // So sieht es jetzt und nach dem Verbessern aus
-function stVor(it, c, l) { const q = stQ0('day', gsSea()), z = Math.max(stZ(it.id, l), stZ(it.id, l + 1)) + 34, b = [-it.h * 32 - 2, Math.min(-2, 22 - z * SC), (it.w + it.h) * 32 + 4, 0]; b[3] = (it.w + it.h) * 17.6 + 3 - b[1]; const f = (v, t) => '<figure><svg viewBox="' + b.map(gn).join(' ') + '" aria-hidden="true" focusable="false">' + stDraw(it.id, q, 0, c, null, v).replace(/hg-/g, 'gt-').replace(/ class="[^"]*"/g, '') + '</svg><figcaption>' + t + '</figcaption></figure>'; return '<div class="stvor">' + f(l, 'Jetzt') + '<svg class="pf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' + f(l + 1, stLn(it, l + 1)) + '</div>'; }
+function stVor(it, c, l) { const q = stQ0('day', gsSea()), z = Math.max(stH(it.id, l), stH(it.id, l + 1)), b = [-it.h * 32 - 2, Math.min(-2, 22 - z * SC), (it.w + it.h) * 32 + 4, 0]; b[3] = (it.w + it.h) * 17.6 + 3 - b[1]; const f = (v, t) => '<figure><svg viewBox="' + b.map(gn).join(' ') + '" aria-hidden="true" focusable="false">' + stDraw(it.id, q, 0, c, null, v).replace(/hg-/g, 'gt-').replace(/ class="[^"]*"/g, '') + '</svg><figcaption>' + t + '</figcaption></figure>'; return '<div class="stvor">' + f(l, 'Jetzt') + '<svg class="pf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' + f(l + 1, stLn(it, l + 1)) + '</div>'; }
 function stCard() {
   const g = ui.sg, e = ui.sp >= 0 ? stBoard().p[ui.sp] : null, key = [ui.sb, g && g.id + g.i, ui.sp, ui.sq, ui.sl].join('|'), nw = stCardL !== key ? ' in' : ''; stCardL = key;
   const x = '<button type="button" class="gsx" data-act="c-off" aria-label="Auswahl schließen">' + XI + '</button>', b = (act, ic, t, ex) => '<button type="button" class="intl" data-act="' + act + '"' + (ex || '') + '>' + ic + '<span>' + t + '</span></button>', dots = (it, c) => (it.c ? '<div class="indots" role="group" aria-label="Farbe">' + STC[it.c].map((k, i) => '<button type="button" class="indot" data-act="c-col" data-c="' + i + '" aria-pressed="' + (c === i) + '" title="' + k[0] + '" aria-label="Farbe ' + k[0] + '"><i style="background:' + k[1] + '"></i></button>').join('') + '</div>' : '');
@@ -17426,10 +17742,10 @@ function stCard() {
     const f = stFrei(g.id) > 0, sh = f ? 0 : it.p - stBalance(it), cap = !f && stOwn(g.id) >= STMAX; return box(it.n, dots(it, g.c), sh > 0 ? stLack(sh, it.night, it.p > 90) : ok ? it.tx + stFuer(it) + erKarte(it.id, 0) : 'Hier ist kein Platz. Tipp auf ein freies Feld.', rot, '<button type="button" class="btn pri gsgo" data-act="c-build"' + (sh > 0 || cap || !ok ? ' disabled' : '') + ' aria-label="' + esc(it.n) + (f ? ' aufstellen' : ' für ' + tsd(it.p) + ' ' + stCurrency(it) + ' bauen') + '"><span>' + (f ? 'Aufstellen' : 'Bauen') + '</span>' + (f ? '' : '<i>' + (it.night ? STNIGHT : STDAY) + tsd(it.p) + '</i>') + '</button>');
   }
   if (e) {
-    const it = stIt(e[0]), t = stTitel(e[0]), tl = (VISIT_PLACES[it.id]&&!gsCalm()?b('c-visit',LI('<circle cx="14" cy="4" r="2"/><path d="M5 12l3-4 5-1 3 5 4 1M12 8l-2 6 5 3 1 5M10 14l-2 4-4 3"/>'),'Begleiten',' title="Besuch von zu Hause aus begleiten"'):'')+b('c-move', MV, 'Versetzen') + b('c-rot', inIc.rot, 'Drehen', ' title="Drehen, Taste R"');
+    const it = stIt(e[0]), t = stTitel(e[0]); let tl = (VISIT_PLACES[it.id]&&!gsCalm()?b('c-visit',LI('<circle cx="14" cy="4" r="2"/><path d="M5 12l3-4 5-1 3 5 4 1M12 8l-2 6 5 3 1 5M10 14l-2 4-4 3"/>'),'Begleiten',' title="Besuch von zu Hause aus begleiten"'):'')+b('c-move', MV, 'Versetzen') + b('c-rot', inIc.rot, 'Drehen', ' title="Drehen, Taste R"');
     if(it.nb)return box(t,'','Nur der Besitzer kann dieses Grundstück versetzen oder drehen.','','',stFoto(e));
     if (it.hof) { const id = it.nb || 'me'; return box(t, '', it.nb ? '' : 'Dein Haus verbesserst du auf dem Grundstück.', tl + ((it.nb ? nbGz(stNb(it.nb)) : gzDay()) && !(FW.get(id) && FW.get(id).left > 0) ? b('c-fw', FWI, 'Feuerwerk', ' data-f="' + esc(id) + '"') : ''), '<button type="button" class="btn pri" data-act="' + (it.nb ? 'c-besuch' : 'c-heim') + '">' + (it.nb ? 'Besuchen' : 'Zum Grundstück') + '</button>', stFoto(e)); }
-    if (it.id === 'rat') return paKarte(box, e, tl);
+    tl = b('c-info', IKI, 'Info') + tl; if (it.id === 'rat') return paKarte(box, e, tl);
     const l = stLv(e), pr = stUpP(it, l), sh = pr - stBalance(it), mehr = stEw(it, l + 1) - stEw(it, l), voll = l >= stMx(it), zu = !voll && paBis(it, l) > paSt(), froh = voll ? 0 : stMood(stBoard().p.map(x => (x === e ? [...e.slice(0, 5), l + 1] : x))).v - stMood().v, bi = !voll && STBI.includes(it.id) ? Math.min(stPop(), stBiN(pr)) : 0;
     return box(t, (it.te != null ? '<p class="ststf">' + ERK[it.te][0] + ' erfunden</p>' : stStern(it, l)) + dots(it, e[4]), (it.e ? tsd(stEw(it, l)) + ' Einwohner. ' : it.id === 'film' && (!ui.fs || voll) ? 'Heute läuft „' + esc(kiFilm()) + '“. ' : '') + (it.te != null ? it.tx + stFuer(it) : voll ? 'Schöner geht es nicht.' : '<b>' + stLn(it, l + 1) + ':</b> ' + STU[it.id].t[l] + (mehr ? ', ' + mehr + ' Einwohner mehr' : '') + '.' + (froh > 0 ? ' Zufriedenheit plus ' + froh + '.' : '') + erKarte(it.id, l) + (bi ? ' Populismus minus ' + bi + '.' : '') + (zu ? ' <b class="pazu">' + LOCKI + 'Ab Parlament Stufe ' + paBis(it, l) + '</b>' : sh > 0 ? ' ' + stLack(sh, it.night) : '')), tl + ((it.te != null ? stFrei(it.id) > 0 : stOwn(it.id) < STMAX && !paZu(it.id)) ? b('c-more', PLUSI, 'Noch eins', ' data-it="' + it.id + '"') : '') + b('c-away', inIc.box, 'Wegräumen'), voll ? '' : zu ? '<button type="button" class="btn" data-act="c-parl">Zum Parlament</button>' : '<button type="button" class="btn pri gsgo" data-act="c-up"' + (sh > 0 ? ' disabled' : '') + ' aria-label="' + esc(it.n) + ' für ' + tsd(pr) + ' ' + stCurrency(it) + ' verbessern"><span>Verbessern</span><i>' + (it.night ? STNIGHT : STDAY) + tsd(pr) + '</i></button>', voll ? '' : stVor(it, e[4], l));
   }
@@ -17442,12 +17758,12 @@ function stThumb(id, l) { // l Ausbauten, sonst so, wie man es kauft
   const k = l ? id + ':' + l : id; if (!stTh[k]) {
     const q = stQ0('day', 'summer'), was = stBoard().t; let s, b; if (id === 'x') { s = gP(stRe(0, 100, 0, 100), '#8fc672') + gP(stRe(0, 100, 14, 86), '#d9d6cc') + gP(stRe(0, 100, 20, 80), '#7c8492', gO(0.55)) + gL('M' + sP(26, 26) + 'L' + sP(74, 74) + 'M' + sP(74, 26) + 'L' + sP(26, 74), '#d8372b', 4); b = [-34, -3, 68, 42]; }
     else if (STM[id].t) { stBoard().t = id === 'k' ? {'3,3': 'k', '4,3': 'ks', '5,3': 'k', '4,2': 's', '4,4': 's'} : {'3,3': id, '4,3': id, '5,3': id}; const n = stNetz(q); stBoard().t = was; s = '<g transform="translate(' + gn(-stX(300, 300)) + ' ' + gn(-stY(300, 300)) + ')">' + gP(id === 'k' ? stRe(300, 600, 200, 500) : stRe(300, 600, 300, 400), '#8fc672') + n[0] + n[1] + '</g>'; b = id === 'k' ? [-72, -26, 176, 116] : [-34, -4, 134, 80]; }
-    else { const it = STM[id]; s = stDraw(id, q, 0, 0, null, l); b = [-it.h * 32 - 2, Math.min(-2, 26 - stZ(id, l) * SC), (it.w + it.h) * 32 + 4, 0]; b[3] = (it.w + it.h) * 17.6 + 3 - b[1]; }
+    else { const it = STM[id]; s = stDraw(id, q, 0, 0, null, l); b = [-it.h * 32 - 2, Math.min(-2, 26 - stH(id, l) * SC), (it.w + it.h) * 32 + 4, 0]; b[3] = (it.w + it.h) * 17.6 + 3 - b[1]; }
     stTh[k] = '<svg viewBox="' + b.map(gn).join(' ') + '" focusable="false">' + s.replace(/hg-/g, 'gt-').replace(/ class="[^"]*"/g, '') + '</svg>';
   }
   return '<span class="gsth" aria-hidden="true">' + stTh[k] + '</span>';
 }
-const stShy = t => t.replace(/(Einfamilien|Bücher|Blumen|Leucht|Ballon|Reihen|Studenten|Fahrrad|Wochen|Bus|Kranken|Brunnen|Lichter|Gesundheits|Hologramm|Magnet|Quanten|Fusions|Weltraum|Raketen|Rettungs|Gewächs|Algen|Liefer|Sortier)(?=[a-zäöü]{4})/g, '$1&shy;');
+const stShy = t => t.replace(/(Einfamilien|Baumhaus|Streichel|Kletter|Polizei|Musik|Bücher|Blumen|Leucht|Ballon|Reihen|Studenten|Fahrrad|Wochen|Bus|Kranken|Brunnen|Lichter|Gesundheits|Hologramm|Magnet|Quanten|Fusions|Weltraum|Raketen|Rettungs|Gewächs|Algen|Liefer|Sortier)(?=[a-zäöü]{4})/g, '$1&shy;');
 function stKach(it) {
   if (it.id === 'rat') return paKach();
   const id = it.id, zu = paZu(id), fr = stFrei(id), n = stCnt(id), short = it.p > stBalance(it), on = ui.sb === id || ui.sl === id || (ui.sg && ui.sg.id === id && ui.sg.i == null) || (it.te != null && ui.sp >= 0 && stBoard().p[ui.sp] && stBoard().p[ui.sp][0] === id);
@@ -17497,6 +17813,111 @@ function stZoom(){
 function stAfter(w) {
   if (ui.snew != null) { const g = w.querySelector('.sto[data-i="' + ui.snew + '"] > g'); if (g && !gsCalm()) { const kl = ui.sup ? 'st-up' : 'st-new'; g.classList.add(kl); const f = () => g.classList.remove(kl); g.addEventListener('animationend', f, {once: true}); } ui.snew = null; } ui.sup = 0;
   stFit(); stKick(); stHin();
+}
+// --- Vorführung in der Infokarte: was die Leute an einem Gebäude tun, läuft dort wie ein kurzes Video. Die Treffpunkte spielen dieselbe Szene
+// wie auf der Karte (LB). Kino, See und Krankenhaus brauchen auf der Karte Wege und Nachbarn, hier bekommen sie eine eigene kleine Szene (VF).
+// kl ist die Gruppe in der Zeichnung, die durch die Szene ersetzt wird.
+const VF = {
+  film: {kl: 'kileb', vor: 9, neu(o, l) {
+    o.q3 = []; lbF(o, (function* () { for (;;) { if (o.q3.length < 4) { const n = lbM(o, {x: 196, y: 190, bl: 0, bz: 1}); o.q3.push(n); n.G = (function* () { // anstellen, Karte kaufen, hinein
+      let i = o.q3.indexOf(n); yield [[KIS[i][0], 191], KIS[i]]; for (;;) { n.s = -1; const j = o.q3.indexOf(n); if (j < i) { i = j; yield [KIS[i]]; continue; } if (!i) break; yield () => o.q3.indexOf(n) < i; }
+      n.a = 'rede'; lbB(o, n, lbW(o, ['stern', 'lach', 'herz']), 1.6); yield 1.8; o.q3.shift(); if (l && o.r() < 0.7) n.m = 'tuete'; yield [[50, 172], [94, 168], [94, 132]]; lbAus(n); n.weg = true; yield 1; })(); } yield lbZ(o, 1.6, 3.4); } })());
+    lbF(o, (function* () { for (;;) { yield lbZ(o, 7, 11); for (let i = 0; i < 2; i++) { const n = lbM(o, {x: 175, y: 96, bl: 0, bz: 1}); n.G = (function* () { yield [[190, 96], [190, 150]]; lbB(o, n, lbW(o, ['lach', 'herz', 'stern']), 1.8); yield [[190, 194]]; n.bl = 0.99; n.bz = -1; yield 2; })(); yield 1.1; } } })());
+  }},
+  see: {kl: 'stang', vor: 7, neu(o, l) {
+    o.an = seePl(l, o.q).map((a, i) => ({a, d: lbD(o, 0, 0, '', {roh: 1, s: a.p[0] + a.p[1]}), ph: 'w', t: 0, du: 1.5 + o.r() * 6, k: o.r() * 6, c: SEEJA[i][0], h: SEEJA[i][1]})); if (l && !o.q.win) o.an.push({a: SEEBO, d: lbD(o, 0, 0, '', {roh: 1, s: 276}), ph: 'w', t: 0, du: 4, k: 0, c: '#c1662c', h: '#eab98f'});
+  }, takt(o, dt) {
+    o.an.forEach((n, i) => { n.k += dt * 2.2; n.t += dt / (n.ph === 'w' ? n.du : SEED[n.ph]); if (n.t >= 1) { n.t = 0; if (n.ph === 'w') { n.ph = 'b'; n.fi = lbW(o, [...SEEFI, ...SEEFI, 'st']); } else if (n.ph === 'a') { n.ph = 'w'; n.du = 4 + o.r() * 7; } else n.ph = {b: 'f', f: 'z', z: 'a'}[n.ph]; } n.d.k = 'an' + i + n.ph + Math.round(n.ph === 'w' ? n.k * 4 : n.t * 24); n.d.t = seeAng(o.K, n.a, n); });
+  }},
+  klinik: {kl: 'klh', vor: 0, neu(o) { o.hs = lbD(o, 0, 0, '', {s: 0}); o.he = lbD(o, 0, 0, '', {s: 5e3, roh: 1}); o.t = 0; }, takt(o, dt) { // abheben, eine Runde drehen, landen
+    o.t = (o.t + dt) % 19; const t = o.t, g = x => x * x * (3 - 2 * x), auf = t < 2.5 ? 0 : t < 5.5 ? g((t - 2.5) / 3) : t < 14 ? 1 : t < 17 ? 1 - g((t - 14) / 3) : 0, ru = t < 5 ? 0 : t > 14 ? 1 : g((t - 5) / 9), a = Math.PI * (1 + 2 * ru), R = 46, x = HEP[0] + R + R * Math.cos(a), y = HEP[1] + R * Math.sin(a), z = HEP[2] + 62 * auf, an = t > 1 && t < 18;
+    const w = Math.round((Math.PI / 2 + 2 * Math.PI * ru) / (Math.PI / 16)) * Math.PI / 16, p = ru > 0 && ru < 1 ? 1 : 0, ho = o.l > 1 ? 1 : 0; o.he.x = x; o.he.y = y; o.he.z = z; const k = ['he', w.toFixed(2), p, an ? 1 : 0, ho].join(); if (o.he.k !== k) { o.he.k = k; o.he.t = heBild(w, ho, o.K, an, p); }
+    o.hs.x = HEP[0]; o.hs.y = HEP[1]; o.hs.z = HEP[2]; const sh = Math.round(auf * 10) / 10; o.hs.k = 'hs' + sh; o.hs.t = gE(1, 1, 15 - 5 * sh, 6 - 2 * sh, '#1d2a20', gO(0.22 - 0.15 * sh));
+  }}
+};
+// Ein Satz unter dem Bild, der letzte passende ab der angegebenen Zahl von Ausbauten gilt
+const VFT = {
+  cafe: [[0, 'Jemand trinkt in Ruhe einen Kaffee und liest.'], [1, 'Zwei verabreden sich, werden bedient und reden miteinander.']],
+  baeck: [[0, 'Wer vorbeikommt, holt frisches Brot.'], [1, 'Zwei verabreden sich zum Frühstück, andere holen Brot.']],
+  spiel: [[0, 'Die Kinder schaukeln und rutschen.'], [2, 'Auf dem Piratenschiff wird Fangen gespielt.']],
+  schule: [[0, 'In der Pause kommen alle auf den Hof.']], uni: [[0, 'Auf der Wiese wird gelernt und geredet.'], [1, 'Lerngruppen treffen sich auf der Wiese.'], [2, 'Hier wird der Abschluss gefeiert.']],
+  sport: [[0, 'Auf dem Platz wird trainiert.'], [1, 'Zwei Mannschaften spielen, und jedes Tor zählt.'], [2, 'Die Fans springen auf und machen die Welle.']],
+  schach: [[0, 'Zwei spielen, die anderen schauen zu.'], [2, 'Auf dem großen Brett werden die Figuren getragen.']], eis: [[0, 'Im Sommer wird gebadet, sonst laufen alle Schlittschuh.']], rat: [[3, 'Auf der Treppe wird eine Rede gehalten.']],
+  zoo: [[0, 'Familien füttern die Tiere am Zaun.'], [1, 'Die Tiere werden gefüttert, und das Pony dreht seine Runde.']], skate: [[0, 'Zwei fahren von Rampe zu Rampe.'], [2, 'Oben an der Kante springen sie, das Publikum jubelt.']],
+  kletter: [[0, 'Jemand klettert nach oben, unten wird gesichert.'], [2, 'An der Speedwand geht es doppelt so schnell nach oben.']], theater: [[0, 'Ein kurzes Stück, Applaus, und der Vorhang fällt.']],
+  eisd: [[0, 'Anstellen, Sorte wählen, schlecken.'], [1, 'Manche nehmen ihr Eis mit, andere setzen sich an den Tisch.']],
+  film: [[0, 'Alle stellen sich an, kaufen eine Karte und gehen in den Film.'], [1, 'Mit Popcorn geht es in den Film.']], see: [[0, 'Am Ufer wird geangelt, manchmal hängt auch ein Stiefel dran.']], klinik: [[0, 'Der Hubschrauber startet vom Dach und hilft Leuten in der Stadt.']]
+};
+const vfText = (id, l) => { const t = (VFT[id] || []).filter(t => t[0] <= l).pop(); return t ? t[1] : ''; };
+// --- Infokarte: Ein Tipp auf ein Gebäude, im Shop oder auf der Karte, erklärt es zuerst. Erst darunter steht der Knopf zum Bauen oder Verbessern.
+// ui.ik: id Bauwerk, i Platz auf der Karte oder -1, e der Eintrag dazu, l Stufe im großen Bild. Die kleine Karte aus stCard bleibt für alles, was danach kommt.
+const IKI = LI('<circle cx="12" cy="12" r="9.500"/><path d="M12 11v5.500M12 7.500h.01"/>');
+const IKPLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.200v13.600L19 12Z" fill="currentColor"/></svg>', IKPAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.600v14H7zM13.400 5H17v14h-3.600z" fill="currentColor"/></svg>';
+let ikLauf = null; // die laufende Vorführung: o Szene, an läuft sie
+function ikHalt() { if (ikLauf) cancelAnimationFrame(ikLauf.raf); ikLauf = null; }
+function ikWeg() { ikHalt(); const k = ui.ik; ui.ik = null; if (!k || !stNow()) return; if (k.i >= 0 && ui.sp >= 0) { stClear(); render(); stFoc(); } else if (!inFoc('.gstiles [data-it="' + k.id + '"]')) stFoc(); } // ohne Knopf geschlossen: nichts bleibt ausgewählt
+const ikEintrag = () => { const k = ui.ik; if (!k || k.i < 0) return null; const e = stBoard().p[k.i]; return e && k.e && e[0] === k.e[0] && e[1] === k.e[1] && e[2] === k.e[2] ? e : stBoard().p.find(q => q[0] === k.e[0] && q[1] === k.e[1] && q[2] === k.e[2]) || null; };
+function ikTile(id) { // Kachel im Shop
+  const it = STM[id]; if (!it || it.t || (ui.sg && ui.sg.id === id && ui.sg.i == null)) return stTile(id); const steht = (id === 'rat' || it.te != null) && stFrei(id) < 1 ? stBoard().p.findIndex(e => e[0] === id) : -1;
+  if (id === 'rat' && steht < 0) return stTile(id); stClear(); if (steht >= 0) ui.sp = steht; render(); ikAuf(id, steht);
+}
+function ikAuf(id, i) {
+  const e = i >= 0 ? stBoard().p[i] : null; dlg(''); document.getElementById('toast').hidden = true; ui.ik = {id, i: e ? i : -1, e: e ? e.slice() : null, l: e ? stLv(e) : Math.max(0, stFrei(id) > 0 ? stLag(id)[0] || 0 : 0)}; ikMal(); const d = document.getElementById('dlg'); d.querySelector('.iks').scrollTop = 0; (d.querySelector('.ikf .btn.pri:not(:disabled)') || d.querySelector('.ikx')).focus({preventScroll: true});
+}
+const ikBereich = id => { const b = STBER.find(t => t[1].includes(id)); return b ? b[0] : ''; };
+function ikWerte(it, l, von) { // Zahlen zur gewählten Stufe, grün dahinter, was sie gegenüber der jetzigen mehr bringt
+  const w = [], z = (n, v, p) => w.push('<li><span>' + n + '</span><b>' + v + (p > 0 ? ' <i>+' + tsd(p) + '</i>' : '') + '</b></li>'), r = x => Math.round(stReich(it.id, x)); if (it.e) z('Einwohner', tsd(stEw(it, l)), von == null ? 0 : stEw(it, l) - stEw(it, von));
+  if (STREI[it.id]) z('Reicht für', tsd(r(l)) + ' Leute', von == null ? 0 : r(l) - r(von)); if (ikBereich(it.id)) z('Hilft bei', ikBereich(it.id)); z('Größe', it.w * it.h === 1 ? '1 Feld' : it.w + ' × ' + it.h + ' Felder'); return '<ul class="ikw">' + w.join('') + '</ul>';
+}
+function ikBild(it, l, c) {
+  const q = stQ0('day', gsSea()), b = [-it.h * 32 - 4, Math.min(-6, 20 - stH(it.id, l) * SC), (it.w + it.h) * 32 + 8, 0]; b[3] = (it.w + it.h) * 17.6 + 7 - b[1];
+  return '<svg class="ikg" viewBox="' + b.map(gn).join(' ') + '" role="img" aria-label="' + esc(it.n) + (it.te == null ? ', ' + stLn(it, l) : '') + '">' + stDraw(it.id, q, 0, c, null, l).replace(/hg-/g, 'gt-') + '</svg>';
+}
+function ikStufen(it, da, l, steht) { // zuerst, was noch kommt, darunter, was schon steht: was dazukommt, was es kostet, ab welcher Stufe des Parlaments
+  const n = stMx(it); if (!n) return ''; const rat = it.id === 'rat';
+  const L = Array.from({length: n + 1}, (_, i) => {
+    const neu = i > da || (!steht && stFrei(it.id) < 1), ab = rat ? 0 : i ? paBis(it, i - 1) : paAb(it.id), zu = neu && ab > paSt(), ew = i ? stEw(it, i) - stEw(it, i - 1) : 0, re = i && STREI[it.id] ? Math.round(stReich(it.id, i) - stReich(it.id, i - 1)) : 0;
+    return '<li><button type="button" data-act="c-stufe" data-l="' + i + '" aria-pressed="' + (i === l) + '" class="' + (neu ? 'neu' : 'da') + '">' + stThumb(it.id, i) + '<span class="ikn"><b>' + stLn(it, i).replace('Ausbau 0', 'Am Anfang') + (steht && i === da ? '<em>jetzt</em>' : '') + '</b><span>' + (i ? STU[it.id].t[i - 1] : 'So fängt es an') + '</span>' + (ew || re ? '<small>' + [ew ? '+' + tsd(ew) + ' Einwohner' : '', re ? 'reicht für ' + tsd(re) + ' Leute mehr' : ''].filter(Boolean).join(', ') + '</small>' : '') + '</span>' +
+      '<span class="ikp">' + (neu ? (it.night ? STNIGHT : STDAY) + tsd(i ? stUpP(it, i - 1) : it.p) + (zu ? '<small>' + LOCKI + 'Parlament ' + ab + '</small>' : '') : PAOK) + '</span></button></li>'; }), teil = (t, l) => (l.length ? '<section class="ikl"><h3>' + t + '</h3><ol>' + l.join('') + '</ol></section>' : '');
+  return steht ? teil(da + 1 < n ? 'Das kommt bei den nächsten Stufen dazu' : 'Das kommt bei der nächsten Stufe dazu', L.slice(da + 1)) + teil('Das hast du schon', L.slice(0, da + 1)) : teil(it.id === 'hoch' ? 'So wächst es mit jedem Ausbau' : 'So kannst du es später verbessern', L);
+}
+function ikFuss(it, e, da) { // die Knöpfe unten bleiben immer sichtbar
+  const gold = p => '<i>' + (it.night ? STNIGHT : STDAY) + tsd(p) + '</i>', go = (act, t, p, aus) => '<button type="button" class="btn pri gsgo" data-act="' + act + '"' + (aus ? ' disabled' : '') + '><span>' + t + '</span>' + (p ? gold(p) : '') + '</button>', zeile = t => '<p class="iknote">' + t + '</p>', parl = '<button type="button" class="btn pri" data-act="c-parl">Zum Parlament</button>';
+  if (!e) {
+    const fr = stFrei(it.id); if (paZu(it.id)) return zeile(LOCKI + cap1(it.a) + ' gibt es ab <b>Parlament Stufe ' + paAb(it.id) + '</b>. Deins hat Stufe ' + paSt() + '.') + parl; if (fr > 0) return zeile((fr > 1 ? fr + ' stehen' : it.pl ? 'Sie liegen' : 'Liegt') + ' im Bauhof und ' + (fr > 1 || it.pl ? 'kosten' : 'kostet') + ' nichts.') + go('c-bau', 'Aufstellen');
+    const sh = it.p - stBalance(it); return (stOwn(it.id) >= STMAX ? zeile('Mehr als ' + STMAX + ' davon gibt es in keiner Stadt.') : sh > 0 ? zeile(stLack(sh, it.night)) : '') + go('c-bau', 'Bauen', it.p, sh > 0 || stOwn(it.id) >= STMAX);
+  }
+  if (it.te != null) return ''; if (it.id === 'rat') return zeile(paStand()) + '<button type="button" class="btn pri" data-act="c-parl">' + (da >= PAN - 1 ? 'Alle Stufen ansehen' : paGeht() ? 'Verbessern' : 'Was fehlt noch?') + '</button>';
+  if (da >= stMx(it)) return zeile(PAOK + 'Voll ausgebaut. Schöner geht es nicht.'); if (paBis(it, da) > paSt()) return zeile(LOCKI + stLn(it, da + 1) + ' gibt es ab <b>Parlament Stufe ' + paBis(it, da) + '</b>. Deins hat Stufe ' + paSt() + '.') + parl;
+  const p = stUpP(it, da), sh = p - stBalance(it); return (sh > 0 ? zeile(stLack(sh, it.night)) : '') + go('c-up', 'Auf ' + stLn(it, da + 1) + ' verbessern', p, sh > 0);
+}
+function ikTools(it, e) {
+  if (!e) return ''; const b = (act, ic, t, ex) => '<button type="button" class="intl" data-act="' + act + '"' + (ex || '') + '>' + ic + '<span>' + t + '</span></button>';
+  const mehr = it.te != null ? stFrei(it.id) > 0 : it.id !== 'rat' && stOwn(it.id) < STMAX && !paZu(it.id);
+  return '<div class="ikz">' + (VISIT_PLACES[it.id] && !gsCalm() ? b('c-visit', LI('<circle cx="14" cy="4" r="2"/><path d="M5 12l3-4 5-1 3 5 4 1M12 8l-2 6 5 3 1 5M10 14l-2 4-4 3"/>'), 'Begleiten') : '') + b('c-move', LI('<path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>'), 'Versetzen') + b('c-rot', inIc.rot, 'Drehen') + (mehr ? b('c-more', PLUSI, 'Noch eins', ' data-it="' + it.id + '"') : '') + (it.id === 'rat' ? '' : b('c-away', inIc.box, 'Wegräumen')) + '</div>';
+}
+function ikMal() { // die ganze Karte zeichnen, die Rollstellung bleibt
+  const k = ui.ik, it = STM[k.id], e = ikEintrag(), d = document.getElementById('dlg'); if (k.i >= 0 && !e) return closeDlg(); const s = d.querySelector('.iks'), top = s ? s.scrollTop : 0, da = e ? stLv(e) : stFrei(it.id) > 0 ? stLag(it.id)[0] || 0 : 0, l = k.l, c = e ? e[4] : 0, steht = !!e, n = stCnt(it.id), tab = STTAB.find(t => t[0] === it.g);
+  const text = it.tx + (l > da || (!steht && l) ? '' : erKarte(it.id, da)), neu = l > da ? '<p class="ikneu"><b>' + stLn(it, l) + ':</b> ' + STU[it.id].t[l - 1] + '.</p>' : '', froh = steht && it.te == null && l === da + 1 && it.id !== 'rat' ? stMood(stBoard().p.map(x => (x === e ? [...e.slice(0, 5), l] : x))).v - stMood().v : 0;
+  d.classList.add('ikdlg'); d.innerHTML = '<button type="button" class="ikx" data-act="close" aria-label="Schließen">' + XI + '</button><div class="iks"><div class="ikk"><div class="ikb' + (it.g === 'nacht' ? ' nacht' : '') + '" style="--gr:' + stQ0('day', gsSea()).c.g2 + '">' + ikBild(it, l, c) + (l !== da ? '<span class="ikv">Vorschau: ' + stLn(it, l) + '</span>' : '') + '<div class="ikvf" hidden><button type="button" data-act="c-vf" aria-label="Vorführung anhalten"></button><p></p></div></div><div class="ikt"><p class="kick">' + (it.te != null ? ERK[it.te][0] + ' erfunden' : tab ? tab[1] : '') + (n && !steht ? ', steht ' + (n > 1 ? n + '-mal' : 'schon einmal') + ' in deiner Stadt' : '') + '</p><h2 id="dlg-h">' + it.n + '</h2>' +
+    (it.te == null ? stStern(it, l) : '') + '<p>' + text + '</p>' + neu + ikWerte(it, l, steht ? da : null) + (froh > 0 ? '<p class="ikfroh">Die Zufriedenheit steigt um ' + froh + '.</p>' : '') + (steht && it.c ? '<div class="indots" role="group" aria-label="Farbe">' + STC[it.c].map((f, i) => '<button type="button" class="indot" data-act="c-col" data-c="' + i + '" aria-pressed="' + (c === i) + '" title="' + f[0] + '" aria-label="Farbe ' + f[0] + '"><i style="background:' + f[1] + '"></i></button>').join('') + '</div>' : '') + '</div></div>' +
+    ikStufen(it, da, l, steht) + ikTools(it, e) + '</div><div class="ikf">' + ikFuss(it, e, da) + '</div>'; d.querySelector('.iks').scrollTop = top; ikVor(it, l, c);
+}
+// --- Vorführung: eigene Uhr, unabhängig von der Karte dahinter. Wer weniger Bewegung eingestellt hat, sieht zuerst das stehende Bild und kann sie selbst starten
+function ikVor(it, l, c) {
+  const alt = ikLauf; ikHalt(); const A = lbArt(it.id), b = document.querySelector('#dlg .ikb'), t = vfText(it.id, l); if (!A || !t) return; const s = b.querySelector('.ikg'), g = s.querySelector('.' + (A.kl || 'lbg')); if (!g) return; let gb = s.querySelector('.lbgb'); if (!gb) { gb = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.parentNode.appendChild(gb); }
+  const o = lbNeu(it.id, l, stQ0('day', gsSea()), 0, true, it.c ? (STC[it.c][c] || STC[it.c][0])[1] : ''); for (let i = 0; i < 200 && !o.A.length; i++) lbSchritt(o, 0.1); o.g = g; o.gb = gb; const v = ikLauf = {o, an: alt && alt.id === it.id ? alt.an : !gsCalm(), id: it.id, raf: 0, z: 0}, f = b.querySelector('.ikvf'); f.hidden = false; f.querySelector('p').textContent = t; if (v.an) { g.textContent = gb.textContent = ''; ikSchritt(0); } ikKnopf(); if (v.an) ikTick();
+}
+function ikSchritt(dt) { const o = ikLauf.o, gr = lbGr; lbGr = 1.2; for (let r = dt; r > 0.001; r -= 0.08) lbSchritt(o, Math.min(r, 0.08)); lbMal(o); lbGr = gr; }
+function ikTick() { const v = ikLauf; if (!v) return; v.z = 0; const f = n => { if (ikLauf !== v || !v.an) return; if (!v.o.g.isConnected) return ikHalt(); const dt = v.z ? Math.min(0.1, (n - v.z) / 1000) : 0; if (!v.z || dt >= 0.03) { v.z = n; ikSchritt(dt); } v.raf = requestAnimationFrame(f); }; v.raf = requestAnimationFrame(f); }
+function ikKnopf() { const b = document.querySelector('#dlg .ikvf button'), a = ikLauf.an; b.innerHTML = a ? IKPAUSE : IKPLAY; b.setAttribute('aria-label', a ? 'Vorführung anhalten' : 'Vorführung abspielen'); document.querySelector('#dlg .ikb').classList.toggle('steht', !a); }
+function ikAct(act, b) { // true: erledigt. Alles andere macht stAct wie bisher, nur das Fenster geht vorher zu
+  if (act === 'c-info') { const e = stBoard().p[ui.sp]; if (e) ikAuf(e[0], ui.sp); return true; } if (!ui.ik || !b.closest('#dlg')) return false; const k = ui.ik;
+  if (act === 'c-vf') { const v = ikLauf; if (!v) return true; v.an = !v.an; if (v.an) { if (v.o.g.firstChild && !v.ga) v.o.g.textContent = v.o.gb.textContent = ''; ikSchritt(0); ikTick(); } v.ga = true; ikKnopf(); return true; }
+  if (act === 'c-stufe') { k.l = +b.dataset.l; ikMal(); const s = document.querySelector('#dlg .iks'), h = document.querySelector('#dlg [data-act=c-stufe][data-l="' + k.l + '"]'); if (h) h.focus({preventScroll: true}); if (s.scrollTop > 40) s.scrollTo({top: 0, behavior: rm()}); return true; }
+  const e = ikEintrag(); if (k.i >= 0) { if (!e) { closeDlg(); toast('Hier hat sich gerade etwas geändert. Tipp das Gebäude noch einmal an.'); return true; } ui.sp = k.i = stBoard().p.indexOf(e); }
+  if (act === 'c-col') { if (cityShared()) { ui.ik = null; closeDlg(); return false; } e[4] = +b.dataset.c; save(); render(); ikMal(); const f = document.querySelector('#dlg .indot[data-c="' + b.dataset.c + '"]'); if (f) f.focus({preventScroll: true}); return true; }
+  ui.ik = null; closeDlg(); if (act === 'c-bau') { stTile(k.id); if (!ui.fs) stHer(); return true; } return false;
 }
 // --- Zeigen und Ziehen
 let sdr = null, stNoCl = false;
@@ -17681,7 +18102,7 @@ function stClick(e) { // Tipp auf die Karte
   if (ui.sg) { if (!stIn(f)) return; stSetz(f[0], f[1]); return; } if(portHit(f))return portVisit(); const i = stHaus(e.clientX, e.clientY); if (i >= 0) stWahl(i, ''); else if (stIn(f) && stAt(...stInt(f))) stWahl(-1, stInt(f).join()); else if (stAny()) stOff();
 }
 function stSetz(X, Y) { const g = ui.sg, [w, h] = stWh(stIt(g.id), g.r); g.x = Math.max(0, Math.min(STN - w, Math.round(X - w / 2))); g.y = Math.max(0, Math.min(STN - h, Math.round(Y - h / 2))); render(); }
-function stWahl(i, q) { const a = ui.sp, b = ui.sq; stClear(); if (i >= 0 && i !== a) ui.sp = i; else if (q && q !== b) ui.sq = q; render(); stFoc(); }
+function stWahl(i, q) { const a = ui.sp, b = ui.sq; stClear(); if (i >= 0 && i !== a) ui.sp = i; else if (q && q !== b) ui.sq = q; render(); stFoc(); if (ui.sp >= 0 && !stIt(stBoard().p[ui.sp][0]).hof) ikAuf(stBoard().p[ui.sp][0], ui.sp); }
 let stHo = '';
 function stHov(e) { // Name unter der Maus
   const pad = e.target instanceof Element && e.target.id === 'stpad' && e.pointerType === 'mouse', i = pad && !ui.sb && !ui.sg ? stHaus(e.clientX, e.clientY) : -1, w = document.querySelector('#gsstage .gsw:not(.gsold)'); let h = document.getElementById('sthov'); if(pad&&!ui.sb&&!ui.sg&&portHit(stZu(e.clientX,e.clientY))){stHo='port';e.target.classList.add('hit');h?.remove();return;} if (stHo === String(i) && (i < 0 || h)) return; stHo = String(i); if (pad) e.target.classList.toggle('hit', i >= 0); if (h) h.remove(); if (i < 0 || !w || !stBoard().p[i]) return;
@@ -17697,7 +18118,7 @@ function stKeyd(e) {
   if ((e.key === 'Delete' || e.key === 'Backspace') && ui.sp >= 0) { e.preventDefault(); stAway(ui.sp); }
 }
 function stAct(act, b, e) {
-  const it = b.dataset.it;
+  const it = b.dataset.it; if (ikAct(act, b)) return;
   if(act==='c-visit')return visitWatch(ui.sp);
   if(act==='c-concert')return tripWatch();
   if(act==='c-port')return portVisit();
@@ -17705,7 +18126,7 @@ function stAct(act, b, e) {
   if(act==='c-upgrade-port')return portUpgrade(b.dataset.part,Number(b.dataset.level));
   if(act==='c-port-buy')return portBuy(Number(b.dataset.level));
   if(act==='c-history')return cityHistory();
-  if (act === 'c-taler-info') stTalerInfo(b.dataset.night==='1'); else if (act === 'c-wallet') cityHistory(); else if (act === 'c-go') stGo(); else if (act === 'c-out' || act === 'c-heim') stOut(); else if (act === 'c-name') stNameDlg(); else if (act === 'c-zoom') stZoom(); else if (act === 'c-off') stOff(); else if (act === 'c-build') stBuild(); else if (act === 'c-tile') stTile(it); else if (act === 'c-more') stTile(it);
+  if (act === 'c-taler-info') stTalerInfo(b.dataset.night==='1'); else if (act === 'c-wallet') cityHistory(); else if (act === 'c-go') stGo(); else if (act === 'c-out' || act === 'c-heim') stOut(); else if (act === 'c-name') stNameDlg(); else if (act === 'c-zoom') stZoom(); else if (act === 'c-off') stOff(); else if (act === 'c-build') stBuild(); else if (act === 'c-tile') ikTile(it); else if (act === 'c-more') stTile(it);
   else if (act === 'c-tab') { if (b.dataset.t !== ui.sk) ui.ntDay = false; ui.sk = b.dataset.t; stClear(); render(); inFoc('.intabs [data-t="' + ui.sk + '"]'); }
   else if (act === 'c-rot') { stRot(); inFoc('[data-act=c-rot]'); } else if (act === 'c-move') stMove(ui.sp); else if (act === 'c-away') stAway(ui.sp);
   else if (act === 'c-col') { const c = +b.dataset.c, q = ui.sg || stBoard().p[ui.sp]; if (!q) return; if (ui.sg) q.c = c; else if(cityShared())return citySend('move',q,q[1],q[2],q[3],c); else { q[4] = c; save(); } render(); inFoc('.indot[data-c="' + c + '"]'); }
@@ -21603,13 +22024,13 @@ function toast(msg, label, fn) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, (label ? 7000 : 3500) + Math.max(0, msg.length - 90) * 45);
 }
-function dlg(html) { if(AC.removing)return; document.getElementById('dlg').classList.remove('vzdlg', 'smdlg', 'hdlg', 'acctdlg'); document.getElementById('dlg').innerHTML = html; document.getElementById('ov').hidden = false; const f = document.querySelector('#dlg input, #dlg button'); if (f) f.focus(); }
+function dlg(html) { if(AC.removing)return; document.getElementById('dlg').classList.remove('vzdlg', 'smdlg', 'hdlg', 'acctdlg', 'ikdlg'); ikHalt(); ui.ik = null; document.getElementById('dlg').innerHTML = html; document.getElementById('ov').hidden = false; const f = document.querySelector('#dlg input, #dlg button'); if (f) f.focus(); }
 function closeDlg() {
   icsDraft=null;
   if(AC.removing)return;
   const ov = document.getElementById('ov'), d = document.getElementById('dlg'), sb = d.classList.contains('smdlg') ? ui.smBack : '', hw = d.classList.contains('hdlg') ? hdlgOff() : null;
   if (sb) smHold();
-  ov.hidden = true; d.innerHTML = ''; d.classList.remove('vzdlg', 'smdlg', 'hdlg');
+  ov.hidden = true; d.innerHTML = ''; d.classList.remove('vzdlg', 'smdlg', 'hdlg', 'ikdlg'); ikWeg();
   if (hw) { hdlgFocus(hw.f); if (hw.m) toast(hw.m); }
   if (sb && ui.smDirty) { ui.smDirty = false; render(); }
   if (sb) { ui.smBack = ''; (document.querySelector(sb) || document.getElementById(view === 'handy' ? 'sm-head' : 'qbtn')).focus({preventScroll: true}); }

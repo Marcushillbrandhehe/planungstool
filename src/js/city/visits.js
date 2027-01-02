@@ -8,6 +8,7 @@ const VISIT_PLACES={
   markt:'shop',laden:'shop',basar:'shop',florist:'flowers',postamt:'mail',
   jazz:'dance',licht:'hike',stern:'photo',rad:'photo',ballon:'photo',bake:'photo',
   bahn:'ticket',halt:'ticket',radst:'run',rat:'mail',praxis:'care',klinik:'care',
+  zoo:'ducks',skate:'photo',kletter:'photo',eisd:'snack',apo:'care',polizei:'photo',musik:'dance',theater:'photo',museum:'read',
   feuer:'photo',spritz:'photo',wind:'photo'
 };
 function visitSite(e,i){

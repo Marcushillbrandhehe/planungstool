@@ -1,0 +1,67 @@
+/* Infokarte zu einem Gebäude: Bild mit Vorführung, Erklärung, Stufen, Knopf unten immer im Blick */
+#dlg.ikdlg{position:relative;display:flex;flex-direction:column;gap:0;width:min(820px,100%);padding:0;overflow:hidden;container-type:inline-size}
+.ikdlg .ikx{position:absolute;z-index:3;top:10px;right:10px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:var(--ink);cursor:pointer;box-shadow:0 1px 4px rgba(20,26,46,.22)}
+.ikx svg{width:20px;height:20px}
+.iks{display:grid;gap:18px;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:16px}
+.ikk{display:grid;gap:16px}
+.ikb{position:relative;overflow:hidden;height:250px;background:radial-gradient(120% 80% at 50% 100%,var(--gr) 0 46%,transparent 47%),linear-gradient(#cfe9f7,#eaf6ee)}
+.ikb.nacht{background:radial-gradient(120% 80% at 50% 100%,var(--gr) 0 46%,transparent 47%),linear-gradient(#b9c4ea,#e6e6f6)}
+.ikb:has(.ikvf:not([hidden])){height:290px}
+.ikg{position:absolute;inset:14px 16px 10px;width:calc(100% - 32px);height:calc(100% - 24px);overflow:visible;filter:drop-shadow(0 5px 7px rgba(20,40,26,.18))}
+.ikb:has(.ikvf:not([hidden])) .ikg{height:calc(100% - 66px)}
+.ikv{position:absolute;left:12px;top:12px;padding:4px 11px;border-radius:999px;background:#eeb422;color:#3a2a00;font-size:13.5px;font-weight:700}
+.ikvf:not([hidden]){position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 14px 4px 8px;background:rgba(20,26,46,.8);color:#fff}
+.ikvf button{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer}
+.ikvf button svg{width:26px;height:26px}
+.ikvf p{font-size:14px;line-height:1.3}
+.ikt{display:grid;align-content:start;gap:9px;padding-inline:20px}
+.ikt h2{font-size:25px;line-height:1.15}
+.ikt .indots{margin:0}
+.ikneu{padding:8px 11px;border-radius:10px;background:#fff6da}
+.ikfroh{color:#157a3f;font-weight:600;font-size:14.5px}
+.ikw{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 0;padding:0}
+#dlg .ikw li{display:grid;flex:1 1 auto;gap:1px;margin:0;padding:7px 11px;border-radius:10px;background:var(--panel)}
+.ikw span{font-size:12.5px;color:var(--mute)}
+.ikw b{font-size:15px;line-height:1.25}
+.ikw i{font-style:normal;color:#157a3f}
+.ikl{display:grid;gap:8px;padding-inline:20px}
+.ikl h3{margin:0;font-size:17px}
+.ikl ol{list-style:none;display:grid;gap:7px;margin:0;padding:0}
+#dlg .ikl li{margin:0}
+.ikl li button{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:66px;padding:5px 12px 5px 6px;border:1.5px solid var(--line);border-radius:13px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ikl li button:hover{border-color:#b9c1cf}
+.ikl li button[aria-pressed=true]{border-color:var(--pri);background:#eef8f1}
+.ikl .gsth{display:grid;place-items:center;width:62px;height:56px;margin:0}
+.ikl .gsth svg{width:62px;height:56px}
+.ikn{display:grid;gap:1px;min-width:0;font-size:14.5px;line-height:1.3;overflow-wrap:anywhere}
+.ikn b{display:flex;align-items:center;gap:8px;font-size:15px}
+.ikn em{padding:1px 8px;border-radius:999px;background:var(--pri);color:#fff;font-size:12px;font-style:normal}
+.ikn small{font-size:13px;color:#157a3f}
+.ikp{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;max-width:104px;font-size:15px;font-weight:700}
+.ikp .coin,.ikp > svg{width:18px;height:18px}
+.ikp small{display:flex;align-items:center;gap:4px;flex-basis:100%;justify-content:flex-end;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}
+.ikp small svg{width:13px;height:13px}
+.da .ikp svg{color:var(--pri)}
+.ikz{display:flex;flex-wrap:wrap;gap:8px;padding-inline:20px}
+.ikz .intl{display:flex;flex:1 1 90px;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:6px 4px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.ikz .intl:hover{background:var(--panel)}
+.ikz .intl svg{width:20px;height:20px}
+.ikf{display:grid;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line);background:#fff}
+.ikf:empty{display:none}
+.ikf .btn{width:100%;min-height:50px;font-size:17px}
+.ikf .gsgo{display:flex;align-items:center;justify-content:center;gap:12px}
+.ikf .gsgo i{display:inline-flex;align-items:center;gap:5px;font-style:normal}
+.ikf .gsgo .coin,.ikf .gsgo svg{width:20px;height:20px}
+.iknote{font-size:14.5px;line-height:1.35;color:#3c4658}
+.iknote svg{width:16px;height:16px;margin-right:6px;vertical-align:-3px}
+.ikf .ststf{justify-content:center}
+@container (min-width:620px){
+  .ikk{grid-template-columns:minmax(0,11fr) minmax(0,10fr);gap:0}
+  .ikb,.ikb:has(.ikvf:not([hidden])){height:auto;min-height:300px}
+  .ikt{padding:20px 64px 4px 22px}
+  .ikf{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:center}
+}
+@media(max-height:480px){
+  #dlg.ikdlg .ikb{min-height:200px}
+}
+@media(orientation:portrait) and (pointer:coarse){html.gsfs #dlg.ikdlg .ikb{min-height:200px}}
