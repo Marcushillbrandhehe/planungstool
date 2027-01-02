@@ -5607,6 +5607,24 @@ div.stmood:hover{background:rgba(255,255,255,.94)}
 .msrow:focus-visible{outline:3px solid rgba(36,86,211,.5);outline-offset:2px}
 .msrow .msi{width:42px;height:42px}
 .msrow small{display:block;font-size:14px;color:var(--mute)}
+/* Ende einer Aufgabe über mehrere Tage: Zielflagge, darunter je Arbeitstag ein Abschnitt */
+.cfi{flex:none;overflow:visible;color:#673f06}
+.cmend{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 8px;padding:7px 8px;border:1.5px solid #d08a22;border-radius:10px;background:linear-gradient(125deg,#fff6e3,#fbd795);color:#5b3704;line-height:1.2}
+.cmend:hover{box-shadow:0 2px 8px #c9801a59}
+.cmend .cfi{width:32px;height:32px}
+.cet{min-width:0}
+.cet strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;font-weight:800;overflow-wrap:anywhere;hyphens:auto}
+.cet small{display:block;font-size:12px;font-weight:650}
+.cet small i{display:block;font-style:normal}
+.ceb{grid-column:1/-1;display:flex;gap:3px}
+.ceb i{flex:1;height:5px;border-radius:3px;background:#fff;box-shadow:inset 0 0 0 1px #d08a22}
+.ceb i.on{background:#b56a0c}
+.cmend.reached{border-color:#b56a0c;background:linear-gradient(125deg,#ffe2a8,#f5b94a)}
+.cmd.out .cmend{opacity:.6}
+.cmdue{border-left-style:dashed}
+.pt-day.pt-end{border:1.5px solid #d08a22;background:linear-gradient(125deg,#fff6e3,#fbd795)}
+.pt-end .cfi{width:38px;height:38px}
+.pt-end>div{flex:1}
 #ms-box{width:min(430px,calc(100vw - 28px));max-height:calc(100dvh - 24px);padding:0 24px 24px;border:0;border-radius:24px;text-align:center;color:var(--ink);overflow:hidden auto}
 #ms-box::backdrop{background:rgba(20,30,50,.5)}
 #ms-box h2{margin:0 0 8px;outline:none;font-size:27px;line-height:1.15}
@@ -5622,6 +5640,14 @@ div.stmood:hover{background:rgba(255,255,255,.94)}
 .cmms .msl{display:none}
 .cmms .mss{display:block}
 .cmms .msi{width:26px;height:26px}
+.cmend{grid-template-columns:minmax(0,1fr);justify-items:center;gap:2px;padding:4px 1px;border-width:1px;border-radius:6px;text-align:center}
+.cmend .cfi{width:26px;height:26px}
+.cet{max-width:100%}
+.cet strong{font-size:10.5px;letter-spacing:-.03em;-webkit-line-clamp:3}
+.cet small{font-size:10px;letter-spacing:-.04em}
+.cet small i{display:none}
+.ceb{width:88%;gap:1px}
+.ceb i{height:4px;box-shadow:inset 0 0 0 .5px #d08a22}
 }
 @media(prefers-reduced-motion:no-preference){
 /* Vorlesungen: Eine Seite blättert um, im Fenster wehen Blätter auf */
@@ -5638,7 +5664,7 @@ div.stmood:hover{background:rgba(255,255,255,.94)}
 .ms-t .msstage i:nth-child(odd){background:#f2b632}
 @keyframes ms-orbit{from{transform:rotate(calc(var(--i)*22.5deg)) translateX(84px) scale(.5)}50%{transform:rotate(calc(var(--i)*22.5deg + 180deg)) translateX(100px) scale(1.25)}to{transform:rotate(calc(var(--i)*22.5deg + 360deg)) translateX(84px) scale(.5)}}
 /* Alles einmal: Die Fahne weht, im Fenster fällt Konfetti */
-.reached.ms-o .mv{transform-origin:11px 16px;animation:ms-flag 1.8s ease-in-out infinite}
+.reached.ms-o .mv,.cmend.reached .mv{transform-origin:11px 16px;animation:ms-flag 1.8s ease-in-out infinite}
 @keyframes ms-flag{0%,100%{transform:skewY(-5deg) scaleX(1)}50%{transform:skewY(7deg) scaleX(.9)}}
 .ms-o .msstage i{left:calc(var(--x)*1%);top:-16px;width:9px;height:14px;border-radius:2px;background:#13805c;animation:ms-fall 2.8s calc(var(--i)*-.31s) linear infinite}
 .ms-o .msstage i:nth-child(3n){background:#f2b632}
@@ -22058,14 +22084,16 @@ function portionProgress(x) {
   const count=x.portions.filter(r=>r.finished).length;
   return `<button type="button" class="pt-progress" data-act="pt-edit" data-id="${esc(x.id)}"><span>${count} von ${x.portions.length} Tagen erledigt · ${dur(x.dur)} gesamt</span><strong>Aufteilung ändern ›</strong></button>`;
 }
+// Der Tag, an dem eine auf mehrere Tage verteilte Aufgabe endet. Früher fertig heißt früher am Ziel.
+const portionEnd=x=>x.portions?.length>1 ? x.done ? x.doneAt||'' : x.portions.at(-1).d : '';
 function portionDay(k) {
   const items=[];
   for (const x of S.tasks) {
     if (!x.portions || !okDay(x.dl)) continue;
-    const r=x.portions.find(row=>row.d===k);
+    const r=x.portions.find(row=>row.d===k) || (x.done && portionEnd(x)===k && x.portions.at(-1));
     if (!r || (x.done && !r.finished && x.doneAt!==k)) continue;
     const done=r.finished||x.done;
-    items.push(`<div class="pt-day"><div><strong>${esc(x.title)}</strong><small>${dur(r.m)} von ${dur(x.dur)} · Frist ${dLabel(x.dl)}${done?' · erledigt':''}</small></div>
+    items.push(`<div class="pt-day${portionEnd(x)===k?' pt-end':''}">${portionEnd(x)===k?calFinishIcon():''}<div><strong>${esc(x.title)}</strong><small>${dur(r.m)} von ${dur(x.dur)} · Frist ${dLabel(x.dl)}${portionEnd(x)===k?' · '+(x.done?'Ziel erreicht':'letzter Teil'):done?' · erledigt':''}</small></div>
       ${x.done?'':`<button type="button" class="link" data-act="pt-edit" data-id="${esc(x.id)}">Aufteilung</button>`}</div>`);
   }
   return items.join('');
@@ -28400,7 +28428,10 @@ function calPlan(k) {
     loose.push({kind:'task',x,t:x.title,m:r?r.m:x.dur||0,portion:!!r,done:!!(x.done || r?.finished)});
   }
   timed.sort((l,r)=>l.o-r.o);
-  return {miles:msOn(k),exams,all,timed,loose,buffer:lpPlans().some(p=>lpReserve(p).includes(k)),
+  // Was hier endet, steht als Zielkarte im Feld, mit Uhrzeit, wenn der letzte Teil eine hat.
+  const ends=S.tasks.filter(x=>portionEnd(x)===k).map(x=>({x,s:timed.find(i=>i.x===x)?.s||'',m:x.portions.at(-1).m}));
+  const due=S.tasks.filter(x=>!x.done && portionEnd(x) && x.dl===k && portionEnd(x)!==k);
+  return {ends,due,miles:msOn(k),exams,all,timed,loose,buffer:lpPlans().some(p=>lpReserve(p).includes(k)),
     total:timed.concat(loose).reduce((sum,i)=>sum+i.m,0)};
 }
 // Der Klausurtag ist das Ziel, auf das die Lernzeiten hinführen.
@@ -28416,15 +28447,24 @@ function calGoal(p) {
     <span>${s.done} von ${s.total} Lernaufgaben erledigt</span></span>${left?`<b>${left}</b>`:''}</button>`;
 }
 // Mit Einheit, damit eine Dauer nicht wie eine Uhrzeit aussieht.
+const calFinishIcon=()=>'<svg class="cfi" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 45V5"/><g class="mv"><path d="M10 7h30v22H10Z" fill="#fff"/><path d="M10 7h7.5v7.3H10ZM25 7h7.5v7.3H25ZM17.5 14.3H25v7.4h-7.5ZM32.5 14.3H40v7.4h-7.5ZM10 21.7h7.5V29H10ZM25 21.7h7.5V29H25Z" fill="currentColor" stroke="none"/></g></svg>';
+function calFinish({x,s,m}) {
+  const n=x.portions.length, ready=x.done?n:x.portions.filter(r=>r.finished).length;
+  return '<span class="cmend'+(x.done?' reached':'')+'" data-act="tgo" data-id="'+esc(x.id)+'">'+calFinishIcon()+'<span class="cet"><strong>'+esc(x.title)+'</strong>'+
+    '<small>'+(x.done?'Geschafft':'<i>Letzter Teil</i>'+(s?s+' · ':'')+calHours(m))+'</small></span>'+
+    '<span class="ceb">'+x.portions.map((r,i)=>'<i'+(i<ready?' class="on"':'')+'></i>').join('')+'</span></span>';
+}
+const calDue=x=>'<span class="cme cm-task cmdue" data-act="tgo" data-id="'+esc(x.id)+'"><b>Frist</b><span>'+esc(x.title)+'</span></span>';
 const calHours=m=>m<60?m+' Min':Math.floor(m/60)+(m%60?':'+pad(m%60):'')+' Std';
 // Passt nicht alles hinein, fasst das Feld den Rest zusammen. Der Tag darunter zeigt alles.
 // Termine und Aufgaben öffnen sich direkt, der Rest des Feldes wählt den Tag.
 const calChipAct=(i,k)=>i.e?' data-act="calopen" data-c="'+esc(i.e.id)+'" data-k="'+k+'"':i.x?' data-act="tgo" data-id="'+esc(i.x.id)+'"':'';
 function calCell(plan,k) {
-  const items=[...plan.all,...plan.timed,...plan.loose], max=plan.exams.length||plan.miles.length>1?3:plan.miles.length?4:5;
+  const items=[...plan.all,...plan.timed,...plan.loose].filter(i=>!plan.ends.some(e=>e.x===i.x));
+  const extra=plan.miles.length+plan.ends.length, max=plan.exams.length||extra>1?3:extra?4:5;
   const shown=items.length>max?items.slice(0,max-1):items;
   return plan.exams.map(p=>'<span class="cmgoal">'+calGoalIcon()+'<small>Klausur</small><strong>'+esc(p.title)+'</strong>'+
-      (calCountdown(p.exam)?'<em>'+calCountdown(p.exam)+'</em>':'')+'</span>').join('')+plan.miles.map(msChip).join('')+shown.map(i=>'<span class="cme cm-'+i.kind+(i.kind==='cal'&&!i.s?' all':'')+(i.done?' done':'')+'"'+(i.e?icsStyle(i.e):'')+calChipAct(i,k)+'>'+
+      (calCountdown(p.exam)?'<em>'+calCountdown(p.exam)+'</em>':'')+'</span>').join('')+plan.miles.map(msChip).join('')+plan.ends.map(calFinish).join('')+plan.due.map(calDue).join('')+shown.map(i=>'<span class="cme cm-'+i.kind+(i.kind==='cal'&&!i.s?' all':'')+(i.done?' done':'')+'"'+(i.e?icsStyle(i.e):'')+calChipAct(i,k)+'>'+
       (i.s?'<b>'+i.s+'</b>':'')+'<span>'+esc(i.t)+'</span>'+(!i.s&&i.m?'<em>'+calHours(i.m)+'</em>':'')+'</span>').join('')+
     (items.length>shown.length?'<span class="cmore">+'+(items.length-shown.length)+'<i> weitere</i></span>':'')+
     (plan.buffer?'<span class="cmbuf">Puffer</span>':'');
@@ -28432,7 +28472,8 @@ function calCell(plan,k) {
 function calCellLabel(plan) {
   const say=i=>(i.s?i.s+' bis '+i.z+' ':'')+i.t+(!i.s&&i.m?' '+dur(i.m):'')+(i.done?' erledigt':'');
   return plan.exams.map(p=>', Ziel: Klausur '+p.title).join('')+
-    plan.miles.map(m=>', Meilenstein '+m.p.title+': '+msTexts[m.kind].name+(m.reached?' erreicht':' geplant')).join('')+[...plan.all,...plan.timed,...plan.loose].map(i=>', '+say(i)).join('')+
+    plan.miles.map(m=>', Meilenstein '+m.p.title+': '+msTexts[m.kind].name+(m.reached?' erreicht':' geplant')).join('')+
+    plan.ends.map(({x})=>', '+x.title+(x.done?' abgeschlossen':' endet hier')).join('')+plan.due.map(x=>', Frist '+x.title).join('')+[...plan.all,...plan.timed,...plan.loose].map(i=>', '+say(i)).join('')+
     (plan.buffer?', Puffer':'')+(plan.total?', insgesamt '+dur(plan.total)+' geplant':'');
 }
 // Ablauf des gewählten Tages. Lernzeiten ohne Uhrzeit und Tagesanteile stehen
@@ -28453,8 +28494,9 @@ function calAgenda(k) {
       '<div class="cri"><b>'+esc(i.t)+'</b>'+(info.some(Boolean)?'<span>'+esc(info.filter(Boolean).join(' · '))+'</span>':'')+'</div><div class="cra">'+acts+'</div></li>';
   };
   const rows=[...plan.all,...plan.timed,...plan.loose.filter(i=>i.kind==='task'&&!i.portion)];
-  const rest=plan.exams.length+plan.miles.length+plan.loose.length+plan.buffer;
-  return plan.exams.map(p=>'<div data-plan="'+p.id+'">'+calGoal(p)+'</div>').join('')+plan.miles.map(msRow).join('')+(plan.total?'<p class="cdsum">'+dur(plan.total)+(k<today()?' insgesamt':' geplant')+'</p>':'')+
+  const rest=plan.ends.length+plan.due.length+plan.exams.length+plan.miles.length+plan.loose.length+plan.buffer;
+  return plan.exams.map(p=>'<div data-plan="'+p.id+'">'+calGoal(p)+'</div>').join('')+plan.miles.map(msRow).join('')+
+    plan.due.map(x=>'<div class="pt-day pt-end">'+calFinishIcon()+'<div><strong>'+esc(x.title)+'</strong><small>Frist für die gesamte Aufgabe</small></div></div>').join('')+(plan.total?'<p class="cdsum">'+dur(plan.total)+(k<today()?' insgesamt':' geplant')+'</p>':'')+
     (rows.length?'<ul class="cdl">'+rows.map(row).join('')+'</ul>':rest?'':'<p class="mute">An diesem Tag ist noch nichts geplant.</p>');
 }
 // Kalender-Ansicht (v23): Monat, Termine des gewählten Tages, Formular, nächste Termine
