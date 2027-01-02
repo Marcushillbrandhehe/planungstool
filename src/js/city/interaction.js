@@ -142,7 +142,7 @@ function stRoll(d) { // Schwung nach dem Loslassen
 function stHin() { // einmal erklären, wie es geht
   if (!ui.fs || S.set.pz || !matchMedia('(pointer: coarse)').matches) return; S.set.pz = 1; save(); setTimeout(() => { if (ui.fs && stNow()) toast('Mit zwei Fingern zoomst du, mit einem Finger verschiebst du die Karte.'); }, 700);
 }
-const stLinH = (t, p) => (t === 'x' ? (p.ch.length ? stFeld(p.ch.length) : 'Nichts zum Wegräumen') : p.ch.length ? stFeld(p.ch.length) + (p.preis ? ', ' + tsd(p.preis) + ' Freundschaftstaler' : ' aus dem Bauhof') : '');
+const stLinH = (t, p) => (t === 'x' ? (p.ch.length ? stFeld(p.n) : 'Nichts zum Wegräumen') : p.ch.length ? stFeld(p.n) + (p.preis ? ', ' + tsd(p.preis) + ' Freundschaftstaler' : ' aus dem Bauhof') : '');
 function stDown(e) {
   stNoCl = false; if (sdr) stStop(); if (!stNow() || e.button || !(e.target instanceof Element) || e.target.id !== 'stpad' || !document.getElementById('ov').hidden) return; stCancelZoom();
   const f = stZu(e.clientX, e.clientY), t = e.pointerType === 'touch', a = {id: e.pointerId, t, sx: e.clientX, sy: e.clientY, f, on: false}; if (ui.sck) { ui.sck = 0; stNeu(); }
@@ -178,7 +178,7 @@ function stUp(e) {
 }
 function stClick(e) { // Tipp auf die Karte
   if (stNoCl) { stNoCl = false; return; } if (ui.sb) return; const f = stZu(e.clientX, e.clientY);
-  if (ui.sg) { if (!stIn(f)) return; stSetz(f[0], f[1]); return; } if(portHit(f))return portVisit(); const i = stHaus(e.clientX, e.clientY); if (i >= 0) stWahl(i, ''); else if (stIn(f) && stAt(...stInt(f))) stWahl(-1, stInt(f).join()); else if (stAny()) stOff();
+  if (ui.sg) { if (!stIn(f)) return; stSetz(f[0], f[1]); return; } if(portHit(f))return portVisit(); const i = stHaus(e.clientX, e.clientY); if (i >= 0) stWahl(i, ''); else if (nzTipp(e.clientX, e.clientY)) stWahl(-1, nzTipp(e.clientX, e.clientY)); else if (stIn(f) && stFeldDa(stInt(f).join())) stWahl(-1, stInt(f).join()); else if (stAny()) stOff();
 }
 function stSetz(X, Y) { const g = ui.sg, [w, h] = stWh(stIt(g.id), g.r); g.x = Math.max(0, Math.min(STN - w, Math.round(X - w / 2))); g.y = Math.max(0, Math.min(STN - h, Math.round(Y - h / 2))); render(); }
 function stWahl(i, q) { const a = ui.sp, b = ui.sq; stClear(); if (i >= 0 && i !== a) ui.sp = i; else if (q && q !== b) ui.sq = q; render(); stFoc(); if (ui.sp >= 0 && !stIt(stBoard().p[ui.sp][0]).hof) ikAuf(stBoard().p[ui.sp][0], ui.sp); }
@@ -187,13 +187,13 @@ function stHov(e) { // Name unter der Maus
   const pad = e.target instanceof Element && e.target.id === 'stpad' && e.pointerType === 'mouse', i = pad && !ui.sb && !ui.sg ? stHaus(e.clientX, e.clientY) : -1, w = document.querySelector('#gsstage .gsw:not(.gsold)'); let h = document.getElementById('sthov'); if(pad&&!ui.sb&&!ui.sg&&portHit(stZu(e.clientX,e.clientY))){stHo='port';e.target.classList.add('hit');h?.remove();return;} if (stHo === String(i) && (i < 0 || h)) return; stHo = String(i); if (pad) e.target.classList.toggle('hit', i >= 0); if (h) h.remove(); if (i < 0 || !w || !stBoard().p[i]) return;
   const q = stBoard().p[i], it = stIt(q[0]), [a, b] = stWh(it, q[3]), X = (q[1] + a / 2) * 100, Y = (q[2] + b / 2) * 100; h = document.createElement('span'); h.id = 'sthov'; h.className = 'stlb tip'; h.style.setProperty('--ik', stIk()); h.setAttribute('aria-hidden', 'true'); h.textContent = stTitel(q[0]); h.style.setProperty('--x', gn(STO[0] + stX(X, Y))); h.style.setProperty('--y', gn(Math.max(26, STO[1] + stY(X, Y, stZ(q[0], stLv(q))) - 8))); w.appendChild(h);
 }
-function stWas(x, y) { const i = stOcc(stBoard().p)[x + ',' + y], c = stAt(x, y); return 'Feld ' + (x + 1) + ' zu ' + (y + 1) + ': ' + (i ? stTitel(stBoard().p[i - 1][0]) : c ? (stRd(c) && stKa(c) ? 'Brücke' : STM[stRd(c) || 'k'].n) : 'frei'); }
+function stWas(x, y) { const i = stOcc(stBoard().p)[x + ',' + y], c = stAt(x, y); return 'Feld ' + (x + 1) + ' zu ' + (y + 1) + ': ' + (i ? stTitel(stBoard().p[i - 1][0]) : nzKarte(x + ',' + y) ? nzKarte(x + ',' + y).n : c ? (stRd(c) && stKa(c) ? 'Brücke' : STM[stRd(c) || 'k'].n) : 'frei') + (stU(x, y) === 'u' ? ', darunter U-Bahn-Strecke' : ''); }
 function stKeyd(e) {
   if (!stNow() || e.altKey || e.ctrlKey || e.metaKey || sdr || !document.getElementById('ov').hidden) return; const on = e.target && e.target.id === 'stpad', D = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
   if ((e.key === 'r' || e.key === 'R') && (ui.sg || ui.sp >= 0) && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); const a = document.activeElement, s = a && a.dataset.act ? '[data-act="' + a.dataset.act + '"]' + (a.dataset.it ? '[data-it="' + a.dataset.it + '"]' : '') : ''; stRot(); if (on) stFoc(); else if (s) inFoc(s); return; }
   if (!on) return;
   if (D) { e.preventDefault(); if (ui.sg) { const g = ui.sg, [w, h] = stWh(stIt(g.id), g.r); g.x = Math.max(0, Math.min(STN - w, g.x + D[0])); g.y = Math.max(0, Math.min(STN - h, g.y + D[1])); render(); stFoc(); stSag(stOkG(g) ? 'Feld ' + (g.x + 1) + ' zu ' + (g.y + 1) + ', frei' : 'Hier ist kein Platz'); return; } const h = stBoard().p.find(q => q[0] === 'hof'), c = ui.sc || [h[1], h[2]]; ui.sc = ui.sck ? [Math.max(0, Math.min(STN - 1, c[0] + D[0])), Math.max(0, Math.min(STN - 1, c[1] + D[1]))] : c; ui.sck = 1; stNeu(); stSag(stWas(...ui.sc)); return; }
-  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (ui.sg) { stBuild(); return; } if (!ui.sck || !ui.sc) return; if (ui.sb) { stBauWeg(ui.sb, [ui.sc]); return; } const i = stOcc(stBoard().p)[ui.sc.join()]; if (i) stWahl(i - 1, ''); else if (stAt(...ui.sc)) stWahl(-1, ui.sc.join()); else if (stAny()) stOff(); return; }
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (ui.sg) { stBuild(); return; } if (!ui.sck || !ui.sc) return; if (ui.sb) { stBauWeg(ui.sb, [ui.sc]); return; } const i = stOcc(stBoard().p)[ui.sc.join()]; if (i) stWahl(i - 1, ''); else if (stFeldDa(ui.sc.join())) stWahl(-1, ui.sc.join()); else if (stAny()) stOff(); return; }
   if ((e.key === 'Delete' || e.key === 'Backspace') && ui.sp >= 0) { e.preventDefault(); stAway(ui.sp); }
 }
 function stAct(act, b, e) {
@@ -210,7 +210,7 @@ function stAct(act, b, e) {
   else if (act === 'c-rot') { stRot(); inFoc('[data-act=c-rot]'); } else if (act === 'c-move') stMove(ui.sp); else if (act === 'c-away') stAway(ui.sp);
   else if (act === 'c-col') { const c = +b.dataset.c, q = ui.sg || stBoard().p[ui.sp]; if (!q) return; if (ui.sg) q.c = c; else if(cityShared())return citySend('move',q,q[1],q[2],q[3],c); else { q[4] = c; save(); } render(); inFoc('.indot[data-c="' + c + '"]'); }
   else if (act === 'c-weiter') { stClear(); ui.sk = 'weg'; ui.sb = it; if (stEng()) ui.sz = true; render(); stFoc(); } else if (act === 'c-wegf') { const l = [ui.sq.split(',').map(Number)]; stClear(); stBauWeg('x', l); }
-  else if (act === 'c-up') stBesser(); else if (act === 'c-mood') stMoodDlg(); else if (act === 'c-erf') erDlg(); else if (act === 'c-tset') erSetz(it); else if (act === 'c-eri') erInfo(); else if (act === 'c-parl') paDlg(); else if (act === 'c-parlk') paBesser(); else if (act === 'c-parlb') paBau(it); else if (act === 'c-land') stLandDlg(); else if (act === 'c-landk') stLand();
+  else if (act === 'c-up') stBesser(); else if (act === 'c-schw') swDlg(); else if (act === 'c-schwk') swKauf(); else if (act === 'c-gesund') gsDlg(); else if (act === 'c-mood') stMoodDlg(); else if (act === 'c-erf') erDlg(); else if (act === 'c-tset') erSetz(it); else if (act === 'c-eri') erInfo(); else if (act === 'c-parl') paDlg(); else if (act === 'c-parlk') paBesser(); else if (act === 'c-parlb') paBau(it); else if (act === 'c-land') stLandDlg(); else if (act === 'c-landk') stLand();
   else if (act === 'c-mtab' && it === 'rat') paDlg(); else if (act === 'c-mtab') { closeDlg(); if (b.dataset.t !== ui.sk) ui.ntDay = false; stClear(); ui.sk = b.dataset.t; render(); paHol(it); }
   else if (act === 'c-fw') { stClear(); fwPlay(b.dataset.f); }
   else if (act === 'c-besuch') { const q = stBoard().p[ui.sp], id = q && q[0].slice(3); stClear(); ui.hv = 'nb'; render(); const a = [...document.querySelectorAll('.nbcard')].find(n => n.dataset.nbid === id); if (a) { a.scrollIntoView({block: 'center', behavior: rm()}); a.classList.add('hl'); setTimeout(() => a.classList.remove('hl'), 2200); } }

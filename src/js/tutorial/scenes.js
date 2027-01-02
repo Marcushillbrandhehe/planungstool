@@ -13,7 +13,7 @@ function tutTraum() { // {svg, b, h, ort(X, Y), autos} oder null
   try {
     S.st = tutTraumStadt(); S.plot = Object.assign({}, S.plot, {own: Object.fromEntries(TSHOP.concat(NSHOP).filter(i => !['aurora'].includes(i.id)).map(i => [i.id, today()])), wall: 'weiss', roof: 'rot', ho: {}, mh: {}, st: undefined}); stMass();
     const occ = {}; S.st.p = S.st.p.filter(e => { const F = stFelder(stIt(e[0]), e[1], e[2], e[3]); if (!stDrin(stIt(e[0]), e[1], e[2], e[3]) || F.some(k => S.st.t[k] || occ[k])) return false; F.forEach(k => { occ[k] = 1; }); return true; });
-    const q = stQ0('day', 'summer'), nz = stNetz(q), K = stKit(q, 0), [b, h] = STV, [ox, oy] = STO, ort = (X, Y) => [ox + stX(X, Y), oy + stY(X, Y)];
+    const q = stQ0('day', 'summer'), nz = stNetz(q, -1), K = stKit(q, 0), [b, h] = STV, [ox, oy] = STO, ort = (X, Y) => [ox + stX(X, Y), oy + stY(X, Y)];
     // drei Blätter übereinander: Boden, Verkehr, Häuser. Boden und Häuser stehen still, so bleibt der Flug auch auf schwachen Handys flüssig. Boote sind unter Brücken kurz unsichtbar
     const bl = (c, s) => '<svg class="' + c + '" viewBox="0 0 ' + gn(b) + ' ' + gn(h) + '" aria-hidden="true" focusable="false"><g transform="translate(' + ox + ' ' + oy + ')">' + s + '</g></svg>';
     const svg = bl('t-fest', stDefs() + stBoden(q) + nz[0] + nz[1]) + bl('t-fahrt', '') + bl('t-fest', stObjT(stObj(q, -1), q).join(''));

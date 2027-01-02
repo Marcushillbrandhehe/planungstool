@@ -7,14 +7,14 @@ const VISIT_PLACES={
   film:'film',kino:'film',cafe:'coffee',teehaus:'coffee',baeck:'bread',kiosk:'snack',
   markt:'shop',laden:'shop',basar:'shop',florist:'flowers',postamt:'mail',
   jazz:'dance',licht:'hike',stern:'photo',rad:'photo',ballon:'photo',bake:'photo',
-  bahn:'ticket',halt:'ticket',radst:'run',rat:'mail',praxis:'care',klinik:'care',
+  ubahn:'ticket',sportc:'play',fit:'run',gesund:'care',bahn:'ticket',halt:'ticket',radst:'run',rat:'mail',praxis:'care',klinik:'care',
   zoo:'ducks',skate:'photo',kletter:'photo',eisd:'snack',apo:'care',polizei:'photo',musik:'dance',theater:'photo',museum:'read',
   feuer:'photo',spritz:'photo',wind:'photo'
 };
 function visitSite(e,i){
   const id=e[0],it=stIt(id),kind=VISIT_PLACES[id];
   if(!kind)return null;
-  const entry=({film:42,park:50,cafe:53,baeck:57,garten:71,see:166,markt:56,postamt:32})[id]||it.w*50;
+  const entry=({film:42,park:50,cafe:53,baeck:57,garten:71,see:166,markt:56,postamt:32,bahn:186})[id]||it.w*50;
   return {e,i,entry,id,kind};
 }
 // Schritte auf dem Grundstück des Ziels. Lokale Koordinaten drehen sich mit.
@@ -64,7 +64,7 @@ function visitScene(site){
   }else if(kind==='water'){
     walk([[71,80]]);stop(2.7,'water');walk([[71,57]]);stop(2.7,'water');exit();
   }else{
-    const depth=({cafe:56,baeck:74,buch:69,brunnen:84,teehaus:70})[id]||H-17;
+    const depth=({cafe:56,baeck:74,buch:69,brunnen:84,teehaus:70,bahn:61})[id]||H-17;
     walk([[entry,depth]]);
     if(kind==='coffee'||kind==='bread'){
       stop(1.1,'');walk([[entry+10,H-13]],kind);stop(4.5,kind);

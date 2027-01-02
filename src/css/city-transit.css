@@ -1,0 +1,22 @@
+/* Bahn, Brücken und Gesundheit in der Stadt */
+.st-ob .stnz{pointer-events:auto}
+.stw.unter .st-ob{opacity:.34}
+.bu-z{display:none}
+.bue.zu .bu-z{display:inline}
+.bue.zu .bu-a{display:none}
+.stmood .ge svg,.gsh > svg{color:#c8324a}
+.swvor{display:flex;gap:10px;margin:0 0 12px}
+.swvor figure{flex:1;min-width:0;margin:0;padding:8px;border-radius:14px;background:#eef3ea;text-align:center;font-size:13.5px;font-weight:600}
+.swvor svg{display:block;width:100%;height:auto;max-height:170px}
+div.stmood{padding:0;gap:0;cursor:default}
+div.stmood::before{content:none}
+div.stmood:hover{background:rgba(255,255,255,.94)}
+.stmood button{position:relative;display:flex;align-items:center;gap:inherit;min-height:inherit;margin:0;padding:4px 10px 4px 8px;border:0;border-radius:999px;background:none;color:inherit;font:inherit;line-height:inherit;cursor:pointer}
+.stmood button::before{content:"";position:absolute;inset:-5px 0}
+.stmood button:first-child{gap:10px}
+.stmood button:hover{background:#fff}
+.stmood .ge{padding-left:0;padding-right:12px;border-radius:0 999px 999px 0}
+.stmood .ge span{padding-left:10px;border-left:1px solid var(--line)}
+@media(max-width:699px){.stmood button{padding:2px 7px 2px 6px}.stmood button:first-child{gap:7px}.stmood .ge span{padding-left:7px}.stmood .ge{padding-left:0;padding-right:9px}}
+/* Mit dem dritten Wert passt die Leiste auf schmalen Handys nicht mehr neben die Knöpfe, sie rückt eine Zeile tiefer */
+@media(max-width:519px){.gscard:not(.fs) .stmood{top:110px}.gscard:not(.fs) .sterf{top:148px}}
