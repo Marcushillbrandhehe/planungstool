@@ -46,6 +46,7 @@ function bind() {
     if (act==='done' && x?.portions) return portionFinish(x);
     if(act.startsWith('lp-')){lpAction(b);return;}
     if(act.startsWith('grid-')){gridAction(b);return;}
+    if(act==='ms-open'){msOpen(b);return;}
     if(act.startsWith('bar-')){barAction(b);return;}
     if(act.startsWith('xt-')){xtAction(b);return;}
     if(act.startsWith('ics-')){icsAction(b);return;}
@@ -215,8 +216,9 @@ function bind() {
     }
     else if (act === 'caltoday') { const t = today(); ui.calM = monFirst(t); ui.calD = t; calRefresh(true); }
     else if (act === 'calnew') { ui.calEd = ''; ui.calFresh = true; if (okDay(b.dataset.k)) ui.calD = b.dataset.k; render(); calFormFocus(); }
-    else if (act === 'caledit') { if (!S.cal.some(e => e.id === b.dataset.c)) return; ui.calEd = b.dataset.c; ui.calFresh = true; render(); calFormFocus(); }
-    else if (act === 'calcancel') { ui.calEd = ''; ui.calFresh = true; render(); const h = document.getElementById('cd-h'); if (h) h.focus(); }
+    else if (act === 'caledit') calOpen(b.dataset.c);
+    else if (act === 'calopen') calOpen(b.dataset.c, b.dataset.k);
+    else if (act === 'calcancel') calEditClose();
     else if (act === 'caldel') calDel(b.dataset.c);
     else if (act === 'calskip') calSkip(b.dataset.c, b.dataset.k);
     else if (act === 'whyall') {
@@ -437,7 +439,7 @@ function bind() {
   document.addEventListener('change', e => {
     const t = e.target;
     if (t.id === 'in-room') { inMove(ui.ip, t.value); return; }
-    if (t.id === 'c-all' || t.id === 'c-r' || t.id === 'c-d') { calFormSync(); return; }
+    if (t.id === 'c-all' || t.id === 'c-r' || t.id === 'c-d' || t.id === 'c-u') { calFormSync(); return; }
     if (/^[qe]-(win|at)$/.test(t.id)) atSync(t);
     if (t.id === 'q-then' && ui.q) ui.q.vg = t.value;
     if (t.closest('#qf')) { qSync(); return; }
@@ -500,7 +502,7 @@ function bind() {
     else if (e.key === 'End') n = addD(k, 6 - wd);
     else if (e.key === 'PageUp' || e.key === 'PageDown') n = addMon(k, (e.key === 'PageUp' ? -1 : 1) * (e.shiftKey ? 12 : 1));
     if (!n) return;
-    e.preventDefault(); calPick(n, 'grid');
+    e.preventDefault(); calPick(n, 'key');
   });
   // Eingabetaste in „Schritt hinzufügen“ und „Womit fängst du genau an?“
   document.addEventListener('keydown', e => { const f = e.target; if (e.key !== 'Enter' || e.isComposing || !(f instanceof Element) || !f.matches('.task .stepadd input')) return; e.preventDefault(); f.closest('.stepadd').querySelector('button').click(); });
@@ -572,7 +574,7 @@ function bind() {
 function taskDone(x, staged=false) {
   if (x.done) return;
   const study=lpTaskRef(x);
-  if (study && !study.a.done && today()<study.p.exam && !lpFinish(study.p,study.u,study.a,today())) {
+  if (study && !study.a.done && today()<study.p.exam && !lpFinishStep(study.p,study.u,study.a,today())) {
     const message='Prüfe zuerst den Lerntag und die Reihenfolge im Lernplan.';
     if (!staged) toast(message,'Lernplan öffnen',()=>lpPlan(study.p));
     return message;

@@ -35,7 +35,6 @@
 .lp-row small,.lp-modal .lp-check small{display:block;margin-top:2px}
 .lp-row>span:last-child{font-size:20px;color:var(--lp-leaf)}
 .lp-row.finished{background:#f7fbf9}
-.cmd .cme.lp-marker{background:#13805c;color:white}
 #dlg:has(.lp-modal){width:min(560px,100%);grid-template-columns:minmax(0,1fr);overscroll-behavior:contain}
 .lp-modal{gap:16px}
 .lp-modal .lp-head{align-items:flex-start}

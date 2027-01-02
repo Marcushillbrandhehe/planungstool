@@ -28,26 +28,6 @@ function lpCalendar() {
       ${lpBtn('plan',`<span>${esc(p.title)}</span><small>${lpYear(p.exam)} ›</small>`,'lp-open')}${lpTimeSummary(p)}${lpMetrics(p)}
       ${lpBtn('settings','Lernplan bearbeiten','link lp-settings')}</div>`).join('')}</section>`;
 }
-function lpMonth() {
-  const dates=new Map();
-  function mark(k,kind) {
-    if (!k) return;
-    if (!dates.has(k)) dates.set(k,{exam:0,work:0,buffer:0,portions:0});
-    dates.get(k)[kind]++;
-  }
-  for (const p of lpPlans()) {
-    mark(p.exam,'exam');
-    for (const {a} of lpRows(p)) mark(lpDayKey(a),'work');
-    for (const k of lpReserve(p)) mark(k,'buffer');
-  }
-  for (const x of S.tasks) if (x.portions) {
-    for (const r of x.portions) if (!x.done || r.finished || x.doneAt===r.d) mark(r.d,'portions');
-  }
-  return dates;
-}
-function lpMarker(x) {
-  return x ? [x.exam?(x.exam===1?'Klausur':x.exam+' Klausuren'):'',x.work?x.work+'× Lernen':'',x.buffer?'Puffer':'',x.portions?x.portions+'× Aufgabe':''].filter(Boolean).join(' · ') : '';
-}
 function lpRow(u,a,showDate=false,detail='') {
   const status=a.result ? lpGrades[a.result] : a.done ? a.kind==='test'?'Bewertung offen':'Erledigt' : lpPhase(u,a);
   const title=showDate ? lpDate(lpDayKey(a))+' · '+lpPhase(u,a) : lpName(u);
@@ -125,7 +105,8 @@ function lpDay(k,home=false) {
     const reserve=lpReserve(p).includes(k);
     const budget=lpCurrentBalance()?.byDay.get(k);
     const active=home && k===t && k<p.exam;
-    if (!rows.length && !reserve && p.exam!==k && !active) return '';
+    // Im Kalender steht der Klausurtag schon als Ziel über dieser Liste.
+    if (!rows.length && !reserve && (p.exam!==k || !home) && !active) return '';
     const behind=active?p.units.filter(u=>u.items.some(a=>!a.done&&(!a.day || a.day<t))).length:0;
     const upcoming=active&&!rows.length&&!reserve ? lpRows(p).filter(({a})=>!a.done&&a.day>k).map(({a})=>a.day).sort()[0] : '';
     return `<section class="lp-card lp-day" data-plan="${p.id}">
@@ -480,7 +461,7 @@ function lpAction(button) {
       const result=grading?document.querySelector('[name="lp-result"]:checked')?.value:'';
       if (grading && (!result||!g$('lp-checked').checked)) return lpError('Gleiche zuerst deine Antwort ab.');
       const task=!a.done && lpDayTask(p,a);
-      if (!lpFinish(p,u,a,today(),result,g$('lp-note')?.value)) return lpError('Prüfe den Lerntag und die Reihenfolge.');
+      if (!lpFinishStep(p,u,a,today(),result,g$('lp-note')?.value)) return lpError('Prüfe den Lerntag und die Reihenfolge.');
       if (a.kind==='learn') u.question=lpText(g$('lp-question').value,240);
       if (task && !task.done) { closeDlg(); return taskDone(task); }
       return lpSave(null,grading?'Selbsttest gespeichert.':a.kind==='test'?'Bearbeitet. Die Bewertung bleibt offen.':'Als bearbeitet gespeichert.');

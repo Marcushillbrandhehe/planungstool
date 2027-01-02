@@ -298,6 +298,7 @@ test('Erledigte Selbsttests und Fehlernotizen bleiben bei knapper Zeit erhalten'
   assert.equal(lpLog(p)[0].issues[0].note,'Schritt zwei');
 });
 
+const milestoneSource=readFileSync(new URL('../src/js/planning/study-milestones.js',import.meta.url),'utf8');
 const portionsSource=readFileSync(new URL('../src/js/planning/task-portions.js',import.meta.url),'utf8');
 const partsContext={...ctx,pad:n=>String(n).padStart(2,'0'),dur:m=>m+' Min',S:{days:{}}};
 const {portionHours,portionMinutes,portionError,portionSum,portionSpread,portionCommit,portionDuration,normalizePortions}=
@@ -368,9 +369,9 @@ function studyDay(p,x) {
   const S={days:{[day(1)]:d},tasks:[x],studyPlans:p?[p]:[],coins:0,set:{unit:20},stk:{fd:[]}};
   const env={...ctx,S,VZ:[],VZM:[],day:()=>d,dkOpen:k=>S.tasks.filter(x=>!x.done && x.plan===k),calOffS:()=>false,hoOn:()=>false,
     prodMins:d=>d?.units.reduce((s,u)=>s+u.min,0)||0,okD:ctx.okDay,
-    earn:n=>S.coins+=n,toast:noop,render:noop,save:noop,celebrate:()=>true,
+    earn:n=>S.coins+=n,setTimeout:noop,toast:noop,render:noop,save:noop,celebrate:()=>true,
     payBack:noop,brkStart:noop,hm:()=> '12:00',nowMin:()=>720,dur:String};
-  const api=runInNewContext([source,balanceSource,...daySources,
+  const api=runInNewContext([source,balanceSource,milestoneSource,...daySources,
     '({endUnit,taskDone,payBonus,lpReopenTask,lpStudyOptions,lpStudyChoices})'].join('\n'),env);
   function stop(minutes) {
     S.timer={id:x.id,ts:Date.now()-minutes*60000,start:'10:00'};

@@ -1,0 +1,65 @@
+/* Meilensteine der Klausurvorbereitung. Offen gestrichelt, erreicht farbig und bewegt. */
+.ms-v{--ms:#275b9a;--mb:#e6f0fd}
+.ms-t{--ms:#6a41a8;--mb:#f1eafb}
+.ms-o{--ms:#0f6e4c;--mb:#dff5ea}
+.ms-z{--ms:#8a5a00;--mb:#fff0c4}
+.msi{flex:none;overflow:visible;color:var(--ms)}
+.msi .mv,.msi .mr{transform-box:view-box}
+.cmms{display:flex;align-items:center;gap:7px;min-width:0;padding:5px 7px;border:1.5px dashed var(--ms);border-radius:9px;background:#fff;color:var(--ms);font-size:13px;font-weight:700;line-height:1.2}
+.cmms:hover{background:var(--mb)}
+.cmms.reached{border-style:solid;background:var(--mb)}
+.cmms .msi{width:30px;height:30px}
+.cmms .msl{min-width:0;overflow-wrap:anywhere}
+.cmms .mss{display:none}
+.cmd.out .cmms{opacity:.6}
+.msrow{display:flex;align-items:center;gap:14px;width:100%;padding:10px 14px;border:1.5px dashed var(--ms);border-radius:14px;background:#fff;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.msrow.reached{border-style:solid;background:var(--mb)}
+.msrow:focus-visible{outline:3px solid rgba(36,86,211,.5);outline-offset:2px}
+.msrow .msi{width:42px;height:42px}
+.msrow small{display:block;font-size:14px;color:var(--mute)}
+#ms-box{width:min(430px,calc(100vw - 28px));max-height:calc(100dvh - 24px);padding:0 24px 24px;border:0;border-radius:24px;text-align:center;color:var(--ink);overflow:hidden auto}
+#ms-box::backdrop{background:rgba(20,30,50,.5)}
+#ms-box h2{margin:0 0 8px;outline:none;font-size:27px;line-height:1.15}
+#ms-box p{margin:0 0 10px}
+#ms-box .msk{margin-top:18px;font-weight:700;color:var(--ms)}
+#ms-box progress{width:100%;height:10px;accent-color:var(--ms)}
+#ms-box .btn{min-width:150px;margin-top:8px}
+.msstage{position:relative;display:grid;place-items:center;height:210px;margin-inline:-24px;background:var(--mb);overflow:hidden}
+.msstage .msi{position:relative;width:122px;height:122px}
+.msstage i{position:absolute;pointer-events:none}
+@media(max-width:640px){
+.cmms{flex-direction:column;gap:1px;padding:3px 1px;border-width:1px;border-radius:6px;font-size:10.5px;letter-spacing:-.03em;text-align:center}
+.cmms .msl{display:none}
+.cmms .mss{display:block}
+.cmms .msi{width:26px;height:26px}
+}
+@media(prefers-reduced-motion:no-preference){
+/* Vorlesungen: Eine Seite blättert um, im Fenster wehen Blätter auf */
+.reached.ms-v .mv{transform-origin:24px 24px;animation:ms-page 3.6s ease-in-out infinite}
+@keyframes ms-page{0%,35%{transform:scaleX(1)}60%,85%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+.ms-v .msstage i{left:calc(var(--x)*1%);bottom:-30px;width:18px;height:23px;border-radius:3px;background:#fff;box-shadow:0 1px 4px #275b9a50;animation:ms-sheet 3.4s calc(var(--i)*.17s) ease-out infinite}
+@keyframes ms-sheet{0%{transform:none;opacity:0}15%{opacity:1}100%{transform:translate(28px,-250px) rotate(300deg);opacity:0}}
+/* Tutorien: Der Stift schreibt die Zeilen, im Fenster fliegen Funken im Kreis */
+.reached.ms-t .mw{stroke-dasharray:1;animation:ms-write 3.6s ease-in-out infinite}
+.reached.ms-t .mv{animation:ms-pen 3.6s ease-in-out infinite}
+@keyframes ms-write{0%{stroke-dashoffset:1}60%,100%{stroke-dashoffset:0}}
+@keyframes ms-pen{0%{transform:translate(-11px,-16px)}15%{transform:translate(7px,-16px)}20%{transform:translate(-11px,-8px)}38%{transform:translate(7px,-8px)}43%{transform:translate(-11px,0)}60%,100%{transform:none}}
+.ms-t .msstage i{left:50%;top:50%;width:9px;height:9px;margin:-4px;border-radius:50%;background:#a77be0;animation:ms-orbit 4s linear infinite}
+.ms-t .msstage i:nth-child(odd){background:#f2b632}
+@keyframes ms-orbit{from{transform:rotate(calc(var(--i)*22.5deg)) translateX(84px) scale(.5)}50%{transform:rotate(calc(var(--i)*22.5deg + 180deg)) translateX(100px) scale(1.25)}to{transform:rotate(calc(var(--i)*22.5deg + 360deg)) translateX(84px) scale(.5)}}
+/* Alles einmal: Die Fahne weht, im Fenster fällt Konfetti */
+.reached.ms-o .mv{transform-origin:11px 16px;animation:ms-flag 1.8s ease-in-out infinite}
+@keyframes ms-flag{0%,100%{transform:skewY(-5deg) scaleX(1)}50%{transform:skewY(7deg) scaleX(.9)}}
+.ms-o .msstage i{left:calc(var(--x)*1%);top:-16px;width:9px;height:14px;border-radius:2px;background:#13805c;animation:ms-fall 2.8s calc(var(--i)*-.31s) linear infinite}
+.ms-o .msstage i:nth-child(3n){background:#f2b632}
+.ms-o .msstage i:nth-child(3n+1){background:#4b82d8}
+@keyframes ms-fall{to{transform:translateY(240px) rotate(540deg)}}
+/* Alles zweimal: Der Pokal springt, im Fenster zünden zwei goldene Feuerwerke */
+.reached.ms-z .mv{transform-origin:24px 43px;animation:ms-jump 2.6s ease-in-out infinite}
+.reached.ms-z .mr{animation:ms-ray 2.6s ease-in-out infinite}
+@keyframes ms-jump{0%,50%,100%{transform:none}10%{transform:scaleY(.86)}25%{transform:translateY(-5px) rotate(-7deg)}37%{transform:translateY(-3px) rotate(7deg)}}
+@keyframes ms-ray{0%,15%,75%,100%{opacity:0}30%,55%{opacity:1}}
+.ms-z .msstage i{left:20%;top:40%;width:6px;height:16px;border-radius:4px;background:#e69b00;opacity:0;animation:ms-burst 2s ease-out infinite}
+.ms-z .msstage i:nth-child(even){left:80%;top:34%;background:#c93f4f;animation-delay:1s}
+@keyframes ms-burst{0%{transform:rotate(calc(var(--i)*45deg/2)) translateY(0) scale(.3);opacity:1}70%{opacity:1}100%{transform:rotate(calc(var(--i)*45deg/2)) translateY(-78px) scale(1);opacity:0}}
+}

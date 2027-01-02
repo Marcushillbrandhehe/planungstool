@@ -1600,9 +1600,7 @@ body.celon{overflow:hidden}
 /* Platz für die Leiste, die beim Scrollen oben stehen bleibt */
 .calmon,.calday,.calform{scroll-margin-top:112px}
 .calh:focus,#cd-h:focus,#cf-h:focus{outline:none}
-.calgrid2{display:grid;gap:20px;align-items:start}
 .calcol{display:grid;gap:20px;min-width:0;align-content:start}
-@media(min-width:900px){.calgrid2{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
 .cmhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
 .cmhead h2{margin:0}
 .cmnav{display:flex;align-items:center;gap:2px}
@@ -1613,38 +1611,96 @@ body.celon{overflow:hidden}
 .cm th{background:none;border:0;padding:2px 0 4px;text-align:center;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
 .cm th abbr{text-decoration:none;cursor:default}
 .cm td{border:0;padding:0;vertical-align:top;white-space:normal}
-.cmd{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:100%;min-height:86px;margin:0;padding:5px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink);text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.cm td{height:1px}
+.cmd{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:5px;width:100%;height:100%;min-height:128px;margin:0;padding:6px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink);text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
 .cmd:hover{border-color:#aab3c3;background:var(--panel)}
 .cmd:focus-visible{outline:3px solid rgba(36,86,211,.5);outline-offset:1px}
 .cmd .cn{align-self:flex-start;display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 5px;border-radius:999px;font-size:14px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .cmd.out{background:var(--panel);border-color:transparent;color:var(--mute)}
 .cmd.today .cn{background:var(--sky);color:#fff}
-.cmd[aria-pressed=true]{border:2px solid var(--sky);padding:4px;background-color:#f3f6fe}
+.cmd[aria-pressed=true]{border:2px solid var(--sky);padding:5px;background-color:#f3f6fe}
 .cmd.off{background-image:repeating-linear-gradient(135deg,rgba(36,86,211,.1) 0 6px,transparent 6px 12px)}
-.cme{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:1px 5px;border-radius:5px;background:#e3ebfc;color:#1e3a8a;font-size:12px;font-weight:600;line-height:1.4}
-.cme b{font-weight:700}
-.cme.all{background:var(--sky);color:#fff}
-.cmore{font-size:12px;font-weight:700;color:var(--mute);padding-left:3px;line-height:1.2}
+.cmt{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.cmsum{font-size:13px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmore i{font-style:normal}
+.cmp{display:grid;gap:3px;min-width:0}
+/* Farben nach Art des Eintrags, im Feld, in der Legende und im Tagesablauf */
+.cm-study,.cr-study{--ct:#13805c;--cb:#e3f4eb;--cf:#0d5039}
+.cm-task,.cr-task{--ct:#c9801a;--cb:#fdf1dd;--cf:#673f06}
+.cm-cal,.cr-cal{--ct:var(--sky);--cb:#e3ebfc;--cf:#1e3a8a}
+.cm-exam{--ct:#f2b632}
+/* Klausurtag als Ziel: dunkles Grün wie das Lernen, Gold nur hier */
+.cmd.goal{background:radial-gradient(circle at 100% 0,#1b9a6e 0,transparent 62%),#0b4a35;border:2px solid #f2b632;padding:5px;color:#fff;box-shadow:0 6px 18px #0b4a3540}
+.cmd.goal:hover{border-color:#ffd978}
+.cmd.goal[aria-pressed=true]{outline:3px solid var(--sky);outline-offset:1px}
+.cmd.goal .cmsum,.cmd.goal .cmore,.cmd.goal .cmbuf{color:#d7f0e2}
+.cmd.goal:not(.today) .cn{background:#f2b632;color:#3a2600}
+.cmd.goal .cmp{flex:1;align-content:center}
+.cmgoal{display:grid;justify-items:center;gap:1px;padding:2px 0 5px;text-align:center;line-height:1.2}
+.cmgoal svg{width:46px;height:46px;color:#ffcf5c}
+.cmgoal small{font-size:12px;font-weight:650;color:#d7f0e2}
+.cmgoal strong{max-width:100%;font-size:19px;font-weight:800;overflow-wrap:anywhere;hyphens:auto;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cmgoal em{font-style:normal;font-size:13px;font-weight:700;color:#ffd978}
+.cgoal{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 18px;width:100%;padding:18px 20px;border:2px solid #f2b632;border-radius:18px;background:radial-gradient(circle at 100% 0,#1b9a6e 0,transparent 60%),#0b4a35;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.cgoal:focus-visible{outline:3px solid rgba(36,86,211,.5);outline-offset:2px}
+.cgi svg{display:block;width:58px;height:58px;color:#ffcf5c}
+.cgt{display:grid;gap:2px;min-width:0}
+.cgt small,.cgt span{font-size:14px;color:#d7f0e2}
+.cgt strong{font-size:26px;line-height:1.15;overflow-wrap:anywhere}
+.cgoal>b{font-size:20px;color:#ffd978;white-space:nowrap}
+.cme{display:flex;align-items:baseline;gap:5px;min-width:0;overflow:hidden;white-space:nowrap;padding:2px 6px;border-radius:6px;border-left:4px solid var(--ct);background:var(--cb);color:var(--cf);font-size:13px;font-weight:600;line-height:1.4}
+.cme b,.cme em{flex:none;font-style:normal;font-variant-numeric:tabular-nums}
+.cme b{font-weight:750}
+.cme em{margin-left:auto;font-weight:600}
+.cme span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cme.all:not([data-ics]){background:var(--sky);color:#fff}
+.cme.done span{text-decoration:line-through}
+.cmd.out .cme{opacity:.6}
+.cmore,.cmbuf{font-size:12px;font-weight:700;color:var(--mute);padding-left:3px;line-height:1.3}
+.cme[data-act]:hover{box-shadow:inset 0 0 0 1.5px var(--ct)}
+.cmkey{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0 8px;font-size:13px;color:var(--mute)}
+.cmkey span::before{content:'';display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:var(--ct)}
+/* Auf dem Handy bis an den Rand, Uhrzeit über dem Titel */
 @media(max-width:640px){
-.calmon{padding:14px 10px}
-.cm{border-spacing:2px;margin:0 -2px;width:calc(100% + 4px)}
-.cmd{min-height:54px;align-items:center;gap:3px;padding:4px 2px}
-.cmd[aria-pressed=true]{padding:3px 1px}
+.calmon{padding:14px 3px;margin-inline:calc(-1*max(16px,4vw));border-radius:0;border-inline:0}
+.cmhead,.cmkey{padding-inline:12px}
+.cm{border-spacing:2px;margin:0;width:100%}
+.cmd{min-height:88px;gap:3px;padding:3px 2px;border-radius:8px}
+.cmd[aria-pressed=true]{padding:2px 1px}
+.cmt{flex-direction:column;gap:1px}
 .cmd .cn{align-self:center;padding:0 3px}
-.cme{width:min(100%,24px);height:5px;padding:0;font-size:0;line-height:0;border-radius:3px;background:var(--sky)}
-.cme.all{background:#1e3a8a}
-.cmore{font-size:11px;padding:0}
+.cmsum{font-size:10.5px;letter-spacing:-.02em}
+.cmore i{display:none}
+.cmp{gap:2px}
+.cme{flex-direction:column;align-items:stretch;gap:0;padding:2px 1px 2px 3px;border-left-width:2px;border-radius:4px;font-size:10.5px;line-height:1.25;letter-spacing:-.02em}
+.cme em{margin:0}
+.cme span{text-overflow:clip}
+.cmore,.cmbuf{font-size:10.5px;padding:0;text-align:center}
+.cmd.goal{padding:2px 1px}
+.cmgoal{padding:0 0 2px}
+.cmgoal svg{width:36px;height:36px}
+.cmgoal small{font-size:10px}
+.cmgoal strong{font-size:11.5px;letter-spacing:-.03em;-webkit-line-clamp:4}
+.cmgoal em{font-size:10.5px;letter-spacing:-.02em}
+.cgoal{padding:14px;gap:4px 12px}
+.cgi svg{width:44px;height:44px}
+.cgt strong{font-size:21px}
+.cgoal>b{grid-column:2;font-size:17px}
 }
 .calday h2{margin:0}
 .cdl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;padding:8px 12px;border-radius:12px;background:#f3f6fe;border-left:4px solid var(--sky)}
+.cdsum{margin:0;font-weight:700}
+.crt{display:grid;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.crt b{font-size:16px;color:var(--ink)}
+.crow.done .cri b{text-decoration:line-through}
+.crow{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:2px 12px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--ct) 7%,white);border-left:4px solid var(--ct)}
 .crow.all{background-image:repeating-linear-gradient(135deg,rgba(36,86,211,.08) 0 6px,transparent 6px 12px)}
 .cri{display:grid;gap:2px;min-width:0}
 .cri b{overflow-wrap:anywhere}
 .cri span{font-size:14px;color:var(--mute)}
 .cra{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 14px}
 .cra .link{min-height:40px}
-@media(max-width:560px){.crow{grid-template-columns:minmax(0,1fr)}.cra{justify-content:flex-start}}
+@media(max-width:560px){.crow{grid-template-columns:82px minmax(0,1fr)}.cra{grid-column:2;justify-content:flex-start}}
 .cdfree{margin:0;color:var(--mute)}
 .calf{display:grid;gap:12px}
 .calf .ctr{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -1666,6 +1722,15 @@ body.celon{overflow:hidden}
 .cagn{min-width:0;overflow-wrap:anywhere}
 .cagr{display:block;font-size:14px;color:var(--mute)}
 @media(max-width:420px){.cagi{grid-template-columns:auto minmax(0,1fr)}.cagn{grid-column:1/-1}}
+
+.cferr{margin:0;color:#a03915;font-weight:650}
+.cferr:empty{display:none}
+.cfdel{display:flex;flex-wrap:wrap;gap:0 20px;margin:0;padding-top:8px;border-top:1px solid var(--line)}
+.cfdel .link{min-height:40px}
+#cal-edit{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:20px;background:#fff;color:var(--ink);overflow:auto;overscroll-behavior:contain}
+#cal-edit::backdrop{background:rgba(20,30,50,.45)}
+#cal-edit .card{margin:0;border:0;box-shadow:none}
+#cal-edit .crw{grid-template-columns:minmax(0,1fr)}
 
 /* Kalenderdateien */
 .ics-card{margin-bottom:20px}
@@ -1704,7 +1769,7 @@ body.celon{overflow:hidden}
 .ics-more{border-top:1px solid var(--line);padding-top:12px}
 .ics-more [data-act="ics-remove"]{color:#ae2936}
 .cme[data-ics],.crow[data-ics],.lane .tcal.imported{background:color-mix(in srgb,var(--ics) 13%,white);color:#15223a;border-color:var(--ics)}
-.cme[data-ics],.cagi[data-ics]{border-left:4px solid var(--ics)}
+.cagi[data-ics]{border-left:4px solid var(--ics)}
 .seg.cal.imported{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ics) 34%,white) 0 6px,color-mix(in srgb,var(--ics) 16%,white) 6px 12px);border-color:var(--ics)}
 .lane .tcal.imported .td{color:#3b4a63}
 @media(max-width:640px){
@@ -1712,7 +1777,6 @@ body.celon{overflow:hidden}
   .ics-modal .small{line-height:1.35}
   #ics-preview ul{max-height:min(20vh,146px)}
   .ics-modal .dacts{position:sticky;bottom:-24px;background:white;padding:8px 0 12px}
-  .cme[data-ics]{background:var(--ics)}
   .ics-toggle{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px}
   .ics-mark{grid-row:span 2}
   .ics-toggle small{grid-column:2}
@@ -5433,7 +5497,6 @@ div.stmood:hover{background:rgba(255,255,255,.94)}
 .lp-row small,.lp-modal .lp-check small{display:block;margin-top:2px}
 .lp-row>span:last-child{font-size:20px;color:var(--lp-leaf)}
 .lp-row.finished{background:#f7fbf9}
-.cmd .cme.lp-marker{background:#13805c;color:white}
 #dlg:has(.lp-modal){width:min(560px,100%);grid-template-columns:minmax(0,1fr);overscroll-behavior:contain}
 .lp-modal{gap:16px}
 .lp-modal .lp-head{align-items:flex-start}
@@ -5522,6 +5585,71 @@ div.stmood:hover{background:rgba(255,255,255,.94)}
 #day-sheet .lp-mode svg,.lp-quick svg{width:19px;height:19px;flex:none}
 #day-sheet [data-lesson],#day-sheet form:has(.lp-mode)>*{min-width:0}
 #day-sheet .lp-picking>:not(header,.lp-mode,[data-lesson],footer,small:first-of-type){display:none}
+/* Meilensteine der Klausurvorbereitung. Offen gestrichelt, erreicht farbig und bewegt. */
+.ms-v{--ms:#275b9a;--mb:#e6f0fd}
+.ms-t{--ms:#6a41a8;--mb:#f1eafb}
+.ms-o{--ms:#0f6e4c;--mb:#dff5ea}
+.ms-z{--ms:#8a5a00;--mb:#fff0c4}
+.msi{flex:none;overflow:visible;color:var(--ms)}
+.msi .mv,.msi .mr{transform-box:view-box}
+.cmms{display:flex;align-items:center;gap:7px;min-width:0;padding:5px 7px;border:1.5px dashed var(--ms);border-radius:9px;background:#fff;color:var(--ms);font-size:13px;font-weight:700;line-height:1.2}
+.cmms:hover{background:var(--mb)}
+.cmms.reached{border-style:solid;background:var(--mb)}
+.cmms .msi{width:30px;height:30px}
+.cmms .msl{min-width:0;overflow-wrap:anywhere}
+.cmms .mss{display:none}
+.cmd.out .cmms{opacity:.6}
+.msrow{display:flex;align-items:center;gap:14px;width:100%;padding:10px 14px;border:1.5px dashed var(--ms);border-radius:14px;background:#fff;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.msrow.reached{border-style:solid;background:var(--mb)}
+.msrow:focus-visible{outline:3px solid rgba(36,86,211,.5);outline-offset:2px}
+.msrow .msi{width:42px;height:42px}
+.msrow small{display:block;font-size:14px;color:var(--mute)}
+#ms-box{width:min(430px,calc(100vw - 28px));max-height:calc(100dvh - 24px);padding:0 24px 24px;border:0;border-radius:24px;text-align:center;color:var(--ink);overflow:hidden auto}
+#ms-box::backdrop{background:rgba(20,30,50,.5)}
+#ms-box h2{margin:0 0 8px;outline:none;font-size:27px;line-height:1.15}
+#ms-box p{margin:0 0 10px}
+#ms-box .msk{margin-top:18px;font-weight:700;color:var(--ms)}
+#ms-box progress{width:100%;height:10px;accent-color:var(--ms)}
+#ms-box .btn{min-width:150px;margin-top:8px}
+.msstage{position:relative;display:grid;place-items:center;height:210px;margin-inline:-24px;background:var(--mb);overflow:hidden}
+.msstage .msi{position:relative;width:122px;height:122px}
+.msstage i{position:absolute;pointer-events:none}
+@media(max-width:640px){
+.cmms{flex-direction:column;gap:1px;padding:3px 1px;border-width:1px;border-radius:6px;font-size:10.5px;letter-spacing:-.03em;text-align:center}
+.cmms .msl{display:none}
+.cmms .mss{display:block}
+.cmms .msi{width:26px;height:26px}
+}
+@media(prefers-reduced-motion:no-preference){
+/* Vorlesungen: Eine Seite blättert um, im Fenster wehen Blätter auf */
+.reached.ms-v .mv{transform-origin:24px 24px;animation:ms-page 3.6s ease-in-out infinite}
+@keyframes ms-page{0%,35%{transform:scaleX(1)}60%,85%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+.ms-v .msstage i{left:calc(var(--x)*1%);bottom:-30px;width:18px;height:23px;border-radius:3px;background:#fff;box-shadow:0 1px 4px #275b9a50;animation:ms-sheet 3.4s calc(var(--i)*.17s) ease-out infinite}
+@keyframes ms-sheet{0%{transform:none;opacity:0}15%{opacity:1}100%{transform:translate(28px,-250px) rotate(300deg);opacity:0}}
+/* Tutorien: Der Stift schreibt die Zeilen, im Fenster fliegen Funken im Kreis */
+.reached.ms-t .mw{stroke-dasharray:1;animation:ms-write 3.6s ease-in-out infinite}
+.reached.ms-t .mv{animation:ms-pen 3.6s ease-in-out infinite}
+@keyframes ms-write{0%{stroke-dashoffset:1}60%,100%{stroke-dashoffset:0}}
+@keyframes ms-pen{0%{transform:translate(-11px,-16px)}15%{transform:translate(7px,-16px)}20%{transform:translate(-11px,-8px)}38%{transform:translate(7px,-8px)}43%{transform:translate(-11px,0)}60%,100%{transform:none}}
+.ms-t .msstage i{left:50%;top:50%;width:9px;height:9px;margin:-4px;border-radius:50%;background:#a77be0;animation:ms-orbit 4s linear infinite}
+.ms-t .msstage i:nth-child(odd){background:#f2b632}
+@keyframes ms-orbit{from{transform:rotate(calc(var(--i)*22.5deg)) translateX(84px) scale(.5)}50%{transform:rotate(calc(var(--i)*22.5deg + 180deg)) translateX(100px) scale(1.25)}to{transform:rotate(calc(var(--i)*22.5deg + 360deg)) translateX(84px) scale(.5)}}
+/* Alles einmal: Die Fahne weht, im Fenster fällt Konfetti */
+.reached.ms-o .mv{transform-origin:11px 16px;animation:ms-flag 1.8s ease-in-out infinite}
+@keyframes ms-flag{0%,100%{transform:skewY(-5deg) scaleX(1)}50%{transform:skewY(7deg) scaleX(.9)}}
+.ms-o .msstage i{left:calc(var(--x)*1%);top:-16px;width:9px;height:14px;border-radius:2px;background:#13805c;animation:ms-fall 2.8s calc(var(--i)*-.31s) linear infinite}
+.ms-o .msstage i:nth-child(3n){background:#f2b632}
+.ms-o .msstage i:nth-child(3n+1){background:#4b82d8}
+@keyframes ms-fall{to{transform:translateY(240px) rotate(540deg)}}
+/* Alles zweimal: Der Pokal springt, im Fenster zünden zwei goldene Feuerwerke */
+.reached.ms-z .mv{transform-origin:24px 43px;animation:ms-jump 2.6s ease-in-out infinite}
+.reached.ms-z .mr{animation:ms-ray 2.6s ease-in-out infinite}
+@keyframes ms-jump{0%,50%,100%{transform:none}10%{transform:scaleY(.86)}25%{transform:translateY(-5px) rotate(-7deg)}37%{transform:translateY(-3px) rotate(7deg)}}
+@keyframes ms-ray{0%,15%,75%,100%{opacity:0}30%,55%{opacity:1}}
+.ms-z .msstage i{left:20%;top:40%;width:6px;height:16px;border-radius:4px;background:#e69b00;opacity:0;animation:ms-burst 2s ease-out infinite}
+.ms-z .msstage i:nth-child(even){left:80%;top:34%;background:#c93f4f;animation-delay:1s}
+@keyframes ms-burst{0%{transform:rotate(calc(var(--i)*45deg/2)) translateY(0) scale(.3);opacity:1}70%{opacity:1}100%{transform:rotate(calc(var(--i)*45deg/2)) translateY(-78px) scale(1);opacity:0}}
+}
 /* Mehrtägige Aufgaben */
 .pt-toggle,.pt-progress{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;border:1px solid #cde7d8;border-radius:13px;background:#edf8f2;padding:10px 12px;min-height:44px;text-align:left;cursor:pointer;color:#115e40;font-size:15px;font-weight:700;grid-column:1/-1}
 .pt-toggle::after{content:'›';font-size:22px;line-height:1}
@@ -22958,7 +23086,21 @@ const prodMins = d => ((d && d.units) || []).reduce((a, u) => a + (u.min || 0), 
 // Ganztägige Termine blockieren den ganzen Tag: Er zählt nicht als Arbeitstag bis zu einer Frist, und wer ihn vorher einträgt,
 // verliert an diesem Tag nicht seine Lernserie. Kalender werden nicht mit Freunden geteilt.
 const CALMAX = 1000, calT = x => typeof x === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
-const CALREP = ['w', 'wd', 'd'];  // jede Woche, jeden Werktag, jeden Tag
+// jede Woche, alle zwei oder drei Wochen, monatlich am Datum oder am Wochentag, jeden Werktag, jeden Tag
+const CALREP = ['w', 'w2', 'w3', 'm', 'mw', 'wd', 'd'];
+// Der wievielte Wochentag im Monat. Der fünfte fehlt oft, deshalb gilt er als der letzte.
+const calNth = k => Math.ceil(+k.slice(8) / 7);
+// Liegt k im Abstand der Serie ab ihrem ersten Tag? Gibt es den 29. bis 31. in einem Monat nicht, zählt sein letzter Tag.
+function calHits(r, first, k) {
+  const a = pYmd(first), d = pYmd(k), last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  if (r === 'd') return true;
+  if (r === 'wd') return d.getDay() > 0 && d.getDay() < 6;
+  if (r === 'm') return d.getDate() === Math.min(a.getDate(), last);
+  if (a.getDay() !== d.getDay()) return false;
+  if (r === 'mw') return calNth(first) === 5 ? d.getDate() + 7 > last : calNth(k) === calNth(first);
+  const weeks = {w: 1, w2: 2, w3: 3}[r];
+  return !!weeks && Math.round((d - a) / 6048e5) % weeks === 0;
+}
 const okDay = v => okD(v) && ymd(pYmd(v)) === v;
 let calV = 0, calMemo = {v: -1, m: new Map()};
 function normCal(o) {
@@ -22984,12 +23126,11 @@ function normCal(o) {
 function calOn(k) {
   if (calMemo.v !== calV || calMemo.state!==S) calMemo = {v: calV, state:S, m: new Map(), imports:icsIndex()};
   let r = calMemo.m.get(k); if (r) return r;
-  const wd = pYmd(k).getDay();
   const on = e => {
     if (e.x && e.x.includes(k)) return false;
     if (!e.r) return e.d === k;
     if (k < e.d || (e.u && k > e.u)) return false;
-    return e.r === 'd' || (e.r === 'wd' ? wd > 0 && wd < 6 : pYmd(e.d).getDay() === wd);
+    return calHits(e.r, e.d, k);
   };
   r = icsAppend(k,((S && S.cal) || []).filter(on)).sort((a, b) => (a.s ? 1 : 0) - (b.s ? 1 : 0) || a.s.localeCompare(b.s) || a.e.localeCompare(b.e) || a.t.localeCompare(b.t, 'de'));
   calMemo.m.set(k, r);
@@ -23001,7 +23142,11 @@ const calOffE = k => calOn(k).find(e => !e.s) || null;
 const calOffS = k => calOn(k).some(e => !e.s && (!e.c || e.c <= k));
 const calTime = e => (e.s ? e.s + ' bis ' + e.e : 'ganztägig');
 const calQ = e => '„' + e.t + '“';
-const calRep = e => (e.r === 'w' ? 'jede Woche am ' + DAYS[pYmd(e.d).getDay()] : e.r === 'wd' ? 'jeden Werktag' : e.r === 'd' ? 'jeden Tag' : '');
+function calRep(e) {
+  const d = pYmd(e.d), day = DAYS[d.getDay()];
+  return {w: 'jede Woche am ' + day, w2: 'alle zwei Wochen am ' + day, w3: 'alle drei Wochen am ' + day, m: 'einmal im Monat am ' + d.getDate() + '.',
+    mw: 'einmal im Monat am ' + ['ersten', 'zweiten', 'dritten', 'vierten', 'letzten'][calNth(e.d) - 1] + ' ' + day, wd: 'jeden Werktag', d: 'jeden Tag'}[e.r] || '';
+}
 const calRepTxt = e => { const r = calRep(e); return r ? r + (e.u ? ' bis ' + dLabel(e.u) : '') : ''; };
 // Zeitblöcke des Tages k in Minuten ab dem Aufstehen: Termine des Tages ab der Aufstehzeit, dazu Termine nach Mitternacht vor dem Aufstehen
 function calRel(k) {
@@ -27593,26 +27738,6 @@ function lpCalendar() {
       ${lpBtn('plan',`<span>${esc(p.title)}</span><small>${lpYear(p.exam)} ›</small>`,'lp-open')}${lpTimeSummary(p)}${lpMetrics(p)}
       ${lpBtn('settings','Lernplan bearbeiten','link lp-settings')}</div>`).join('')}</section>`;
 }
-function lpMonth() {
-  const dates=new Map();
-  function mark(k,kind) {
-    if (!k) return;
-    if (!dates.has(k)) dates.set(k,{exam:0,work:0,buffer:0,portions:0});
-    dates.get(k)[kind]++;
-  }
-  for (const p of lpPlans()) {
-    mark(p.exam,'exam');
-    for (const {a} of lpRows(p)) mark(lpDayKey(a),'work');
-    for (const k of lpReserve(p)) mark(k,'buffer');
-  }
-  for (const x of S.tasks) if (x.portions) {
-    for (const r of x.portions) if (!x.done || r.finished || x.doneAt===r.d) mark(r.d,'portions');
-  }
-  return dates;
-}
-function lpMarker(x) {
-  return x ? [x.exam?(x.exam===1?'Klausur':x.exam+' Klausuren'):'',x.work?x.work+'× Lernen':'',x.buffer?'Puffer':'',x.portions?x.portions+'× Aufgabe':''].filter(Boolean).join(' · ') : '';
-}
 function lpRow(u,a,showDate=false,detail='') {
   const status=a.result ? lpGrades[a.result] : a.done ? a.kind==='test'?'Bewertung offen':'Erledigt' : lpPhase(u,a);
   const title=showDate ? lpDate(lpDayKey(a))+' · '+lpPhase(u,a) : lpName(u);
@@ -27690,7 +27815,8 @@ function lpDay(k,home=false) {
     const reserve=lpReserve(p).includes(k);
     const budget=lpCurrentBalance()?.byDay.get(k);
     const active=home && k===t && k<p.exam;
-    if (!rows.length && !reserve && p.exam!==k && !active) return '';
+    // Im Kalender steht der Klausurtag schon als Ziel über dieser Liste.
+    if (!rows.length && !reserve && (p.exam!==k || !home) && !active) return '';
     const behind=active?p.units.filter(u=>u.items.some(a=>!a.done&&(!a.day || a.day<t))).length:0;
     const upcoming=active&&!rows.length&&!reserve ? lpRows(p).filter(({a})=>!a.done&&a.day>k).map(({a})=>a.day).sort()[0] : '';
     return `<section class="lp-card lp-day" data-plan="${p.id}">
@@ -28045,7 +28171,7 @@ function lpAction(button) {
       const result=grading?document.querySelector('[name="lp-result"]:checked')?.value:'';
       if (grading && (!result||!g$('lp-checked').checked)) return lpError('Gleiche zuerst deine Antwort ab.');
       const task=!a.done && lpDayTask(p,a);
-      if (!lpFinish(p,u,a,today(),result,g$('lp-note')?.value)) return lpError('Prüfe den Lerntag und die Reihenfolge.');
+      if (!lpFinishStep(p,u,a,today(),result,g$('lp-note')?.value)) return lpError('Prüfe den Lerntag und die Reihenfolge.');
       if (a.kind==='learn') u.question=lpText(g$('lp-question').value,240);
       if (task && !task.done) { closeDlg(); return taskDone(task); }
       return lpSave(null,grading?'Selbsttest gespeichert.':a.kind==='test'?'Bearbeitet. Die Bewertung bleibt offen.':'Als bearbeitet gespeichert.');
@@ -28162,6 +28288,172 @@ function lpProject(p,source,cache) {
   return `<small>${lpScope(m)} · ${lpBudget().limit} Min. Standardbudget pro Tag</small>
     ${moves?`<small>${moves} ${moves===1?'Lernaufgabe eines anderen Plans wird':'Lernaufgaben anderer Pläne werden'} neu verteilt.</small>`:''}${lpWarnings(m)}`;
 }
+// Vier Meilensteine je Klausur. Sie werden aus dem Lernstand berechnet und nicht
+// gespeichert. Offene liegen am voraussichtlichen Tag, erreichte am echten.
+const msTexts={
+  v:{name:'Hälfte der Vorlesungen',short:'½ Vorl.',unit:'Vorlesungen bearbeitet'},
+  t:{name:'Hälfte der Tutorien',short:'½ Tut.',unit:'Tutorien bearbeitet'},
+  o:{name:'Alles einmal',short:'1× alles',unit:'Einheiten einmal bearbeitet'},
+  z:{name:'Alles zweimal',short:'2× alles',unit:'Einheiten zweimal bearbeitet'}
+};
+function lpMilestones(p) {
+  const t=today(), group=c=>p.units.filter(u=>u.code[0]===c);
+  const nth=(u,n,day)=>u.items.map(day).filter(Boolean).sort()[n-1];
+  const mark=(kind,units,need,n)=>{
+    const done=units.map(u=>nth(u,n,a=>a.done)).filter(Boolean).sort();
+    const reached=done.length>=need;
+    const plan=units.map(u=>nth(u,n,a=>a.done || (a.day && a.day<t?t:a.day))).filter(Boolean).sort();
+    return {kind,p,need,done:done.length,total:units.length,count:Math.min(done.length,need),reached,
+      day:reached?done[need-1]:p.exam>t?plan[need-1]||'':''};
+  };
+  const out=[], v=group('V'), tu=group('T'), all=p.units;
+  if (v.length>1) out.push(mark('v',v,Math.ceil(v.length/2),1));
+  if (tu.length>1) out.push(mark('t',tu,Math.ceil(tu.length/2),1));
+  out.push(mark('o',all,all.length,1));
+  if (all.every(u=>u.items.length>1)) out.push(mark('z',all,all.length,2));
+  return out;
+}
+// Bei einem bearbeiteten Lernschritt nur das feiern, was dadurch neu erreicht ist.
+function lpFinishStep(p,...args) {
+  const before=new Set(lpMilestones(p).filter(m=>m.reached).map(m=>m.kind));
+  if (!lpFinish(p,...args)) return false;
+  msQueue.push(...lpMilestones(p).filter(m=>m.reached && !before.has(m.kind)));
+  if (msQueue.length) setTimeout(msNext,500);
+  return true;
+}
+const msQueue=[];
+function msNext() {
+  if (!msQueue.length) return;
+  // Zuerst die große Serienfeier und offene Fenster, dann der Meilenstein.
+  if (!g$('cel').hidden || document.querySelector('dialog[open]')) { setTimeout(msNext,700); return; }
+  const {p,kind}=msQueue.shift(), m=lpPlans().includes(p) && lpMilestones(p).find(x=>x.kind===kind);
+  if (m?.reached) msShow(m); else msNext();
+}
+
+// Jedes Zeichen hat bewegliche Teile (.mv), die Bewegung steht in calendar-milestones.css.
+const msArt={
+  v:'<path d="M24 13C18 8 10 8 4 10v28c6-2 14-2 20 3 6-5 14-5 20-3V10c-6-2-14-2-20 3Z" fill="#fff"/><path d="M24 13v28"/><path class="mv" d="M24 13c5-4 12-5 17-4v26c-5-1-12 0-17 6Z" fill="#cfe2fb"/>',
+  t:'<rect x="7" y="5" width="30" height="38" rx="4" fill="#fff"/><path class="mw" pathLength="1" d="M13 16h18M13 24h18M13 32h11"/><path class="mv" d="m24 32 2-7L39 12l5 5-13 13Z" fill="#dcc9f5"/>',
+  o:'<path d="M11 44V5"/><path class="mv" d="M11 7c9-5 15 5 28 0v19c-13 5-19-5-28 0Z" fill="#8fdcb5"/><path d="M5 44h12"/>',
+  z:'<path class="mr" d="M24 1v5M6 7l4 4M42 7l-4 4M1 22h4M43 22h4"/><g class="mv"><path d="M14 10h20v11a10 10 0 0 1-20 0Z" fill="#ffd75e"/><path d="M14 13H8c0 7 2 10 7 11M34 13h6c0 7-2 10-7 11M24 31v7M16 43c0-4 3-5 8-5s8 1 8 5Z"/></g>'
+};
+const msIcon=kind=>'<svg class="msi" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+msArt[kind]+'</svg>';
+const msClass=m=>'ms-'+m.kind+(m.reached?' reached':'');
+const msData=m=>'data-act="ms-open" data-plan="'+m.p.id+'" data-ms="'+m.kind+'"';
+const msOn=k=>lpPlans().flatMap(p=>lpMilestones(p).filter(m=>m.day===k));
+const msChip=m=>'<span class="cmms '+msClass(m)+'" '+msData(m)+'>'+msIcon(m.kind)+'<span class="msl">'+msTexts[m.kind].name+'</span><span class="mss">'+msTexts[m.kind].short+'</span></span>';
+const msRow=m=>'<button type="button" class="msrow '+msClass(m)+'" '+msData(m)+'>'+msIcon(m.kind)+'<span><b>'+msTexts[m.kind].name+'</b><small>'+esc(m.p.title)+' · '+
+  (m.reached?'Meilenstein erreicht':m.done+' von '+m.total+' bearbeitet')+'</small></span></button>';
+function msShow(m) {
+  const x=msTexts[m.kind], next=m.reached && lpMilestones(m.p).filter(q=>!q.reached && q.day).sort((a,b)=>a.day.localeCompare(b.day))[0];
+  const box=document.createElement('dialog');
+  box.id='ms-box'; box.className=msClass(m);
+  box.setAttribute('aria-labelledby','ms-h');
+  box.innerHTML='<div class="msstage" aria-hidden="true">'+(m.reached?Array.from({length:16},(_,i)=>'<i style="--i:'+i+';--x:'+((i*37)%100)+'"></i>').join(''):'')+msIcon(m.kind)+'</div>'+
+    '<p class="msk">'+(m.reached?'Meilenstein erreicht':'Dein Etappenziel')+'</p><h2 id="ms-h" tabindex="-1">'+x.name+(m.reached?' geschafft':'')+'</h2>'+
+    '<p>'+esc(m.p.title)+' · '+m.done+' von '+m.total+' '+x.unit+'</p>'+
+    (m.reached?(next?'<p class="mute">Als Nächstes: '+msTexts[next.kind].name+', voraussichtlich am '+lpDate(next.day)+'</p>':'')
+      :'<progress value="'+m.count+'" max="'+m.need+'" aria-label="Fortschritt"></progress><p class="mute">Nach deinem Lernplan am '+lpDate(m.day)+'</p>')+
+    '<button type="button" class="btn pri">Weiter</button>';
+  document.body.appendChild(box);
+  box.querySelector('.btn').onclick=()=>box.close();
+  box.addEventListener('pointerdown',e=>{ if (e.target===box) box.close(); });
+  box.addEventListener('close',()=>{ box.remove(); msNext(); },{once:true});
+  box.showModal();
+  g$('ms-h').focus({preventScroll:true});
+}
+function msOpen(b) {
+  const p=lpPlans().find(q=>q.id===b.dataset.plan), m=p && lpMilestones(p).find(q=>q.kind===b.dataset.ms);
+  if (m) msShow(m);
+}
+// Zeitplanung eines Tages für den Kalender: Klausuren, Termine, Aufgaben und
+// Lernzeiten mit Uhrzeit oder Dauer. Was keine Uhrzeit hat, bekommt auch keine.
+const calStudyName=(p,u)=>u.code+' '+p.title;
+function calPlan(k) {
+  const exams=[], all=[], timed=[], loose=[], seen=new Set(), t=today();
+  for (const p of lpPlans()) if (p.exam===k) exams.push(p);
+  for (const e of calOn(k)) {
+    if (e.s) timed.push({kind:'cal',e,t:e.t,s:e.s,z:e.e,o:tMin(e.s),m:0});
+    else all.push({kind:'cal',e,t:e.t,m:0});
+  }
+  // Eine geteilte Aufgabe erscheint mit jedem ihrer Abschnitte.
+  for (const [a,z,it] of gridParts(dayPlan(k))) {
+    const x=it.x, ref=lpTaskRef(x);
+    seen.add(x.id);
+    timed.push({kind:ref?'study':'task',x,ref,t:ref?calStudyName(ref.p,ref.u):x.title,
+      s:barTime(a),z:gridEnd(z),o:a+tMin(S.set.wake),m:z-a,done:!!x.done});
+  }
+  const b=lpBudget();
+  for (const p of lpPlans()) for (const {u,a} of lpRows(p).filter(r=>lpDayKey(r.a)===k).sort(lpOrder)) {
+    const x=lpDayTask(p,a);
+    if (x && seen.has(x.id)) continue;
+    if (x) seen.add(x.id);
+    loose.push({kind:'study',ref:{p,u,a},x,t:calStudyName(p,u),m:x?.dur||lpMinutes(b,p,u,a),done:!!a.done});
+  }
+  for (const x of S.tasks) {
+    if (seen.has(x.id)) continue;
+    const r=x.portions?.find(row=>row.d===k);
+    if (x.portions ? !r || (x.done && !r.finished && x.doneAt!==k) : x.done ? x.doneAt!==k : k===t ? x.plan>k : x.plan!==k) continue;
+    loose.push({kind:'task',x,t:x.title,m:r?r.m:x.dur||0,portion:!!r,done:!!(x.done || r?.finished)});
+  }
+  timed.sort((l,r)=>l.o-r.o);
+  return {miles:msOn(k),exams,all,timed,loose,buffer:lpPlans().some(p=>lpReserve(p).includes(k)),
+    total:timed.concat(loose).reduce((sum,i)=>sum+i.m,0)};
+}
+// Der Klausurtag ist das Ziel, auf das die Lernzeiten hinführen.
+const calGoalIcon=()=>LI('<circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="5"/><path d="M11 13 20 4m-3-1v4h4"/><circle cx="11" cy="13" r="1"/>');
+function calCountdown(k) {
+  const n=Math.round((pYmd(k)-pYmd(today()))/864e5);
+  return n<0?'':n===0?'Heute':n===1?'Morgen':'in '+n+' Tagen';
+}
+function calGoal(p) {
+  const left=calCountdown(p.exam), s=lpStats(p);
+  return `<button type="button" class="cgoal" data-act="lp-plan"><span class="cgi">${calGoalIcon()}</span>
+    <span class="cgt"><small>Dein Ziel · Klausur</small><strong>${esc(p.title)}</strong>
+    <span>${s.done} von ${s.total} Lernaufgaben erledigt</span></span>${left?`<b>${left}</b>`:''}</button>`;
+}
+// Mit Einheit, damit eine Dauer nicht wie eine Uhrzeit aussieht.
+const calHours=m=>m<60?m+' Min':Math.floor(m/60)+(m%60?':'+pad(m%60):'')+' Std';
+// Passt nicht alles hinein, fasst das Feld den Rest zusammen. Der Tag darunter zeigt alles.
+// Termine und Aufgaben öffnen sich direkt, der Rest des Feldes wählt den Tag.
+const calChipAct=(i,k)=>i.e?' data-act="calopen" data-c="'+esc(i.e.id)+'" data-k="'+k+'"':i.x?' data-act="tgo" data-id="'+esc(i.x.id)+'"':'';
+function calCell(plan,k) {
+  const items=[...plan.all,...plan.timed,...plan.loose], max=plan.exams.length||plan.miles.length>1?3:plan.miles.length?4:5;
+  const shown=items.length>max?items.slice(0,max-1):items;
+  return plan.exams.map(p=>'<span class="cmgoal">'+calGoalIcon()+'<small>Klausur</small><strong>'+esc(p.title)+'</strong>'+
+      (calCountdown(p.exam)?'<em>'+calCountdown(p.exam)+'</em>':'')+'</span>').join('')+plan.miles.map(msChip).join('')+shown.map(i=>'<span class="cme cm-'+i.kind+(i.kind==='cal'&&!i.s?' all':'')+(i.done?' done':'')+'"'+(i.e?icsStyle(i.e):'')+calChipAct(i,k)+'>'+
+      (i.s?'<b>'+i.s+'</b>':'')+'<span>'+esc(i.t)+'</span>'+(!i.s&&i.m?'<em>'+calHours(i.m)+'</em>':'')+'</span>').join('')+
+    (items.length>shown.length?'<span class="cmore">+'+(items.length-shown.length)+'<i> weitere</i></span>':'')+
+    (plan.buffer?'<span class="cmbuf">Puffer</span>':'');
+}
+function calCellLabel(plan) {
+  const say=i=>(i.s?i.s+' bis '+i.z+' ':'')+i.t+(!i.s&&i.m?' '+dur(i.m):'')+(i.done?' erledigt':'');
+  return plan.exams.map(p=>', Ziel: Klausur '+p.title).join('')+
+    plan.miles.map(m=>', Meilenstein '+m.p.title+': '+msTexts[m.kind].name+(m.reached?' erreicht':' geplant')).join('')+[...plan.all,...plan.timed,...plan.loose].map(i=>', '+say(i)).join('')+
+    (plan.buffer?', Puffer':'')+(plan.total?', insgesamt '+dur(plan.total)+' geplant':'');
+}
+// Ablauf des gewählten Tages. Lernzeiten ohne Uhrzeit und Tagesanteile stehen
+// mit ihren eigenen Knöpfen direkt darunter, sie fehlen deshalb hier.
+function calAgenda(k) {
+  const plan=calPlan(k);
+  const row=i=>{
+    const e=i.e, name='<span class="vh"> '+esc(i.t)+'</span>';
+    const info=e?[e.r?calRepTxt(e):'',e.source?e.source.name:'',e.source&&e.series?'Serie':'']:
+      [i.ref?lpPhase(i.ref.u,i.ref.a):'',i.m?dur(i.m):'',i.done?'Erledigt':''];
+    const acts=!e?i.x?'<button type="button" class="link" data-act="tgo" data-id="'+esc(i.x.id)+'">Öffnen'+name+'</button>':'':
+      e.source?'<button type="button" class="link" data-act="ics-edit" data-c="'+e.source.id+'">Kalender verwalten</button>':
+      '<button type="button" class="link" data-act="caledit" data-c="'+e.id+'">Bearbeiten'+name+'</button>'+
+      (e.r?'<button type="button" class="link" data-act="calskip" data-c="'+e.id+'" data-k="'+k+'">Nur diesmal absagen'+name+'</button>':'')+
+      '<button type="button" class="link" data-act="caldel" data-c="'+e.id+'">'+(e.r?'Serie löschen':'Löschen')+name+'</button>';
+    return '<li class="crow cr-'+i.kind+(e&&!i.s?' all':'')+(i.done?' done':'')+'"'+(e?icsStyle(e):'')+'><div class="crt">'+
+      (i.s?'<b>'+i.s+'</b><span>bis '+i.z+'</span>':'<span>'+(e?'Ganztägig':'Ohne Uhrzeit')+'</span>')+'</div>'+
+      '<div class="cri"><b>'+esc(i.t)+'</b>'+(info.some(Boolean)?'<span>'+esc(info.filter(Boolean).join(' · '))+'</span>':'')+'</div><div class="cra">'+acts+'</div></li>';
+  };
+  const rows=[...plan.all,...plan.timed,...plan.loose.filter(i=>i.kind==='task'&&!i.portion)];
+  const rest=plan.exams.length+plan.miles.length+plan.loose.length+plan.buffer;
+  return plan.exams.map(p=>'<div data-plan="'+p.id+'">'+calGoal(p)+'</div>').join('')+plan.miles.map(msRow).join('')+(plan.total?'<p class="cdsum">'+dur(plan.total)+(k<today()?' insgesamt':' geplant')+'</p>':'')+
+    (rows.length?'<ul class="cdl">'+rows.map(row).join('')+'</ul>':rest?'':'<p class="mute">An diesem Tag ist noch nichts geplant.</p>');
+}
 // Kalender-Ansicht (v23): Monat, Termine des gewählten Tages, Formular, nächste Termine
 const CALI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>';
 const CHL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>';
@@ -28177,45 +28469,50 @@ function vKal() {
   if (cb) head = cb[2].s ? 'Gerade: ' + calQ(cb[2]) + ' bis ' + cb[2].e : 'Heute ganztägig: ' + calQ(cb[2]);
   else { const nx = calUpcoming(60, 1)[0]; if (nx) head = 'Nächster Termin: ' + calQ(nx[1]) + ', ' + dRel(nx[0]) + (nx[1].s ? ' um ' + nx[1].s : ', ganztägig'); }
   return '<h2 class="finding calh" id="cal-head" tabindex="-1">' + esc(head) + '</h2><p class="mute calsub">PlayDo plant deine Aufgaben um sichtbare Termine herum.</p>' + lpCalendar() + icsCard() +
-    '<div class="calgrid2"><div class="calcol"><section class="card calmon" id="cal-mon">' + calMonHtml() + '</section><section class="card calday" id="cal-day">' + calDayHtml() + '</section></div>' +
-    '<div class="calcol">' + calFormHtml(ed) + calNextHtml() + calInfoCard() + '</div></div>';
+    '<div class="calcol"><section class="card calmon" id="cal-mon">' + calMonHtml() + '</section><section class="card calday" id="cal-day">' + calDayHtml() + '</section>' +
+    (ed ? '' : calFormHtml(null)) + calNextHtml() + calInfoCard() + '</div>' + (ed ? '<dialog id="cal-edit" aria-labelledby="cf-h">' + calFormHtml(ed) + '</dialog>' : '');
 }
 function calMonHtml() {
   const t = today(), m0 = ui.calM, d0 = pYmd(m0), mon = d0.getMonth(), start = addD(m0, -((d0.getDay() + 6) % 7)), sel = ui.calD;
   const tab = sel.slice(0, 7) === m0.slice(0, 7) ? sel : t.slice(0, 7) === m0.slice(0, 7) ? t : m0;
-  const learning=lpMonth();
   let rows = '';
   for (let r = 0; r < 6; r++) {
+    // Eine letzte Woche ganz im nächsten Monat braucht keinen Platz.
+    if (r > 3 && pYmd(addD(start, r * 7)).getMonth() !== mon) break;
     let tds = '';
     for (let c = 0; c < 7; c++) {
       const k = addD(start, r * 7 + c), d = pYmd(k), es = calOn(k), out = d.getMonth() !== mon, off = es.some(e => !e.s);
-      const study=lpMarker(learning.get(k));
-      const lab = DAYS[d.getDay()] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + (k === t ? ', heute' : '') + (es.length ? ', ' + (es.length === 1 ? '1 Termin' : es.length + ' Termine') + (off ? ', ganztägig blockiert' : '') : ', keine Termine') + (study?', '+study:'');
-      tds += '<td><button type="button" class="cmd' + (out ? ' out' : '') + (k === t ? ' today' : '') + (off ? ' off' : '') + '" data-act="calday" data-k="' + k + '" tabindex="' + (k === tab ? 0 : -1) + '" aria-pressed="' + (k === sel) + '"' + (k === t ? ' aria-current="date"' : '') + ' aria-label="' + esc(lab) + '"><span class="cn" aria-hidden="true">' + d.getDate() + '</span>' +
-        (study?'<span class="cme lp-marker" aria-hidden="true">'+study+'</span>':'') + es.slice(0, 2).map(e => '<span class="cme' + (e.s ? '' : ' all') + '"'+icsStyle(e)+' aria-hidden="true">' + (e.s ? '<b>' + e.s + '</b> ' : '') + esc(e.t) + '</span>').join('') + (es.length > 2 ? '<span class="cmore" aria-hidden="true">+' + (es.length - 2) + '</span>' : '') + '</button></td>';
+      const plan=calPlan(k);
+      const lab = DAYS[d.getDay()] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + (k === t ? ', heute' : '') + (off ? ', ganztägig blockiert' : '') + (calCellLabel(plan) || ', nichts geplant');
+      tds += '<td><button type="button" class="cmd' + (out ? ' out' : '') + (k === t ? ' today' : '') + (off ? ' off' : '') + (plan.exams.length ? ' goal' : '') + '" data-act="calday" data-k="' + k + '" tabindex="' + (k === tab ? 0 : -1) + '" aria-pressed="' + (k === sel) + '"' + (k === t ? ' aria-current="date"' : '') + ' aria-label="' + esc(lab) + '"><span class="cmt" aria-hidden="true"><span class="cn">' + d.getDate() + '</span>' + (plan.total ? '<span class="cmsum">' + calHours(plan.total) + '</span>' : '') + '</span>' +
+        '<span class="cmp" aria-hidden="true">' + calCell(plan, k) + '</span>' + '</button></td>';
     }
     rows += '<tr>' + tds + '</tr>';
   }
   const ths = [1, 2, 3, 4, 5, 6, 0].map(i => '<th scope="col"><abbr title="' + DAYS[i] + '">' + WD[i] + '</abbr></th>').join('');
   return '<div class="cmhead"><h2 id="cm-h">' + MONTHS[mon] + ' ' + d0.getFullYear() + '</h2><div class="cmnav"><button type="button" class="btn ghost cmb" data-act="calmon" data-n="-1" aria-label="Voriger Monat" title="Voriger Monat">' + CHL + '</button><button type="button" class="btn ghost" data-act="caltoday">Heute</button><button type="button" class="btn ghost cmb" data-act="calmon" data-n="1" aria-label="Nächster Monat" title="Nächster Monat">' + CHR + '</button></div></div>' +
+    '<p class="cmkey"><span class="cm-study">Lernen</span><span class="cm-task">Aufgabe</span><span class="cm-cal">Termin</span><span class="cm-exam">Klausur, dein Ziel</span></p>' +
     '<table class="cm" aria-labelledby="cm-h"><thead><tr>' + ths + '</tr></thead><tbody>' + rows + '</tbody></table>';
 }
 function calDayHtml() {
   const k = ui.calD, t = today(), es = calOn(k), off = es.some(e => !e.s), f = winBlk(k);
-  const list = es.length ? '<ul class="cdl">' + es.map(e => '<li class="crow' + (e.s ? '' : ' all') + '"'+icsStyle(e)+'><div class="cri"><b>' + esc(e.t) + '</b><span>' + calTime(e) + (e.r ? ', ' + esc(calRepTxt(e)) : '') + (e.source?' · '+esc(e.source.name)+(e.series?' · Serie':''):'') + '</span></div><div class="cra">' +
-      (e.source?'<button class="link" data-act="ics-edit" data-c="'+e.source.id+'">Kalender verwalten</button>':
-      '<button type="button" class="link" data-act="caledit" data-c="' + e.id + '">Bearbeiten<span class="vh"> ' + esc(e.t) + '</span></button>' +
-      (e.r ? '<button type="button" class="link" data-act="calskip" data-c="' + e.id + '" data-k="' + k + '">Nur diesmal absagen<span class="vh"> ' + esc(e.t) + '</span></button>' : '') +
-      '<button type="button" class="link" data-act="caldel" data-c="' + e.id + '">' + (e.r ? 'Serie löschen' : 'Löschen') + '<span class="vh"> ' + esc(e.t) + '</span></button>')+'</div></li>').join('') + '</ul>'
-    : '<p class="mute">Keine Termine an diesem Tag.</p>';
   const fr = off ? 'Der ganze Tag ist blockiert. Er zählt nicht als Arbeitstag bis zu einer Frist.' : !fixedBlocks() ? 'Außerhalb deiner Termine kannst du jederzeit Aufgaben planen und starten.' : f.lost ? 'In deinen Arbeitsfenstern bleiben ' + dur(f.free) + ' von ' + dur(f.all) + ' frei.' : 'Deine Arbeitsfenster sind frei, ' + dur(f.all) + ' insgesamt.';
-  return '<h2 id="cd-h" tabindex="-1">' + (k === t ? 'Heute, ' : k === addD(t, 1) ? 'Morgen, ' : '') + esc(dLong(k)) + '</h2>' + lpDay(k) + list + '<p class="small cdfree">' + fr + '</p>' +
+  return '<h2 id="cd-h" tabindex="-1">' + (k === t ? 'Heute, ' : k === addD(t, 1) ? 'Morgen, ' : '') + esc(dLong(k)) + '</h2>' + calAgenda(k) + lpDay(k) + '<p class="small cdfree">' + fr + '</p>' +
     (k>=t?'<p><button type="button" class="btn pri" data-act="grid-new" aria-haspopup="dialog">Aufgabe planen</button></p>':'')+
     '<p><button type="button" class="btn" data-act="calnew" data-k="' + k + '">Termin an diesem Tag eintragen</button></p>' + (k>t && k<=addD(t,730) ? lpBtn('new','Klausur für diesen Tag vorbereiten','link') : '');
 }
-const calUH = r => r === 'd' ? 'Trag hier den letzten Tag ein, zum Beispiel vom Urlaub. Leer heißt ohne Ende.' : 'Leer lassen, wenn die Serie kein Ende hat.';
+// Der gewählte Tag muss keiner der Serie sein, deshalb steht ihr wirklich letzter Termin darunter.
+function calUH(r, d, u) {
+  if (!okDay(u)) return r === 'd' ? 'Trag hier den letzten Tag ein, zum Beispiel vom Urlaub. Leer heißt ohne Ende.' : 'Leer lassen, wenn die Serie kein Ende hat.';
+  if (!okDay(d) || !r) return '';
+  if (u < d) return 'Der letzte Termin liegt vor dem ersten Tag.';
+  for (let k = u; k >= d; k = addD(k, -1)) if (calHits(r, d, k)) return 'Die Serie endet am ' + dLong(k) + ' ' + k.slice(0, 4) + '.';
+  return 'In diesem Zeitraum liegt kein Termin.';
+}
+const calRepName = (d, r) => calRep({d, r}) + ({wd: ', Montag bis Freitag', d: ', zum Beispiel Urlaub'}[r] || '');
+const calRepOpts = (d, sel) => CALREP.map(r => '<option value="' + r + '"' + (r === sel ? ' selected' : '') + '>' + calRepName(okDay(d) ? d : today(), r) + '</option>').join('');
 function calFormHtml(ed) {
-  const e = ed || {t: '', d: ui.calD, s: '', e: '', r: '', u: ''}, all = !!ed && !ed.s, wd = DAYS[pYmd(okDay(e.d) ? e.d : today()).getDay()];
+  const e = ed || {t: '', d: ui.calD, s: '', e: '', r: '', u: ''}, all = !!ed && !ed.s;
   return '<section class="card calform" id="cal-form"><h2 id="cf-h" tabindex="-1">' + (ed ? 'Termin bearbeiten' : 'Neuer Termin') + '</h2>' +
     (ed && ed.r ? '<p class="small mute">Änderungen gelten für die ganze Serie.</p>' : '') +
     '<form id="calf" class="calf" novalidate>' +
@@ -28224,9 +28521,11 @@ function calFormHtml(ed) {
     '<div><label for="c-s">Von</label><input type="time" id="c-s" value="' + esc(e.s) + '"' + (all ? ' disabled' : '') + '></div>' +
     '<div><label for="c-e">Bis</label><input type="time" id="c-e" value="' + esc(e.e) + '"' + (all ? ' disabled' : '') + '></div></div>' +
     '<label class="chk"><input type="checkbox" id="c-all"' + (all ? ' checked' : '') + '> Ganztägig, der ganze Tag ist blockiert</label>' +
-    '<div class="crw"><div><label for="c-r">Wiederholen</label><select id="c-r"><option value="">nein</option><option value="w"' + (e.r === 'w' ? ' selected' : '') + '>jede Woche am ' + wd + '</option><option value="wd"' + (e.r === 'wd' ? ' selected' : '') + '>jeden Werktag, Montag bis Freitag</option><option value="d"' + (e.r === 'd' ? ' selected' : '') + '>jeden Tag, zum Beispiel Urlaub</option></select></div>' +
-    '<div class="cuw"' + (e.r ? '' : ' hidden') + '><label for="c-u">Bis einschließlich</label><input type="date" id="c-u" value="' + esc(e.u || '') + '" aria-describedby="c-uh"><p class="small mute" id="c-uh">' + calUH(e.r) + '</p></div></div>' +
-    '<p class="cfacts"><button type="submit" class="btn pri">' + (ed ? 'Änderungen speichern' : 'Termin speichern') + '</button>' + (ed ? '<button type="button" class="btn ghost" data-act="calcancel">Abbrechen</button>' : '') + '</p></form></section>';
+    '<div class="crw"><div><label for="c-r">Wiederholen</label><select id="c-r"><option value="">nein</option>' + calRepOpts(e.d, e.r) + '</select></div>' +
+    '<div class="cuw"' + (e.r ? '' : ' hidden') + '><label for="c-u">Letzter Termin <small>optional</small></label><input type="date" id="c-u" value="' + esc(e.u || '') + '" aria-describedby="c-uh"><p class="small mute" id="c-uh">' + calUH(e.r, e.d, e.u) + '</p></div></div>' +
+    '<p class="cfacts"><button type="submit" class="btn pri">' + (ed ? 'Änderungen speichern' : 'Termin speichern') + '</button>' + (ed ? '<button type="button" class="btn ghost" data-act="calcancel">Abbrechen</button>' : '') + '</p>' +
+    (ed ? '<p class="cferr" id="cf-err" role="alert"></p><p class="cfdel">' + (ed.r && calOn(ui.calD).includes(ed) ? '<button type="button" class="link" data-act="calskip" data-c="' + ed.id + '" data-k="' + ui.calD + '">Nur am ' + dLabel(ui.calD) + ' absagen</button>' : '') +
+    '<button type="button" class="link" data-act="caldel" data-c="' + ed.id + '">' + (ed.r ? 'Serie löschen' : 'Termin löschen') + '</button></p>' : '') + '</form></section>';
 }
 function calNextHtml() {
   const up = calUpcoming(28, 8), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -28258,8 +28557,8 @@ function calFormSync() {
   const g = id => document.getElementById(id), all = g('c-all'), r = g('c-r'), d = g('c-d'); if (!all || !r || !d) return;
   g('c-s').disabled = all.checked; g('c-e').disabled = all.checked;
   const uw = document.querySelector('#calf .cuw'), uh = g('c-uh'); if (uw) uw.hidden = !r.value;
-  if (uh) uh.textContent = calUH(r.value);
-  const o = r.querySelector('option[value=w]'); if (o && okDay(d.value)) o.textContent = 'jede Woche am ' + DAYS[pYmd(d.value).getDay()];
+  if (uh) uh.textContent = calUH(r.value, d.value, g('c-u').value);
+  if (okDay(d.value)) for (const o of r.options) if (o.value) o.textContent = calRepName(d.value, o.value);
   const dl = document.querySelector('label[for=c-d]'); if (dl) dl.textContent = r.value ? 'Erster Tag' : 'Tag';
 }
 function calRefresh(focus) {
@@ -28276,9 +28575,27 @@ function calPick(k, how) {
   if (!ui.calEd && cd && ct && !ct.value.trim()) { cd.value = k; calFormSync(); }
   calRefresh(true);
   if (how === 'list') calShow(document.getElementById('cal-mon'));
+  if (how === 'grid') calShow(document.getElementById('cal-day'));
 }
 // Karte ins Bild holen. Ist sie höher als der Bildschirm, beginnt sie oben unter der Leiste.
 function calShow(el) { if (el) el.scrollIntoView({block: el.offsetHeight + 124 > innerHeight ? 'start' : 'nearest', behavior: rm()}); }
+// Bearbeiten liegt als Fenster über dem Kalender. Es wird bei jedem Neuzeichnen neu
+// geöffnet, calKeep und calRestore tragen die Eingaben hinüber.
+function calOpen(id, k) {
+  if (okDay(k)) { ui.calD = k; if (k.slice(0, 7) !== ui.calM.slice(0, 7)) ui.calM = monFirst(k); }
+  if (id.startsWith('ics-')) { calRefresh(false); return icsDetails(id); }
+  if (!S.cal.some(e => e.id === id)) return;
+  ui.calEd = id; ui.calFresh = true; render();
+}
+function calEditClose() { ui.calEd = ''; ui.calFresh = true; render(); calCellFocus(); }
+function calCellFocus() { const b = document.querySelector('#cal-mon .cmd[tabindex="0"]'); if (b) b.focus({preventScroll: true}); }
+function calEditShow() {
+  const box = document.getElementById('cal-edit'); if (!box || box.open) return;
+  box.addEventListener('cancel', e => { e.preventDefault(); calEditClose(); });
+  box.addEventListener('pointerdown', e => { if (e.target === box) calEditClose(); });
+  box.showModal();
+  document.getElementById('cf-h').focus({preventScroll: true});
+}
 function calFormFocus() {
   const f = document.getElementById('c-t'); if (!f) return;
   calShow(f.closest('.card'));
@@ -28299,7 +28616,7 @@ function calBad(t, d, all, st, en, u, ed) {
 }
 function calSubmit() {
   const g = id => document.getElementById(id), v = id => (g(id) ? g(id).value.trim() : '');
-  const bad = (msg, id) => { toast(msg); const f = g(id); if (f) f.focus(); };
+  const bad = (msg, id) => { const er = g('cf-err'); if (er) er.textContent = msg; else toast(msg); const f = g(id); if (f) f.focus(); };
   const t = v('c-t').replace(/\s+/g, ' ').slice(0, 80), d = v('c-d'), all = g('c-all').checked, r = CALREP.includes(v('c-r')) ? v('c-r') : '', u = r ? v('c-u') : '';
   const st = all ? '' : v('c-s').slice(0, 5), en = all ? '' : v('c-e').slice(0, 5);
   const ed = ui.calEd ? S.cal.find(x => x.id === ui.calEd) : null;
@@ -28308,7 +28625,10 @@ function calSubmit() {
   Object.assign(o, {t, d, s: st, e: en, r});
   if (r) { o.u = u; o.x = (o.x || []).filter(k => k >= d && (!u || k <= u)); } else { delete o.u; delete o.x; }
   if (!ed) S.cal.push(o);
-  calV++; ui.calEd = ''; ui.calD = r === 'wd' ? calWdFirst(d) : d; ui.calM = monFirst(ui.calD); ui.calFresh = true;
+  calV++; ui.calEd = '';
+  // Wer eine Serie an einem späteren Tag ändert, bleibt dort.
+  if (!ed || !calOn(ui.calD).includes(o)) ui.calD = r === 'wd' ? calWdFirst(d) : d;
+  ui.calM = monFirst(ui.calD); ui.calFresh = true;
   save(); render();
   const dot = x => (/[.!?]$/.test(x) ? x : x + '.');
   let msg = ed ? 'Termin geändert.' : 'Termin gespeichert.';
@@ -28320,7 +28640,7 @@ function calSubmit() {
     if (r) msg += dot(' Er wiederholt sich ' + calRepTxt(o));
   }
   toast(msg);
-  const h = g('cf-h'); if (h) h.focus({preventScroll: true});
+  if (ed) calCellFocus(); else { const h = g('cf-h'); if (h) h.focus({preventScroll: true}); }
 }
 // erster Werktag ab k (für Serien „jeden Werktag“)
 function calWdFirst(k) { for (let i = 0; i < 3; i++) { const w = pYmd(k).getDay(); if (w > 0 && w < 6) break; k = addD(k, 1); } return k; }
@@ -28335,6 +28655,7 @@ function calDel(id) {
 function calSkip(id, k) {
   const e = S.cal.find(x => x.id === id); if (!e || !e.r || !okDay(k)) return;
   e.x = [...new Set([...(e.x || []), k])].sort(); calV++;
+  if (ui.calEd === id) { ui.calEd = ''; ui.calFresh = true; }
   save(); render();
   const h = document.getElementById('cd-h'); if (h) h.focus({preventScroll: true});
   toast(calQ(e) + ' am ' + dLabel(k) + ' abgesagt. Die anderen Termine der Serie bleiben.', 'Rückgängig', () => { const f = S.cal.find(x => x.id === id); if (f && f.x) { f.x = f.x.filter(q => q !== k); calV++; save(); render(); } });
@@ -28876,7 +29197,7 @@ function render() {
   else if (view === 'schlaf') el.innerHTML = vSchlaf();
   else if (view === 'handy') el.innerHTML = vHandy();
   else if (view === 'rueck') { el.innerHTML = vRueck(); rvAfter(el); }
-  else if (view === 'kal') { const kp = calKeep(); el.innerHTML = vKal(); calRestore(kp); }
+  else if (view === 'kal') { const kp = calKeep(); el.innerHTML = vKal(); calEditShow(); calRestore(kp); }
   else if (view === 'haus') { gsKeep(); el.innerHTML = (ui.fs ? '' : '<button type="button" class="home-return" data-act="htoday"><span aria-hidden="true">←</span> Zurück zu Heute</button>') + vHaus(); gsAfter(); fwKick(); }
   else if (view === 'set') fillSet();
   if(view==='wissen')g$('earning-rules').innerHTML=earningRules();
@@ -29269,6 +29590,7 @@ function bind() {
     if (act==='done' && x?.portions) return portionFinish(x);
     if(act.startsWith('lp-')){lpAction(b);return;}
     if(act.startsWith('grid-')){gridAction(b);return;}
+    if(act==='ms-open'){msOpen(b);return;}
     if(act.startsWith('bar-')){barAction(b);return;}
     if(act.startsWith('xt-')){xtAction(b);return;}
     if(act.startsWith('ics-')){icsAction(b);return;}
@@ -29438,8 +29760,9 @@ function bind() {
     }
     else if (act === 'caltoday') { const t = today(); ui.calM = monFirst(t); ui.calD = t; calRefresh(true); }
     else if (act === 'calnew') { ui.calEd = ''; ui.calFresh = true; if (okDay(b.dataset.k)) ui.calD = b.dataset.k; render(); calFormFocus(); }
-    else if (act === 'caledit') { if (!S.cal.some(e => e.id === b.dataset.c)) return; ui.calEd = b.dataset.c; ui.calFresh = true; render(); calFormFocus(); }
-    else if (act === 'calcancel') { ui.calEd = ''; ui.calFresh = true; render(); const h = document.getElementById('cd-h'); if (h) h.focus(); }
+    else if (act === 'caledit') calOpen(b.dataset.c);
+    else if (act === 'calopen') calOpen(b.dataset.c, b.dataset.k);
+    else if (act === 'calcancel') calEditClose();
     else if (act === 'caldel') calDel(b.dataset.c);
     else if (act === 'calskip') calSkip(b.dataset.c, b.dataset.k);
     else if (act === 'whyall') {
@@ -29660,7 +29983,7 @@ function bind() {
   document.addEventListener('change', e => {
     const t = e.target;
     if (t.id === 'in-room') { inMove(ui.ip, t.value); return; }
-    if (t.id === 'c-all' || t.id === 'c-r' || t.id === 'c-d') { calFormSync(); return; }
+    if (t.id === 'c-all' || t.id === 'c-r' || t.id === 'c-d' || t.id === 'c-u') { calFormSync(); return; }
     if (/^[qe]-(win|at)$/.test(t.id)) atSync(t);
     if (t.id === 'q-then' && ui.q) ui.q.vg = t.value;
     if (t.closest('#qf')) { qSync(); return; }
@@ -29723,7 +30046,7 @@ function bind() {
     else if (e.key === 'End') n = addD(k, 6 - wd);
     else if (e.key === 'PageUp' || e.key === 'PageDown') n = addMon(k, (e.key === 'PageUp' ? -1 : 1) * (e.shiftKey ? 12 : 1));
     if (!n) return;
-    e.preventDefault(); calPick(n, 'grid');
+    e.preventDefault(); calPick(n, 'key');
   });
   // Eingabetaste in „Schritt hinzufügen“ und „Womit fängst du genau an?“
   document.addEventListener('keydown', e => { const f = e.target; if (e.key !== 'Enter' || e.isComposing || !(f instanceof Element) || !f.matches('.task .stepadd input')) return; e.preventDefault(); f.closest('.stepadd').querySelector('button').click(); });
@@ -29795,7 +30118,7 @@ function bind() {
 function taskDone(x, staged=false) {
   if (x.done) return;
   const study=lpTaskRef(x);
-  if (study && !study.a.done && today()<study.p.exam && !lpFinish(study.p,study.u,study.a,today())) {
+  if (study && !study.a.done && today()<study.p.exam && !lpFinishStep(study.p,study.u,study.a,today())) {
     const message='Prüfe zuerst den Lerntag und die Reihenfolge im Lernplan.';
     if (!staged) toast(message,'Lernplan öffnen',()=>lpPlan(study.p));
     return message;
