@@ -7,7 +7,7 @@ const LIVEID = /^[A-Za-z0-9]{20,40}$/;
 const liveEmu = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]emu=1(&|$)/.test(location.search);
 const LIVE_GAP = (liveEmu && +(/[?&]gap=(\d+)/.exec(location.search) || [])[1] * 1000) || 30000;
 const live = {st: 'off', ready: null, k: null, fs: null, db: null, uid: '', timer: 0, lastKey: '', lastAt: 0, err: '', subs: {}, nst: {}};
-const AC = {user:null, busy:false, removing:'', timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:'', known:false, bootError:false, failed:null, stored:true};
+const AC = {user:null, busy:false, removing:'', timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:'', known:false, bootError:false, failed:null, stored:true, seen:null, last:null, first:''};
 function acSigned() { return !!(AC.user && !AC.user.isAnonymous); }
 function acErr(e,google=false) {
   const c=e?.code || '';
@@ -46,7 +46,7 @@ function acWhy(e) {
   if(navigator.onLine===false) return 'Du bist gerade offline. Die Stadt braucht eine Internetverbindung.';
   if(!e||c==='unavailable'||c==='deadline-exceeded') return 'Firebase antwortet gerade nicht.'+more;
   if(AC.bootError) return 'Firebase konnte nicht geladen werden. Ein Werbeblocker oder das Netzwerk könnte es blockieren.'+more;
-  return 'Beim Laden deines Kontos ist ein Fehler aufgetreten.'+more;
+  return 'Beim Laden ist ein Fehler aufgetreten.'+more;
 }
 async function acCore() {
   if (AC.core) return AC.core;

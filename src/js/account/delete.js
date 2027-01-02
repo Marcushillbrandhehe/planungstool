@@ -43,7 +43,7 @@ function acClearBrowser(uid) {
   // Clear only PlayDo's own state for this account, never the entire origin.
   try {
     localStorage.removeItem(acGuestKey(uid));
-    if(acSynced(uid)) localStorage.removeItem(KEY+'-sync');
+    if(!AC.seen||AC.seen.uid===uid) acForget();
     const linked=localStorage.getItem(KEY+'-owner');
     if(linked===uid) {
       localStorage.removeItem(KEY);

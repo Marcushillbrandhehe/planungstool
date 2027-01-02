@@ -10,6 +10,8 @@ async function acSignOut() {
   }
   try {
     await AC.core.B.signOut(AC.core.au);
+    // Noch nicht gespeicherte Änderungen aus einem Ausfall: beim nächsten Anmelden nachfragen.
+    if(AC.seen?.open) {AC.seen.base='';acMark(AC.seen.uid,'',true);} else acForget();
     acUserChanged(null); AC.status='Abgemeldet.';closeDlg();accountPaint();toast('Du bist abgemeldet.');
   } catch(e){toast(acErr(e));}
 }
