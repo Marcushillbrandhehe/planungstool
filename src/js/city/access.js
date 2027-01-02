@@ -14,6 +14,7 @@ function cityMissing(){
   return s.friendsReady?'name':'wait';
 }
 const CITYWAIT='Deine Stadt wird geladen …';
+const cityWaitOff=()=>{const el=document.getElementById('toast');if(el.textContent===CITYWAIT)el.hidden=true;};
 let cityTry=0,cityPick=null;
 // Wartet, bis das Konto geladen ist. Wer inzwischen woanders hingeht, wird nicht zurückgeholt.
 async function cityReady(args){
@@ -23,11 +24,7 @@ async function cityReady(args){
   for(;;){
     if(no!==cityTry || view+ui.hv!==from || (open() && !hadDlg))return false;
     const why=cityMissing();
-    if(!why){
-      const el=document.getElementById('toast');
-      if(el.textContent===CITYWAIT)el.hidden=true;
-      return true;
-    }
+    if(!why){cityWaitOff();return true;}
     if(why==='net' && !tried){tried=true;acReconnect();}
     else if(why!=='wait' || Date.now()>end){
       // Hängt das Laden, beginnt der nächste Versuch von vorn.

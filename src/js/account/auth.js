@@ -7,7 +7,7 @@ const LIVEID = /^[A-Za-z0-9]{20,40}$/;
 const liveEmu = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]emu=1(&|$)/.test(location.search);
 const LIVE_GAP = (liveEmu && +(/[?&]gap=(\d+)/.exec(location.search) || [])[1] * 1000) || 30000;
 const live = {st: 'off', ready: null, k: null, fs: null, db: null, uid: '', timer: 0, lastKey: '', lastAt: 0, err: '', subs: {}, nst: {}};
-const AC = {user:null, busy:false, removing:'', timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:'', known:false, bootError:false, failed:null, stored:true, seen:null, last:null, first:''};
+const AC = {user:null, busy:false, removing:'', timer:0, status:'', core:null, session:null, tokens:[], jobs:[], apiError:'', lastState:'', conflict:'', known:false, bootError:false, failed:null, stored:true, seen:null, last:null, first:'', ask:0};
 function acSigned() { return !!(AC.user && !AC.user.isAnonymous); }
 function acErr(e,google=false) {
   const c=e?.code || '';

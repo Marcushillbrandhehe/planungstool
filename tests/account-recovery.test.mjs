@@ -24,8 +24,8 @@ function device(cloud) {
   const open = () => {
     const messages = [], ctx = {localStorage, KEY:'test', location:{hostname:'example.invalid'}, navigator:{onLine:true},
       document:{querySelector:() => null, getElementById:() => null}, console:{error:idle}, view:'heute', ui:{}, visiting:null,
-      LA:{on:false}, LV:{on:false}, API:{off:[]}, normSet:same, g$:() => null, toast:m => messages.push(m),
-      setTimeout:() => 0, clearTimeout:idle, acPendingRemoval:() => false, acCleanup:idle, acTokenRender:idle, stGr:idle, S:null};
+      LA:{on:false}, LV:{on:false}, API:{off:[]}, normSet:same, g$:() => ({hidden:true}), toast:m => messages.push(m),
+      setTimeout:(run, ms) => { if (!ms) run(); return 0; }, clearTimeout:idle, acPendingRemoval:() => false, acCleanup:idle, acTokenRender:idle, stGr:idle, S:null};
     for (const name of ('normDays normCoins normRep normNb normTasks normStk normScr normCal normStudy normVz normHm normVo normSt ' +
       'normWm normFw normBrk tutNorm closeDlg cityExit paintInbox render apiCardUp friendBoot friendPublish').split(' ')) ctx[name] = idle;
     const page = runInNewContext(source + `
