@@ -142,7 +142,7 @@ Object.assign(GPART, {
     return s;
   },
   treeh(q) {
-    const W = q.win, c = q.c, sp = q.se === 'spring', L = sp ? ['#eea9c0', '#f8cbd9', '#fff1f5'] : c.leaf, b = '#c08248', bd = '#8f5a30', bl = '#d79a5c', rf = '#3b7ea1';
+    const W = q.win, b = '#c08248', bd = '#8f5a30', bl = '#d79a5c', rf = '#3b7ea1';
     // Stützen und Leiter
     let s = gL('M121 300L88 268M130 292L112 268', '#7b5130', 4) + gL('M81.6 268L77 347M94 268L92.4 347', '#a9743d', 2.6) + gL('M81 278H94M80.4 288H93.8M79.8 298H93.6M79.2 308H93.4M78.6 318H93.2M78 328H93M77.4 338H92.8', '#c79457', 2.4);
     // Hütte: linke Seite, Front, Tür und Fenster
@@ -158,10 +158,7 @@ Object.assign(GPART, {
       s += gP('M52.6 229L80.4 202L93 201.6C99 206 116 224 124.4 233.4Q119 236.4 115.6 231.4Q110 231 108 225Q102 224 99.6 217.4Q95 217 93 211.4Q90 218 86 218.4Q82.6 225 78 225.4Q74 231.6 69.6 231.4Q62 236.6 52.6 229Z', 'url(#hg-snow)') + gP(gCap(54, 80, 263, 3.6, 3) + gCap(110, 128, 263, 3.4, 5), '#fff');
       return s;
     }
-    // Laub schließt die Hütte ein
-    s += gP(gBlob(60, 218, 11, 8.6, 8, 31) + gBlob(119, 214, 13, 9, 8, 33) + gBlob(52, 240, 8, 9, 8, 35), L[1]) + gP(gBlob(122, 210, 7, 4.6, 7, 36) + gBlob(62, 214, 6, 4, 7, 37), L[2], gO(0.8)) + gP(gLeaves(58, 226, 9, 13, 14, 41, 3.6) + gLeaves(119, 214, 12, 8, 12, 42, 3.6), sp ? '#9ed17f' : shade(L[0], 0.84), gO(0.75));
-    if (sp) s += gP([[56, 214], [63, 221], [116, 209], [124, 216], [50, 236], [55, 244], [111, 217]].map((p, i) => gBlob(p[0], p[1], 3, 2.8, 5, i)).join(''), '#fff', gO(0.95));
-    return s;
+    return s + baKrone(q.se, 'huette');
   },
   // ---- im Garten
   arch(q) {

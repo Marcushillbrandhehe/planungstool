@@ -13,6 +13,8 @@
 .indrag:not(.inwl) .ingrid{display:inline}
 .intep .tu-fl{display:none}
 .inw .vpmark{aspect-ratio:1.82;transform:translate(-50%,-50%)}
+.inp.preview{z-index:3}
+.indrag .ip.gh{opacity:.93;animation:none}
 .ip.gh{opacity:.66;pointer-events:none;animation:ingh 1.7s ease-in-out infinite alternate}
 @keyframes ingh{to{opacity:.94}}
 .in-new{transform-box:fill-box;transform-origin:50% 100%;animation:innew .42s cubic-bezier(.3,1.5,.5,1) both}

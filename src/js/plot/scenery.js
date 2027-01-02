@@ -10,7 +10,7 @@ const rundF = (g, r, u, n) => (n ? '' : gC(-1.3, 0.6, 11, u) + gC(0, 0, 11, r) +
   (n ? '' : gP('M-4.4 6L2.8-7.5A7.9 7.9 0 0 1 6-5.7L-1 7.6A7.9 7.9 0 0 1-4.4 6Z', '#fff', gO(0.32))) + gL('M.6-7.9V7.9M-7.3 0H8.5', n || r, 1.8);
 // Bild von vorn: die Giebelwand läuft nach hinten. q.G.gf sind Mitte und Größe
 const rGieb = (q, t) => { const [x, y, k] = q.G.gf; return '<g class="gs-rund" transform="matrix(' + gn4(k) + ' ' + gn4(0.147 * k) + ' 0 ' + gn4(1.06 * k) + ' ' + gn(x) + ' ' + gn(y) + ')">' + t + '</g>'; };
-// --- Kahler Baum im Winter (2026-12-24): knorrige Äste, die sich nach außen verjüngen, feine Zweige und Schnee, der nur dort liegt, wo ein Ast flach genug ist.
+// --- Astwerk für alle Jahreszeiten: knorrige Äste, die sich nach außen verjüngen, feine Zweige und Schnee, der nur dort liegt, wo ein Ast flach genug ist.
 // Ein Ast ist [x, y, Winkel, Länge, Dicke]. e Umriss der Krone [x, y, halbe Breite, halbe Höhe], f feinste Dicke, die noch gezeichnet wird.
 // Heraus kommen fertige Pfade: h Holz, d Schattenseite, l Lichtseite, z Zweige nach Dicke, sb und s Schnee mit bläulicher Unterseite, r Reif, p Stellen für Äpfel
 // Punkte als kurzer Pfad: nach dem ersten nur noch die Abstände, in Zehnteln gerundet, ohne dass sich Fehler aufsummieren
@@ -44,21 +44,123 @@ function baAst(A, e, seed, f) {
   };
   A.forEach(k => go(k[0], k[1], k[2], k[3], k[4], 0)); return o;
 }
-const baBild = (o, c) => Object.keys(o.z).sort((a, b) => a - b).map(k => gL(o.z[k], +k < 0.8 ? c[3] : c[0], k)).join('') + gP(o.h, c[0]) + gP(o.d, c[1], gO(0.75)) + gL(o.l, c[2], 0.9, gO(0.7)) + gL(o.r, '#ffffff', 0.55, gO(0.85)) + gP(o.sb, '#b7cade') + gP(o.s, '#ffffff') + gP(o.g, '#ffffff');
+const baBild = (o, c, schnee = true) => Object.keys(o.z).sort((a, b) => a - b).map(k => gL(o.z[k], +k < 0.8 ? c[3] : c[0], k)).join('') + gP(o.h, c[0]) + gP(o.d, c[1], gO(0.75)) + gL(o.l, c[2], 0.9, gO(0.7)) + (schnee ? gL(o.r, '#ffffff', 0.55, gO(0.85)) + gP(o.sb, '#b7cade') + gP(o.s, '#ffffff') + gP(o.g, '#ffffff') : '');
 const baC = {}; // gezeichnet wird jeder Baum nur einmal, danach liegt er fertig bereit
+// Die Büschel sitzen vor und hinter den Ästen. Unter den unteren Zweigen
+// bleiben Lücken, damit man bis in die Astgabeln sehen kann.
+const baLaub = {
+  spring: ['#456c49', '#649552', '#98b968', '#d9899b', '#f4acbb', '#ffd0d8', '#ffeced'],
+  summer: ['#194d39', '#236442', '#328049', '#46994b', '#64b452', '#91ca5c', '#c4e47b'],
+  autumn: ['#84382a', '#a84225', '#c45728', '#e27a27', '#f69e2e', '#ffc64c', '#ffe485']
+};
+const baKronen = {
+  hinten: [[80, 219, 26, 22, 0], [94, 195, 25, 21, 1], [126, 187, 29, 27, 1],
+    [161, 197, 28, 24, 1], [179, 219, 22, 18, 0], [119, 222, 38, 23, 0], [152, 228, 24, 20, 0]],
+  vorne: [[75, 204, 19, 16, 2], [92, 181, 21, 17, 3], [112, 184, 20, 15, 2],
+    [156, 179, 24, 19, 3], [132, 166, 22, 16, 4], [181, 198, 20, 17, 3],
+    [62, 227, 15, 14, 2], [78, 243, 17, 13, 1], [97, 219, 22, 17, 2],
+    [121, 202, 20, 16, 3], [148, 202, 19, 14, 2], [174, 218, 20, 17, 3],
+    [195, 224, 13, 11, 3], [158, 238, 16, 12, 2], [118, 236, 13, 10, 2],
+    [139, 221, 12, 10, 3], [90, 198, 11, 9, 3],
+    [60, 209, 10, 9, 2], [105, 166, 11, 8, 3], [91, 254, 10, 7, 1],
+    [177, 235, 10, 9, 2], [191, 212, 10, 8, 3]],
+  huette: [[59, 217, 11, 9, 2], [120, 214, 13, 9, 3], [54, 240, 8, 8, 2]]
+};
+function baKrone(se, lage) {
+  const key = lage + se;
+  if (baC[key]) return baC[key];
+  const hinten = lage === 'hinten', sp = se === 'spring', C = baLaub[se];
+  const r = gRnd(hinten ? 781 : lage === 'huette' ? 461 : 257), scale = se === 'autumn' ? 0.83 : sp ? 0.94 : 1;
+  const point = (x, y) => gn(x) + ' ' + gn(y);
+  // Unregelmäßige Ränder der Blattgruppen, Licht von rechts oben.
+  function rand(x, y, w, h) {
+    const n = Math.round(5 + w * 0.6), start = 6.28 * r();
+    const pos = (i, z) => {
+      const t = start + i * Math.PI * 2 / n;
+      return point(x + w * z * Math.cos(t), y + h * z * Math.sin(t));
+    };
+    let d = 'M' + pos(0, 0.86) + 'Q';
+    for (let i = 1; i <= n; i++) d += pos(i - 0.5, 0.96 + r() * 0.36) + ' ' + pos(i, i === n ? 0.86 : 0.67 + r() * 0.32) + ' ';
+    return d + 'Z';
+  }
+  const blatt = (x, y, a, l) => {
+    const dx = Math.cos(a) * l, dy = Math.sin(a) * l;
+    return 'M' + point(x, y) + 'q' + point(0.45 * dx - 0.53 * dy, 0.45 * dy + 0.53 * dx) + ' ' + point(dx, dy) + 'q' +
+      point(-0.45 * dx + 0.46 * dy, -0.45 * dy - 0.46 * dx) + ' ' + point(-dx, -dy) + 'z';
+  };
+  let s = '', rosa = '', weiss = '', kerne = '';
+  for (const [x, y, rx, ry, ton] of baKronen[lage]) {
+    const w = rx * scale, h = ry * scale, d = C.map(() => '');
+    d[Math.max(0, ton - 1)] += rand(x, y + 1, w, h);
+    d[ton] += rand(x + 0.1 * w, y - 0.14 * h, 0.94 * w, 0.82 * h);
+    if (!hinten) {
+      d[ton + 1] += rand(x + 0.25 * w, y - 0.37 * h, 0.74 * w, 0.54 * h);
+      d[ton + 2] += rand(x + 0.37 * w, y - 0.55 * h, 0.44 * w, 0.32 * h);
+    }
+    // Kleine Blattpaare brechen die Silhouette auf. Pro Farbton ein gemeinsamer Pfad.
+    const n = Math.round((w + h) * (hinten ? 0.36 : 0.87));
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.4 + r() * 0.45, z = i % 3 ? Math.sqrt(r()) * 0.82 : 0.74 + r() * 0.23;
+      const u = z * Math.cos(a), v = z * Math.sin(a), X = x + w * u, Y = y + h * v;
+      const k = Math.min(6, Math.max(0, ton + Math.round(0.7 * u - 1.5 * v + 2.6 * r() - 0.85)));
+      const b = a + r() - 0.5, l = (3.3 + r() * 4.1) * Math.min(1, rx / 12);
+      d[k] += blatt(X, Y, b, l);
+      if (i % 3 !== 1) d[Math.max(0, k - 1)] += blatt(X, Y, b + 1.2, l * 0.76);
+      if (sp && !hinten && i % 4 === 1) {
+        const f = 'M' + point(X, Y) + 'c-3 1-4-3-1-3 0-3 4-3 3 0 3-1 4 3 1 3 2 3-2 4-2 1-2 3-5 0-1-1z';
+        if (i % 12 === 1) rosa += f; else weiss += f;
+        kerne += 'M' + point(X + 0.8, Y - 0.7) + 'h.1';
+      }
+    }
+    s += d.map((p, i) => p ? gP(p, C[i]) : '').join('');
+  }
+  if (weiss) s += gP(rosa, '#ffb9cf') + gP(weiss, '#fff9f3') + gL(kerne, '#ec9857', 1.5);
+  return (baC[key] = s);
+}
+function baFruechte(se) {
+  if (se === 'spring') {
+    const r = gRnd(41); let p = '';
+    for (let i = 0; i < 34; i++) {
+      const x = 56 + r() * 150, y = 337 + r() * 20;
+      if (x > 107 && x < 152 && y < 347) continue;
+      p += 'M' + gn(x) + ' ' + gn(y) + 'l' + gn(1 + r()) + ' ' + gn(2 * r() - 1);
+    }
+    return gL(p, '#ffdae5', 2.2);
+  }
+  const herbst = se === 'autumn';
+  const apfel = (x, y, z, a) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + a + ') scale(' + z + ')">' +
+    gL('M0-3Q0-6 2-8', '#573727', 1.1) +
+    gP('M1-6Q-3-5-5-9Q0-10 1-6Z', '#73983b') +
+    gP('M0-4C-8-7-6 5-2 5Q0 4 2 5C7 5 7-7 0-4Z', '#a32828') +
+    gP('M0-4C-5-6-4 3 1 3.5C6 4 7-7 0-4Z', '#ed4333') +
+    gE(2.6, -1.6, 1.1, 1.5, '#ffdfb0', gO(0.9)) + '</g>';
+  const pos = [[69, 235], [104, 189], [146, 227], [183, 206]];
+  if (!herbst) pos.push([84, 212], [126, 213], [153, 182], [165, 244], [98, 231], [192, 230]);
+  let s = pos.map(([x, y], i) => apfel(x, y, 0.84 + i % 3 * 0.09, i % 2 ? 11 : -14)).join('');
+  if (herbst) {
+    s += ['#b74622', '#e58c2e', '#f4c14c'].map((f, i) => gP(gLeaves(112, 347, 74, 11, 16, 30 + i, 3.8), f)).join('');
+    s += gShadow(95, 354, 10, 2.5) + gShadow(165, 350, 10, 2.5) + apfel(96, 350, 0.86, -46) + apfel(166, 346, 0.8, 63);
+  }
+  return s;
+}
 // Der Apfelbaum am Haus. Der Ast mit dem Vogelhaus und der Eule bleibt, wo er in den anderen Jahreszeiten ist
 function baApfel(q) {
-  const arm = q.o('bird') || q.o('owl'), k = 'a' + (arm ? 1 : 0); if (baC[k]) return baC[k];
-  const H = ['#6a5143', '#3f2f29', '#a58a74', '#7d675a'], B = ['#8d8286', '#7b7177', '#a39a9c', '#9a9094'], e = [127, 218, 77, 62];
+  const arm = q.o('bird') || q.o('owl'), k = 'a' + q.se + (arm ? 1 : 0); if (baC[k]) return baC[k];
+  const H = q.win ? ['#6a5143', '#3f2f29', '#a58a74', '#7d675a'] : ['#765039', '#412d25', '#bf8854', '#826144'];
+  const B = q.win ? ['#8d8286', '#7b7177', '#a39a9c', '#9a9094'] : ['#59453b', '#382a24', '#8d7357', '#67564a'], e = [127, 218, 77, 62];
   const hin = baAst([[122, 272, -2.3, 60, 5.6], [128, 266, -1.8, 66, 6.2], [131, 266, -1.25, 66, 6.2], [136, 272, -0.78, 58, 5.4]], [127, 214, 70, 56], 77, 0.42), vor = baAst([[121, 286, -2.5, 58, 7.6], [123, 284, -2.06, 62, 9.4], [128, 282, -1.64, 60, 10], [133, 284, -1.12, 62, 9], [136, 288, -0.78, 52, 6.6]], e, 29, 0.4);
-  let s = gP('M112 346C96 348 62 352 26 350C58 344 92 341 118 342Z', '#8ea6c2', gO(0.3)) + baBild(hin, B);
+  let s = q.win ? gP('M112 346C96 348 62 352 26 350C58 344 92 341 118 342Z', '#8ea6c2', gO(0.3)) :
+    gShadow(127, 346, 38, 6) + baKrone(q.se, 'hinten');
+  s += baBild(hin, B, q.win);
   // Stamm: Wurzelanläufe, Rinde mit Furchen, links im Schatten
   const st = 'M103 346.500C111 342 115.600 333 116.600 318C117.600 303 116 288 114.800 284L118 276L128 272L138 276L142.600 284C139.800 287 138.800 302 140.400 316C141.800 330 146 339 156.500 345.500C148 344.600 143 345.400 138.500 348.400C133 345.600 128 346 123 348.600C117 345.400 110 345.200 103 346.500Z';
   s += gP(st, H[0]) + gP('M103 346.500C111 342 115.600 333 116.600 318C117.600 303 116 288 114.800 284L120 276C122.200 286 122 300 122.800 318C123.400 332 121 341 116 345.600C111 345.200 107 345.600 103 346.500Z', H[1], gO(0.62)) + gP('M139 277L142.600 284C139.800 291 138.800 302 140.400 316C141.800 330 146 339 156.500 345.500C146 343 139.600 334 137.400 318C135.800 302 137 288 139 277Z', H[2], gO(0.5));
-  s += baBild(vor, H); const r = gRnd(12); let d = '', l = '', m = '';
+  s += baBild(vor, H, q.win); const r = gRnd(12); let d = '', l = '', m = '';
   for (let i = 0; i < 42; i++) { const u = 0.06 + r() * 0.88, y = 282 + r() * 56, v = 6 + r() * 15, x = t => { const f = Math.max(0, (t - 318) / 28), a = 116.800 - f * f * 11, b = 140 + f * f * 13; return a + (b - a) * u; }, w = (r() - 0.5) * 2.6, g = 'M' + gn(x(y)) + ' ' + gn(y) + 'Q' + gn(x(y + v / 2) + w) + ' ' + gn(y + v / 2) + ' ' + gn(x(Math.min(345, y + v))) + ' ' + gn(Math.min(345, y + v)); if (i % 3 === 0) l += g; else if (i % 3 === 1) d += g; else m += g; }
   s += gL(d, H[1], 1.3, gO(0.75)) + gL(m, H[1], 0.7, gO(0.8)) + gL(l, H[2], 0.8, gO(0.65)) + gE(130.500, 303, 3.6, 5, H[1], gO(0.85)) + gE(130.900, 303.400, 2, 3.2, '#2b201c') + gL('M126 303c-.6-7 9.400-7.600 9.400 0c0 7.400-9.600 7.200-9.400 0', H[2], 0.8, gO(0.6));
-  if (arm) s += gP('M129 287.600C142 271 166 254.600 197.400 241.400L198.600 244.400C172 256.600 150 271.600 136 290.600Z', H[0]) + gP('M133 290C147 271 171 256 198.400 243.800L198.600 244.900C173 257.400 151 272.600 136.600 290.800Z', H[1], gO(0.7)) + gL('M176 253.600c4 2.600 7 6.600 8 11M158 264.400c-1-5 0-10 3-14M189 247.200c3-.6 7 .2 10 2.200', H[0], 1.1) + gP('M137 279C148 267 170 254 197.600 241.800L198 240.200C190 240.400 186 244 178 246.600C168 250.600 160 256.600 152 261.600C146 266 140 271.600 137 279Z', '#b7cade') + gP('M138 277.400C149 265.600 170 253 197.600 241L197.800 239.400C190 239.600 186 243 178 245.600C168 249.600 160 255.600 152 260.600C146 265 141 270.400 138 277.400Z', '#fff');
+  if (arm) s += gP('M129 287.600C142 271 166 254.600 197.400 241.400L198.600 244.400C172 256.600 150 271.600 136 290.600Z', H[0]) + gP('M133 290C147 271 171 256 198.400 243.800L198.600 244.900C173 257.400 151 272.600 136.600 290.800Z', H[1], gO(0.7)) + gL('M176 253.600c4 2.600 7 6.600 8 11M158 264.400c-1-5 0-10 3-14M189 247.200c3-.6 7 .2 10 2.200', H[0], 1.1);
+  if (!q.win) return (baC[k] = s + baKrone(q.se, 'vorne') + baFruechte(q.se));
+  if (arm) s += gP('M137 279C148 267 170 254 197.600 241.800L198 240.200C190 240.400 186 244 178 246.600C168 250.600 160 256.600 152 261.600C146 266 140 271.600 137 279Z', '#b7cade') + gP('M138 277.400C149 265.600 170 253 197.600 241L197.800 239.400C190 239.600 186 243 178 245.600C168 249.600 160 255.600 152 260.600C146 265 141 270.400 138 277.400Z', '#fff');
   // Vom Herbst sind ein paar verschrumpelte Äpfel übrig
   [[68, 236], [92, 218], [110, 240], [150, 226], [172, 212], [60, 214]].map(t => vor.p.reduce((a, p) => (Math.hypot(p[0] - t[0], p[1] - t[1]) < Math.hypot(a[0] - t[0], a[1] - t[1]) ? p : a), vor.p[0])).filter((p, i, a) => p && a.indexOf(p) === i).forEach((p, i) => {
     const g = 3.1 + (i % 3) * 0.35, y = p[1] + 4.4 + g; s += gL('M' + gn(p[0]) + ' ' + gn(p[1]) + 'q.8 2.400 0 5', '#4a382f', 0.8) + gE(p[0], y, g, g * 0.94, '#8f2a26') + gE(p[0] + 0.6, y - 0.3, g * 0.74, g * 0.72, '#b83a30') + gL('M' + gn(p[0] - g * 0.5) + ' ' + gn(y + 0.4) + 'q.6 1.400 1.600 1.800', '#6e1d1c', 0.6) + gP('M' + gn(p[0] - g * 0.8) + ' ' + gn(y - g * 0.55) + 'Q' + gn(p[0] - g * 0.6) + ' ' + gn(y - g * 1.3) + ' ' + gn(p[0]) + ' ' + gn(y - g * 1.3) + 'T' + gn(p[0] + g * 0.8) + ' ' + gn(y - g * 0.55) + 'Q' + gn(p[0]) + ' ' + gn(y - g * 0.85) + ' ' + gn(p[0] - g * 0.8) + ' ' + gn(y - g * 0.55) + 'Z', '#fff');

@@ -97,7 +97,10 @@ function inDown(e) {
   if (ind) inStop(); cancelAnimationFrame(inRo); if (inNow()) dragEnd = false; // nach dem Ziehen mit dem Finger folgt kein Klick, den es zu verschlucken gilt
   if (!inNow() || e.button || !(e.target instanceof Element) || !document.getElementById('ov').hidden) return;
   const b = e.target.closest('.inbg,.inp.sel'), tch = e.pointerType === 'touch'; if (!b) return;
-  const i = tch ? (b.classList.contains('sel') ? +b.dataset.i : -1) : inAt(e.clientX, e.clientY), o = i >= 0 && inQ.L.find(k => k.i === i && !k.gh), G = inG(), at = {id: e.pointerId, tch, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, on: false}; if (!G) return;
+  const preview = b.classList.contains('preview');
+  const i = preview ? -1 : tch ? (b.classList.contains('sel') ? +b.dataset.i : -1) : inAt(e.clientX, e.clientY);
+  const o = inQ.L.find(k => preview ? k.gh : !k.gh && k.i === i), G = inG();
+  const at = {id: e.pointerId, tch, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, on: false}; if (!G) return;
   if (!o) { ind = Object.assign(at, {pan: true, kx: inKt[0], ky: inKt[1], h: []}); return; }
   const a = G.at(e.clientX, e.clientY); ind = Object.assign(at, {i, o, r: o.r, dx: inSx(o) - a[0], dy: inSy(o) - a[1], up: 0, v: o, kn: []});
 }
@@ -107,8 +110,18 @@ function inMv(e) {
   if (!d.on) {
     if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < (d.tch ? 6 : 4)) return; d.on = true; document.body.classList.add('dragging');
     if (!d.pan) {
-      d.k = inKids(inQ.r, d.i); d.E = inEnv(inQ.r, [d.i]); const m = [d.i, ...d.k.map(o => o.i)]; d.B = inQ.L.filter(o => !o.gh && !m.includes(o.i)); document.body.classList.add('indrag'); document.body.classList.toggle('inwl', ['w', 'g', 'c'].includes(d.o.it.t)); document.body.classList.toggle('intep', d.o.it.t === 'r'); inClear(); ui.ip = d.i;
-      document.querySelectorAll('.inp').forEach(b => { b.classList.toggle('sel', +b.dataset.i === d.i); b.classList.remove('hov'); }); document.querySelectorAll('.in-ob .ip').forEach(g => { const s = +g.dataset.ip === d.i, f = g.querySelector('.inft'); g.classList.toggle('sel', s); if (!s && f) f.remove(); }); const gh = document.getElementById('ip-g'); if (gh) gh.remove();
+      d.k = d.o.gh ? [] : inKids(inQ.r, d.i);
+      d.E = inEnv(inQ.r, [d.i]);
+      const m = [d.i, ...d.k.map(o => o.i)];
+      d.B = inQ.L.filter(o => !o.gh && !m.includes(o.i));
+      document.body.classList.add('indrag'); document.body.classList.toggle('inwl', ['w', 'g', 'c'].includes(d.o.it.t)); document.body.classList.toggle('intep', d.o.it.t === 'r');
+      if (!d.o.gh) {
+        inClear(); ui.ip = d.i;
+        document.querySelectorAll('.inp').forEach(b => { b.classList.toggle('sel', +b.dataset.i === d.i); b.classList.remove('hov'); });
+        document.querySelectorAll('.in-ob .ip').forEach(g => { const s = +g.dataset.ip === d.i, f = g.querySelector('.inft'); g.classList.toggle('sel', s); if (!s && f) f.remove(); });
+        document.getElementById('ip-g')?.remove();
+        document.querySelector('.inp.preview')?.remove();
+      }
       d.L = inQ.L.map(o => o.i).join(); inNeu(d.o); inLoop();
     }
   }
@@ -142,7 +155,8 @@ function inZiel(o, x, y, r, E, fix) {
   const q = inPlatz(it, r, X, Y, E, true); return q ? mk(q.x, q.y, r) : null;
 }
 const inBild = (E, n, i, it) => (it.t !== 's' ? inObj(E.r, n, i, it) : (o => { o.z = n[6]; const [x, y] = inHalb(it, o.r); o.q = [o.X - x, o.X + x, o.Y - y, o.Y + y, o.z, o.z + it.h]; return o; })({i, e: n, it, r: n[4], X: n[1], Y: n[2]}));
-function inNeu(o) { const g = document.getElementById('ip-' + o.i); if (g) g.innerHTML = inMal(o) + '<g>' + inDraw(o, inQ.q) + '</g>'; ind.key = o.r + '.' + o.j; }
+const inPieceEl = o => document.getElementById(o.i === -1 ? 'ip-g' : 'ip-' + o.i);
+function inNeu(o) { const g = inPieceEl(o); if (g) g.innerHTML = inMal(o) + '<g>' + inDraw(o, inQ.q) + '</g>'; ind.key = o.r + '.' + o.j; }
 function inFollow() {
   const d = ind, G = inG(), w = document.querySelector('#gsstage .gsw:not(.gsold)'); if (!d || !d.on || d.pan || !G || !w) return;
   const a = G.at(d.cx, d.cy), x = a[0] + d.dx, y = a[1] + d.dy - d.up / G.u, it = d.o.it, n = inZiel(d.o, x, y, d.r, d.E, d.fix); if (!n) return;
@@ -151,7 +165,7 @@ function inFollow() {
   if (it.t === 's' && Math.hypot(lx - x, ly - y) > 7) { v.fx = Math.max(90, Math.min(710, x)); v.fy = Math.max(-40, Math.min(452, y)); d.fall = ly - v.fy; }
   if (d.key !== v.r + '.' + v.j) inNeu(v);
   d.kn = d.k.map(k => { const p = inMitO(k, d.o, d.v), [hx, hy] = inHalb(k.it, p.r); return Object.assign({}, k, p, {r: k.r, q: [p.X - hx, p.X + hx, p.Y - hy, p.Y + hy, p.z, p.z + k.it.h]}); });
-  [v, ...d.kn].forEach(o => { const g = document.getElementById('ip-' + o.i), b = w.querySelector('.inp[data-i="' + o.i + '"]'); if (g) g.setAttribute('transform', inTf(o)); if (b) b.setAttribute('style', inBv(o)); });
+  [v, ...d.kn].forEach(o => { const g = inPieceEl(o), b = w.querySelector('.inp[data-i="' + o.i + '"]'); if (g) g.setAttribute('transform', inTf(o)); if (b) b.setAttribute('style', inBv(o)); });
   inOrdn(w, v.fx == null ? inEinf(d.B, [v, ...d.kn]) : d.B.concat([v]), [v, ...d.kn]);
   // Das Licht wandert mit
   [[d.o, v], ...d.k.map((o, j) => [o, d.kn[j]])].forEach(([p, q]) => { if (p.it.li) w.querySelectorAll('.in-li[data-l="' + p.i + '"]').forEach(g => g.setAttribute('transform', 'translate(' + gn(inSx(q) - inSx(p)) + ' ' + gn(inSy(q) - inSy(p)) + ')')); });
@@ -166,16 +180,21 @@ function inEinf(B, M) {
   return [...B.slice(0, hi), ...M, ...B.slice(hi)];
 }
 function inOrdn(w, N, M) {
-  const s = N.map(o => o.i).join(); if (ind.L === s) return; ind.L = s; const ob = w.querySelector('.in-ob'), last = ob.querySelector('.inbl'), el = o => document.getElementById('ip-' + o.i); let nx = last;
+  const s = N.map(o => o.i).join(); if (ind.L === s) return; ind.L = s; const ob = w.querySelector('.in-ob'), last = ob.querySelector('.inbl'), el = inPieceEl; let nx = last;
   M.map(m => N.indexOf(m)).sort((a, b) => b - a).forEach(k => { const g = el(N[k]), n = k + 1 < N.length ? el(N[k + 1]) : last; if (g && g.nextElementSibling !== n) ob.insertBefore(g, n); });
   for (let i = N.length - 1; i >= 0; i--) { const g = el(N[i]); if (!g) continue; if (g.nextElementSibling !== nx) ob.insertBefore(g, nx); nx = g; }
 }
-function inStop() { const d = ind; ind = null; if (!d || !d.on) return null; cancelAnimationFrame(d.raf); document.body.classList.remove('dragging', 'indrag', 'inwl'); const m = document.getElementById('inmark'); if (m) m.remove(); dragEnd = true; return d; }
+function inStop() { const d = ind; ind = null; if (!d || !d.on) return null; cancelAnimationFrame(d.raf); document.body.classList.remove('dragging', 'indrag', 'inwl', 'intep'); const m = document.getElementById('inmark'); if (m) m.remove(); dragEnd = true; return d; }
 function inDrop(e) {
   if (!ind || e.pointerId !== ind.id) return;
   // Auch eine schnelle letzte Bewegung vor dem nächsten Bild übernehmen.
   if(ind.moved)inFollow();
-  const d = inStop(); if (d && d.pan) inSchwung(d); if (!d || d.pan) return; const l = inPl(inQ.r.id), t = l[d.i]; if (!d.n || !t || t[0] !== d.o.it.id) { render(); return; }
+  const d = inStop(); if (d && d.pan) inSchwung(d); if (!d || d.pan) return;
+  if (d.o.gh) {
+    if (d.n) inSetz(-1, d.n); else render();
+    return;
+  }
+  const l = inPl(inQ.r.id), t = l[d.i]; if (!d.n || !t || t[0] !== d.o.it.id) { render(); return; }
   if (d.k.length) inMit(d.k, l, d.o, d.v); t.splice(0, 9, ...d.n); inSettle(inQ.r);
   ui.ip = d.i; ui.inew = d.fall > 2 ? {i: d.i, f: -d.fall} : null; save(); render(); inFoc('.inp[data-i="' + d.i + '"]');
 }
@@ -184,11 +203,11 @@ function inKey(e) {
   const k = e.key, b = e.target; if (e.altKey || e.ctrlKey || e.metaKey || !inNow() || !(b instanceof Element)) return;
   if ((k === 'r' || k === 'R') && !b.closest('input,select,textarea,[contenteditable]') && document.getElementById('ov').hidden) {
     const d = ind; if (d && d.on && !d.pan) { const n = inDreh(d.o.it); if (n > 1 && d.o.it.t !== 'w') { d.r = (d.r + 1) % n; d.fix = true; inFollow(); } e.preventDefault(); return; }
-    const i = b.classList.contains('inp') ? +b.dataset.i : ui.ip; if (i >= 0 && !ui.ig) { e.preventDefault(); inRot(i); } return;
+    const i = b.classList.contains('inp') ? +b.dataset.i : ui.ip; if ((i >= 0 && !ui.ig) || b.classList.contains('preview')) { e.preventDefault(); inRot(i); } return;
   }
   if (!b.classList.contains('inp') || ind) return;
-  const i = +b.dataset.i, o = inQ && inQ.L.find(q => q.i === i && !q.gh); if (!o) return;
-  if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); inAway(i); return; }
+  const i = +b.dataset.i, o = inQ && inQ.L.find(q => q.i === i); if (!o) return;
+  if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); if (o.gh) inOff(); else inAway(i); return; }
   const m = /^(?:Arrow(Left|Right|Up|Down)|Page(Up|Down))$/.exec(k); if (!m) return; e.preventDefault();
   const n = inPfeil(o, m[1] || '', m[2] || '', e.shiftKey); if (n) inSetz(i, n);
 }

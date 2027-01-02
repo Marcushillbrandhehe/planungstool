@@ -194,3 +194,33 @@ test('Bei vollem Zimmer bleibt die Lesebank auf dem Grundstück', () => {
   assert.equal(inAdd('v1', null, 0), -1);
   assert.deepEqual(S.vz.p, [bench]);
 });
+
+test('Nussbaum Gold bleibt nach dem Kauf erhalten, das Lernzimmer behält sein klassisches Parkett', () => {
+  const input = {hm: {v: 2, f: {wohn: 'salon'}, b: {'f-salon': '2027-01-02'}}};
+  const {hm} = normHm(input);
+  assert.equal(hm.f.wohn, 'salon');
+  assert.equal(hm.f.lern, 'fisch');
+  assert.equal(normHm({hm: {...hm, b: {}}}).hm.f.wohn, INR.wohn.floor);
+});
+
+test('Verschieben der Vorschau ändert erst beim Aufstellen den Raum und gibt die Lesebank im Garten frei', () => {
+  const S = {coins: 50, vz: {g: {1: [1]}, s: 0, p: [[1, 142, 390]]}, hm: {p: {wohn: []}}};
+  const ui = {in: 'wohn', ig: 'v1', igp: {x: 150, y: 180, outside: 0}};
+  let saves = 0;
+  const {inSetz, inPlace} = runInNewContext(code + '\n({inSetz, inPlace})', {
+    S, ui, view: 'haus', owns: id => id !== 'win', tuPl: () => [], iBx: (_, box) => box,
+    inPrev: () => ui.ig ? {it: inIt(ui.ig)} : null, inMasAn() {}, inClear() { ui.ig = ''; ui.igp = null; },
+    inFoc() {}, render() {}, save() { saves++; }
+  });
+  const before = JSON.stringify(S);
+  inSetz(-1, ['v1', 240, 210, 0, 0, 0]);
+  assert.equal(JSON.stringify(S), before);
+  assert.equal(saves, 0);
+  inPlace();
+  inPlace();
+  assert.equal(saves, 1);
+  assert.equal(S.vz.p.length, 0);
+  assert.equal(S.hm.p.wohn.length, 1);
+  assert.deepEqual([...S.hm.p.wohn[0]].slice(0, 3), ['v1', 240, 210]);
+  assert.equal(S.coins, 50);
+});

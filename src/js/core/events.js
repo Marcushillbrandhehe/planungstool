@@ -258,6 +258,8 @@ function bind() {
     else if (act === 'inoff') inOff();
     else if (act === 'intab') { inClear(); if (b.dataset.t !== ui.it) ui.ntDay = false; ui.it = b.dataset.t; render(); inFoc('.intabs [data-t="' + ui.it + '"]'); }
     else if (act === 'intile') inTile(b.dataset.it);
+    else if (act === 'inpreview') inFoc('#gsbuy .btn:not(:disabled)');
+    else if (act === 'inplace') inPlace();
     else if (act === 'inbuy') inBuy(b.dataset.it);
     else if (act === 'inmore') { inShow(b.dataset.it, true); render(); if (!inFoc('#gsbuy .gsgo:not(:disabled)')) inFoc('#gsbuy'); }
     else if (act === 'infetch') inFetch(b.dataset.it);

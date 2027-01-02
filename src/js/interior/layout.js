@@ -104,7 +104,13 @@ function inStage() {
   const r = inNow(), k = gsK(), se = gsSea(), pv = inPrev(), q = {k, se, win: se === 'winter', lit: k === 'night' || k === 'dusk', st: inStat()}, was = [S.hm.w[r.id], S.hm.f[r.id]]; ui.hu = null; inMasAn(r); INS.h = Math.round(inHoch() * inMasF()); INS.w = Math.round(640 * inMasF());
   if (pv && pv.part) S.hm[pv.part][r.id] = pv.c[0]; // nur für die Vorschau, unten wieder zurück
   const wl = S.hm.w[r.id], E = inEnv(r), A = E.L.concat(inSmall(E)), gp = ui.igp;
-  if (pv && pv.it && gp) { const e = inEin(r, [pv.it.id, gp.x, gp.y, 0, gp.r || 0, 0, gp.z || 0]); A.push(Object.assign(pv.it.t === 's' ? inKlein(r, e, -1, pv.it, E.F) : inObj(r, e, -1, pv.it), {gh: 1})); }
+  if (pv && pv.it && gp) {
+    const it = pv.it, from = !ui.igm && !inBereit(it) && inWhere(it.id).find(room => room.id !== r.id);
+    const source = from && inPl(from.id)[inLast(from.id, it.id)];
+    const look = source ? [source[3], source[5], source[7], source[8]] : it.v && S.hm.kept?.[it.id]?.at(-1);
+    const e = inEin(r, [it.id, gp.x, gp.y, look?.[0] || 0, gp.r || 0, look?.[1] || 0, gp.z || 0, look?.[2], look?.[3]]);
+    A.push(Object.assign(it.t === 's' ? inKlein(r, e, -1, it, E.F) : inObj(r, e, -1, it), {gh: 1}));
+  }
   // Zimmer und Landschaft bleiben stehen, solange sich nur die Möbel ändern
   const L = inReih(A), lk = JSON.stringify(['in', r.id, INS.h, grKey(), k, se, wl, S.hm.f[r.id], owns('win'), inNbKey(r, q.st)]), same = !!gsOld && gsOld.lk === lk, keep = c => '<i class="gs-keep" data-l="' + c + '"></i>', lay = (c, s) => '<svg class="gs-l ' + c + '" ' + inVB() + ' aria-hidden="true">' + s + '</svg>';
   gsLk = lk; inQ = {r, q, L};
@@ -116,11 +122,12 @@ function inStage() {
     '<svg class="gs-l in-ob" ' + inVB() + ' role="img" aria-label="' + esc(inLabel(r, L, q)) + '" font-family="Figtree,system-ui,sans-serif">' + tiKlappen(r) + inDoors(r) + '<g class="ingrid">' + iMx(INTF, gL(gr, '#fff', 1.2, gO(0.5))) + tuBild(r) + '</g>' + L.map(o => inPiece(o, q)).join('') + grBild(r) + (bu ? '<g class="inbl" transform="translate(' + gn(bx) + ' ' + gn(by) + ')">' + iBulb(on) + '</g>' : '') + '</svg>' + vorn +
     (k === 'day' ? '' : lay('in-lm', inLight(r, L, q)) + lay('in-gw', inGlow(r, L, q))) +
     '<div class="gs-fx" aria-hidden="true">' + st.map(p => [0, 1, 2].map(i => '<i class="in-st" style="--x:' + gn(p[0]) + ';--y:' + gn(p[1]) + ';--g:' + p[2] + ';animation-delay:-' + (i * 1.1).toFixed(1) + 's"></i>').join('')).join('') + '</div>' +
-    '<div class="inbg" data-act="inbg"></div><div class="gspins">' + (bu && k !== 'day' ? '<button type="button" class="inbu" data-act="inbulb" aria-pressed="' + on + '" style="--x:' + gn(bx) + ';--y:' + gn(by - 8) + '" aria-label="Glühbirne" title="Glühbirne ' + (on ? 'aus' : 'an') + '"></button>' : '') + L.filter(o => !o.gh).map(inBtn).join('') + inDl(r) + grPlus(r) + '</div></div>';
+    '<div class="inbg" data-act="inbg"></div><div class="gspins">' + (bu && k !== 'day' ? '<button type="button" class="inbu" data-act="inbulb" aria-pressed="' + on + '" style="--x:' + gn(bx) + ';--y:' + gn(by - 8) + '" aria-label="Glühbirne" title="Glühbirne ' + (on ? 'aus' : 'an') + '"></button>' : '') + L.map(o => o.gh ? inPreviewBtn(o) : inBtn(o)).join('') + inDl(r) + grPlus(r) + '</div></div>';
 }
 // Knopf über jedem Stück für Tastatur und Vorleser, von hinten nach vorn. Mit Maus und Finger zählt, was gezeichnet ist (inAt)
 const inBv = o => { const b = inBox(o); return '--x:' + gn((b[0] + b[2]) / 2) + ';--y:' + gn((b[1] + b[3]) / 2) + ';--w:' + gn(b[2] - b[0]) + ';--h:' + gn(b[3] - b[1]); };
 const inWo = o => o.w + (o.it.t === 'w' ? (t => (t < 0.34 ? ', hinten' : t > 0.66 ? ', vorn' : ', in der Mitte'))(o.p / (o.r ? INT : INL)) : '');
+const inPreviewBtn = o => '<button type="button" class="inp sel preview" data-act="inpreview" data-i="-1" style="' + inBv(o) + '" aria-label="' + esc(o.it.n) + ' als Vorschau. Ziehen oder mit Pfeiltasten verschieben.' + (inDreh(o.it) > 1 ? ' R dreht.' : '') + '"></button>';
 const inBtn = o => '<button type="button" class="inp' + (ui.ip === o.i ? ' sel' : '') + (inSx(o) < 170 ? ' l' : inSx(o) > 630 ? ' r' : '') + (inBox(o)[1] < -36 ? ' b' : '') + '" data-act="inpick" data-i="' + o.i + '" aria-pressed="' + (ui.ip === o.i) + '" style="' + inBv(o) + '" aria-label="' + esc(o.it.n) + ', ' + inWo(o) + '. Pfeiltasten verschieben, ' + (inDreh(o.it) > 1 && o.it.t !== 'w' ? 'R dreht, ' : '') + 'Entfernen räumt weg."><span aria-hidden="true">' + esc(o.it.n) + '</span></button>';
 // Türen (siehe INTU): in den Wänden und als Lücken in den offenen Seiten. Dieselben Wege gibt es als Knöpfe über dem Bild
 const inDk = r => inTu(r).map(t => t.k); // Seiten mit Tür

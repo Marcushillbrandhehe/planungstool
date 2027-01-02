@@ -39,18 +39,35 @@ function inAdd(id, at, outside) { // at eine feste Stelle, sonst eine freie
 const inTileFoc = id => { inFoc('.gstiles [data-it="' + id + '"]'); inSee(); };
 function inTile(id) { // Tipp auf eine Kachel
   const it = inIt(id); if (!it || !ui.in) return; const h = inLast(ui.in, id);
-  if (it.v ? vpFree(it.v) > 0 : inFree(id) > 0) { if (inAdd(id) >= 0) { save(); render(); } }
-  else if (h >= 0) { const s = ui.ip === h; inClear(); ui.ip = s ? -1 : h; render(); }
-  else if (it.v) { const w = inWhere(id)[0]; toast(it.n + ' steht ' + (w ? w.a : 'draußen beim Haus') + '.', 'Hierher holen', () => w ? inFetch(id) : inVz(it.v)); return; }
+  const free = it.v ? vpFree(it.v) > 0 : inFree(id) > 0;
+  if (!free && h >= 0) { const s = ui.ip === h; inClear(); ui.ip = s ? -1 : h; render(); }
+  else if (!free && it.v && !inWhere(id).length) { inVz(it.v); return; }
   else { const s = ui.ig === id; inClear(); if (!s) inShow(id); render(); }
   inTileFoc(id);
 }
 // Vorschau: Das Stück steht schon durchscheinend an seinem Platz
-function inShow(id, more) { const it = inIt(id); inClear(); ui.ig = id; ui.igm = more ? 1 : 0; ui.igp = inSpot(it); if (!ui.igp) { inClear(); toast(inVoll(it)); } }
+function inShow(id, more, outside) {
+  const it = inIt(id), p = (ui.ig === id && ui.igp) || inSpot(it);
+  inClear();
+  if (!p) { toast(inVoll(it)); return; }
+  ui.ig = id; ui.igm = more ? 1 : 0; ui.igp = p; ui.fso = false;
+  if (outside != null) p.outside = outside;
+}
+// Bis zur Bestätigung bleibt das Stück im Lager oder an seinem Platz im Garten.
+function inBereit(it) {
+  return !ui.igm && (it.v ? ui.igp?.outside != null || vpFree(it.v) > 0 : inFree(it.id) > 0);
+}
+function inPlace() {
+  const it = inPrev()?.it, p = ui.igp;
+  if (!it || !p || !inNow() || !inBereit(it)) return;
+  if (inAdd(it.id, p, p.outside) < 0) return;
+  save(); render(); inFoc('.inp.sel');
+}
 function inFetch(id) { // ein Stück aus einem anderen Zimmer holen
   const w = inWhere(id).find(r => r.id !== ui.in), it = inIt(id); if (!w || !inNow()) return;
-  if (inPl(ui.in).length >= INMAX || !inSpot(it)) { inAdd(id); return; } // nennt den Grund
-  const c = inCut(w, inLast(w.id, id)), n = inPl(ui.in)[inAdd(id)]; n[3] = c.e[3]; n[5] = c.e[5]; if (c.e[7] || c.e[8]) { n[6] ??= 0; n[7] = c.e[7]; if (c.e[8]) n[8] = c.e[8]; } save(); render(); toast(it.n + (INPLU.includes(id) ? ' sind' : ' ist') + ' jetzt ' + INR[ui.in].a + '.');
+  const at = (ui.ig === id && ui.igp) || inSpot(it);
+  if (inPl(ui.in).length >= INMAX || !at) { inAdd(id); return; } // nennt den Grund
+  const c = inCut(w, inLast(w.id, id)), n = inPl(ui.in)[inAdd(id, at)]; n[3] = c.e[3]; n[5] = c.e[5]; if (c.e[7] || c.e[8]) { n[6] ??= 0; n[7] = c.e[7]; if (c.e[8]) n[8] = c.e[8]; } save(); render(); toast(it.n + (INPLU.includes(id) ? ' sind' : ' ist') + ' jetzt ' + INR[ui.in].a + '.');
 }
 const inUnlog = (n, w) => { const i = S.coinLog.findIndex(e => e.n === n && e.w === w); if (i >= 0) S.coinLog.splice(i, 1); };
 const inPay = (n, nt) => { if (nt) S.ncoins -= n; else S.coins -= n; };
@@ -87,13 +104,18 @@ function inOff() { const i = ui.ip, g = ui.ig, d = ui.igr; if (!(i >= 0) && !g &
 function inTool(f, s) { const e = inNow() && inPl(ui.in)[ui.ip]; if (!e) return; f(e); save(); render(); inFoc(s); }
 // Stück i bekommt den Eintrag n, alles darauf wandert mit
 function inSetz(i, n) {
+  if (i === -1) {
+    if (!ui.igp || ui.ig !== n[0]) return;
+    Object.assign(ui.igp, {x: n[1], y: n[2], r: n[4], z: n[6] || 0});
+    render(); inFoc('.inp.preview'); return;
+  }
   const r = inNow(), l = inPl(r.id), it = inIt(l[i][0]), o = it.t === 's' ? null : inObj(r, l[i], i, it), K = o ? inKids(r, i) : []; if (o) o.e = l[i].slice();
   l[i].splice(0, 9, ...inEin(r, n)); if (K.length) inMit(K, l, o, inObj(r, l[i], i, it)); inSettle(r); inClear(); ui.ip = i; save(); render(); inFoc('.inp[data-i="' + i + '"]');
 }
 // Drehen: große Stücke suchen dabei den nächsten Platz, Wandstücke wechseln an die andere Wand
 const inDreh = it => (it.t === 'w' ? 2 : it.t === 'g' || it.t === 'c' ? 1 : it.ro || 1);
 function inRot(i) {
-  const r = inNow(), e = r && inPl(r.id)[i], it = e && inIt(e[0]), m = it ? inDreh(it) : 1; if (m < 2) return; const E = inEnv(r, [i]), n = e.slice(); let q = null;
+  const r = inNow(), e = i === -1 ? inFocus()?.e : r && inPl(r.id)[i], it = e && inIt(e[0]), m = it ? inDreh(it) : 1; if (m < 2) return; const E = inEnv(r, [i]), n = e.slice(); let q = null;
   if (it.t === 'w') { q = inPlatzW(it, 1 - e[4], e[1], e[2], E); if (!q) { toast('An der anderen Wand ist kein Platz.'); return; } n[4] = 1 - e[4]; }
   else if (it.t === 'b') { for (let k = 1; k < m && !q; k++) { q = inPlatz(it, (e[4] + k) % m, e[1], e[2], E); if (q && q.d > 130) q = null; if (q) n[4] = (e[4] + k) % m; } if (!q) { toast('Zum Drehen ist hier zu wenig Platz.'); return; } }
   else { n[4] = (e[4] + 1) % m; q = {x: e[1], y: e[2]}; if (it.t === 'r') { const [a, b] = inHalb(it, n[4]); q = {x: inKl(e[1], a, INL - a), y: inKl(e[2], b, INT - b)}; } }
@@ -131,7 +153,7 @@ function inVz(v, outside) {
   if (outside != null || free) {
     if (!inNow()) inGo();
     ui.it = 'vz';
-    if (inAdd(id, null, outside) >= 0) save();
+    inShow(id, false, outside);
   }
   else { if (!inNow() || ui.in !== w.id) inGo(w.id); inClear(); ui.ip = inLast(w.id, id); }
   render(); inFoc('.inp.sel');
@@ -149,11 +171,13 @@ function inCard() {
   }
   if (pv) {
     const it = pv.it, sh = it.p - balOf(it), w = inWhere(it.id);
+    if (inBereit(it)) return box(it.n, '<p>Ziehe das Möbelstück an seinen Platz.</p>', '<button type="button" class="btn pri" data-act="inplace">Aufstellen</button>');
     if (it.req && !owns(it.req)) return box(it.n, '<p>' + it.tx + '</p><p class="gsneed">' + needTxt(it.req) + '.</p>', '<button type="button" class="btn" data-act="inneed" data-it="' + it.req + '">' + ITEM[it.req].n + ' ansehen</button>', ' glk');
+    if (w.length && !ui.igm && it.v) return box(it.n, '<p>Ziehe das Geschenk an seinen neuen Platz.</p>', '<button type="button" class="btn pri" data-act="infetch" data-it="' + it.id + '">Hierher holen</button>');
     if (w.length && !ui.igm) return box(it.n, '<p>' + (INPLU.includes(it.id) ? 'Sind ' : 'Ist ') + listDe(w.map(k => k.a)) + '.</p>', '<button type="button" class="btn pri" data-act="infetch" data-it="' + it.id + '">Hierher holen</button><button type="button" class="btn" data-act="inmore" data-it="' + it.id + '">Neu kaufen</button>', ' two');
-    return box(it.n, '<p>' + (sh > 0 ? gsLack(sh, it.night, it.p > 90) : it.tx) + '</p>', go('data-act="inbuy" data-it="' + it.id + '"', it.night, it.p, sh, it.n + ' für ' + tsd(it.p) + ' ' + curOf(it) + ' kaufen'), sh > 0 ? ' short' : '');
+    return box(it.n, '<p>' + (sh > 0 ? gsLack(sh, it.night, it.p > 90) : it.tx + ' Ziehe die Vorschau an ihren Platz.') + '</p>', go('data-act="inbuy" data-it="' + it.id + '"', it.night, it.p, sh, it.n + ' für ' + tsd(it.p) + ' ' + curOf(it) + ' kaufen'), sh > 0 ? ' short' : '');
   }
-  if (!e) return '<div class="gsbuy none" id="gsbuy"><p>' + (l.length ? 'Tippe ein Möbelstück an, um Bauform, Design oder Farbe zu ändern.' : 'Such dir unten etwas aus. Es stellt sich gleich ins Zimmer.') + '</p></div>';
+  if (!e) return '<div class="gsbuy none" id="gsbuy"><p>' + (l.length ? 'Tippe ein Möbelstück an, um Bauform, Design oder Farbe zu ändern.' : 'Wähle unten ein Möbelstück und ziehe die Vorschau an ihren Platz.') + '</p></div>';
   const it = inIt(e[0]), cs = it.c && INC[it.c], b = (act, ic, t, ex) => '<button type="button" class="intl" data-act="' + act + '"' + (ex || '') + '>' + ic + '<span>' + t + '</span></button>', rs = INROOM.filter(inRoomOk), what = it.c === 'b' ? 'Motiv' : 'Farbe';
   return '<div class="gsbuy intool' + nw + '" id="gsbuy" role="group" aria-label="' + esc(it.n) + ' bearbeiten" tabindex="-1"><div class="gsbt"><h3>' + esc(it.n) + '</h3>' + (cs ? '<div class="indots" role="group" aria-label="' + what + '">' + cs.map((c, i) => '<button type="button" class="indot" data-act="incol" data-c="' + i + '" aria-pressed="' + ((cs[e[3]] ? e[3] : 0) === i) + '" title="' + c[0] + '" aria-label="' + what + ' ' + c[0] + '"><i style="background:' + c[1] + '"></i></button>').join('') + '</div>' : '') + '</div>' +
     '<div class="intls">' + b('indesign', inIc.wand, 'Design') + (inFormNames(it) ? b('inform', inIc.sofa, 'Bauform') : '') + (inDreh(it) > 1 ? (it.t === 'w' ? b('inrot', inIc.wall, 'Andere Wand') : b('inrot', inIc.rot, 'Drehen', ' title="Drehen, Taste R"')) : '') + (it.li ? b('inlit', inIc.lit, e[5] ? 'Licht an' : 'Licht aus') : '') + (it.v ? b('inlook', GEMI, 'Ansehen') : '') +
