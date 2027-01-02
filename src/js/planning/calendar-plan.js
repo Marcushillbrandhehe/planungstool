@@ -12,7 +12,7 @@ function calPlan(k) {
   for (const [a,z,it] of gridParts(dayPlan(k))) {
     const x=it.x, ref=lpTaskRef(x);
     seen.add(x.id);
-    timed.push({kind:ref?'study':'task',x,ref,t:ref?calStudyName(ref.p,ref.u):x.title,
+    timed.push({kind:ref||x.anki?'study':'task',x,ref,t:ref?calStudyName(ref.p,ref.u):x.title,
       s:barTime(a),z:gridEnd(z),o:a+tMin(S.set.wake),m:z-a,done:!!x.done});
   }
   const b=lpBudget();
@@ -26,7 +26,11 @@ function calPlan(k) {
     if (seen.has(x.id)) continue;
     const r=x.portions?.find(row=>row.d===k);
     if (x.portions ? !r || (x.done && !r.finished && x.doneAt!==k) : x.done ? x.doneAt!==k : k===t ? x.plan>k : x.plan!==k) continue;
-    loose.push({kind:'task',x,t:x.title,m:r?r.m:x.dur||0,portion:!!r,done:!!(x.done || r?.finished)});
+    loose.push({kind:x.anki?'study':'task',x,t:x.title,m:r?r.m:x.dur||0,portion:!!r,done:!!(x.done || r?.finished)});
+  }
+  for (const p of lpPlans()) {
+    const m=!lpAnkiTask(p,k) && k>=t && lpCurrentBalance()?.byDay.get(k)?.anki.get(p);
+    if (m) loose.push({kind:'study',t:'Anki '+p.title,m,done:false});
   }
   timed.sort((l,r)=>l.o-r.o);
   // Was hier endet, steht als Zielkarte im Feld, mit Uhrzeit, wenn der letzte Teil eine hat.

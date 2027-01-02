@@ -5623,6 +5623,27 @@ div.stmood:hover{background:rgba(255,255,255,.94)}
 .lp-way{display:grid;gap:3px;width:100%;text-align:start;padding:14px 16px;border:1.5px solid #b9dccb;border-radius:14px;background:white;color:var(--mute);font-size:14px;line-height:1.4;cursor:pointer}
 .lp-way b{font-size:16px;color:#116544;line-height:1.3}
 .lp-way:hover{background:var(--lp-soft);border-color:var(--lp-leaf)}
+
+/* Art der Klausur, Anki-Zeit, getrennte Auswertung und Ursachen von Fehlern */
+.lp-code.anki{background:#e6ecfb;color:#274690}
+#lp-type-more[hidden],#lp-type-more [hidden]{display:none}
+.lp-tips{margin:0;padding-inline-start:20px;font-size:15px;line-height:1.45}
+.lp-tips li{margin:5px 0}
+.lp-weak2>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px 14px;padding:4px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lp-weak2>div>span{font-weight:600;overflow-wrap:anywhere}
+.lp-cause{border:0;padding:0;margin:0;min-width:0;display:flex;flex-wrap:wrap;gap:8px}
+.lp-cause[hidden]{display:none}
+.lp-cause legend{font-size:15px;font-weight:650;padding:0;margin-bottom:8px}
+.lp-modal .lp-cause label{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 13px;border:1.5px solid var(--line);border-radius:21px;font-size:15px;font-weight:600;cursor:pointer}
+.lp-modal .lp-cause label:has(:checked){border-color:var(--lp-leaf);background:var(--lp-soft);color:#116544}
+.lp-cause input{accent-color:var(--pri);margin:0}
+.lp-pattern{display:grid;gap:7px;background:#f4f7fb;border-radius:12px;padding:12px 14px;margin:8px 0;font-size:14px}
+.lp-pattern>div{display:grid;grid-template-columns:140px minmax(0,1fr) 24px;align-items:center;gap:10px}
+.lp-pattern>div>i{height:9px;border-radius:5px;background:#dfe6ef;overflow:hidden}
+.lp-pattern>div>i>i{display:block;height:100%;border-radius:5px;background:#4367b0}
+.lp-pattern>div>b{text-align:end;font-variant-numeric:tabular-nums}
+.lp-pattern p{margin:2px 0 0;line-height:1.4}
+@media(max-width:440px){.lp-weak2>div{grid-template-columns:auto auto 1fr}.lp-weak2>div>span{grid-column:1/-1}}
 /* Meilensteine der Klausurvorbereitung. Offen gestrichelt, erreicht farbig und bewegt. */
 .ms-v{--ms:#275b9a;--mb:#e6f0fd}
 .ms-t{--ms:#6a41a8;--mb:#f1eafb}
@@ -27214,6 +27235,11 @@ function vHandy() {
 // Nur ein selbst überprüfter Abruf liefert eine Bewertung. Bearbeitung und
 // Ergebnis bleiben auch bei nachträglicher Bewertung voneinander unabhängig.
 const lpGrades = {solo:'Ohne Hilfe richtig', help:'Mit Hilfe', wrong:'Falsch'};
+// Woran ein Fehler lag. Daraus ergeben sich der nächste Versuch und das Muster im Protokoll.
+const lpCauseNames = {gap:'Nicht gewusst', mixup:'Verwechselt', method:'Falsches Verfahren', slip:'Verrechnet'};
+const lpCauseList = type => type==='mc' ? ['gap','mixup','slip'] : ['gap','mixup','method','slip'];
+const lpCauseName = (cause,type) => cause==='slip' && type==='mc' ? 'Frage falsch gelesen' : lpCauseNames[cause] || '';
+const lpPercent = n => Number.isInteger(n) && n>=0 && n<=100;
 const lpValidDay = k => typeof k==='string' && okDay(k);
 const lpText = (s,n) => typeof s==='string' ? s.trim().slice(0,n) : '';
 const lpId = id => typeof id==='string' && /^[a-z0-9]{1,24}$/.test(id);
@@ -27232,6 +27258,30 @@ function lpUnitTimes(values) {
 const lpMock=u=>u.code[0]==='P';
 const lpTopics=p=>p.units.filter(u=>!lpMock(u));
 const lpMocks=p=>p.units.find(lpMock)?.items.length||0;
+// Art der Klausur. Danach richten sich Anleitungen, Anki-Zeit und bei gemischten
+// Klausuren die Aufteilung der Selbsttests auf Wissen und Anwendung.
+const lpTypes={mc:'Multiple Choice',math:'Mathematisch',mixed:'Gemischt'};
+function lpProfile(x) {
+  const type=typeof x?.type==='string' && Object.hasOwn(lpTypes,x.type)?x.type:'';
+  if (!type) return {};
+  const int=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
+  return {type,...(type==='mixed'?{share:int(x.share,10,90)?x.share:50}:{}),
+    ...(type!=='math'&&int(x.anki,5,120)?{anki:x.anki}:{})};
+}
+const lpSameProfile=(x,y)=>JSON.stringify(lpProfile(x))===JSON.stringify(lpProfile(y));
+const lpFocusNames={know:'Wissen',apply:'Anwendung'};
+const lpRegular=u=>u.items.filter(a=>a.kind==='test' && !a.extra && !a.retry);
+// Wissen und Anwendung wechseln sich ab, ein dritter Test folgt den Punkten.
+// Bearbeitete Tests behalten, was sie geprüft haben.
+function lpSetFocus(p) {
+  const main=p.share>=50?'apply':'know';
+  for (const u of lpTopics(p)) {
+    const tests=lpRegular(u);
+    for (const a of u.items) if (!a.done && p.type!=='mixed') delete a.focus;
+    if (p.type==='mixed') tests.forEach((a,i)=>{ if (!a.done) a.focus=tests.length===1||i>1?main:i?'apply':'know'; });
+  }
+  return p;
+}
 // Wann die Vorlesungen und Tutorien stattfinden. Ohne Angabe gilt der Stoff als vorhanden.
 function lpTerms(values) {
   const terms={};
@@ -27275,9 +27325,12 @@ function normStudy(o) {
         if (lpValidDay(a.anchor) && a.anchor<p.exam) item.anchor=a.anchor;
         if (a.pinned===true && day) item.pinned=true;
         if (a.retry===true && a.kind==='test') item.retry=true;
+        if (a.kind==='test' && Object.hasOwn(lpFocusNames,String(a.focus))) item.focus=a.focus;
+        if (result && result!=='solo' && Object.hasOwn(lpCauseNames,String(a.cause))) item.cause=a.cause;
         if (done && a.kind==='mock' && Array.isArray(a.weak)) {
           item.weak=[...new Set(a.weak.filter(c=>typeof c==='string' && /^[VT][1-9]\d{0,2}$/.test(c)))];
-          if (Number.isInteger(a.score) && a.score>=0 && a.score<=100) item.score=a.score;
+          if (lpPercent(a.score)) item.score=a.score;
+          if (lpPercent(a.parts?.know) && lpPercent(a.parts?.apply)) item.parts={know:a.parts.know,apply:a.parts.apply};
         }
         items.push(item);
         ids.add(a.id);
@@ -27293,7 +27346,7 @@ function normStudy(o) {
     // Zum Lernen freigegebene Puffertage, damit sie sich wieder freihalten lassen.
     const freed=Array.isArray(p.freed) ? [...new Set(p.freed.filter(k=>lpValidDay(k)&&k<p.exam&&!reserve.includes(k)))].sort() : [];
     if (units.some(u=>!lpMock(u))) plans.push({id:p.id,title:lpText(p.title,70)||'Klausur',exam:p.exam,units,archived,reserve,
-      ...(freed.length?{freed}:{}),buffer:!!p.buffer,times:lpUnitTimes(p.times),terms:lpTerms(p.terms)});
+      ...(freed.length?{freed}:{}),...(p.spaced===true?{spaced:true}:{}),...lpProfile(p),buffer:!!p.buffer,times:lpUnitTimes(p.times),terms:lpTerms(p.terms)});
   }
   o.studyPlans=plans;
   const moved=Array.isArray(o.studyMoved)?o.studyMoved.filter(m=>m && lpId(m.item) && lpValidDay(m.from)).slice(0,600):[];
@@ -27309,7 +27362,7 @@ function lpPhase(u,a) {
   if (a.kind==='review') return 'Vertiefen';
   if (a.kind==='mock') return 'Probeklausur'+(u.items.length>1?' '+(u.items.indexOf(a)+1):'');
   if (a.retry) return 'Wiederholungstest';
-  return 'Selbsttest '+u.items.slice(0,u.items.indexOf(a)+1).filter(t=>t.kind==='test' && !t.retry).length;
+  return 'Selbsttest '+u.items.slice(0,u.items.indexOf(a)+1).filter(t=>t.kind==='test' && !t.retry).length+(a.focus?' ('+lpFocusNames[a.focus]+')':'');
 }
 const lpTitle=(p,u,a)=>p.title+' · '+(lpMock(u)?'':lpName(u)+' · ')+lpPhase(u,a);
 function lpRows(p) {
@@ -27372,14 +27425,42 @@ function lpSlots(i,n,d) {
   const last=Math.max(first+2,d-tail+Math.floor(i*tail/n));
   return [first,Math.floor((first+last)/2),last];
 }
+// Der erste Selbsttest folgt nach zwei bis vier Tagen, danach wachsen die Abstände.
+// Ein dritter kommt dazu, wenn zwischen den beiden anderen genug Zeit liegt.
+const lpFirstGap=3, lpThirdGap=9;
+const lpSpan=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+function lpSteps(days,first,last,count,learn=true) {
+  const out=[first];
+  for (let j=1;j<count;j++) {
+    const left=count-1-j, from=days[out[j-1]], gap=j===1&&learn?0:Math.round(lpSpan(from,days[last])/3);
+    const due=days.findIndex(k=>k>=addD(from,Math.max(lpFirstGap,gap)));
+    out.push(left ? Math.min(last-left,Math.max(out[j-1]+1,due<0?last:due)) : last);
+  }
+  return out;
+}
+function lpContacts(days,first,last,tests) {
+  const count=Math.max(1,Math.min(last-first+1,3));
+  const steps=lpSteps(days,first,last,count);
+  return tests>2 && last-first>2 && lpSpan(days[steps[1]],days[last])>=lpThirdGap ? lpSteps(days,first,last,4) : steps;
+}
+// Bestehenden Einheiten einen dritten Selbsttest geben, wenn die Klausur noch weit genug weg ist.
+function lpAddThird(p) {
+  const copy=structuredClone(p), t=today();
+  let added=0;
+  for (const u of lpTopics(copy)) {
+    const tests=lpRegular(u), last=u.items.findLast(a=>a.done)?.done||t;
+    if (tests.length!==2 || tests.at(-1).done || lpSpan(last>t?last:t,p.exam)<lpFirstGap+lpThirdGap+2) continue;
+    u.items.push(lpTask('test',''));
+    added++;
+  }
+  return {plan:lpSetFocus(copy),added};
+}
 // Einen Termin abwarten, dann Erarbeiten und Tests auf die übrigen Tage verteilen.
-function lpPlace(i,n,days,held) {
-  const slots=lpSlots(i,n,days.length);
-  if (!held) return slots.map(s=>days[s]);
-  const start=days.findIndex(k=>k>held);
-  if (start<0) return [''];
-  const first=Math.max(slots[0],start), last=Math.min(days.length-1,Math.max(slots.at(-1),first+2));
-  return [...new Set([first,Math.floor((first+last)/2),last])].map(s=>days[s]);
+function lpPlace(i,n,days,held,tests=2) {
+  const slots=lpSlots(i,n,days.length), start=held?days.findIndex(k=>k>held):0;
+  if (start<0 || !slots.length) return [''];
+  const first=Math.max(slots[0],start), last=Math.min(days.length-1,Math.max(slots.at(-1),held?first+2:0));
+  return lpContacts(days,first,last,tests).map(s=>days[s]);
 }
 // Die letzte Probeklausur lässt zwei Lerntage für die Schwachstellen übrig.
 function lpMockDays(n,days) {
@@ -27387,7 +27468,7 @@ function lpMockDays(n,days) {
   return Array.from({length:n},(_,m)=>m>=count?'':
     days[Math.min(days.length-count+m,Math.max(m,days.length-3-4*(count-1-m)))]);
 }
-function lpBuild(title,exam,v,t,free,buffer,times,{terms,mocks=0}={}) {
+function lpBuild(title,exam,v,t,free,buffer,times,{terms,mocks=0,profile,tests=2}={}) {
   const {days,reserve}=lpSplit(free,buffer && t>0);
   if (!days.length || !Number.isInteger(v) || !Number.isInteger(t) || v<0 || t<0 || v+t<1 || v+t>200) return null;
   let vi=0,ti=0,from='';
@@ -27404,10 +27485,11 @@ function lpBuild(title,exam,v,t,free,buffer,times,{terms,mocks=0}={}) {
   });
   if (units.every(u=>u.from)) units=units.sort((a,b)=>a.from.localeCompare(b.from));
   units.forEach((u,i)=>{
-    u.items=lpPlace(i,n,days,lpHeld(exam,u)).map((k,j)=>lpTask(j?'test':'learn',k));
+    u.items=lpPlace(i,n,days,lpHeld(exam,u),tests).map((k,j)=>lpTask(j?'test':'learn',k));
   });
   if (mocks>0) units.push({code:'P1',name:'',question:'',items:lpMockDays(mocks,days).map(k=>lpTask('mock',k))});
-  return {id:uid(),title:lpText(title,70)||'Klausur',exam,units,reserve,buffer:!!(buffer&&t),times:lpUnitTimes(times),terms};
+  return lpSetFocus({id:uid(),title:lpText(title,70)||'Klausur',exam,units,reserve,spaced:true,...lpProfile(profile),
+    buffer:!!(buffer&&t),times:lpUnitTimes(times),terms});
 }
 // Änderungen an Umfang, Prüfungstag oder Puffer erzeugen eine neue Grundverteilung.
 // Auch beim Verkleinern bleibt jede Einheit mit ihrer Kennung im Plan erhalten.
@@ -27429,18 +27511,18 @@ function lpMockUnit(units,n,days) {
   const items=[...done,...open,...extra];
   return units.filter(u=>!lpMock(u)).concat(items.length?[{code:'P1',name:'',question:'',items}]:[]);
 }
-function lpRevise(p,title,exam,v,t,free,buffer,times=p.times,{terms=p.terms,mocks=lpMocks(p)}={}) {
+function lpRevise(p,title,exam,v,t,free,buffer,times=p.times,{terms=p.terms,mocks=lpMocks(p),profile=p,tests=2}={}) {
   title=lpText(title,70)||'Klausur';
   buffer=!!(buffer && t>0);
   if (lpSameScope(p,exam,v,t,buffer,terms)) {
     const next=lpUnitTimes(times);
-    if (mocks===lpMocks(p) && lpTimeKeys.every(key=>next[key]===p.times?.[key])) return {...p,title};
+    if (mocks===lpMocks(p) && lpSameProfile(p,profile) && lpTimeKeys.every(key=>next[key]===p.times?.[key])) return {...p,title};
     // Die Vorschau darf offene Aufgaben neu verteilen, aber keine manuellen Tage lösen.
-    const units=structuredClone(p.units);
-    return {...p,title,times:next,units:mocks===lpMocks(p)?units:lpMockUnit(units,mocks,lpHold(p,free).days)};
+    const units=structuredClone(p.units), {type,share,anki,...rest}=p;
+    return lpSetFocus({...rest,...lpProfile(profile),title,times:next,units:mocks===lpMocks(p)?units:lpMockUnit(units,mocks,lpHold(p,free).days)});
   }
   if (!lpValidDay(exam) || exam<=today() || exam>addD(today(),730)) return null;
-  const base=lpBuild(title,exam,v,t,free,buffer,times,{terms});
+  const base=lpBuild(title,exam,v,t,free,buffer,times,{terms,profile,tests});
   if (!base) return null;
   // Ein anderer Umfang bringt freigegebene Puffertage nicht zurück, eine andere Frist schon.
   if (p.freed?.length && base.buffer && p.buffer && exam===p.exam) { base.reserve=lpHold(p,free).reserve; base.freed=[...p.freed]; }
@@ -27456,7 +27538,7 @@ function lpRevise(p,title,exam,v,t,free,buffer,times=p.times,{terms=p.terms,mock
     const count=old.items.filter(a=>!a.extra).length;
     return count<fresh.items.length ? {...old,items:old.items.concat(fresh.items.slice(count))} : old;
   });
-  return lpReplan({...base,id:p.id,units:lpMockUnit(units.concat(mock),mocks,lpHold(base,free).days),archived:[...previous.values()]},free);
+  return lpSetFocus(lpReplan({...base,id:p.id,units:lpMockUnit(units.concat(mock),mocks,lpHold(base,free).days),archived:[...previous.values()]},free));
 }
 function lpLoad(p) {
   const load=new Map();
@@ -27496,57 +27578,70 @@ function lpReplan(p,free) {
     const slots=held&&usable.length ? lpSlots(i,active.length,days.length).map(s=>Math.max(0,s-skip)) :
       lpSlots(i,active.length,usable.length);
     const count=Math.min(remaining.length,usable.length);
-    remaining.forEach((a,j)=>{
-      delete a.anchor;
-      delete a.pinned;
-      if (j>=count) { a.day=''; return; }
-      // Bei einem Resttest früh verteilen, bei zwei Kontakten Abstand lassen.
-      const start=Math.min(slots[0],usable.length-count);
-      const end=Math.max(start+count-1,slots.at(-1));
-      const idx=count===1 ? held ? start : Math.floor(i*Math.min(active.length,usable.length)/active.length)
-        : Math.floor(start+j*(end-start)/(count-1));
-      a.day=usable[idx];
-    });
+    remaining.forEach(a=>{ delete a.anchor; delete a.pinned; a.day=''; });
+    if (!count) return;
+    const learn=remaining[0].kind==='learn', max=usable.length-count;
+    let start=Math.min(slots[0],max);
+    if (!learn) {
+      // Nach dem letzten Kontakt den Abstand vergrößern. Überfälliges auf die nächste Woche verteilen.
+      const done=u.items.filter(a=>a.done).map(a=>a.done), gap=done.length>1?2*lpSpan(done.at(-2),done.at(-1)):0;
+      const due=usable.findIndex(k=>k>=addD(last,Math.max(lpFirstGap,gap)));
+      start=due>0 ? count===1 && gap ? Math.max(Math.min(due,max),slots.at(-1)) : Math.min(due,max) : due<0 ? max : Math.min(start,6);
+    }
+    const end=Math.max(start+count-1,slots.at(-1));
+    lpSteps(usable,start,end,count,learn).forEach((s,j)=>{ remaining[j].day=usable[s]; });
   });
+  copy.spaced=true;
   return copy;
 }
 function lpCanFinish(p,u,a,k) {
   if (a.done || !a.day || a.day>k || k>=p.exam) return false;
   return u.items.slice(0,u.items.indexOf(a)).every(x=>x.done && x.done<k);
 }
-function lpFinish(p,u,a,k,result='',note='') {
+function lpFinish(p,u,a,k,result='',note='',cause='') {
   if (!lpCanFinish(p,u,a,k) && !(a.done && a.kind==='test' && !a.result && result)) return false;
   if (result && (a.kind!=='test' || !Object.hasOwn(lpGrades,result))) return false;
   a.done=a.done||k;
   a.result=result;
   a.note=result && result!=='solo'?lpText(note,400):'';
-  if (result && result!=='solo' && !u.items.slice(u.items.indexOf(a)+1).some(x=>x.done)) lpRetry(p,u,result,k);
+  if (result && result!=='solo' && Object.hasOwn(lpCauseNames,cause)) a.cause=cause;
+  if (result && result!=='solo' && !u.items.slice(u.items.indexOf(a)+1).some(x=>x.done)) lpRetry(p,u,result,k,a.focus);
   return true;
 }
 // Nach einem Fehler folgt der nächste Test nach wenigen Tagen, so lange, bis die
 // Antwort ohne Hilfe gelingt. Die übrigen Selbsttests behalten ihren Platz.
 const lpRetryGap={wrong:2,help:4,mock:2};
-function lpRetry(p,u,reason,k) {
+function lpRetry(p,u,reason,k,focus) {
   const end=addD(p.exam,-1);
   if (lpMock(u) || k>=end) return null;
   const due=addD(k,lpRetryGap[reason]), day=due<end?due:end;
+  // Ein Anwendungstest ersetzt keinen verpatzten Wissenstest und umgekehrt.
+  const fits=a=>a.kind==='test' && (!focus || !a.focus || a.focus===focus);
   let i=u.items.findLastIndex(a=>a.done)+1;
   if (!i) return null;
-  for (;u.items[i]?.day && u.items[i].day<=day;i++) if (u.items[i].kind==='test') return u.items[i];
-  if (u.items[i]?.kind==='test' && !u.items[i].day) { u.items[i].day=day; return u.items[i]; }
+  for (;u.items[i]?.day && u.items[i].day<=day;i++) if (fits(u.items[i])) return u.items[i];
+  if (u.items[i] && fits(u.items[i]) && !u.items[i].day) { u.items[i].day=day; return u.items[i]; }
   const a={...lpTask('test',day,true),retry:true};
+  if (focus) a.focus=focus;
   u.items.splice(i,0,a);
   return a;
 }
 // Eine Probeklausur hat keine Note je Einheit. Sie zeigt, wo noch Lücken sind.
+// Bei gemischten Klausuren zählen Wissen und Anwendung getrennt: „V1:know“.
 function lpFinishMock(p,u,a,k,score=null,weak=null) {
   if (!a.done && !lpCanFinish(p,u,a,k)) return false;
   if (a.done && a.weak) return false;
   a.done=a.done||k;
   if (!weak) return true;
-  a.weak=lpTopics(p).filter(x=>weak.includes(x.code)).map(x=>x.code);
-  if (Number.isInteger(score) && score>=0 && score<=100) a.score=score;
-  for (const x of lpTopics(p)) if (a.weak.includes(x.code)) lpRetry(p,x,'mock',k);
+  const gaps=new Map(lpTopics(p).map(x=>[x,weak.filter(w=>w===x.code||w.startsWith(x.code+':')).map(w=>w.split(':')[1])]).filter(([,g])=>g.length));
+  a.weak=[...gaps.keys()].map(x=>x.code);
+  const {know,apply}=score||{};
+  if (lpPercent(know) && lpPercent(apply)) {
+    a.parts={know,apply};
+    score=Math.round((know*(100-p.share)+apply*p.share)/100);
+  }
+  if (lpPercent(score)) a.score=score;
+  for (const [x,g] of gaps) lpRetry(p,x,'mock',k,g.length===1 && Object.hasOwn(lpFocusNames,String(g[0]))?g[0]:undefined);
   return true;
 }
 // Schwach ist, was zuletzt nicht allein gelang oder in der Probeklausur Fehler brachte.
@@ -27592,7 +27687,15 @@ function lpAdd(p,u,kind,k) {
   u.items.splice(i<0?u.items.length:i,0,{...lpTask(kind,k,true),pinned:true});
   return true;
 }
-function lpPrompt(u,a) {
+function lpCauseHint(prev,type='') {
+  if (!prev?.cause || prev.result==='solo') return '';
+  return 'Letztes Mal '+{gap:'fehlte dir das Wissen. Rufe es zuerst ohne Unterlagen ab.',
+    mixup:'hast du etwas verwechselt. Schreibe zuerst auf, woran du beides unterscheidest.',
+    method:'war es das falsche Verfahren. Notiere zuerst, woran du das passende erkennst.',
+    slip:type==='mc'?'hast du die Frage falsch gelesen. Markiere zuerst Verneinungen und Einschränkungen.':'hast du dich verrechnet. Prüfe diesmal jeden Schritt.'}[prev.cause]+' ';
+}
+function lpPrompt(u,a,p) {
+  if (p?.type) return lpTypePrompt(p,u,a);
   const tutorial=u.code.startsWith('T');
   if (a.kind==='mock') return 'Bearbeite eine Altklausur oder Übungsklausur am Stück, ohne Unterlagen und mit der echten Zeitvorgabe. Markiere jede Antwort, bei der du unsicher bist. Werte sie danach aus.';
   if (a.kind==='review') return 'Geh den Lösungsweg Schritt für Schritt durch. Decke die Vorlage ab, erkläre den schwierigen Schritt und vergleiche ihn mit der Lösung.';
@@ -27600,8 +27703,9 @@ function lpPrompt(u,a) {
     'Vollziehe ein gelöstes Beispiel nach. Decke die Lösung ab und bearbeite eine ähnliche Aufgabe selbst. Vergleiche deinen Weg mit der Musterlösung.' :
     'Erarbeite den wichtigsten Zusammenhang. Schließe die Folien, erkläre ihn aus dem Gedächtnis und prüfe deine Erklärung am Skript.';
   const prev=lpLast(u,u.items.indexOf(a));
-  if (prev?.result==='wrong') return 'Löse dieselbe Aufgabe noch einmal ohne Vorlage. Kontrolliere beim Abgleich besonders den ersten Schritt, der zuletzt schiefging.';
-  if (prev?.result==='help') return 'Versuche zuerst den Schritt, bei dem du Hilfe brauchtest, aus dem Gedächtnis. Löse dann die ganze Aufgabe ohne Hinweise.';
+  const why=lpCauseHint(prev);
+  if (prev?.result==='wrong') return why+'Löse dieselbe Aufgabe noch einmal ohne Vorlage. Kontrolliere beim Abgleich besonders den ersten Schritt, der zuletzt schiefging.';
+  if (prev?.result==='help') return why+'Versuche zuerst den Schritt, bei dem du Hilfe brauchtest, aus dem Gedächtnis. Löse dann die ganze Aufgabe ohne Hinweise.';
   if (prev?.result==='solo') return tutorial ? 'Löse eine weitere Aufgabe desselben Typs ohne Vorlage.' : 'Begründe den Zusammenhang ohne Unterlagen an einem neuen Beispiel.';
   return tutorial ? 'Löse die Aufgabe selbstständig, ohne die Musterlösung anzusehen.' : 'Beantworte die Kernfrage aus dem Gedächtnis. Lass das Skript zunächst geschlossen.';
 }
@@ -27626,7 +27730,28 @@ function lpBudget(values=S.studyBudget) {
 const lpLimit=(b,k)=>b.week?.[lpWeekday(k)]||b.limit;
 function lpMinutes(b,p,u,a) {
   const key=a.kind==='test'||a.kind==='mock'?a.kind:u.code[0]==='T'?'tutorial':'lecture';
-  return p.times?.[key]??b[key];
+  const n=p.times?.[key]??b[key];
+  return a.focus && p.type==='mixed' && !a.retry && !a.extra ? lpFocusMinutes(p,u,a,n) : n;
+}
+// Gemischte Klausur: Die Testzeit einer Einheit folgt dem Punkteanteil der Anwendung.
+function lpFocusMinutes(p,u,a,n) {
+  const tests=lpRegular(u), same=tests.filter(x=>x.focus===a.focus).length;
+  if (!same || same===tests.length) return n;
+  return Math.max(5,Math.round(tests.length*n*(a.focus==='apply'?p.share:100-p.share)/100/same));
+}
+// Tägliche Anki-Zeit ab der ersten Einheit. Klausurtage und lernfreie Tage bleiben frei.
+function lpAnkiOn(p,k,plans=lpPlans(),week=S.studyBudget?.week) {
+  if (!p.anki || k>=p.exam || lpRest(k,week) || plans.some(x=>x.exam===k)) return false;
+  const first=lpTopics(p).map(u=>u.items[0].done||u.items[0].day).filter(Boolean).sort()[0];
+  return !!first && k>=first;
+}
+const lpAnkiTask=(p,k=today())=>p.anki && S.tasks.find(x=>x.anki===p.id && (x.done?x.doneAt===k:k===today()?x.plan<=k:x.plan===k));
+function lpAnkiMinutes(p,tasks=S.tasks) {
+  if (!p.anki) return 0;
+  const t=today(), done=tasks.filter(x=>x.anki===p.id && x.done);
+  let sum=done.reduce((n,x)=>n+(x.dur||p.anki),0);
+  for (let k=t;k<p.exam;k=addD(k,1)) if (lpAnkiOn(p,k) && !(k===t && done.some(x=>x.doneAt===t))) sum+=p.anki;
+  return sum;
 }
 // Pro Lernaufgabe zählt eine Dauer. Eine Übernahme ins Tagesraster ersetzt
 // die Schätzung. Auch erledigte Aufgaben bleiben Teil des gesamten Plans.
@@ -27641,6 +27766,7 @@ function lpPlannedTime(p,b=lpBudget(),tasks=S.tasks) {
     if (a.day || a.done) planned+=m;
     else missing+=m;
   }
+  planned+=lpAnkiMinutes(p,tasks);
   return {planned,missing};
 }
 const lpLeft=d=>Math.max(0,d.limit-d.work-d.study);
@@ -27726,15 +27852,27 @@ function lpWork(frames,tasks,mins,unit,b,plans=[]) {
     linked.set(x,{p,u,a,k});
     reserved.set(a,k);
   }
+  const cards=new Map(tasks.filter(x=>x.anki).map(x=>[x,plans.find(p=>p.id===x.anki && p.anki)]).filter(([,p])=>p));
   for (const f of frames) {
-    const entries=[];
+    const entries=[], anki=new Map();
     for (const [x,n] of f.bookings) {
-      if (linked.get(x)?.k===f.k) continue;
+      if (linked.get(x)?.k===f.k || cards.has(x)) continue;
       entries.push({x,n,booked:true});
       scheduled.set(x,(scheduled.get(x)||0)+n);
     }
     const limit=Math.min(f.goal||lpLimit(b,f.k),f.spent+f.free);
-    days.push({index:days.length,k:f.k,limit,rest:lpRest(f.k,b.week),work:f.spent,study:0,entries,subjects:new Map()});
+    const d={index:days.length,k:f.k,limit,rest:lpRest(f.k,b.week),work:f.spent,study:0,entries,anki,subjects:new Map()};
+    days.push(d);
+    // Die tägliche Anki-Zeit kommt zuerst, auch wenn sie schon im Raster steht oder erledigt ist.
+    for (const [x,p] of cards) {
+      const n=Math.max(f.bookings.get(x)||0,f.measured?.[x.id]||0);
+      if (n) { d.work-=n; anki.set(p,(anki.get(p)||0)+n); }
+    }
+    for (const p of plans) {
+      const free=Math.min(lpLeft(d),p.anki||0), n=Math.max(anki.get(p)||0,free>=5 && lpAnkiOn(p,d.k,plans,b.week)?free:0);
+      if (!n) { anki.delete(p); continue; }
+      anki.set(p,n); d.study+=n; d.subjects.set(p,n);
+    }
   }
   const indexes=new Map(days.map(d=>[d.k,d.index]));
   for (const [x,{p,u,a,k}] of linked) {
@@ -27745,7 +27883,7 @@ function lpWork(frames,tasks,mins,unit,b,plans=[]) {
     d.study+=n;
     d.subjects.set(p,(d.subjects.get(p)||0)+n);
   }
-  const jobs=tasks.filter(x=>!x.done && !linked.has(x)).sort((a,b)=>(a.dl||'9999').localeCompare(b.dl||'9999') || String(a.plan).localeCompare(String(b.plan)));
+  const jobs=tasks.filter(x=>!x.done && !linked.has(x) && !cards.has(x)).sort((a,b)=>(a.dl||'9999').localeCompare(b.dl||'9999') || String(a.plan).localeCompare(String(b.plan)));
   // Fest gewählte Tagesanteile haben Vorrang vor den flexiblen Vorschlägen.
   // Nur den noch nicht gebuchten oder gemessenen Rest pro Arbeitstag abziehen.
   for (const x of jobs) {
@@ -27826,7 +27964,7 @@ function lpMakeRoom(d,minutes,exam,days,exams) {
 // Frühe Klausuren zuerst. Innerhalb derselben Frist abwechselnd die
 // Erarbeitungen und dann die folgenden Kontakte beider Fächer einplanen.
 // Die Ankertage bleiben stabil, wenn sich die Auslastung vorübergehend ändert.
-function lpDistribute(plans,work,b) {
+function lpDistribute(plans,work,b,dense=false) {
   const {days,reserved}=work, t=days[0].k, byDay=new Map(days.map(d=>[d.k,d]));
   const exams=new Set(plans.map(p=>p.exam)), assignments=new Map(),missing=[],jobs=[];
   const fixedDay=a=>reserved.get(a) || (a.pinned && a.day>=t ? a.day : '');
@@ -27869,7 +28007,8 @@ function lpDistribute(plans,work,b) {
       chain.prior=fixedDay(a);
       continue;
     }
-    const minutes=lpMinutes(b,p,u,a), target=a.anchor||a.day||t;
+    const minutes=lpMinutes(b,p,u,a), gap=!dense && p.spaced && a.kind==='test' && !a.retry && chain.prior ? addD(chain.prior,lpFirstGap) : '';
+    const due=a.anchor||a.day||t, target=gap>due?gap:due;
     let best=null,score=Infinity;
     if (!chain.blocked) {
       // Genug spätere Tage für die nächsten Tests zurückhalten, soweit
@@ -27915,8 +28054,13 @@ function lpDistribute(plans,work,b) {
 function lpCompute(plans,settings=lpBudget(),frames) {
   const active=lpActive(plans,today());
   if (!active.length) return null;
-  const work=lpWork(lpFrames(active,frames),S.tasks,taskMins(),+S.set.unit||20,settings,active);
-  return lpDistribute(active,work,settings);
+  const calendar=lpFrames(active,frames), mins=taskMins();
+  const run=dense=>lpDistribute(active,lpWork(calendar,S.tasks,mins,+S.set.unit||20,settings,active),settings,dense);
+  const wide=run(false);
+  if (!wide.missing.length || !active.some(p=>p.spaced)) return wide;
+  // Wird es eng, zählt ein Platz mehr als der ideale Abstand.
+  const tight=run(true);
+  return tight.missing.length<wide.missing.length?tight:wide;
 }
 // Auswege, wenn die Zeit nicht reicht: mehr Minuten pro Tag, Puffertage oder
 // beides. Gerechnet wird mit derselben Verteilung, die danach gespeichert wird.
@@ -27986,12 +28130,17 @@ function lpOutlook(p,m) {
   const load=room?Math.round(100*used/room):100;
   return {level:missing?'short':load>=90?'tight':'fine',missing,close,load,days:days.length,buffer:buffer.size};
 }
+// Ein dritter Selbsttest lohnt sich nur, wenn alles passt und Luft für Nachholtage bleibt.
+function lpRoomy(p,source,cache=new Map()) {
+  const m=lpCompute(source?lpPlans().map(x=>x===source?p:x):[...lpPlans(),p],lpBudget(),cache);
+  return !!m && !m.missing.length && lpOutlook(p,m).load<=85;
+}
 let lpLastBalance=null;
 function lpSignature(t) {
   const s=S.set;
   return JSON.stringify([t,calV,s.unit,s.unplanned,s.flexible,s.wins,s.wake,s.offAt,s.bed,s.demo,
     S.wm,S.winSkip,S.studyBudget,lpPlans().filter(p=>p.exam>t),
-    S.tasks.filter(x=>!x.done||x.doneAt===t).map(x=>[x.id,x.title,x.plan,x.dl,x.at,x.win,x.dur,x.done,x.bor,x.portions,x.study]),
+    S.tasks.filter(x=>!x.done||x.doneAt===t).map(x=>[x.id,x.title,x.plan,x.dl,x.at,x.win,x.dur,x.done,x.bor,x.portions,x.study,x.anki]),
     Object.entries(S.days).filter(([k,d])=>k>=t&&(d.prod||d.bookings||d.pauses||d.units?.length))
       .map(([k,d])=>[k,d.prod,d.bookings,d.pauses?.map(p=>[p.at,p.m]),d.units?.map(u=>[u.id,u.min])])]);
 }
@@ -28111,11 +28260,11 @@ function lpDay(k,home=false) {
       const time=x && atOf(x,k);
       return lpRow(u,a,false,x?' · '+(time?time+' Uhr':'Im Tagesplan'):'');
     };
-    const reserve=lpReserve(p).includes(k);
+    const reserve=lpReserve(p).includes(k), anki=lpAnkiRow(p,k);
     const budget=lpCurrentBalance()?.byDay.get(k);
     const active=home && k===t && k<p.exam;
     // Im Kalender steht der Klausurtag schon als Ziel über dieser Liste.
-    if (!rows.length && !reserve && (p.exam!==k || !home) && !active) return '';
+    if (!rows.length && !reserve && !anki && (p.exam!==k || !home) && !active) return '';
     const behind=active?p.units.filter(u=>u.items.some(a=>!a.done&&a.day&&a.day<t)).length:0;
     // Ist für heute alles geschafft, darf die nächste mögliche Aufgabe schon heute dran sein.
     const ahead=active&&!rows.some(({a})=>!a.done)&&!reserve ? lpRows(p).filter(({a})=>!a.done&&a.day>k).sort((x,y)=>x.a.day.localeCompare(y.a.day)||lpOrder(x,y)) : [];
@@ -28126,7 +28275,7 @@ function lpDay(k,home=false) {
       ${behind?lpBtn('replan','Verpasstes neu verteilen · '+behind+' '+(behind===1?'Einheit':'Einheiten'),'link'):''}
       ${active?lpFinal(p):''}
       ${upcoming?`<div class="lp-line"><p>${rows.length?'Für heute geschafft. ':''}Nächste Lernaufgabe am ${lpDate(upcoming)}</p>${early?lpBtn('item','Schon heute anfangen','link',`data-item="${early.a.id}"`):''}</div>`:''}
-      ${rows.slice(0,5).map(row).join('')}
+      ${anki}${rows.slice(0,5).map(row).join('')}
       ${rows.length>5?`<details class="lp-box"><summary>Weitere Lernaufgaben (${rows.length-5})</summary>${rows.slice(5).map(row).join('')}</details>`:''}
       ${reserve?`<div class="lp-line"><span>Tutoriumspuffer${budget&&!lpLeft(budget)?' · ausgebucht':''}</span>${k>=t?lpBtn('extra','Puffer nutzen','link',`data-k="${k}"`):''}</div>`:''}</section>`;
   }).join('');
@@ -28157,6 +28306,7 @@ function lpForm(current=null) {
       <option value="">Termin auswählen</option>${events.map(e=>`<option>${esc(e.t)}</option>`).join('')}</select></label>`:''}
     <label>Fach oder Klausur <small>optional</small><input type="text" id="lp-title" maxlength="70" value="${esc(title)}" placeholder="z. B. Statistik"></label>
     <label>Klausurtermin<input type="date" id="lp-exam" required min="${current&&k<=t?k:addD(t,1)}" max="${max}" value="${k}"></label>
+    ${lpTypeFields(current)}
     <div class="lp-pair"><label>Vorlesungen<input id="lp-v" inputmode="numeric" type="number" min="0" max="200" required value="${counts.v}" placeholder="12"></label>
       <label>Tutorien<input id="lp-t" inputmode="numeric" type="number" min="0" max="200" required value="${counts.t}" placeholder="6"></label></div>
     ${lpTermFields(current)}
@@ -28178,11 +28328,11 @@ function lpForm(current=null) {
   const preview=()=>{
     const d=g$('lp-exam').value;
     if (cached!==d) { cached=d; free=d>t&&d<=max?lpDays(d):[]; }
-    const p=lpDraft(free,current);
+    const p=lpDraft(free,current,frames);
     g$('lp-error').textContent='';
     g$('lp-buffer-box').hidden=!(+g$('lp-t').value>0);
     submit.disabled=!p || !!(current && p.title===current.title && p.units===current.units);
-    const hint=!lpTimeInputsValid()?'Gib pro Einheit eine ganze Zahl zwischen 5 und 600 Minuten ein oder lass das Feld leer.':!d?'Wähle einen Termin oder öffne den Plan an einem Klausurtag im Kalender.' :
+    const hint=!lpTimeInputsValid()?'Gib pro Einheit eine ganze Zahl zwischen 5 und 600 Minuten ein oder lass das Feld leer.':!lpTypeValid()?'Gib für die Anwendung 10 bis 90 Prozent ein. Die Anki-Zeit liegt zwischen 5 und 120 Minuten oder bleibt leer.':!d?'Wähle einen Termin oder öffne den Plan an einem Klausurtag im Kalender.' :
       d<=t||d>max?'Wähle für eine neue Verteilung einen Termin in den nächsten 730 Tagen ab morgen.' :
       !free.length?'Bis zur Klausur ist kein Lerntag mehr frei. Prüfe Termine und Arbeitsfenster.':
       'Gib beide Anzahlen ein, auch wenn eine 0 ist. Insgesamt sind 1 bis 200 Einheiten möglich.';
@@ -28191,19 +28341,26 @@ function lpForm(current=null) {
   };
   modal.addEventListener('input',e=>{
     if (e.target.id==='lp-event') g$('lp-title').value=e.target.value;
+    if (e.target.id==='lp-type') lpTypeSync(true);
     preview();
   });
+  lpTypeSync();
   preview();
 }
 const lpTimeInputsValid=()=>lpTimeKeys.every(key=>g$('lp-'+key).validity.valid);
-function lpDraft(free,current) {
+function lpDraft(free,current,frames) {
   const read=id=>g$('lp-'+id), exam=read('exam').value;
-  if (!lpTimeInputsValid() || ['v','t','exam'].some(id=>!read(id).validity.valid) || !lpValidDay(exam)) return null;
+  if (!lpTimeInputsValid() || !lpTypeValid() || ['v','t','exam'].some(id=>!read(id).validity.valid) || !lpValidDay(exam)) return null;
   if (exam!==current?.exam && (exam<=today() || exam>addD(today(),730))) return null;
   const times=Object.fromEntries(lpTimeKeys.map(key=>[key,read(key).valueAsNumber]));
-  const args=[read('title').value,exam,+read('v').value,+read('t').value,free||lpDays(exam),read('buffer').checked,times,
-    {terms:lpTermInput(),mocks:+read('mocks').value}];
-  return current?lpRevise(current,...args):lpBuild(...args);
+  const days=free||lpDays(exam), opts={terms:lpTermInput(),mocks:+read('mocks').value,profile:lpTypeInput()};
+  const make=tests=>{
+    const args=[read('title').value,exam,+read('v').value,+read('t').value,days,read('buffer').checked,times,{...opts,tests}];
+    return current?lpRevise(current,...args):lpBuild(...args);
+  };
+  const p=make(3), before=new Map(current?lpTopics(current).map(u=>[u.code,lpRegular(u).length]):[]);
+  const third=p && p.units!==current?.units && lpTopics(p).some(u=>lpRegular(u).length>Math.max(2,before.get(u.code)||0));
+  return third && !lpRoomy(p,current,frames) ? make(2) : p;
 }
 function lpChanges(current,p) {
   if (current.units===p.units) return current.title===p.title?
@@ -28211,7 +28368,7 @@ function lpChanges(current,p) {
     'Nur der Name ändert sich. Alle Lerntage und dein Fortschritt bleiben erhalten.';
   const {v,t}=lpCounts(p);
   if (lpSameScope(current,p.exam,v,t,p.buffer,p.terms)) {
-    return lpMockHint(p)+'<small>PlayDo passt offene Lerntage an. Festgelegte Tage und bereits im Tagesplan eingetragene Zeiten bleiben erhalten.</small>';
+    return lpTypeLine(p)+lpMockHint(p)+'<small>PlayDo passt offene Lerntage an. Festgelegte Tage und bereits im Tagesplan eingetragene Zeiten bleiben erhalten.</small>';
   }
   const {first,peak}=lpLoad(p), stats=lpStats(p);
   const oldCodes=new Set(current.units.map(u=>u.code));
@@ -28220,7 +28377,7 @@ function lpChanges(current,p) {
   const list=codes=>codes.slice(0,6).join(', ')+(codes.length>6?' und '+(codes.length-6)+' weitere':'');
   return `<b>${first?'Ab '+lpDate(first)+' · maximal '+peak+' pro Tag':'Keine offenen Aufgaben mit Termin'}</b>
     <p>Im Plan · ${stats.done} erledigt · ${stats.total-stats.done} offen · ${p.reserve.length} ${p.reserve.length===1?'Puffertag':'Puffertage'}</p>
-    ${lpTermHint(p)}${lpMockHint(p)}
+    ${lpTypeLine(p)}${lpTermHint(p)}${lpMockHint(p)}
     ${removed.length?`<p>PlayDo archiviert ${list(removed)} samt Lernstand. Erhöhst du die Anzahl, kommen die Einheiten wieder in den Plan.</p>`:''}
     ${restored.length?`<p>Aus dem Archiv zurück im Plan · ${list(restored)}</p>`:''}
     ${stats.missing?`<p class="lp-caution">${stats.missing===1?'Eine Aufgabe bleibt':stats.missing+' Aufgaben bleiben'} ohne Termin. Dafür fehlen freie Lerntage.</p>`:''}
@@ -28245,7 +28402,7 @@ function lpPreview(p,n) {
   return `<b>${first?'Start am '+lpDate(first):'Kein Starttermin'} · ${days} ${days===1?'Lerntag':'Lerntage'}</b>
     <p>${topics.length} ${topics.length===1?'Einheit':'Einheiten'} · ${sum} ${sum===1?'Selbsttest':'Selbsttests'} · ${p.reserve.length} ${p.reserve.length===1?'Puffertag':'Puffertage'}</p>
     <p>Am vollsten Tag ${peak===1?'steht eine Aufgabe an':'stehen '+peak+' Aufgaben an'}. ${peak>=6?'Das ist viel für einen Tag. Prüfe die Verteilung.':''}</p>
-    ${lpTermHint(p)}${lpMockHint(p)}
+    ${lpTypeLine(p)}${lpTermHint(p)}${lpMockHint(p)}
     ${tests<2?`<p class="lp-caution">${tests?'Es reicht nur für einen späteren Selbsttest pro Einheit.':'Nur Erarbeiten mit direktem Abruf möglich. Für einen späteren Selbsttest fehlt die Zeit.'}</p>`:''}
     <div class="lp-track">${p.units[0].items.map(a=>`<span>${lpPhase(p.units[0],a)}<b>${lpDate(a.day)}</b></span>`).join('')}</div>
     <small>Beispiel für ${lpName(p.units[0])}. Nach einem Fehler kommt ein Wiederholungstest dazu. Die Aufgaben haben keine feste Uhrzeit. Tage ohne freie Zeit im Raster bleiben frei von Lernaufgaben.</small>`;
@@ -28255,10 +28412,10 @@ function lpLogView(p) {
   if (!log.length) return '';
   const open=log.filter(e=>!e.solved);
   const row=({u,issues,solved,next})=>`<div class="lp-log-entry"><b>${esc(lpName(u))}</b>
-    ${issues.map(a=>`<p>${lpDate(a.done)} · ${lpGrades[a.result]}${a.note?' · '+esc(a.note):''}</p>`).join('')}
+    ${issues.map(a=>`<p>${lpDate(a.done)} · ${lpGrades[a.result]}${a.cause?' · '+lpCauseName(a.cause,p.type):''}${a.note?' · '+esc(a.note):''}</p>`).join('')}
     <small>${solved?'Gelöst am '+lpDate(lpLast(u).done):next && next>=today()?'Nächster Selbsttest am '+lpDate(next):next?'Testtermin verpasst':'Kein Test mehr geplant'}</small>
     ${!solved && !next && addD(issues.at(-1).done,1)<p.exam && p.exam>today()?lpBtn('extra','Freiwillig wiederholen','link',`data-unit="${u.code}"`):''}</div>`;
-  return `<details class="lp-box" id="lp-log"><summary>Fehlerprotokoll · ${open.length} offen</summary>${open.map(row).join('')}
+  return `<details class="lp-box" id="lp-log"><summary>Fehlerprotokoll · ${open.length} offen</summary>${lpPattern(p)}${open.map(row).join('')}
     ${log.length>open.length?`<details><summary>Gelöst (${log.length-open.length})</summary>${log.filter(e=>e.solved).map(row).join('')}</details>`:''}</details>`;
 }
 function lpPlan(p,message='') {
@@ -28276,6 +28433,7 @@ function lpPlan(p,message='') {
   lpDialog('Klausur · '+lpYear(p.exam),p.title,`
     <div class="lp-line"><small>${counts.v} ${counts.v===1?'Vorlesung':'Vorlesungen'} · ${counts.t} ${counts.t===1?'Tutorium':'Tutorien'}</small>
       ${lpBtn('settings','Lernplan bearbeiten','link')}</div>
+    ${p.type?`<small>${lpTypeNote(p)}</small>`:active?`<div class="lp-line"><small>Anleitungen passend zu MC, Mathe oder gemischt</small>${lpBtn('settings','Art der Klausur wählen','link')}</div>`:''}
     <div class="lp-panel">${message?`<b role="status">${esc(message)}</b>`:''}${lpTimeSummary(p,true)}${lpMetrics(p)}<progress value="${s.done}" max="${s.total}" aria-label="Erledigte Aufgaben"></progress></div>
     ${active?lpFinal(p,true):''}
     ${active&&next?`<div><h3>${next.a.day<t?'Nachholen':next.a.day===t?'Heute':'Als Nächstes · '+lpDate(next.a.day)}</h3>${lpRow(next.u,next.a)}</div>`:''}
@@ -28293,9 +28451,9 @@ function lpPlan(p,message='') {
 }
 
 function lpBack() { return lpBtn('plan','Zum Lernplan','btn ghost'); }
-function lpQuestion(u) {
+function lpQuestion(u,p) {
   return `<label>Kernfrage oder Aufgabennummer <small>optional</small>
-    <textarea id="lp-question" rows="2" maxlength="240" placeholder="z. B. Wann sind Stichproben gepaart?">${esc(u.question)}</textarea></label>`;
+    <textarea id="lp-question" rows="2" maxlength="240" placeholder="${lpQuestionHint(p)}">${esc(u.question)}</textarea></label>`;
 }
 function lpEdit(p,u) {
   lpDialog(p.title,'Einheit bearbeiten',`<div class="lp-stack" data-unit="${u.code}">
@@ -28303,9 +28461,9 @@ function lpEdit(p,u) {
     <label>Termin <small>optional</small><input type="date" id="lp-from" value="${u.from||''}"></label>
     ${u.from?`<label class="lp-check"><input type="checkbox" id="lp-from-all"><span>Spätere ${u.code[0]==='T'?'Tutorien':'Vorlesungen'} um gleich viele Tage mitverschieben</span></label>`:''}
     <small>PlayDo plant das Erarbeiten frühestens für den Tag danach.</small>
-    ${lpQuestion(u)}${lpBtn('edited','Speichern','btn pri')}</div>${lpBack()}`,p);
+    ${lpQuestion(u,p)}${lpBtn('edited','Speichern','btn pri')}</div>${lpBack()}`,p);
 }
-function lpCheck(u,a) {
+function lpCheck(u,a,p) {
   const prior=lpLast(u,u.items.indexOf(a));
   return `<div class="lp-stack" id="lp-check" hidden>
     <div class="lp-panel"><b>Mit der Lösung abgleichen</b>
@@ -28315,6 +28473,7 @@ function lpCheck(u,a) {
     <div id="lp-grade" class="lp-stack" hidden><div><h3>Wie lief dein Selbsttest?</h3>
       <small>Bewerte nur deine erste Antwort vor der Korrektur.</small></div>
       ${Object.entries(lpGrades).map(([v,label])=>`<label class="lp-choice"><input type="radio" name="lp-result" value="${v}">${label}</label>`).join('')}
+      ${lpCauseField(p)}
       <label id="lp-note-wrap" hidden><span></span> <small>optional</small><textarea rows="2" maxlength="400" id="lp-note"></textarea></label>
       ${lpBtn('finish','Bewertung speichern','btn pri','disabled')}</div></div>`;
 }
@@ -28327,8 +28486,8 @@ function lpItem(p,u,a) {
   const previous=move && !can && a.day<=t ? u.items.slice(0,u.items.indexOf(a)).find(x=>!x.done) : null;
   const action=early ? lpBtn('early','Schon heute erledigen','btn pri')+(before===addD(t,-1)?'<small>Du hast diese Einheit erst gestern bearbeitet. Mit mehr Abstand bringt der Selbsttest mehr.</small>':'') :
     review ? lpBtn('compare',a.done?'Jetzt auswerten':'Geschrieben · zur Auswertung','btn pri')+lpMockCheck(p)+(a.done?'':lpBtn('skip','Später auswerten','btn')) :
-    can && !test ? (a.kind==='learn'?lpQuestion(u):'')+lpBtn('finish','Als bearbeitet speichern','btn pri') :
-    grade ? lpBtn('compare',a.done?'Jetzt abgleichen':'Antwort gegeben · zum Abgleich','btn pri')+lpCheck(u,a)+
+    can && !test ? (a.kind==='learn'?lpQuestion(u,p):'')+lpBtn('finish','Als bearbeitet speichern','btn pri') :
+    grade ? lpBtn('compare',a.done?'Jetzt abgleichen':'Antwort gegeben · zum Abgleich','btn pri')+lpCheck(u,a,p)+
     (a.done?'':lpBtn('skip','Ohne Bewertung speichern','btn')+'<small>Keine verlässliche Vorlage zur Hand? Du kannst den Abgleich später nachholen.</small>') : '';
   const info=a.done ? (a.result?lpGrades[a.result]:test?'Bewertung offen':mock?a.weak?'Ausgewertet':'Auswertung offen':'Bearbeitet')+' · '+lpDate(a.done) :
     !active?'Klausurtermin erreicht.':!a.day?'Wähle einen neuen Lerntag.':a.day>t?'Geplant für '+lpYear(a.day)+(a.kind==='learn'&&u.from>t?'. Der Termin ist am '+lpDate(u.from):''):
@@ -28338,8 +28497,8 @@ function lpItem(p,u,a) {
     ${task&&!task.done?`<div class="lp-line lp-panel"><b>${dur(task.dur||S.set.unit)}${task.paid?'':' · +'+reward(task)+' Taler'}</b>${lpBtn('day-task','Tagesaufgabe öffnen','link')}</div>`:''}
     ${previous?lpBtn('item','Zuerst '+lpPhase(u,previous)+' öffnen','btn',`data-item="${previous.id}"`):''}
     ${a.kind!=='learn'&&u.question?`<p class="lp-question">${esc(u.question)}</p>`:''}
-    ${!a.done || grade ? `<p>${lpPrompt(u,a)}</p>`:''}${mock?lpMockResult(p,a):''}
-    ${a.note?`<p class="lp-panel">${esc(a.note)}</p>`:''}${action}
+    ${!a.done || grade ? `<p>${lpPrompt(u,a,p)}</p>`:''}${mock?lpMockResult(p,a):''}
+    ${a.cause||a.note?`<p class="lp-panel">${[lpCauseName(a.cause,p.type),esc(a.note)].filter(Boolean).join(' · ')}</p>`:''}${action}
     ${move?`<details class="lp-box"><summary>Lerntag verschieben</summary>
       <label>Neuer Tag<input type="date" id="lp-move" value="${a.day&&a.day>=t?a.day:t}" min="${t}" max="${addD(p.exam,-1)}"></label>
       ${lpBtn('move','Tag übernehmen')}</details>`:''}
@@ -28350,7 +28509,7 @@ function lpItem(p,u,a) {
     const result=document.querySelector('[name="lp-result"]:checked')?.value;
     g$('lp-grade').hidden=!g$('lp-checked').checked;
     g$('lp-grade').querySelector('button').disabled=!result;
-    g$('lp-note-wrap').hidden=!result || result==='solo';
+    g$('lp-cause').hidden=g$('lp-note-wrap').hidden=!result || result==='solo';
     g$('lp-note-wrap').querySelector('span').textContent=result==='help'?'Wobei brauchtest du Hilfe?':'Wo lag dein Fehler?';
   });
 }
@@ -28377,12 +28536,19 @@ function lpExtra(p,unit,k) {
   update();
 }
 function lpReplanDialog(p) {
-  const free=lpDays(p.exam), proposed=lpReplan(p,free), shared=lpProject(proposed,p);
-  const stats=lpStats(proposed), {first,peak}=lpLoad(proposed);
+  const free=lpDays(p.exam), cache=new Map(), {plan,added}=lpAddThird(p), third=added?lpReplan(plan,free):null;
+  const more=third && lpRoomy(third,p,cache), plain=lpReplan(p,free);
+  const view=q=>{
+    const shared=lpProject(q,p,cache), stats=lpStats(q), {first,peak}=lpLoad(q);
+    return `${first?`<b>Ab ${lpDate(first)} · maximal ${peak} pro Tag</b>`:'Kein weiterer freier Lerntag.'}
+    ${stats.missing?`<p class="lp-caution">${stats.missing} Aufgaben bleiben ohne Termin.</p>`:''}${shared}`;
+  };
   lpDialog(p.title,'Offenes neu verteilen',`<p>PlayDo verteilt offene Lernaufgaben ab heute neu, auch selbst verschobene Übungen. In den Tagesplan übernommene Aufgaben und abgeschlossene Versuche bleiben erhalten.</p>
-    <div class="lp-panel">${first?`<b>Ab ${lpDate(first)} · maximal ${peak} pro Tag</b>`:'Kein weiterer freier Lerntag.'}
-    ${stats.missing?`<p class="lp-caution">${stats.missing} Aufgaben bleiben ohne Termin.</p>`:''}${shared}</div>
-    ${lpBtn('apply','Neu verteilen','btn pri',first?'':'disabled')}${lpBack()}`,p);
+    <p>Der erste Selbsttest folgt möglichst zwei bis vier Tage nach dem Erarbeiten, danach wachsen die Abstände.</p>
+    ${more?`<label class="lp-check"><input type="checkbox" id="lp-third" checked><span>Dritten Selbsttest ergänzen<small>Für ${lpCount(added,'Einheit','Einheiten')} ist bis zur Klausur genug Zeit.</small></span></label>`:''}
+    <div class="lp-panel" id="lp-replan-view" aria-live="polite">${view(more?third:plain)}</div>
+    ${lpBtn('apply','Neu verteilen','btn pri',lpLoad(plain).first?'':'disabled')}${lpBack()}`,p);
+  g$('lp-third')?.addEventListener('change',e=>{ g$('lp-replan-view').innerHTML=view(e.target.checked?third:plain); });
 }
 function lpSave(p,msg) {
   closeDlg();
@@ -28485,10 +28651,17 @@ function lpAction(button) {
       if (task) { task.plan=a.day; portionClearBooking(task); }
       return lpSave(p,task?'Lerntag und Tagesaufgabe verschoben. Wähle eine neue Uhrzeit.':'Lerntag verschoben.');
     }
+    case 'anki': return lpAnkiDialog(p);
+    case 'anki-plan': return lpAnkiPlan(p);
+    case 'anki-done': {
+      const task=lpAnkiTask(p)||lpAnkiNew(p);
+      closeDlg();
+      return taskDone(task);
+    }
     case 'keep': lpKeep(p); return lpSave(p,'Der Puffer bleibt wieder frei.');
     case 'replan': return lpReplanDialog(p);
     case 'apply': {
-      const updated=lpReplan(p,lpDays(p.exam));
+      const updated=lpReplan(g$('lp-third')?.checked?lpAddThird(p).plan:p,lpDays(p.exam));
       if (!lpLoad(updated).first) return lpError('Kein freier Lerntag mehr verfügbar.');
       Object.assign(p,updated);
       return lpSave(p,'Offene Aufgaben neu verteilt.');
@@ -28496,7 +28669,7 @@ function lpAction(button) {
     case 'compare':
       button.hidden=true;
       g$('lp-check').hidden=false;
-      g$(a.kind==='mock'?'lp-score':'lp-checked').focus();
+      g$(a.kind!=='mock'?'lp-checked':p.type==='mixed'?'lp-score-know':'lp-score').focus();
       return;
     case 'early': {
       const task=lpDayTask(p,a);
@@ -28510,9 +28683,12 @@ function lpAction(button) {
       const mock=a.kind==='mock', grading=a.kind==='test'&&act==='finish', open=!a.done;
       const result=grading?document.querySelector('[name="lp-result"]:checked')?.value:'';
       if (grading && (!result||!g$('lp-checked').checked)) return lpError('Gleiche zuerst deine Antwort ab.');
-      if (mock && act==='finish' && !g$('lp-score').validity.valid) return lpError('Gib eine ganze Zahl zwischen 0 und 100 ein oder lass das Feld leer.');
+      const scores=mock&&act==='finish'?(p.type==='mixed'?['lp-score-know','lp-score-apply']:['lp-score']).map(g$):[];
+      if (scores.some(x=>!x.validity.valid)) return lpError('Gib eine ganze Zahl zwischen 0 und 100 ein oder lass das Feld leer.');
+      const [score,apply]=scores.map(x=>x.valueAsNumber);
+      if (p.type==='mixed' && lpPercent(score)!==lpPercent(apply)) return lpError('Gib beide Ergebnisse an oder lass beide Felder leer.');
       const weak=mock&&act==='finish'?[...document.querySelectorAll('[name="lp-weak"]:checked')].map(x=>x.value):null;
-      const how=mock?[weak?g$('lp-score').valueAsNumber:null,weak]:[result,g$('lp-note')?.value];
+      const how=mock?[p.type==='mixed'?{know:score,apply}:score,weak]:[result,g$('lp-note')?.value,document.querySelector('[name="lp-cause"]:checked')?.value];
       if (!lpFinishStep(p,u,a,today(),...how)) return lpError('Prüfe den Lerntag und die Reihenfolge.');
       if (a.kind==='learn') u.question=lpText(g$('lp-question').value,240);
       if (open) {
@@ -28529,7 +28705,7 @@ function lpAction(button) {
     case 'remove': return lpDialog(p.title,'Lernplan entfernen?',`<p>Damit löschst du alle Lernaufgaben, Bewertungen und Notizen dieses Plans. Deine Kalendertermine und bereits übernommenen Tagesaufgaben bleiben erhalten.</p>
       ${lpBtn('delete','Lernplan löschen','btn lp-delete')}${lpBack()}`,p);
     case 'delete':
-      for (const task of S.tasks) if (task.study?.plan===p.id) delete task.study;
+      for (const task of S.tasks) { if (task.study?.plan===p.id) delete task.study; if (task.anki===p.id) delete task.anki; }
       S.studyPlans=lpPlans().filter(x=>x!==p);
       return lpSave(null,'Lernplan entfernt.');
   }
@@ -28753,6 +28929,9 @@ function lpFinal(p,full=false) {
 // Auswertung einer Probeklausur. Fehlerhafte Einheiten kommen nach zwei Tagen wieder dran.
 function lpMockCheck(p) {
   const units=lpTopics(p).filter(u=>u.items.some(a=>a.done));
+  if (p.type==='mixed') return `<div class="lp-stack" id="lp-check" hidden>${lpMixedCheck(p,units)}
+    <small>Jede markierte Einheit bekommt in den nächsten zwei Tagen einen passenden Wiederholungstest.</small>
+    ${lpBtn('finish','Auswertung speichern','btn pri')}</div>`;
   return `<div class="lp-stack" id="lp-check" hidden><label>Erreichte Prozent <small>optional</small>
       <input id="lp-score" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="z. B. 68"></label>
     ${units.length?`<fieldset class="lp-weak"><legend>In welchen Einheiten gab es Fehler?</legend>
@@ -28764,7 +28943,7 @@ function lpMockCheck(p) {
 function lpMockResult(p,a) {
   if (!a.weak) return '';
   const names=lpTopics(p).filter(u=>a.weak.includes(u.code)).map(lpName);
-  return `<div class="lp-panel">${a.score!=null?`<b>${a.score} Prozent</b>`:''}<p>${names.length?'Fehler in '+esc(names.join(', ')):'Keine Einheit mit Fehlern markiert'}</p></div>`;
+  return `<div class="lp-panel">${a.score!=null?`<b>${a.score} Prozent${a.parts?' insgesamt':''}</b>`:''}${a.parts?lpPartsText(a.parts):''}<p>${names.length?'Fehler in '+esc(names.join(', ')):'Keine Einheit mit Fehlern markiert'}</p></div>`;
 }
 // Termine: erster Tag, Rhythmus und ein möglicher zweiter Wochentag.
 const lpDayNames=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
@@ -28811,6 +28990,142 @@ function lpRetryNote(u) {
   }
   const a=u.items.find(x=>!x.done && x.kind==='test');
   return lpGrade(u) && lpGrade(u)!=='solo' && a?.day ? ' Die nächste Wiederholung ist '+(a.day===addD(today(),1)?'morgen.':'am '+lpDate(a.day)) : '';
+}
+// Alles, was von der Art der Klausur abhängt: Anleitungen, Anki-Zeit, Felder im
+// Formular, getrennte Auswertung gemischter Klausuren und die Ursachen von Fehlern.
+const lpMcTask={
+  first:'Beantworte MC-Fragen zu dieser Einheit ohne Unterlagen. Begründe bei jeder Antwortmöglichkeit, warum sie stimmt oder nicht. Hast du keine Fragen, schreibe zu drei Begriffen je zwei ähnlich klingende falsche Antworten auf.',
+  wrong:'Beantworte die Fragen vom letzten Mal noch einmal. Begründe bei jeder Antwortmöglichkeit, warum sie stimmt oder nicht.',
+  help:'Beginne mit den Fragen, bei denen du Hilfe brauchtest. Begründe bei jeder Antwortmöglichkeit, warum sie stimmt oder nicht.',
+  solo:'Nimm neue MC-Fragen mit ähnlich klingenden Antworten. Begründe bei jeder Möglichkeit, warum sie stimmt oder nicht.'
+};
+const lpMathTask={
+  first:'Rechne zwei Aufgaben zu dieser Einheit ohne Vorlage. Schreibe bei jeder zuerst auf, welches Verfahren passt und woran du das erkennst.',
+  wrong:'Rechne dieselbe Aufgabe noch einmal ohne Vorlage und danach eine ähnliche mit anderen Zahlen.',
+  help:'Beginne mit dem Schritt, bei dem du Hilfe brauchtest. Rechne dann die ganze Aufgabe ohne Hinweise.',
+  solo:'Rechne eine neue Aufgabe, die anders aussieht als die letzte. Schreibe zuerst auf, welches Verfahren passt und warum.'
+};
+const lpApplyTask={
+  first:'Löse eine Anwendungsaufgabe zu dieser Einheit ohne Unterlagen. Schreibe zuerst auf, welcher Ansatz passt und woran du das erkennst.',
+  wrong:'Löse dieselbe Anwendungsaufgabe noch einmal ohne Vorlage und danach eine ähnliche.',
+  help:'Beginne mit dem Schritt, bei dem du Hilfe brauchtest. Löse dann die ganze Aufgabe ohne Hinweise.',
+  solo:'Löse eine neue Anwendungsaufgabe, die anders aussieht als die letzte. Schreibe zuerst auf, welcher Ansatz passt und warum.'
+};
+const lpTypeTexts={
+  mc:{mock:'Bearbeite eine Altklausur oder Übungsklausur am Stück, ohne Unterlagen und mit der echten Zeitvorgabe. Markiere jede Antwort, bei der du unsicher bist. Schreibe beim Auswerten zu jeder falschen Antwort, warum sie dich überzeugt hat.'},
+  math:{learn:'Vollziehe ein gelöstes Beispiel Schritt für Schritt nach. Decke die Lösung ab und rechne eine ähnliche Aufgabe selbst. Vergleiche deinen Weg mit der Musterlösung.',
+    mock:'Rechne eine Altklausur oder Übungsklausur am Stück, mit der echten Zeitvorgabe und nur mit erlaubten Hilfsmitteln. Markiere jede Aufgabe, bei der du unsicher bist. Werte sie danach aus.'},
+  mixed:{learn:'Erarbeite die wichtigsten Begriffe und erkläre sie ohne Folien. Vollziehe dann ein gelöstes Beispiel nach, in dem sie angewendet werden.',
+    both:'Rufe zuerst die Begriffe ab und löse dann eine Anwendungsaufgabe. Beides ohne Unterlagen.',
+    mock:'Bearbeite eine Altklausur oder Übungsklausur in der echten Mischung, am Stück, ohne Unterlagen und mit der echten Zeitvorgabe. Werte Wissen und Anwendung danach getrennt aus.'}
+};
+function lpTypePrompt(p,u,a) {
+  const own=lpTypeTexts[p.type], tutorial=u.code[0]==='T';
+  if (a.kind==='review') return lpPrompt(u,a);
+  if (a.kind==='mock') return own.mock;
+  if (a.kind==='learn') return own.learn || (tutorial ? 'Bearbeite die Aufgaben zuerst selbst und vergleiche dann mit der Lösung. Halte fest, welche falsche Antwort dich fast überzeugt hätte.' :
+    'Erarbeite den wichtigsten Zusammenhang und erkläre ihn ohne Folien. '+(p.anki?'Lege danach Karten in Anki an, auch zu Begriffen, die man leicht verwechselt.':'Notiere danach Begriffe, die man leicht verwechselt.'));
+  // Bei gemischten Klausuren zählt der letzte Versuch derselben Art.
+  const before=u.items.slice(0,u.items.indexOf(a)).filter(x=>x.result && (!a.focus || !x.focus || x.focus===a.focus));
+  const prev=before.at(-1), key=prev?.result||'first', hint=lpCauseHint(prev,p.type);
+  if (p.type==='mixed') return hint+(a.focus==='know' ? lpMcTask[key] : a.focus==='apply' ? lpApplyTask[key] : own.both);
+  return hint+(p.type==='mc'?lpMcTask:lpMathTask)[key];
+}
+const lpQuestionHint=p=>({mc:'z. B. Fragenkatalog, Fragen 12 bis 18',math:'z. B. Blatt 3, Aufgabe 2'})[p.type]||'z. B. Wann sind Stichproben gepaart?';
+
+// Formular: Art der Klausur mit den passenden Zusatzangaben.
+function lpTypeFields(current) {
+  return `<label>Art der Klausur<select id="lp-type"><option value="">Allgemein</option>
+      ${Object.entries(lpTypes).map(([v,name])=>`<option value="${v}" ${current?.type===v?'selected':''}>${name}</option>`).join('')}</select></label>
+    <div id="lp-type-more" class="lp-stack">
+      <small data-types="mc">Deine Selbsttests bestehen aus MC-Fragen, bei denen du jede Antwort begründest.</small>
+      <small data-types="math">Du beginnst mit gelösten Beispielen und rechnest danach selbst.</small>
+      <small data-types="mixed">Pro Einheit prüft ein Selbsttest das Wissen und einer die Anwendung.</small>
+      <label data-types="mixed">Punkte für Anwendungsaufgaben in Prozent<input type="number" inputmode="numeric" id="lp-share" min="10" max="90" step="1" required value="${current?.share??50}"></label>
+      <label data-types="mc mixed">Anki pro Tag in Minuten <small>optional</small><input type="number" inputmode="numeric" id="lp-anki" min="5" max="120" value="${current?.anki??''}" placeholder="keine feste Zeit"></label>
+      <small data-types="mixed">Die Anki-Zeit kommt zum Wissensteil dazu.</small>
+    </div>`;
+}
+// Beim ersten Wechsel auf MC 15 Minuten vorschlagen, eine eigene Angabe bleibt stehen.
+function lpTypeSync(changed=false) {
+  const type=g$('lp-type').value, anki=g$('lp-anki');
+  for (const el of document.querySelectorAll('#lp-type-more [data-types]')) el.hidden=!el.dataset.types.split(' ').includes(type);
+  g$('lp-type-more').hidden=!type;
+  if (changed && type==='mc' && !anki.value) anki.value=15;
+}
+const lpTypeValid=()=>{
+  const type=g$('lp-type').value;
+  return (type!=='mixed' || g$('lp-share').validity.valid) && (!type || type==='math' || g$('lp-anki').validity.valid);
+};
+const lpTypeInput=()=>lpProfile({type:g$('lp-type').value,share:g$('lp-share').valueAsNumber,anki:g$('lp-anki').valueAsNumber});
+function lpTypeNote(p) {
+  if (!p.type) return '';
+  const b=lpBudget(), u=p.type==='mixed' && lpTopics(p).find(u=>lpRegular(u).some(a=>a.focus==='know') && lpRegular(u).some(a=>a.focus==='apply'));
+  const min=f=>lpRegular(u).filter(a=>a.focus===f).reduce((n,a)=>n+lpMinutes(b,p,u,a),0);
+  return [lpTypes[p.type],u?`Selbsttests pro Einheit mit ${min('know')} Min. Wissen und ${min('apply')} Min. Anwendung`:'',p.anki?`täglich ${p.anki} Min. Anki`:''].filter(Boolean).join(' · ');
+}
+const lpTypeLine=p=>p.type?`<p>${lpTypeNote(p)}</p>`:'';
+
+// Tägliche Anki-Zeit. Erledigt wird sie über eine normale Aufgabe, damit Taler,
+// Timer und Tagesplan wie gewohnt funktionieren. Die Karten bleiben in Anki.
+function lpAnkiRow(p,k) {
+  const x=lpAnkiTask(p,k), m=x?.dur || lpCurrentBalance()?.byDay.get(k)?.anki.get(p);
+  if (!m) return '';
+  const row=lpBtn('anki',`<span class="lp-code anki">A</span><span>Anki<small>Fällige Karten wiederholen · ${dur(m)}</small></span><span aria-hidden="true">${x?.done?'✓':'›'}</span>`,'lp-row'+(x?.done?' finished':''));
+  return k===today() && !x?.done ? `<div class="lp-daily">${row}${lpBtn('anki-done','Erledigt'+(x?.paid?'':' · +'+reward(x||{dur:m})+' Taler'),'lp-place')}</div>` : row;
+}
+function lpAnkiNew(p) {
+  const x=planTask({title:p.title+' · Anki',dur:p.anki,plan:today(),proj:p.title});
+  x.anki=p.id;
+  return x;
+}
+function lpAnkiDialog(p) {
+  const x=lpAnkiTask(p), open=!x?.done && lpAnkiOn(p,today());
+  lpDialog(p.title,'Anki',`<div class="lp-stack">${x?.done?'<b>Für heute erledigt</b>':''}
+    <p>Wiederhole heute die fälligen Karten, auch wenn es nur wenige sind.</p>
+    <ul class="lp-tips"><li>Sage die Antwort laut oder schreibe sie auf, bevor du die Karte umdrehst.</li>
+      <li>Bewerte ehrlich, damit eine falsche Karte bald wiederkommt.</li>
+      <li>Lege Karten zu Unterschieden an, etwa „Woran erkenne ich A, woran B?“.</li></ul>
+    ${open?lpBtn('anki-done','Für heute erledigt','btn pri')+lpBtn('anki-plan',x?'Tagesaufgabe öffnen':'In den Tagesplan','btn'):''}
+    <small>Die Dauer änderst du unter „Lernplan bearbeiten“.</small>${lpBack()}</div>`,p);
+}
+function lpAnkiPlan(p) {
+  let x=lpAnkiTask(p);
+  closeDlg();
+  if (x) return taskOpen(x.id);
+  x=lpAnkiNew(p);
+  save(); render();
+  gridTaskSheet(x);
+}
+
+// Probeklausur einer gemischten Klausur: zwei Ergebnisse, je Einheit zwei Häkchen.
+function lpMixedCheck(p,units) {
+  const score=(key,name)=>`<label>${name} in Prozent <small>optional</small><input id="lp-score-${key}" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="z. B. ${key==='know'?80:55}"></label>`;
+  return `<div class="lp-pair">${score('know','Wissen')}${score('apply','Anwendung')}</div>
+    ${units.length?`<fieldset class="lp-weak lp-weak2"><legend>In welchen Einheiten gab es Fehler?</legend>
+      ${units.map(u=>{ const name=(u.name?u.code+' · ':'')+esc(lpName(u));
+        return `<div><span>${name}</span>${Object.entries(lpFocusNames).map(([f,label])=>`<label class="lp-check"><input type="checkbox" name="lp-weak" value="${u.code}:${f}" aria-label="${name}, ${label}"><span>${label}</span></label>`).join('')}</div>`; }).join('')}</fieldset>`:''}`;
+}
+function lpPartsText({know,apply}) {
+  const gap=Math.abs(know-apply);
+  return `<b>Wissen ${know} Prozent · Anwendung ${apply} Prozent</b><p>${gap<10?'Beides liegt etwa gleichauf.':know<apply?'Dir fehlt eher Wissen. Wiederhole zuerst die Begriffe.':'Das Wissen ist da, es hakt beim Anwenden. Löse mehr Aufgaben ohne Vorlage.'}</p>`;
+}
+
+// Ursachen: nach einem Fehler wählen, im Protokoll das eigene Muster sehen.
+function lpCauseField(p) {
+  return `<fieldset class="lp-cause" id="lp-cause" hidden><legend>Woran lag es? <small>optional</small></legend>
+    ${lpCauseList(p.type).map(c=>`<label><input type="radio" name="lp-cause" value="${c}"><span>${lpCauseName(c,p.type)}</span></label>`).join('')}</fieldset>`;
+}
+const lpCauseTips={gap:'Plane beim Erarbeiten mehr Abrufen ohne Unterlagen ein.',mixup:'Stelle ähnliche Begriffe gegenüber und lerne den Unterschied.',
+  method:'Schreibe vor jeder Aufgabe auf, welches Verfahren passt und warum.',slip:'Plane am Ende Zeit zum Nachprüfen ein.'};
+function lpPattern(p) {
+  const count=new Map();
+  for (const {a} of lpRows(p)) if (a.cause) count.set(a.cause,(count.get(a.cause)||0)+1);
+  const rows=[...count].sort((x,y)=>y[1]-x[1]), sum=rows.reduce((n,[,c])=>n+c,0);
+  if (!sum) return '';
+  const clear=sum>2 && rows[0][1]>(rows[1]?.[1]||0);
+  return `<div class="lp-pattern"><b>Woran es lag</b>${rows.map(([c,n])=>`<div><span>${lpCauseName(c,p.type)}</span><i aria-hidden="true"><i style="width:${Math.round(100*n/rows[0][1])}%"></i></i><b>${n}</b></div>`).join('')}
+    ${clear?`<p>Am häufigsten: ${lpCauseName(rows[0][0],p.type)}. ${rows[0][0]==='slip'&&p.type==='mc'?'Markiere in jeder Frage zuerst Verneinungen und Einschränkungen.':lpCauseTips[rows[0][0]]}</p>`:''}</div>`;
 }
 // Vier Meilensteine je Klausur. Sie werden aus dem Lernstand berechnet und nicht
 // gespeichert. Offene liegen am voraussichtlichen Tag, erreichte am echten.
@@ -28904,7 +29219,7 @@ function calPlan(k) {
   for (const [a,z,it] of gridParts(dayPlan(k))) {
     const x=it.x, ref=lpTaskRef(x);
     seen.add(x.id);
-    timed.push({kind:ref?'study':'task',x,ref,t:ref?calStudyName(ref.p,ref.u):x.title,
+    timed.push({kind:ref||x.anki?'study':'task',x,ref,t:ref?calStudyName(ref.p,ref.u):x.title,
       s:barTime(a),z:gridEnd(z),o:a+tMin(S.set.wake),m:z-a,done:!!x.done});
   }
   const b=lpBudget();
@@ -28918,7 +29233,11 @@ function calPlan(k) {
     if (seen.has(x.id)) continue;
     const r=x.portions?.find(row=>row.d===k);
     if (x.portions ? !r || (x.done && !r.finished && x.doneAt!==k) : x.done ? x.doneAt!==k : k===t ? x.plan>k : x.plan!==k) continue;
-    loose.push({kind:'task',x,t:x.title,m:r?r.m:x.dur||0,portion:!!r,done:!!(x.done || r?.finished)});
+    loose.push({kind:x.anki?'study':'task',x,t:x.title,m:r?r.m:x.dur||0,portion:!!r,done:!!(x.done || r?.finished)});
+  }
+  for (const p of lpPlans()) {
+    const m=!lpAnkiTask(p,k) && k>=t && lpCurrentBalance()?.byDay.get(k)?.anki.get(p);
+    if (m) loose.push({kind:'study',t:'Anki '+p.title,m,done:false});
   }
   timed.sort((l,r)=>l.o-r.o);
   // Was hier endet, steht als Zielkarte im Feld, mit Uhrzeit, wenn der letzte Teil eine hat.
