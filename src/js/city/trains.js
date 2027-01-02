@@ -6,12 +6,14 @@ const ZGA = {
   sw: {n: 2, l: 0.5, hl: 23.500, w: 9.500, z0: 0, z1: 20, v: 1.1, halt: 3, c: '#f6f9fb', o: '#ffffff', f: '#1f3a52', st: '#3fb3ad', h: 1}
 };
 let stZug = [], zgSig = '', zgZu = new Set(), zgOrt = {}, zgGr = {}, zgBild = {};
-function zgWagen(a, art, p, lit) { // ein Wagen mit Blickrichtung a, von schräg oben. p: gleich an diese Stelle gestellt
-  const A = ZGA[art], c = Math.cos(a), s = Math.sin(a), P = (u, v, z) => [u * c - v * s, u * s + v * c, z], f = (F, n) => shade(F, 0.84 + 0.16 * Math.max(0, n[1]) / (Math.abs(n[0]) + Math.abs(n[1]))), gl = lit ? 'rgb(255,226,150)' : A.f; let t = A.h ? '' : gP(stPo(P(-A.hl - 2, -A.w - 2, 0), P(A.hl + 2, -A.w - 2, 0), P(A.hl + 2, A.w + 2, 0), P(-A.hl - 2, A.w + 2, 0)), '#1d2a20', gO(0.2));
-  const E = A.hl - (A.h ? 5 : 2), ring = z => [P(-E, -A.w, z), P(E, -A.w, z), P(A.hl, -A.w * 0.55, z), P(A.hl, A.w * 0.55, z), P(E, A.w, z), P(-E, A.w, z), P(-A.hl, A.w * 0.55, z), P(-A.hl, -A.w * 0.55, z)], N = [[0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7], [0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7]], U = ring(A.z0), O = ring(A.z1), h = A.z1 - A.z0;
-  N.forEach((n, i) => { const w = [n[0] * c - n[1] * s, n[0] * s + n[1] * c]; if (w[0] + w[1] <= 0.02) return; const j = (i + 1) % 8, q = (r, g, z0, z1, F) => { const m = (k, y) => [U[i][0] + (U[j][0] - U[i][0]) * k, U[i][1] + (U[j][1] - U[i][1]) * k, A.z0 + h * y]; return gP(stPo(m(r, z0), m(g, z0), m(g, z1), m(r, z1)), F); };
-    t += q(0, 1, 0, 1, f(A.c, w)) + q(0, 1, 0.14, 0.24, f(A.st, w)); if (i % 4 === 0) for (let k = 0; k < 4; k++) t += q(0.06 + k * 0.235, 0.24 + k * 0.235, 0.42, 0.84, gl); else t += q(0.08, 0.92, 0.42, 0.86, gl); });
-  t += gP(stPo(...O), A.o) + gP(stPo(P(-9, -4, A.z1), P(9, -4, A.z1), P(9, 4, A.z1), P(-9, 4, A.z1)), shade(A.o, 0.9)) + (A.h ? [-13, 13].map(u => gL('M' + sP(...P(u, 0, A.z1)) + 'L' + sP(...P(u, 0, A.z1 + 4)), '#6b7886', 1.6)).join('') : '');
+function zgWagen(a, art, p, lit, L, R, nei) { // ein Wagen mit Blickrichtung a, von schräg oben. p: gleich an diese Stelle gestellt. L und R: nur dieser Teil schaut aus dem Tunnel, nei: Neigung
+  const A = ZGA[art], c = Math.cos(a), s = Math.sin(a), P = (u, v, z) => [u * c - v * s, u * s + v * c, z + u * (nei || 0)], f = (F, n) => shade(F, 0.84 + 0.16 * Math.max(0, n[1]) / (Math.abs(n[0]) + Math.abs(n[1]))), gl = lit ? 'rgb(255,226,150)' : A.f; L = L == null ? -A.hl : L; R = R == null ? A.hl : R; const vo = R >= A.hl, hi = L <= -A.hl;
+  let t = A.h ? '' : gP(stPo(P(L, -A.w - 2, 0), P(R, -A.w - 2, 0), P(R, A.w + 2, 0), P(L, A.w + 2, 0)), '#1d2a20', gO(0.2)); const E = A.hl - (A.h ? 5 : 2), er = vo ? Math.max(L, E) : R, el = hi ? Math.min(R, -E) : L, bv = vo ? 0.55 : 1, bh = hi ? 0.55 : 1;
+  const ring = z => [P(el, -A.w, z), P(er, -A.w, z), P(R, -A.w * bv, z), P(R, A.w * bv, z), P(er, A.w, z), P(el, A.w, z), P(L, A.w * bh, z), P(L, -A.w * bh, z)], N = [[0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7], [0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7]], U = ring(A.z0), O = ring(A.z1), h = A.z1 - A.z0;
+  N.forEach((n, i) => { const w = [n[0] * c - n[1] * s, n[0] * s + n[1] * c]; if (w[0] + w[1] <= 0.02) return; const j = (i + 1) % 8, offen = (i > 0 && i < 4 && !vo) || (i > 4 && !hi), q = (r, g, z0, z1, F) => { const m = (k, y) => [U[i][0] + (U[j][0] - U[i][0]) * k, U[i][1] + (U[j][1] - U[i][1]) * k, U[i][2] + (U[j][2] - U[i][2]) * k + h * y]; return gP(stPo(m(r, z0), m(g, z0), m(g, z1), m(r, z1)), F); };
+    if (offen) return; t += q(0, 1, 0, 1, f(A.c, w)) + q(0, 1, 0.14, 0.24, f(A.st, w)); if (i % 4) { t += q(0.08, 0.92, 0.42, 0.86, gl); return; }
+    for (let k = 0; k < 4; k++) { const u0 = Math.max(el, E * (-0.88 + k * 0.47)), u1 = Math.min(er, E * (-0.52 + k * 0.47)), y = n[1] * A.w; if (u1 - u0 > 1) t += gP(stPo(P(u0, y, A.z0 + h * 0.42), P(u1, y, A.z0 + h * 0.42), P(u1, y, A.z0 + h * 0.84), P(u0, y, A.z0 + h * 0.84)), gl); } });
+  const d0 = Math.max(-9, L), d1 = Math.min(9, R); t += gP(stPo(...O), A.o) + (d1 > d0 ? gP(stPo(P(d0, -4, A.z1), P(d1, -4, A.z1), P(d1, 4, A.z1), P(d0, 4, A.z1)), shade(A.o, 0.9)) : '') + (A.h ? [-13, 13].filter(u => u > L && u < R).map(u => gL('M' + sP(...P(u, 0, A.z1)) + 'L' + sP(...P(u, 0, A.z1 + 4)), '#6b7886', 1.6)).join('') : '');
   return p ? '<g transform="translate(' + sP(...p) + ')">' + t + '</g>' : t;
 }
 const zgNach = (z, x, y) => (z.a === 'g' ? glNach(x, y) : uNach(x, y)), zgRi = (a, b) => STDI.findIndex(d => a[0] + d[0] === b[0] && a[1] + d[1] === b[1]);
@@ -22,21 +24,24 @@ const zgLang = z => (z.n - 1) * ZGA[z.art].l;
 function zgWende(z) { const n = z.C.length; z.C.reverse(); z.s = n - 1 - (z.s - zgLang(z)); z.v = 0; zgWeiter(z); }
 function zgOrtU(z, u) { // Ort, Richtung und Höhe an der Stelle u
   const n = z.C.length, j = Math.max(0, Math.min(n - 1, Math.round(u))), t = Math.max(0, Math.min(1, u - j + 0.5)), c = z.C[j], A = z.C[j - 1], B = z.C[j + 1]; let a = A ? zgRi(c, A) : -1, b = B ? zgRi(c, B) : -1; if (a < 0) a = b < 0 ? 0 : (b + 2) % 4; if (b < 0) b = (a + 2) % 4;
-  const p = nzPkt(a, b, t), e = 0.04, q = nzPkt(a, b, Math.min(1, t + e)), r = nzPkt(a, b, Math.max(0, t - e)), unten = z.a === 'u' && stU(...c) !== 'h', h = z.a === 'g' ? (stKa(stAt(...c)) ? 3 : 0) : unten ? 0 : uHoch(c[0], c[1], a, b, t); let o = unten ? 0 : 1;
-  if (!unten && z.a === 'u') { if (!uKante(c[0], c[1], a)) o = Math.max(0, Math.min(1, (t - 0.3) * 8)); if (!uKante(c[0], c[1], b)) o = Math.min(o, Math.max(0, Math.min(1, (0.7 - t) * 8))); }
-  return {x: c[0] * 100 + p[0], y: c[1] * 100 + p[1], w: Math.atan2(q[1] - r[1], q[0] - r[0]), h, o, c, j};
+  const g = z.a === 'g', F = (q, t) => (g ? glPkt(c[0], c[1], a, b, t) : nzPkt(a, b, t)), e = 0.04, t1 = Math.min(1, t + e), t0 = Math.max(0, t - e), p = F(0, t), q = F(0, t1), r = F(0, t0), unten = !g && stU(...c) !== 'h', hh = t => (g ? (stKa(stAt(...c)) ? 3 : 0) : unten ? UT : uHoch(c[0], c[1], a, b, t)), l = Math.hypot(q[0] - r[0], q[1] - r[1]) || 1;
+  return {x: c[0] * 100 + p[0], y: c[1] * 100 + p[1], w: Math.atan2(q[1] - r[1], q[0] - r[0]), h: hh(t), nei: (hh(t1) - hh(t0)) / l, unten, c, j};
+}
+function zgSicht(z, u, o, hl) { // welcher Teil des Wagens schaut aus dem Tunnel? null: keiner
+  if (z.a === 'g') return [-hl, hl]; let L = -hl, R = hl, da = !o.unten; for (let j = Math.max(0, o.j - 1); j <= Math.min(z.C.length - 1, o.j + 1); j++) { if (stU(...z.C[j]) !== 'h') continue; const v = z.C[j - 1], n = z.C[j + 1]; if (n && stU(...n) === 'u') { R = Math.min(R, (j - 0.5 + UMUND - u) * 100); da = true; } if (v && stU(...v) === 'u') { L = Math.max(L, (j + 0.5 - UMUND - u) * 100); da = true; } } return da && R - L > 3 ? [L, R] : null;
 }
 function zgBeleb() {
   const B = stBoard(), sig = STN + JSON.stringify([B.t, B.u, B.b, B.sw, B.p.filter(e => e[0] === 'bahn' || e[0] === 'ubahn').map(e => e.slice(0, 4))]); if (sig === zgSig && stZug.length) return; zgSig = sig; zgZu = new Set();
-  const gut = z => z.C.every((c, i) => (z.a === 'g' ? glDa(...c) : !!stU(...c)) && (!i || zgNach(z, ...z.C[i - 1]).includes(zgRi(z.C[i - 1], c)))), alt = stZug.filter(gut); stZug = [];
+  const gut = z => z.C.every((c, i) => (z.a === 'g' ? glDa(...c) || !!bhDa(...c) : !!stU(...c)) && (!i || zgNach(z, ...z.C[i - 1]).includes(zgRi(z.C[i - 1], c)))), alt = stZug.filter(gut); stZug = [];
   const neu = (a, art, C, sig) => { const o = alt.find(z => z.a === a && z.art === art && z.C.some(c => sig.has(c.join()))); if (o) { zgWeiter(o); return o; } const z = {a, art, n: ZGA[art].n, C, s: 0, v: 0, w: 0, last: -1}; z.s = zgLang(z); zgWeiter(z); return z; };
-  const halt = z => { z.H = {}; B.p.forEach((e, i) => { if (z.a === 'g' && e[0] === 'bahn') bhFelder(e).forEach(k => { z.H[k] = i; }); if (z.a === 'u' && e[0] === 'ubahn') z.H[e[1] + ',' + e[2]] = i; }); stZug.push(z); };
+  const halt = z => { z.H = {}; B.p.forEach((e, i) => { if (z.a === 'g' && e[0] === 'bahn') (bhAm(e) ? stFelder(stIt(e[0]), e[1], e[2], e[3]) : bhFelder(e)).forEach(k => { z.H[k] = i; }); const h = z.a === 'u' && uHalt(e); if (h) z.H[h.join()] = i; }); stZug.push(z); };
   if (B.p) { const y = stGlY(), da = nzSuche([[STN, y]], glNach); halt(neu('g', 'g', Array.from({length: 10}, (_, i) => [STN + 9 - i, y]), da)); }
   // jedes Netz mit zwei Stationen bekommt eine Bahn
-  const weg = new Set(); B.p.filter(e => e[0] === 'ubahn' && stU(e[1], e[2])).forEach(e => { if (weg.has(e[1] + ',' + e[2])) return; const da = nzSuche([[e[1], e[2]]], uNach); da.forEach(k => weg.add(k)); if (nzAnschluss(e)) halt(neu('u', B.sw ? 'sw' : 'u', [[e[1], e[2]]], da)); });
+  const weg = new Set(); B.p.forEach(e => { const h = uHalt(e); if (!h || weg.has(h.join())) return; const da = nzSuche([h], uNach); da.forEach(k => weg.add(k)); if (uVerb(e)) halt(neu('u', B.sw ? 'sw' : 'u', [h], da)); });
 }
 function zgZiel(z) { // nächster Halt: [Stelle, Bahnhof oder -1 für das Ende der Strecke]
-  const m = zgLang(z) / 2, n = z.C.length - 1, ende = z.ende ? n + 0.15 : Infinity; for (let j = Math.max(0, Math.ceil(z.s - m - 0.01)); j <= n; j++) { const h = z.H[z.C[j].join()]; if (h !== undefined && h !== z.last) return [Math.min(ende, j + m), h]; } return [ende, -1];
+  // d: am Bahnhof hält der Zug mitten zwischen dessen beiden Feldern
+  const m = zgLang(z) / 2, n = z.C.length - 1, ende = z.ende ? n + 0.15 : Infinity; for (let j = Math.max(0, Math.ceil(z.s - m - 0.01)); j <= n; j++) { const h = z.H[z.C[j].join()]; if (h !== undefined && h !== z.last) { const B = z.a === 'g' && bhDa(...z.C[j]), d = !B ? 0 : j < n && bhDa(...z.C[j + 1]) === B ? 0.5 : j && bhDa(...z.C[j - 1]) === B ? -0.5 : 0; if (j + d + m < z.s - 0.01) continue; return [Math.min(ende, j + m + d), h]; } } return [ende, -1];
 }
 function zgTakt(dt) {
   const zu = new Set(); stZug.forEach(z => {
@@ -53,12 +58,13 @@ function zgSchranke() { document.querySelectorAll('#gsstage .gsw:not(.gsold) .bu
 const nzGruppe = s => { let g = zgGr[s]; if (!g || !g.isConnected) g = zgGr[s] = document.querySelector('#gsstage .gsw:not(.gsold) .st-ob ' + s); return g; };
 function zgSetz(z) {
   const A = ZGA[z.art], lit = stQ.q.lit; for (let i = 0; i < z.n; i++) {
-    const g = z.el && z.el[i]; if (!g) return; const u = z.s - i * A.l, o = zgOrtU(z, u), hl = A.hl / 100, a = Math.round(o.w / (Math.PI / 24)), k = z.art + ((a % 48) + 48) % 48 + stQ.q.k; if (z.k[i] !== k) { z.k[i] = k; g.innerHTML = zgBild[k] || (zgBild[k] = gsTint(zgWagen(a * Math.PI / 24, z.art, null, lit), stQ.q.k)); }
-    g.setAttribute('transform', 'translate(' + gn(stX(o.x, o.y)) + ' ' + gn(stY(o.x, o.y, o.h)) + ')'); g.setAttribute('opacity', gn(o.o)); if (z.a === 'g') { (z.W = z.W || [])[i] = {el: g, tf: o.x + o.y, X: o.x, Y: o.y}; continue; }
+    const g = z.el && z.el[i]; if (!g) return; const u = z.s - i * A.l, o = zgOrtU(z, u), S = zgSicht(z, u, o, A.hl), hl = A.hl / 100, a = Math.round(o.w / (Math.PI / 24)), r = v => Math.round(v / 2) * 2; g.setAttribute('opacity', S ? 1 : 0); g.tf = o.x + o.y; if (S) { const nei = Math.round(o.nei * 12) / 12, L = S[0] <= -A.hl ? null : r(S[0]), R = S[1] >= A.hl ? null : r(S[1]), k = [z.art, ((a % 48) + 48) % 48, stQ.q.k, L, R, nei].join(); if (z.k[i] !== k) { z.k[i] = k; g.innerHTML = zgBild[k] || (zgBild[k] = gsTint(zgWagen(a * Math.PI / 24, z.art, null, lit, L, R, nei), stQ.q.k)); } }
+    g.setAttribute('transform', 'translate(' + gn(stX(o.x, o.y)) + ' ' + gn(stY(o.x, o.y, o.h)) + ')');
+    if (z.a === 'g') { (z.W = z.W || [])[i] = {el: g, tf: o.x + o.y, X: o.x, Y: o.y}; let B = null; [u, u - hl, u + hl].forEach(q => { B = B || bhDa(...z.C[Math.max(0, Math.min(z.C.length - 1, Math.round(q)))]); }); const t = (B && nzGruppe('[data-g="' + B[1] + ',' + B[2] + '"]')) || stLay('st-tr'); if (t && g.parentNode !== t) t.appendChild(g); continue; } // am Bahnsteig gehört der Zug ins Bild des Bahnhofs, hinter das Glasdach
     // Der Wagen liegt in der Gruppe des vorderen der Felder, die er berührt, so bleiben Häuser davor und Strecke darunter richtig
     let p = null, b = -1; [u - hl, u, u + hl].forEach(q => { const c = z.C[Math.max(0, Math.min(z.C.length - 1, Math.round(q)))].join(); if (zgOrt[c] !== undefined && zgOrt[c] > b) { b = zgOrt[c]; p = c; } }); const t = p && nzGruppe('[data-u="' + p + '"]'); if (t && g.parentNode !== t) t.appendChild(g); if (!t && g.parentNode) g.remove();
   }
-  if (z.a === 'u' && z.el) { const L = z.el.map((g, i) => [g, z.s - i * A.l]).map(([g, u]) => { const o = zgOrtU(z, u); return [g, o.x + o.y]; }).sort((a, b) => a[1] - b[1]); if (L.length > 1 && L[0][0].parentNode && L[0][0].parentNode === L[1][0].parentNode && L[0][0].compareDocumentPosition(L[1][0]) & 2) L[0][0].parentNode.insertBefore(L[0][0], L[1][0]); }
+  if (z.el) z.el.slice().sort((a, b) => a.tf - b.tf).forEach((g, i, L) => { const n = L[i + 1]; if (n && g.parentNode && g.parentNode === n.parentNode && n.compareDocumentPosition(g) & 4) g.parentNode.insertBefore(g, n); });
 }
 function zgKick() { // nach jedem Zeichnen der Karte
   const tr = stLay('st-tr'); if (!tr || !stQ) return; zgBeleb(); zgGr = {}; zgOrt = {}; stQ.L.forEach((o, i) => { if (o.uh) zgOrt[o.uh.join()] = i; else if (o.e && o.e[0] === 'ubahn') zgOrt[o.e[1] + ',' + o.e[2]] = i; });

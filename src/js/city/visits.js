@@ -14,7 +14,7 @@ const VISIT_PLACES={
 function visitSite(e,i){
   const id=e[0],it=stIt(id),kind=VISIT_PLACES[id];
   if(!kind)return null;
-  const entry=({film:42,park:50,cafe:53,baeck:57,garten:71,see:166,markt:56,postamt:32})[id]||it.w*50;
+  const entry=({film:42,park:50,cafe:53,baeck:57,garten:71,see:166,markt:56,postamt:32,bahn:186})[id]||it.w*50;
   return {e,i,entry,id,kind};
 }
 // Schritte auf dem Grundstück des Ziels. Lokale Koordinaten drehen sich mit.
@@ -64,7 +64,7 @@ function visitScene(site){
   }else if(kind==='water'){
     walk([[71,80]]);stop(2.7,'water');walk([[71,57]]);stop(2.7,'water');exit();
   }else{
-    const depth=({cafe:56,baeck:74,buch:69,brunnen:84,teehaus:70})[id]||H-17;
+    const depth=({cafe:56,baeck:74,buch:69,brunnen:84,teehaus:70,bahn:61})[id]||H-17;
     walk([[entry,depth]]);
     if(kind==='coffee'||kind==='bread'){
       stop(1.1,'');walk([[entry+10,H-13]],kind);stop(4.5,kind);

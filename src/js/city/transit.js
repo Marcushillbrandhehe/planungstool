@@ -3,7 +3,7 @@
 // stBoard().u 'x,y' zu u Strecke unter der Erde oder h Strecke auf Stützen. Liegt h neben u, wird das Feld zur Rampe
 // stBoard().b Brücken [Art, x, y, Richtung, Felder]: b für alle, c nur Räder und Fußgänger. Das erste und letzte Feld sind die Rampen. Die Liste wird immer ersetzt, nie verändert
 // stBoard().sw 1: Die Hochbahn ist zur Schwebebahn ausgebaut
-const STUB = ['u', 'h'], STBR = ['b', 'c'], ZH = 40, ZB = 34, SWPREIS = 1200, BRMAX = 12;
+const STUB = ['u', 'h'], STBR = ['b', 'c'], ZH = 40, ZB = 34, UT = -16, UMUND = 0.8, SWPREIS = 1200, BRMAX = 12;
 const stGleis = c => !!c && c.includes('g'), stU = (x, y) => (stBoard().u || {})[x + ',' + y] || '', stGlY = () => STAUS + 3; // in dieser Reihe kommt die Bahnstrecke an
 const brKeys = b => Array.from({length: b[4]}, (_, i) => (b[3] ? b[1] + ',' + (b[2] + i) : (b[1] + i) + ',' + b[2])), brMerk = new WeakMap();
 function brAt(x, y) { // Brücke über oder auf diesem Feld: a Richtung, ra Rampe
@@ -15,7 +15,16 @@ const brDarf = (B, a) => B.art === 'b' || a === 'f' || a === 'w';
 const brLaengs = (x, y, i) => { const A = brAt(x, y), B = brAt(x + STDI[i][0], y + STDI[i][1]), q = i & 1; return !!((A && A.a === q) || (B && B.a === q)); };
 const uNach = (x, y) => STDI.map((d, i) => i).filter(i => stU(x + STDI[i][0], y + STDI[i][1])), uRampe = (x, y) => stU(x, y) === 'h' && uNach(x, y).some(i => stU(x + STDI[i][0], y + STDI[i][1]) === 'u');
 const glDa = (x, y) => stGleis(stAt(x, y)) || (x >= STN && x < STN + 10 && y === stGlY());
-const glNach = (x, y) => STDI.map((d, i) => i).filter(i => !(x >= STN && i & 1) && glDa(x + STDI[i][0], y + STDI[i][1]) && !brLaengs(x, y, i));
+// Ein Bahnhof ist selbst ein Stück Gleis: Es läuft an seinem Bahnsteig entlang, BHG neben der Feldmitte, und schließt vorn und hinten an
+const BHG = 32, bhDa = (x, y) => stBoard().p.find(e => e[0] === 'bahn' && (e[3] & 1 ? e[1] === x && (e[2] === y || e[2] + 1 === y) : e[2] === y && (e[1] === x || e[1] + 1 === x))) || null;
+const glNach = (x, y) => { const B = bhDa(x, y); return STDI.map((d, i) => i).filter(i => { if ((x >= STN && i & 1) || (B && (i & 1) !== (B[3] & 1))) return false; const a = x + STDI[i][0], b = y + STDI[i][1], N = bhDa(a, b); return N ? (i & 1) === (N[3] & 1) : glDa(a, b) && !brLaengs(x, y, i); }); };
+const glVers = (x, y, i) => { const B = bhDa(x, y) || bhDa(x + STDI[i][0], y + STDI[i][1]); return !B || (B[3] & 1) !== (i & 1) ? [0, 0] : B[3] & 1 ? [BHG, 0] : [0, BHG]; };
+function glPkt(x, y, i, j, t) { // wie nzPkt, mit dem Versatz am Bahnhof
+  const a = glVers(x, y, i), b = glVers(x, y, j); if (!a[0] && !a[1] && !b[0] && !b[1]) return nzPkt(i, j, t); const u = 1 - t;
+  return [0, 1].map(k => { const A = 50 + 50 * STDI[i][k] + a[k], B = 50 + 50 * STDI[j][k] + b[k]; return (i + 2) % 4 === j ? u * u * u * A + 3 * u * u * t * (A - 50 * STDI[i][k]) + 3 * u * t * t * (B - 50 * STDI[j][k]) + t * t * t * B : u * u * A + 2 * u * t * (50 + a[k] + b[k]) + t * t * B; });
+}
+const glKurve = (x, y, [i, j]) => { const n = (i + 2) % 4 === j && glVers(x, y, i).join() === glVers(x, y, j).join() ? 1 : 10; return Array.from({length: n + 1}, (_, k) => { const p = glPkt(x, y, i, j, k / n); return [x * 100 + p[0], y * 100 + p[1], 0]; }); };
+const bhAm = e => stFelder(stIt(e[0]), e[1], e[2], e[3]).some(k => { const [x, y] = k.split(',').map(Number); return glNach(x, y).some(i => !bhDa(x + STDI[i][0], y + STDI[i][1]) || bhDa(x + STDI[i][0], y + STDI[i][1]) !== e); });
 let stRoh = 0; // beim Einlesen eines Standes zählen die Ebenen noch nicht, normNetz prüft sie danach
 const stObenFrei = (it, k) => { if (stRoh) return true; const [x, y] = k.split(',').map(Number); return !brAt(x, y) && (stU(x, y) !== 'h' || (it.id === 'ubahn' && !uRampe(x, y))); };
 const stFeldDa = k => { const [x, y] = k.split(',').map(Number); return !!(stBoard().t[k] || brAt(x, y) || stU(x, y) === 'h'); };
@@ -88,7 +97,10 @@ const k0 = c => c[0];
 const nzWege = N => (!N.length ? [[0, 2]] : N.length === 1 ? [[N[0], (N[0] + 2) % 4]] : N.length === 2 ? [N] : [[0, 2], [1, 3]].filter(p => p.every(i => N.includes(i))).concat(N.length === 3 ? N.filter(i => !N.includes((i + 2) % 4)).flatMap(i => N.filter(j => j !== i).map(j => [i, j])) : []));
 const nzPkt = (i, j, t) => { const A = STDI[i], B = STDI[j], a = (1 - t) * (1 - t), b = t * t; return (i + 2) % 4 === j ? [50 + 50 * (A[0] * (1 - t) + B[0] * t), 50 + 50 * (A[1] * (1 - t) + B[1] * t)] : [50 + 50 * (a * A[0] + b * B[0]), 50 + 50 * (a * A[1] + b * B[1])]; };
 const nzGlatt = t => t * t * (3 - 2 * t);
-const uKante = (x, y, i) => (stU(x + STDI[i][0], y + STDI[i][1]) === 'u' ? 0 : ZH), uHoch = (x, y, i, j, t) => { const a = uKante(x, y, i), b = uKante(x, y, j); return a + (b - a) * nzGlatt(t); };
+// Höhe der Strecke an einer Kante. Neben der Rampe beginnt sie schon ein Feld vorher zu sinken, wenn darunter nichts ist. In der Rampe geht es bis zum Portal (UMUND) auf UT hinab
+const uAb = (x, y, i) => stU(x + STDI[i][0], y + STDI[i][1]) === 'u', uLeer = (x, y) => !stAt(x, y) && !stBoard().p.some(e => e[0] === 'ubahn' && e[1] === x && e[2] === y);
+function uKante(x, y, i) { const a = x + STDI[i][0], b = y + STDI[i][1], c = stU(a, b); if (c === 'u') return UT; if (c !== 'h') return ZH; const r = uRampe(x, y); return r !== uRampe(a, b) && (r ? uLeer(a, b) : uLeer(x, y)) ? 16 : ZH; }
+function uHoch(x, y, i, j, t) { const a = uKante(x, y, i), b = uKante(x, y, j), h = uAb(x, y, i), k = uAb(x, y, j); if (h && k) return UT; if (!h && !k) return a + (b - a) * nzGlatt(t); const s = Math.min(1, (k ? t : 1 - t) / UMUND), o = k ? a : b; return o + (UT - o) * (s + nzGlatt(s)) / 2; }
 const nzKurve = (x, y, [i, j], z) => { const n = (i + 2) % 4 === j && !z ? 1 : 8; return Array.from({length: n + 1}, (_, k) => { const p = nzPkt(i, j, k / n); return [x * 100 + p[0], y * 100 + p[1], z ? z(k / n) : 0]; }); };
 function nzSeit(P, d) { // Linie mit Abstand d rechts daneben
   return P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [p[0] - y / l * d, p[1] + x / l * d, p[2]]; });
@@ -105,9 +117,9 @@ function glStueck(P, W, art) { // art 0 Schotter, 1 in der Straße, 2 auf dem Ka
   }
   return s + [-8, 8].map(d => gL(nzLin(nzSeit(P, d), art === 2 ? 4 : 1), art === 1 ? '#c6cdd6' : '#8b95a5', 1)).join('');
 }
-function glBild(q) { let s = ''; for (let y = 0; y < STN; y++) for (let x = 0; x < STN; x++) { const c = stAt(x, y); if (stGleis(c)) s += nzWege(glNach(x, y)).map(w => glStueck(nzKurve(x, y, w), q.win, stRd(c) ? 1 : stKa(c) ? 2 : 0)).join(''); } return s; }
+function glBild(q) { let s = ''; for (let y = 0; y < STN; y++) for (let x = 0; x < STN; x++) { const c = stAt(x, y); if (stGleis(c)) s += nzWege(glNach(x, y)).map(w => glStueck(glKurve(x, y, w), q.win, stRd(c) ? 1 : stKa(c) ? 2 : 0)).join(''); } return s + glStueck(glKurve(STN, stGlY(), [0, 2]), q.win, 0); }
 function glAussen(q) { // die Strecke von draußen bis an den Stadtrand
-  const M = STN * 100, y = stGlY() * 100 + 50, W = q.win; let d = ''; for (let x = M + 6; x < M + 1500; x += 12.5) d += 'M' + sP(x, y - 13) + 'L' + sP(x, y + 13); return gP(stRe(M, M + 2000, y - 18, y + 18), W ? '#e3e7ea' : '#a89c8c') + gL(d, W ? '#8d7c68' : '#77604a', 1.5) + [-8, 8].map(v => gL('M' + sP(M, y + v, 1) + 'L' + sP(M + 2000, y + v, 1), '#8b95a5', 1)).join('');
+  const M = STN * 100, y = stGlY() * 100 + 50, W = q.win; let d = ''; for (let x = M + 106; x < M + 1500; x += 12.5) d += 'M' + sP(x, y - 13) + 'L' + sP(x, y + 13); return gP(stRe(M + 100, M + 2000, y - 18, y + 18), W ? '#e3e7ea' : '#a89c8c') + gL(d, W ? '#8d7c68' : '#77604a', 1.5) + [-8, 8].map(v => gL('M' + sP(M + 100, y + v, 1) + 'L' + sP(M + 2000, y + v, 1), '#8b95a5', 1)).join('');
 }
 // Bahnübergang: zwei Schranken, zgSchranke senkt sie, wenn ein Zug kommt
 const buAchse = (x, y) => { const N = glNach(x, y); return N.length && !(N[0] & 1) ? 1 : 0; }; // Richtung der Straße: 1 entlang Y
@@ -139,20 +151,36 @@ function brBild(K, b, nr) {
 // --- Hochbahn: helle Platte auf schlanken Stützen. Als Schwebebahn hängen die Wagen unter einem Träger
 const SWT = ZH + 27; // Oberkante des Trägers
 const uGrp = (x, y, ex) => '<g class="ubg" data-u="' + x + ',' + y + '"' + (ex || '') + '></g>';
-function uTraeger(x, y, N) { return nzWege(N).map(w => { const P = nzKurve(x, y, w, t => uHoch(x, y, w[0], w[1], t) + 27); return nzBand(P, 9, 5, '#ffffff', '#d4dde5') + gL(nzLin(P, 0.3), '#3fb3ad', 1); }).join(''); }
-function uTunnel(K, x, y, i, h) { // hier verschwindet die Strecke in der Erde
-  const X = x * 100, Y = y * 100, [a, b, c, d] = [[0, 27, 25, 75], [25, 75, 0, 27], [73, 100, 25, 75], [25, 75, 73, 100]][i], g = '#dfe4e8'; let s = K.box(X + a, X + b, Y + c, Y + d, 0, h, g, K.W ? STSN : '#7fb765'); const bo = (L, z) => { const p = []; for (let k = 0; k <= 8; k++) { const w = Math.PI * k / 8; p.push(L(50 - 17 * Math.cos(w), z - 12 + 12 * Math.sin(w))); } return stPo(L(33, 0), ...p, L(67, 0)); };
-  if (i === 0) s += gP(bo((v, z) => [X + b + 0.3, Y + v, z], h - 4), '#222a38'); if (i === 1) s += gP(bo((v, z) => [X + v, Y + d + 0.3, z], h - 4), '#222a38'); return s;
+function uTraeger(x, y, N) { return nzWege(N).map(w => { let P = nzKurve(x, y, w, t => uHoch(x, y, w[0], w[1], t) + 27); if (uAb(x, y, w[0]) !== uAb(x, y, w[1])) { const v = uAb(x, y, w[0]); P = Array.from({length: 9}, (_, k) => { const t = v ? 1 - k / 8 * UMUND : k / 8 * UMUND, p = nzPkt(w[0], w[1], t); return [x * 100 + p[0], y * 100 + p[1], uHoch(x, y, w[0], w[1], t) + 27]; }); } return nzBand(P, 9, 5, '#ffffff', '#d4dde5') + gL(nzLin(P, 0.3), '#3fb3ad', 1); }).join(''); }
+// --- Rampe: erst ein Damm, dann ein offener Einschnitt mit Mauern, am Ende das Portal. Gibt zwei Teile zurück, vor und nach dem Zug gezeichnet
+function uPortal(K, x, y, w, sw) {
+  if (uAb(x, y, w[0])) w = [w[1], w[0]]; if (uAb(x, y, w[0])) return ['', '']; const [i, j] = w, n = 20, m = n * UMUND, g = '#d3d7da', gd = '#b3b9be', id = 'hg-up' + x + '-' + y + '-' + j, zo = sw ? 18 : 12, zt = zo + 4;
+  const P = Array.from({length: n + 1}, (_, k) => { const p = nzPkt(i, j, k / n); return [x * 100 + p[0], y * 100 + p[1], uHoch(x, y, i, j, k / n)]; }), k0 = P.findIndex(p => p[2] < 0), A = P[k0 - 1], B = P[k0], f = A[2] / (A[2] - B[2]), N0 = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, 0], damm = [...P.slice(0, k0), N0], tief = [N0, ...P.slice(k0, m + 1)], eben = L => L.map(p => [p[0], p[1], 0]), M = P[m], V = P[m - 1], l = Math.hypot(M[0] - V[0], M[1] - V[1]), tx = (M[0] - V[0]) / l, ty = (M[1] - V[1]) / l, F = (v, z, u) => [M[0] - ty * v + tx * (u || 0), M[1] + tx * v + ty * (u || 0), z];
+  const nah = d => { const a = tief[0], b = tief[tief.length - 1], q = Math.sign(d); return (-(b[1] - a[1]) + (b[0] - a[0])) * q > 0; }, kante = d => { const L = nzSeit(eben(tief), d); let p = ''; for (let k = 0; k < L.length; k += 2) p += 'M' + sP(L[k][0], L[k][1], 0) + 'L' + sP(L[k][0], L[k][1], 9); return gL(nzLin(L), '#f4f5f6', 1.9) + (nah(d) ? '' : gL(p, '#7d8996', 0.6) + gL(nzLin(L, 9), '#9aa6b2', 0.9) + gL(nzLin(L, 5), '#9aa6b2', 0.5)); };
+  const wand = d => { const L = nzSeit(tief, d); let s = ''; for (let k = 0; k + 1 < L.length; k++) s += gP(stPo([L[k][0], L[k][1], 0], [L[k + 1][0], L[k + 1][1], 0], L[k + 1], L[k]), shade(g, 0.86 - k * 0.02)) + (k % 3 ? '' : K.ln('#8f969c', 0.35, [L[k][0], L[k][1], 0], L[k])); return s; }, rand = (L, d) => stPo(...nzSeit(L, -d), ...nzSeit(L, d).reverse());
+  const gleis = (L, tr) => { let d = ''; const e = L.length - 1, z = Math.round(e * 1.6); for (let k = 0; k <= z; k++) { const u = k / z * e, a = Math.min(e - 1, Math.floor(u)), p = L[a], q = L[a + 1], c = [0, 1, 2].map(o => p[o] + (q[o] - p[o]) * (u - a)), h = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1]) / h * 11, ny = (q[0] - p[0]) / h * 11; d += 'M' + sP(c[0] - nx, c[1] - ny, c[2] + 0.5) + 'L' + sP(c[0] + nx, c[1] + ny, c[2] + 0.5); } return (tr ? gL(d, '#6b6259', 1.1) : '') + [-7, 7].map(v => gL(nzLin(nzSeit(L, v), 1.2), tr ? '#4d5661' : '#77828f', 1)).join(''); };
+  let s = '', e = ''; if (!sw) s += nzBand(damm, 34, null, K.W ? '#e6ebef' : '#c5ccd3', '#e3e6e8') + [-16, 16].map(d => gL(nzLin(nzSeit(damm, d), 2.5), '#ffffff', 1.1)).join('') + gleis(damm);
+  // der Einschnitt
+  s += '<clipPath id="' + id + '"><path d="' + rand(eben(tief), 20) + '"/></clipPath><g clip-path="url(#' + id + ')">' + gP(rand(eben(tief), 20), '#565c63') + [-20, 20].filter(d => !nah(d)).map(wand).join('') + gP(rand(tief, 20), K.W ? '#c9d0d6' : '#9da1a4') + (sw ? gL(nzLin(tief, 0.5), '#7f868c', 2.5) : gP(rand(tief, 14), K.W ? '#dfe4e8' : '#877d70') + gleis(tief, 1)) + [3, 2, 1].map(k => gP(rand(P.slice(m - k, m + 1), 20), '#171d28', gO(0.16))).join('') + '</g>' + [-20, 20].filter(d => !nah(d)).map(kante).join('');
+  const huegel = nzBand(P.slice(m).map((p, k, L) => [p[0], p[1], zt * (1 - nzGlatt(k / (L.length - 1)) * 0.94)]), 54, null, K.W ? STSN : mix(K.gras, '#3f7a3c', 0.18), gd);
+  if (j < 2) { // Blick ins Portal
+    const ar = (h, o) => { const p = [F(-h, UT)]; for (let k = 0; k <= 12; k++) { const a = Math.PI * k / 12; p.push(F(-h * Math.cos(a), zo - h * 0.62 + h * 0.62 * Math.sin(a) + o)); } return stPo(...p, F(h, UT)); }, I = [0, 16].map(u => F(0, UT, u));
+    s += huegel + gP(stPo(F(-27, 0), F(-27, zt + 2), F(27, zt + 2), F(27, 0), F(20, 0), F(20, UT), F(-20, UT), F(-20, 0)), shade(g, j ? 1 : 0.9)) + gP(ar(17, 1.8), '#f3f4f4') + gP(ar(15, 0), '#151b26') + '<clipPath id="' + id + 'b"><path d="' + ar(15, 0) + '"/></clipPath><g clip-path="url(#' + id + 'b)">' + gP(stPo(F(-15, UT), F(15, UT), F(15, UT, 16), F(-15, UT, 16)), '#3a3d44') + (sw ? '' : [-7, 7].map(v => K.ln('#8b95a5', 0.9, F(v, UT + 1), F(v, UT + 1, 16))).join('')) + [4, 11].map(u => { const q = F(-14, UT + 15, u); return gE(stX(...q), stY(...q), 3.4, 2.6, '#ffcf7a', gO(0.35)) + gC(stX(...q), stY(...q), 0.8, '#ffe2a6'); }).join('') + '</g>' + K.ln('#ffffff', 1.7, F(-28, zt + 2), F(28, zt + 2));
+    const q = F(23, zt - 5); s += K.ln('#4c5566', 1, F(24, 0, -5), F(24, 17, -5)) + gC(stX(...F(24, 18, -5)), stY(...F(24, 18, -5)), 1.5, '#26314f') + gC(stX(...F(24, 18, -5)), stY(...F(24, 18, -5)), 0.9, '#4fd07f') + (K.lit ? gE(stX(...q), stY(...q), 12, 9, 'url(#hg-stg)') : '');
+  }
+  const gr = K.W ? '#edf3f8' : (x + y) % 2 ? mix(K.gras, '#ffffff', 0.12) : K.gras; [-20, 20].filter(nah).forEach(d => { e += gP(stPo(...nzSeit(eben(tief), d), ...nzSeit(eben(tief), d * 2.3).reverse()), gr) + kante(d); });
+  if (j > 1) e += huegel + K.ln('#ffffff', 1.7, F(-28, zt + 1), F(28, zt + 1)) + K.ln('#4c5566', 1, F(-24, 0, -5), F(-24, 17, -5)) + gC(stX(...F(-24, 18, -5)), stY(...F(-24, 18, -5)), 0.9, '#4fd07f');
+  return [s, e];
 }
 function uhBild(K, x, y) {
-  const N = uNach(x, y), X = x * 100, Y = y * 100, sw = stBoard().sw, ra = uRampe(x, y), T = ra ? N.filter(i => !uKante(x, y, i)) : [], h = sw ? 44 : 31, frei = !stAt(x, y) && !ra, ax = N.length && N.every(i => i & 1) ? 1 : 0, eck = N.length === 2 && (N[0] + 2) % 4 !== N[1], [mx, my] = eck ? nzPkt(N[0], N[1], 0.5) : [50, 50]; let s = '', e = ''; // in der Kurve steht die Stütze außen
-  T.forEach(i => { if (i < 2) s += uTunnel(K, x, y, i, h); else e += uTunnel(K, x, y, i, h); });
+  const N = uNach(x, y), X = x * 100, Y = y * 100, sw = stBoard().sw, ra = uRampe(x, y), hm = ra ? 0 : uHoch(x, y, ...nzWege(N)[0], 0.5) - ZH, R = ra ? nzWege(N).filter(w => uAb(x, y, w[0]) || uAb(x, y, w[1])).map(w => uPortal(K, x, y, w, sw)) : [], frei = !stAt(x, y) && !ra, ax = N.length && N.every(i => i & 1) ? 1 : 0, eck = N.length === 2 && (N[0] + 2) % 4 !== N[1], [mx, my] = eck ? nzPkt(N[0], N[1], 0.5) : [50, 50]; let s = '', e = ''; // in der Kurve steht die Stütze außen
+  R.forEach(p => { s += p[0]; e += p[1]; });
   if (sw) {
-    if (frei) { const wx = eck ? Math.sign(mx - 50) * -1 : 0, wy = eck ? Math.sign(my - 50) * -1 : 0, q = (u, v, z) => (eck ? [X + mx + wx * (50 - v) * 0.75, Y + my + wy * (50 - v) * 0.75, z] : ax ? [X + v, Y + u, z] : [X + u, Y + v, z]), fu = q(50, 12, 0); s += K.disc(fu[0], fu[1], 0, 7, '#1d2a20', gO(0.2)) + K.ln('#c5d0d9', 3.6, q(50, 12, 0), q(50, 11, 26), q(50, 14, 52), q(50, 24, SWT + 2), q(50, 50, SWT + 6)) + K.ln('#ffffff', 2.2, q(50, 12, 0), q(50, 11, 26), q(50, 14, 52), q(50, 24, SWT + 2), q(50, 50, SWT + 6)); }
+    if (frei) { const wx = eck ? Math.sign(mx - 50) * -1 : 0, wy = eck ? Math.sign(my - 50) * -1 : 0, q = (u, v, z) => (eck ? [X + mx + wx * (50 - v) * 0.75, Y + my + wy * (50 - v) * 0.75, z] : ax ? [X + v, Y + u, z] : [X + u, Y + v, z]), fu = q(50, 12, 0); s += K.disc(fu[0], fu[1], 0, 7, '#1d2a20', gO(0.2)) + K.ln('#c5d0d9', 3.6, q(50, 12, 0), q(50, 11, 26), q(50, 14, 52 + hm), q(50, 24, SWT + 2 + hm), q(50, 50, SWT + 6 + hm)) + K.ln('#ffffff', 2.2, q(50, 12, 0), q(50, 11, 26), q(50, 14, 52 + hm), q(50, 24, SWT + 2 + hm), q(50, 50, SWT + 6 + hm)); }
     s += uGrp(x, y) + uTraeger(x, y, N);
   } else {
-    if (frei) s += K.disc(X + mx, Y + my, 0, 12, '#1d2a20', gO(0.2)) + K.cyl(X + mx, Y + my, 5, 0, ZH - 14, '#eef1f4', '#eef1f4', 4) + (eck ? '' : K.ln('#eef1f4', 2.6, [X + 50, Y + 50, ZH - 15], [X + (ax ? 38 : 50), Y + (ax ? 50 : 38), ZH - 5]) + K.ln('#dfe5ea', 2.6, [X + 50, Y + 50, ZH - 15], [X + (ax ? 62 : 50), Y + (ax ? 50 : 62), ZH - 5]));
-    const V = nzWege(N).map(w => nzKurve(x, y, w, t => uHoch(x, y, w[0], w[1], t))); s += V.map(P => nzBand(P, 34, ra ? null : 6, K.W ? '#e6ebef' : '#c5ccd3', '#f0f3f5')).join('') + V.map(P => [-7, 7].map(d => gL(nzLin(nzSeit(P, d), 1), '#77828f', 0.9)).join('') + [-16, 16].map(d => gL(nzLin(nzSeit(P, d), 3), '#ffffff', 1)).join('')).join('') + uGrp(x, y);
+    if (frei) s += K.disc(X + mx, Y + my, 0, 12, '#1d2a20', gO(0.2)) + K.cyl(X + mx, Y + my, 5, 0, ZH - 14 + hm, '#eef1f4', '#eef1f4', 4) + (eck ? '' : K.ln('#eef1f4', 2.6, [X + 50, Y + 50, ZH - 15 + hm], [X + (ax ? 38 : 50), Y + (ax ? 50 : 38), ZH - 5 + hm]) + K.ln('#dfe5ea', 2.6, [X + 50, Y + 50, ZH - 15 + hm], [X + (ax ? 62 : 50), Y + (ax ? 50 : 62), ZH - 5 + hm]));
+    const V = nzWege(N).filter(w => !uAb(x, y, w[0]) && !uAb(x, y, w[1])).map(w => nzKurve(x, y, w, t => uHoch(x, y, w[0], w[1], t))); s += V.map(P => nzBand(P, 34, 6, K.W ? '#e6ebef' : '#c5ccd3', '#f0f3f5')).join('') + V.map(P => [-7, 7].map(d => gL(nzLin(nzSeit(P, d), 1), '#77828f', 0.9)).join('') + [-16, 16].map(d => gL(nzLin(nzSeit(P, d), 3), '#ffffff', 1)).join('')).join('') + uGrp(x, y);
   }
   return '<g class="stnz" data-k="' + x + ',' + y + '">' + s + e + '</g>';
 }
@@ -184,6 +212,13 @@ function ubOben(K, U, l, ax, sw, grp, tr) {
 function ubKarte(q, e) { // die Station so, wie sie auf diesem Feld steht, sonst null
   const x = e[1], y = e[2]; if (stU(x, y) !== 'h') return null; const K = stKit(q, 0), N = uNach(x, y), ax = N.length && N.every(i => i & 1) ? 1 : 0, o = ' transform="translate(' + gn(-stX(x * 100, y * 100)) + ' ' + gn(-stY(x * 100, y * 100)) + ')"', sw = stBoard().sw; return gsTint(ubOben(K, stKitU(K), stLv(e), ax, sw, uGrp(x, y, o), sw ? '<g' + o + '>' + uTraeger(x, y, N) + '</g>' : ''), q.k);
 }
+// --- Bahnhof mit Anschluss. K.bhG: Gleis am Bahnsteig und die Gruppe für die echten Züge statt des gemalten, K.bhU: Treppe und Schild der U-Bahn
+const bhEin = K => K.box(118, 146, 57, 66, 0, 3, '#e6e1d6') + K.gr(121, 144, 58.5, 65, '#1f2735', 3.2) + [0, 1, 2, 3, 4].map(i => K.gr(140 - i * 4.5, 143.5 - i * 4.5, 58.5, 65, mix('#cfd4da', '#1f2735', i * 0.2), 3.4)).join('') + gP(stPo([118, 66, 3], [142, 66, 3], [142, 66, 12], [118, 66, 12]), K.lit ? 'rgb(255,226,150)' : '#a9d3e6', gO(0.5)) + K.ln('#4c5566', 0.8, [118, 66, 12], [142, 66, 12]);
+function bhKarte(q, e) {
+  const gl = bhAm(e), u = uHalt(e); if (!gl && !u) return null; const r = e[3] & 1, K = stKit(q, e[3]), ox = stX(e[1] * 100, e[2] * 100), oy = stY(e[1] * 100, e[2] * 100); if (u) K.bhU = bhEin(K);
+  if (gl) { let d = ''; for (let x = 6; x < 200; x += 12.5) d += 'M' + sP(x, 69) + 'L' + sP(x, 95); K.bhG = K.gr(0, 200, 66, 100, K.W ? '#e3e7ea' : '#a89c8c') + gL(d, K.W ? '#8d7c68' : '#77604a', 1.5) + [74, 90].map(y => K.ln('#8b95a5', 1, [0, y, 1], [200, y, 1])).join(''); K.bhZ = '<g class="ubg" data-g="' + e[1] + ',' + e[2] + '" transform="' + (r ? 'scale(-1 1) ' : '') + 'translate(' + gn(-ox) + ' ' + gn(-oy) + ')"></g>'; }
+  let s = stBau('bahn', K, '', e[3], stLv(e)); if (u) s += r ? '<g transform="translate(' + gn(2 * stX(195, 54)) + ' 0) scale(-1 1)">' + uSchild(K, 195, 54, 34) + '</g>' : uSchild(K, 195, 54, 34); const t = gsTint(s, q.k); return r ? '<g transform="scale(-1 1)">' + t + '</g>' : t;
+}
 STD.ubahn = K => ubUnten(K, stKitU(K), 0); STU.ubahn = {t: ['Aufzug und Fahrradständer', 'Gläserne Halle mit Garten und Solardach'], d: (K, U, c, r, l) => ubUnten(K, U, l)};
 STREI.ubahn = 110; STBER[5][1].push('ubahn'); PAF.ubahn = 3;
 // --- Kachelbilder
@@ -192,30 +227,30 @@ function nzThumb(id) {
   if (nzThumbs[id]) return nzThumbs[id]; const q = stQ0('day', 'summer'), K = stKit(q, 0), B = stBoard(), alt = [B.t, B.u, B.b, B.sw]; let s = '', b;
   try {
     B.t = {}; B.u = {}; B.b = []; delete B.sw;
-    if (id === 'g') { B.t = {'3,3': 'g', '4,3': 'g', '5,3': 'g'}; s = gP(stRe(300, 600, 300, 400), '#8fc672') + glBild(q); b = [0, 101, 134, 80]; }
+    if (id === 'g') { B.t = {'3,3': 'g', '4,3': 'g', '5,3': 'g'}; s = gP(stRe(300, 600, 300, 400), '#8fc672') + [3, 4, 5].map(x => glStueck(nzKurve(x, 3, [0, 2]), 0, 0)).join(''); b = [0, 101, 134, 80]; }
     else if (id === 'u') { const P = [[310, 350, 0], [590, 350, 0]]; s = gP(stPo([300, 300, 0], [600, 300, 0], [600, 400, 0], [300, 400, 0]), '#8fc672') + gP(stPo([300, 400, 0], [600, 400, 0], [600, 400, -62], [300, 400, -62]), '#b98a5c') + gP(stPo([600, 400, 0], [600, 300, 0], [600, 300, -62], [600, 400, -62]), '#9a6f47') + gP(stPo([312, 400, -14], [600, 400, -14], [600, 400, -50], [312, 400, -50]), '#2c3546') + zgWagen(0, 'u', [430, 404, -44]) + zgWagen(0, 'u', [480, 404, -44]) + uSchild(K, 560, 380, 26); b = [0, 84, 134, 124]; }
     else if (id === 'h' || id === 'sw') { B.u = {'3,3': 'h', '4,3': 'h', '5,3': 'h'}; if (id === 'sw') B.sw = 1; s = gP(stRe(300, 600, 300, 400), '#8fc672') + [3, 4, 5].map(x => uhBild(K, x, 3)).join('').replace(/<g class="ubg" data-u="(\d),3"><\/g>/g, (a, x) => (x === '4' ? zgWagen(0, id === 'sw' ? 'sw' : 'u', [425, 350, ZH]) + zgWagen(0, id === 'sw' ? 'sw' : 'u', [475, 350, ZH]) : '')); b = [0, 78, 134, 104]; }
-    else { B.t = {'4,2': 'g', '4,3': 'g', '4,4': 'g'}; B.b = [[id, 2, 3, 0, 5]]; s = gP(stRe(200, 700, 300, 400), '#8fc672') + gP(stRe(400, 500, 250, 450), '#8fc672') + glBild(q) + brBild(K, B.b[0], 0); b = [-34, 78, 198, 104]; }
+    else { B.t = {'4,2': 'g', '4,3': 'g', '4,4': 'g'}; B.b = [[id, 2, 3, 0, 5]]; s = gP(stRe(200, 700, 300, 400), '#8fc672') + gP(stRe(400, 500, 250, 450), '#8fc672') + [2, 3, 4].map(y => glStueck(nzKurve(4, y, [1, 3]), 0, 0)).join('') + brBild(K, B.b[0], 0); b = [-34, 78, 198, 104]; }
   } finally { [['t', alt[0]], ['u', alt[1]], ['b', alt[2]], ['sw', alt[3]]].forEach(([k, v]) => { if (v === undefined) delete B[k]; else B[k] = v; }); }
   return (nzThumbs[id] = '<svg viewBox="' + b.map(gn).join(' ') + '" focusable="false">' + s.replace(/hg-/g, 'gt-').replace(/ (?:class|data-[a-z]+)="[^"]*"/g, '') + '</svg>');
 }
 // --- Strecken unter der Erde: nur sichtbar, solange man daran baut oder eine Station gewählt ist
-const uPlan = () => ui.sb === 'u' || ui.sb === 'h' || ui.sb === 'x' || (ui.sg && ui.sg.id === 'ubahn') || (ui.sp >= 0 && stBoard().p[ui.sp] && stBoard().p[ui.sp][0] === 'ubahn');
+const uPlan = () => ui.sb === 'u' || ui.sb === 'h' || ui.sb === 'x' || (ui.sg && ui.sg.id === 'ubahn') || (ui.sp >= 0 && stBoard().p[ui.sp] && ['ubahn', 'bahn'].includes(stBoard().p[ui.sp][0]));
 function uLinien() {
   let d = '', e = ''; Object.entries(stBoard().u || {}).forEach(([k, v]) => { const [x, y] = k.split(',').map(Number), N = uNach(x, y), s = nzWege(N).map(w => nzLin(nzKurve(x, y, w))).join(''); if (v === 'u') d += s; else e += s; });
-  return gL(d, '#ffffff', 9, gO(0.75)) + gL(d, '#1f5fb4', 5.5) + gL(d, '#ffffff', 1.2, ' stroke-dasharray="4 4"') + gL(e, '#ffffff', 7, gO(0.7)) + gL(e, '#e0a11b', 4) + stBoard().p.filter(q => q[0] === 'ubahn').map(q => gE(stX(q[1] * 100 + 50, q[2] * 100 + 50), stY(q[1] * 100 + 50, q[2] * 100 + 50), 9, 5.5, '#ffffff', ' stroke="#1f5fb4" stroke-width="2.4"')).join('');
+  return gL(d, '#ffffff', 9, gO(0.75)) + gL(d, '#1f5fb4', 5.5) + gL(d, '#ffffff', 1.2, ' stroke-dasharray="4 4"') + gL(e, '#ffffff', 7, gO(0.7)) + gL(e, '#e0a11b', 4) + stBoard().p.map(q => uHalt(q) || (q[0] === 'ubahn' ? [q[1], q[2]] : null)).filter(Boolean).map(q => gE(stX(q[0] * 100 + 50, q[1] * 100 + 50), stY(q[0] * 100 + 50, q[1] * 100 + 50), 9, 5.5, '#ffffff', ' stroke="#1f5fb4" stroke-width="2.4"')).join('');
 }
 // --- Anschluss: Ein Bahnhof braucht Gleise bis an den Stadtrand, eine Station eine zweite auf derselben Strecke. Dann zählt sie mehr
 const nzSuche = (S0, nach) => { const da = new Set(S0.map(p => p.join())), L = S0.slice(); while (L.length) { const [x, y] = L.pop(); nach(x, y).forEach(i => { const p = [x + STDI[i][0], y + STDI[i][1]], k = p.join(); if (!da.has(k)) { da.add(k); L.push(p); } }); } return da; };
 const bhFelder = e => { const F = stFelder(stIt(e[0]), e[1], e[2], e[3]), s = new Set(F), L = {}; F.forEach(k => { const [x, y] = k.split(',').map(Number); STDI.forEach(d => { const n = (x + d[0]) + ',' + (y + d[1]); if (!s.has(n) && stGleis(stAt(x + d[0], y + d[1]))) L[n] = 1; }); }); return Object.keys(L); };
-function nzAnschluss(e) {
-  if (e[0] === 'bahn') { const F = bhFelder(e); if (!F.length) return false; const da = nzSuche([[STN, stGlY()]], glNach); return F.some(k => da.has(k)); }
-  if (e[0] !== 'ubahn' || !stU(e[1], e[2])) return false; const da = nzSuche([[e[1], e[2]]], uNach); return stBoard().p.some(q => q !== e && q[0] === 'ubahn' && !(q[1] === e[1] && q[2] === e[2]) && da.has(q[1] + ',' + q[2]));
-}
-const nzMehr = e => ((e[0] === 'bahn' || e[0] === 'ubahn') && nzAnschluss(e) ? (e[0] === 'ubahn' && stBoard().sw ? 2 : 1.5) : 1);
-const nzText = e => (e[0] === 'bahn' ? (nzAnschluss(e) ? 'Angeschlossen: Hier halten Züge, der Bahnhof reicht für die Hälfte mehr Leute.' : 'Leg Gleise vom rechten Stadtrand bis direkt neben den Bahnhof, dann halten hier Züge.') : e[0] === 'ubahn' ? (nzAnschluss(e) ? (stBoard().sw ? 'Hier hält die Schwebebahn, die Station reicht für doppelt so viele Leute.' : 'Angeschlossen: Hier hält die U-Bahn, die Station reicht für die Hälfte mehr Leute.') : stU(e[1], e[2]) ? 'Die Strecke liegt schon. Es fehlt noch eine zweite Station.' : 'Hier fehlt noch die Strecke. Leg sie unter die Erde oder auf Stützen, direkt unter der Station durch.') : '');
+const uHalt = e => { if (e[0] === 'ubahn') return stU(e[1], e[2]) ? [e[1], e[2]] : null; if (e[0] !== 'bahn') return null; const k = stFelder(stIt(e[0]), e[1], e[2], e[3]).find(k => stU(...k.split(',').map(Number)) === 'u'); return k ? k.split(',').map(Number) : null; }; // auf diesem Feld hält die U-Bahn
+const uVerb = e => { const h = uHalt(e); if (!h) return false; const da = nzSuche([h], uNach); return stBoard().p.some(q => { const z = q !== e && uHalt(q); return z && da.has(z.join()); }); };
+const bhFern = e => { const da = nzSuche([[STN, stGlY()]], glNach); return [...stFelder(stIt(e[0]), e[1], e[2], e[3]), ...bhFelder(e)].some(k => da.has(k)); };
+const nzAnschluss = e => (e[0] === 'bahn' ? bhFern(e) : e[0] === 'ubahn' && uVerb(e));
+const nzMehr = e => (e[0] === 'bahn' ? 1 + (bhFern(e) ? 0.5 : 0) + (uVerb(e) ? 0.5 : 0) : e[0] === 'ubahn' && uVerb(e) ? (stBoard().sw ? 2 : 1.5) : 1);
+const nzText = e => (e[0] === 'bahn' ? (bhFern(e) ? 'Hier halten Züge, das bringt die Hälfte mehr Leute.' : 'Leg Gleise vom rechten Stadtrand bis an ein Ende des Bahnsteigs, dann fahren die Züge direkt in den Bahnhof.') + (uVerb(e) ? ' Auch die U-Bahn hält hier, das bringt noch einmal so viel.' : uHalt(e) ? ' Die U-Bahn-Strecke liegt schon darunter, es fehlt noch eine zweite Station.' : ' Für die U-Bahn legst du eine Strecke unter dem Bahnhof hindurch.') : e[0] === 'ubahn' ? (nzAnschluss(e) ? (stBoard().sw ? 'Hier hält die Schwebebahn, die Station reicht für doppelt so viele Leute.' : 'Angeschlossen: Hier hält die U-Bahn, die Station reicht für die Hälfte mehr Leute.') : stU(e[1], e[2]) ? 'Die Strecke liegt schon. Es fehlt noch eine zweite Station.' : 'Hier fehlt noch die Strecke. Leg sie unter die Erde oder auf Stützen, direkt unter der Station durch.') : '');
 // --- Ausbau zur Schwebebahn
-const swGeht = () => stBoard().p.some(e => e[0] === 'ubahn' && nzAnschluss(e)), SWI = LI('<path d="M3 4h18M9 4v4M15 4v4M6 8h12a3 3 0 0 1 3 3v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-3a3 3 0 0 1 3-3ZM3 13h18M9 8v5M15 8v5"/>');
+const swGeht = () => stBoard().p.some(uVerb), SWI = LI('<path d="M3 4h18M9 4v4M15 4v4M6 8h12a3 3 0 0 1 3 3v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-3a3 3 0 0 1 3-3ZM3 13h18M9 8v5M15 8v5"/>');
 function swKachel() { const da = stBoard().sw, sh = SWPREIS > stBalance(); return '<button type="button" class="gstile ' + (da ? 'is-own' : sh || !swGeht() ? 'is-short' : 'is-can') + '" data-act="c-schw" data-it="sw"><span class="gsth" aria-hidden="true">' + nzThumb('sw') + '</span><b>Schwebe&shy;bahn</b><span class="gst' + (da ? ' gow' : sh ? ' short' : ' can') + '">' + (da ? 'fährt schon' : STDAY + tsd(SWPREIS) + '<span class="vh"> Freundschaftstaler</span>') + '</span></button>'; }
 function swDlg() {
   const da = stBoard().sw, g = swGeht(), sh = SWPREIS - stBalance(), bild = (id, t) => '<figure>' + nzThumb(id) + '<figcaption>' + t + '</figcaption></figure>';
