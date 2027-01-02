@@ -19,7 +19,28 @@ function lpBudget(values=S.studyBudget) {
 const lpLimit=(b,k)=>b.week?.[lpWeekday(k)]||b.limit;
 function lpMinutes(b,p,u,a) {
   const key=a.kind==='test'||a.kind==='mock'?a.kind:u.code[0]==='T'?'tutorial':'lecture';
-  return p.times?.[key]??b[key];
+  const n=p.times?.[key]??b[key];
+  return a.focus && p.type==='mixed' && !a.retry && !a.extra ? lpFocusMinutes(p,u,a,n) : n;
+}
+// Gemischte Klausur: Die Testzeit einer Einheit folgt dem Punkteanteil der Anwendung.
+function lpFocusMinutes(p,u,a,n) {
+  const tests=lpRegular(u), same=tests.filter(x=>x.focus===a.focus).length;
+  if (!same || same===tests.length) return n;
+  return Math.max(5,Math.round(tests.length*n*(a.focus==='apply'?p.share:100-p.share)/100/same));
+}
+// Tägliche Anki-Zeit ab der ersten Einheit. Klausurtage und lernfreie Tage bleiben frei.
+function lpAnkiOn(p,k,plans=lpPlans(),week=S.studyBudget?.week) {
+  if (!p.anki || k>=p.exam || lpRest(k,week) || plans.some(x=>x.exam===k)) return false;
+  const first=lpTopics(p).map(u=>u.items[0].done||u.items[0].day).filter(Boolean).sort()[0];
+  return !!first && k>=first;
+}
+const lpAnkiTask=(p,k=today())=>p.anki && S.tasks.find(x=>x.anki===p.id && (x.done?x.doneAt===k:k===today()?x.plan<=k:x.plan===k));
+function lpAnkiMinutes(p,tasks=S.tasks) {
+  if (!p.anki) return 0;
+  const t=today(), done=tasks.filter(x=>x.anki===p.id && x.done);
+  let sum=done.reduce((n,x)=>n+(x.dur||p.anki),0);
+  for (let k=t;k<p.exam;k=addD(k,1)) if (lpAnkiOn(p,k) && !(k===t && done.some(x=>x.doneAt===t))) sum+=p.anki;
+  return sum;
 }
 // Pro Lernaufgabe zählt eine Dauer. Eine Übernahme ins Tagesraster ersetzt
 // die Schätzung. Auch erledigte Aufgaben bleiben Teil des gesamten Plans.
@@ -34,6 +55,7 @@ function lpPlannedTime(p,b=lpBudget(),tasks=S.tasks) {
     if (a.day || a.done) planned+=m;
     else missing+=m;
   }
+  planned+=lpAnkiMinutes(p,tasks);
   return {planned,missing};
 }
 const lpLeft=d=>Math.max(0,d.limit-d.work-d.study);
@@ -119,15 +141,27 @@ function lpWork(frames,tasks,mins,unit,b,plans=[]) {
     linked.set(x,{p,u,a,k});
     reserved.set(a,k);
   }
+  const cards=new Map(tasks.filter(x=>x.anki).map(x=>[x,plans.find(p=>p.id===x.anki && p.anki)]).filter(([,p])=>p));
   for (const f of frames) {
-    const entries=[];
+    const entries=[], anki=new Map();
     for (const [x,n] of f.bookings) {
-      if (linked.get(x)?.k===f.k) continue;
+      if (linked.get(x)?.k===f.k || cards.has(x)) continue;
       entries.push({x,n,booked:true});
       scheduled.set(x,(scheduled.get(x)||0)+n);
     }
     const limit=Math.min(f.goal||lpLimit(b,f.k),f.spent+f.free);
-    days.push({index:days.length,k:f.k,limit,rest:lpRest(f.k,b.week),work:f.spent,study:0,entries,subjects:new Map()});
+    const d={index:days.length,k:f.k,limit,rest:lpRest(f.k,b.week),work:f.spent,study:0,entries,anki,subjects:new Map()};
+    days.push(d);
+    // Die tägliche Anki-Zeit kommt zuerst, auch wenn sie schon im Raster steht oder erledigt ist.
+    for (const [x,p] of cards) {
+      const n=Math.max(f.bookings.get(x)||0,f.measured?.[x.id]||0);
+      if (n) { d.work-=n; anki.set(p,(anki.get(p)||0)+n); }
+    }
+    for (const p of plans) {
+      const free=Math.min(lpLeft(d),p.anki||0), n=Math.max(anki.get(p)||0,free>=5 && lpAnkiOn(p,d.k,plans,b.week)?free:0);
+      if (!n) { anki.delete(p); continue; }
+      anki.set(p,n); d.study+=n; d.subjects.set(p,n);
+    }
   }
   const indexes=new Map(days.map(d=>[d.k,d.index]));
   for (const [x,{p,u,a,k}] of linked) {
@@ -138,7 +172,7 @@ function lpWork(frames,tasks,mins,unit,b,plans=[]) {
     d.study+=n;
     d.subjects.set(p,(d.subjects.get(p)||0)+n);
   }
-  const jobs=tasks.filter(x=>!x.done && !linked.has(x)).sort((a,b)=>(a.dl||'9999').localeCompare(b.dl||'9999') || String(a.plan).localeCompare(String(b.plan)));
+  const jobs=tasks.filter(x=>!x.done && !linked.has(x) && !cards.has(x)).sort((a,b)=>(a.dl||'9999').localeCompare(b.dl||'9999') || String(a.plan).localeCompare(String(b.plan)));
   // Fest gewählte Tagesanteile haben Vorrang vor den flexiblen Vorschlägen.
   // Nur den noch nicht gebuchten oder gemessenen Rest pro Arbeitstag abziehen.
   for (const x of jobs) {
@@ -219,7 +253,7 @@ function lpMakeRoom(d,minutes,exam,days,exams) {
 // Frühe Klausuren zuerst. Innerhalb derselben Frist abwechselnd die
 // Erarbeitungen und dann die folgenden Kontakte beider Fächer einplanen.
 // Die Ankertage bleiben stabil, wenn sich die Auslastung vorübergehend ändert.
-function lpDistribute(plans,work,b) {
+function lpDistribute(plans,work,b,dense=false) {
   const {days,reserved}=work, t=days[0].k, byDay=new Map(days.map(d=>[d.k,d]));
   const exams=new Set(plans.map(p=>p.exam)), assignments=new Map(),missing=[],jobs=[];
   const fixedDay=a=>reserved.get(a) || (a.pinned && a.day>=t ? a.day : '');
@@ -262,7 +296,8 @@ function lpDistribute(plans,work,b) {
       chain.prior=fixedDay(a);
       continue;
     }
-    const minutes=lpMinutes(b,p,u,a), target=a.anchor||a.day||t;
+    const minutes=lpMinutes(b,p,u,a), gap=!dense && p.spaced && a.kind==='test' && !a.retry && chain.prior ? addD(chain.prior,lpFirstGap) : '';
+    const due=a.anchor||a.day||t, target=gap>due?gap:due;
     let best=null,score=Infinity;
     if (!chain.blocked) {
       // Genug spätere Tage für die nächsten Tests zurückhalten, soweit
@@ -308,8 +343,13 @@ function lpDistribute(plans,work,b) {
 function lpCompute(plans,settings=lpBudget(),frames) {
   const active=lpActive(plans,today());
   if (!active.length) return null;
-  const work=lpWork(lpFrames(active,frames),S.tasks,taskMins(),+S.set.unit||20,settings,active);
-  return lpDistribute(active,work,settings);
+  const calendar=lpFrames(active,frames), mins=taskMins();
+  const run=dense=>lpDistribute(active,lpWork(calendar,S.tasks,mins,+S.set.unit||20,settings,active),settings,dense);
+  const wide=run(false);
+  if (!wide.missing.length || !active.some(p=>p.spaced)) return wide;
+  // Wird es eng, zählt ein Platz mehr als der ideale Abstand.
+  const tight=run(true);
+  return tight.missing.length<wide.missing.length?tight:wide;
 }
 // Auswege, wenn die Zeit nicht reicht: mehr Minuten pro Tag, Puffertage oder
 // beides. Gerechnet wird mit derselben Verteilung, die danach gespeichert wird.
@@ -379,12 +419,17 @@ function lpOutlook(p,m) {
   const load=room?Math.round(100*used/room):100;
   return {level:missing?'short':load>=90?'tight':'fine',missing,close,load,days:days.length,buffer:buffer.size};
 }
+// Ein dritter Selbsttest lohnt sich nur, wenn alles passt und Luft für Nachholtage bleibt.
+function lpRoomy(p,source,cache=new Map()) {
+  const m=lpCompute(source?lpPlans().map(x=>x===source?p:x):[...lpPlans(),p],lpBudget(),cache);
+  return !!m && !m.missing.length && lpOutlook(p,m).load<=85;
+}
 let lpLastBalance=null;
 function lpSignature(t) {
   const s=S.set;
   return JSON.stringify([t,calV,s.unit,s.unplanned,s.flexible,s.wins,s.wake,s.offAt,s.bed,s.demo,
     S.wm,S.winSkip,S.studyBudget,lpPlans().filter(p=>p.exam>t),
-    S.tasks.filter(x=>!x.done||x.doneAt===t).map(x=>[x.id,x.title,x.plan,x.dl,x.at,x.win,x.dur,x.done,x.bor,x.portions,x.study]),
+    S.tasks.filter(x=>!x.done||x.doneAt===t).map(x=>[x.id,x.title,x.plan,x.dl,x.at,x.win,x.dur,x.done,x.bor,x.portions,x.study,x.anki]),
     Object.entries(S.days).filter(([k,d])=>k>=t&&(d.prod||d.bookings||d.pauses||d.units?.length))
       .map(([k,d])=>[k,d.prod,d.bookings,d.pauses?.map(p=>[p.at,p.m]),d.units?.map(u=>[u.id,u.min])])]);
 }

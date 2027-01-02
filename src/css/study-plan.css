@@ -158,3 +158,24 @@
 .lp-way{display:grid;gap:3px;width:100%;text-align:start;padding:14px 16px;border:1.5px solid #b9dccb;border-radius:14px;background:white;color:var(--mute);font-size:14px;line-height:1.4;cursor:pointer}
 .lp-way b{font-size:16px;color:#116544;line-height:1.3}
 .lp-way:hover{background:var(--lp-soft);border-color:var(--lp-leaf)}
+
+/* Art der Klausur, Anki-Zeit, getrennte Auswertung und Ursachen von Fehlern */
+.lp-code.anki{background:#e6ecfb;color:#274690}
+#lp-type-more[hidden],#lp-type-more [hidden]{display:none}
+.lp-tips{margin:0;padding-inline-start:20px;font-size:15px;line-height:1.45}
+.lp-tips li{margin:5px 0}
+.lp-weak2>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px 14px;padding:4px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lp-weak2>div>span{font-weight:600;overflow-wrap:anywhere}
+.lp-cause{border:0;padding:0;margin:0;min-width:0;display:flex;flex-wrap:wrap;gap:8px}
+.lp-cause[hidden]{display:none}
+.lp-cause legend{font-size:15px;font-weight:650;padding:0;margin-bottom:8px}
+.lp-modal .lp-cause label{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 13px;border:1.5px solid var(--line);border-radius:21px;font-size:15px;font-weight:600;cursor:pointer}
+.lp-modal .lp-cause label:has(:checked){border-color:var(--lp-leaf);background:var(--lp-soft);color:#116544}
+.lp-cause input{accent-color:var(--pri);margin:0}
+.lp-pattern{display:grid;gap:7px;background:#f4f7fb;border-radius:12px;padding:12px 14px;margin:8px 0;font-size:14px}
+.lp-pattern>div{display:grid;grid-template-columns:140px minmax(0,1fr) 24px;align-items:center;gap:10px}
+.lp-pattern>div>i{height:9px;border-radius:5px;background:#dfe6ef;overflow:hidden}
+.lp-pattern>div>i>i{display:block;height:100%;border-radius:5px;background:#4367b0}
+.lp-pattern>div>b{text-align:end;font-variant-numeric:tabular-nums}
+.lp-pattern p{margin:2px 0 0;line-height:1.4}
+@media(max-width:440px){.lp-weak2>div{grid-template-columns:auto auto 1fr}.lp-weak2>div>span{grid-column:1/-1}}

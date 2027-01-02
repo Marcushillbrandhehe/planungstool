@@ -27,9 +27,9 @@ test('Entwurf mit 28 und 57 Tagen, keine erzwungene Wochenfrist',()=>{
   assert.equal(p.units.length,18);
   assert.equal(lpStats(p).total,54);
   assert.deepEqual(Array.from(p.units.slice(0,6),u=>u.code),['V1','V2','T1','V3','V4','T2']);
-  assert.deepEqual(dates(p.units[0]),[1,10,19].map(day));
-  assert.deepEqual(dates(p.units.at(-1)),[18,23,28].map(day));
-  assert.deepEqual(dates(make(57,12,7).units[1]),[2,21,40].map(day));
+  assert.deepEqual(dates(p.units[0]),[1,4,19].map(day));
+  assert.deepEqual(dates(p.units.at(-1)),[18,21,28].map(day));
+  assert.deepEqual(dates(make(57,12,7).units[1]),[2,5,40].map(day));
   assert.equal(lpLoad(make(7)).peak,12);
 });
 test('Eine Einheit hat höchstens einen Kontakt je Lerntag, immer vor der Klausur',()=>{
@@ -367,7 +367,7 @@ test('Fest verteilte Stunden gehen vor Selbsttests und werden bei Timer und Buch
 
 // Zusammenspiel mit den echten Timer-, Aufgaben- und Serienfunktionen.
 // Pro Versuch ein eigener Speicher, keine Browser- oder Cloudzugriffe.
-const daySources=['planning/study-view','planning/study-coach','planning/history','planning/timer','core/events',
+const daySources=['planning/study-view','planning/study-coach','planning/study-type','planning/history','planning/timer','core/events',
   'plot/shop','streaks/study','collection/rewards'].map(path=>
   readFileSync(new URL('../src/js/'+path+'.js',import.meta.url),'utf8'));
 function studyDay(p,x) {
@@ -834,7 +834,7 @@ test('Ein Engpass nennt Auswege, die wirklich reichen, und ändert selbst nichts
   const p=make(15,20,12,true), before=JSON.stringify(p), b=lpBudget({});
   assert.deepEqual(Array.from(p.reserve),[7,14].map(day));
   const {model,ways}=lpWaysOut([p],b,cache);
-  assert.equal(model.missing.length,22);
+  assert.equal(model.missing.length,20);
   assert.deepEqual(plain(ways),[{days:[],extra:30,kept:2,left:0},{days:[day(7)],extra:15,kept:1,left:0},{days:[day(7),day(14)],extra:0,kept:0,left:0}]);
   assert.equal(JSON.stringify(p),before);
   for (const {days:used,extra} of ways) {
@@ -865,4 +865,147 @@ test('Freigegebene Puffertage bleiben beim Neuverteilen Lerntage, bis sie wieder
   assert.deepEqual([plain(p.reserve),p.freed],[[day(7),day(14)],undefined]);
   const old=plain({studyPlans:[make(15,2,1,true)]}); normStudy(old);
   assert.ok(!('freed' in old.studyPlans[0]));
+});
+
+const typeSource=readFileSync(new URL('../src/js/planning/study-type.js',import.meta.url),'utf8');
+const typed=runInNewContext([source,balanceSource,typeSource,`({lpBuild,lpRevise,lpReplan,lpAddThird,lpProfile,lpTopics,lpRegular,lpPrompt,lpPhase,lpFinish,lpFinishMock,
+  lpMinutes,lpBudget,lpWork,lpDistribute,lpCompute,lpRoomy,lpAnkiOn,lpAnkiMinutes,lpPlannedTime,lpPattern,lpMove,normStudy,S})`].join('\n'),
+  {...ctx,calOff:()=>false,S:{tasks:[],set:{unit:20},days:{},studyPlans:[]},taskMins:()=>({}),esc:String});
+const gaps=u=>dates(u).slice(1).map((k,i)=>(Date.parse(k)-Date.parse(dates(u)[i]))/864e5);
+
+test('Erster Selbsttest nach drei Tagen, danach wachsende Abstände, ein dritter nur bei genug Zeit',()=>{
+  const two=make(42,12,6), three=lpBuild('X',day(43),12,6,days(42),false,{},{tests:3}), short=lpBuild('X',day(15),4,2,days(14),false,{},{tests:3});
+  assert.ok(two.units.every(u=>u.items.length===3 && gaps(u)[0]===3));
+  for (const u of three.units) {
+    const [a,b,c]=gaps(u);
+    assert.ok(u.items.length===4 && a===3 && b>=a && c>=b,gaps(u).join());
+  }
+  assert.ok(short.units.every(u=>gaps(u)[0]>=2 && gaps(u)[0]<=4));
+  assert.ok(short.units.some(u=>u.items.length===3));
+  // Gesperrte Tage verschieben den Test auf den nächsten freien Tag.
+  const sparse=lpBuild('X',day(43),1,0,days(42).filter((_,i)=>i%5===0),false);
+  assert.equal(gaps(sparse.units[0])[0],5);
+  // Neu verteilt folgt auf drei Tage Abstand der doppelte, der letzte Test bleibt nah an der Klausur.
+  const p=lpBuild('X',day(43),1,0,days(42),false,{},{tests:3}), [learn,first]=p.units[0].items;
+  lpFinish(p,p.units[0],learn,day(1)); lpFinish(p,p.units[0],first,day(4),'solo');
+  const later=lpReplan(p,days(42).slice(4)).units[0];
+  assert.equal(dates(later)[2],day(10));
+  assert.ok(dates(later)[3]>day(28));
+  p.units[0].items.pop();
+  assert.ok(dates(lpReplan(p,days(42).slice(4)).units[0])[2]>day(28));
+});
+test('Dritter Selbsttest lässt sich nachrüsten, bewertete Einheiten und knappe Fristen bleiben unberührt',()=>{
+  const {lpAddThird,lpReplan,lpRoomy}=typed;
+  const p=make(42,3,0), before=JSON.stringify(p);
+  for (const a of p.units[2].items) a.done=a.day;
+  const {plan,added}=lpAddThird(p);
+  assert.equal(added,2);
+  const spread=lpReplan(plan,days(42));
+  assert.ok(spread.units.slice(0,2).every(u=>u.items.length===4 && u.items.every((a,i)=>a.day && (!i || a.day>u.items[i-1].day))));
+  assert.equal(p.units[0].items.length,3);
+  assert.ok(before);
+  assert.equal(lpAddThird(make(12,3,0)).added,0);
+  const cache=n=>new Map(frames(42,n).map(f=>[f.k,f]));
+  assert.ok(lpRoomy(make(42,3,0),null,cache(180)));
+  assert.ok(!lpRoomy(make(42,20,10),null,cache(60)));
+});
+test('Art der Klausur ändert keine Tage, gemischte Klausuren teilen die Testzeit nach Punkten',()=>{
+  const {lpProfile,lpRevise,lpMinutes,lpBudget,lpTopics,lpRegular,lpPhase,normStudy}=typed;
+  const old=make(10,1,0);
+  assert.deepEqual(plain([lpProfile({type:'x',anki:9}),lpProfile({type:'math',anki:15,share:60}),lpProfile({type:'mc',anki:15,share:60}),lpProfile({type:'mixed',share:99,anki:2})]),
+    [{},{type:'math'},{type:'mc',anki:15},{type:'mixed',share:50}]);
+  const p=make(28,3,1), b=lpBudget({});
+  p.units[0].items[0].done=day(1); p.units[0].items[1].done=day(4); p.units[0].items[1].result='solo';
+  const set=profile=>lpRevise(p,p.title,p.exam,3,1,days(28),false,p.times,{profile});
+  assert.equal(set({}).units,p.units);
+  const mixed=set({type:'mixed',share:60});
+  assert.deepEqual(plain(mixed.units.map(dates)),plain(p.units.map(dates)));
+  const u=mixed.units[1], [know,apply]=lpRegular(u);
+  assert.deepEqual([know.focus,apply.focus],['know','apply']);
+  assert.deepEqual([lpMinutes(b,mixed,u,know),lpMinutes(b,mixed,u,apply),lpMinutes(b,mixed,u,u.items[0])],[12,18,45]);
+  assert.equal(lpPhase(u,apply),'Selbsttest 2 (Anwendung)');
+  assert.equal(mixed.units[0].items[1].focus,undefined);
+  assert.ok(lpTopics(mixed).every(x=>lpRegular(x).length===2));
+  const o=plain({studyPlans:[mixed,old]}); normStudy(o);
+  assert.deepEqual(plain([o.studyPlans[0].type,o.studyPlans[0].share,o.studyPlans[0].units[1].items[2].focus]),['mixed',60,'apply']);
+  assert.ok(!('type' in o.studyPlans[1]));
+  const back=lpRevise(mixed,p.title,p.exam,3,1,days(28),false,p.times,{profile:{type:'mc',anki:10}});
+  assert.deepEqual([back.type,back.anki,back.share],['mc',10,undefined]);
+  assert.ok(back.units.every(x=>x.items.every(a=>!a.focus)));
+  const more=lpRevise(mixed,p.title,p.exam,5,1,days(28),false);
+  assert.ok(more.type==='mixed' && lpTopics(more).slice(1).every(x=>lpRegular(x).every(a=>a.focus)));
+});
+test('Anleitungen passen zur Klausur und greifen die Fehlerursache derselben Testart auf',()=>{
+  const {lpBuild,lpPrompt,lpFinish,normStudy,lpPattern}=typed;
+  const build=profile=>lpBuild('X',day(29),2,1,days(28),false,{},{mocks:1,profile});
+  for (const [type,test] of [['mc',/Antwortmöglichkeit/],['math',/welches Verfahren passt/]]) {
+    const p=build({type}), u=p.units[0];
+    assert.match(lpPrompt(u,u.items[1],p),test);
+    assert.match(lpPrompt(p.units.at(-1),p.units.at(-1).items[0],p),/echten Zeitvorgabe/);
+  }
+  const mc=build({type:'mc',anki:15});
+  assert.match(lpPrompt(mc.units[0],mc.units[0].items[0],mc),/Anki/);
+  const p=build({type:'mixed',share:60}), u=p.units[0];
+  lpFinish(p,u,u.items[0],u.items[0].day);
+  lpFinish(p,u,u.items[1],u.items[1].day,'wrong','A und B','mixup');
+  const retry=u.items[2], apply=u.items.at(-1);
+  assert.deepEqual([retry.retry,retry.focus,u.items[1].cause],[true,'know','mixup']);
+  assert.match(lpPrompt(u,retry,p),/^Letztes Mal hast du etwas verwechselt\..*Fragen vom letzten Mal/);
+  assert.match(lpPrompt(u,apply,p),/^Löse eine Anwendungsaufgabe/);
+  assert.match(lpPattern(p),/Verwechselt/);
+  const o=plain({studyPlans:[p]}); normStudy(o);
+  assert.equal(o.studyPlans[0].units[0].items[1].cause,'mixup');
+  o.studyPlans[0].units[0].items[1].cause='<b>'; normStudy(o);
+  assert.equal(o.studyPlans[0].units[0].items[1].cause,undefined);
+  const plainPlan=make(28,1,0), v=plainPlan.units[0];
+  lpFinish(plainPlan,v,v.items[0],day(1)); lpFinish(plainPlan,v,v.items[1],day(4),'solo','','gap');
+  assert.equal(v.items[1].cause,undefined);
+});
+test('Gemischte Probeklausur wertet Wissen und Anwendung getrennt und wiederholt das Passende',()=>{
+  const {lpBuild,lpFinish,lpFinishMock,normStudy}=typed;
+  const p=lpBuild('X',day(29),3,0,days(28),false,{},{mocks:1,profile:{type:'mixed',share:60}}), mock=p.units.at(-1), a=mock.items[0];
+  for (const u of p.units.slice(0,3)) for (const x of u.items) if (x.day<a.day) lpFinish(p,u,x,x.day,x.kind==='test'?'solo':'');
+  assert.ok(lpFinishMock(p,mock,a,a.day,{know:80,apply:55},['V1:know','V2:know','V2:apply','V9:know']));
+  assert.deepEqual(plain([a.parts,a.score,a.weak]),[{know:80,apply:55},65,['V1','V2']]);
+  const open=u=>u.items.find(x=>!x.done && x.retry);
+  assert.equal(open(p.units[0])?.focus,'know');
+  const o=plain({studyPlans:[p]}); normStudy(o);
+  assert.deepEqual(plain(o.studyPlans[0].units.at(-1).items[0].parts),{know:80,apply:55});
+});
+test('Anki-Zeit zählt täglich einmal, nicht an lernfreien Tagen und Klausurtagen',()=>{
+  const {lpBuild,lpBudget,lpWork,lpDistribute,lpPlannedTime,S}=typed;
+  const p=lpBuild('X',day(12),1,0,days(11),false,{},{profile:{type:'mc',anki:15}}), other=make(5,1,0);
+  S.studyPlans=[p,other];
+  // Der 3. und der 10. Januar 2027 sind Sonntage, der 6. ist ein Klausurtag.
+  const b=lpBudget({week:[null,null,null,null,null,null,0]}), cal=frames(11,600);
+  const run=(tasks,calendar=cal)=>lpDistribute([other,p],lpWork(calendar,tasks,{},20,b,[other,p]),b);
+  const m=run([]);
+  assert.deepEqual(Array.from(m.days,d=>d.anki.get(p)||0),[15,15,0,15,15,0,15,15,15,0,15]);
+  assert.equal(m.days.reduce((n,d)=>n+d.study,0),8*15+2*75);
+  const x={id:'k',anki:p.id,dur:15,plan:day(1),done:true,doneAt:day(1)};
+  const booked=frames(11,600);
+  booked[0]={...booked[0],spent:25,bookings:new Map([[x,25]])};
+  const once=run([x],booked);
+  assert.equal(once.days[0].work,0);
+  assert.equal(once.days[0].anki.get(p),25);
+  assert.equal(once.days[0].entries.length,0);
+  S.studyBudget={week:b.week};
+  const [u]=p.units, fixed=45+2*15;
+  assert.equal(lpPlannedTime(p,b,[]).planned,fixed+8*15);
+  assert.equal(lpPlannedTime(p,b,[x]).planned,fixed+8*15);
+  u.items[0].day=day(4);
+  assert.equal(lpPlannedTime(p,b,[]).planned,fixed+6*15);
+  delete S.studyBudget; S.studyPlans=[];
+});
+test('Anki direkt abhaken bringt Taler, am selben Tag nur einmal',()=>{
+  const p=lpBuild('Statistik',day(12),1,0,days(11),false,{},{profile:{type:'mc',anki:20}}), {S,lpAction}=studyDay(p,{id:'x',done:false,plan:day(5)});
+  const button={dataset:{act:'lp-anki-done'},closest:q=>q==='[data-plan]'?{dataset:{plan:p.id}}:null};
+  lpAction(button);
+  assert.equal(S.coins,10);
+  const x=S.tasks.at(-1);
+  assert.deepEqual([x.title,x.anki,x.done],['Statistik · Anki',p.id,true]);
+  x.done=false;
+  lpAction(button);
+  assert.equal(S.coins,10);
+  assert.equal(S.tasks.length,2);
 });

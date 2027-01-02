@@ -96,6 +96,9 @@ function lpFinal(p,full=false) {
 // Auswertung einer Probeklausur. Fehlerhafte Einheiten kommen nach zwei Tagen wieder dran.
 function lpMockCheck(p) {
   const units=lpTopics(p).filter(u=>u.items.some(a=>a.done));
+  if (p.type==='mixed') return `<div class="lp-stack" id="lp-check" hidden>${lpMixedCheck(p,units)}
+    <small>Jede markierte Einheit bekommt in den nächsten zwei Tagen einen passenden Wiederholungstest.</small>
+    ${lpBtn('finish','Auswertung speichern','btn pri')}</div>`;
   return `<div class="lp-stack" id="lp-check" hidden><label>Erreichte Prozent <small>optional</small>
       <input id="lp-score" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="z. B. 68"></label>
     ${units.length?`<fieldset class="lp-weak"><legend>In welchen Einheiten gab es Fehler?</legend>
@@ -107,7 +110,7 @@ function lpMockCheck(p) {
 function lpMockResult(p,a) {
   if (!a.weak) return '';
   const names=lpTopics(p).filter(u=>a.weak.includes(u.code)).map(lpName);
-  return `<div class="lp-panel">${a.score!=null?`<b>${a.score} Prozent</b>`:''}<p>${names.length?'Fehler in '+esc(names.join(', ')):'Keine Einheit mit Fehlern markiert'}</p></div>`;
+  return `<div class="lp-panel">${a.score!=null?`<b>${a.score} Prozent${a.parts?' insgesamt':''}</b>`:''}${a.parts?lpPartsText(a.parts):''}<p>${names.length?'Fehler in '+esc(names.join(', ')):'Keine Einheit mit Fehlern markiert'}</p></div>`;
 }
 // Termine: erster Tag, Rhythmus und ein möglicher zweiter Wochentag.
 const lpDayNames=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];

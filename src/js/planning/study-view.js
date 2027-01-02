@@ -102,11 +102,11 @@ function lpDay(k,home=false) {
       const time=x && atOf(x,k);
       return lpRow(u,a,false,x?' · '+(time?time+' Uhr':'Im Tagesplan'):'');
     };
-    const reserve=lpReserve(p).includes(k);
+    const reserve=lpReserve(p).includes(k), anki=lpAnkiRow(p,k);
     const budget=lpCurrentBalance()?.byDay.get(k);
     const active=home && k===t && k<p.exam;
     // Im Kalender steht der Klausurtag schon als Ziel über dieser Liste.
-    if (!rows.length && !reserve && (p.exam!==k || !home) && !active) return '';
+    if (!rows.length && !reserve && !anki && (p.exam!==k || !home) && !active) return '';
     const behind=active?p.units.filter(u=>u.items.some(a=>!a.done&&a.day&&a.day<t)).length:0;
     // Ist für heute alles geschafft, darf die nächste mögliche Aufgabe schon heute dran sein.
     const ahead=active&&!rows.some(({a})=>!a.done)&&!reserve ? lpRows(p).filter(({a})=>!a.done&&a.day>k).sort((x,y)=>x.a.day.localeCompare(y.a.day)||lpOrder(x,y)) : [];
@@ -117,7 +117,7 @@ function lpDay(k,home=false) {
       ${behind?lpBtn('replan','Verpasstes neu verteilen · '+behind+' '+(behind===1?'Einheit':'Einheiten'),'link'):''}
       ${active?lpFinal(p):''}
       ${upcoming?`<div class="lp-line"><p>${rows.length?'Für heute geschafft. ':''}Nächste Lernaufgabe am ${lpDate(upcoming)}</p>${early?lpBtn('item','Schon heute anfangen','link',`data-item="${early.a.id}"`):''}</div>`:''}
-      ${rows.slice(0,5).map(row).join('')}
+      ${anki}${rows.slice(0,5).map(row).join('')}
       ${rows.length>5?`<details class="lp-box"><summary>Weitere Lernaufgaben (${rows.length-5})</summary>${rows.slice(5).map(row).join('')}</details>`:''}
       ${reserve?`<div class="lp-line"><span>Tutoriumspuffer${budget&&!lpLeft(budget)?' · ausgebucht':''}</span>${k>=t?lpBtn('extra','Puffer nutzen','link',`data-k="${k}"`):''}</div>`:''}</section>`;
   }).join('');
@@ -148,6 +148,7 @@ function lpForm(current=null) {
       <option value="">Termin auswählen</option>${events.map(e=>`<option>${esc(e.t)}</option>`).join('')}</select></label>`:''}
     <label>Fach oder Klausur <small>optional</small><input type="text" id="lp-title" maxlength="70" value="${esc(title)}" placeholder="z. B. Statistik"></label>
     <label>Klausurtermin<input type="date" id="lp-exam" required min="${current&&k<=t?k:addD(t,1)}" max="${max}" value="${k}"></label>
+    ${lpTypeFields(current)}
     <div class="lp-pair"><label>Vorlesungen<input id="lp-v" inputmode="numeric" type="number" min="0" max="200" required value="${counts.v}" placeholder="12"></label>
       <label>Tutorien<input id="lp-t" inputmode="numeric" type="number" min="0" max="200" required value="${counts.t}" placeholder="6"></label></div>
     ${lpTermFields(current)}
@@ -169,11 +170,11 @@ function lpForm(current=null) {
   const preview=()=>{
     const d=g$('lp-exam').value;
     if (cached!==d) { cached=d; free=d>t&&d<=max?lpDays(d):[]; }
-    const p=lpDraft(free,current);
+    const p=lpDraft(free,current,frames);
     g$('lp-error').textContent='';
     g$('lp-buffer-box').hidden=!(+g$('lp-t').value>0);
     submit.disabled=!p || !!(current && p.title===current.title && p.units===current.units);
-    const hint=!lpTimeInputsValid()?'Gib pro Einheit eine ganze Zahl zwischen 5 und 600 Minuten ein oder lass das Feld leer.':!d?'Wähle einen Termin oder öffne den Plan an einem Klausurtag im Kalender.' :
+    const hint=!lpTimeInputsValid()?'Gib pro Einheit eine ganze Zahl zwischen 5 und 600 Minuten ein oder lass das Feld leer.':!lpTypeValid()?'Gib für die Anwendung 10 bis 90 Prozent ein. Die Anki-Zeit liegt zwischen 5 und 120 Minuten oder bleibt leer.':!d?'Wähle einen Termin oder öffne den Plan an einem Klausurtag im Kalender.' :
       d<=t||d>max?'Wähle für eine neue Verteilung einen Termin in den nächsten 730 Tagen ab morgen.' :
       !free.length?'Bis zur Klausur ist kein Lerntag mehr frei. Prüfe Termine und Arbeitsfenster.':
       'Gib beide Anzahlen ein, auch wenn eine 0 ist. Insgesamt sind 1 bis 200 Einheiten möglich.';
@@ -182,19 +183,26 @@ function lpForm(current=null) {
   };
   modal.addEventListener('input',e=>{
     if (e.target.id==='lp-event') g$('lp-title').value=e.target.value;
+    if (e.target.id==='lp-type') lpTypeSync(true);
     preview();
   });
+  lpTypeSync();
   preview();
 }
 const lpTimeInputsValid=()=>lpTimeKeys.every(key=>g$('lp-'+key).validity.valid);
-function lpDraft(free,current) {
+function lpDraft(free,current,frames) {
   const read=id=>g$('lp-'+id), exam=read('exam').value;
-  if (!lpTimeInputsValid() || ['v','t','exam'].some(id=>!read(id).validity.valid) || !lpValidDay(exam)) return null;
+  if (!lpTimeInputsValid() || !lpTypeValid() || ['v','t','exam'].some(id=>!read(id).validity.valid) || !lpValidDay(exam)) return null;
   if (exam!==current?.exam && (exam<=today() || exam>addD(today(),730))) return null;
   const times=Object.fromEntries(lpTimeKeys.map(key=>[key,read(key).valueAsNumber]));
-  const args=[read('title').value,exam,+read('v').value,+read('t').value,free||lpDays(exam),read('buffer').checked,times,
-    {terms:lpTermInput(),mocks:+read('mocks').value}];
-  return current?lpRevise(current,...args):lpBuild(...args);
+  const days=free||lpDays(exam), opts={terms:lpTermInput(),mocks:+read('mocks').value,profile:lpTypeInput()};
+  const make=tests=>{
+    const args=[read('title').value,exam,+read('v').value,+read('t').value,days,read('buffer').checked,times,{...opts,tests}];
+    return current?lpRevise(current,...args):lpBuild(...args);
+  };
+  const p=make(3), before=new Map(current?lpTopics(current).map(u=>[u.code,lpRegular(u).length]):[]);
+  const third=p && p.units!==current?.units && lpTopics(p).some(u=>lpRegular(u).length>Math.max(2,before.get(u.code)||0));
+  return third && !lpRoomy(p,current,frames) ? make(2) : p;
 }
 function lpChanges(current,p) {
   if (current.units===p.units) return current.title===p.title?
@@ -202,7 +210,7 @@ function lpChanges(current,p) {
     'Nur der Name ändert sich. Alle Lerntage und dein Fortschritt bleiben erhalten.';
   const {v,t}=lpCounts(p);
   if (lpSameScope(current,p.exam,v,t,p.buffer,p.terms)) {
-    return lpMockHint(p)+'<small>PlayDo passt offene Lerntage an. Festgelegte Tage und bereits im Tagesplan eingetragene Zeiten bleiben erhalten.</small>';
+    return lpTypeLine(p)+lpMockHint(p)+'<small>PlayDo passt offene Lerntage an. Festgelegte Tage und bereits im Tagesplan eingetragene Zeiten bleiben erhalten.</small>';
   }
   const {first,peak}=lpLoad(p), stats=lpStats(p);
   const oldCodes=new Set(current.units.map(u=>u.code));
@@ -211,7 +219,7 @@ function lpChanges(current,p) {
   const list=codes=>codes.slice(0,6).join(', ')+(codes.length>6?' und '+(codes.length-6)+' weitere':'');
   return `<b>${first?'Ab '+lpDate(first)+' · maximal '+peak+' pro Tag':'Keine offenen Aufgaben mit Termin'}</b>
     <p>Im Plan · ${stats.done} erledigt · ${stats.total-stats.done} offen · ${p.reserve.length} ${p.reserve.length===1?'Puffertag':'Puffertage'}</p>
-    ${lpTermHint(p)}${lpMockHint(p)}
+    ${lpTypeLine(p)}${lpTermHint(p)}${lpMockHint(p)}
     ${removed.length?`<p>PlayDo archiviert ${list(removed)} samt Lernstand. Erhöhst du die Anzahl, kommen die Einheiten wieder in den Plan.</p>`:''}
     ${restored.length?`<p>Aus dem Archiv zurück im Plan · ${list(restored)}</p>`:''}
     ${stats.missing?`<p class="lp-caution">${stats.missing===1?'Eine Aufgabe bleibt':stats.missing+' Aufgaben bleiben'} ohne Termin. Dafür fehlen freie Lerntage.</p>`:''}
@@ -236,7 +244,7 @@ function lpPreview(p,n) {
   return `<b>${first?'Start am '+lpDate(first):'Kein Starttermin'} · ${days} ${days===1?'Lerntag':'Lerntage'}</b>
     <p>${topics.length} ${topics.length===1?'Einheit':'Einheiten'} · ${sum} ${sum===1?'Selbsttest':'Selbsttests'} · ${p.reserve.length} ${p.reserve.length===1?'Puffertag':'Puffertage'}</p>
     <p>Am vollsten Tag ${peak===1?'steht eine Aufgabe an':'stehen '+peak+' Aufgaben an'}. ${peak>=6?'Das ist viel für einen Tag. Prüfe die Verteilung.':''}</p>
-    ${lpTermHint(p)}${lpMockHint(p)}
+    ${lpTypeLine(p)}${lpTermHint(p)}${lpMockHint(p)}
     ${tests<2?`<p class="lp-caution">${tests?'Es reicht nur für einen späteren Selbsttest pro Einheit.':'Nur Erarbeiten mit direktem Abruf möglich. Für einen späteren Selbsttest fehlt die Zeit.'}</p>`:''}
     <div class="lp-track">${p.units[0].items.map(a=>`<span>${lpPhase(p.units[0],a)}<b>${lpDate(a.day)}</b></span>`).join('')}</div>
     <small>Beispiel für ${lpName(p.units[0])}. Nach einem Fehler kommt ein Wiederholungstest dazu. Die Aufgaben haben keine feste Uhrzeit. Tage ohne freie Zeit im Raster bleiben frei von Lernaufgaben.</small>`;
@@ -246,10 +254,10 @@ function lpLogView(p) {
   if (!log.length) return '';
   const open=log.filter(e=>!e.solved);
   const row=({u,issues,solved,next})=>`<div class="lp-log-entry"><b>${esc(lpName(u))}</b>
-    ${issues.map(a=>`<p>${lpDate(a.done)} · ${lpGrades[a.result]}${a.note?' · '+esc(a.note):''}</p>`).join('')}
+    ${issues.map(a=>`<p>${lpDate(a.done)} · ${lpGrades[a.result]}${a.cause?' · '+lpCauseName(a.cause,p.type):''}${a.note?' · '+esc(a.note):''}</p>`).join('')}
     <small>${solved?'Gelöst am '+lpDate(lpLast(u).done):next && next>=today()?'Nächster Selbsttest am '+lpDate(next):next?'Testtermin verpasst':'Kein Test mehr geplant'}</small>
     ${!solved && !next && addD(issues.at(-1).done,1)<p.exam && p.exam>today()?lpBtn('extra','Freiwillig wiederholen','link',`data-unit="${u.code}"`):''}</div>`;
-  return `<details class="lp-box" id="lp-log"><summary>Fehlerprotokoll · ${open.length} offen</summary>${open.map(row).join('')}
+  return `<details class="lp-box" id="lp-log"><summary>Fehlerprotokoll · ${open.length} offen</summary>${lpPattern(p)}${open.map(row).join('')}
     ${log.length>open.length?`<details><summary>Gelöst (${log.length-open.length})</summary>${log.filter(e=>e.solved).map(row).join('')}</details>`:''}</details>`;
 }
 function lpPlan(p,message='') {
@@ -267,6 +275,7 @@ function lpPlan(p,message='') {
   lpDialog('Klausur · '+lpYear(p.exam),p.title,`
     <div class="lp-line"><small>${counts.v} ${counts.v===1?'Vorlesung':'Vorlesungen'} · ${counts.t} ${counts.t===1?'Tutorium':'Tutorien'}</small>
       ${lpBtn('settings','Lernplan bearbeiten','link')}</div>
+    ${p.type?`<small>${lpTypeNote(p)}</small>`:active?`<div class="lp-line"><small>Anleitungen passend zu MC, Mathe oder gemischt</small>${lpBtn('settings','Art der Klausur wählen','link')}</div>`:''}
     <div class="lp-panel">${message?`<b role="status">${esc(message)}</b>`:''}${lpTimeSummary(p,true)}${lpMetrics(p)}<progress value="${s.done}" max="${s.total}" aria-label="Erledigte Aufgaben"></progress></div>
     ${active?lpFinal(p,true):''}
     ${active&&next?`<div><h3>${next.a.day<t?'Nachholen':next.a.day===t?'Heute':'Als Nächstes · '+lpDate(next.a.day)}</h3>${lpRow(next.u,next.a)}</div>`:''}
@@ -284,9 +293,9 @@ function lpPlan(p,message='') {
 }
 
 function lpBack() { return lpBtn('plan','Zum Lernplan','btn ghost'); }
-function lpQuestion(u) {
+function lpQuestion(u,p) {
   return `<label>Kernfrage oder Aufgabennummer <small>optional</small>
-    <textarea id="lp-question" rows="2" maxlength="240" placeholder="z. B. Wann sind Stichproben gepaart?">${esc(u.question)}</textarea></label>`;
+    <textarea id="lp-question" rows="2" maxlength="240" placeholder="${lpQuestionHint(p)}">${esc(u.question)}</textarea></label>`;
 }
 function lpEdit(p,u) {
   lpDialog(p.title,'Einheit bearbeiten',`<div class="lp-stack" data-unit="${u.code}">
@@ -294,9 +303,9 @@ function lpEdit(p,u) {
     <label>Termin <small>optional</small><input type="date" id="lp-from" value="${u.from||''}"></label>
     ${u.from?`<label class="lp-check"><input type="checkbox" id="lp-from-all"><span>Spätere ${u.code[0]==='T'?'Tutorien':'Vorlesungen'} um gleich viele Tage mitverschieben</span></label>`:''}
     <small>PlayDo plant das Erarbeiten frühestens für den Tag danach.</small>
-    ${lpQuestion(u)}${lpBtn('edited','Speichern','btn pri')}</div>${lpBack()}`,p);
+    ${lpQuestion(u,p)}${lpBtn('edited','Speichern','btn pri')}</div>${lpBack()}`,p);
 }
-function lpCheck(u,a) {
+function lpCheck(u,a,p) {
   const prior=lpLast(u,u.items.indexOf(a));
   return `<div class="lp-stack" id="lp-check" hidden>
     <div class="lp-panel"><b>Mit der Lösung abgleichen</b>
@@ -306,6 +315,7 @@ function lpCheck(u,a) {
     <div id="lp-grade" class="lp-stack" hidden><div><h3>Wie lief dein Selbsttest?</h3>
       <small>Bewerte nur deine erste Antwort vor der Korrektur.</small></div>
       ${Object.entries(lpGrades).map(([v,label])=>`<label class="lp-choice"><input type="radio" name="lp-result" value="${v}">${label}</label>`).join('')}
+      ${lpCauseField(p)}
       <label id="lp-note-wrap" hidden><span></span> <small>optional</small><textarea rows="2" maxlength="400" id="lp-note"></textarea></label>
       ${lpBtn('finish','Bewertung speichern','btn pri','disabled')}</div></div>`;
 }
@@ -318,8 +328,8 @@ function lpItem(p,u,a) {
   const previous=move && !can && a.day<=t ? u.items.slice(0,u.items.indexOf(a)).find(x=>!x.done) : null;
   const action=early ? lpBtn('early','Schon heute erledigen','btn pri')+(before===addD(t,-1)?'<small>Du hast diese Einheit erst gestern bearbeitet. Mit mehr Abstand bringt der Selbsttest mehr.</small>':'') :
     review ? lpBtn('compare',a.done?'Jetzt auswerten':'Geschrieben · zur Auswertung','btn pri')+lpMockCheck(p)+(a.done?'':lpBtn('skip','Später auswerten','btn')) :
-    can && !test ? (a.kind==='learn'?lpQuestion(u):'')+lpBtn('finish','Als bearbeitet speichern','btn pri') :
-    grade ? lpBtn('compare',a.done?'Jetzt abgleichen':'Antwort gegeben · zum Abgleich','btn pri')+lpCheck(u,a)+
+    can && !test ? (a.kind==='learn'?lpQuestion(u,p):'')+lpBtn('finish','Als bearbeitet speichern','btn pri') :
+    grade ? lpBtn('compare',a.done?'Jetzt abgleichen':'Antwort gegeben · zum Abgleich','btn pri')+lpCheck(u,a,p)+
     (a.done?'':lpBtn('skip','Ohne Bewertung speichern','btn')+'<small>Keine verlässliche Vorlage zur Hand? Du kannst den Abgleich später nachholen.</small>') : '';
   const info=a.done ? (a.result?lpGrades[a.result]:test?'Bewertung offen':mock?a.weak?'Ausgewertet':'Auswertung offen':'Bearbeitet')+' · '+lpDate(a.done) :
     !active?'Klausurtermin erreicht.':!a.day?'Wähle einen neuen Lerntag.':a.day>t?'Geplant für '+lpYear(a.day)+(a.kind==='learn'&&u.from>t?'. Der Termin ist am '+lpDate(u.from):''):
@@ -329,8 +339,8 @@ function lpItem(p,u,a) {
     ${task&&!task.done?`<div class="lp-line lp-panel"><b>${dur(task.dur||S.set.unit)}${task.paid?'':' · +'+reward(task)+' Taler'}</b>${lpBtn('day-task','Tagesaufgabe öffnen','link')}</div>`:''}
     ${previous?lpBtn('item','Zuerst '+lpPhase(u,previous)+' öffnen','btn',`data-item="${previous.id}"`):''}
     ${a.kind!=='learn'&&u.question?`<p class="lp-question">${esc(u.question)}</p>`:''}
-    ${!a.done || grade ? `<p>${lpPrompt(u,a)}</p>`:''}${mock?lpMockResult(p,a):''}
-    ${a.note?`<p class="lp-panel">${esc(a.note)}</p>`:''}${action}
+    ${!a.done || grade ? `<p>${lpPrompt(u,a,p)}</p>`:''}${mock?lpMockResult(p,a):''}
+    ${a.cause||a.note?`<p class="lp-panel">${[lpCauseName(a.cause,p.type),esc(a.note)].filter(Boolean).join(' · ')}</p>`:''}${action}
     ${move?`<details class="lp-box"><summary>Lerntag verschieben</summary>
       <label>Neuer Tag<input type="date" id="lp-move" value="${a.day&&a.day>=t?a.day:t}" min="${t}" max="${addD(p.exam,-1)}"></label>
       ${lpBtn('move','Tag übernehmen')}</details>`:''}
@@ -341,7 +351,7 @@ function lpItem(p,u,a) {
     const result=document.querySelector('[name="lp-result"]:checked')?.value;
     g$('lp-grade').hidden=!g$('lp-checked').checked;
     g$('lp-grade').querySelector('button').disabled=!result;
-    g$('lp-note-wrap').hidden=!result || result==='solo';
+    g$('lp-cause').hidden=g$('lp-note-wrap').hidden=!result || result==='solo';
     g$('lp-note-wrap').querySelector('span').textContent=result==='help'?'Wobei brauchtest du Hilfe?':'Wo lag dein Fehler?';
   });
 }
@@ -368,12 +378,19 @@ function lpExtra(p,unit,k) {
   update();
 }
 function lpReplanDialog(p) {
-  const free=lpDays(p.exam), proposed=lpReplan(p,free), shared=lpProject(proposed,p);
-  const stats=lpStats(proposed), {first,peak}=lpLoad(proposed);
+  const free=lpDays(p.exam), cache=new Map(), {plan,added}=lpAddThird(p), third=added?lpReplan(plan,free):null;
+  const more=third && lpRoomy(third,p,cache), plain=lpReplan(p,free);
+  const view=q=>{
+    const shared=lpProject(q,p,cache), stats=lpStats(q), {first,peak}=lpLoad(q);
+    return `${first?`<b>Ab ${lpDate(first)} · maximal ${peak} pro Tag</b>`:'Kein weiterer freier Lerntag.'}
+    ${stats.missing?`<p class="lp-caution">${stats.missing} Aufgaben bleiben ohne Termin.</p>`:''}${shared}`;
+  };
   lpDialog(p.title,'Offenes neu verteilen',`<p>PlayDo verteilt offene Lernaufgaben ab heute neu, auch selbst verschobene Übungen. In den Tagesplan übernommene Aufgaben und abgeschlossene Versuche bleiben erhalten.</p>
-    <div class="lp-panel">${first?`<b>Ab ${lpDate(first)} · maximal ${peak} pro Tag</b>`:'Kein weiterer freier Lerntag.'}
-    ${stats.missing?`<p class="lp-caution">${stats.missing} Aufgaben bleiben ohne Termin.</p>`:''}${shared}</div>
-    ${lpBtn('apply','Neu verteilen','btn pri',first?'':'disabled')}${lpBack()}`,p);
+    <p>Der erste Selbsttest folgt möglichst zwei bis vier Tage nach dem Erarbeiten, danach wachsen die Abstände.</p>
+    ${more?`<label class="lp-check"><input type="checkbox" id="lp-third" checked><span>Dritten Selbsttest ergänzen<small>Für ${lpCount(added,'Einheit','Einheiten')} ist bis zur Klausur genug Zeit.</small></span></label>`:''}
+    <div class="lp-panel" id="lp-replan-view" aria-live="polite">${view(more?third:plain)}</div>
+    ${lpBtn('apply','Neu verteilen','btn pri',lpLoad(plain).first?'':'disabled')}${lpBack()}`,p);
+  g$('lp-third')?.addEventListener('change',e=>{ g$('lp-replan-view').innerHTML=view(e.target.checked?third:plain); });
 }
 function lpSave(p,msg) {
   closeDlg();
@@ -476,10 +493,17 @@ function lpAction(button) {
       if (task) { task.plan=a.day; portionClearBooking(task); }
       return lpSave(p,task?'Lerntag und Tagesaufgabe verschoben. Wähle eine neue Uhrzeit.':'Lerntag verschoben.');
     }
+    case 'anki': return lpAnkiDialog(p);
+    case 'anki-plan': return lpAnkiPlan(p);
+    case 'anki-done': {
+      const task=lpAnkiTask(p)||lpAnkiNew(p);
+      closeDlg();
+      return taskDone(task);
+    }
     case 'keep': lpKeep(p); return lpSave(p,'Der Puffer bleibt wieder frei.');
     case 'replan': return lpReplanDialog(p);
     case 'apply': {
-      const updated=lpReplan(p,lpDays(p.exam));
+      const updated=lpReplan(g$('lp-third')?.checked?lpAddThird(p).plan:p,lpDays(p.exam));
       if (!lpLoad(updated).first) return lpError('Kein freier Lerntag mehr verfügbar.');
       Object.assign(p,updated);
       return lpSave(p,'Offene Aufgaben neu verteilt.');
@@ -487,7 +511,7 @@ function lpAction(button) {
     case 'compare':
       button.hidden=true;
       g$('lp-check').hidden=false;
-      g$(a.kind==='mock'?'lp-score':'lp-checked').focus();
+      g$(a.kind!=='mock'?'lp-checked':p.type==='mixed'?'lp-score-know':'lp-score').focus();
       return;
     case 'early': {
       const task=lpDayTask(p,a);
@@ -501,9 +525,12 @@ function lpAction(button) {
       const mock=a.kind==='mock', grading=a.kind==='test'&&act==='finish', open=!a.done;
       const result=grading?document.querySelector('[name="lp-result"]:checked')?.value:'';
       if (grading && (!result||!g$('lp-checked').checked)) return lpError('Gleiche zuerst deine Antwort ab.');
-      if (mock && act==='finish' && !g$('lp-score').validity.valid) return lpError('Gib eine ganze Zahl zwischen 0 und 100 ein oder lass das Feld leer.');
+      const scores=mock&&act==='finish'?(p.type==='mixed'?['lp-score-know','lp-score-apply']:['lp-score']).map(g$):[];
+      if (scores.some(x=>!x.validity.valid)) return lpError('Gib eine ganze Zahl zwischen 0 und 100 ein oder lass das Feld leer.');
+      const [score,apply]=scores.map(x=>x.valueAsNumber);
+      if (p.type==='mixed' && lpPercent(score)!==lpPercent(apply)) return lpError('Gib beide Ergebnisse an oder lass beide Felder leer.');
       const weak=mock&&act==='finish'?[...document.querySelectorAll('[name="lp-weak"]:checked')].map(x=>x.value):null;
-      const how=mock?[weak?g$('lp-score').valueAsNumber:null,weak]:[result,g$('lp-note')?.value];
+      const how=mock?[p.type==='mixed'?{know:score,apply}:score,weak]:[result,g$('lp-note')?.value,document.querySelector('[name="lp-cause"]:checked')?.value];
       if (!lpFinishStep(p,u,a,today(),...how)) return lpError('Prüfe den Lerntag und die Reihenfolge.');
       if (a.kind==='learn') u.question=lpText(g$('lp-question').value,240);
       if (open) {
@@ -520,7 +547,7 @@ function lpAction(button) {
     case 'remove': return lpDialog(p.title,'Lernplan entfernen?',`<p>Damit löschst du alle Lernaufgaben, Bewertungen und Notizen dieses Plans. Deine Kalendertermine und bereits übernommenen Tagesaufgaben bleiben erhalten.</p>
       ${lpBtn('delete','Lernplan löschen','btn lp-delete')}${lpBack()}`,p);
     case 'delete':
-      for (const task of S.tasks) if (task.study?.plan===p.id) delete task.study;
+      for (const task of S.tasks) { if (task.study?.plan===p.id) delete task.study; if (task.anki===p.id) delete task.anki; }
       S.studyPlans=lpPlans().filter(x=>x!==p);
       return lpSave(null,'Lernplan entfernt.');
   }
