@@ -1009,3 +1009,16 @@ test('Anki direkt abhaken bringt Taler, am selben Tag nur einmal',()=>{
   assert.equal(S.coins,10);
   assert.equal(S.tasks.length,2);
 });
+
+test('Jedes „Warum?“ im Lernplan hat eine Karte, und jede Karte ihre Literaturangabe',()=>{
+  const page=readFileSync(new URL('../src/views/knowledge.html',import.meta.url),'utf8');
+  const code=['study-type','study-view','study-coach'].map(n=>readFileSync(new URL(`../src/js/planning/${n}.js`,import.meta.url),'utf8')).join('\n');
+  const used=new Set(code.match(/w-lp-[a-z]+/g)), refs=page.slice(page.indexOf('id="refs-mehr"'));
+  const cards=new Map([...page.matchAll(/<article id="(w-lp-[a-z]+)">.*?<p class="src">(.*?)<\/p>/g)].map(m=>[m[1],m[2]]));
+  assert.equal(cards.size,8);
+  for (const id of used) assert.ok(cards.has(id),id);
+  for (const [id,src] of cards) for (const part of src.split('; ')) {
+    const [,name,year]=part.match(/^([^ ]+).*\((\d{4})\)$/);
+    assert.ok(new RegExp(`<p>${name}, [^(]*\\(${year}\\)`).test(refs),id+' '+part);
+  }
+});

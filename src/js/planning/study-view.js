@@ -257,7 +257,7 @@ function lpLogView(p) {
     ${issues.map(a=>`<p>${lpDate(a.done)} · ${lpGrades[a.result]}${a.cause?' · '+lpCauseName(a.cause,p.type):''}${a.note?' · '+esc(a.note):''}</p>`).join('')}
     <small>${solved?'Gelöst am '+lpDate(lpLast(u).done):next && next>=today()?'Nächster Selbsttest am '+lpDate(next):next?'Testtermin verpasst':'Kein Test mehr geplant'}</small>
     ${!solved && !next && addD(issues.at(-1).done,1)<p.exam && p.exam>today()?lpBtn('extra','Freiwillig wiederholen','link',`data-unit="${u.code}"`):''}</div>`;
-  return `<details class="lp-box" id="lp-log"><summary>Fehlerprotokoll · ${open.length} offen</summary>${lpPattern(p)}${open.map(row).join('')}
+  return `<details class="lp-box" id="lp-log"><summary>Fehlerprotokoll · ${open.length} offen</summary>${lpPattern(p)}${lpWhy('w-lp-fehler','Warum Fehler bald zurückkommen')}${open.map(row).join('')}
     ${log.length>open.length?`<details><summary>Gelöst (${log.length-open.length})</summary>${log.filter(e=>e.solved).map(row).join('')}</details>`:''}</details>`;
 }
 function lpPlan(p,message='') {
@@ -287,7 +287,7 @@ function lpPlan(p,message='') {
     ${late||s.missing?`<p class="lp-caution">${late} verpasst · ${s.missing} ohne Termin</p>`:''}
     ${active&&s.missing&&lpCurrentBalance()?.missing.length?lpBtn('gap','Auswege ansehen'):''}
     ${active&&lpCurrentBalance()?lpBtn('overview','Gemeinsame Zeitaufteilung','link lp-settings'):''}
-    <div class="lp-line"><h3>Einheiten und Selbsttests</h3>${log&&p.units.length>5?lpBtn('log','Zum Fehlerprotokoll','link'):''}</div><div class="lp-stack">${p.units.map(unit).join('')}</div>
+    <div class="lp-line"><h3>Einheiten und Selbsttests</h3>${log&&p.units.length>5?lpBtn('log','Zum Fehlerprotokoll','link'):''}</div>${lpWhy('w-lp-test','Warum Selbsttests?')}<div class="lp-stack">${p.units.map(unit).join('')}</div>
     ${log}${lpArchive(p)}
     ${lpBtn('remove','Lernplan entfernen','btn ghost')}`,p);
 }
@@ -327,7 +327,7 @@ function lpItem(p,u,a) {
   const task=lpDayTask(p,a);
   const previous=move && !can && a.day<=t ? u.items.slice(0,u.items.indexOf(a)).find(x=>!x.done) : null;
   const action=early ? lpBtn('early','Schon heute erledigen','btn pri')+(before===addD(t,-1)?'<small>Du hast diese Einheit erst gestern bearbeitet. Mit mehr Abstand bringt der Selbsttest mehr.</small>':'') :
-    review ? lpBtn('compare',a.done?'Jetzt auswerten':'Geschrieben · zur Auswertung','btn pri')+lpMockCheck(p)+(a.done?'':lpBtn('skip','Später auswerten','btn')) :
+    review ? lpBtn('compare',a.done?'Jetzt auswerten':'Geschrieben · zur Auswertung','btn pri')+lpMockCheck(p)+(a.done?'':lpBtn('skip','Später auswerten','btn'))+lpWhy('w-lp-probe','Warum eine Probeklausur?') :
     can && !test ? (a.kind==='learn'?lpQuestion(u,p):'')+lpBtn('finish','Als bearbeitet speichern','btn pri') :
     grade ? lpBtn('compare',a.done?'Jetzt abgleichen':'Antwort gegeben · zum Abgleich','btn pri')+lpCheck(u,a,p)+
     (a.done?'':lpBtn('skip','Ohne Bewertung speichern','btn')+'<small>Keine verlässliche Vorlage zur Hand? Du kannst den Abgleich später nachholen.</small>') : '';
@@ -387,6 +387,7 @@ function lpReplanDialog(p) {
   };
   lpDialog(p.title,'Offenes neu verteilen',`<p>PlayDo verteilt offene Lernaufgaben ab heute neu, auch selbst verschobene Übungen. In den Tagesplan übernommene Aufgaben und abgeschlossene Versuche bleiben erhalten.</p>
     <p>Der erste Selbsttest folgt möglichst zwei bis vier Tage nach dem Erarbeiten, danach wachsen die Abstände.</p>
+    ${lpWhy('w-lp-abstand','Warum diese Abstände?')}
     ${more?`<label class="lp-check"><input type="checkbox" id="lp-third" checked><span>Dritten Selbsttest ergänzen<small>Für ${lpCount(added,'Einheit','Einheiten')} ist bis zur Klausur genug Zeit.</small></span></label>`:''}
     <div class="lp-panel" id="lp-replan-view" aria-live="polite">${view(more?third:plain)}</div>
     ${lpBtn('apply','Neu verteilen','btn pri',lpLoad(plain).first?'':'disabled')}${lpBack()}`,p);

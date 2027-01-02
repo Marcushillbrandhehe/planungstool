@@ -179,3 +179,4 @@
 .lp-pattern>div>b{text-align:end;font-variant-numeric:tabular-nums}
 .lp-pattern p{margin:2px 0 0;line-height:1.4}
 @media(max-width:440px){.lp-weak2>div{grid-template-columns:auto auto 1fr}.lp-weak2>div>span{grid-column:1/-1}}
+.lp-modal .whyb p + p{margin-top:8px}
