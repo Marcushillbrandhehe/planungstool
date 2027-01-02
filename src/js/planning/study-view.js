@@ -11,19 +11,19 @@ function lpMetrics(p) {
   return `<div class="lp-metrics"><span><b>${s.done} von ${s.total}</b> Aufgaben erledigt</span>
     <span>${s.graded?`<b>${s.solo} von ${s.graded}</b> ${s.graded===1?'Einheit':'Einheiten'} zuletzt ohne Hilfe richtig${s.untested?' · '+s.untested+' ungeprüft':''}`:'Noch nicht geprüft'}</span></div>`;
 }
-const lpEctsHint = '<small class="lp-ects">6 ECTS entsprechen ca. 150–180 Stunden für das gesamte Modul, einschließlich Lehrveranstaltungen und Selbststudium.</small>';
+const lpEctsHint = (n=6) => `<small class="lp-ects">${lpNumber(n)} ECTS entsprechen ca. ${lpNumber(25*n)}–${30*n} Stunden für das gesamte Modul, einschließlich Lehrveranstaltungen und Selbststudium.</small>`;
 function lpTimeSummary(p,withHint=false) {
   const {planned,missing}=lpPlannedTime(p);
   return `<div class="lp-time"><div class="lp-hours">${gridIcon('clock')}<span>Lernzeit insgesamt</span><b>${dur(planned)}</b></div>
     ${missing?`<small class="lp-caution">Zusätzlich ${dur(missing)} ohne Termin</small>`:''}
-    ${withHint?lpEctsHint:''}</div>`;
+    ${withHint?lpEctsHint(p.ects):''}</div>`;
 }
 function lpCalendar() {
   return `<section class="lp-card lp-cal"><div class="lp-line"><div class="lp-brand">${lpBook()}<div>
     <h2>Lernpläne</h2><p>${lpPlans().length?'Deine Klausuren und Selbsttests':'Von der ersten Vorlesung bis zum letzten Selbsttest'}</p></div></div>
     ${lpBtn('new','Klausur vorbereiten','btn pri')}</div>
     ${lpSharedCard()}
-    ${lpPlans().length?lpEctsHint:''}
+    ${lpPlans().length?lpEctsHint():''}
     ${lpPlans().map(p=>`<div class="lp-entry" data-plan="${p.id}">
       ${lpBtn('plan',`<span>${esc(p.title)}</span><small>${lpYear(p.exam)} ›</small>`,'lp-open')}${lpTimeSummary(p)}${lpMetrics(p)}
       ${lpBtn('settings','Lernplan bearbeiten','link lp-settings')}</div>`).join('')}</section>`;
@@ -148,6 +148,7 @@ function lpForm(current=null) {
       <option value="">Termin auswählen</option>${events.map(e=>`<option>${esc(e.t)}</option>`).join('')}</select></label>`:''}
     <label>Fach oder Klausur <small>optional</small><input type="text" id="lp-title" maxlength="70" value="${esc(title)}" placeholder="z. B. Statistik"></label>
     <label>Klausurtermin<input type="date" id="lp-exam" required min="${current&&k<=t?k:addD(t,1)}" max="${max}" value="${k}"></label>
+    ${lpEctsField(current)}
     ${lpTypeFields(current)}
     <div class="lp-pair"><label>Vorlesungen<input id="lp-v" inputmode="numeric" type="number" min="0" max="200" required value="${counts.v}" placeholder="12"></label>
       <label>Tutorien<input id="lp-t" inputmode="numeric" type="number" min="0" max="200" required value="${counts.t}" placeholder="6"></label></div>
@@ -175,12 +176,13 @@ function lpForm(current=null) {
     g$('lp-error').textContent='';
     g$('lp-buffer-box').hidden=!(+g$('lp-t').value>0);
     submit.disabled=!p || !!(current && p.title===current.title && p.units===current.units);
-    const hint=issue?issue:!lpTimeInputsValid()?'Gib pro Einheit eine ganze Zahl zwischen 5 und 600 Minuten ein oder lass das Feld leer.':!lpTypeValid()?'Gib für die Anwendung 10 bis 90 Prozent ein. Die Anki-Zeit liegt zwischen 5 und 120 Minuten oder bleibt leer.':!d?'Wähle einen Termin oder öffne den Plan an einem Klausurtag im Kalender.' :
+    const hint=lpEctsInput()===null?'Gib die ECTS in ganzen oder halben Punkten an, höchstens 60, oder lass das Feld leer.':issue?issue:!lpTimeInputsValid()?'Gib pro Einheit eine ganze Zahl zwischen 5 und 600 Minuten ein oder lass das Feld leer.':!lpTypeValid()?'Gib für die Anwendung 10 bis 90 Prozent ein. Die Anki-Zeit liegt zwischen 5 und 120 Minuten oder bleibt leer.':!d?'Wähle einen Termin oder öffne den Plan an einem Klausurtag im Kalender.' :
       d<=t||d>max?'Wähle für eine neue Verteilung einen Termin in den nächsten 730 Tagen ab morgen.' :
       !free.length?'Bis zur Klausur ist kein Lerntag mehr frei. Prüfe Termine und Arbeitsfenster.':
       'Gib beide Anzahlen ein, auch wenn eine 0 ist. Insgesamt sind 1 bis 200 Einheiten möglich.';
     const shared=p?lpProject(p,current,frames):'';
-    g$('lp-preview').innerHTML=!p?hint:lpTimeSummary(p,true)+(current?lpChanges(current,p):lpPreview(p,free.length))+shared;
+    g$('lp-preview').innerHTML=!p?hint:lpTimeSummary(p,true)+(current?lpChanges(current,p):lpPreview(p,free.length))+(p?lpFairView(p):'')+shared;
+    for (const key of Object.keys(lpFairNames)) g$('lp-'+key).placeholder=p?lpFairTime(budget,p,key):budget[key];
     lpMockShow(p);
   };
   modal.addEventListener('input',e=>{
@@ -197,10 +199,10 @@ function lpForm(current=null) {
 const lpTimeInputsValid=()=>lpTimeKeys.every(key=>g$('lp-'+key).validity.valid);
 function lpDraft(free,current,frames) {
   const read=id=>g$('lp-'+id), exam=read('exam').value;
-  if (lpMockIssue(current) || !lpTimeInputsValid() || !lpTypeValid() || ['v','t','exam'].some(id=>!read(id).validity.valid) || !lpValidDay(exam)) return null;
+  if (lpEctsInput()===null || lpMockIssue(current) || !lpTimeInputsValid() || !lpTypeValid() || ['v','t','exam'].some(id=>!read(id).validity.valid) || !lpValidDay(exam)) return null;
   if (exam!==current?.exam && (exam<=today() || exam>addD(today(),730))) return null;
   const times=Object.fromEntries(lpTimeKeys.map(key=>[key,read(key).valueAsNumber]));
-  const days=free||lpDays(exam), opts={terms:lpTermInput(),mocks:+read('mocks').value,mockDays:lpMockInput(),profile:lpTypeInput()};
+  const days=free||lpDays(exam), opts={terms:lpTermInput(),mocks:+read('mocks').value,mockDays:lpMockInput(),profile:lpTypeInput(),ects:lpEctsInput()};
   const make=tests=>{
     const args=[read('title').value,exam,+read('v').value,+read('t').value,days,read('buffer').checked,times,{...opts,tests}];
     return current?lpRevise(current,...args):lpBuild(...args);
@@ -280,6 +282,7 @@ function lpPlan(p,message='') {
   lpDialog('Klausur · '+lpYear(p.exam),p.title,`
     <div class="lp-line"><small>${counts.v} ${counts.v===1?'Vorlesung':'Vorlesungen'} · ${counts.t} ${counts.t===1?'Tutorium':'Tutorien'}</small>
       ${lpBtn('settings','Lernplan bearbeiten','link')}</div>
+    ${p.ects?`<small>${lpNumber(p.ects)} ECTS${active&&lpFairText(lpBudget(),p)?' · '+lpFairText(lpBudget(),p):''}</small>`:active?`<div class="lp-line"><small>Mehr Lernzeit für Klausuren mit mehr ECTS</small>${lpBtn('settings','ECTS eintragen','link')}</div>`:''}
     ${p.type?`<small>${lpTypeNote(p)}</small>`:active?`<div class="lp-line"><small>Anleitungen passend zu MC, Mathe oder gemischt</small>${lpBtn('settings','Art der Klausur wählen','link')}</div>`:''}
     <div class="lp-panel">${message?`<b role="status">${esc(message)}</b>`:''}${lpTimeSummary(p,true)}${lpMetrics(p)}<progress value="${s.done}" max="${s.total}" aria-label="Erledigte Aufgaben"></progress></div>
     ${active?lpFinal(p,true):''}

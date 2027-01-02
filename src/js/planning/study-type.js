@@ -57,6 +57,37 @@ function lpTypeFields(current) {
       ${[['mc','w-lp-mc'],['math','w-lp-mathe'],['mixed','w-lp-mix']].map(([v,id])=>lpWhy(id,'Warum so lernen?',`data-types="${v}"`)).join('')}
     </div>`;
 }
+// ECTS: Feld im Formular und die Aufteilung der Lernzeit in Worten.
+const lpNumber=n=>String(n).replace('.',',');
+function lpEctsField(current) {
+  return `<label>ECTS der Klausur <small>optional</small><input type="number" inputmode="decimal" id="lp-ects" min="0.5" max="60" step="0.5" value="${current?.ects??''}" placeholder="z. B. 6" aria-describedby="lp-ects-help"></label>
+    <small id="lp-ects-help">Lernst du für mehrere Klausuren gleichzeitig, bekommt die mit mehr ECTS mehr Lernzeit.</small>${lpWhy('w-lp-ects','Warum nach ECTS?')}`;
+}
+function lpEctsInput() {
+  const el=g$('lp-ects');
+  return el.validity.valid ? lpEcts(el.valueAsNumber) : null;
+}
+const lpFairNames={lecture:'Vorlesung',tutorial:'Tutorium',test:'Selbsttest'};
+// Die Zeiten pro Aufgabe, die PlayDo wegen der ECTS angepasst hat.
+function lpFairText(b,p) {
+  const has={lecture:lpCounts(p).v,tutorial:lpCounts(p).t,test:1};
+  return Object.keys(lpFairNames).filter(key=>has[key] && p.times?.[key]==null && lpFairTime(b,p,key)!==b[key])
+    .map(key=>`${lpFairNames[key]} ${lpFairTime(b,p,key)} statt ${b[key]} Min.`).join(', ');
+}
+// Entwurf und laufende Pläne nebeneinander. Ohne zweite Klausur mit ECTS gibt es nichts zu teilen.
+function lpFairView(p=null) {
+  const b=lpBudget(), plans=lpActive([...lpPlans().filter(x=>x.id!==p?.id),...(p?[p]:[])],today()), rated=plans.filter(x=>x.ects);
+  if (rated.length<2) return p?.ects && plans.length>1 ? '<small>Trage auch bei den anderen Klausuren die ECTS ein, dann teilt PlayDo die Lernzeit danach auf.</small>' : '';
+  lpFairCache.set(b,new Map(rated.map(x=>[x,1]).concat([...lpFairShares(b,plans)])));
+  const points=rated.reduce((n,x)=>n+x.ects,0);
+  const rows=rated.sort((x,y)=>y.ects-x.ects).map(x=>{
+    const text=lpFairText(b,x);
+    return `<div><span><b>${esc(x.title)}</b> · ${lpNumber(x.ects)} ECTS</span><i aria-hidden="true"><i style="width:${Math.round(100*x.ects/points)}%"></i></i>
+      <small>${dur(lpPlannedTime(x,b).planned)} Lernzeit · ${text||'Standardzeiten'}</small></div>`;
+  });
+  const without=plans.length-rated.length;
+  return `<div class="lp-fair"><b>Lernzeit nach ECTS</b>${rows.join('')}${without?`<small>${without===1?'Eine Klausur hat':without+' Klausuren haben'} noch keine ECTS und ${without===1?'behält':'behalten'} die Standardzeiten.</small>`:''}</div>`;
+}
 // Beim ersten Wechsel auf MC 15 Minuten vorschlagen, eine eigene Angabe bleibt stehen.
 function lpTypeSync(changed=false) {
   const type=g$('lp-type').value, anki=g$('lp-anki');

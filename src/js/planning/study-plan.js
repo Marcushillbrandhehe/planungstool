@@ -35,6 +35,8 @@ function lpProfile(x) {
   return {type,...(type==='mixed'?{share:int(x.share,10,90)?x.share:50}:{}),
     ...(type!=='math'&&int(x.anki,5,120)?{anki:x.anki}:{})};
 }
+// Leistungspunkte der Klausur, halbe Punkte sind möglich. Ohne Angabe zählt die Standardzeit.
+const lpEcts=n=>Number.isFinite(n) && n>=.5 && n<=60 && Number.isInteger(n*2) ? n : 0;
 const lpSameProfile=(x,y)=>JSON.stringify(lpProfile(x))===JSON.stringify(lpProfile(y));
 const lpFocusNames={know:'Wissen',apply:'Anwendung'};
 const lpRegular=u=>u.items.filter(a=>a.kind==='test' && !a.extra && !a.retry);
@@ -113,7 +115,7 @@ function normStudy(o) {
     // Zum Lernen freigegebene Puffertage, damit sie sich wieder freihalten lassen.
     const freed=Array.isArray(p.freed) ? [...new Set(p.freed.filter(k=>lpValidDay(k)&&k<p.exam&&!reserve.includes(k)))].sort() : [];
     if (units.some(u=>!lpMock(u))) plans.push({id:p.id,title:lpText(p.title,70)||'Klausur',exam:p.exam,units,archived,reserve,
-      ...(freed.length?{freed}:{}),...(p.spaced===true?{spaced:true}:{}),...lpProfile(p),buffer:!!p.buffer,times:lpUnitTimes(p.times),terms:lpTerms(p.terms)});
+      ...(freed.length?{freed}:{}),...(p.spaced===true?{spaced:true}:{}),...lpProfile(p),...(lpEcts(p.ects)?{ects:p.ects}:{}),buffer:!!p.buffer,times:lpUnitTimes(p.times),terms:lpTerms(p.terms)});
   }
   o.studyPlans=plans;
   const moved=Array.isArray(o.studyMoved)?o.studyMoved.filter(m=>m && lpId(m.item) && lpValidDay(m.from)).slice(0,600):[];
@@ -235,7 +237,7 @@ function lpMockDays(n,days) {
   return Array.from({length:n},(_,m)=>m>=count?'':
     days[Math.min(days.length-count+m,Math.max(m,days.length-3-4*(count-1-m)))]);
 }
-function lpBuild(title,exam,v,t,free,buffer,times,{terms,mocks=0,mockDays,profile,tests=2}={}) {
+function lpBuild(title,exam,v,t,free,buffer,times,{terms,mocks=0,mockDays,profile,ects,tests=2}={}) {
   const {days,reserve}=lpSplit(free,buffer && t>0);
   if (!days.length || !Number.isInteger(v) || !Number.isInteger(t) || v<0 || t<0 || v+t<1 || v+t>200) return null;
   let vi=0,ti=0,from='';
@@ -255,7 +257,7 @@ function lpBuild(title,exam,v,t,free,buffer,times,{terms,mocks=0,mockDays,profil
     u.items=lpPlace(i,n,days,lpHeld(exam,u),tests).map((k,j)=>lpTask(j?'test':'learn',k));
   });
   units=lpMockUnit(units,mocks,days,exam,mockDays);
-  return lpSetFocus({id:uid(),title:lpText(title,70)||'Klausur',exam,units,reserve,spaced:true,...lpProfile(profile),
+  return lpSetFocus({id:uid(),title:lpText(title,70)||'Klausur',exam,units,reserve,spaced:true,...lpProfile(profile),...(lpEcts(ects)?{ects}:{}),
     buffer:!!(buffer&&t),times:lpUnitTimes(times),terms});
 }
 // Änderungen an Umfang, Prüfungstag oder Puffer erzeugen eine neue Grundverteilung.
@@ -299,18 +301,18 @@ function lpMockUnit(units,n,days,exam,picks) {
   const items=[...done,...open];
   return units.filter(u=>!lpMock(u)).concat(items.length?[{code:'P1',name:'',question:'',items}]:[]);
 }
-function lpRevise(p,title,exam,v,t,free,buffer,times=p.times,{terms=p.terms,mocks=lpMocks(p),mockDays=lpMockPicks(p),profile=p,tests=2}={}) {
+function lpRevise(p,title,exam,v,t,free,buffer,times=p.times,{terms=p.terms,mocks=lpMocks(p),mockDays=lpMockPicks(p),profile=p,ects=p.ects,tests=2}={}) {
   title=lpText(title,70)||'Klausur';
   buffer=!!(buffer && t>0);
   if (lpSameScope(p,exam,v,t,buffer,terms)) {
     const next=lpUnitTimes(times), same=mocks===lpMocks(p) && mockDays.join()===lpMockPicks(p).join();
-    if (same && lpSameProfile(p,profile) && lpTimeKeys.every(key=>next[key]===p.times?.[key])) return {...p,title};
+    if (same && lpSameProfile(p,profile) && lpEcts(ects)===lpEcts(p.ects) && lpTimeKeys.every(key=>next[key]===p.times?.[key])) return {...p,title};
     // Die Vorschau darf offene Aufgaben neu verteilen, aber keine manuellen Tage lösen.
-    const units=structuredClone(p.units), {type,share,anki,...rest}=p;
-    return lpSetFocus({...rest,...lpProfile(profile),title,times:next,units:same?units:lpMockUnit(units,mocks,lpHold(p,free).days,exam,mockDays)});
+    const units=structuredClone(p.units), {type,share,anki,ects:before,...rest}=p;
+    return lpSetFocus({...rest,...lpProfile(profile),...(lpEcts(ects)?{ects}:{}),title,times:next,units:same?units:lpMockUnit(units,mocks,lpHold(p,free).days,exam,mockDays)});
   }
   if (!lpValidDay(exam) || exam<=today() || exam>addD(today(),730)) return null;
-  const base=lpBuild(title,exam,v,t,free,buffer,times,{terms,profile,tests});
+  const base=lpBuild(title,exam,v,t,free,buffer,times,{terms,profile,ects,tests});
   if (!base) return null;
   // Ein anderer Umfang bringt freigegebene Puffertage nicht zurück, eine andere Frist schon.
   if (p.freed?.length && base.buffer && p.buffer && exam===p.exam) { base.reserve=lpHold(p,free).reserve; base.freed=[...p.freed]; }
